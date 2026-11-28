@@ -935,6 +935,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
           <button data-v="ministry" class="on"><b>قالب الوزارة</b><small>اختيار من متعدد، افعل كما هو مطلوب، مطابقة وصور</small></button>
           <button data-v="pA" hidden><b>نموذج ١ (ابتدائي)</b><small>توصيل، تعبير بكلمات مساعدة، ترتيب وأضداد، صور وجمل</small></button>
           <button data-v="pB" hidden><b>نموذج ٢ (ابتدائي)</b><small>توصيل، إكمال فقرة، صور وجمل ونص قصير، تعريفات</small></button>
+          <button data-v="pC" hidden><b>نموذج الثالث والرابع</b><small>ورقة واحدة: توصيل ٨، كتابة ٧، قراءة ٥، قواعد ٧، مفردات ٨، إملاء ٥</small></button>
           <button data-v="auto"><b>قالب التصحيح الآلي</b><small>جداول A/B/C وصح وخطأ تُصحَّح آلياً</small></button>
         </div>
         <div class="hint" id="tmplHint"></div></div>
@@ -1272,7 +1273,7 @@ const GV_TIPS = [
 const GV = { groups: [], st: [], t0: [], start: 0, timer: null, tick: 0, tipI: 0 };
 function genSub(p, units) {
   const us = units.map((u) => u.u);
-  return `${C[p.grade].name} · الفصل ${p.term === '2' ? 'الثاني' : 'الأول'} · ${units.length} وحدات (${us[0]}–${us[us.length - 1]}) · ${p.tmpl === 'auto' ? 'قالب التصحيح الآلي' : p.tmpl === 'pA' ? 'نموذج ١ الابتدائي' : p.tmpl === 'pB' ? 'نموذج ٢ الابتدائي' : 'قالب الوزارة'}`;
+  return `${C[p.grade].name} · الفصل ${p.term === '2' ? 'الثاني' : 'الأول'} · ${units.length} وحدات (${us[0]}–${us[us.length - 1]}) · ${p.tmpl === 'auto' ? 'قالب التصحيح الآلي' : p.tmpl === 'pA' ? 'نموذج ١ الابتدائي' : p.tmpl === 'pB' ? 'نموذج ٢ الابتدائي' : p.tmpl === 'pC' ? 'نموذج الثالث والرابع' : 'قالب الوزارة'}`;
 }
 function gvOpen(labels, sub, secs) {
   GV.secs = secs || SECS; GV.groups = labels; GV.st = labels.map(() => null); GV.t0 = labels.map(() => 0); GV.start = Date.now(); GV.tick = 0;
@@ -1469,14 +1470,16 @@ const DIFF_HINT = { veasy: 'جمل قصيرة جداً وكلمات مألوفة
 function diffUI() { const d = document.querySelector('#diff .on')?.dataset.v || 'medium'; const h = $('diffNote') || Object.assign(document.createElement('div'), { id: 'diffNote', className: 'hint' }); h.textContent = DIFF_HINT[d] + ' والأسئلة كلها من المنهج في كل المستويات.'; $('diff').after(h); }
 function tmplUI() {
   const prim = isPrimG($('grade').value); const tb = $('tmpl');
-  tb.querySelector('[data-v=ministry]').hidden = prim; tb.querySelector('[data-v=pA]').hidden = !prim; tb.querySelector('[data-v=pB]').hidden = !prim;
+  const g34 = isG34($('grade').value);
+  tb.querySelector('[data-v=ministry]').hidden = prim; tb.querySelector('[data-v=pA]').hidden = !prim; tb.querySelector('[data-v=pB]').hidden = !prim; tb.querySelector('[data-v=pC]').hidden = !g34;
+  if (g34 && tb.dataset.g34 !== $('grade').value) { tb.dataset.g34 = $('grade').value; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === 'pC')); } else if (!g34) delete tb.dataset.g34;
   const cur = tb.querySelector('.on');
-  if (!cur || cur.hidden) { const want = prim ? 'pA' : 'ministry'; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === want)); }
+  if (!cur || cur.hidden) { const want = g34 ? 'pC' : prim ? 'pA' : 'ministry'; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === want)); }
   if (prefs().subject !== 'math') $('school').placeholder = prim ? '... Primary School' : '... Intermediate School';
   const auto = prefs().tmpl === 'auto';
   $('gcountBox').hidden = !auto; $('cmodeBox').hidden = auto;
   if (prefs().subject === 'math') { $('gcountBox').hidden = true; $('cmodeBox').hidden = true; }
-  if (isPEnT(prefs().tmpl)) { $('cmodeBox').hidden = true; $('tmplHint').textContent = prefs().tmpl === 'pA' ? 'نموذج ١: أسئلة عامة ٧ (توصيل) · تعبير موجّه ٧ (فقرة بكلمات مساعدة + ترتيب كلمات + أضداد) · قراءة جمل قصيرة ٧ (جمل وصور + إكمال من صندوق) · قواعد ٧ (اختيار من ثلاثة) · مفردات ٧ (كلمات تحت الصور) · إملاء ٥ (حروف ناقصة). مع صفحة غلاف وجدول الدرجات.' : 'نموذج ٢: أسئلة عامة ٧ (توصيل) · تعبير موجّه ٧ (إكمال فقرة من صندوق) · قراءة جمل قصيرة ٧ (جمل وصور + نص قصير وسؤالان) · قواعد ٧ (اختيار من ثلاثة) · مفردات ٧ (صور + تعريفات) · إملاء ٥ (اختيار الحرف الناقص، ½ لكل كلمة). مع صفحة غلاف وجدول الدرجات.'; return; }
+  if (isPEnT(prefs().tmpl)) { $('cmodeBox').hidden = true; $('tmplHint').textContent = prefs().tmpl === 'pC' ? 'نموذج الصفين الثالث والرابع (ورقة واحدة): أسئلة عامة ٨ (توصيل ٨ أسئلة بإجاباتها) · كتابة موجّهة ٧ (فقرة بكلمات مساعدة ٥ + ترتيب جملتين ٢) · قراءة جمل قصيرة ٥ (جملة الصورة ٢ + إكمال من صندوق ٣) · قواعد ٧ · مفردات ٨ (كلمات تحت الصور) · إملاء ٥. في الكليشة: شعار الوزارة وإدارة التعليم والمدرسة والزمن والعام الدراسي.' : prefs().tmpl === 'pA' ? 'نموذج ١: أسئلة عامة ٧ (توصيل) · تعبير موجّه ٧ (فقرة بكلمات مساعدة + ترتيب كلمات + أضداد) · قراءة جمل قصيرة ٧ (جمل وصور + إكمال من صندوق) · قواعد ٧ (اختيار من ثلاثة) · مفردات ٧ (كلمات تحت الصور) · إملاء ٥ (حروف ناقصة). مع صفحة غلاف وجدول الدرجات.' : 'نموذج ٢: أسئلة عامة ٧ (توصيل) · تعبير موجّه ٧ (إكمال فقرة من صندوق) · قراءة جمل قصيرة ٧ (جمل وصور + نص قصير وسؤالان) · قواعد ٧ (اختيار من ثلاثة) · مفردات ٧ (صور + تعريفات) · إملاء ٥ (اختيار الحرف الناقص، ½ لكل كلمة). مع صفحة غلاف وجدول الدرجات.'; return; }
   $('tmplHint').textContent = auto
     ? 'وفق نموذجك: قواعد 9 (a/b/c) · إملاء 5 (الحرف الناقص) · مفردات 9 (صور وكلمات) · قراءة 9 (صح وخطأ) · كتابة 8 (فقرة بثماني كلمات). كل الأسئلة تُصحَّح آلياً عدا الكتابة.'
     : 'نموذج الوزارة المعتاد: تعبير 8 · قراءة 9 · قواعد 9 (اختيار + افعل كما هو مطلوب) · مفردات 9 · إملاء 5.';
@@ -2805,7 +2808,8 @@ function gzDocx() {
 //               قواعد (اختيار من ثلاثة) · مفردات (كلمات تحت الصور) · إملاء (حروف ناقصة من صندوق)
 // نموذج ٢ (pB): أسئلة عامة · إكمال فقرة من صندوق · قراءة جمل وصور + نص قصير وسؤالان · قواعد · مفردات (صور + تعريفات) ·
 //               إملاء (اختيار الحرف الناقص من حرفين، ½ لكل فقرة)
-const isPEnT = (t) => t === 'pA' || t === 'pB';
+const isPEnT = (t) => t === 'pA' || t === 'pB' || t === 'pC';
+const isG34 = (g) => g === 'wc3' || g === 'tg1'; // الثالث (We Can! 3) والرابع (Top Goal 1) الابتدائي
 const isPEnF = (f) => !!f && !isMathF(f) && isPEnT(f.meta && f.meta.tmpl);
 const isPEn = () => (EXAM ? isPEnF(EXAM) : prefs().subject !== 'math' && isPEnT(prefs().tmpl));
 const opts3 = (t) => t === 'auto' || isPEnT(t);
@@ -2826,7 +2830,7 @@ function pePickWords(units, n, used, filt) {
   return out;
 }
 function buildBlueprintPE(units, p, exclude) {
-  const A = p.tmpl === 'pA';
+  const PC = p.tmpl === 'pC'; const A = p.tmpl === 'pA' || PC;
   const used = new Set((exclude || []).map((x) => String(x).toLowerCase()));
   const recent = recentWords(p.grade);
   const pick = (n, filt) => {
@@ -2837,18 +2841,19 @@ function buildBlueprintPE(units, p, exclude) {
     return a;
   };
   const grammar = [...roundRobin(units, (u) => u.grammar, 7).map((s) => ({ ...s, kind: 'mcq' })), ...(A ? roundRobin(units, (u) => u.grammar, 2).map((s) => ({ ...s, kind: 'do' })) : [])];
-  const vocab = [...pick(A ? 7 : 5).map((s) => ({ ...s, kind: 'picture' })), ...(A ? [] : pick(2).map((s) => ({ ...s, kind: 'match' })))];
+  const nQA = PC ? 8 : 7;
+  const vocab = [...pick(PC ? 8 : A ? 7 : 5).map((s) => ({ ...s, kind: 'picture' })), ...(A ? [] : pick(2).map((s) => ({ ...s, kind: 'match' })))];
   const spelling = pick(A ? 5 : 10, (w) => /^[a-z]{3,10}$/i.test(w)).map((s) => ({ ...s, kind: 'spell' }));
-  const qa = roundRobin(units, (u) => [`a simple question about the theme of Unit ${u.u} "${u.title}" (e.g. favourite things, jobs, family, food, hobbies)`], 7).map((s) => ({ ...s, kind: 'qa' }));
-  const ps = pick(A ? 4 : 5).map((s) => ({ ...s, kind: 'picsent' }));
+  const qa = roundRobin(units, (u) => [`a simple question about the theme of Unit ${u.u} "${u.title}" (e.g. favourite things, jobs, family, food, hobbies)`], nQA).map((s) => ({ ...s, kind: 'qa' }));
+  const ps = pick(PC ? 2 : A ? 4 : 5).map((s) => ({ ...s, kind: 'picsent' }));
   const pf = A ? pick(3).map((s) => ({ ...s, kind: 'picfill' })) : [];
   const u0 = units[0];
-  const opp = A ? [1, 2].map((k) => ({ kind: 'opp', unit: u0.u, unitTitle: u0.title, target: k === 1 ? 'a common everyday adjective (feelings or size) and its opposite' : 'a different common adjective (from the units if possible) and its opposite', words: shuffle(u0.vocab) })) : [];
+  const opp = A && !PC ? [1, 2].map((k) => ({ kind: 'opp', unit: u0.u, unitTitle: u0.title, target: k === 1 ? 'a common everyday adjective (feelings or size) and its opposite' : 'a different common adjective (from the units if possible) and its opposite', words: shuffle(u0.vocab) })) : [];
   const tu = shuffle(units)[0];
   const text = A ? [] : [{ kind: 'text', unit: tu.u, unitTitle: tu.title, target: `${shuffle(PE_GENRES)[0]} related to the theme "${tu.title}"`, words: shuffle(tu.vocab) }];
   const lastC = new Set(histFor(p.grade).slice(0, 2).map((h) => h.cu));
   const cu = shuffle(units).sort((a, b) => (lastC.has(a.u) ? 1 : 0) - (lastC.has(b.u) ? 1 : 0))[0];
-  const composition = { kind: 'composition', unit: cu.u, unitTitle: cu.title, target: A ? `a short paragraph about yourself and your life (linked to the theme "${cu.title}")` : cu.writing, words: shuffle(cu.vocab) };
+  const composition = { kind: 'composition', unit: cu.u, unitTitle: cu.title, target: PC ? `a short paragraph on a simple topic from the theme "${cu.title}" (a title like "My Favourite Sports" or "My Family")` : A ? `a short paragraph about yourself and your life (linked to the theme "${cu.title}")` : cu.writing, words: shuffle(cu.vocab) };
   return { grammar, vocab, spelling, composition, reading: null, prim: [...qa, ...ps, ...pf, ...opp, ...text] };
 }
 // حرف ناقص تختاره الأداة (لا الذكاء الاصطناعي)، وبديل متشابه لنموذج ٢
@@ -2913,13 +2918,13 @@ function peOrders(f, force) {
 }
 
 async function runPE(ex, bp, units, avoid, onProg) {
-  const p = ex.meta; const A = p.tmpl === 'pA';
+  const p = ex.meta; const A = p.tmpl === 'pA' || p.tmpl === 'pC';
   GEN_META = p;
   const av = (k) => (avoid && avoid[k] && avoid[k].length ? { avoid: avoid[k] } : {});
   const st = { pread: '', pcomp: '', pgram: '', pvoc: '', pspell: '' }; onProg && onProg(st);
   const jobs = {
     pread: () => callSection('prim', bp.prim, av('prim'), p).then((r) => { ex.prim = peSplit(bp.prim.map((s, i) => normPE((r.items || [])[i], s))); }),
-    pcomp: () => callSection('composition', [bp.composition], { mode: A ? 'words' : 'wordbox', nwords: A ? 5 : 0, nblanks: 7, ...av('composition') }, p).then((r) => { ex.composition = normComposition(r.data, bp.composition); }),
+    pcomp: () => callSection('composition', [bp.composition], { mode: A ? 'words' : 'wordbox', nwords: A ? 5 : 0, nblanks: 7, ...av('composition') }, p).then((r) => { ex.composition = normComposition(r.data, bp.composition); if (p.tmpl === 'pC' && ex.composition && ex.composition.words) ex.composition.words = ex.composition.words.slice(0, 5); }),
     pgram: () => callSection('grammar', bp.grammar, av('grammar'), p).then((r) => checkGrammar(bp.grammar.map((s, i) => normGrammar((r.items || [])[i], s)), p, () => { st.pgram = 'rev'; onProg && onProg(st); })).then((l) => { ex.grammar = l.map(peRearr); }),
     pvoc: async () => {
       const m = bp.vocab.filter((x) => x.kind === 'match'); let got = [];
@@ -2939,7 +2944,7 @@ async function runPE(ex, bp, units, avoid, onProg) {
   return errors;
 }
 async function peRegen(section, idx) {
-  const p = EXAM.meta; const A = p.tmpl === 'pA'; const units = C[p.grade].units.filter((u) => p.units.includes(u.u));
+  const p = EXAM.meta; const A = p.tmpl === 'pA' || p.tmpl === 'pC'; const units = C[p.grade].units.filter((u) => p.units.includes(u.u));
   const host = idx != null ? document.querySelector(`.it[data-sec="${section}"][data-i="${idx}"], .pc[data-sec="${section}"][data-i="${idx}"]`) : $('sec-' + section);
   host?.classList.add('busy');
   const spec = ({ kind, unit, unitTitle, target, words }) => ({ kind, unit, unitTitle, target, words });
@@ -2950,6 +2955,7 @@ async function peRegen(section, idx) {
       const cur = EXAM.composition; const s = cur ? spec(cur) : buildBlueprintPE(units, p).composition;
       const r = await callSection('composition', [s], { mode: A ? 'words' : 'wordbox', nwords: A ? 5 : 0, nblanks: 7 }, p);
       EXAM.composition = normComposition(r.data, s);
+      if (p.tmpl === 'pC' && EXAM.composition && EXAM.composition.words) EXAM.composition.words = EXAM.composition.words.slice(0, 5);
     } else if (section === 'prim') {
       const P = EXAM.prim; const flat = [...P.qa, ...P.ps, ...P.pf, ...P.opp, ...(P.text ? [P.text] : [])];
       const list = flat.length ? flat : buildBlueprintPE(units, p).prim;
@@ -2987,14 +2993,14 @@ function pePicTile(sec, i, path, it, extra) {
       <div class="row">${it.img ? `<button class="btn sec sm" data-pic="${path}">تغيير</button><button class="btn sec sm" data-delpic="${path}">حذف</button>` : `<button class="btn sm" data-pic="${path}">رفع صورة</button>`}${rbtn(sec, i)}</div></div></div>`;
 }
 function peEditor() {
-  const E = EXAM; const A = E.meta.tmpl === 'pA'; const P = E.prim || { qa: [], ps: [], pf: [], opp: [], text: null };
+  const E = EXAM; const PC = E.meta.tmpl === 'pC'; const A = E.meta.tmpl === 'pA' || PC; const MK = PC ? [8, 7, 5, 7, 8, 5] : PE_MK; const P = E.prim || { qa: [], ps: [], pf: [], opp: [], text: null };
   peOrders(E);
   const none = '<div class="muted">لم يُولَّد — اضغط «↻ القسم».</div>';
   let h = '';
   // ١ الأسئلة العامة
-  let q1 = P.qa.length ? '<div class="sub">توصيل السؤال بإجابته (تُخلط الإجابات تلقائياً في الورقة)</div>' : none;
+  let q1 = P.qa.length ? `<div class="sub">توصيل السؤال بإجابته (تُخلط الإجابات تلقائياً في الورقة${PC ? '، وتُرقَّم A–H' : ''})</div>` : none;
   P.qa.forEach((it, i) => { q1 += `<div class="it${it.warn ? ' warn' : ''}" data-sec="prim" data-i="${i}"><div class="it-h">${tagOf(it)}${rbtn('prim', i)}</div><div class="two"><div>${inp(`prim.qa.${i}.q`, it.q, 'Question')}</div><div>${inp(`prim.qa.${i}.a`, it.a, 'Answer')}</div></div></div>`; });
-  h += secCard('prim', 'السؤال الأول — General Questions', 7, q1);
+  h += secCard('prim', 'السؤال الأول — General Questions', MK[0], q1);
   // ٢ التعبير الموجّه
   const c = E.composition; let q2 = '';
   if (!c) q2 = none;
@@ -3008,7 +3014,7 @@ function peEditor() {
     q2 += '<div class="sub">ج) اكتب الضد</div>';
     P.opp.forEach((it, i) => { const gi = P.qa.length + P.ps.length + P.pf.length + i; q2 += `<div class="it${it.warn ? ' warn' : ''}" data-sec="prim" data-i="${gi}"><div class="it-h"><span></span>${rbtn('prim', gi)}</div><div class="two"><div>${inp(`prim.opp.${i}.word`, it.word, 'word')}</div><div>${inp(`prim.opp.${i}.opposite`, it.opposite, 'opposite')}</div></div></div>`; });
   }
-  h += secCard('composition', 'السؤال الثاني — Guided Composition', 7, q2);
+  h += secCard('composition', 'السؤال الثاني — ' + (PC ? 'Controlled Writing' : 'Guided Composition') + '', MK[1], q2);
   // ٣ القراءة
   let q3 = P.ps.length ? `<div class="sub">أ) طابق الجملة بالصورة — اختر الجملة الصحيحة وارفع الصور (${P.ps.filter((x) => x.img).length} من ${P.ps.length})</div><div class="pics">` : none;
   P.ps.forEach((it, i) => {
@@ -3027,11 +3033,11 @@ function peEditor() {
     q3 += `<div class="sub">ب) نص قصير وسؤالان</div><div class="it${t.warn ? ' warn' : ''}" data-sec="prim" data-i="${gi}"><div class="it-h">${tagOf(t)}${rbtn('prim', gi)}</div><label class="f">العنوان${inp('prim.text.title', t.title)}</label><label class="f" style="margin-top:6px">أسطر النص (كل سطر وحده)<textarea class="en" rows="6" data-lines="1">${esc((t.lines || []).join('\n'))}</textarea></label>
       ${t.mcq.map((q, i) => `<div style="margin-top:6px">${inp(`prim.text.mcq.${i}.stem`, q.stem)}${optsHTML(`prim.text.mcq.${i}`, q, 'tx' + i)}</div>`).join('')}</div>`;
   }
-  h += secCard('reading', 'السؤال الثالث — Reading Short Sentences', 7, q3);
+  h += secCard('reading', 'السؤال الثالث — Reading Short Sentences', MK[2], q3);
   // ٤ القواعد
   let q4 = E.grammar.some((x) => x.kind === 'mcq') ? '<div class="sub">اختيار من ثلاثة (درجة لكل فقرة) — الفراغ ____ يُستبدل بالخيارات بين قوسين في الورقة</div>' : none;
   E.grammar.forEach((it, i) => { if (it.kind === 'mcq') q4 += `<div class="it${it.warn ? ' warn' : ''}" data-sec="grammar" data-i="${i}"><div class="it-h">${tagOf(it)}${rbtn('grammar', i)}</div>${inp(`grammar.${i}.stem`, it.stem)}${optsHTML(`grammar.${i}`, it, 'g' + i)}</div>`; });
-  h += secCard('grammar', 'السؤال الرابع — Grammar', 7, q4);
+  h += secCard('grammar', 'السؤال الرابع — Grammar', MK[3], q4);
   // ٥ المفردات
   const V = E.vocab; let q5 = V.length ? '' : none;
   const pics = V.map((x, i) => [x, i]).filter(([x]) => x.kind === 'picture');
@@ -3040,12 +3046,12 @@ function peEditor() {
     q5 += `<div class="sub">ب) أكمل بالكلمة المناسبة من الصندوق (تعريفات) — الكلمة الزائدة: <b class="en">${esc((E.pe || {}).dX || '')}</b></div>`;
     V.forEach((it, i) => { if (it.kind === 'match') q5 += `<div class="it${it.warn ? ' warn' : ''}" data-sec="vocab" data-i="${i}"><div class="it-h">${tagOf(it)}${rbtn('vocab', i)}</div><div class="two"><div>${inp(`vocab.${i}.word`, it.word, 'word')}</div><div>${inp(`vocab.${i}.meaning`, it.meaning, 'meaning')}</div></div></div>`; });
   }
-  h += secCard('vocab', 'السؤال الخامس — Vocabulary', 7, q5);
+  h += secCard('vocab', 'السؤال الخامس — Vocabulary', MK[4], q5);
   // ٦ الإملاء
   let q6 = E.spelling.length ? `<div class="sub">${A ? 'أكمل الحرف الناقص من صندوق الحروف' : 'اختر الحرف الناقص من حرفين (½ لكل فقرة)'} — ارفع صورة لكل كلمة (${E.spelling.filter((x) => x.img).length} من ${E.spelling.length})</div><div class="pics">` : none;
   E.spelling.forEach((it, i) => { q6 += pePicTile('spelling', i, `spelling.${i}`, it, `<div class="en" dir="ltr" style="font-weight:700;padding:4px 0">${esc(String(it.gapped || '').replace('_', '__'))} <span class="muted">(${esc(it.letter)}${A ? '' : ' / ' + esc(it.alt)})</span></div>`); });
   if (E.spelling.length) q6 += '</div>';
-  h += secCard('spelling', 'السؤال السادس — Orthography', 5, q6);
+  h += secCard('spelling', 'السؤال السادس — Orthography', MK[5], q6);
   $('secNav').innerHTML = '<button data-go="prim">العامة</button><button data-go="composition">التعبير</button><button data-go="reading">القراءة</button><button data-go="grammar">القواعد</button><button data-go="vocab">المفردات</button><button data-go="spelling">الإملاء</button><button data-go="coverage">الشمول</button>';
   $('edBody').innerHTML = h;
   renderCoverage();
@@ -3091,6 +3097,7 @@ const peSH = (i, mark) => `<div class="pe-sh"><span>${PE_ROMAN[i]}. <u>${PE_QS[i
 const peST = (t) => `<div class="pe-st">${t}</div>`;
 const peImg = (it) => (it && it.img ? `<img src="${it.img}" alt="">` : '<span class="pe-noimg"></span>');
 function primEnBody(ka) {
+  if (EXAM.meta.tmpl === 'pC') return primEnBodyC(ka);
   const E = EXAM; const m = E.meta; const A = m.tmpl === 'pA'; const P = E.prim || { qa: [], ps: [], pf: [], opp: [], text: null }; const O = peOrders(E);
   const K = (t) => (ka ? `<span class="ka">${t}</span>` : '');
   let h = '';
@@ -3162,6 +3169,177 @@ function primEnBody(ka) {
   if (!ka) h += `<div class="pe-end"><b>END OF QUESTIONS</b><br><b>BEST OF LUCK</b>${m.teacher ? `<br><b>${esc(m.teacher)}</b>` : ''}</div></div>`;
   return h;
 }
+// ---------- نموذج الصفين الثالث والرابع الابتدائي (pC): ورقة واحدة بلا غلاف ----------
+// I أسئلة عامة ٨ · II كتابة موجّهة ٧ (فقرة ٥ + ترتيب ٢) · III قراءة جمل قصيرة ٥ (صور ٢ + إكمال ٣) · IV قواعد ٧ · V مفردات ٨ · VI إملاء ٥
+const PC_QS = ['General Questions', 'Controlled Writing', 'Reading Short Sentences', 'Grammar', 'Vocabulary', 'Orthography (Spelling)'];
+const PC_MK = [8, 7, 5, 7, 8, 5];
+const PC_L = 'ABCDEFGHIJ';
+const pcTime = (m) => { const t = String(m.time || '').trim(); return !t || /ساعة ونصف/.test(t) ? '1.5 hours' : t; };
+const pcYear = (m) => { const y = peYear(m); return /^14\d\d$/.test(y) ? `${y} AH` : y || '……'; };
+function pcTitle(m) { const g = peGrade(m); return { t: `${C[m.grade].name} — English Language Test`, s: `${g.en} | ${peTerm(m).en} Semester${showForm(m) ? ' | ' + FORM_EN[m.form || 'A'] : ''} | Total: 40 Marks` }; }
+function primEnBodyC(ka) {
+  const E = EXAM; const m = E.meta; const P = E.prim || { qa: [], ps: [], pf: [], opp: [], text: null }; const O = peOrders(E);
+  const K = (t) => `<span class="ka">${t}</span>`; const BL = '<span class="pc-bl"></span>';
+  const SH = (i, sub) => `<div class="pc-sh">${PE_ROMAN[i]}. ${PC_QS[i]} (${PC_MK[i]} Marks)</div>${sub ? `<div class="pc-st">${sub}</div>` : ''}`;
+  const T = pcTitle(m);
+  let h = ka ? keyBanner() : '';
+  // الكليشة: شعار الوزارة · إدارة التعليم · المدرسة · الزمن · العام الدراسي
+  h += `<table class="pc-hd"><tr><td class="l">${esc(m.directorate || 'Education Directorate')}<br>${esc(m.school || schoolDef(m))}</td><td class="c"><img src="${LOGO}" alt=""></td><td class="r">Time: ${esc(pcTime(m))}<br>Academic Year: ${esc(pcYear(m))}</td></tr></table>`;
+  h += `<div class="pc-s">${esc(T.s)}</div><div class="pc-name">Student Name: <span class="pc-u" style="width:42%"></span> Class: <span class="pc-u" style="width:14%"></span> Date: <span class="pc-u" style="width:16%"></span></div>`;
+  // I
+  if (P.qa.length) {
+    const n = P.qa.length; const pos = []; O.qa.forEach((j, i) => { pos[j] = i; });
+    h += `<div class="keep">${SH(0, `A. Match each question with the correct answer. Write the answer letter in the blank. (${n} × 1 = ${n})`)}<table class="pc-tb"><tr><th>Question</th><th>Answer</th></tr>`;
+    P.qa.forEach((q, i) => { const a = P.qa[O.qa[i]]; h += `<tr><td>${i + 1}. ${esc(q.q)} ${ka ? K(PC_L[pos[i]]) : BL}</td><td>${PC_L[i]}. ${esc(a.a)}</td></tr>`; });
+    h += '</table></div>';
+  }
+  // II
+  const c = E.composition; const dos = E.grammar.filter((x) => x.kind === 'do');
+  if (c || dos.length) {
+    h += `<div class="keep">${SH(1)}`;
+    if (c) {
+      h += `<div class="pc-st">A. Write a short paragraph about “${esc(c.title || 'My Day')}”. Use the helping words. (5 marks)</div><div class="pc-hw">${(c.words || []).map(esc).join(' – ')}</div>`;
+      h += ka ? `<div class="kmodel">${K(esc(c.model || ''))}</div>` : '<div class="pc-ln"></div>'.repeat(5);
+    }
+    h += '</div>';
+    if (dos.length) h += `<div class="keep"><div class="pc-st">B. Rearrange the words to make correct sentences. (${dos.length} × 1 = ${dos.length})</div>${dos.map((it, i) => `<div class="pc-rr">${i + 1}. ${(it.chunks || []).map(esc).join(' · ')} → ${ka ? K(esc(it.answer)) : '<span class="pc-u" style="width:52%"></span>'}</div>`).join('')}</div>`;
+  }
+  // III
+  if (P.ps.length || P.pf.length) {
+    if (P.ps.length) h += `<div class="keep">${SH(2, `A. Read and choose the correct sentence for each picture. Write (a) or (b). (${P.ps.length} × 1 = ${P.ps.length})`)}<table class="pc-ps"><tr>${P.ps.map((it) => `<td><div class="im">${peImg(it)}</div>${(it.sents || []).map((s, j) => `<div>${ka && j === it.ans ? K(`${'ab'[j]}. ${esc(s)}`) : `${'ab'[j]}. ${esc(s)}`}</div>`).join('')}${ka ? '' : '<div class="pc-ans">Answer: ( &nbsp;&nbsp;&nbsp; )</div>'}</td>`).join('')}</tr></table></div>`;
+    else h += SH(2);
+    if (P.pf.length) {
+      const box = O.pfBox.filter((k) => k < P.pf.length).map((k) => esc(P.pf[k].word)).join(' – ');
+      h += `<div class="keep"><div class="pc-st">B. Read and complete. Use the words in the box. (${P.pf.length} × 1 = ${P.pf.length})</div><div class="pc-box">${box}</div>${P.pf.map((it, i) => `<div class="pc-rr">${i + 1}. ${peSent(it.s, it.word, ka).replace('class="pe-dots">…………………', 'class="pe-dots">________________')}</div>`).join('')}</div>`;
+    }
+  }
+  // IV
+  const gm = E.grammar.filter((x) => x.kind === 'mcq');
+  if (gm.length) h += `<div class="keep">${SH(3, `Choose the correct answer. (${gm.length} × 1 = ${gm.length})`)}${gm.map((q, i) => `<div class="pc-rr">${i + 1}. ${peStem(q, ka).replace(/<\/?b>/g, '')}</div>`).join('')}</div>`;
+  // V
+  const pics = E.vocab.filter((x) => x.kind === 'picture');
+  if (pics.length) {
+    const rows = []; for (let i = 0; i < pics.length; i += 4) rows.push(pics.slice(i, i + 4));
+    h += `<div class="keep">${SH(4, `A. Write the correct word under each picture. Use the word box. (${pics.length} × 1 = ${pics.length})`)}<div class="pc-wb">${O.vb.map((k) => esc(pics[k].word)).join(' – ')}</div><table class="pc-vp">${rows.map((r, ri) => `<tr>${r.map((it, j) => `<td><div class="im">${peImg(it)}</div><div class="n">${ri * 4 + j + 1}. ${ka ? K(esc(it.word)) : '<span class="pc-u" style="width:60%"></span>'}</div></td>`).join('')}${'<td class="x"></td>'.repeat(4 - r.length)}</tr>`).join('')}</table></div>`;
+  }
+  // VI
+  const sp = E.spelling;
+  if (sp.length) {
+    const gw = (it) => esc(String(it.gapped || '')).replace('_', ka ? K(esc(it.letter)) : '__');
+    h += `<div class="keep">${SH(5, `Fill in the missing letters. Use the letters in the box. (${sp.length} × 1 = ${sp.length})`)}<div class="pc-hw" style="text-align:left">${O.sp.map((k) => esc(sp[k].letter)).join(' – ')}</div><table class="pc-sp"><tr>${sp.map((it) => `<td><div class="im">${peImg(it)}</div><div class="w">${gw(it)}</div></td>`).join('')}</tr></table></div>`;
+  }
+  if (!ka) h += `<div class="keep pc-end"><div>END OF QUESTIONS</div><div>BEST OF LUCK</div>${m.teacher ? `<div>Teacher: ${esc(m.teacher)}</div>` : ''}</div>`;
+  return h;
+}
+const PC_CSS = `
+.sheet table.pc-hd{width:100%;border-collapse:collapse;border:1.5px solid #000;margin-bottom:8px}.sheet table.pc-hd td{padding:6px 10px;font-size:11pt;line-height:1.55;vertical-align:middle;width:38%}
+.sheet table.pc-hd td.c{text-align:center;width:24%;border-left:1.5px solid #000;border-right:1.5px solid #000}.sheet table.pc-hd td.c img{height:56px}.sheet table.pc-hd td.r{text-align:right}
+.sheet .pc-t{text-align:center;font-weight:800;font-size:19pt;margin-top:4px}.sheet .pc-s{text-align:center;font-size:11.5pt;margin:2px 0 6px}
+.sheet .pc-name{font-size:11.5pt;margin:4px 0 2px}.sheet .pc-u{display:inline-block;border-bottom:1px solid #000;height:1.05em;vertical-align:baseline}
+.sheet .pc-bl{display:inline-block;width:52px;border-bottom:1px solid #000;height:1em;vertical-align:baseline}
+.sheet .pc-sh{color:#1f3864;font-weight:800;font-size:15pt;margin:12px 0 4px}
+.sheet .pc-st{font-size:11.5pt;margin:4px 0 6px}
+.sheet table.pc-tb{width:100%;border-collapse:collapse}.sheet table.pc-tb th,.sheet table.pc-tb td{border:1px solid #000;padding:6px 8px;font-size:11pt;text-align:left;width:50%}.sheet table.pc-tb th{background:#d9e8f5;font-weight:400}
+.sheet .pc-hw{font-size:12pt;margin:2px 0 6px}.sheet .pc-ln{border-bottom:1px solid #000;height:26px;width:76%}
+.sheet .pc-rr{font-size:11.5pt;margin:5px 0}
+.sheet table.pc-ps,.sheet table.pc-vp,.sheet table.pc-sp{width:100%;border-collapse:collapse;table-layout:fixed}
+.sheet table.pc-ps td,.sheet table.pc-vp td,.sheet table.pc-sp td{border:1px solid #000;padding:6px;vertical-align:bottom;font-size:11pt}
+.sheet table.pc-ps .im,.sheet table.pc-vp .im,.sheet table.pc-sp .im{height:96px;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.sheet table.pc-ps .im img,.sheet table.pc-vp .im img,.sheet table.pc-sp .im img{max-height:96px;max-width:100%;object-fit:contain}
+.sheet table.pc-vp td{text-align:center}.sheet table.pc-vp td.x{border:0}.sheet table.pc-vp .n{font-size:11pt}
+.sheet table.pc-sp td{text-align:center}.sheet table.pc-sp .w{font-size:12pt;letter-spacing:1px}
+.sheet .pc-ans{margin-top:4px;color:#444}
+.sheet .pc-box,.sheet .pc-wb{font-size:11.5pt;margin:2px 0 6px}.sheet .pc-wb{font-size:11pt}
+.sheet .pc-end{text-align:center;margin-top:16px;font-size:12pt;line-height:1.5}
+`;
+function peDocxC(D, ka) {
+  const K0 = docxKit(D, 22); const { T, P, fixedW, noB } = K0;
+  const E = EXAM; const m = E.meta; const Pr = E.prim || { qa: [], ps: [], pf: [], opp: [], text: null }; const O = peOrders(E);
+  const CTR = D.AlignmentType.CENTER; const RIGHT = D.AlignmentType.RIGHT; const W = 10300;
+  const sb = K0.sb; const nb = K0.nb; const allB = { top: sb, bottom: sb, left: sb, right: sb }; const NB = { top: nb, bottom: nb, left: nb, right: nb };
+  const red = (t, o = {}) => T(t, { ...o, red: true });
+  const cell = (children, o = {}) => new D.TableCell({ children: Array.isArray(children) ? children : [children], columnSpan: o.span, shading: o.fill ? { type: D.ShadingType.CLEAR, fill: o.fill, color: 'auto' } : undefined, verticalAlign: o.va || D.VerticalAlign.CENTER, borders: o.borders || allB });
+  const row = (cells, o = {}) => new D.TableRow({ cantSplit: true, height: o.h ? { value: o.h, rule: D.HeightRule.ATLEAST } : undefined, children: cells });
+  const tbl = (cols, rows, o = {}) => new D.Table({ ...fixedW(cols), borders: o.borders, rows });
+  const img = (it, w, h) => (it && it.img ? docxImg(D, it.img, w, h) : P(' ', { after: 0 }));
+  const kids = [];
+  const SH = (i) => kids.push(new D.Paragraph({ keepNext: true, spacing: { before: 200, after: 60 }, children: [new D.TextRun({ text: `${PE_ROMAN[i]}. ${PC_QS[i]} (${PC_MK[i]} Marks)`, font: 'Arial', size: 30, bold: true, color: '1F3864' })] }));
+  const ST = (t) => kids.push(P(t, { keep: true, after: 60 }));
+  const BL = '________';
+  if (ka) kids.push(P([red(`Answer Key${showForm(m) ? ' — ' + FORM_EN[m.form || 'A'] : ''} — نموذج الإجابة`, { size: 26 })], { align: CTR, after: 100 }));
+  // الكليشة
+  kids.push(tbl([3900, 2500, 3900], [row([
+    cell([P(m.directorate || 'Education Directorate', { after: 0 }), P(m.school || schoolDef(m), { after: 0 })]),
+    cell([docxImg(D, LOGO, 104, 56)]),
+    cell([P(`Time: ${pcTime(m)}`, { after: 0, align: RIGHT }), P(`Academic Year: ${pcYear(m)}`, { after: 0, align: RIGHT })]),
+  ], { h: 900 })]));
+  const TT = pcTitle(m);
+  kids.push(P(TT.s, { align: CTR, after: 80 }));
+  kids.push(P('Student Name: ________________________________  Class: __________  Date: ______________', { after: 60 }));
+  // I
+  if (Pr.qa.length) {
+    const n = Pr.qa.length; const pos = []; O.qa.forEach((j, i) => { pos[j] = i; });
+    SH(0); ST(`A. Match each question with the correct answer. Write the answer letter in the blank. (${n} × 1 = ${n})`);
+    kids.push(tbl([5150, 5150], [row(['Question', 'Answer'].map((x) => cell(P(x, { after: 0 }), { fill: 'D9E8F5' }))), ...Pr.qa.map((q, i) => row([cell(P([T(`${i + 1}. ${q.q} `), ka ? red(PC_L[pos[i]]) : T('______')], { after: 0 })), cell(P(`${PC_L[i]}. ${Pr.qa[O.qa[i]].a}`, { after: 0 }))], { h: 400 }))]));
+  }
+  // II
+  const c = E.composition; const dos = E.grammar.filter((x) => x.kind === 'do');
+  if (c || dos.length) {
+    SH(1);
+    if (c) {
+      ST(`A. Write a short paragraph about “${c.title || 'My Day'}”. Use the helping words. (5 marks)`);
+      kids.push(P((c.words || []).join(' – '), { after: 80, keep: true }));
+      if (ka) kids.push(P([red(c.model || '')], { after: 80 })); else for (let i = 0; i < 5; i++) kids.push(P(''.padEnd(75, '_'), { after: 60, keep: i < 4 }));
+    }
+    if (dos.length) { ST(`B. Rearrange the words to make correct sentences. (${dos.length} × 1 = ${dos.length})`); dos.forEach((it, i) => kids.push(P([T(`${i + 1}. ${(it.chunks || []).join(' · ')} → `), ka ? red(it.answer) : T(''.padEnd(45, '_'))], { after: 60, keep: i < dos.length - 1 }))); }
+  }
+  // III
+  if (Pr.ps.length || Pr.pf.length) {
+    SH(2);
+    if (Pr.ps.length) {
+      ST(`A. Read and choose the correct sentence for each picture. Write (a) or (b). (${Pr.ps.length} × 1 = ${Pr.ps.length})`);
+      const cw = Math.floor(W / Pr.ps.length);
+      kids.push(tbl(Array(Pr.ps.length).fill(cw), [row(Pr.ps.map((it) => cell([img(it, 120, 90), ...(it.sents || []).map((s, j) => P([ka && j === it.ans ? red(`${'ab'[j]}. ${s}`) : T(`${'ab'[j]}. ${s}`)], { after: 0 }))], { va: D.VerticalAlign.BOTTOM })), { h: 1900 })]));
+    }
+    if (Pr.pf.length) {
+      kids.push(P('', { after: 40 })); ST(`B. Read and complete. Use the words in the box. (${Pr.pf.length} × 1 = ${Pr.pf.length})`);
+      kids.push(P(O.pfBox.filter((k) => k < Pr.pf.length).map((k) => Pr.pf[k].word).join(' – '), { after: 60, keep: true }));
+      Pr.pf.forEach((it, i) => { const ps = String(it.s || '').split(/_{2,}/); const runs = [T(`${i + 1}. `)]; ps.forEach((s, k) => { runs.push(T(s)); if (k < ps.length - 1) runs.push(ka ? red(it.word) : T('________________')); }); kids.push(P(runs, { after: 60 })); });
+    }
+  }
+  // IV
+  const gm = E.grammar.filter((x) => x.kind === 'mcq');
+  if (gm.length) {
+    SH(3); ST(`Choose the correct answer. (${gm.length} × 1 = ${gm.length})`);
+    gm.forEach((q, i) => {
+      const parts = String(q.stem || '').split(/_{2,}/); const opt = [T('(')]; q.options.forEach((o, j) => { if (j) opt.push(T(' – ')); opt.push(ka && j === q.ans ? red(o) : T(o)); }); opt.push(T(')'));
+      const runs = [T(`${i + 1}. `)]; if (parts.length > 1) { runs.push(T(parts[0])); runs.push(...opt); runs.push(T(parts.slice(1).join(' '))); } else { runs.push(T(parts[0] + ' ')); runs.push(...opt); }
+      kids.push(P(runs, { after: 50 }));
+    });
+  }
+  // V
+  const pics = E.vocab.filter((x) => x.kind === 'picture');
+  if (pics.length) {
+    SH(4); ST(`A. Write the correct word under each picture. Use the word box. (${pics.length} × 1 = ${pics.length})`);
+    kids.push(P(O.vb.map((k) => pics[k].word).join(' – '), { after: 60, keep: true, size: 20 }));
+    const rows = []; for (let i = 0; i < pics.length; i += 4) { const r = pics.slice(i, i + 4); rows.push(row([...r.map((it, j) => cell([img(it, 110, 85), P([T(`${i + j + 1}. `), ka ? red(it.word) : T(BL)], { align: CTR, after: 0 })], { va: D.VerticalAlign.BOTTOM })), ...Array(4 - r.length).fill(0).map(() => cell(P(''), { borders: NB }))], { h: 1750 })); }
+    kids.push(tbl(Array(4).fill(Math.floor(W / 4)), rows));
+  }
+  // VI
+  const sp = E.spelling;
+  if (sp.length) {
+    SH(5); ST(`Fill in the missing letters. Use the letters in the box. (${sp.length} × 1 = ${sp.length})`);
+    kids.push(P(O.sp.map((k) => sp[k].letter).join(' – '), { after: 60, keep: true }));
+    const gw = (it) => { const s0 = String(it.gapped || ''); const k = s0.indexOf('_'); return k < 0 ? [T(s0)] : [T(s0.slice(0, k)), ka ? red(it.letter) : T('__'), T(s0.slice(k + 1))]; };
+    kids.push(tbl(Array(sp.length).fill(Math.floor(W / sp.length)), [row(sp.map((it) => cell([img(it, 100, 80), P(gw(it), { align: CTR, after: 0 })], { va: D.VerticalAlign.BOTTOM })), { h: 1700 })]));
+  }
+  if (!ka) {
+    kids.push(P('', { after: 120 }));
+    ['END OF QUESTIONS', 'BEST OF LUCK', ...(m.teacher ? [`Teacher: ${m.teacher}`] : [])].forEach((x) => kids.push(P(x, { align: CTR, after: 0, keep: true })));
+  }
+  return kids;
+}
+
 const PE_CSS = `
 .sheet .pe-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .sheet .pe-ar{direction:rtl;text-align:right;font-size:11pt;line-height:1.5;order:3}
@@ -3209,6 +3387,7 @@ const PE_CSS = `
 
 // ---------- Word ----------
 function peDocx(D, ka) {
+  if (EXAM.meta.tmpl === 'pC') return peDocxC(D, ka);
   const K0 = docxKit(D, 22); const { T, P, fixedW, noB, fracCell } = K0;
   const E = EXAM; const m = E.meta; const A = m.tmpl === 'pA'; const Pr = E.prim || { qa: [], ps: [], pf: [], opp: [], text: null }; const O = peOrders(E);
   const CTR = D.AlignmentType.CENTER; const RIGHT = D.AlignmentType.RIGHT; const W = 10300;
@@ -3362,7 +3541,7 @@ function peDocx(D, ka) {
   return kids;
 }
 
-document.head.insertAdjacentHTML('beforeend', '<style>' + PE_CSS + '</style>');
+document.head.insertAdjacentHTML('beforeend', '<style>' + PE_CSS + PC_CSS + '</style>');
 
 // ===================== الرياضيات: اختبار وفق جدول المواصفات =====================
 // جدول المواصفات لكل صف وفصل (من ملفات المواصفات الرسمية): الفصول وحصصها، ودروسها وأهدافها بمستويات
