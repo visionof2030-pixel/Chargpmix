@@ -466,6 +466,13 @@ table.cov{width:100%;border-collapse:collapse;font-size:12.5px}table.cov td,tabl
 .lvls button.on{border-color:var(--acc);background:var(--accs);box-shadow:inset 0 0 0 1px var(--acc)}
 .lvls button.on .bars i.f{background:var(--acc)}
 .lvls button .bars i.f{background:var(--mut)}
+/* الاختبارات المطلوبة (الدور الأول، البديل، الدور الثاني، بديله) */
+.fcard{padding:14px 16px}.fcard .lbl2 small{font-weight:400;font-size:12px}
+.fchk{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-top:1px dashed var(--line);cursor:pointer}.fchk:first-of-type{border-top:0}
+.fchk input{width:19px;height:19px;margin-top:3px;accent-color:var(--acc);flex-shrink:0}.fchk b{display:block;font-size:14.5px}.fchk small{color:var(--mut);font-size:12.5px}
+.fchk.on{opacity:.85;cursor:default}
+.fmenu{position:fixed;z-index:80;background:var(--card);border:1px solid var(--line2);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column;gap:4px;min-width:250px}
+.fmenu button{justify-content:flex-start;text-align:right}
 /* مفتاح الاختبار البديل */
 .switch{position:relative;display:flex;align-items:center;gap:12px;cursor:pointer}
 .switch input{position:absolute;opacity:0;pointer-events:none}
@@ -941,10 +948,13 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
         </div>
       </div>
 
-      <label class="switch card" style="padding:14px 16px">
-        <input type="checkbox" id="twoForms"><span class="tg"></span>
-        <span><b>إعداد اختبار بديل أيضاً</b><small>اختبار ثانٍ بنفس التوزيع والوحدات، وبأسئلة ونصوص وكلمات مختلفة تماماً عن الاختبار الأساسي.</small></span>
-      </label>
+      <div class="card fcard" id="formsCard">
+        <div class="lbl2">الاختبارات المطلوبة <small class="muted">(كلها بنفس التوزيع والوحدات، وبأسئلة ونصوص وكلمات مختلفة)</small></div>
+        <label class="fchk on"><input type="checkbox" checked disabled><span><b>اختبار الدور الأول</b><small>الاختبار الأساسي — يُنشأ دائماً</small></span></label>
+        <label class="fchk"><input type="checkbox" id="fB"><span><b>الاختبار البديل للدور الأول</b><small>اختبار احتياطي يُعتمد عليه إن تسرّب اختبار الدور الأول</small></span></label>
+        <label class="fchk"><input type="checkbox" id="fC"><span><b>اختبار الدور الثاني</b><small>للمعيدين ولمن تغيّب عن الدور الأول</small></span></label>
+        <label class="fchk"><input type="checkbox" id="fD"><span><b>الاختبار البديل للدور الثاني</b><small>اختبار احتياطي للدور الثاني</small></span></label>
+      </div>
 
       <div class="cta"><div class="cta-in">
         <button class="btn go" id="genBtn">إعداد الاختبار</button>
@@ -958,7 +968,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
     <section id="editor" hidden>
       <div class="toolbar"><div class="tb">
         <div class="tb-row">
-          <div class="seg ftabs" id="formTabs" hidden><button data-i="0" class="on">الاختبار الأساسي</button><button data-i="1">الاختبار البديل</button></div>
+          <div class="seg ftabs" id="formTabs" hidden></div>
           <span class="sp"></span>
           <button class="btn sec sm" id="newBtn"><i class="fas fa-plus"></i> اختبار جديد</button>
         </div>
@@ -970,8 +980,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
           <button class="btn gold" id="altBtn"></button>
         </div>
         <div class="tb-row dlpick"><span>يشمل التنزيل:</span>
-          <label id="pickAWrap"><input type="checkbox" id="pickA" checked> الاختبار الأساسي</label>
-          <label id="pickBWrap"><input type="checkbox" id="pickB" checked> الاختبار البديل</label>
+          <span id="pickForms"></span>
           <label><input type="checkbox" id="withKey"> نموذج الإجابة</label>
         </div>
         <div class="secnav" id="secNav">
@@ -1240,7 +1249,17 @@ const SEC_META = {
   pvoc: ['المفردات', 'Vocabulary · 7 درجات', 'fa-language'],
   pspell: ['الإملاء', 'Orthography · 5 درجات', 'fa-keyboard'],
 };
-const FORM_NAME = ['الاختبار الأساسي', 'الاختبار البديل'];
+// الاختبارات: A الدور الأول (أساسي) · B البديل للدور الأول · C الدور الثاني · D البديل للدور الثاني
+const FORM_LABEL = { A: 'اختبار الدور الأول', B: 'الاختبار البديل للدور الأول', C: 'اختبار الدور الثاني', D: 'الاختبار البديل للدور الثاني' };
+const FORM_SHORT = { A: 'الدور الأول', B: 'بديل الدور الأول', C: 'الدور الثاني', D: 'بديل الدور الثاني' };
+const FORM_EN = { A: 'First Round', B: 'First Round – Alternative', C: 'Second Round', D: 'Second Round – Alternative' };
+const FORM_FILE = { A: 'Round1', B: 'Round1_Alt', C: 'Round2', D: 'Round2_Alt' };
+const fLetter = (f) => (f && f.meta && f.meta.form) || 'A';
+const roundAr = (m) => (/[CD]/.test((m && m.form) || 'A') ? 'الدور الثاني' : 'الدور الأول');
+const isAltM = (m) => /[BD]/.test((m && m.form) || 'A');
+const showForm = (m) => FORMS.length > 1 || ((m && m.form) || 'A') !== 'A';
+const sortForms = () => FORMS.sort((a, b) => 'ABCD'.indexOf(fLetter(a)) - 'ABCD'.indexOf(fLetter(b)));
+const FORM_NAME = ['A', 'B', 'C', 'D'].map((l) => FORM_LABEL[l]);
 const SM = (k) => SEC_META[k] || MSEC_META[k];
 const GV_TIPS = [
   'تُوزَّع الأسئلة على كل الوحدات المختارة حتى يشمل الاختبار المنهج كاملاً.',
@@ -1314,7 +1333,7 @@ function gvFinish() {
   clearInterval(GV.timer); gvSetPct(1);
   $('gvState').textContent = 'اكتمل';
   const empty = (f) => !f || (isMathF(f) ? !f.mcq.length && !f.tf.length && !f.essay.length : !f.grammar.length && !f.vocab.length && !f.spelling.length && !f.reading && !f.composition);
-  const groupsForms = GV.groups.length > 1 ? FORMS : [GV.groups[0] === FORM_NAME[1] ? FORMS[1] : FORMS[0]];
+  const groupsForms = (GV.letters && GV.letters.length ? GV.letters : [fLetter(EXAM)]).map((l) => FORMS.find((f) => fLetter(f) === l)).filter(Boolean);
   const bad = groupsForms.every(empty);
   setTimeout(() => {
     $('gvRun').hidden = true; const d = $('gvDone'); d.hidden = false; d.classList.toggle('bad', bad);
@@ -1326,10 +1345,10 @@ function gvFinish() {
       $('gvEdit').innerHTML = '<i class="fas fa-arrow-right"></i> العودة للإعداد';
     } else {
       $('gvEdit').innerHTML = '<i class="fas fa-pen-to-square"></i> مراجعة وتحرير';
-      $('gvDoneT').textContent = groupsForms.length > 1 ? 'الاختباران جاهزان' : GV.groups[0] ? GV.groups[0] + ' جاهز' : 'اختبارك جاهز';
+      $('gvDoneT').textContent = groupsForms.length > 2 ? `الاختبارات جاهزة (${groupsForms.length})` : groupsForms.length > 1 ? 'الاختباران جاهزان' : GV.groups[0] ? GV.groups[0] + ' جاهز' : 'اختبارك جاهز';
       const f0 = groupsForms[0]; const mth = isMathF(f0);
       const units = mth ? MATH_SPECS[mspecKey(m)].chapters.filter((c) => m.chs.includes(c.n)) : C[m.grade].units.filter((u) => m.units.includes(u.u));
-      $('gvDoneSub').textContent = (groupsForms.length > 1 ? 'الاختبار الأساسي + الاختبار البديل · ' : '') + (mth ? mathSub(m, units) : genSub(m, units));
+      $('gvDoneSub').textContent = (groupsForms.length > 1 ? groupsForms.map((f) => FORM_SHORT[fLetter(f)]).join(' + ') + ' · ' : '') + (mth ? mathSub(m, units) : genSub(m, units));
       const nWarn = mth ? groupsForms.reduce((a, f) => a + [...f.mcq, ...f.tf, ...f.essay].filter((x) => x.warn).length, 0) : 0;
       if (nWarn) fails.push(`${nWarn} فقرة لم تجتز المراجعة الثانية (معلّمة في التحرير)`);
       $('gvStats').innerHTML = [[40, 'درجة'], [examItems(f0), 'فقرة'], [units.length, mth ? 'فصول' : 'وحدات'], ['✓', mth ? 'الإجابة والمرجعية' : 'نموذج الإجابة']]
@@ -1371,7 +1390,7 @@ function prefs() {
     year: $('year').value.trim(), time: $('time').value.trim(),
     diff: document.querySelector('#diff .on')?.dataset.v || 'medium', cmode: document.querySelector('#cmode .on')?.dataset.v || 'guided',
     tmpl: document.querySelector('#tmpl .on')?.dataset.v || 'ministry', gcount: +(document.querySelector('#gcount .on')?.dataset.v || 9),
-    twoForms: !!$('twoForms')?.checked, gender: document.querySelector('#gender .on')?.dataset.v || 'm', gman: !!($('gender') && $('gender').dataset.man === '1'),
+    forms: ['A', ...['B', 'C', 'D'].filter((l) => $('f' + l)?.checked)], twoForms: !!$('fB')?.checked, gender: document.querySelector('#gender .on')?.dataset.v || 'm', gman: !!($('gender') && $('gender').dataset.man === '1'),
     subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), mgrade: $('mgrade') ? $('mgrade').value : 'm3',
   };
 }
@@ -1407,7 +1426,7 @@ function initUI() {
   $('mchs').addEventListener('change', mchsUI);
   $('mAll').onclick = () => { const all = [...document.querySelectorAll('#mchs input')]; const v = !all.every((x) => x.checked); all.forEach((x) => { x.checked = v; }); mchsUI(); };
   { const st = document.createElement('style'); st.textContent = MATH_SHEET_CSS; document.head.appendChild(st); }
-  $('twoForms').checked = !!sp.twoForms; $('twoForms').onchange = savePrefs;
+  { const fs = Array.isArray(sp.forms) ? sp.forms : sp.twoForms ? ['A', 'B'] : ['A']; ['B', 'C', 'D'].forEach((l) => { $('f' + l).checked = fs.includes(l); $('f' + l).onchange = savePrefs; }); }
   if (sp.gender) setGender(sp.gender, !!sp.gman);
   $('gender').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; setGender(b.dataset.v, true); savePrefs(); genderAuto(); });
   for (const k of ['teacher', 'school']) $(k).addEventListener('input', () => { genderAuto(); savePrefs(); });
@@ -1442,7 +1461,7 @@ function initUI() {
   $('pvKey').onchange = () => { $('withKey').checked = $('pvKey').checked; renderPreview(); };
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('pv').classList.contains('open')) closePreview(); });
   if (loadDraft(lsGet(DRAFT_KEY))) { renderEditor(); formsUI(); showStep(2); toast('تم استرجاع آخر اختبار عملت عليه.'); }
-  $('altBtn').onclick = () => (isMath() ? mathGenerateAlt(false) : generateAlt(false));
+  $('altBtn').onclick = (e) => { e.stopPropagation(); formMenu(); };
   $('formTabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setForm(+b.dataset.i); });
 }
 function savePrefs() { lsSet(PREF_KEY, prefs()); diffUI(); }
@@ -1479,7 +1498,7 @@ function loadDraft(d) {
   if (!d) return false;
   const forms = d.v === 2 ? d.forms : d.v === 1 ? [d] : null;
   if (!forms || !forms.length) return false;
-  forms.forEach((f, i) => { f.meta.form = f.meta.form || 'AB'[i]; peItems(f).forEach((it) => { if (it.lib && !it.img) it.img = libImg(it.word); }); });
+  forms.forEach((f, i) => { f.meta.form = f.meta.form || 'ABCD'[i]; peItems(f).forEach((it) => { if (it.lib && !it.img) it.img = libImg(it.word); }); });
   forms.forEach(fixOpts);
   FORMS = forms; CUR = Math.min(d.cur || 0, forms.length - 1); EXAM = FORMS[CUR];
   return true;
@@ -1489,12 +1508,25 @@ function setForm(i) {
   CUR = i; EXAM = FORMS[i]; saveDraft(); renderEditor(); formsUI();
   if ($('pv').classList.contains('open')) renderPreview();
 }
+const PICK = { A: true, B: true, C: true, D: true }; // ما يشمله التنزيل
 function formsUI() {
-  const two = FORMS.length > 1;
-  $('formTabs').hidden = !two;
-  $('pickAWrap').hidden = !two; $('pickBWrap').hidden = !two;
-  $('formTabs').querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === CUR));
-  $('altBtn').innerHTML = two ? '<i class="fas fa-rotate"></i> إعادة توليد الاختبار البديل' : '<i class="fas fa-clone"></i> إنشاء اختبار بديل (أسئلة مختلفة)';
+  const many = FORMS.length > 1;
+  $('formTabs').hidden = !many;
+  $('formTabs').innerHTML = FORMS.map((f, i) => `<button data-i="${i}" class="${i === CUR ? 'on' : ''}">${FORM_SHORT[fLetter(f)]}</button>`).join('');
+  $('pickForms').innerHTML = many ? FORMS.map((f) => { const l = fLetter(f); return `<label><input type="checkbox" id="pick${l}" data-l="${l}"${PICK[l] ? ' checked' : ''}> ${FORM_SHORT[l]}</label>`; }).join('') : '';
+  $('pickForms').querySelectorAll('input').forEach((x) => { x.onchange = () => { PICK[x.dataset.l] = x.checked; }; });
+  $('altBtn').innerHTML = '<i class="fas fa-clone"></i> البديل والدور الثاني';
+}
+// قائمة: إنشاء أو إعادة توليد اختبار البديل / الدور الثاني / بديل الدور الثاني
+function formMenu() {
+  let m = $('formMenu'); if (m) { m.remove(); return; }
+  m = document.createElement('div'); m.id = 'formMenu'; m.className = 'fmenu';
+  m.innerHTML = ['B', 'C', 'D'].map((l) => { const has = FORMS.some((f) => fLetter(f) === l); return `<button type="button" class="btn sec sm" data-l="${l}"><i class="fas fa-${has ? 'rotate' : 'plus'}"></i> ${has ? 'إعادة توليد' : 'إنشاء'} ${FORM_LABEL[l]}</button>`; }).join('');
+  document.body.appendChild(m);
+  const r = $('altBtn').getBoundingClientRect(); const w = m.offsetWidth;
+  m.style.top = Math.min(innerHeight - m.offsetHeight - 8, r.bottom + 6) + 'px'; m.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+  m.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; m.remove(); const l = b.dataset.l; isMath() ? mathGenerateForm(l, false) : generateForm(l, false); };
+  setTimeout(() => document.addEventListener('click', function off(e) { if (!m.contains(e.target)) { m.remove(); document.removeEventListener('click', off); } }), 0);
 }
 
 // ===================== مخطط الشمول =====================
@@ -1716,42 +1748,46 @@ async function generate() {
   const bp = pe ? buildBlueprintPE(units, p) : buildBlueprint(units, p);
   const ex = { v: 1, meta: { ...p, units: units.map((u) => u.u), form: 'A' }, grammar: [], vocab: [], spelling: [], reading: null, composition: null, bp };
   $('genBtn').disabled = true;
-  gvOpen(p.twoForms ? FORM_NAME : [null], genSub(p, units), pe ? PE_SECS : null);
+  const letters = p.forms && p.forms.length ? p.forms : ['A'];
+  GV.letters = letters; gvOpen(letters.length > 1 ? letters.map((l) => FORM_LABEL[l]) : [null], genSub(p, units), pe ? PE_SECS : null);
   await (pe ? runPE : runSections)(ex, bp, units, null, (st) => gvProg(0, st));
   FORMS = [ex]; CUR = 0; EXAM = ex;
   saveDraft(); renderEditor(); formsUI(); showStep(2);
-  if (p.twoForms) await generateAlt(true); // الاختباران دفعة واحدة
+  for (let i = 1; i < letters.length; i++) await generateForm(letters[i], true, i); // كل الاختبارات المطلوبة دفعة واحدة
   FORMS.forEach(histPush);
   $('genBtn').disabled = false;
   gvFinish();
 }
-// نموذج بديل بضغطة واحدة: نفس الوحدات والتوزيع، وأسئلة ونصوص وكلمات مختلفة عن النموذج أ
-async function generateAlt(auto) {
-  const A = FORMS[0]; if (!A) return;
-  if (!auto && FORMS[1] && !confirm('سيُستبدل الاختبار البديل الحالي بأسئلة جديدة. متابعة؟')) return;
-  const p = { ...A.meta, form: 'B' };
+// اختبار آخر (البديل / الدور الثاني / بديله): نفس الوحدات والتوزيع، وأسئلة ونصوص وكلمات مختلفة عن كل الاختبارات الموجودة
+async function generateForm(letter, auto, gi = 0) {
+  const A = FORMS.find((f) => fLetter(f) === 'A') || FORMS[0]; if (!A) return;
+  const cur = FORMS.find((f) => fLetter(f) === letter);
+  if (!auto && cur && !confirm(`سيُستبدل «${FORM_LABEL[letter]}» الحالي بأسئلة جديدة. متابعة؟`)) return;
+  const others = FORMS.filter((f) => fLetter(f) !== letter);
+  const p = { ...A.meta, form: letter };
   const units = C[p.grade].units.filter((u) => p.units.includes(u.u));
   const lc = (x) => String(x || '').toLowerCase();
   const pe = isPEnT(p.tmpl);
-  const exclude = [...A.vocab.map((x) => lc(x.word || x.target)), ...A.vocab.map((x) => lc(x.target)), ...A.spelling.map((x) => lc(x.word)), ...(pe ? peItems(A).map((x) => lc(x.word || x.target)) : [])].filter(Boolean);
+  const exclude = others.flatMap((F) => [...F.vocab.map((x) => lc(x.word || x.target)), ...F.vocab.map((x) => lc(x.target)), ...F.spelling.map((x) => lc(x.word)), ...(pe ? peItems(F).map((x) => lc(x.word || x.target)) : [])]).filter(Boolean);
   const bp = pe ? buildBlueprintPE(units, p, exclude) : buildBlueprint(units, p, exclude);
   const avoid = {
-    grammar: A.grammar.map((x) => x.stem || x.sentence).filter(Boolean),
-    vocab: A.vocab.map((x) => x.stem || x.meaning || '').filter(Boolean),
-    spelling: A.spelling.map((x) => x.sentence).filter(Boolean),
-    reading: A.reading ? [A.reading.title, ...passageParas(A.reading).slice(0, 1)] : [],
-    composition: A.composition ? [A.composition.title] : [],
-    prim: A.prim ? [...A.prim.qa.map((x) => x.q), ...A.prim.ps.flatMap((x) => x.sents || []), ...A.prim.pf.map((x) => x.s), ...A.prim.opp.map((x) => x.word), ...(A.prim.text ? [A.prim.text.title] : [])].filter(Boolean) : [],
+    grammar: others.flatMap((F) => F.grammar.map((x) => x.stem || x.sentence)).filter(Boolean),
+    vocab: others.flatMap((F) => F.vocab.map((x) => x.stem || x.meaning || '')).filter(Boolean),
+    spelling: others.flatMap((F) => F.spelling.map((x) => x.sentence)).filter(Boolean),
+    reading: others.flatMap((F) => (F.reading ? [F.reading.title, ...passageParas(F.reading).slice(0, 1)] : [])),
+    composition: others.flatMap((F) => (F.composition ? [F.composition.title] : [])),
+    prim: others.flatMap((F) => (F.prim ? [...F.prim.qa.map((x) => x.q), ...F.prim.ps.flatMap((x) => x.sents || []), ...F.prim.pf.map((x) => x.s), ...F.prim.opp.map((x) => x.word), ...(F.prim.text ? [F.prim.text.title] : [])] : [])).filter(Boolean),
   };
   const ex = { v: 1, meta: p, grammar: [], vocab: [], spelling: [], reading: null, composition: null, bp };
   const btn = $('altBtn'); btn.disabled = true;
-  if (!auto) gvOpen([FORM_NAME[1]], genSub(p, units), pe ? PE_SECS : null);
-  await (pe ? runPE : runSections)(ex, bp, units, avoid, (st) => gvProg(auto ? 1 : 0, st));
+  if (!auto) { GV.letters = [letter]; gvOpen([FORM_LABEL[letter]], genSub(p, units), pe ? PE_SECS : null); }
+  await (pe ? runPE : runSections)(ex, bp, units, avoid, (st) => gvProg(auto ? gi : 0, st));
   btn.disabled = false;
-  FORMS[1] = ex; FORMS.forEach((f, i) => { f.meta.form = 'AB'[i]; });
-  setForm(auto ? 0 : 1);
+  FORMS = [...others, ex]; sortForms();
+  setForm(auto ? 0 : FORMS.indexOf(ex));
   if (!auto) { histPush(ex); gvFinish(); }
 }
+const generateAlt = (auto) => generateForm('B', auto, 1);
 
 async function regen(section, idx) {
   if (isMathF(EXAM)) return mathRegen(section, idx);
@@ -2006,10 +2042,10 @@ function passageParas(r) {
 }
 function passageHTML(r) { return `<div class="passage">${passageParas(r).map((p) => `<p>${esc(p)}</p>`).join('')}</div>`; }
 const frac = (mark) => `<span class="frac"><span class="fn"></span><span class="fd">${mark}</span></span>`;
-const keyBanner = () => `<div class="keyban">Answer Key${FORMS.length > 1 ? ' — Form ' + esc(EXAM.meta.form || 'A') : ''} — <span class="art red">نموذج الإجابة</span></div>`;
+const keyBanner = () => `<div class="keyban">Answer Key${showForm(EXAM.meta) ? ' — ' + FORM_EN[fLetter(EXAM)] : ''} — <span class="art red">نموذج الإجابة</span></div>`;
 // «Best wishes» واسم المعلم: أسفل آخر صفحة من ورقة الأسئلة، في المنتصف تماماً
 const endSig = (m) => `<div class="endsig">Best wishes${m.teacher ? '<br>' + esc(m.teacher) : ''}</div>`; // يأتي أول عنصر في صفحة نموذج الإجابة
-function formLine(m) { return EXAM_FORMS().length > 1 ? `<br><b>Form ${esc(m.form || 'A')}</b>` : ''; }
+function formLine(m) { return showForm(m) ? `<br><b>${FORM_EN[m.form || 'A']}</b>` : ''; }
 
 function withForm(f, fn) { const prev = EXAM; EXAM = f; try { ensureOrders(); return fn(); } finally { EXAM = prev; } }
 const bodyOf = (ka) => gz(isMathF(EXAM) ? mathBody(ka) : isPEnF(EXAM) ? primEnBody(ka) : isAuto() ? autoBody(ka) : ministryBody(ka));
@@ -2021,7 +2057,7 @@ function paperHTML(withKey) {
 // ما سيُنزَّل: النماذج المختارة ثم إجاباتها — كل جزء يبدأ بصفحة جديدة ولا يتداخل مع غيره
 function exportForms() {
   if (FORMS.length < 2) return [EXAM];
-  const out = []; if ($('pickA').checked) out.push(FORMS[0]); if ($('pickB').checked) out.push(FORMS[1]);
+  const out = FORMS.filter((f) => PICK[fLetter(f)] !== false);
   return out.length ? out : [EXAM];
 }
 function exportParts() {
@@ -2135,7 +2171,7 @@ const SEC_COL = { Grammar: '#0e7c7b', Orthography: '#1f1fd1', Vocabulary: '#0a6a
 function autoYear(m) { const y = String(m.year || '').trim(); return /^14\d\d$/.test(y) ? `${y}-${+y + 579}` : y; }
 function autoHeadLines(m) {
   const book = C[m.grade];
-  return [`${book.name} - English Language`, `${C[m.grade].primary ? GRADE_EN[m.grade] : ORD(GRADE_N[m.grade] || 1) + ' Intermediate Grade'} ${ORD(+m.term || 1)} term`, `${m.form === 'B' && EXAM_FORMS().length > 1 ? 'Alternative questions' : 'Final Exam'} ${autoYear(m)}`, `Time: ${m.time || ''}`];
+  return [`${book.name} - English Language`, `${C[m.grade].primary ? GRADE_EN[m.grade] : ORD(GRADE_N[m.grade] || 1) + ' Intermediate Grade'} ${ORD(+m.term || 1)} term`, `${{ A: 'Final Exam', B: 'Alternative questions', C: 'Second Round Exam', D: 'Second Round – Alt.' }[m.form || 'A']} ${autoYear(m)}`, `Time: ${m.time || ''}`];
 }
 // فراغ كلمة الإملاء: من الكلمة المحفوظة، أو من الجملة (اختبارات قديمة)
 function spellGap(q) {
@@ -2289,11 +2325,11 @@ function ministryDocx(D, ka) {
   const boxed = (children) => new D.Table({ ...fixedW([FULLW]), rows: [new D.TableRow({ cantSplit: true, children: [new D.TableCell({ children, width: { size: FULLW, type: D.WidthType.DXA } })] })] });
   const dots = (keep) => P('……………………………………………………………………………………………………', { after: 100, keep });
   const termTxt = m.term === '2' ? 'Second' : 'First';
-  if (ka) kids.push(P([T(`Answer Key${FORMS.length > 1 ? ' — Form ' + (m.form || 'A') : ''} — نموذج الإجابة`, { red: true, size: 28 })], { align: CTR, after: 120 }));
+  if (ka) kids.push(P([T(`Answer Key${showForm(m) ? ' — ' + FORM_EN[m.form || 'A'] : ''} — نموذج الإجابة`, { red: true, size: 28 })], { align: CTR, after: 120 }));
   kids.push(new D.Table({ ...fixedW([3900, 2500, 3900]), borders: noB, rows: [new D.TableRow({ children: [
     new D.TableCell({ children: [P('Kingdom of Saudi Arabia', { size: 20, after: 0 }), P('Ministry of Education', { size: 20, after: 0 }), ...(m.directorate ? [P(m.directorate, { size: 20, after: 0 })] : []), P(m.school || schoolDef(m), { size: 20, after: 0 })] }),
     new D.TableCell({ children: [docxImg(D, LOGO, 96, 51)] }),
-    new D.TableCell({ children: [P(`${book.name} – English Language`, { size: 20, after: 0, align: R }), P(GRADE_EN[m.grade], { size: 20, after: 0, align: R }), P(`${termTxt} Term Final Exam ${m.year || ''}`, { size: 20, after: 0, align: R }), P(`Time: ${m.time || ''}`, { size: 20, after: 0, align: R }), ...(EXAM_FORMS().length > 1 ? [P(`Form ${m.form || 'A'}`, { size: 20, after: 0, align: R, bold: true })] : [])] }),
+    new D.TableCell({ children: [P(`${book.name} – English Language`, { size: 20, after: 0, align: R }), P(GRADE_EN[m.grade], { size: 20, after: 0, align: R }), P(`${termTxt} Term Final Exam ${m.year || ''}`, { size: 20, after: 0, align: R }), P(`Time: ${m.time || ''}`, { size: 20, after: 0, align: R }), ...(showForm(m) ? [P(FORM_EN[m.form || 'A'], { size: 20, after: 0, align: R, bold: true })] : [])] }),
   ] })] }));
   kids.push(P('', { after: 60 }));
   const cell = (text, o = {}) => TC(text, { align: CTR, size: 20, bold: o.bold, w: o.w });
@@ -2414,7 +2450,7 @@ function autoDocx(D, ka) {
   const headRow = (name, n, title, mark, span) => new D.TableRow({ cantSplit: true, children: [
     cellX([P([T(` ${name} `, { bold: true, color: 'FFFFFF', size: 21, fill: SEC_COL[name].slice(1) })], { keep: true, after: 60 }), new D.Paragraph({ keepNext: true, keepLines: true, spacing: { after: 60 }, children: [new D.TextRun({ text: `${n} ${title}`, font: 'Arial', size: 20, bold: true, italics: true, underline: {} })] })], { span, borders: NB, va: D.VerticalAlign.BOTTOM }),
     fracCell(mark)] });
-  if (ka) kids.push(P([T(`Answer Key${FORMS.length > 1 ? ' — Form ' + (m.form || 'A') : ''} — نموذج الإجابة`, { red: true, size: 26 })], { align: CTR, after: 100 }));
+  if (ka) kids.push(P([T(`Answer Key${showForm(m) ? ' — ' + FORM_EN[m.form || 'A'] : ''} — نموذج الإجابة`, { red: true, size: 26 })], { align: CTR, after: 100 }));
   // الرأس: مربع الوزارة (حد أخضر فاتح) · الشعار · مربع المادة (رمادي)
   const lines = (arr) => arr.map((l) => P(l, { align: CTR, after: 0, size: 21 }));
   const gB = { style: D.BorderStyle.SINGLE, size: 8, color: 'A9D18E' };
@@ -2576,7 +2612,7 @@ function openPreview() {
   $('pvKey').checked = $('withKey').checked;
   $('pv').classList.add('open'); document.body.style.overflow = 'hidden';
   setSteps(3);
-  $('pvTitle').textContent = 'معاينة الملف' + (FORMS.length > 1 ? ' — ' + FORM_NAME[CUR] : '');
+  $('pvTitle').textContent = 'معاينة الملف' + (FORMS.length > 1 ? ' — ' + FORM_LABEL[fLetter(EXAM)] : '');
   renderPreview();
 }
 function closePreview() { $('pv').classList.remove('open'); document.body.style.overflow = ''; setSteps(2); }
@@ -2585,7 +2621,7 @@ window.addEventListener('resize', () => { if ($('pv').classList.contains('open')
 // ===================== التنزيل =====================
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
 function fileBase() {
-  const m = EXAM.meta; const fs = FORMS.length > 1 ? exportForms().map((f) => (f.meta.form === 'B' ? 'Alternative' : 'Main')).join('_') : '';
+  const m = EXAM.meta; const fs = FORMS.length > 1 || fLetter(EXAM) !== 'A' ? exportForms().map((f) => FORM_FILE[fLetter(f)]).join('_') : '';
   return `Exam_${C[m.grade].name.replace(/\s+/g, '')}_T${m.term}${fs ? '_' + fs : ''}${$('withKey').checked ? '_withKey' : ''}`;
 }
 function busyBtns(on) { for (const id of ['pdfBtn', 'docBtn', 'pvPdf', 'pvDoc', 'copyBtn', 'pvCopy']) $(id).disabled = on; }
@@ -3036,7 +3072,7 @@ function peCover(m) {
     <table class="pe-mt"><tr><th style="width:12%"></th><th>Questions</th><th style="width:14%">Mark</th><th style="width:24%">Student's mark</th></tr>${PE_QS.map((q, i) => `<tr><td>Q${i + 1}</td><td>${q}</td><td><b>${PE_MK[i]}</b></td><td></td></tr>`).join('')}<tr><td colspan="2"><b>Total :</b></td><td><b>40</b></td><td></td></tr></table>
     <div class="pe-sig"><div>${art('المصحح: ..................................................... التوقيع: ...........................')}</div><div>${art('المراجع: ..................................................... التوقيع: ...........................')}</div><div class="pe-tch">${art('معلم المادة: ' + (m.teacher ? esc(m.teacher) : '............................'))}</div></div>`;
   } else {
-    h += `<div class="pe-title">${art(`الاختبار النهائي لمادة اللغة الإنجليزية – الصف ${g.ar} – الفصل الدراسي ${t.ar} (الدور الأول) لعام ${y} هـ`)}</div>
+    h += `<div class="pe-title">${art(`الاختبار النهائي لمادة اللغة الإنجليزية – الصف ${g.ar} – الفصل الدراسي ${t.ar} (${roundAr(m)}${isAltM(m) ? ' – الاختبار البديل' : ''}) لعام ${y} هـ`)}</div>
     <div class="pe-inst">${['عزيزي الطالب:', '- استعن بالله ثم أجب عن الأسئلة', '- فضلاً تأكد من كتابة اسمك الرباعي ورقم الجلوس', '- الإجابة باللون الأزرق فقط'].map((x, i) => `<div${i ? '' : ' class="b"'}>${art(x)}</div>`).join('')}</div>
     <table class="pe-st2" dir="rtl"><tr><td class="l">${art('اسم الطالب رباعياً')}</td><td colspan="3"></td></tr><tr><td class="l">${art('رقم الجلوس:')}</td><td></td><td>${art('الصف: ' + g.ar)}</td><td>${art('المادة: اللغة الإنجليزية')}</td></tr><tr><td class="l">${art('اليوم:')}</td><td colspan="3">${art(`التاريخ: ...... / ...... / ${y} هـ`)}</td></tr></table>
     <table class="pe-mt2" dir="rtl"><tr><th>${art('السؤال')}</th><th style="width:11%">${art('الدرجة رقماً')}</th><th style="width:27%">${art('الدرجة كتابة')}</th><th style="width:12%">${art('المصحح وتوقيعه')}</th><th style="width:12%">${art('المراجع وتوقيعه')}</th><th style="width:12%">${art('المدقق وتوقيعه')}</th></tr>
@@ -3048,7 +3084,7 @@ function peHead2(m) {
   const A = m.tmpl === 'pA'; const g = peGrade(m); const t = peTerm(m); const y = peYear(m) || '144…';
   if (!A) return `<div class="pe-eh"><div></div><div class="r">${g.en}<br>Time: ${esc(/ساعة ونصف/.test(m.time || 'ساعة ونصف') ? 'An hour and a half' : (m.time || ''))}<br>Number of papers: ......</div></div><div class="pe-ec">Final Exam – ${t.en} Term – ${esc(y)} AH${formLine(m)}</div><hr class="pe-hr">`;
   return `<table class="pe-gt" dir="rtl"><tr><td class="l">${art('الدرجة رقماً')}</td><td><b>40</b></td><td class="l">${art('الدرجة كتابة')}</td><td>${art('درجة فقط')}</td><td class="l">${art('اسم المصحح')}</td><td class="l">${art('توقيعه')}</td><td class="l">${art('اسم المراجع')}</td><td class="l">${art('توقيعه')}</td></tr><tr class="e"><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></table>
-    <div class="pe-l1">${art(`اختبار اللغة الإنجليزية نهائي – الدور الأول – للصف ${g.ar} – الفصل الدراسي ${t.ar} ${y}هـ`)}${formLine(m)}</div>
+    <div class="pe-l1">${art(`اختبار اللغة الإنجليزية نهائي – ${roundAr(m)}${isAltM(m) ? ' (البديل)' : ''} – للصف ${g.ar} – الفصل الدراسي ${t.ar} ${y}هـ`)}${formLine(m)}</div>
     <div class="pe-l2">${art('اسم الطالب: ........................................................   الفصل: ..................')}</div>`;
 }
 const peSH = (i, mark) => `<div class="pe-sh"><span>${PE_ROMAN[i]}. <u>${PE_QS[i]}:</u></span>${frac(mark)}</div>`;
@@ -3192,7 +3228,7 @@ function peDocx(D, ka) {
   const boxP = (t) => kids.push(tbl([2000, 6300, 2000], [row([cell(P('', { after: 0 }), { borders: NB }), cell(pC([T(t, { bold: true })], { after: 20 })), cell(P('', { after: 0 }), { borders: NB })])], { borders: noB }));
   const gap = () => kids.push(P('', { after: 60 }));
   const g = peGrade(m); const t = peTerm(m); const y = peYear(m) || '144…';
-  if (ka) kids.push(P([red(`Answer Key${FORMS.length > 1 ? ' — Form ' + (m.form || 'A') : ''} — نموذج الإجابة`, { size: 26 })], { align: CTR, after: 100 }));
+  if (ka) kids.push(P([red(`Answer Key${showForm(m) ? ' — ' + FORM_EN[m.form || 'A'] : ''} — نموذج الإجابة`, { size: 26 })], { align: CTR, after: 100 }));
   else {
     // الغلاف
     kids.push(tbl([3600, 2600, 4100], [row([
@@ -3213,7 +3249,7 @@ function peDocx(D, ka) {
       ['المصحح: ..................................................... التوقيع: ...........................', 'المراجع: ..................................................... التوقيع: ...........................'].forEach((x) => kids.push(pAr(x, { after: 160, bold: true })));
       kids.push(pAr('معلم المادة: ' + (m.teacher || '............................'), { align: CTR, bold: true, color: 'C00000' }));
     } else {
-      kids.push(pAr(`الاختبار النهائي لمادة اللغة الإنجليزية – الصف ${g.ar} – الفصل الدراسي ${t.ar} (الدور الأول) لعام ${y} هـ`, { align: CTR, bold: true, after: 160 }));
+      kids.push(pAr(`الاختبار النهائي لمادة اللغة الإنجليزية – الصف ${g.ar} – الفصل الدراسي ${t.ar} (${roundAr(m)}${isAltM(m) ? ' – الاختبار البديل' : ''}) لعام ${y} هـ`, { align: CTR, bold: true, after: 160 }));
       kids.push(tbl([700, 8900, 700], [row([cell(P(''), { borders: NB }), cell(['عزيزي الطالب:', '- استعن بالله ثم أجب عن الأسئلة', '- فضلاً تأكد من كتابة اسمك الرباعي ورقم الجلوس', '- الإجابة باللون الأزرق فقط'].map((x, i) => pAr(x, { after: 60, bold: !i }))), cell(P(''), { borders: NB })])], { borders: noB }));
       gap();
       const L = (x) => cell(pAr(x, { after: 0, bold: true }), { fill: 'EEEEEE' }); const Cc = (x) => cell(pAr(x || '', { after: 0 }));
@@ -3229,11 +3265,11 @@ function peDocx(D, ka) {
     if (A) {
       const L = (x) => cell(pAr(x, { align: CTR, after: 0, bold: true, size: 18 }), { fill: 'EEEEEE' }); const Cc = (x, o) => cell(pAr(x || '', { align: CTR, after: 0, ...o }));
       kids.push(tbl(Array(8).fill(1287), [row([L('الدرجة رقماً'), Cc('40', { bold: true }), L('الدرجة كتابة'), Cc('درجة فقط', { size: 18 }), L('اسم المصحح'), L('توقيعه'), L('اسم المراجع'), L('توقيعه')]), row(Array(8).fill(0).map(() => Cc('')), { h: 420 })], { rtl: true }));
-      kids.push(pAr(`اختبار اللغة الإنجليزية نهائي – الدور الأول – للصف ${g.ar} – الفصل الدراسي ${t.ar} ${y}هـ`, { align: CTR, after: 40, size: 24 }));
+      kids.push(pAr(`اختبار اللغة الإنجليزية نهائي – ${roundAr(m)}${isAltM(m) ? ' (البديل)' : ''} – للصف ${g.ar} – الفصل الدراسي ${t.ar} ${y}هـ`, { align: CTR, after: 40, size: 24 }));
       kids.push(new D.Paragraph({ bidirectional: true, alignment: RIGHT, spacing: { after: 80 }, border: { bottom: { style: D.BorderStyle.SINGLE, size: 10, color: '000000' } }, children: [ar('اسم الطالب: ........................................................   الفصل: ..................', { size: 22 })] }));
     } else {
       kids.push(P([T(g.en), new D.TextRun({ text: 'Time: An hour and a half', font: 'Arial', size: 22, break: 1 }), new D.TextRun({ text: 'Number of papers: ......', font: 'Arial', size: 22, break: 1 })], { align: RIGHT, after: 40 }));
-      kids.push(new D.Paragraph({ alignment: CTR, spacing: { after: 100 }, border: { bottom: { style: D.BorderStyle.SINGLE, size: 10, color: '000000' } }, children: [T(`Final Exam – ${t.en} Term – ${y} AH${FORMS.length > 1 ? ' — Form ' + (m.form || 'A') : ''}`)] }));
+      kids.push(new D.Paragraph({ alignment: CTR, spacing: { after: 100 }, border: { bottom: { style: D.BorderStyle.SINGLE, size: 10, color: '000000' } }, children: [T(`Final Exam – ${t.en} Term – ${y} AH${showForm(m) ? ' — ' + FORM_EN[m.form || 'A'] : ''}`)] }));
     }
   }
   // I
@@ -3615,31 +3651,35 @@ async function mathGenerate() {
   const bp = mathBlueprint(chs, p);
   const ex = { v: 1, subj: 'math', meta: { ...p, tmpl: 'math', chs: chs.map((c) => c.n), form: 'A' }, mcq: [], tf: [], essay: [], bp };
   $('genBtn').disabled = true;
-  gvOpen(p.twoForms ? FORM_NAME : [null], mathSub(p, chs), MSECS);
+  const letters = p.forms && p.forms.length ? p.forms : ['A'];
+  GV.letters = letters; gvOpen(letters.length > 1 ? letters.map((l) => FORM_LABEL[l]) : [null], mathSub(p, chs), MSECS);
   await mathRun(ex, bp, null, (st) => gvProg(0, st));
   FORMS = [ex]; CUR = 0; EXAM = ex;
   saveDraft(); renderEditor(); formsUI(); showStep(2);
-  if (p.twoForms) await mathGenerateAlt(true);
+  for (let i = 1; i < letters.length; i++) await mathGenerateForm(letters[i], true, i);
   FORMS.forEach(mHistPush);
   $('genBtn').disabled = false;
   gvFinish();
 }
-async function mathGenerateAlt(auto) {
-  const A = FORMS[0]; if (!A) return;
-  if (!auto && FORMS[1] && !confirm('سيُستبدل الاختبار البديل الحالي بأسئلة جديدة. متابعة؟')) return;
-  const p = { ...A.meta, form: 'B' }; const s = MATH_SPECS[mspecKey(p)];
+async function mathGenerateForm(letter, auto, gi = 0) {
+  const A = FORMS.find((f) => fLetter(f) === 'A') || FORMS[0]; if (!A) return;
+  const cur = FORMS.find((f) => fLetter(f) === letter);
+  if (!auto && cur && !confirm(`سيُستبدل «${FORM_LABEL[letter]}» الحالي بأسئلة جديدة. متابعة؟`)) return;
+  const others = FORMS.filter((f) => fLetter(f) !== letter);
+  const p = { ...A.meta, form: letter }; const s = MATH_SPECS[mspecKey(p)];
   const chs = s.chapters.filter((c) => p.chs.includes(c.n));
   const bp = mathBlueprint(chs, p);
-  const avoid = { mcq: A.mcq.map((x) => mText(x.q)), tf: A.tf.map((x) => mText(x.s)), essay: A.essay.map((x) => mText(x.q + ' ' + x.ex.join(' '))) };
+  const avoid = { mcq: others.flatMap((F) => F.mcq.map((x) => mText(x.q))), tf: others.flatMap((F) => F.tf.map((x) => mText(x.s))), essay: others.flatMap((F) => F.essay.map((x) => mText((x.q || '') + ' ' + (x.ex || []).join(' ')))) };
   const ex = { v: 1, subj: 'math', meta: p, mcq: [], tf: [], essay: [], bp };
   const btn = $('altBtn'); btn.disabled = true;
-  if (!auto) gvOpen([FORM_NAME[1]], mathSub(p, chs), MSECS);
-  await mathRun(ex, bp, avoid, (st) => gvProg(auto ? 1 : 0, st));
+  if (!auto) { GV.letters = [letter]; gvOpen([FORM_LABEL[letter]], mathSub(p, chs), MSECS); }
+  await mathRun(ex, bp, avoid, (st) => gvProg(auto ? gi : 0, st));
   btn.disabled = false;
-  FORMS[1] = ex; FORMS.forEach((f, i) => { f.meta.form = 'AB'[i]; });
-  setForm(auto ? 0 : 1);
+  FORMS = [...others, ex]; sortForms();
+  setForm(auto ? 0 : FORMS.indexOf(ex));
   if (!auto) { mHistPush(ex); gvFinish(); }
 }
+const mathGenerateAlt = (auto) => mathGenerateForm('B', auto, 1);
 // تنويع: فقرات آخر الاختبارات لنفس الصف والفصل لا تتكرر
 const MHIST_KEY = 'enjaz_math_hist_v1';
 function mHistPush(f) {
@@ -3756,7 +3796,7 @@ function mathHeaderHTML(m, ka) {
   <td style="width:36%">المملكة العربية السعودية<br>وزارة التعليم<br>${esc(mDir(m))}<br>${hasAr(m.school) ? esc(m.school) : 'مدرسة ..................'}</td>
   <td class="c" style="width:28%"><img src="${LOGO}" alt="" style="height:58px"></td>
   <td style="width:36%">الصف : ${esc(s.grade || '')}<br>المادة : رياضيات<br>الزمن : ${esc(tm)}<br>التاريخ : &nbsp;&nbsp; / &nbsp;&nbsp; / ${yr}هـ</td></tr>
-  <tr><td colspan="3" class="c">اختبار نهائي الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} ( الدور الأول ) للعام الدراسي ${yr}هـ${FORMS.length > 1 && m.form === 'B' ? ' — الاختبار البديل' : ''}</td></tr></table>
+  <tr><td colspan="3" class="c">اختبار نهائي الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} ( ${roundAr(m)} ) للعام الدراسي ${yr}هـ${isAltM(m) ? ' — الاختبار البديل' : ''}</td></tr></table>
   <table class="mh mg"><tr><td class="c">الدرجة رقمًا</td><td class="c">٤٠</td><td class="c">الدرجة كتابة</td><td></td><td class="c">المصحح</td><td></td><td class="c">المراجع</td><td></td></tr>
   <tr><td colspan="4"></td><td class="c">التوقيع</td><td></td><td class="c">التوقيع</td><td></td></tr></table>
   <table class="mh mn"><tr><td style="width:12%">الاسم :</td><td style="width:50%"></td><td style="width:14%">رقم الجلوس :</td><td></td></tr></table>`;
@@ -3837,7 +3877,7 @@ function mathPrint() {
   toast('اختر «حفظ بتنسيق PDF» في نافذة الطباعة لتنزيل الملف.', 6000);
 }
 function mathFileBase() { // اسم الملف بحروف لاتينية (بعض المتصفحات تتجاهل الاسم العربي للتنزيل)
-  const m = EXAM.meta; const fs = FORMS.length > 1 ? exportForms().map((f) => (f.meta.form === 'B' ? 'Alternative' : 'Main')).join('_') : '';
+  const m = EXAM.meta; const fs = FORMS.length > 1 || fLetter(EXAM) !== 'A' ? exportForms().map((f) => FORM_FILE[fLetter(f)]).join('_') : '';
   const g = { p1: 1, p2: 2, p3: 3, g4: 4, g5: 5, g6: 6, m1: 7, m2: 8, m3: 9 }[m.mgrade] || '';
   return `Math_Grade${g}_T${m.term}${fs ? '_' + fs : ''}${$('withKey').checked ? '_withKey' : ''}`;
 }
@@ -3902,7 +3942,7 @@ function mathDocx(D, ka) {
     R([Cc(lines(['المملكة العربية السعودية', 'وزارة التعليم', mDir(m), hasAr(m.school) ? m.school : 'مدرسة ..................'])),
       Cc([new D.Paragraph({ alignment: CEN, children: [docxImgRun(D, LOGO, 116, 62)] })]),
       Cc(lines([`الصف : ${s.grade || ''}`, 'المادة : رياضيات', `الزمن : ${hasAr(m.time) ? m.time : 'ساعتان ونصف'}`, `التاريخ :      /      / ${yr}هـ`]))]),
-    R([Cc(P([T(`اختبار نهائي الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} ( الدور الأول ) للعام الدراسي ${yr}هـ${FORMS.length > 1 && m.form === 'B' ? ' — الاختبار البديل' : ''}`, { b: true })], { align: CEN, after: 0 }), { span: 3 })]),
+    R([Cc(P([T(`اختبار نهائي الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} ( ${roundAr(m)} ) للعام الدراسي ${yr}هـ${isAltM(m) ? ' — الاختبار البديل' : ''}`, { b: true })], { align: CEN, after: 0 }), { span: 3 })]),
   ]));
   const B = (t) => Cc(P([T(t, { b: true })], { align: CEN, after: 0 })); const E = (o = {}) => Cc(P('', { after: 0 }), o);
   k.push(Tb([1300, 850, 1300, 1700, 1100, 1700, 1050, 1700], [R([B('الدرجة رقمًا'), B('٤٠'), B('الدرجة كتابة'), E(), B('المصحح'), E(), B('المراجع'), E()], { h: 420 }), R([E({ span: 4 }), B('التوقيع'), E(), B('التوقيع'), E()], { h: 420 })]));
