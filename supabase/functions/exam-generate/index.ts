@@ -354,11 +354,13 @@ function parseLoose(raw: string): any {
   return null;
 }
 
-async function callGemini(prompt: string, deadlineMs: number, temp = 0.9): Promise<string | null> {
+// exclude: مفاتيح جُرّبت في هذا الطلب وأعطت رداً غير صالح — نبدأ بغيرها
+async function callGemini(prompt: string, deadlineMs: number, temp = 0.9, used?: Set<string>): Promise<string | null> {
   const n = GEMINI_KEYS.length;
   if (!n) return null;
   const start = Math.floor(Math.random() * n);
-  const keys = Array.from({ length: n }, (_, i) => GEMINI_KEYS[(start + i) % n]);
+  const all = Array.from({ length: n }, (_, i) => GEMINI_KEYS[(start + i) % n]);
+  const keys = used && used.size < n ? [...all.filter((k) => !used.has(k)), ...all.filter((k) => used.has(k))] : all;
   const deadline = Date.now() + deadlineMs;
   for (const model of MODELS) {
     let skipModel = false;
@@ -384,7 +386,7 @@ async function callGemini(prompt: string, deadlineMs: number, temp = 0.9): Promi
         }
         const data = await resp.json();
         const text = (data?.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text || "").join("");
-        if (text) return text;
+        if (text) { used?.add(keys[i]); return text; }
       } catch (e) {
         console.error("Gemini (" + model + ") threw: " + (e instanceof Error ? e.name : "error"));
         if (e instanceof Error && e.name === "AbortError") skipModel = true;
@@ -422,13 +424,19 @@ const handleRequest = async (req: Request): Promise<Response> => {
   if (!prompt) return jsonResponse({ detail: "Bad request", code: "bad_request" }, 400);
   if (!GEMINI_KEYS.length) return jsonResponse({ failed: true, reason: "not_configured" });
 
-  const raw = await callGemini(prompt, 95000, section === "grammar_review" || section === "math_review" ? 0.1 : section === "math" ? 0.7 : 0.95);
-  if (!raw) return jsonResponse({ failed: true, reason: "no_answer" });
-  const v = parseLoose(raw);
-  if (!v) {
-    console.error("exam-generate unparsable section=" + section + " len=" + raw.length + " head=" + raw.slice(0, 400).replace(/\s+/g, " "));
-    return jsonResponse({ failed: true, reason: "unparsable" });
+  // رد غير صالح؟ نعيد فوراً بمفتاح آخر (حتى ٣ محاولات ضمن المهلة)
+  const temp = section === "grammar_review" || section === "math_review" ? 0.1 : section === "math" ? 0.7 : 0.95;
+  const t0 = Date.now(); const used = new Set<string>();
+  let v: any = null; let got = false;
+  for (let attempt = 0; attempt < 3 && !v; attempt++) {
+    const left = 110000 - (Date.now() - t0);
+    if (left < 15000) break;
+    const raw = await callGemini(prompt, Math.min(95000, left), temp, used);
+    if (!raw) break;
+    got = true; v = parseLoose(raw);
+    if (!v) console.error("exam-generate unparsable section=" + section + " attempt=" + attempt + " len=" + raw.length + " head=" + raw.slice(0, 300).replace(/\s+/g, " "));
   }
+  if (!v) return jsonResponse({ failed: true, reason: got ? "unparsable" : "no_answer" });
   const items = Array.isArray(v) ? v : Array.isArray(v.items) ? v.items : undefined;
   const data = !Array.isArray(v) && v.data && typeof v.data === "object" ? v.data : (!Array.isArray(v) && !v.items && (v.title || v.lines || v.mcq) ? v : undefined);
   return jsonResponse({ items, data });

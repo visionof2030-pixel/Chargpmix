@@ -673,6 +673,7 @@ ul.pts li.no{color:var(--warn)}
 .pvp{margin:0 auto 6px;position:relative;overflow:hidden;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 .pvp .pg{position:absolute;top:0;left:0;width:210mm;height:297mm;transform-origin:0 0;background:#fff;overflow:hidden}
 .pvp .pgin{position:absolute;overflow:hidden}
+.pvp .pgfr{position:absolute;inset:0;border:1.6px solid #000;pointer-events:none;z-index:2}.pvp .pgfr.dbl{border:3px double #000}
 .pvp .pgin > .sheet{position:absolute;top:0;left:0;margin:0}
 .pvn{text-align:center;color:#ece8dd;font-size:12.5px;font-weight:600;margin:0 0 18px}
 .pvmeasure{position:absolute;left:-10000px;top:0;visibility:hidden}
@@ -1548,17 +1549,25 @@ function buildBlueprint(units, p, exclude) {
 }
 
 // ===================== التوليد =====================
+// طلب التوليد: إن فشل (رد غير صالح أو انقطاع) نعيده فوراً — كل محاولة يبدأها الخادم بمفتاح مختلف
+async function genInvoke(body, tries = 3) {
+  let last = null;
+  for (let a = 0; a < tries; a++) {
+    const { data, error } = await sb.functions.invoke('exam-generate', { body });
+    if (error) {
+      let code = ''; try { const j = await error.context.json(); code = j.code || j.detail || ''; } catch {}
+      if (code === 'forbidden' || code === 'auth') throw new Error(code === 'forbidden' ? 'غير مسموح' : 'انتهت الجلسة — سجّل الدخول من جديد');
+      last = new Error('تعذّر الاتصال'); continue;
+    }
+    if (data && !data.failed) return data;
+    last = new Error('تعذّر التوليد، حاول مرة أخرى');
+  }
+  throw last;
+}
 async function callSection(section, items, ctx, meta) {
   const p = meta || (EXAM ? EXAM.meta : prefs());
   const body = { section, grade: C[p.grade].name + ' (' + GRADE_EN[p.grade] + ')', term: p.term, difficulty: p.diff, items, ctx: { ...extraCtx(section, p), ...(ctx || {}), nopts: opts3(p.tmpl) ? 3 : 4 } };
-  const { data, error } = await sb.functions.invoke('exam-generate', { body });
-  if (error) {
-    let code = '';
-    try { const j = await error.context.json(); code = j.code || j.detail || ''; } catch {}
-    throw new Error(code === 'forbidden' ? 'غير مسموح' : code === 'auth' ? 'انتهت الجلسة — سجّل الدخول من جديد' : 'تعذّر الاتصال');
-  }
-  if (!data || data.failed) throw new Error('تعذّر التوليد، حاول مرة أخرى');
-  return data;
+  return genInvoke(body);
 }
 const norm = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
 function normMCQ(raw, spec, n = NOPTS()) {
@@ -2556,8 +2565,9 @@ async function renderPreview0() {
   await Promise.race([Promise.all(imgs), new Promise((r) => setTimeout(r, 3000))]);
   if (seq !== PV_SEQ) { meas.remove(); return; }
   paginate(meas, g.pageH);
-  const n = Math.max(1, Math.ceil((meas.scrollHeight - 8) / g.pageH)); const inner = meas.innerHTML; meas.remove();
-  body.innerHTML = Array.from({ length: n }, (_, i) => `<div class="pvp"><div class="pg"><div class="pgin" style="top:${g.m[0]}mm;left:${g.m[3]}mm;width:${g.iw}px;height:${g.pageH}px"><div style="position:absolute;top:${-i * g.pageH}px;left:0;width:${g.iw}px">${inner}</div></div></div></div><div class="pvn">صفحة ${i + 1} من ${n}</div>`).join('');
+  // هامش صغير: عبارة الختام أسفل الصفحة لا تفتح صفحة فارغة
+  const n = Math.max(1, Math.ceil((meas.scrollHeight - 24) / g.pageH)); const inner = meas.innerHTML; meas.remove();
+  body.innerHTML = Array.from({ length: n }, (_, i) => `<div class="pvp"><div class="pg"><div class="pgin" style="top:${g.m[0]}mm;left:${g.m[3]}mm;width:${g.iw}px;height:${g.pageH}px"><div style="position:absolute;top:${-i * g.pageH}px;left:0;width:${g.iw}px">${inner}</div>${isMath() ? `<div class="pgfr${isPrim() ? ' dbl' : ''}"></div>` : ''}</div></div></div><div class="pvn">صفحة ${i + 1} من ${n}</div>`).join('');
   $('pvCount').textContent = n === 1 ? 'صفحة واحدة' : n === 2 ? 'صفحتان' : n <= 10 ? `${n} صفحات` : `${n} صفحة`;
   fitPreview();
 }
@@ -2623,17 +2633,19 @@ function arabicToImages(html) {
 // تقسيم الصفحات: يمر على وحدات الورقة بالترتيب؛ أي وحدة (سؤال مع خياراته، كتلة توصيل/صور، عنوان مع أول فقرة)
 // تعبر حدّ الصفحة تُنقل كاملة للصفحة التالية، وصفحة نموذج الإجابة تبدأ دائماً بصفحة جديدة.
 function paginate(root, pageH) {
-  const sel = '.keypage, .keep, .pi, table.at, table.xq, table.xr, .mqh, table.mq, table.mtf, .mes, .mend, .match, .passage, .box, .qhead, .ash, table.ak, .kmodel, .endsig';
+  const sel = '.keypage, .keep, .pi, table.at, table.xq, table.xr, .mqh, table.mq, table.mtf, .mes, .mend, .match, .passage, .box, .qhead, .ash, table.ak, .kmodel, .endsig, .pend, .pq, .pqh, table.ptf, .pfl, .pvs, .pwd';
   const base = () => root.getBoundingClientRect().top;
   root.querySelectorAll(sel).forEach((el) => {
     const r = el.getBoundingClientRect(); const b0 = base();
-    const top = r.top - b0; const bot = r.bottom - b0; const rem = top % pageH;
+    const top = r.top - b0; let bot = r.bottom - b0; const rem = top % pageH;
+    // عنوان السؤال لا يبقى وحده أسفل الصفحة: يُحسب مع أول كتلة بعده
+    if ((el.classList.contains('pqh') || el.classList.contains('mqh')) && el.nextElementSibling) { const nb = el.nextElementSibling.getBoundingClientRect(); if (nb.height < pageH / 3) bot = Math.max(bot, nb.bottom - b0); }
     let pad = 0;
     if (el.classList.contains('keypage')) { if (rem > 14) pad = pageH - rem + 6; }
-    else if (el.classList.contains('endsig')) { // أسفل الصفحة الحالية، أو أسفل التالية إن لم يتسع
-      const h = r.height + 6; pad = rem + h <= pageH ? pageH - rem - h : (pageH - rem) + (pageH - h);
+    else if (el.classList.contains('endsig') || el.classList.contains('mend') || el.classList.contains('pend')) { // أسفل الصفحة الحالية، أو أسفل التالية إن لم يتسع
+      const h = r.height + (el.classList.contains('endsig') ? 14 : 40); // هامش أمان حتى لا تنتقل للصفحة التالية عند الطباعة pad = rem + h <= pageH ? pageH - rem - h : (pageH - rem) + (pageH - h);
     }
-    else if (r.height <= pageH - 6 && Math.floor(top / pageH) !== Math.floor((bot - 1) / pageH)) pad = pageH - rem + 6;
+    else if (bot - top <= pageH - 6 && Math.floor(top / pageH) !== Math.floor((bot - 1) / pageH)) pad = pageH - rem + 6;
     if (pad > 0) { const d = document.createElement('div'); d.style.height = pad + 'px'; el.parentNode.insertBefore(d, el); }
   });
 }
@@ -3461,13 +3473,7 @@ const mText = (s) => mfix(s).replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1/$2')
 async function mathCall(section, items, ctx, p) {
   const s = MATH_SPECS[mspecKey(p)];
   const body = { section, grade: s ? s.grade : '', term: p.term === '2' ? 'الثاني' : 'الأول', difficulty: p.diff, items, ctx: { names: [...pick(['محمد', 'خالد', 'فهد', 'سعد', 'عبدالله', 'فيصل', 'تركي', 'ناصر', 'سلمان', 'يوسف'], 3), ...pick(['سارة', 'نورة', 'ريم', 'هند', 'لمى', 'جود', 'مها', 'أمل'], 3)], ...(ctx || {}) } };
-  const { data, error } = await sb.functions.invoke('exam-generate', { body });
-  if (error) {
-    let code = ''; try { const j = await error.context.json(); code = j.code || j.detail || ''; } catch {}
-    throw new Error(code === 'forbidden' ? 'غير مسموح' : code === 'auth' ? 'انتهت الجلسة — سجّل الدخول من جديد' : 'تعذّر الاتصال');
-  }
-  if (!data || data.failed) throw new Error('تعذّر التوليد، حاول مرة أخرى');
-  return data;
+  return genInvoke(body);
 }
 const mspecOut = (it) => ({ kind: it.kind, ch: it.ch, chTitle: it.chTitle, lesson: it.lesson, obj: it.obj, lv: it.lv, mk: it.mk, graph: !!it.graph, ref: it.ref || '' });
 const mSame = (a, b) => mfix(a).replace(/\s+/g, '') === mfix(b).replace(/\s+/g, '');
@@ -3543,13 +3549,20 @@ async function mathReview(list, p) {
     return bad;
   };
   let bad = apply(await ask(list.map((_, i) => i)));
-  if (bad.length) { // إعادة توليد الفقرات المرفوضة مرة واحدة ثم مراجعتها
+  for (let round = 0; round < 3 && bad.length; round++) { // الفقرات المرفوضة تُعاد فوراً (حتى ٣ مرات) ثم تُراجع من جديد
     const specs = bad.map(({ k }) => mspecOut(list[k]));
     try {
       const r = await mathCall('math', specs, { avoid: bad.map(({ k }) => mText(list[k].q || list[k].s)) }, p);
-      bad.forEach(({ k }, j) => { const old = list[k]; list[k] = { ...mNorm((r.items || [])[j], { ...old, warn: false }), ci: old.ci, li: old.li, page: old.page }; });
-      bad = apply(await ask(bad.map((b) => b.k))).map((b) => b);
-    } catch { /* نُبقي الأصل */ }
+      const keep = list.slice();
+      bad.forEach(({ k }, j) => { const old = list[k]; const it = mNorm((r.items || [])[j], { ...old, warn: false }); if (!it.warn) list[k] = { ...it, ci: old.ci, li: old.li, page: old.page }; });
+      const res = await ask(bad.map((b) => b.k));
+      const still = apply(res);
+      // لم تُراجَع (تعذّر الاتصال)؟ نُبقي الأصل
+      res.forEach(({ k, v }) => { if (v.skip) { list[k] = keep[k]; still.push(bad.find((x) => x.k === k)); } });
+      bad = still;
+    } catch { break; }
+  }
+  if (bad.length) {
     bad.forEach(({ k, why }) => { list[k].warn = true; list[k].why = 'راجِع هذه الفقرة: ' + (why || 'لم تجتز المراجعة الثانية'); });
   }
   return list;
@@ -3561,6 +3574,15 @@ async function mathRun(ex, bp, avoid, onProg) {
     const out = []; const chunks = []; for (let i = 0; i < specs.length; i += 10) chunks.push(specs.slice(i, i + 10));
     const rs = await Promise.all(chunks.map(async (c) => { for (let a = 0; a < 2; a++) { try { return await mathCall('math', c.map(mspecOut), av(kind), p); } catch (e) { if (a) throw e; } } }));
     rs.forEach((r, ci) => chunks[ci].forEach((s, j) => out.push(mNorm((r.items || [])[j], s))));
+    // فقرات ناقصة (بلا إجابة أو بلا رسم…) تُعاد فوراً بطلب جديد، حتى مرتين
+    for (let round = 0; round < 2; round++) {
+      const miss = out.map((it, i) => (it.warn && it.kind !== 'calc' ? i : -1)).filter((i) => i >= 0);
+      if (!miss.length) break;
+      try {
+        const r = await mathCall('math', miss.map((i) => mspecOut(specs[i])), av(kind), p);
+        miss.forEach((i, j) => { const it = mNorm((r.items || [])[j], specs[i]); if (!it.warn) out[i] = it; });
+      } catch { break; }
+    }
     return out;
   };
   const errors = [];
@@ -3799,14 +3821,19 @@ function mathReference() {
 // ----- PDF: عبر نافذة الطباعة (تحفظ الخط العربي وترتيبه كما هو) -----
 function mathPrint() {
   const parts = exportParts(); const css = MATH_SHEET_CSS;
-  const body = parts.map((pt, i) => `<div class="msheet${isPrimF(pt.f) ? ' prim' : ''}"${i ? ' style="break-before:page"' : ''}>${withForm(pt.f, () => gz(mathBody(pt.ka)))}</div>`).join('');
-  const fr = document.createElement('iframe'); fr.style.cssText = 'position:fixed;width:0;height:0;border:0;left:-9999px';
+  const body = `<div class="mframe${parts.some((pt) => isPrimF(pt.f)) ? ' dbl' : ''}"></div>` + parts.map((pt, i) => `<div class="msheet${isPrimF(pt.f) ? ' prim' : ''}"${i ? ' style="break-before:page"' : ''}>${withForm(pt.f, () => gz(mathBody(pt.ka)))}</div>`).join('');
+  const g = pvGeom(); const fr = document.createElement('iframe'); fr.style.cssText = `position:fixed;width:${g.iw}px;height:${g.pageH}px;border:0;left:-9999px;top:0`;
   document.body.appendChild(fr);
   const d = fr.contentDocument; d.open();
   d.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(mathTitle())}</title><style>@page{size:A4;margin:10mm 11mm}body{margin:0;background:#fff}${css}</style></head><body>${body}</body></html>`);
   d.close();
   const go = () => { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch { toast('تعذّر فتح نافذة الطباعة.'); } setTimeout(() => fr.remove(), 60000); };
-  const imgs = [...d.images]; Promise.all(imgs.map((im) => (im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; })))).then(() => setTimeout(go, 150));
+  const imgs = [...d.images];
+  Promise.race([Promise.all(imgs.map((im) => (im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; })))), new Promise((r) => setTimeout(r, 3000))]).then(() => {
+    // نفس تقسيم المعاينة: لا سؤال ينقسم بين صفحتين، وعبارة الختام واسم المعلم أسفل آخر صفحة
+    try { d.querySelectorAll('.msheet').forEach((sh) => paginate(sh, g.pageH)); } catch (e) { console.error(e); }
+    setTimeout(go, 150);
+  });
   toast('اختر «حفظ بتنسيق PDF» في نافذة الطباعة لتنزيل الملف.', 6000);
 }
 function mathFileBase() { // اسم الملف بحروف لاتينية (بعض المتصفحات تتجاهل الاسم العربي للتنزيل)
@@ -3910,7 +3937,9 @@ function mathDocx(D, ka) {
     if (e.nl) { const im = mNumberLineImg(); k.push(new D.Paragraph({ alignment: CEN, spacing: { before: 80, after: 80 }, children: [new D.ImageRun({ data: im.data, transformation: { width: 470, height: 52 } })] })); }
     if (n < EXAM.essay.length - 1) k.push(P('', { after: 60, border: line }));
   });
-  k.push(P([T('انتهت الأسئلة      مع تمنياتي لكم بالتوفيق والنجاح', { b: true })], { align: CEN, before: 300 }));
+  { const tch = m.teacher && hasAr(m.teacher) ? m.teacher : '';
+    k.push(new D.Paragraph({ alignment: CEN, bidirectional: true, children: [T('انتهت الأسئلة      مع تمنياتي لكم بالتوفيق والنجاح', { b: true }), ...(tch ? [new D.TextRun({ text: 'المعلم: ' + tch, bold: true, rightToLeft: true, break: 1 })] : [])],
+      frame: { type: 'alignment', width: 9000, height: tch ? 700 : 400, anchor: { horizontal: D.FrameAnchorType.MARGIN, vertical: D.FrameAnchorType.MARGIN }, alignment: { x: D.HorizontalPositionAlign.CENTER, y: D.VerticalPositionAlign.BOTTOM } } })); }
   if (ka) k.push(...mathRefDocx(D, T, runs, P, Cc, Tb, R));
   return k;
 }
@@ -4381,7 +4410,7 @@ function mathBodyP(ka) {
   if (EXAM.mcq.length) {
     h += head('اقرأ كلَّ سؤال بعناية، ثمَّ ضع دائرة حول الإجابة الصحيحة :', sum(EXAM.mcq));
     EXAM.mcq.forEach((q, i) => {
-      h += `<div class="pq"><div class="pst">${ARD(i + 1)} – ${mHTML(q.q)}${q.g ? `<div class="pg">${gSVG(q.g, { w: gW(q.g) })}</div>` : ''}</div><div class="pops">${q.options.map((o, j) => `<div class="pop${ka && q.ans === j ? ' ok' : ''}">${q.og ? gSVG(q.og[j], { w: gWo(q.og[j]) }) : mHTML(o)}</div>`).join('')}</div></div>`;
+      h += `<div class="pq"><div class="pst">${ARD(i + 1)} – ${mHTML(q.q)}${q.g ? `<div class="pgr">${gSVG(q.g, { w: gW(q.g) })}</div>` : ''}</div><div class="pops">${q.options.map((o, j) => `<div class="pop${ka && q.ans === j ? ' ok' : ''}">${q.og ? gSVG(q.og[j], { w: gWo(q.og[j]) }) : mHTML(o)}</div>`).join('')}</div></div>`;
     });
   }
   if (EXAM.tf.length) {
@@ -4405,14 +4434,15 @@ function mathBodyP(ka) {
   return h;
 }
 const PRIM_CSS = `
-.msheet.prim{border:3px double #000}
+.msheet.prim{border:0}
+.mframe.dbl{border:3px double #000}
 .msheet .pqh{display:flex;justify-content:space-between;align-items:center;margin:12px 0 8px;break-after:avoid;page-break-after:avoid}
 .msheet .pqh>span:first-child b{background:#e6e6e6;padding:0 4px}
 .msheet .pmk{display:inline-flex;flex-direction:column;border:1.3px solid #000;border-radius:8px;min-width:58px;text-align:center;font-weight:700;flex-shrink:0}
 .msheet .pmk span:first-child{border-bottom:1.3px solid #000;padding:0 6px}.msheet .pmk span:last-child{height:20px}
 .msheet .pq{break-inside:avoid;page-break-inside:avoid;margin-bottom:8px}
 .msheet .pst{font-weight:700;margin-bottom:5px}
-.msheet .pg{text-align:center;margin:4px 0}
+.msheet .pgr{text-align:center;margin:4px 0}
 .msheet .pops{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .msheet .pop{border:1.3px solid #000;border-radius:12px;text-align:center;padding:5px 4px;min-height:34px;display:flex;align-items:center;justify-content:center}
 .msheet .pop.ok{border:2.5px solid #c00000;color:#c00000;font-weight:700}
@@ -4464,13 +4494,16 @@ function mathDocxPrim(D, ka, k, h) {
     k.push(P(ka ? [T(`${ARD(w.a)} ${w.op === '+' ? '+' : '−'} ${ARD(w.b)} = ${ARD(w.answer)} ${w.unit || ''}`, { red: true, b: true, size: 28 })] : [T(`..........  ◯  ..........  =  ..........  ${w.unit || ''}`, { size: 28 })], { indent: { right: 600 }, after: 120 }));
   });
   k.push(gap(240));
-  k.push(Tb([3000, 4700, 3000], [R([Cc([P([T('معلم المادة', { b: true })], { align: CEN, after: 0 }), P(EXAM.meta.teacher && hasAr(EXAM.meta.teacher) ? EXAM.meta.teacher : '..................', { align: CEN, after: 0 })], { borders: NONE }), Cc(P([T('انتهت الأسئلة يا أبطال', { b: true, size: 28 })], { align: CEN, after: 0 })), Cc(P('', { after: 0 }), { borders: NONE })])]));
+  k.push(new D.Table({ visuallyRightToLeft: true, layout: D.TableLayoutType.FIXED, width: { size: 10700, type: D.WidthType.DXA }, columnWidths: [3000, 4700, 3000],
+    float: { horizontalAnchor: 'margin', verticalAnchor: 'margin', relativeHorizontalPosition: 'center', relativeVerticalPosition: 'bottom', overlap: 'never' }, rows: [R([Cc([P([T('معلم المادة', { b: true })], { align: CEN, after: 0 }), P(EXAM.meta.teacher && hasAr(EXAM.meta.teacher) ? EXAM.meta.teacher : '..................', { align: CEN, after: 0 })], { borders: NONE }), Cc(P([T('انتهت الأسئلة يا أبطال', { b: true, size: 28 })], { align: CEN, after: 0 })), Cc(P('', { after: 0 }), { borders: NONE })])] }));
+  k.push(P('', { after: 0 })); // فقرة مرساة للجدول العائم في الصفحة نفسها
   return k;
 }
 
 // ورقة الرياضيات: نفس القالب في المعاينة والطباعة
 const MATH_SHEET_CSS = `
-.msheet{direction:rtl;text-align:right;color:#000;background:#fff;font-family:'Traditional Arabic','Simplified Arabic',Arial,Tahoma,sans-serif;font-size:12.5pt;line-height:1.55;border:1.6px solid #000;padding:8px 10px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.mframe{position:fixed;top:0;left:0;right:0;bottom:0;border:1.6px solid #000;pointer-events:none}
+.msheet{direction:rtl;text-align:right;color:#000;background:#fff;font-family:'Traditional Arabic','Simplified Arabic',Arial,Tahoma,sans-serif;font-size:12.5pt;line-height:1.55;border:0;padding:8px 10px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .msheet *{box-sizing:border-box}
 .msheet table{border-collapse:collapse;width:100%}
 .msheet td,.msheet th{border:1.2px solid #000;padding:3px 6px;vertical-align:middle}
