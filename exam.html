@@ -909,7 +909,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
             <select id="mgrade"><option value="p1">الأول الابتدائي</option><option value="p2">الثاني الابتدائي</option><option value="p3">الثالث الابتدائي</option><option value="g4">الرابع الابتدائي</option><option value="g5">الخامس الابتدائي</option><option value="g6">السادس الابتدائي</option><option value="m1">الأول المتوسط</option><option value="m2">الثاني المتوسط</option><option value="m3" selected>الثالث المتوسط</option></select>
           </label>
           <label class="f" id="agradeF" hidden>الصف
-            <select id="agrade"><option value="p1" disabled>الأول الابتدائي — قريباً</option><option value="p2" disabled>الثاني الابتدائي — قريباً</option><option value="p3" disabled>الثالث الابتدائي — قريباً</option><option value="g4">الرابع الابتدائي</option><option value="g5">الخامس الابتدائي</option><option value="g6">السادس الابتدائي</option><option value="m1" selected>الأول المتوسط</option><option value="m2">الثاني المتوسط</option><option value="m3">الثالث المتوسط</option></select>
+            <select id="agrade"><option value="p1">الأول الابتدائي</option><option value="p2">الثاني الابتدائي</option><option value="p3">الثالث الابتدائي</option><option value="g4">الرابع الابتدائي</option><option value="g5">الخامس الابتدائي</option><option value="g6">السادس الابتدائي</option><option value="m1" selected>الأول المتوسط</option><option value="m2">الثاني المتوسط</option><option value="m3">الثالث المتوسط</option></select>
           </label>
           <label class="f" id="gradeF">الصف
             <select id="grade"><option value="wc3">ثالث ابتدائي — We Can! 3</option><option value="tg1">رابع ابتدائي — Top Goal 1</option><option value="tg2">خامس ابتدائي — Top Goal 2</option><option value="tg3">سادس ابتدائي — Top Goal 3</option><option value="sg1">أول متوسط — Super Goal 1</option><option value="sg2">ثاني متوسط — Super Goal 2</option><option value="sg3">ثالث متوسط — Super Goal 3</option></select>
@@ -3571,12 +3571,15 @@ function arImg(w) {
   for (const x of [k, k2]) { if (AR_PIC[x]) return AR_PIC[x]; const a = AR_PIC_ALIAS[x]; if (a && PIC_LIB[a]) return PIC_LIB[a]; }
   return '';
 }
-const AR_COMP = { read: 'فهم المقروء', cls: 'الصنف اللغوي', gram: 'الوظيفة النحوية', style: 'الأسلوب اللغوي', spell: 'الرسم الإملائي', hand: 'الرسم الكتابي' };
+Object.assign(AR_SPECS, {"p1-1":{"grade":"الأول الابتدائي","subj":"لغتي","comps":{"read":{"mk":15,"lessons":[{"n":"القراءة","k":["تحديد الحروف المدروسة بحركاتها القصيرة والطويلة وبأشكالها المختلفة","ربط الكلمة بالكلمة المماثلة لها أو بالحرف المناسب","ربط الكلمة بالصورة المناسبة"],"a":["تكوين كلمات ذات معنى من الحروف المدروسة","رسم دائرة حول الحروف المعطاة","التمييز بين الأصوات القصيرة والأصوات الطويلة"],"r":["تحليل كلمات دُرست جميع حروفها إلى مقاطع وأصوات","تصنيف كلمات وفق الحرف الأول منها"]}]},"struct":{"mk":13,"lessons":[{"n":"الأساليب والتراكيب اللغوية","k":["تحديد اسمي الإشارة (هذا، هذه)","تحديد الضمائر (أنا، نحن، أنت، أنتِ، هو، هي)","تحديد الجملة الاسمية والجملة الفعلية"],"a":["استخدام اسمي الإشارة (هذا، هذه)","استخدام الضمائر","استخدام الجملة الاسمية والجملة الفعلية","استخدام أسلوب النفي بـ(لا)","استخدام أسلوب النهي بـ(لا)","ترتيب كلمات لتكوين جملة مفيدة"],"r":[]}]},"write":{"mk":12,"lessons":[{"n":"الكتابة","k":[],"a":["إكمال كتابة كلمات تنتهي بتاء مفتوحة أو مربوطة","استخراج الحرف المشترك بين عدة كلمات","ترتيب الحروف المدروسة لتكوين كلمة ذات معنى ثم كتابتها","كتابة الحروف المستهدفة بحركاتها القصيرة والطويلة (خط وإملاء اختباري)","كتابة كلمات مركبة من الحروف المدروسة (إملاء اختباري)"],"r":[]}]}}},"p2-1":{"grade":"الثاني الابتدائي","subj":"لغتي","comps":{"read":{"mk":15,"lessons":[{"n":"الفهم القرائي","k":["الإجابة عن أسئلة مباشرة من النص","تحديد معنى كلمة وضدها من النص","تحديد الشخصيات والأماكن في النص"],"a":["استخراج كلمات من النص تحوي ظواهر صوتية (المد، التنوين، الشدة، ال الشمسية والقمرية)","ترتيب أحداث النص"],"r":["استنتاج القيم من النص","اقتراح عنوان للنص"]}]},"struct":{"mk":13,"lessons":[{"n":"الأساليب والتراكيب اللغوية","k":["تحديد أسلوب النهي والاستفهام والدعاء والتأكيد","تحديد المفرد والمثنى والجمع"],"a":["استخدام الفعل المناسب للضمير","تصنيف الكلمات إلى مفرد ومثنى وجمع","ترتيب كلمات لتكوين جملة مفيدة"],"r":["التمييز بين الأساليب اللغوية في جمل معطاة"]}]},"write":{"mk":12,"lessons":[{"n":"الكتابة والإملاء والخط","k":["تحديد الكتابة الإملائية الصحيحة للكلمة"],"a":["تحليل الكلمات إلى مقاطع ثم تركيبها","كتابة عبارة بخط النسخ","كتابة ما يُملى (التاء المربوطة والمفتوحة، التنوين، ال الشمسية والقمرية)"],"r":[]}]}}},"p3-1":{"grade":"الثالث الابتدائي","subj":"لغتي","comps":{"read":{"mk":11,"lessons":[{"n":"الفهم والاستيعاب","k":["الإجابة عن أسئلة مباشرة من النص","تحديد معنى الكلمة وضدها","تحديد الشخصيات والأماكن"],"a":["استنتاج الفكرة الرئيسة","الربط بين الأحداث وأسبابها"],"r":["استنتاج القيم والسلوكات","الحكم على تصرفات الشخصيات"]}]},"struct":{"mk":12,"lessons":[{"n":"التراكيب اللغوية","k":["تحديد المفرد والمثنى والجمع والمذكر والمؤنث","تحديد أساليب التعجب والاستفهام والتفضيل","تحديد أدوات الاستفهام"],"a":["استخراج كلمات تحوي ظواهر (تاء مربوطة، مد، لام قمرية وشمسية، حرف مضعف)","تحويل الكلمة (مفرد/مثنى/جمع، الماضي إلى مضارع)","تصنيف كلمات حسب نوعها","إكمال جملة بكلمة مناسبة حسب المطلوب"],"r":["تصويب الخطأ في جملة","حذف مفردة من جملة دون تغير المعنى"]}]},"write":{"mk":5,"lessons":[{"n":"التعبير الكتابي","k":[],"a":["ترتيب كلمات لتكوين جملة مفيدة","إكمال جملة بكلمة مناسبة حسب المطلوب"],"r":[]}]},"dict":{"mk":7,"lessons":[{"n":"الإملاء","k":[],"a":["كتابة ما يُملى: التاء المربوطة والمفتوحة، الألف المقصورة والممدودة، التنوين، اللام الشمسية والقمرية"],"r":[]}]},"hand":{"mk":5,"lessons":[{"n":"الخط","k":[],"a":["كتابة عبارة بخط النسخ مع مراعاة قواعده"],"r":[]}]}}}});
+const AR_COMP = { read: 'فهم المقروء', cls: 'الصنف اللغوي', gram: 'الوظيفة النحوية', style: 'الأسلوب اللغوي', spell: 'الرسم الإملائي', hand: 'الرسم الكتابي', struct: 'التراكيب اللغوية', write: 'الكتابة', dict: 'الإملاء' };
 const AR_LANG = ['cls', 'gram', 'style', 'spell'];
 const AR_LVN = { k: 'معرفة', a: 'تطبيق', r: 'استدلال' };
 const AR_GRADES = [['p1', 'الأول الابتدائي'], ['p2', 'الثاني الابتدائي'], ['p3', 'الثالث الابتدائي'], ['g4', 'الرابع الابتدائي'], ['g5', 'الخامس الابتدائي'], ['g6', 'السادس الابتدائي'], ['m1', 'الأول المتوسط'], ['m2', 'الثاني المتوسط'], ['m3', 'الثالث المتوسط']];
 // محاور الوحدات في كتاب الطالب (لموضوعات نصوص القراءة)
 const AR_THEMES = {
+  p2: ['أقاربي وصلة الرحم', 'أصدقائي وجيراني', 'وطني السعودية (مكة المكرمة والمدينة المنورة، العلم، اليوم الوطني)', 'محاصيل من بلادي (القمح، النخلة)'],
+  p3: ['التعامل مع الآخرين وأخلاق المسلم', 'وسائل الاتصالات والسفر', 'ربوع بلادي (المدن والمصايف والمعالم)', 'العمل والتعاون'],
   g4: ['صحتي وبيئتي (الصحة والغذاء والنظافة)', 'حماية البيئة والتصحر والتلوث', 'رحلة وفوائدها ومشاهدات من الطبيعة'],
   g5: ['أخلاق وفضائل (الصدق والأمانة والوفاء)', 'الصداقة والتعاون وحسن الجوار', 'الرفق بالحيوان وفعل الخير'],
   g6: ['قدوات ومثل عليا من الصحابة والصحابيات', 'أعلام المسلمين وإسهاماتهم', 'قدوات معاصرة في خدمة الوطن'],
@@ -3584,7 +3587,7 @@ const AR_THEMES = {
   m2: ['التقنيات الحديثة ووسائل الاتصال وآدابها', 'القيم والأخلاق (الصدق، الأمانة، آداب الضيافة)', 'أعلام سابقون من الصحابة والقادة'],
   m3: ['الحقوق والواجبات (حقوق ذوي الإعاقة، حقوق المرضى)', 'أعلام معاصرون من المملكة', 'الأمن والازدهار والعمل التطوعي'],
 };
-const AR_MODELS = { A: 'النموذج الأول — حسب المهارات', B: 'النموذج الثاني — حسب الأسئلة', T: 'النموذج الثاني — ثلاثة أسئلة' };
+const AR_MODELS = { A: 'النموذج الأول', B: 'النموذج الثاني — حسب الأسئلة', T: 'النموذج الثاني' };
 const arPrimG = (g) => /^[gp]/.test(g || '');
 const arModelOf = (p) => (arPrimG(p.agrade) ? (p.model === 'B' ? 'T' : p.model === 'T' ? 'T' : 'A') : (p.model === 'T' ? 'B' : p.model || 'A'));
 const AR_ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع'];
@@ -3629,6 +3632,7 @@ function arSplit(spec, comps, n) {
 // ----- مخطط الاختبار حسب النموذج -----
 // السؤال: { t: عنوان، skill، mk، parts:[{ kind, head, nopts, items:[spec] }] }
 function arPlan(p) {
+  if (/^p/.test(p.agrade)) return arPlanP(p);
   const spec = aspecOf(p); if (!spec) return null;
   const pick = arPicker(spec); const S = (comp, kind, mk = 1, nopts) => ({ ...pick(comp, kind === 'tf' || kind === 'mcq' ? null : (lv) => lv !== 'k'), kind, mk, nopts });
   const M = (c) => (spec.comps[c] ? spec.comps[c].mk : 0); const Q = [];
@@ -3666,6 +3670,7 @@ async function arCall(section, items, ctx, p) {
 }
 const arT = (s) => String(s ?? '').replace(new RegExp('\u0645\u0648\u0642\u0639\\s*\u0645\u0646\u0647\u062c\u064a|\u0645\u0646\u0647\u062c\u064a\\.?\u0643\u0648\u0645|\u006d\u006e\u0068\u0061\u006a\u0069(\\.com)?', 'gi'), '').replace(/\s+/g, ' ').trim(); // لا أسماء مواقع في الورقة
 function arNorm(raw, spec) {
+  if (AR_AI_P.has(spec.kind)) return arNormP(raw, spec);
   const r = raw || {}; const base = { ...spec, warn: false, why: '' };
   if (spec.kind === 'mcq') {
     const n = spec.nopts || 4; let options = (Array.isArray(r.options) ? r.options : []).map(arT).filter(Boolean).slice(0, n);
@@ -3685,8 +3690,10 @@ async function arRun(ex, avoid, onProg) {
   const theme = shuffle(AR_THEMES[p.agrade] || ['قيم ومعارف عامة'])[0];
   const errors = [];
   const rd = Q.flatMap((q) => q.parts.filter((pt) => pt.kind === 'read'));
-  const lang = Q.flatMap((q) => q.parts.filter((pt) => ['mcq', 'tf', 'do'].includes(pt.kind)));
+  const dep = (pt) => ['seq', 'qa'].includes(pt.kind) || (pt.kind === 'ext' && !pt.items[0].own);
+  const lang = Q.flatMap((q) => q.parts.filter((pt) => ['mcq', 'tf', 'do', 'syl', 'arrw', 'fc', 'sty', 'cl', 'ext'].includes(pt.kind) && !dep(pt)));
   const ext = Q.flatMap((q) => q.parts.filter((pt) => ['dict', 'hand'].includes(pt.kind)));
+  const deps = Q.flatMap((q) => q.parts.filter(dep));
   const fill = (pt, r) => { pt.items = pt.items.map((s, j) => arNorm((r.items || [])[j], s)); };
   const job = async (k, fn) => { try { await fn(); st[k] = 'ok'; } catch (e) { st[k] = 'err'; errors.push(e.message); } onProg && onProg(st); };
   await Promise.all([
@@ -3695,14 +3702,15 @@ async function arRun(ex, avoid, onProg) {
       const d = r.data || {}; pt.title = arT(d.title); pt.paras = (Array.isArray(d.paragraphs) ? d.paragraphs : String(d.text || '').split(/\n+/)).map(arT).filter(Boolean);
       pt.items = pt.items.map((s, j) => arNorm((d.mcq || [])[j], s));
     } }),
-    job('alang', async () => { await Promise.all(lang.map(async (pt) => { for (let i = 0; i < pt.items.length; i += 10) { const part = pt.items.slice(i, i + 10); const r = await arCall('arabic', part.map(arSpecOut), { avoid: (avoid && avoid[pt.kind]) || [] }, p); part.forEach((s, j) => { pt.items[i + j] = arNorm((r.items || [])[j], s); }); } })); }),
-    job('aext', async () => { await Promise.all(ext.map(async (pt) => { const r = await arCall('arabic', pt.items.map(arSpecOut), { theme }, p); fill(pt, r); })); }),
+    job('alang', async () => { await Promise.all(lang.map(async (pt) => { for (let i = 0; i < pt.items.length; i += 10) { const part = pt.items.slice(i, i + 10); const r = await arCall('arabic', part.map(arPSpecOut), { avoid: (avoid && avoid[pt.kind]) || [] }, p); part.forEach((s, j) => { pt.items[i + j] = arNorm((r.items || [])[j], s); }); } })); }),
+    job('aext', async () => { await Promise.all(ext.map(async (pt) => { const r = await arCall('arabic', pt.items.map(arPSpecOut), { theme }, p); fill(pt, r); })); }),
   ]);
+  if (deps.length) { const ps = rd[0] ? [rd[0].title, ...(rd[0].paras || [])].join('\n') : ''; await job('alang', async () => { await Promise.all(deps.map(async (pt) => { const r = await arCall('arabic', pt.items.map(arPSpecOut), { passage: ps }, p); fill(pt, r); })); }); }
   // فقرات ناقصة: تُعاد فوراً
   for (let round = 0; round < 2; round++) {
-    const miss = []; Q.forEach((q) => q.parts.forEach((pt) => { if (pt.kind === 'read') return; pt.items.forEach((it, j) => { if (it.warn) miss.push([pt, j]); }); }));
+    const miss = []; Q.forEach((q) => q.parts.forEach((pt) => { if (pt.kind === 'read' || pt.items.some((x) => x.local) || dep(pt)) return; pt.items.forEach((it, j) => { if (it.warn) miss.push([pt, j]); }); }));
     if (!miss.length) break;
-    try { const r = await arCall('arabic', miss.map(([pt, j]) => arSpecOut(pt.items[j])), {}, p); miss.forEach(([pt, j], k) => { const n = arNorm((r.items || [])[k], pt.items[j]); if (!n.warn) pt.items[j] = n; }); } catch { break; }
+    try { const r = await arCall('arabic', miss.map(([pt, j]) => arPSpecOut(pt.items[j])), {}, p); miss.forEach(([pt, j], k) => { const n = arNorm((r.items || [])[k], pt.items[j]); if (!n.warn) pt.items[j] = n; }); } catch { break; }
   }
   st.areview = 'rev'; onProg && onProg(st);
   await arReview(ex, p);
@@ -3784,13 +3792,15 @@ async function arRegen(section, idx) {
   const pt = EXAM.ar.Q[+m[1]].parts[+m[2]]; const p = EXAM.meta;
   const host = idx != null ? document.querySelector(`.it[data-sec="${section}"][data-i="${idx}"]`) : $('sec-' + section); host?.classList.add('busy');
   try {
-    if (pt.kind === 'read') {
+    if (pt.items[0] && pt.items[0].local) { pt.items = pt.items.map((x) => ({ ...x, ...p1Local(x.kind, x.n) })); }
+    else if (pt.kind === 'read') {
       const theme = shuffle(AR_THEMES[p.agrade] || ['قيم ومعارف عامة'])[0];
       if (idx == null) { const r = await arCall('arabic_read', pt.items.map(arSpecOut), { theme, nq: pt.items.length, nopts: pt.nopts, avoid: [pt.title] }, p); const d = r.data || {}; pt.title = arT(d.title); pt.paras = (d.paragraphs || []).map(arT).filter(Boolean); pt.items = pt.items.map((s, j) => arNorm((d.mcq || [])[j], s)); }
       else { const r = await arCall('arabic_read', [arSpecOut(pt.items[idx])], { theme, nq: 1, nopts: pt.nopts, passage: [pt.title, ...pt.paras].join('\n'), avoid: [pt.items[idx].stem] }, p); const d = r.data || {}; pt.items[idx] = arNorm((d.mcq || [])[0], pt.items[idx]); }
     } else {
       const which = idx == null ? pt.items.map((_, i) => i) : [idx];
-      const r = await arCall('arabic', which.map((i) => arSpecOut(pt.items[i])), { avoid: which.map((i) => pt.items[i].stem || pt.items[i].s || '') }, p);
+      const rd0 = EXAM.ar.Q.flatMap((qq) => qq.parts.filter((x) => x.kind === 'read'))[0];
+      const r = await arCall('arabic', which.map((i) => arPSpecOut(pt.items[i])), { avoid: which.map((i) => pt.items[i].stem || pt.items[i].s || ''), passage: rd0 ? [rd0.title, ...(rd0.paras || [])].join('\n') : '' }, p);
       which.forEach((i, j) => { pt.items[i] = arNorm((r.items || [])[j], pt.items[i]); });
     }
     saveDraft(); renderEditor();
@@ -3812,11 +3822,12 @@ function arEditor() {
       else if (it.kind === 'tf') b = `${ar(P + '.s', it.s)}<div class="seg tfseg" data-atf="${P}"><button data-v="1"${it.ans ? ' class="on"' : ''}>✓ صح</button><button data-v="0"${!it.ans ? ' class="on"' : ''}>✗ خطأ</button></div>${it.ans ? '' : `<label class="f" style="margin-top:6px">التصويب (في نموذج الإجابة)${ar(P + '.fix', it.fix)}</label>`}`;
       else if (it.kind === 'do') b = `<label class="f">الجملة${ar(P + '.s', it.s)}</label><label class="f" style="margin-top:4px">المطلوب (بين القوسين)${ar(P + '.ins', it.ins)}</label><label class="f" style="margin-top:4px">الإجابة (نموذج الإجابة)${ar(P + '.answer', it.answer)}</label>`;
       else if (it.kind === 'hand') b = `<label class="f">العبارة${ar(P + '.s', it.s)}</label>`;
+      else if (AR_AI_P.has(it.kind) || it.local) { if (i && pt.items.length > 1) return; b = `<div class="msheet" style="border:0;padding:4px">${arPartHTML(pt, true) || ''}</div>`; }
       else if (it.kind === 'dict') b = `<label class="f">نص الإملاء (يُقرأ على الطلاب ويظهر في نموذج الإجابة)<textarea dir="rtl" rows="3" data-p="${P}.text">${esc(it.text)}</textarea></label>`;
       s += `<div class="it${it.warn ? ' warn' : ''}" data-sec="${sec}" data-i="${i}"><div class="it-h">${tg(it)}${rbtn(sec, i)}</div>${b}</div>`;
     });
     const mk = pt.items.reduce((a, x) => a + x.mk, 0);
-    h += secCard(sec, `${q.t} — ${q.skill}${q.parts.length > 1 ? ` (${'أبجد'[pi]})` : ''}`, ARD(mk), s || '<div class="muted">لم يُولَّد — اضغط «↻ القسم».</div>');
+    h += secCard(sec, `${q.t} — ${q.skill}${q.parts.length > 1 ? ` (${'أبجدهوزحطيك'[pi]})` : ''}`, ARD(mk), s || '<div class="muted">لم يُولَّد — اضغط «↻ القسم».</div>');
     if (!pi) nav.push(`<button data-go="${sec}">${AR_ORD[qi]}</button>`);
   }));
   $('secNav').innerHTML = nav.join('') + '<button data-go="coverage">جدول المواصفات</button>';
@@ -3865,7 +3876,7 @@ function arBody(ka) {
   EXAM.ar.Q.forEach((q) => {
     h += mQH(`${q.t} : ${q.skill}`, mDeg(q.mk));
     q.parts.forEach((pt, pi) => {
-      const L = q.parts.length > 1 ? `${'أبجد'[pi]}) ` : '';
+      const L = q.parts.length > 1 ? `${'أبجدهوزحطيك'[pi]}) ` : '';
       if (pt.kind === 'read') {
         h += `<div class="ahd">${L}${pt.head}</div><div class="apas">${pt.title ? `<div class="t">${esc(pt.title)}</div>` : ''}${(pt.paras || []).map((x) => `<p>${esc(x)}</p>`).join('')}</div>`;
         h += arMcqTable(pt.items, 0, ka);
@@ -3874,6 +3885,7 @@ function arBody(ka) {
       else if (pt.kind === 'do') h += `<div class="ahd">${L}${pt.head}</div>${pt.items.map((it, i) => `<div class="ado"><div>${ARD(i + 1)}- ${esc(it.s)} <b class="ains">( ${esc(it.ins)} )</b></div>${ka ? `<div class="mka">${esc(it.answer)}</div>` : '<div class="aln"></div>'}</div>`).join('')}`;
       else if (pt.kind === 'dict') h += `<div class="keep"><div class="ahd">${L}${pt.head}</div>${ka ? `<div class="mka adict">${esc(pt.items[0].text)}</div>` : '<div class="aln"></div>'.repeat(5)}</div>`;
       else if (pt.kind === 'hand') h += `<div class="keep"><div class="ahd">${L}${pt.head}</div><div class="ahand">${esc(pt.items[0].s)}</div>${'<div class="aln"></div>'.repeat(3)}</div>`;
+      else { const x = arPartHTML(pt, ka); if (x != null) h += `<div class="keep"><div class="ahd">${L}${pt.head}</div>${x}</div>`; }
     });
   });
   h += '<div class="mend">انتهت الأسئلة &nbsp;&nbsp; مع تمنياتي لكم بالتوفيق والنجاح' + (m.teacher && hasAr(m.teacher) ? `<br>المعلم: ${esc(m.teacher)}` : '') + '</div>';
@@ -3885,6 +3897,170 @@ function arReference() {
   EXAM.ar.Q.forEach((q, qi) => q.parts.forEach((pt) => pt.items.forEach((it, i) => { n++; rows.push(`<tr><td class="c">س${ARD(qi + 1)} - ${ARD(i + 1)}</td><td>${esc(AR_COMP[it.comp])}</td><td>${esc(it.lesson)}</td><td class="c">${AR_LVN[it.lv] || ''}</td><td class="c">${ARD(it.mk)}</td><td>${esc(it.obj)}</td></tr>`); })));
   return `<div class="mref"><div class="mreft">المرجعية : جدول المواصفات ومصدر كل فقرة</div><table class="mrt"><tr><th>الفقرة</th><th>المكوّن</th><th>الدرس</th><th>المستوى</th><th>الدرجة</th><th>الهدف (من جدول المواصفات)</th></tr>${rows.join('')}</table></div>`;
 }
+// ===================== لغتي: الأول والثاني والثالث الابتدائي =====================
+// الأول: أسئلة بالصور والحروف المدروسة (تولّدها الأداة من معجم كلمات الكتاب) + جمل يكتبها الذكاء الاصطناعي.
+// الثاني والثالث: نص وأسئلة فهم + استخراج من النص + مقاطع + أساليب + تصنيف + ترتيب + خط وإملاء.
+const P1_LETTERS = ['م', 'ب', 'ل', 'د', 'ن', 'ر', 'ص', 'ف', 'س', 'ق', 'ت', 'ح', 'أ', 'ط', 'ز', 'و', 'ج', 'ش'];
+const AR_NONJOIN = new Set(['ا', 'أ', 'إ', 'آ', 'د', 'ذ', 'ر', 'ز', 'و', 'ؤ', 'ة']);
+// كلمات الصف الأول المصوّرة (كل حروفها مدروسة في الفصل الأول) — [المفتاح، مشكولة، الجنس]
+const P1_LEX = [['مسجد', 'مَسْجِدٌ', 'm'], ['حمامة', 'حَمَامَةٌ', 'f'], ['شجرة', 'شَجَرَةٌ', 'f'], ['سلة', 'سَلَّةٌ', 'f'], ['صياد', 'صَيَّادٌ', 'm'], ['بالون', 'بَالُونٌ', 'm'], ['مسطرة', 'مِسْطَرَةٌ', 'f'], ['مبراة', 'مِبْرَاةٌ', 'f'], ['صندوق', 'صُنْدُوقٌ', 'm'], ['إطار', 'إِطَارٌ', 'm'], ['بطة', 'بَطَّةٌ', 'f'], ['تين', 'تِينٌ', 'm'], ['مدرسة', 'مَدْرَسَةٌ', 'f'], ['أرنب', 'أَرْنَبٌ', 'm'], ['ريشة', 'رِيشَةٌ', 'f'], ['دب', 'دُبٌّ', 'm'], ['جرس', 'جَرَسٌ', 'm'], ['حصان', 'حِصَانٌ', 'm'], ['توت', 'تُوتٌ', 'm'], ['زر', 'زِرٌّ', 'm'], ['بنت', 'بِنْتٌ', 'f'], ['أنف', 'أَنْفٌ', 'm'], ['شمس', 'شَمْسٌ', 'f'], ['بحر', 'بَحْرٌ', 'm'], ['جمل', 'جَمَلٌ', 'm'], ['تاج', 'تَاجٌ', 'm'], ['فأر', 'فَأْرٌ', 'm'], ['مطر', 'مَطَرٌ', 'm'], ['بيت', 'بَيْتٌ', 'm'], ['سلحفاة', 'سُلَحْفَاةٌ', 'f'], ['تمساح', 'تِمْسَاحٌ', 'm'], ['طفل', 'طِفْلٌ', 'm'], ['قلم', 'قَلَمٌ', 'm'], ['دفتر', 'دَفْتَرٌ', 'm'], ['قطار', 'قِطَارٌ', 'm'], ['موز', 'مَوْزٌ', 'm'], ['قارب', 'قَارِبٌ', 'm'], ['تمر', 'تَمْرٌ', 'm'], ['نمر', 'نِمْرٌ', 'm'], ['جبل', 'جَبَلٌ', 'm'], ['حديقة', 'حَدِيقَةٌ', 'f'], ['ولد', 'وَلَدٌ', 'm'], ['حليب', 'حَلِيبٌ', 'm'], ['لحم', 'لَحْمٌ', 'm']];
+const arDia = /[ً-ْٰ]/;
+// تقسيم كلمة مشكولة إلى حروف (كل حرف مع حركاته)
+function arUnits(w) { const u = []; for (const ch of String(w || '')) { if (arDia.test(ch) && u.length) u[u.length - 1] += ch; else u.push(ch); } return u; }
+const arBase = (u) => u.replace(/[ً-ْٰ]/g, '');
+const P1_VOW = { fa: 'َ', da: 'ُ', ka: 'ِ' };
+function p1Pick(n, filt) { return shuffle(P1_LEX.filter((x) => arImg(x[0]) && (!filt || filt(x)))).slice(0, n); }
+function p1Letter(n, excl) { return shuffle(P1_LETTERS.filter((l) => !(excl || []).includes(l))).slice(0, n); }
+// أشكال الحرف: أول الكلمة، وسطها، آخرها متصلاً، آخرها منفصلاً
+function arForms(l) { const nj = AR_NONJOIN.has(l); return nj ? [l, 'ـ' + l, 'ـ' + l, l] : [l + 'ـ', 'ـ' + l + 'ـ', 'ـ' + l, l]; }
+// ----- بناء الفقرات المحلية للصف الأول -----
+function p1Local(kind, n) {
+  if (kind === 'lshape') return { letters: p1Letter(n, ['أ', 'ة']) };
+  if (kind === 'sl') return { letters: p1Letter(n, ['أ']) };
+  if (kind === 'picm') return { words: p1Pick(n).map((x) => x[0]), perm: shuffle([...Array(n).keys()]) };
+  if (kind === 'first') return { rows: p1Pick(n).map((x) => { const f = arBase(arUnits(x[1])[0]); const opts = shuffle([f, ...p1Letter(2, [f, 'أ'])]); return { w: x[0], v: x[1], opts, ans: opts.indexOf(f) }; }) };
+  if (kind === 'miss') return { rows: p1Pick(n, (x) => arUnits(x[1]).length >= 3).map((x) => { const u = arUnits(x[1]); const ok = u.map((c, i) => i).filter((i) => i < u.length - 1 && !/[اوية]/.test(arBase(u[i])) && P1_LETTERS.includes(arBase(u[i]))); const i = ok.length ? shuffle(ok)[0] : 0; return { w: x[0], v: x[1], i, letter: arBase(u[i]) }; }) };
+  if (kind === 'common') { const out = []; const used = new Set(); for (const l of shuffle(P1_LETTERS.filter((x) => x !== 'أ'))) { if (out.length >= n) break; const ws = shuffle(P1_LEX.filter((x) => arUnits(x[1]).some((u) => arBase(u) === l) && !used.has(x[0]))).slice(0, 3); if (ws.length < 3) continue; ws.forEach((x) => used.add(x[0])); out.push({ letter: l, words: ws.map((x) => x[1]) }); } return { rows: out }; }
+  if (kind === 'arrl') return { rows: p1Pick(n, (x) => { const k = arUnits(x[1]).filter((u) => !/ٌ|ٍ|ً/.test(u) || true).length; return k >= 3 && k <= 5; }).map((x) => { const u = arUnits(x[1].replace(/[ًٌٍ]/g, '')).map(arBase); let sh = shuffle(u); for (let t = 0; t < 6 && sh.join('') === u.join(''); t++) sh = shuffle(u); return { w: x[0], v: x[1], letters: sh, answer: x[1].replace(/[ًٌٍ]/g, '') }; }) };
+  if (kind === 'dem') {
+    const rows = [];
+    const objs = p1Pick(Math.max(2, n - 2), (x) => !['ولد', 'بنت', 'أسرة', 'طفل'].includes(x[0]));
+    objs.forEach((x) => rows.push({ w: x[0], s: `...... ${x[1]}`, opts: ['هَذَا', 'هَذِهِ'], ans: x[2] === 'f' ? 1 : 0 }));
+    if (n > rows.length) rows.push({ w: 'ولد', s: '...... يَلْعَبُ فِي الْحَدِيقَةِ', opts: ['هُوَ', 'هِيَ'], ans: 0 });
+    if (n > rows.length) rows.push({ w: 'بنت', s: '...... تَرْسُمُ وَرْدَةً', opts: ['هُوَ', 'هِيَ'], ans: 1 });
+    return { rows: shuffle(rows).slice(0, n) };
+  }
+  if (kind === 'p1dict') { const ls = p1Letter(5, ['أ']); const vv = ['fa', 'da', 'ka']; return { short: ls.map((l, i) => l + P1_VOW[vv[i % 3]]), long: p1Letter(5, ['أ', 'و']).map((l, i) => [l + 'َ' + 'ا', l + 'ُ' + 'و', l + 'ِ' + 'ي'][i % 3]), words: p1Pick(5).map((x) => x[1].replace(/[ًٌٍ]/g, '')) }; }
+  return {};
+}
+// ----- مخطط الصفوف الأولية -----
+function arPlanP(p) {
+  const spec = aspecOf(p); if (!spec) return null;
+  const pick = arPicker(spec); const g = p.agrade; const model = arModelOf(p);
+  const T = (comp, kind, mk, extra) => ({ ...pick(comp, null), kind, mk, ...(extra || {}) });
+  const L = (comp, kind, n, mk, head) => ({ kind, head, items: [{ ...T(comp, kind, mk), local: 1, n, ...p1Local(kind, n) }] });
+  const A = (comp, kind, n, head, extra) => ({ kind, head, items: Array.from({ length: n }, () => T(comp, kind, 1, extra)) });
+  const G = (comp, kind, mk, head, extra) => ({ kind, head, items: [T(comp, kind, mk, extra)] });
+  const R = (n, nopts) => ({ kind: 'read', head: 'اقرأ النص الآتي ثم أجب عن الأسئلة التي تليه:', nopts, items: Array.from({ length: n }, () => ({ ...pick('read', null), kind: 'mcq', mk: 1, nopts })) });
+  const Q = []; const q = (skill, parts) => Q.push({ skill, mk: parts.reduce((a, pt) => a + pt.items.reduce((b, x) => b + x.mk, 0), 0), parts });
+  const STY1 = ['جُمْلَةٌ اسْمِيَّةٌ', 'جُمْلَةٌ فِعْلِيَّةٌ', 'أُسْلُوبُ نَفْيٍ', 'أُسْلُوبُ نَهْيٍ'];
+  const STY2 = ['أُسْلُوبُ نَهْيٍ', 'أُسْلُوبُ اسْتِفْهَامٍ', 'أُسْلُوبُ دُعَاءٍ', 'أُسْلُوبُ تَأْكِيدٍ'];
+  const EXT2 = ['الْمَدُّ بِالْأَلِفِ', 'التَّنْوِينُ بِالْكَسْرِ', 'الْمَدُّ بِالْيَاءِ', 'الشَّدَّةُ بِالْفَتْحِ', 'فِعْلٌ', 'ال الْقَمَرِيَّةُ'];
+  const EXT2B = ['مَدٌّ بِالْأَلِفِ', 'تَنْوِينٌ بِالْفَتْحِ', 'مَدٌّ بِالْيَاءِ', 'كَلِمَةٌ مُشَدَّدَةٌ', 'فِعْلٌ', 'ال الْقَمَرِيَّةُ', 'هَاءٌ آخِرَ الْكَلِمَةِ', 'مَدٌّ بِالْوَاوِ', 'تَنْوِينُ كَسْرٍ', 'مَقْطَعٌ سَاكِنٌ'];
+  const CL3 = ['تَاءٌ مَرْبُوطَةٌ', 'تَنْوِينُ فَتْحٍ', 'مَدٌّ بِالْوَاوِ', 'ال شَمْسِيَّةٌ', 'أَلِفٌ مَقْصُورَةٌ', 'تَاءٌ مَفْتُوحَةٌ'];
+  if (g === 'p1') {
+    if (model === 'T') {
+      q('القراءة والكتابة', [L('read', 'first', 4, 2, 'أَضَعُ دَائِرَةً عَلَى الْحَرْفِ الْأَوَّلِ مِنَ الْكَلِمَةِ:'), L('read', 'picm', 4, 2, 'أَصِلُ بَيْنَ الصُّورَةِ وَالْكَلِمَةِ الْمُنَاسِبَةِ:'), L('read', 'sl', 4, 4, 'أَكْتُبُ الْحُرُوفَ بِأَصْوَاتِهَا الْقَصِيرَةِ وَالطَّوِيلَةِ:'), L('read', 'common', 2, 2, 'أُلَاحِظُ الْحَرْفَ الْمُشْتَرَكَ بَيْنَ الْكَلِمَاتِ وَأَكْتُبُهُ:'), L('write', 'miss', 4, 2, 'أَكْتُبُ الْحَرْفَ النَّاقِصَ فِي الْكَلِمَةِ:'), L('write', 'miss', 4, 2, 'أُلَاحِظُ الْكَلِمَةَ ثُمَّ أَخْتَارُ الْحَرْفَ الْمُنَاسِبَ وَأَكْتُبُهُ:'), L('write', 'arrl', 2, 2, 'أُرَتِّبُ الْحُرُوفَ لِأُكَوِّنَ كَلِمَةً:'), A('struct', 'arrw', 1, 'أُرَتِّبُ الْكَلِمَاتِ لِأُكَوِّنَ جُمْلَةً مُفِيدَةً:', { letters: P1_LETTERS }), A('read', 'syl', 3, 'أُحَلِّلُ الْكَلِمَاتِ إِلَى مَقَاطِعَ وَأَصْوَاتٍ:', { letters: P1_LETTERS })]);
+      q('التراكيب والخط والإملاء', [L('struct', 'dem', 5, 5, 'أَكْتُبُ الضَّمِيرَ أَوِ اسْمَ الْإِشَارَةِ الْمُنَاسِبَ:'), G('write', 'hand', 5, 'أَنْسَخُ الْكَلِمَاتِ وَالْجُمْلَةَ بِخَطٍّ جَمِيلٍ:', { letters: P1_LETTERS }), L('write', 'p1dict', 5, 10, 'إِمْلَاءٌ اخْتِبَارِيٌّ:')]);
+    } else {
+      q('القراءة', [L('read', 'lshape', 2, 2, 'أَكْتُبُ الْحَرْفَ بِالرَّسْمِ الصَّحِيحِ وَبِأَشْكَالِهِ الْمُخْتَلِفَةِ:'), L('read', 'first', 4, 2, 'أَضَعُ دَائِرَةً عَلَى الْحَرْفِ الْأَوَّلِ مِنَ الْكَلِمَةِ:'), L('read', 'picm', 5, 2, 'أَصِلُ الْكَلِمَةَ بِالصُّورَةِ الْمُنَاسِبَةِ:'), L('read', 'sl', 2, 2, 'أَكْتُبُ الْحَرْفَ بِالصَّوْتِ الْقَصِيرِ أَوْ بِالصَّوْتِ الطَّوِيلِ:'), L('read', 'common', 2, 2, 'أَضَعُ دَائِرَةً حَوْلَ الْحَرْفِ الْمُشْتَرَكِ فِي كُلِّ كَلِمَةٍ:'), L('write', 'miss', 4, 2, 'أُكْمِلُ الْحَرْفَ النَّاقِصَ فِي الْكَلِمَاتِ:'), L('write', 'arrl', 2, 2, 'أُرَتِّبُ الْحُرُوفَ لِأُكَوِّنَ كَلِمَةً ثُمَّ أَكْتُبُهَا:'), A('struct', 'arrw', 2, 'أُعِيدُ تَرْتِيبَ الْكَلِمَاتِ لِأُكَوِّنَ جُمْلَةً مُفِيدَةً:', { letters: P1_LETTERS }), A('read', 'syl', 4, 'أُحَلِّلُ الْكَلِمَاتِ إِلَى مَقَاطِعَ ثُمَّ أَكْتُبُهَا:', { letters: P1_LETTERS })]);
+      q('التراكيب والخط والإملاء', [L('struct', 'dem', 2, 2, 'أُكْمِلُ الْفَرَاغَ بِالْكَلِمَةِ الْمُنَاسِبَةِ:'), G('struct', 'sty', 3, 'أَصِلُ الْجُمَلَ بِمَا يُنَاسِبُهَا:', { cats: STY1.slice(0, 3), letters: P1_LETTERS }), G('write', 'hand', 5, 'أَرْسُمُ بِخَطٍّ جَمِيلٍ:', { letters: P1_LETTERS }), L('write', 'p1dict', 5, 10, 'إِمْلَاءٌ:')]);
+    }
+  } else if (g === 'p2') {
+    if (model === 'T') {
+      q('القراءة والفهم', [R(4, 3), G('read', 'ext', 10, 'أَسْتَخْرِجُ مِنَ النَّصِّ كَلِمَاتٍ تَحْتَوِي عَلَى مَا يَلِي:', { cats: EXT2B }), A('read', 'mcq', 2, 'أَخْتَارُ الْمَعْنَى أَوِ الضِّدَّ الصَّحِيحَ:', { nopts: 2 }), A('write', 'syl', 2, 'أُحَلِّلُ الْكَلِمَاتِ الْآتِيَةَ إِلَى مَقَاطِعَ ثُمَّ أَكْتُبُهَا:'), A('struct', 'fc', 2, 'أُكْمِلُ الْفَرَاغَ بِاخْتِيَارِ الْإِجَابَةِ الصَّحِيحَةِ:')]);
+      q('التراكيب والخط والإملاء', [G('write', 'hand', 2, 'أَكْتُبُ بِخَطٍّ جَمِيلٍ مَعَ مُرَاعَاةِ قَوَاعِدِ خَطِّ النَّسْخِ:'), G('struct', 'sty', 4, 'أَصِلُ الْجُمَلَ التَّالِيَةَ بِمَا يُنَاسِبُهَا:', { cats: STY2 }), G('struct', 'cl', 6, 'أُصَنِّفُ الْكَلِمَاتِ الْآتِيَةَ:', { cats: ['مُفْرَدٌ', 'مُثَنًّى', 'جَمْعٌ'] }), G('read', 'seq', 4, 'أُرَتِّبُ الْجُمَلَ التَّالِيَةَ بِوَضْعِ الرَّقْمِ أَمَامَهَا:'), A('write', 'mcq', 4, 'أُحَدِّدُ الْكَلِمَةَ الْإِمْلَائِيَّةَ الصَّحِيحَةَ:', { nopts: 3 })]);
+    } else {
+      q('القراءة والفهم', [R(7, 3), G('read', 'ext', 6, 'أَسْتَخْرِجُ مِنَ النَّصِّ كَلِمَاتٍ تَحْتَوِي عَلَى مَا يَلِي:', { cats: EXT2 }), G('read', 'seq', 2, 'أُرَتِّبُ الْجُمَلَ التَّالِيَةَ بِوَضْعِ الرَّقْمِ أَمَامَهَا:')]);
+      q('التراكيب اللغوية', [A('struct', 'fc', 3, 'أُكْمِلُ الْفَرَاغَ بِاخْتِيَارِ الْإِجَابَةِ الصَّحِيحَةِ:'), G('struct', 'sty', 4, 'أَصِلُ الْجُمَلَ بِمَا يُنَاسِبُهَا:', { cats: STY2 }), G('struct', 'cl', 6, 'أُصَنِّفُ الْكَلِمَاتِ الْآتِيَةَ:', { cats: ['مُفْرَدٌ', 'مُثَنًّى', 'جَمْعٌ'] })]);
+      q('الكتابة', [A('write', 'syl', 2, 'أُحَلِّلُ الْكَلِمَاتِ الْآتِيَةَ إِلَى مَقَاطِعَ ثُمَّ أَكْتُبُهَا:'), A('struct', 'arrw', 2, 'أُرَتِّبُ الْكَلِمَاتِ لِأُكَوِّنَ جُمْلَةً ثُمَّ أَكْتُبُهَا:'), G('write', 'hand', 2, 'أَرْسُمُ بِخَطٍّ جَمِيلٍ:'), G('write', 'dict', 6, 'إِمْلَاءٌ:')]);
+    }
+  } else if (g === 'p3') {
+    if (model === 'T') {
+      q('الفهم والاستيعاب', [R(11, 3)]);
+      q('التراكيب اللغوية', [G('struct', 'ext', 6, 'أَسْتَخْرِجُ مِنَ الْفِقْرَةِ السَّابِقَةِ:', { cats: ['كَلِمَةٌ بِهَا تَاءٌ مَرْبُوطَةٌ', 'كَلِمَةٌ بِهَا مَدٌّ بِالْيَاءِ', 'كَلِمَةٌ بِهَا لَامٌ قَمَرِيَّةٌ', 'كَلِمَةٌ بِهَا مَدٌّ بِالْوَاوِ', 'كَلِمَةٌ بِهَا مَدٌّ بِالْأَلِفِ', 'كَلِمَةٌ بِهَا حَرْفٌ مُضَعَّفٌ'], own: 1 }), A('struct', 'mcq', 6, 'أَخْتَارُ الْإِجَابَةَ الصَّحِيحَةَ:', { nopts: 3 })]);
+      q('التعبير الكتابي', [A('struct', 'arrw', 2, 'أُرَتِّبُ الْكَلِمَاتِ لِأُكَوِّنَ جُمْلَةً مُفِيدَةً:'), A('struct', 'do', 3, 'أُكْمِلُ كُلَّ جُمْلَةٍ بِكَلِمَةٍ مُنَاسِبَةٍ حَسَبَ الْمَطْلُوبِ:')]);
+      q('الإملاء', [G('dict', 'dict', 7, 'أَكْتُبُ مَا يُمْلَى عَلَيَّ:')]);
+      q('الخط', [G('hand', 'hand', 5, 'أَكْتُبُ مَا يَلِي بِخَطٍّ جَمِيلٍ مُرَاعِيًا قَوَاعِدَ الْخَطِّ:')]);
+    } else {
+      q('الفهم القرائي', [R(12, 4), A('struct', 'do', 3, 'أُجِيبُ حَسَبَ الْمَطْلُوبِ بَيْنَ الْقَوْسَيْنِ:')]);
+      q('التراكيب اللغوية', [A('struct', 'do', 2, 'أُجِيبُ حَسَبَ الْمَطْلُوبِ بَيْنَ الْقَوْسَيْنِ:'), G('struct', 'cl', 6, 'أُصَنِّفُ الْكَلِمَاتِ التَّالِيَةَ حَسَبَ نَوْعِهَا فِي الْجَدْوَلِ:', { cats: CL3 }), A('struct', 'fc', 7, 'أَخْتَارُ الْإِجَابَةَ الصَّحِيحَةَ مِمَّا بَيْنَ الْقَوْسَيْنِ:')]);
+      q('الإملاء والخط', [G('dict', 'dict', 6, 'أَكْتُبُ مَا يُمْلَى عَلَيَّ:'), G('hand', 'hand', 4, 'أَكْتُبُ الْعِبَارَةَ التَّالِيَةَ بِخَطٍّ جَمِيلٍ:')]);
+    }
+  }
+  Q.forEach((qq, qi) => { qq.t = `السؤال ${AR_ORD[qi]}`; qq.parts.forEach((pt) => pt.items.forEach((it) => { it.q = qi; })); });
+  return Q;
+}
+// ----- تطبيع فقرات الأنواع الجديدة -----
+function arNormP(r, spec) {
+  r = r || {}; const base = { ...spec, warn: false, why: '' };
+  if (spec.kind === 'syl') { const syl = (Array.isArray(r.syl) ? r.syl : String(r.syl || '').split(/[-–،,\s]+/)).map(arT).filter(Boolean); return { ...base, word: arT(r.word), syl, warn: !r.word || syl.length < 2 }; }
+  if (spec.kind === 'arrw') { const s = arT(r.s).replace(/[.!؟?]+$/, ''); const w = s.split(' ').filter(Boolean); let sh = shuffle(w); for (let t = 0; t < 6 && sh.join(' ') === w.join(' '); t++) sh = shuffle(w); return { ...base, answer: s + '.', words: sh, warn: w.length < 3 }; }
+  if (spec.kind === 'fc') { const opts = (Array.isArray(r.options) ? r.options : []).map(arT).filter(Boolean).slice(0, 3); const ans = opts.indexOf(arT(r.answer)); return { ...base, stem: arT(r.q || r.stem), options: opts, ans: Math.max(0, ans), warn: ans < 0 || !/_{2,}|\.{4,}|…/.test(String(r.q || '')) }; }
+  if (spec.kind === 'qa') return { ...base, qq: arT(r.q), answer: arT(r.answer), warn: !r.q };
+  if (spec.kind === 'ext') { const ans = (Array.isArray(r.answers) ? r.answers : []).map(arT); return { ...base, s: arT(r.s), answers: spec.cats.map((_, i) => ans[i] || ''), warn: ans.filter(Boolean).length < spec.cats.length - 1 }; }
+  if (spec.kind === 'seq') { const ss = (Array.isArray(r.sents) ? r.sents : []).map(arT).filter(Boolean).slice(0, Math.max(2, spec.mk)); let perm = shuffle([...ss.keys()]); for (let t = 0; t < 6 && perm.every((x, i) => x === i); t++) perm = shuffle([...ss.keys()]); return { ...base, sents: ss, perm, warn: ss.length < 2 }; }
+  if (spec.kind === 'sty') { const rows = (Array.isArray(r.rows) ? r.rows : []).map((x) => ({ s: arT(x && x.s), style: arT(x && x.style) })).filter((x) => x.s).slice(0, spec.mk); return { ...base, rows, perm: shuffle([...spec.cats.keys()]), warn: rows.length < spec.mk }; }
+  if (spec.kind === 'cl') { const words = (Array.isArray(r.words) ? r.words : []).map((x) => ({ w: arT(x && x.w), cat: arT(x && x.cat) })).filter((x) => x.w).slice(0, spec.mk); return { ...base, words: shuffle(words), warn: words.length < spec.mk }; }
+  return null;
+}
+const AR_AI_P = new Set(['syl', 'arrw', 'fc', 'qa', 'ext', 'seq', 'sty', 'cl']);
+const arPSpecOut = (it) => ({ ...arSpecOut(it), cats: it.cats || [], n: it.n || 0, letters: it.letters || [], own: it.own ? 1 : 0 });
+// ----- عرض الأنواع الجديدة في الورقة -----
+const arPImg = (w, h = 70) => { const src = arImg(w); return src ? `<img src="${src}" alt="" style="max-height:${h}px;max-width:100%">` : '<span class="apnoimg"></span>'; };
+const arDots = '<span class="adt">..........</span>';
+function arPartHTML(pt, ka) {
+  const it = pt.items[0]; const K = (t) => `<span class="mka">${t}</span>`;
+  switch (pt.kind) {
+    case 'lshape': return `<table class="atb"><tr><th>الْحَرْفُ</th><th>فِي بِدَايَةِ الْكَلِمَةِ</th><th>فِي وَسَطِ الْكَلِمَةِ</th><th>فِي آخِرِ الْكَلِمَةِ (مُتَّصِلٌ)</th><th>فِي آخِرِ الْكَلِمَةِ (مُنْفَصِلٌ)</th></tr>${it.letters.map((l) => `<tr><td class="big">${l}</td>${arForms(l).map((f) => `<td>${ka ? K(f) : arDots}</td>`).join('')}</tr>`).join('')}</table>`;
+    case 'sl': return `<table class="atb"><tr><th rowspan="2">الْحَرْفُ</th><th colspan="3">الصَّوْتُ الْقَصِيرُ</th><th colspan="3">الصَّوْتُ الطَّوِيلُ</th></tr><tr><th>َ</th><th>ُ</th><th>ِ</th><th>ا</th><th>و</th><th>ي</th></tr>${it.letters.map((l) => `<tr><td class="big">${l}</td>${[l + 'َ', l + 'ُ', l + 'ِ', l + 'َا', l + 'ُو', l + 'ِي'].map((f) => `<td class="big">${ka ? K(f) : arDots}</td>`).join('')}</tr>`).join('')}</table>`;
+    case 'picm': return `<table class="atb pic"><tr>${it.words.map((w, i) => `<td>${arPImg(w)}<div class="n">${ARD(i + 1)}</div></td>`).join('')}</tr><tr>${it.perm.map((k) => `<td class="big">${esc((P1_LEX.find((x) => x[0] === it.words[k]) || [0, it.words[k]])[1])}<div>( ${ka ? K(ARD(k + 1)) : '&nbsp;&nbsp;&nbsp;'} )</div></td>`).join('')}</tr></table>`;
+    case 'first': return `<table class="atb pic"><tr>${it.rows.map((r) => `<td>${arPImg(r.w, 60)}<div class="big">${esc(r.v)}</div><div class="opts3">${r.opts.map((o, j) => `<span class="${ka && j === r.ans ? 'circ' : ''}">${o}</span>`).join(' - ')}</div></td>`).join('')}</tr></table>`;
+    case 'miss': { const box = shuffle(it.rows.map((r) => r.letter)).join(' - '); return `<div class="abox">${box}</div><table class="atb pic"><tr>${it.rows.map((r) => `<td>${arPImg(r.w, 60)}<div class="big">${arUnits(r.v).map((u, i) => (i === r.i ? (ka ? K(u) : '....') : u)).join('')}</div></td>`).join('')}</tr></table>`; }
+    case 'common': return `<table class="atb">${it.rows.map((r) => `<tr>${r.words.map((w) => `<td class="big">${esc(w)}</td>`).join('')}<td class="big">${ka ? K(r.letter) : arDots}</td></tr>`).join('')}</table>`;
+    case 'arrl': return `<table class="atb">${it.rows.map((r) => `<tr><td class="big">${r.letters.join(' - ')}</td><td class="big">${ka ? K(esc(r.answer)) : arDots + arDots}</td></tr>`).join('')}</table>`;
+    case 'dem': return `<table class="atb pic"><tr>${it.rows.map((r) => `<td>${arPImg(r.w, 60)}<div class="abox sm">${r.opts.join(' - ')}</div><div class="big">${ka ? esc(r.s).replace('......', K(r.opts[r.ans])) : esc(r.s)}</div></td>`).join('')}</tr></table>`;
+    case 'p1dict': return `<table class="atb"><tr><th>أَصْوَاتٌ قَصِيرَةٌ</th>${it.short.map((x) => `<td class="big">${ka ? K(x) : ''}</td>`).join('')}</tr><tr><th>أَصْوَاتٌ طَوِيلَةٌ</th>${it.long.map((x) => `<td class="big">${ka ? K(x) : ''}</td>`).join('')}</tr><tr><th>كَلِمَاتٌ</th>${it.words.map((x) => `<td class="big">${ka ? K(esc(x)) : ''}</td>`).join('')}</tr></table>${ka ? '<div class="muted" style="font-size:10pt">يُملي المعلم ما بالأحمر.</div>' : ''}`;
+    case 'syl': return `<table class="atb"><tr><th>الْكَلِمَةُ</th><th colspan="4">التَّحْلِيلُ</th><th>التَّرْكِيبُ</th></tr>${pt.items.map((x) => `<tr><td class="big">${esc(x.word)}</td>${[0, 1, 2, 3].map((j) => `<td>${ka ? K(esc(x.syl[j] || '')) : (j < Math.max(2, x.syl.length) ? arDots : '')}</td>`).join('')}<td>${ka ? K(esc(x.word)) : arDots}</td></tr>`).join('')}</table>`;
+    case 'arrw': return pt.items.map((x, i) => `<div class="ado"><div>${ARD(i + 1)}- <b>${x.words.map(esc).join(' - ')}</b></div>${ka ? `<div class="mka">${esc(x.answer)}</div>` : '<div class="aln"></div>'}</div>`).join('');
+    case 'fc': return pt.items.map((x, i) => `<div class="ado">${ARD(i + 1)}- ${(ka ? esc(x.stem).replace(/_{2,}|\.{4,}|…+/, K(esc(x.options[x.ans] || ''))) : esc(x.stem).replace(/_{2,}|\.{4,}|…+/, '..................'))} &nbsp; <b>( ${x.options.map(esc).join(' - ')} )</b></div>`).join('');
+    case 'qa': return pt.items.map((x, i) => `<div class="ado">${ARD(i + 1)}- ${esc(x.qq)}${ka ? `<div class="mka">${esc(x.answer)}</div>` : '<div class="aln"></div>'}</div>`).join('');
+    case 'ext': return `${it.s ? `<div class="apas sm">${esc(it.s)}</div>` : ''}<table class="atb"><tr>${it.cats.map((c) => `<th>${c}</th>`).join('')}</tr><tr>${it.answers.map((a) => `<td>${ka ? K(esc(a)) : arDots}</td>`).join('')}</tr></table>`;
+    case 'seq': return `<table class="atb">${it.perm.map((k) => `<tr><td style="width:12%">${ka ? K(ARD(k + 1)) : ''}</td><td>${esc(it.sents[k])}</td></tr>`).join('')}</table>`;
+    case 'sty': return `<table class="atb">${it.rows.map((r, i) => `<tr><td>${ARD(i + 1)}- ${esc(r.s)}</td><td style="width:14%">${ka ? K(ARD(it.cats.indexOf(r.style) + 1 || 0)) : ''}</td><td>${ARD(i + 1) && ''}${(() => { const c = it.cats[it.perm[i]]; return c ? `(${ARD(it.perm[i] + 1)}) ${c}` : ''; })()}</td></tr>`).join('')}</table>`;
+    case 'cl': return `<div class="abox">${it.words.map((x) => esc(x.w)).join(' - ')}</div><table class="atb"><tr>${it.cats.map((c) => `<th>${c}</th>`).join('')}</tr><tr>${it.cats.map((c) => `<td>${ka ? K(it.words.filter((x) => x.cat === c).map((x) => esc(x.w)).join('، ')) : arDots + '<br>' + arDots}</td>`).join('')}</tr></table>`;
+  }
+  return null;
+}
+const AR_P_CSS = `
+.msheet table.atb{margin:4px 0 8px}.msheet table.atb th{background:#eee;font-size:11pt;text-align:center}.msheet table.atb td{text-align:center;font-size:12.5pt;height:34px}
+.msheet table.atb td.big,.msheet table.atb .big{font-size:16pt}
+.msheet table.atb.pic td{vertical-align:bottom;padding:6px 4px}.msheet table.atb.pic img{display:block;margin:0 auto 4px}
+.msheet .apnoimg{display:inline-block;width:60px;height:56px;border:1px dashed #999}
+.msheet .abox{border:1.5px solid #000;border-radius:8px;display:table;margin:4px auto 6px;padding:3px 16px;font-size:14pt;font-weight:700}.msheet .abox.sm{font-size:12pt;padding:1px 10px;margin:2px auto}
+.msheet .opts3{font-size:15pt;margin-top:2px}.msheet .opts3 .circ{border:2px solid #c00000;border-radius:50%;padding:0 6px}
+.msheet .adt{color:#444}.msheet .apas.sm{font-size:12.5pt}
+`;
+document.head.insertAdjacentHTML('beforeend', '<style>' + AR_P_CSS + '</style>');
+// ----- Word للأنواع الجديدة -----
+function arPartDocx(D, pt, ka, h) {
+  const { T, P, C, Tb, R, W } = h; const it = pt.items[0]; const CEN = D.AlignmentType.CENTER;
+  const cell = (t, o = {}) => C(P([T(String(t ?? ''), { red: o.red, b: o.b, size: o.size || 26 })], { align: CEN, after: 0 }), { fill: o.fill });
+  const img = (w, sz = 70) => { const src = arImg(w); return src ? C([docxImg(D, src, sz, sz), P('', { after: 0 })]) : cell(''); };
+  const blank = (x) => (ka ? cell(x, { red: true }) : cell('..........'));
+  const eq = (n) => Array(n).fill(Math.floor(W / n));
+  switch (pt.kind) {
+    case 'lshape': return [Tb(eq(5), [R(['الحرف', 'بداية الكلمة', 'وسط الكلمة', 'آخرها متصلاً', 'آخرها منفصلاً'].map((x) => cell(x, { b: true, fill: 'EEEEEE', size: 20 }))), ...it.letters.map((l) => R([cell(l, { b: true, size: 34 }), ...arForms(l).map((f) => blank(f))], { h: 520 }))])];
+    case 'sl': return [Tb(eq(7), [R(['الحرف', 'فتحة', 'ضمة', 'كسرة', 'مد بالألف', 'مد بالواو', 'مد بالياء'].map((x) => cell(x, { b: true, fill: 'EEEEEE', size: 20 }))), ...it.letters.map((l) => R([cell(l, { b: true, size: 34 }), ...[l + 'َ', l + 'ُ', l + 'ِ', l + 'َا', l + 'ُو', l + 'ِي'].map((f) => blank(f))], { h: 520 }))])];
+    case 'picm': return [Tb(eq(it.words.length), [R(it.words.map((w, i) => C([docxImg(D, arImg(w), 70, 70), P([T(ARD(i + 1), { b: true })], { align: CEN, after: 0 })]))), R(it.perm.map((k) => cell(((P1_LEX.find((x) => x[0] === it.words[k]) || [0, it.words[k]])[1]) + (ka ? `  (${ARD(k + 1)})` : '  (     )'), { red: ka, size: 28 })))])];
+    case 'first': return [Tb(eq(it.rows.length), [R(it.rows.map((r) => C([docxImg(D, arImg(r.w), 60, 60), P([T(r.v, { b: true, size: 30 })], { align: CEN, after: 0 }), P(r.opts.map((o, j) => T((j ? ' - ' : '') + o, { red: ka && j === r.ans, b: true, size: 30 })), { align: CEN, after: 0 })])))])];
+    case 'miss': return [P([T(shuffle(it.rows.map((r) => r.letter)).join(' - '), { b: true, size: 30 })], { align: CEN, after: 60 }), Tb(eq(it.rows.length), [R(it.rows.map((r) => C([docxImg(D, arImg(r.w), 60, 60), P(arUnits(r.v).map((u, i) => (i === r.i ? T(ka ? u : '....', { red: ka, b: true, size: 32 }) : T(u, { b: true, size: 32 }))), { align: CEN, after: 0 })])))])];
+    case 'common': return [Tb(eq(4), it.rows.map((r) => R([...r.words.map((w) => cell(w, { size: 30 })), blank(r.letter)], { h: 480 })))];
+    case 'arrl': return [Tb([W / 2, W / 2], it.rows.map((r) => R([cell(r.letters.join(' - '), { size: 30 }), blank(r.answer)], { h: 480 })))];
+    case 'dem': return [Tb(eq(it.rows.length), [R(it.rows.map((r) => C([docxImg(D, arImg(r.w), 60, 60), P([T(r.opts.join(' - '), { b: true })], { align: CEN, after: 0 }), P([T(ka ? r.s.replace('......', r.opts[r.ans]) : r.s, { red: ka, size: 28 })], { align: CEN, after: 0 })])))])];
+    case 'p1dict': return [Tb(eq(6), [['أصوات قصيرة', it.short], ['أصوات طويلة', it.long], ['كلمات', it.words]].map(([t, a]) => R([cell(t, { b: true, fill: 'EEEEEE', size: 20 }), ...a.map((x) => (ka ? cell(x, { red: true, size: 28 }) : cell('')))], { h: 560 })))];
+    case 'syl': return [Tb(eq(6), [R(['الكلمة', 'التحليل', '', '', '', 'التركيب'].map((x) => cell(x, { b: true, fill: 'EEEEEE', size: 20 }))), ...pt.items.map((x) => R([cell(x.word, { b: true, size: 30 }), ...[0, 1, 2, 3].map((j) => (ka ? cell(x.syl[j] || '', { red: true }) : cell(j < Math.max(2, x.syl.length) ? '..........' : ''))), blank(x.word)], { h: 480 }))])];
+    case 'arrw': return pt.items.flatMap((x, i) => [P([T(`${ARD(i + 1)}- ${x.words.join(' - ')}`, { b: true })], { keep: true, after: 40 }), ka ? P([T(x.answer, { red: true, b: true })], { after: 100 }) : P(''.padEnd(110, '.'), { after: 140 })]);
+    case 'fc': return pt.items.map((x, i) => { const parts = String(x.stem || '').split(/_{2,}|\.{4,}|…+/); return P([T(`${ARD(i + 1)}- ${parts[0] || ''}`), T(ka ? (x.options[x.ans] || '') : '..................', { red: ka, b: ka }), T(parts.slice(1).join('') + '   '), T(`( ${x.options.join(' - ')} )`, { b: true })], { after: 80 }); });
+    case 'qa': return pt.items.flatMap((x, i) => [P([T(`${ARD(i + 1)}- ${x.qq}`)], { keep: true, after: 40 }), ka ? P([T(x.answer, { red: true, b: true })], { after: 100 }) : P(''.padEnd(110, '.'), { after: 140 })]);
+    case 'ext': return [...(it.s ? [P([T(it.s, { b: true })], { align: CEN, after: 60 })] : []), Tb(eq(it.cats.length), [R(it.cats.map((c) => cell(c, { b: true, fill: 'EEEEEE', size: 18 }))), R(it.answers.map((a) => blank(a)), { h: 500 })])];
+    case 'seq': return [Tb([1200, W - 1200], it.perm.map((k) => R([ka ? cell(ARD(k + 1), { red: true }) : cell(''), C(P([T(it.sents[k])], { after: 0 }))], { h: 460 })))];
+    case 'sty': return [Tb([W * 0.5, W * 0.14, W * 0.36].map(Math.floor), it.rows.map((r, i) => R([C(P([T(`${ARD(i + 1)}- ${r.s}`)], { after: 0 })), ka ? cell(ARD(it.cats.indexOf(r.style) + 1), { red: true }) : cell(''), cell(it.cats[it.perm[i]] ? `(${ARD(it.perm[i] + 1)}) ${it.cats[it.perm[i]]}` : '', { size: 22 })], { h: 460 })))];
+    case 'cl': return [P([T(it.words.map((x) => x.w).join(' - '), { b: true })], { align: CEN, after: 60 }), Tb(eq(it.cats.length), [R(it.cats.map((c) => cell(c, { b: true, fill: 'EEEEEE', size: 20 }))), R(it.cats.map((c) => (ka ? cell(it.words.filter((x) => x.cat === c).map((x) => x.w).join('، '), { red: true }) : cell('..........'))), { h: 700 })])];
+  }
+  return null;
+}
+
 const AR_SHEET_CSS = `
 .msheet table.ag{margin-top:8px}.msheet table.ag th,.msheet table.ag td{font-size:11pt;height:26px;text-align:right}.msheet table.ag th{background:#eee;text-align:center}
 .msheet .ahd{font-weight:700;margin:8px 0 6px}
@@ -3928,7 +4104,7 @@ function arDocx(D, ka) {
   Q.forEach((q) => {
     qhead(`${q.t} : ${q.skill}`, mDeg(q.mk));
     q.parts.forEach((pt, pi) => {
-      const L = q.parts.length > 1 ? `${'أبجد'[pi]}) ` : '';
+      const L = q.parts.length > 1 ? `${'أبجدهوزحطيك'[pi]}) ` : '';
       k.push(P([T(L + pt.head, { b: true })], { keep: true, after: 60 }));
       if (pt.kind === 'read') {
         const thick = { style: D.BorderStyle.SINGLE, size: 12, color: '000000' };
@@ -3939,6 +4115,7 @@ function arDocx(D, ka) {
       else if (pt.kind === 'do') pt.items.forEach((it, i) => { k.push(P([T(`${ARD(i + 1)}- ${it.s}  `), T(`( ${it.ins} )`, { b: true })], { keep: true, after: 40 })); k.push(ka ? P([T(it.answer, { red: true, b: true })], { after: 100 }) : P(''.padEnd(120, '.'), { after: 140 })); });
       else if (pt.kind === 'dict') { if (ka) k.push(P([T(pt.items[0].text, { red: true, b: true })], { after: 100 })); else for (let i = 0; i < 5; i++) k.push(P(''.padEnd(120, '.'), { after: 200, keep: i < 4 })); }
       else if (pt.kind === 'hand') { k.push(P([T(pt.items[0].s, { b: true, size: 34 })], { align: CEN, after: 120, keep: true })); for (let i = 0; i < 3; i++) k.push(P(''.padEnd(120, '.'), { after: 200, keep: i < 2 })); }
+      else { const x = arPartDocx(D, pt, ka, { T, P, C, Tb, R, W }); if (x) { k.push(...x); gap(60); } }
     });
   });
   { const tch = m.teacher && hasAr(m.teacher) ? m.teacher : '';
@@ -3984,7 +4161,7 @@ function subjUI() {
   $('tmplWrap').hidden = rtl; $('gcountBox').hidden = rtl || prefs().tmpl !== 'auto'; $('cmodeBox').hidden = rtl || prefs().tmpl === 'auto';
   $('mathHint').hidden = !m; $('arWrap').hidden = !a;
   if (m) renderChapters(); else if (!a) tmplUI();
-  if (a) { const pg = arPrimG($('agrade').value); const mb = $('amodel'); mb.querySelector('[data-v=B]').hidden = pg; mb.querySelector('[data-v=T]').hidden = !pg; const on = mb.querySelector('.on'); if (!on || on.hidden) mb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === 'A')); }
+  if (a) { const pg = arPrimG($('agrade').value); const mb = $('amodel'); mb.querySelector('[data-v=B]').hidden = pg; mb.querySelector('[data-v=T]').hidden = !pg; const tb2 = mb.querySelector('[data-v=T]'); tb2.querySelector('b').textContent = /^p/.test($('agrade').value) ? 'النموذج الثاني' : 'النموذج الثاني — ثلاثة أسئلة'; tb2.querySelector('small').textContent = { p1: 'سؤالان (٢٠ + ٢٠): حروف وصور ومقاطع، ثم الضمائر وأسماء الإشارة والنسخ والإملاء', p2: 'سؤالان (٢٠ + ٢٠): النص والاستخراج والمقاطع، ثم الخط والأساليب والتصنيف والترتيب والإملاء', p3: 'خمسة أسئلة: الفهم ١١ · التراكيب ١٢ · التعبير الكتابي ٥ · الإملاء ٧ · الخط ٥' }[$('agrade').value] || 'فهم المقروء والأسلوب · الظاهرة الإملائية والصنف · الوظيفة النحوية والرسم الكتابي (كنماذج الرابع–السادس)'; const on = mb.querySelector('.on'); if (!on || on.hidden) mb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === 'A')); }
   if (a) { const s2 = aspecOf(prefs()); $('arHint').dataset.na = s2 ? '' : '1'; if (!s2) toast('لا يتوفر جدول مواصفات لهذا الصف والفصل بعد'); }
   document.querySelectorAll('#directorate,#school,#teacher,#time').forEach((x) => { x.dir = 'auto'; x.classList.toggle('en', !rtl); });
   $('directorate').placeholder = rtl ? 'مكة / Makkah' : 'Makkah / مكة';
