@@ -738,6 +738,7 @@ table.marks td{border:1px solid #000;padding:1px 4px;text-align:center;min-width
 .bht td{vertical-align:middle;text-align:center;font-weight:700;font-size:10pt;line-height:1.45;border:0}
 .bht .bh1{width:36%;border:1.2px solid #000}.bht .bh2{width:22%}.bht .bh2 img{height:62px}.bht .bh3{width:42%;padding:0}
 .bhi th,.bhi td{border:1px solid #000;font-size:9.5pt;padding:2px 6px;height:20px}.bhi th{background:#f2f2f2;width:48%}
+.bhf{display:inline-flex;flex-direction:column;border:1.5px solid #000;border-radius:6px;width:74px;margin-top:6px;font-size:14pt;font-weight:700}.bhf span{height:30px;line-height:30px}.bhf span:first-child{border-bottom:1.5px solid #000}
 .bh4{display:flex;align-items:center;gap:10px;margin:6px 0 4px}.bh40{border:1.4px solid #000;min-width:58px;text-align:center;font-weight:700;font-size:13pt;padding:1px 6px}.bht2{flex:1;text-align:center;font-weight:700;font-size:11pt}
 .bhg th,.bhg td{border:1px solid #000;font-size:9.5pt;padding:2px 5px;height:21px;text-align:center}.bhg th{background:#f2f2f2;font-weight:700}
 .bhg td.tips{text-align:right;vertical-align:middle;font-size:9pt;line-height:1.7;padding:4px 8px;background:#fff}.bhg .tip{display:flex;gap:5px;align-items:flex-start;justify-content:flex-start;margin:3px 0}
@@ -2236,16 +2237,31 @@ function bigInfo(m) {
     dir: dirPhrase(dirCity(m.directorate), 'math') || 'إدارة التعليم في ....................', school: m.school || 'مدرسة ....................',
     grade: AR_GRADE_EN[m.grade] || '', time, date: `/ / ${ARD(y)}هـ`,
     title: `أسئلة اختبار الفصل الدراسي ${+m.term === 2 ? 'الثاني' : 'الأول'} (${roundAr(m)}${isAltM(m) ? ' — البديل' : ''}) لعام ${/^14\d\d$/.test(y) ? ARD(`${+y - 1}/${y}`) : ARD(y)}هـ`,
-    qs: ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس'],
+    qs: ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس'], np: ((n) => (n ? ARD(n) : ''))(bigPages()),
   };
+}
+// عدد صفحات الأسئلة (بلا نموذج الإجابة): تُرتَّب الورقة في عنصر مخفي بمقاس الصفحة نفسه ثم تُعدّ صفحاتها
+let BIG_BUSY = false; const BIG_NP = new Map();
+function bigPages() {
+  if (BIG_BUSY || !EXAM || typeof document === 'undefined') return 0;
+  const sig = JSON.stringify([EXAM.grammar, EXAM.vocab, EXAM.spelling, EXAM.reading, EXAM.composition, EXAM.picBox, EXAM.meta], (k, v) => (k === 'img' ? (v ? String(v).length : 0) : v));
+  let h = 0; for (let i = 0; i < sig.length; i++) h = (h * 31 + sig.charCodeAt(i)) | 0;
+  if (BIG_NP.has(h)) return BIG_NP.get(h);
+  BIG_BUSY = true; let n = 0;
+  try {
+    const g = pvGeom(); const meas = document.createElement('div'); meas.className = 'pvmeasure'; meas.style.width = g.iw + 'px';
+    meas.innerHTML = `<div class="sheet exp auto" dir="ltr">${paperHTML(false)}</div>`; document.body.appendChild(meas);
+    paginate(meas, g.pageH); n = Math.max(1, Math.ceil((meas.scrollHeight - 24) / g.pageH)); meas.remove();
+  } catch (e) { console.error(e); } finally { BIG_BUSY = false; }
+  if (n) BIG_NP.set(h, n); return n;
 }
 function autoBigHeadHTML(m) {
   const I = bigInfo(m); const A = (t) => art(esc(t));
   return `<div class="bh" dir="rtl"><table class="bht"><tr>
     <td class="bh1">${A('المملكة العربية السعودية')}<br>${A('وزارة التعليم')}<br>${A(I.dir)}<br>${A(I.school)}</td>
-    <td class="bh2"><img src="${LOGO}" alt=""></td>
-    <td class="bh3"><table class="bhi">${[['الصف الدراسي', I.grade], ['المادة', 'اللغة الإنجليزية'], ['عدد صفحات الأسئلة', ''], ['زمن الاختبار', I.time], ['التاريخ', I.date]].map(([a, b]) => `<tr><th>${A(a)}</th><td>${b ? A(b) : ''}</td></tr>`).join('')}</table></td></tr></table>
-    <div class="bh4"><div class="bh40">٤٠</div><div class="bht2">${A(I.title)}</div></div>
+    <td class="bh2"><img src="${LOGO}" alt=""><div class="bhf"><span></span><span>٤٠</span></div></td>
+    <td class="bh3"><table class="bhi">${[['الصف الدراسي', I.grade], ['المادة', 'اللغة الإنجليزية'], ['عدد صفحات الأسئلة', I.np], ['زمن الاختبار', I.time], ['التاريخ', I.date]].map(([a, b]) => `<tr><th>${A(a)}</th><td>${b ? A(b) : ''}</td></tr>`).join('')}</table></td></tr></table>
+    <div class="bh4"><div class="bht2">${A(I.title)}</div></div>
     <table class="bhg"><tr><th colspan="2">${A('اسم الطالب')}</th><td colspan="5"></td></tr>
     <tr><th rowspan="2" style="width:13%">${A('الأسئلة')}</th><th colspan="2">${A('الدرجة')}</th><th rowspan="2" style="width:19%">${A('المعلم المصحح وتوقيعه')}</th><th rowspan="2" style="width:16%">${A('المراجع وتوقيعه')}</th><td rowspan="8" class="tips">${BIG_TIPS.map((t) => `<div class="tip"><span>•</span>${A(t)}</div>`).join('')}</td></tr>
     <tr><th style="width:9%">${A('رقمًا')}</th><th style="width:11%">${A('كتابة')}</th></tr>
@@ -2478,25 +2494,23 @@ function autoBigHeadDocx(D, kids, m) {
   const C = (ch, o = {}) => new D.TableCell({ children: Array.isArray(ch) ? ch : [ch], columnSpan: o.span, rowSpan: o.rows, width: o.w ? { size: o.w, type: D.WidthType.DXA } : undefined, verticalAlign: D.VerticalAlign.CENTER, borders: o.borders || ALL, shading: o.fill ? { type: D.ShadingType.CLEAR, fill: o.fill, color: 'auto' } : undefined, margins: { top: 30, bottom: 30, left: 80, right: 80 } });
   const TB = (cols, rows, o = {}) => new D.Table({ visuallyRightToLeft: true, layout: D.TableLayoutType.FIXED, width: { size: cols.reduce((a, b) => a + b, 0), type: D.WidthType.DXA }, columnWidths: cols, rows, borders: o.borders });
   const Row = (cells, h) => new D.TableRow({ cantSplit: true, children: cells, height: h ? { value: h, rule: D.HeightRule.ATLEAST } : undefined });
-  const info = TB([2100, 2200], [['الصف الدراسي', I.grade], ['المادة', 'اللغة الإنجليزية'], ['عدد صفحات الأسئلة', ''], ['زمن الاختبار', I.time], ['التاريخ', I.date]].map(([a, b]) => Row([C(Pa(a), { fill: 'F2F2F2' }), C(Pa(b, { b: false }))], 300)));
+  const info = TB([2100, 2200], [['الصف الدراسي', I.grade], ['المادة', 'اللغة الإنجليزية'], ['عدد صفحات الأسئلة', I.np], ['زمن الاختبار', I.time], ['التاريخ', I.date]].map(([a, b]) => Row([C(Pa(a, { size: 18 }), { fill: 'F2F2F2' }), C(Pa(b, { b: false, size: 18 }))], 250)));
   kids.push(TB([3700, 2200, 4400], [Row([
     C([Pa('المملكة العربية السعودية'), Pa('وزارة التعليم'), Pa(I.dir), Pa(I.school)]),
-    C(docxImg(D, LOGO, 116, 62), { borders: NONE }),
+    C([docxImg(D, LOGO, 116, 62), new D.Table({ alignment: CTR, layout: D.TableLayoutType.FIXED, width: { size: 1100, type: D.WidthType.DXA }, columnWidths: [1100], rows: [Row([C(Pa(''), {})], 380), Row([C(Pa('٤٠', { size: 24 }))], 340)] }), Pa('', { b: false, size: 4 })], { borders: NONE }),
     C(info, { borders: NONE }),
   ])], { borders: NONE }));
-  kids.push(new D.Paragraph({ spacing: { after: 60 }, children: [] }));
-  kids.push(TB([9000, 1300], [Row([C(Pa(I.title, { size: 22 }), { borders: NONE }), C(Pa('٤٠', { size: 26 }))], 380)], { borders: NONE }));
-  kids.push(new D.Paragraph({ spacing: { after: 60 }, children: [] }));
+  kids.push(new D.Paragraph({ bidirectional: true, alignment: CTR, spacing: { before: 60, after: 60 }, children: [R(I.title, { size: 21 })] }));
   const cw = [1350, 950, 1150, 1950, 1650, 3250];
   const H = (t, o = {}) => C(Pa(t), { fill: 'F2F2F2', ...o }); const E = () => C(Pa('', { b: false }));
-  const tips = C(BIG_TIPS.map((t) => Pa('• ' + t, { al: RT, b: false, size: 18 })), { rows: 8 });
+  const tips = C(BIG_TIPS.map((t) => Pa('• ' + t, { al: RT, b: false, size: 17 })), { rows: 8 });
   kids.push(TB(cw, [
     Row([H('اسم الطالب', { span: 2 }), C(Pa(''), { span: 4 })], 380),
     Row([H('الأسئلة', { rows: 2 }), H('الدرجة', { span: 2 }), H('المعلم المصحح وتوقيعه', { rows: 2 }), H('المراجع وتوقيعه', { rows: 2 }), tips]),
     Row([H('رقمًا'), H('كتابة')]),
-    ...[...I.qs, 'المجموع'].map((q) => Row([H(q), E(), E(), E(), E()], 300)),
+    ...[...I.qs, 'المجموع'].map((q) => Row([H(q), E(), E(), E(), E()], 260)),
   ]));
-  kids.push(new D.Paragraph({ spacing: { after: 80 }, children: [] }));
+  kids.push(new D.Paragraph({ spacing: { before: 0, after: 0, line: 200, lineRule: D.LineRuleType.EXACT }, children: [] }));
 }
 function autoDocx(D, ka) {
   const K = docxKit(D, 20); const { T, P, TC, fixedW, noB, fracCell } = K;
