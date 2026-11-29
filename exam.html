@@ -932,7 +932,8 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
       <div class="card">
         <div class="ch"><span class="n">٤</span><div><b>شكل الاختبار</b><small>القالب ومستوى الصعوبة ونوع سؤال التعبير.</small></div></div>
         <div class="hint" id="mathHint" hidden style="margin-top:0">قالب الرياضيات: السؤال الأول اختيار من متعدد (٢٠ درجة) · الثاني صح وخطأ (١٠ درجات) · الثالث أسئلة مقالية (١٠ درجات: ٣ + ٣ + ٢ + ٢). كل فقرة مرتبطة بدرس وهدف ومستوى من جدول المواصفات، وكل إجابة تُراجَع مرة ثانية، ونموذج الإجابة يتضمن المرجعية.
-          <div style="margin-top:10px"><div class="lbl2">الأسئلة البيانية (رسم في السؤال أو في الخيارات)</div><div class="seg" id="mgraphs"><button data-v="0">بدون</button><button data-v="2">٢</button><button data-v="3" class="on">٣</button><button data-v="4">٤</button></div><div class="muted" style="margin-top:4px;font-size:12px">تُختار من دروس أهدافها تمثيل بياني، والأداة ترسمها وتحسب إجابتها بنفسها.</div></div></div>
+          <div style="margin-top:10px"><div class="lbl2">الأسئلة البيانية (رسم في السؤال أو في الخيارات)</div><div class="seg" id="mgraphs"><button data-v="0">بدون</button><button data-v="2">٢</button><button data-v="3" class="on">٣</button><button data-v="4">٤</button></div><div class="muted" style="margin-top:4px;font-size:12px">تُختار من دروس أهدافها تمثيل بياني، والأداة ترسمها وتحسب إجابتها بنفسها.</div></div>
+          <div id="mtmplWrap" style="margin-top:12px"><div class="lbl2">قالب الأسئلة</div><div class="seg big" id="mtmpl"><button data-v="std" class="on"><b>القالب الأساسي</b><small>اختيار ٢٠ · صح وخطأ ١٠ · مقالي ١٠ (٣ + ٣ + ٢ + ٢)</small></button><button data-v="a1"><b>قالب التصحيح الآلي (١)</b><small>اختيار من متعدد ٢٥ · صح وخطأ ١٣ · مسألة بدرجتين</small></button><button data-v="a2"><b>قالب التصحيح الآلي (٢)</b><small>اختيار ٢٥ · توصيل ٥ · صح وخطأ ٨ · مسألة بدرجتين</small></button></div></div></div>
         <div id="arWrap" hidden><div class="lbl2">نموذج الاختبار</div>
           <div class="seg big" id="amodel"><button data-v="A" class="on"><b>النموذج الأول — حسب المهارات</b><small>ستة أسئلة بدرجات جدول المواصفات: الفهم، الصنف، الوظيفة، الأسلوب، الإملاء، الخط</small></button><button data-v="T" hidden><b>النموذج الثاني — ثلاثة أسئلة</b><small>فهم المقروء والأسلوب · الظاهرة الإملائية والصنف · الوظيفة النحوية والرسم الكتابي (كنماذج الرابع–السادس)</small></button><button data-v="B"><b>النموذج الثاني — حسب الأسئلة</b><small>فهم المقروء ١٠ · اختر ١٢ · صح وخطأ ٦ · أجب حسب المطلوب والإملاء ١٠ · خط الرقعة ٢</small></button></div>
           <div class="hint" id="arHint">كل فقرة مرتبطة بمكوّن ودرس وهدف ومستوى من جدول المواصفات، ونص القراءة جديد من محاور كتاب الطالب، وكل إجابة تُراجَع مرة ثانية، ونموذج الإجابة يتضمن المرجعية.</div></div>
@@ -1333,7 +1334,7 @@ function gvTick() {
 }
 function examItems(f) {
   if (isArF(f)) return arItems(f).length;
-  if (isMathF(f)) return f.mcq.length + f.tf.length + f.essay.length;
+  if (isMathF(f)) return f.mcq.length + f.tf.length + f.essay.length + (f.mt || []).length;
   return (f.grammar || []).length + (f.vocab || []).length + (f.spelling || []).length + (f.reading ? f.reading.mcq.length + f.reading.tf.length : 0) + (f.composition ? 1 : 0) + (f.prim ? f.prim.qa.length + f.prim.ps.length + f.prim.pf.length + f.prim.opp.length + (f.prim.text ? f.prim.text.mcq.length : 0) : 0);
 }
 function gvFinish() {
@@ -1357,7 +1358,7 @@ function gvFinish() {
       const f0 = groupsForms[0]; const mth = isMathF(f0); const arf = isArF(f0);
       const units = arf ? Object.keys((aspecOf(m) || { comps: {} }).comps) : mth ? MATH_SPECS[mspecKey(m)].chapters.filter((c) => m.chs.includes(c.n)) : C[m.grade].units.filter((u) => m.units.includes(u.u));
       $('gvDoneSub').textContent = (groupsForms.length > 1 ? groupsForms.map((f) => FORM_SHORT[fLetter(f)]).join(' + ') + ' · ' : '') + (arf ? arSub(m) : mth ? mathSub(m, units) : genSub(m, units));
-      const nWarn = mth ? groupsForms.reduce((a, f) => a + (isArF(f) ? arItems(f) : [...f.mcq, ...f.tf, ...f.essay]).filter((x) => x.warn).length, 0) : 0;
+      const nWarn = mth ? groupsForms.reduce((a, f) => a + (isArF(f) ? arItems(f) : [...f.mcq, ...f.tf, ...f.essay, ...(f.mt || [])]).filter((x) => x.warn).length, 0) : 0;
       if (nWarn) fails.push(`${nWarn} فقرة لم تجتز المراجعة الثانية (معلّمة في التحرير)`);
       $('gvStats').innerHTML = [[40, 'درجة'], [examItems(f0), 'فقرة'], [units.length, arf ? 'مكوّنات' : mth ? 'فصول' : 'وحدات'], ['✓', mth ? 'الإجابة والمرجعية' : 'نموذج الإجابة']]
         .map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
@@ -1399,7 +1400,7 @@ function prefs() {
     diff: document.querySelector('#diff .on')?.dataset.v || 'medium', cmode: document.querySelector('#cmode .on')?.dataset.v || 'guided',
     tmpl: document.querySelector('#tmpl .on')?.dataset.v || 'ministry', gcount: +(document.querySelector('#gcount .on')?.dataset.v || 9),
     forms: ['A', ...['B', 'C', 'D'].filter((l) => $('f' + l)?.checked)], twoForms: !!$('fB')?.checked, gender: document.querySelector('#gender .on')?.dataset.v || 'm', gman: !!($('gender') && $('gender').dataset.man === '1'),
-    subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', model: document.querySelector('#amodel .on')?.dataset.v || 'A',
+    subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', model: document.querySelector('#amodel .on')?.dataset.v || 'A',
   };
 }
 function termUnits(g, t) { const b = C[g]; const [a, z] = b.terms[t]; return b.units.filter((u) => u.u >= a && u.u <= z); }
@@ -1444,10 +1445,10 @@ function initUI() {
   for (const k of ['teacher', 'school']) $(k).addEventListener('input', () => { genderAuto(); savePrefs(); });
   genderAuto();
   $('diff').innerHTML = LEVELS.map(([v, n], i) => `<button data-v="${v}"${v === 'medium' ? ' class="on"' : ''}><span class="bars">${[0, 1, 2, 3, 4, 5].map((j) => `<i class="${j <= i ? 'f' : ''}" style="height:${4 + j * 2}px"></i>`).join('')}</span>${n}</button>`).join('');
-  for (const id of ['diff', 'cmode', 'tmpl', 'gcount', 'mgraphs']) {
+  for (const id of ['diff', 'cmode', 'tmpl', 'gcount', 'mgraphs', 'mtmpl']) {
     const v = sp[id] != null ? String(sp[id]) : '';
     if (v) document.querySelectorAll('#' + id + ' button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
-    $(id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $(id).querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); savePrefs(); tmplUI(); });
+    $(id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $(id).querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); savePrefs(); tmplUI(); if (id === 'mtmpl') mtHint(); });
   }
   tmplUI(); diffUI();
   renderUnits();
@@ -1861,7 +1862,7 @@ let ENG_NAV = '';
 function renderEditor() {
   if (!EXAM) return;
   if (isArF(EXAM)) return arEditor();
-  if (isMathF(EXAM)) { $('secNav').innerHTML = '<button data-go="mcq">الاختيار من متعدد</button><button data-go="tf">صح وخطأ</button><button data-go="essay">المقالي</button><button data-go="coverage">جدول المواصفات</button>'; mathEditor(); return; }
+  if (isMathF(EXAM)) { $('secNav').innerHTML = '<button data-go="mcq">الاختيار من متعدد</button>' + ((EXAM.mt || []).length ? '<button data-go="mt">التوصيل</button>' : '') + '<button data-go="tf">صح وخطأ</button><button data-go="essay">المقالي</button><button data-go="coverage">جدول المواصفات</button>'; mathEditor(); return; }
   if (isPEnF(EXAM)) return peEditor();
   if (ENG_NAV && $('secNav').innerHTML !== ENG_NAV) $('secNav').innerHTML = ENG_NAV;
   let h = '';
@@ -4146,10 +4147,34 @@ const isMath = () => (EXAM ? isMathF(EXAM) : prefs().subject === 'math');
 const mspecKey = (p) => `${p.mgrade}-${p.term}`;
 const mspecOf = (p) => MATH_SPECS[mspecKey(p)] || null;
 const MSECS = ['mcq', 'tf', 'essay', 'review'];
+// قوالب المرحلة المتوسطة: الأساسي، والتصحيح الآلي (١) و(٢) وفق نماذج المعلمين
+const MT_CFG = { std: { ess: [3, 3, 2, 2], tf: 10, mt: 0 }, a1: { ess: [2], tf: 13, mt: 0 }, a2: { ess: [2], tf: 8, mt: 5 } };
+const mtOf = (m) => (m && MT_CFG[m.mtmpl] && /^m\d/.test(m.mgrade || '') ? m.mtmpl : 'std');
+const isAutoM = (m) => mtOf(m) !== 'std';
+const mSecsOf = (p) => (MT_CFG[mtOf(p)].mt ? ['mcq', 'mt', 'tf', 'essay', 'review'] : MSECS);
+const MT_LET = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح'];
+const AR_ORDS = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'];
+const mSecOrder = (f) => ['mcq', ...((f.mt || []).length ? ['mt'] : []), 'tf', 'essay'];
+const mQName = (f, sec) => 'السؤال ' + AR_ORDS[mSecOrder(f).indexOf(sec)];
+const mQNo = (f, sec) => 'س' + ARD(mSecOrder(f).indexOf(sec) + 1);
+// ترتيب العمود (ب) في التوصيل: ثابت للاختبار (المعاينة وWord ونموذج الإجابة)
+function mMatchPerm(f) {
+  const n = (f.mt || []).length; if (!n) return [];
+  if (!Array.isArray(f.mperm) || f.mperm.length !== n) { let p; for (let t = 0; t < 20; t++) { p = shuffle(Array.from({ length: n }, (_, i) => i)); if (p.every((x, i) => x !== i)) break; } f.mperm = p; }
+  return f.mperm;
+}
+const mMatchLet = (f, i) => MT_LET[mMatchPerm(f).indexOf(i)];
+const MT_HINT = { a1: 'قالب التصحيح الآلي (١): السؤال الأول اختيار من متعدد (٢٥ درجة) · الثاني صح وخطأ (١٣ درجة) · الثالث مسألة (درجتان). الطالب يظلّل إجاباته في ورقة الإجابة، والتوزيع وفق جدول المواصفات.', a2: 'قالب التصحيح الآلي (٢): السؤال الأول اختيار من متعدد (٢٥ درجة) · الثاني توصيل (٥ درجات) · الثالث صح وخطأ (٨ درجات) · الرابع مسألة (درجتان). الطالب يظلّل إجاباته في ورقة الإجابة، والتوزيع وفق جدول المواصفات.' };
+function mtHint() {
+  const p = prefs(); const mid = /^m\d/.test(p.mgrade || ''); const w = $('mtmplWrap'); if (w) w.hidden = !mid;
+  const mh = $('mathHint'); if (!mh || !mid) return; if (!mh.dataset.orig) mh.dataset.orig = mh.innerHTML;
+  const t = MT_HINT[mtOf(p)] || mh.dataset.orig.split('<div')[0]; if (mh.firstChild.nodeValue !== t) mh.firstChild.nodeValue = t;
+}
 const MSEC_META = {
   mcq: ['اختيار من متعدد', 'السؤال الأول', 'fa-list-check'],
   tf: ['صح وخطأ', 'السؤال الثاني', 'fa-check-double'],
   essay: ['الأسئلة المقالية', 'السؤال الثالث', 'fa-pen-to-square'],
+  mt: ['التوصيل', 'اختر من العمود (أ) ما يناسبه من العمود (ب)', 'fa-right-left'],
   review: ['مراجعة الإجابات', 'حلّ كل فقرة مرة ثانية والتحقق منها', 'fa-magnifying-glass'],
 };
 
@@ -4176,6 +4201,7 @@ function renderChapters() {
   const mh = $('mathHint'); if (!mh.dataset.orig) mh.dataset.orig = mh.innerHTML;
   if (isPrimP(p)) { mh.firstChild.nodeValue = 'قالب الصفوف الأولية: السؤال الأول ١٥ اختيار (ضع دائرة حول الإجابة) · الثاني ٣ صح وخطأ · الثالث أكمل · الرابع والخامس جمع وطرح رأسي تحسبهما الأداة · السادس مسألة لفظية. المجموع ٤٠، والتوزيع وفق جدول المواصفات.'; }
   else if (mh.dataset.orig && mh.firstChild.nodeValue !== mh.dataset.orig.split('<div')[0]) mh.firstChild.nodeValue = mh.dataset.orig.split('<div')[0];
+  mtHint();
   if (!s) { box.innerHTML = '<div class="muted">لا يتوفر جدول مواصفات لهذا الصف والفصل بعد.</div>'; $('mCount').textContent = ''; return; }
   box.innerHTML = s.chapters.map((c) => `<label title="${esc(c.title)}"><input type="checkbox" checked value="${c.n}"><span class="un">الفصل ${ARD(c.n)}</span><bdi>${esc(c.title)}</bdi><small class="muted">${ARD(c.periods)} حصة · ${ARD(c.lessons.length)} دروس</small></label>`).join('');
   mchsUI();
@@ -4207,10 +4233,10 @@ function mathCells(chs, total = 40) {
 }
 function mathBlueprint(chs, p) {
   if (isPrimP(p)) return mathBlueprintP(chs, p);
-  const cells = mathCells(chs);
-  // الأسئلة المقالية (١٠ درجات: ٣ + ٣ + ٢ + ٢) من خلايا التطبيق ثم الاستدلال، كل فقرة من فصل مختلف ما أمكن
+  const cells = mathCells(chs); const cfg = MT_CFG[mtOf(p)];
+  // الأسئلة المقالية (الأساسي ١٠ درجات: ٣ + ٣ + ٢ + ٢ · التصحيح الآلي: مسألة بدرجتين) من خلايا التطبيق ثم الاستدلال، كل فقرة من فصل مختلف ما أمكن
   const ess = []; const usedCh = new Set();
-  for (const m0 of [3, 3, 2, 2]) {
+  for (const m0 of cfg.ess) {
     let m = m0;
     const pick = (lvs, uniq) => cells.filter((x) => lvs.includes(x.lv) && x.v >= m && (!uniq || !usedCh.has(x.ci))).sort((a, b) => b.v - a.v)[0];
     let c = pick(['ت'], true) || pick(['س'], true) || pick(['ت', 'س'], false) || pick(MLV, false);
@@ -4222,9 +4248,18 @@ function mathBlueprint(chs, p) {
   const tf = [];
   for (const lv of MLV) {
     let added = true;
-    while (tf.length < 10 && added) {
+    while (tf.length < cfg.tf && added) {
       added = false;
-      for (let ci = 0; ci < chs.length && tf.length < 10; ci++) { const t = toks.find((x) => !x.used && x.ci === ci && x.lv === lv); if (t) { t.used = true; tf.push(t); added = true; } }
+      for (let ci = 0; ci < chs.length && tf.length < cfg.tf; ci++) { const t = toks.find((x) => !x.used && x.ci === ci && x.lv === lv); if (t) { t.used = true; tf.push(t); added = true; } }
+    }
+  }
+  // التوصيل (قالب التصحيح الآلي ٢): مفاهيم وتعريفات، موزعة على الفصول
+  const mt = [];
+  for (const lv of MLV) {
+    let added = true;
+    while (mt.length < cfg.mt && added) {
+      added = false;
+      for (let ci = 0; ci < chs.length && mt.length < cfg.mt; ci++) { const t = toks.find((x) => !x.used && x.ci === ci && x.lv === lv); if (t) { t.used = true; mt.push(t); added = true; } }
     }
   }
   const mcq = toks.filter((t) => !t.used);
@@ -4252,7 +4287,7 @@ function mathBlueprint(chs, p) {
   for (const pass of [0, 1]) for (const it of cand) { if (M.filter((x) => x.graph).length >= want) break; if (it.graph || (pass === 0 && usedC.has(it.ch))) continue; it.graph = true; usedC.add(it.ch); }
   return {
     cells: cells.map((x) => ({ ch: chs[x.ci].n, lv: x.lv, req: x.req, act: x.act })),
-    mcq: M, tf: tf.map(mk('tf')).sort(byPos), essay: ess.map(mk('essay')).sort(byPos),
+    mcq: M, tf: tf.map(mk('tf')).sort(byPos), essay: ess.map(mk('essay')).sort(byPos), mt: mt.map(mk('match')).sort(byPos),
   };
 }
 
@@ -4268,6 +4303,7 @@ function mfix(s) {
 function mHTML(s) {
   let h = esc(mfix(s));
   for (let i = 0; i < 3; i++) h = h.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '<span class="fr"><span>$1</span><span>$2</span></span>');
+  h = h.replace(/√\s*(?:\{([^{}]*)\}|\(([^()]*)\)|([٠-٩٫a-zA-Zء-ي]+))/g, (_, a, b, c) => `<span class="rt">√<span>${a ?? b ?? c}</span></span>`);
   h = h.replace(/\^\{([^{}]*)\}/g, '<sup>$1</sup>').replace(/\^([٠-٩a-zA-Zس-ي]+)/g, '<sup>$1</sup>');
   h = h.replace(/(^|[\s(=<>≤≥،{[|×÷+;:]|&lt;|&gt;)-(<span class="fr">.*?<\/span><\/span>)/g, '$1<span class="ng">-$2</span>');
   h = h.replace(/(^|[\s(=،{[|×÷+;:]|&lt;|&gt;|≤|≥)-([٠-٩٫]+)/g, '$1<span class="ng">-$2</span>');
@@ -4307,6 +4343,7 @@ function mNorm(raw, spec) {
     return { ...base, s: mfix(raw?.s), ans: a, fix: mfix(raw?.fix), warn: !raw?.s };
   }
   if (spec.kind === 'fill') return { ...base, q: mfix(raw?.q), answer: mfix(raw?.answer), warn: !raw?.q || !raw?.answer };
+  if (spec.kind === 'match') return { ...base, a: mfix(raw?.a), b: mfix(raw?.b), warn: !raw?.a || !raw?.b };
   if (spec.kind === 'word') { const n = (v) => { const x = gNums(String(v ?? '')); return x.length ? x[0] : NaN; }; return primWordFix({ ...base, q: mfix(raw?.q), a: n(raw?.a), b: n(raw?.b), op: raw?.op === '-' || raw?.op === '−' ? '-' : raw?.op === '+' ? '+' : '', unit: mfix(raw?.unit).slice(0, 20), answer: n(raw?.answer), warn: !raw?.q }); }
   if (spec.kind === 'calc') return { ...spec };
   const ex = (Array.isArray(raw?.ex) ? raw.ex : raw?.ex ? [raw.ex] : []).map(mfix).filter(Boolean).slice(0, 3);
@@ -4326,6 +4363,7 @@ const gDesc = (g) => (g ? JSON.stringify(g) : '');
 const mReviewLine = (it) => (it.kind === 'mcq' ? `[اختيار من متعدد] ${mText(it.q)}${it.g ? ' | الرسم في السؤال: ' + gDesc(it.g) : ''} | الخيارات: ${it.options.map((o, j) => `${MLET[j]}) ${mText(o)}${it.og ? ' [رسم: ' + gDesc(it.og[j]) + ']' : ''}`).join(' ، ')} | الإجابة المعلَّمة: ${MLET[it.ans]}) ${mText(it.options[it.ans])}`
   : it.kind === 'tf' ? `[صح أم خطأ] ${mText(it.s)} | الحكم المعلَّم: ${it.ans ? 'صح (true)' : 'خطأ (false)'}`
     : it.kind === 'fill' ? `[أكمل الفراغ] ${mText(it.q)} | الإجابة المعلَّمة: ${mText(it.answer)}`
+    : it.kind === 'match' ? `[توصيل] العمود (أ): ${mText(it.a)} | ما يناسبه في العمود (ب): ${mText(it.b)} (يجب أن يكون صحيحاً ومنطبقاً عليه وحده)`
     : `[مقالي] ${mText(it.q)} ${it.ex.map(mText).join(' ؛ ')} | الناتج المعلَّم: ${mText(it.answer)}`) + ` | الدرس: ${it.lesson} | الهدف: ${it.obj}`;
 // المراجعة الثانية: كل فقرة تُحل من جديد؛ الخاطئ يُصحَّح إن أمكن أو يُعاد توليده مرة ثم يُراجع، وما بقي يُعلَّم للمعلم
 async function mathReview(list, p) {
@@ -4358,7 +4396,7 @@ async function mathReview(list, p) {
   for (let round = 0; round < 3 && bad.length; round++) { // الفقرات المرفوضة تُعاد فوراً (حتى ٣ مرات) ثم تُراجع من جديد
     const specs = bad.map(({ k }) => mspecOut(list[k]));
     try {
-      const r = await mathCall('math', specs, { avoid: bad.map(({ k }) => mText(list[k].q || list[k].s)) }, p);
+      const r = await mathCall('math', specs, { avoid: [...bad.map(({ k }) => mText(list[k].q || list[k].s || list[k].a)), ...list.filter((x) => x.kind === 'match').map((x) => mText(x.a + ' ← ' + x.b))] }, p);
       const keep = list.slice();
       bad.forEach(({ k }, j) => { const old = list[k]; const it = mNorm((r.items || [])[j], { ...old, warn: false }); if (!it.warn) list[k] = { ...it, ci: old.ci, li: old.li, page: old.page }; });
       const res = await ask(bad.map((b) => b.k));
@@ -4374,7 +4412,7 @@ async function mathReview(list, p) {
   return list;
 }
 async function mathRun(ex, bp, avoid, onProg) {
-  const p = ex.meta; const st = { mcq: '', tf: '', essay: '', review: '' }; onProg && onProg(st);
+  const p = ex.meta; const st = { mcq: '', mt: '', tf: '', essay: '', review: '' }; onProg && onProg(st);
   const av = (k) => ({ avoid: [...((avoid && avoid[k]) || []), ...mRecent(p)].slice(0, 40) });
   const gen = async (kind, specs) => {
     const out = []; const chunks = []; for (let i = 0; i < specs.length; i += 10) chunks.push(specs.slice(i, i + 10));
@@ -4392,7 +4430,7 @@ async function mathRun(ex, bp, avoid, onProg) {
     return out;
   };
   const errors = [];
-  await Promise.all(['mcq', 'tf', 'essay'].map(async (k) => {
+  await Promise.all(['mcq', 'tf', 'essay', ...((bp.mt || []).length ? ['mt'] : [])].map(async (k) => {
     try {
       if (k === 'essay' && isPrimP(p)) { // «أكمل» والمسألة اللفظية بالذكاء الاصطناعي، والجمع والطرح الرأسي تولّده الأداة
         const ai = bp.essay.filter((x) => x.kind !== 'calc'); const got = ai.length ? await gen(k, ai) : [];
@@ -4403,11 +4441,12 @@ async function mathRun(ex, bp, avoid, onProg) {
     onProg && onProg(st);
   }));
   st.review = 'rev'; onProg && onProg(st);
-  const all = [...ex.mcq, ...ex.tf, ...ex.essay];
+  const all = [...ex.mcq, ...ex.tf, ...ex.essay, ...(ex.mt || [])];
   if (all.length) {
     await mathReview(all, p);
-    ex.mcq = all.filter((x) => x.kind === 'mcq'); ex.tf = all.filter((x) => x.kind === 'tf'); ex.essay = all.filter((x) => x.kind !== 'mcq' && x.kind !== 'tf');
+    ex.mcq = all.filter((x) => x.kind === 'mcq'); ex.tf = all.filter((x) => x.kind === 'tf'); ex.mt = all.filter((x) => x.kind === 'match'); ex.essay = all.filter((x) => x.kind !== 'mcq' && x.kind !== 'tf' && x.kind !== 'match');
   }
+  ex.mperm = null; mMatchPerm(ex);
   mBalance(ex.mcq);
   st.review = 'ok'; onProg && onProg(st);
   return errors;
@@ -4419,10 +4458,10 @@ async function mathGenerate() {
   if (!chs.length) { toast('اختر فصلاً واحداً على الأقل'); return; }
   savePrefs();
   const bp = mathBlueprint(chs, p);
-  const ex = { v: 1, subj: 'math', meta: { ...p, tmpl: 'math', chs: chs.map((c) => c.n), form: 'A' }, mcq: [], tf: [], essay: [], bp };
+  const ex = { v: 1, subj: 'math', meta: { ...p, tmpl: 'math', chs: chs.map((c) => c.n), form: 'A' }, mcq: [], tf: [], essay: [], mt: [], bp };
   $('genBtn').disabled = true;
   const letters = p.forms && p.forms.length ? p.forms : ['A'];
-  GV.letters = letters; gvOpen(letters.length > 1 ? letters.map((l) => FORM_LABEL[l]) : [null], mathSub(p, chs), MSECS);
+  GV.letters = letters; gvOpen(letters.length > 1 ? letters.map((l) => FORM_LABEL[l]) : [null], mathSub(p, chs), mSecsOf(p));
   await mathRun(ex, bp, null, (st) => gvProg(0, st));
   FORMS = [ex]; CUR = 0; EXAM = ex;
   saveDraft(); renderEditor(); formsUI(); showStep(2);
@@ -4440,10 +4479,10 @@ async function mathGenerateForm(letter, auto, gi = 0) {
   const p = { ...A.meta, form: letter }; const s = MATH_SPECS[mspecKey(p)];
   const chs = s.chapters.filter((c) => p.chs.includes(c.n));
   const bp = mathBlueprint(chs, p);
-  const avoid = { mcq: others.flatMap((F) => F.mcq.map((x) => mText(x.q))), tf: others.flatMap((F) => F.tf.map((x) => mText(x.s))), essay: others.flatMap((F) => F.essay.map((x) => mText((x.q || '') + ' ' + (x.ex || []).join(' ')))) };
-  const ex = { v: 1, subj: 'math', meta: p, mcq: [], tf: [], essay: [], bp };
+  const avoid = { mcq: others.flatMap((F) => F.mcq.map((x) => mText(x.q))), tf: others.flatMap((F) => F.tf.map((x) => mText(x.s))), essay: others.flatMap((F) => F.essay.map((x) => mText((x.q || '') + ' ' + (x.ex || []).join(' ')))), mt: others.flatMap((F) => (F.mt || []).map((x) => mText(x.a + ' ← ' + x.b))) };
+  const ex = { v: 1, subj: 'math', meta: p, mcq: [], tf: [], essay: [], mt: [], bp };
   const btn = $('altBtn'); btn.disabled = true;
-  if (!auto) { GV.letters = [letter]; gvOpen([FORM_LABEL[letter]], mathSub(p, chs), MSECS); }
+  if (!auto) { GV.letters = [letter]; gvOpen([FORM_LABEL[letter]], mathSub(p, chs), mSecsOf(p)); }
   await mathRun(ex, bp, avoid, (st) => gvProg(auto ? gi : 0, st));
   btn.disabled = false;
   FORMS = [...others, ex]; sortForms();
@@ -4472,11 +4511,12 @@ async function mathRegen(section, idx) {
       ids = ids.filter((i) => list[i].kind !== 'calc'); if (!ids.length) { saveDraft(); renderEditor(); return; }
     }
     const specs = ids.map((i) => mspecOut(list[i]));
-    const r = await mathCall('math', specs, { avoid: [...ids.map((i) => mText(list[i].q || list[i].s)), ...mRecent(p)] }, p);
+    const r = await mathCall('math', specs, { avoid: [...ids.map((i) => mText(list[i].q || list[i].s || list[i].a)), ...(section === 'mt' ? list.filter((_, j) => !ids.includes(j)).map((x) => mText(x.a + ' ← ' + x.b)) : []), ...mRecent(p)] }, p);
     const fresh = ids.map((i, j) => ({ ...mNorm((r.items || [])[j], { ...list[i] }), ci: list[i].ci, li: list[i].li, page: list[i].page }));
     await mathReview(fresh, p);
     ids.forEach((i, j) => { list[i] = fresh[j]; });
     if (section === 'mcq' && idx == null) mBalance(list);
+    if (section === 'mt' && idx == null) { EXAM.mperm = null; mMatchPerm(EXAM); }
     saveDraft(); renderEditor();
   } catch (e) { toast(e.message); host?.classList.remove('busy'); }
 }
@@ -4495,13 +4535,20 @@ function mathEditor() {
       <div class="opts">${it.options.map((o, j) => `<label class="opt${it.ans === j ? ' ok' : ''}"><input type="radio" name="mq${i}" data-ans="mcq.${i}" value="${j}"${it.ans === j ? ' checked' : ''} title="الإجابة الصحيحة"><span class="muted">${MLET[j]})</span><input type="text" dir="rtl" data-p="mcq.${i}.options.${j}" value="${esc(o)}"></label>`).join('')}</div></div>`;
   });
   h += secCard('mcq', 'السؤال الأول — اختر الإجابة الصحيحة', ARD(EXAM.mcq.length), s1 || '<div class="muted">لم يُولَّد — اضغط «↻ القسم».</div>');
+  if ((EXAM.mt || []).length) {
+    let sm = '';
+    EXAM.mt.forEach((it, i) => {
+      sm += `<div class="it${it.warn ? ' warn' : ''}" data-sec="mt" data-i="${i}"><div class="it-h">${tg(it)}<span class="tag">الإجابة: ${mMatchLet(EXAM, i)}</span>${rbtn('mt', i)}</div><div class="row" style="gap:8px;align-items:flex-start"><b>${ARD(i + 1)}-</b><label class="f" style="flex:1">العمود (أ)${ar(`mt.${i}.a`, it.a)}${pvw(it.a)}</label><label class="f" style="flex:1">ما يناسبه في العمود (ب)${ar(`mt.${i}.b`, it.b)}${pvw(it.b)}</label></div></div>`;
+    });
+    h += secCard('mt', mQName(EXAM, 'mt') + ' — التوصيل', ARD(EXAM.mt.length), sm);
+  }
   let s2 = '';
   EXAM.tf.forEach((it, i) => {
     s2 += `<div class="it${it.warn ? ' warn' : ''}" data-sec="tf" data-i="${i}"><div class="it-h">${tg(it)}${rbtn('tf', i)}</div><div class="row" style="gap:6px;align-items:flex-start"><b>${ARD(i + 1)}-</b><div style="flex:1">${ar(`tf.${i}.s`, it.s)}${pvw(it.s)}</div>
       <div class="seg tfseg" data-mtf="${i}"><button data-v="1"${it.ans ? ' class="on"' : ''}>✓ صح</button><button data-v="0"${!it.ans ? ' class="on"' : ''}>✗ خطأ</button></div></div>
       ${it.ans ? '' : `<label class="f" style="margin-top:6px">التصويب (يظهر في نموذج الإجابة)${ar(`tf.${i}.fix`, it.fix)}</label>`}</div>`;
   });
-  h += secCard('tf', 'السؤال الثاني — صح أم خطأ', ARD(EXAM.tf.length), s2 || '<div class="muted">لم يُولَّد — اضغط «↻ القسم».</div>');
+  h += secCard('tf', mQName(EXAM, 'tf') + ' — صح أم خطأ', ARD(EXAM.tf.length), s2 || '<div class="muted">لم يُولَّد — اضغط «↻ القسم».</div>');
   let s3 = '';
   EXAM.essay.forEach((it, i) => {
     if (it.kind === 'fill') { s3 += `<div class="it${it.warn ? ' warn' : ''}" data-sec="essay" data-i="${i}"><div class="it-h">${tg(it)}${rbtn('essay', i)}</div><label class="f">أكمل (الفراغ = ..........)${ar(`essay.${i}.q`, it.q)}${pvw(it.q)}</label><label class="f" style="margin-top:6px">الإجابة${ar(`essay.${i}.answer`, it.answer)}</label></div>`; return; }
@@ -4514,14 +4561,14 @@ function mathEditor() {
       ${it.steps.map((x, j) => `<div class="row" style="gap:6px;margin-top:4px"><div style="flex:1">${ar(`essay.${i}.steps.${j}.t`, x.t)}</div><input type="number" step="0.5" min="0" style="width:74px" data-num="essay.${i}.steps.${j}.mk" value="${x.mk}"></div>`).join('')}
       <label class="switch" style="margin-top:8px"><input type="checkbox" data-nl="${i}"${it.nl ? ' checked' : ''}><span class="tg"></span><span>إضافة خط أعداد للتمثيل</span></label></div>`;
   });
-  h += secCard('essay', isPrimF(EXAM) ? 'أكمل · الجمع والطرح · المسألة اللفظية' : 'السؤال الثالث — أسئلة مقالية', ARD(EXAM.essay.reduce((a, x) => a + x.mk, 0)), s3 || '<div class="muted">لم يُولَّد — اضغط «↻ القسم».</div>');
+  h += secCard('essay', isPrimF(EXAM) ? 'أكمل · الجمع والطرح · المسألة اللفظية' : mQName(EXAM, 'essay') + ' — أسئلة مقالية', ARD(EXAM.essay.reduce((a, x) => a + x.mk, 0)), s3 || '<div class="muted">لم يُولَّد — اضغط «↻ القسم».</div>');
   $('edBody').innerHTML = h;
   mathCoverage();
 }
 function mathCoverage() {
   if (isArF(EXAM)) return arCoverage();
   const f = EXAM; const s = MATH_SPECS[mspecKey(f.meta)]; const chs = s ? s.chapters.filter((c) => f.meta.chs.includes(c.n)) : [];
-  const all = [...f.mcq, ...f.tf, ...f.essay]; const act = {};
+  const all = [...f.mcq, ...f.tf, ...f.essay, ...(f.mt || [])]; const act = {};
   all.forEach((it) => { const k = it.ch + it.lv; act[k] = (act[k] || 0) + it.mk; });
   const req = {}; (f.bp && f.bp.cells || []).forEach((x) => { req[x.ch + x.lv] = x.req; });
   const warn = all.filter((x) => x.warn).length;
@@ -4588,7 +4635,8 @@ function mathBody(ka) {
   if (isPrimF(EXAM)) return mathBodyP(ka);
   const m = EXAM.meta; let h = mathHeaderHTML(m, ka);
   const sumMk = (l) => l.reduce((a, x) => a + x.mk, 0);
-  h += mQH('السؤال الأول / اختر الإجابة الصحيحة لما يلي :', mDeg(sumMk(EXAM.mcq)));
+  const AUTO = isAutoM(m); const shade = AUTO ? ' ثم ظلّل في ورقة الإجابة' : '';
+  h += mQH(`السؤال الأول / اختر الإجابة الصحيحة لكل مما يلي${shade} :`, mDeg(sumMk(EXAM.mcq)));
   EXAM.mcq.forEach((q, i) => {
     const long = !q.og && q.options.some((o) => mText(o).length > 22);
     h += q.g ? (gWide(q.g) ? `<table class="mq"><tr><td class="st" colspan="4">${ARD(i + 1)}/ ${mHTML(q.q)}<div class="og">${gSVG(q.g, { w: gW(q.g) })}</div></td></tr>` : `<table class="mq"><tr><td class="st" colspan="${long ? 1 : 3}">${ARD(i + 1)}/ ${mHTML(q.q)}</td><td class="gc">${gSVG(q.g, { w: gW(q.g) })}</td></tr>`) : `<table class="mq"><tr><td class="st" colspan="${long ? 2 : 4}">${ARD(i + 1)}/ ${mHTML(q.q)}</td></tr>`;
@@ -4596,11 +4644,17 @@ function mathBody(ka) {
     h += long ? `<tr>${cell(0)}${cell(1)}</tr><tr>${cell(2)}${cell(3)}</tr>` : `<tr>${[0, 1, 2, 3].map(cell).join('')}</tr>`;
     h += '</table>';
   });
-  h += mQH('السؤال الثاني / ضع علامة ( ✓ ) أمام العبارة الصحيحة وعلامة ( ✗ ) أمام العبارة الخاطئة :', mDeg(sumMk(EXAM.tf)));
-  h += `<table class="mtf">${EXAM.tf.map((t, i) => `<tr><td class="n">${ARD(i + 1)}-</td><td>${mHTML(t.s)}${ka && !t.ans && t.fix ? ` <span class="mka">( الصواب: ${mHTML(t.fix)} )</span>` : ''}</td><td class="a${ka ? ' mka' : ''}">${ka ? (t.ans ? '✓' : '✗') : ''}</td></tr>`).join('')}</table>`;
-  h += mQH('السؤال الثالث / أجب عمّا يلي :', mDeg(sumMk(EXAM.essay)));
+  if ((EXAM.mt || []).length) {
+    const pm = mMatchPerm(EXAM);
+    h += mQH(`${mQName(EXAM, 'mt')} / اختر من العمود ( أ ) ما يناسبه من العمود ( ب )${shade} :`, mDeg(sumMk(EXAM.mt)));
+    h += `<table class="mmt"><tr><th class="n">م</th><th>العمود ( أ )</th><th class="a">الإجابة</th><th class="n">الحرف</th><th>العمود ( ب )</th></tr>${EXAM.mt.map((x, i) => `<tr><td class="n">${ARD(i + 1)}</td><td>${mHTML(x.a)}</td><td class="a${ka ? ' mka' : ''}">${ka ? mMatchLet(EXAM, i) : ''}</td><td class="n">${MT_LET[i]}</td><td>${mHTML(EXAM.mt[pm[i]].b)}</td></tr>`).join('')}</table>`;
+  }
+  const tfW = mtOf(m) === 'a2';
+  h += mQH(tfW ? `${mQName(EXAM, 'tf')} / ضع كلمة ( صح ) أو ( خطأ ) أمام كل عبارة مما يلي${shade} :` : `${mQName(EXAM, 'tf')} / ضع علامة ( ✓ ) أمام العبارة الصحيحة وعلامة ( ✗ ) أمام العبارة الخاطئة${shade} :`, mDeg(sumMk(EXAM.tf)));
+  h += `<table class="mtf">${EXAM.tf.map((t, i) => `<tr><td class="n">${ARD(i + 1)}-</td><td>${mHTML(t.s)}${ka && !t.ans && t.fix ? ` <span class="mka">( الصواب: ${mHTML(t.fix)} )</span>` : ''}</td><td class="a${ka ? ' mka' : ''}"${tfW ? ' style="width:86px;font-size:12pt"' : ''}>${ka ? (tfW ? (t.ans ? 'صح' : 'خطأ') : (t.ans ? '✓' : '✗')) : tfW ? '(&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)' : ''}</td></tr>`).join('')}</table>`;
+  h += mQH(`${mQName(EXAM, 'essay')} / أجب عمّا يلي :`, mDeg(sumMk(EXAM.essay)));
   EXAM.essay.forEach((e, i) => {
-    h += `<div class="mes"><div class="t">( ${MLET[i] || ARD(i + 1)} ) ${mHTML(e.q)} <small>( ${mDeg(e.mk)} )</small></div>${e.ex.length ? `<div class="ex">${e.ex.map(mHTML).join('<br>')}</div>` : ''}`;
+    h += `<div class="mes"><div class="t">${EXAM.essay.length > 1 ? `( ${MLET[i] || ARD(i + 1)} ) ` : ''}${mHTML(e.q)} <small>( ${mDeg(e.mk)} )</small></div>${e.ex.length ? `<div class="ex">${e.ex.map(mHTML).join('<br>')}</div>` : ''}`;
     if (ka) h += `<div class="mka st">${e.steps.map((s) => `${mHTML(s.t)} ← ${ARD(s.mk).replace('.', '٫').replace('٫٥', '½').replace(/^٠½$/, '½')} ${s.mk === 1 ? 'درجة' : ''}`).join('<br>')}</div>`;
     else h += `<div class="sp${e.nl ? ' s' : ''}"></div>`;
     if (e.nl) h += `<div class="c">${numberLineSVG()}</div>`;
@@ -4613,7 +4667,7 @@ function mathBody(ka) {
 // المرجعية: جدول المواصفات (المطلوب والمحقق) ومصدر كل فقرة (الدرس والصفحة والهدف والمستوى)
 function mathReference() {
   const f = EXAM; const s = MATH_SPECS[mspecKey(f.meta)]; const chs = s.chapters.filter((c) => f.meta.chs.includes(c.n));
-  const all = [...f.mcq.map((x, i) => ({ ...x, no: `س١ - ${ARD(i + 1)}`, a: `${MLET[x.ans]}) ${mHTML(x.options[x.ans])}` })), ...f.tf.map((x, i) => ({ ...x, no: `س٢ - ${ARD(i + 1)}`, a: x.ans ? '✓' : '✗' })), ...f.essay.map((x, i) => ({ ...x, no: isPrimF(f) ? ({ fill: 'أكمل', calc: x.op === '+' ? 'جمع رأسي' : 'طرح رأسي', word: 'مسألة' }[x.kind] || '') + ' ' + ARD(i + 1) : `س٣ - ${MLET[i] || ARD(i + 1)}`, a: x.kind === 'calc' || x.kind === 'word' ? ARD(`${x.a} ${x.op === '+' ? '+' : '−'} ${x.b} = ${x.answer}`) : mHTML(x.answer ?? '—') }))];
+  const all = [...f.mcq.map((x, i) => ({ ...x, no: `س١ - ${ARD(i + 1)}`, a: `${MLET[x.ans]}) ${mHTML(x.options[x.ans])}` })), ...(f.mt || []).map((x, i) => ({ ...x, no: `${mQNo(f, 'mt')} - ${ARD(i + 1)}`, a: `${mMatchLet(f, i)}) ${mHTML(x.b)}` })), ...f.tf.map((x, i) => ({ ...x, no: `${isPrimF(f) ? 'س٢' : mQNo(f, 'tf')} - ${ARD(i + 1)}`, a: x.ans ? '✓' : '✗' })), ...f.essay.map((x, i) => ({ ...x, no: isPrimF(f) ? ({ fill: 'أكمل', calc: x.op === '+' ? 'جمع رأسي' : 'طرح رأسي', word: 'مسألة' }[x.kind] || '') + ' ' + ARD(i + 1) : `${mQNo(f, 'essay')} - ${MLET[i] || ARD(i + 1)}`, a: x.kind === 'calc' || x.kind === 'word' ? ARD(`${x.a} ${x.op === '+' ? '+' : '−'} ${x.b} = ${x.answer}`) : mHTML(x.answer ?? '—') }))];
   const act = {}; all.forEach((it) => { act[it.ch + it.lv] = (act[it.ch + it.lv] || 0) + it.mk; });
   const req = {}; (f.bp && f.bp.cells || []).forEach((x) => { req[x.ch + x.lv] = x.req; });
   const fx = (x) => ARD((x || 0).toFixed(2)).replace('.', '٫');
@@ -4672,6 +4726,13 @@ function mFracImg(a, b, red) {
   const r = mCanvasPNG(w, h, (cx) => { cx.font = font; cx.fillStyle = cx.strokeStyle = red ? '#c00000' : '#000'; cx.textAlign = 'center'; cx.direction = 'rtl'; cx.textBaseline = 'middle'; cx.fillText(a, w / 2, 9); cx.fillText(b, w / 2, 28); cx.lineWidth = 1.3; cx.beginPath(); cx.moveTo(2, 18); cx.lineTo(w - 2, 18); cx.stroke(); });
   MIMG.set(k, r); return r;
 }
+function mRootImg(x, red) { // الجذر في Word: صورة صغيرة (الرمز يسار العدد والخط فوقه)
+  const k = 'rt|' + x + (red ? '|r' : ''); if (MIMG.has(k)) return MIMG.get(k);
+  const font = 'bold 15px Arial, Tahoma, sans-serif'; const c0 = document.createElement('canvas').getContext('2d'); c0.font = font;
+  const w = Math.ceil(c0.measureText(x).width) + 18; const h = 26;
+  const r = mCanvasPNG(w, h, (cx) => { cx.font = font; cx.direction = 'rtl'; cx.fillStyle = cx.strokeStyle = red ? '#c00000' : '#000'; cx.textAlign = 'left'; cx.textBaseline = 'middle'; cx.fillText(x, 14, 15.5); cx.lineWidth = 1.4; cx.lineJoin = 'round'; cx.beginPath(); cx.moveTo(1, 15); cx.lineTo(4, 13); cx.lineTo(8, 23); cx.lineTo(12, 3); cx.lineTo(w - 1, 3); cx.stroke(); });
+  MIMG.set(k, r); return r;
+}
 function mNumberLineImg() {
   if (MIMG.has('nl')) return MIMG.get('nl');
   const a = -6; const b = 6; const u = 36; const W = (b - a) * u + 40; const X = (x) => 20 + (x - a) * u;
@@ -4689,7 +4750,7 @@ function mathDocx(D, ka) {
   const T = (t, o = {}) => new D.TextRun({ text: t, font: 'Arial', size: o.size || SZ, sizeComplexScript: o.size || SZ, bold: o.b, boldComplexScript: o.b, color: o.red ? RED : undefined, rightToLeft: true, superScript: o.sup });
   // نص رياضي ← أجزاء: الكسر صورة، الأس مرتفع، والسالب يسار العدد (LRE…PDF)
   const runs = (s, o = {}) => {
-    const out = []; const src = mfix(s); const re = /(-?)\\frac\{([^{}]*)\}\{([^{}]*)\}|\^\{([^{}]*)\}|\^([٠-٩a-zA-Zس-ي]+)/g; let last = 0; let mm;
+    const out = []; const src = mfix(s); const re = /(-?)\\frac\{([^{}]*)\}\{([^{}]*)\}|\^\{([^{}]*)\}|\^([٠-٩a-zA-Zس-ي]+)|√\s*(?:\{([^{}]*)\}|\(([^()]*)\)|([٠-٩٫a-zA-Zء-ي]+))/g; let last = 0; let mm;
     const txt = (x) => x.replace(/(^|[\s(=،{[|×÷+;:<>≤≥])-([٠-٩٫]+)/g, '$1‪-$2‬').replace(/ - /g, ' − ');
     while ((mm = re.exec(src))) {
       const pre = src.slice(last, mm.index); if (pre) out.push(T(txt(pre), o));
@@ -4697,6 +4758,8 @@ function mathDocx(D, ka) {
         if (mm[1]) out.push(T('‪-', o));
         const im = mFracImg(mm[2], mm[3], o.red); out.push(new D.ImageRun({ data: im.data, transformation: { width: Math.round(im.w * 0.85), height: Math.round(im.h * 0.85) } }));
         if (mm[1]) out.push(T('‬', o));
+      } else if (mm[6] != null || mm[7] != null || mm[8] != null) {
+        const im = mRootImg(mm[6] ?? mm[7] ?? mm[8], o.red); out.push(new D.ImageRun({ data: im.data, transformation: { width: Math.round(im.w * 0.85), height: Math.round(im.h * 0.85) } }));
       } else out.push(T(mm[4] || mm[5], { ...o, sup: true }));
       last = re.lastIndex;
     }
@@ -4726,7 +4789,8 @@ function mathDocx(D, ka) {
   if (isPrimF(EXAM)) { mathDocxPrim(D, ka, k, { T, runs, P, Cc, Tb, R, gap, CEN, W, NONE }); if (ka) k.push(...mathRefDocx(D, T, runs, P, Cc, Tb, R)); return k; }
   const qhead = (t, mk) => { k.push(gap(220)); k.push(Tb([8500, 1100, 1100], [R([Cc(P([T(t, { b: true })], { after: 0, keep: true }), { borders: NONE }), Cc(P('', { after: 0 })), Cc(P([T(mk, { b: true })], { align: CEN, after: 0 }))])])); k.push(gap(80)); };
   const sum = (l) => l.reduce((a, x) => a + x.mk, 0);
-  qhead('السؤال الأول / اختر الإجابة الصحيحة لما يلي :', mDeg(sum(EXAM.mcq)));
+  const AUTO = isAutoM(m); const shade = AUTO ? ' ثم ظلّل في ورقة الإجابة' : ''; const tfW = mtOf(m) === 'a2';
+  qhead(`السؤال الأول / اختر الإجابة الصحيحة لكل مما يلي${shade} :`, mDeg(sum(EXAM.mcq)));
   const ow = Math.floor(W / 4);
   EXAM.mcq.forEach((q, i) => {
     const long = q.options.some((o) => mText(o).length > 22); const w = long ? ow * 2 : ow;
@@ -4737,16 +4801,25 @@ function mathDocx(D, ka) {
     if (q.g) { k.push(Tb([ow, ow, ow, ow], [R([Cc(stem, { span: 3 }), Cc(new D.Paragraph({ alignment: CEN, children: [gImg(q.g, gW(q.g))] }))]), R([0, 1, 2, 3].map(opt), { h: 480 })])); return; }
     k.push(long ? Tb([w, w], [R([Cc(stem, { span: 2 })], { h: 480 }), R([opt(0), opt(1)], { h: 440 }), R([opt(2), opt(3)], { h: 440 })]) : Tb([ow, ow, ow, ow], [R([Cc(stem, { span: 4 })], { h: 480 }), R([0, 1, 2, 3].map(opt), { h: 480 })]));
   });
-  qhead('السؤال الثاني / ضع علامة ( ✓ ) أمام العبارة الصحيحة وعلامة ( ✗ ) أمام العبارة الخاطئة :', mDeg(sum(EXAM.tf)));
+  if ((EXAM.mt || []).length) {
+    const pm = mMatchPerm(EXAM); const HB = (t) => Cc(P([T(t, { b: true })], { align: CEN, after: 0 }), { fill: 'EEF2F7' });
+    qhead(`${mQName(EXAM, 'mt')} / اختر من العمود ( أ ) ما يناسبه من العمود ( ب )${shade} :`, mDeg(sum(EXAM.mt)));
+    k.push(Tb([600, 3800, 1000, 900, 4400], [R([HB('م'), HB('العمود ( أ )'), HB('الإجابة'), HB('الحرف'), HB('العمود ( ب )')], { h: 420 }), ...EXAM.mt.map((x, i) => R([
+      Cc(P([T(ARD(i + 1), { b: true })], { align: CEN, after: 0 })), Cc(P(runs(x.a), { after: 0 })),
+      Cc(P([T(ka ? mMatchLet(EXAM, i) : '', { b: true, red: true, size: 26 })], { align: CEN, after: 0 })),
+      Cc(P([T(MT_LET[i], { b: true })], { align: CEN, after: 0 })), Cc(P(runs(EXAM.mt[pm[i]].b), { after: 0 })),
+    ], { h: 500 }))]));
+  }
+  qhead(tfW ? `${mQName(EXAM, 'tf')} / ضع كلمة ( صح ) أو ( خطأ ) أمام كل عبارة مما يلي${shade} :` : `${mQName(EXAM, 'tf')} / ضع علامة ( ✓ ) أمام العبارة الصحيحة وعلامة ( ✗ ) أمام العبارة الخاطئة${shade} :`, mDeg(sum(EXAM.tf)));
   k.push(Tb([700, 8800, 1200], EXAM.tf.map((t, i) => R([
     Cc(P([T(`${ARD(i + 1)}-`, { b: true })], { align: CEN, after: 0 })),
     Cc(P([...runs(t.s), ...(ka && !t.ans && t.fix ? [T('  ( الصواب: ', { red: true, size: 20 }), ...runs(t.fix, { red: true, size: 20 }), T(' )', { red: true, size: 20 })] : [])], { after: 0 })),
-    Cc(P([T(ka ? (t.ans ? '✓' : '✗') : '', { b: true, red: true, size: 28 })], { align: CEN, after: 0 })),
+    Cc(P([T(ka ? (tfW ? (t.ans ? 'صح' : 'خطأ') : (t.ans ? '✓' : '✗')) : tfW ? '(            )' : '', { b: true, red: ka, size: tfW ? 22 : 28 })], { align: CEN, after: 0 })),
   ], { h: 540 }))));
-  qhead('السؤال الثالث / أجب عمّا يلي :', mDeg(sum(EXAM.essay)));
+  qhead(`${mQName(EXAM, 'essay')} / أجب عمّا يلي :`, mDeg(sum(EXAM.essay)));
   const line = { bottom: { style: D.BorderStyle.SINGLE, size: 6, color: '000000', space: 1 } };
   EXAM.essay.forEach((e, n) => {
-    k.push(P([T(`( ${MLET[n] || ARD(n + 1)} ) `, { b: true }), ...runs(e.q, { b: true }), T(`  ( ${mDeg(e.mk)} )`, { size: 20 })], { before: 160, after: 80, keep: true }));
+    k.push(P([...(EXAM.essay.length > 1 ? [T(`( ${MLET[n] || ARD(n + 1)} ) `, { b: true })] : []), ...runs(e.q, { b: true }), T(`  ( ${mDeg(e.mk)} )`, { size: 20 })], { before: 160, after: 80, keep: true }));
     e.ex.forEach((x) => k.push(P(runs(x, { size: 28 }), { indent: { right: 600 }, after: 60, keep: true })));
     if (ka) e.steps.forEach((st) => k.push(P([...runs(st.t, { red: true, b: true }), T(`  ← ${ARD(st.mk).replace('.', '٫')}`, { red: true, b: true })], { indent: { right: 400 }, after: 40 })));
     else for (let i = 0; i < (e.nl ? 2 : 5); i++) k.push(P('', { after: 160 }));
@@ -4762,7 +4835,7 @@ function mathDocx(D, ka) {
 function docxImgRun(D, dataUrl, w, h) { return new D.ImageRun({ data: b64u8(dataUrl), transformation: { width: w, height: h } }); }
 function mathRefDocx(D, T, runs, P, Cc, Tb, R) {
   const f = EXAM; const s = MATH_SPECS[mspecKey(f.meta)]; const chs = s.chapters.filter((c) => f.meta.chs.includes(c.n)); const CEN = D.AlignmentType.CENTER;
-  const all = [...f.mcq.map((x, i) => ({ ...x, no: `س١ - ${ARD(i + 1)}`, a: [T(`${MLET[x.ans]}) `, { size: 18 }), ...runs(x.options[x.ans], { size: 18 })] })), ...f.tf.map((x, i) => ({ ...x, no: `س٢ - ${ARD(i + 1)}`, a: [T(x.ans ? '✓' : '✗', { size: 18 })] })), ...f.essay.map((x, i) => ({ ...x, no: isPrimF(f) ? ({ fill: 'أكمل', calc: x.op === '+' ? 'جمع رأسي' : 'طرح رأسي', word: 'مسألة' }[x.kind] || '') + ' ' + ARD(i + 1) : `س٣ - ${MLET[i] || ARD(i + 1)}`, a: x.kind === 'calc' || x.kind === 'word' ? [T(ARD(`${x.a} ${x.op === '+' ? '+' : '−'} ${x.b} = ${x.answer}`), { size: 18 })] : runs(String(x.answer ?? '—'), { size: 18 }) }))];
+  const all = [...f.mcq.map((x, i) => ({ ...x, no: `س١ - ${ARD(i + 1)}`, a: [T(`${MLET[x.ans]}) `, { size: 18 }), ...runs(x.options[x.ans], { size: 18 })] })), ...(f.mt || []).map((x, i) => ({ ...x, no: `${mQNo(f, 'mt')} - ${ARD(i + 1)}`, a: [T(`${mMatchLet(f, i)}) `, { size: 18 }), ...runs(x.b, { size: 18 })] })), ...f.tf.map((x, i) => ({ ...x, no: `${isPrimF(f) ? 'س٢' : mQNo(f, 'tf')} - ${ARD(i + 1)}`, a: [T(x.ans ? '✓' : '✗', { size: 18 })] })), ...f.essay.map((x, i) => ({ ...x, no: isPrimF(f) ? ({ fill: 'أكمل', calc: x.op === '+' ? 'جمع رأسي' : 'طرح رأسي', word: 'مسألة' }[x.kind] || '') + ' ' + ARD(i + 1) : `${mQNo(f, 'essay')} - ${MLET[i] || ARD(i + 1)}`, a: x.kind === 'calc' || x.kind === 'word' ? [T(ARD(`${x.a} ${x.op === '+' ? '+' : '−'} ${x.b} = ${x.answer}`), { size: 18 })] : runs(String(x.answer ?? '—'), { size: 18 }) }))];
   const act = {}; all.forEach((it) => { act[it.ch + it.lv] = (act[it.ch + it.lv] || 0) + it.mk; });
   const req = {}; (f.bp && f.bp.cells || []).forEach((x) => { req[x.ch + x.lv] = x.req; });
   const fx = (x) => ARD((x || 0).toFixed(2)).replace('.', '٫'); const per = chs.reduce((a, c) => a + c.periods, 0);
@@ -5351,6 +5424,8 @@ const MATH_SHEET_CSS = `
 .msheet .fr,.mpv .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;font-size:.92em;margin:0 2px}
 .msheet .fr span:first-child,.mpv .fr span:first-child{border-bottom:1.3px solid currentColor;padding:0 3px}
 .mpv .ng{unicode-bidi:isolate;direction:ltr;display:inline-block}
+.msheet .rt,.mpv .rt{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}.msheet .rt>span,.mpv .rt>span{display:inline-block;direction:rtl;unicode-bidi:isolate;border-top:1.3px solid currentColor;padding:0 2px 0 1px;margin-left:-1px;line-height:1.25}
+.msheet table.mmt td,.msheet table.mmt th{height:32px}.msheet table.mmt th{background:#eef2f7}.msheet table.mmt .n{width:42px;text-align:center;font-weight:700}.msheet table.mmt .a{width:64px;text-align:center;font-weight:700}.msheet table.mmt tr{break-inside:avoid;page-break-inside:avoid}
 .msheet sup{font-size:.7em}
 ${PRIM_CSS}
 .msheet .mref{break-before:page;page-break-before:always;padding-top:4px}
