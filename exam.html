@@ -3664,7 +3664,7 @@ async function arCall(section, items, ctx, p) {
   const body = { section, grade: spec ? spec.grade : '', term: p.term === '2' ? 'الثاني' : 'الأول', difficulty: p.diff, items, ctx: { names: pick(['محمد', 'خالد', 'فهد', 'سعد', 'عبدالله', 'فيصل', 'تركي', 'ناصر', 'سلمان', 'يوسف', 'نورة', 'سارة', 'هند', 'ريم', 'لمى'], 4), ...(ctx || {}) } };
   return genInvoke(body);
 }
-const arT = (s) => String(s ?? '').replace(/موقع\s*منهجي|منهجي\.?كوم|mnhaji(\.com)?/gi, '').replace(/\s+/g, ' ').trim(); // لا أسماء مواقع في الورقة
+const arT = (s) => String(s ?? '').replace(new RegExp('\u0645\u0648\u0642\u0639\\s*\u0645\u0646\u0647\u062c\u064a|\u0645\u0646\u0647\u062c\u064a\\.?\u0643\u0648\u0645|\u006d\u006e\u0068\u0061\u006a\u0069(\\.com)?', 'gi'), '').replace(/\s+/g, ' ').trim(); // لا أسماء مواقع في الورقة
 function arNorm(raw, spec) {
   const r = raw || {}; const base = { ...spec, warn: false, why: '' };
   if (spec.kind === 'mcq') {
