@@ -338,6 +338,75 @@ ${its.map((x, i) => `${i + 1}. ${x}`).join("\n")}
   return null;
 }
 
+// ===================== لغتي (وفق جدول المواصفات) =====================
+// كل فقرة مرتبطة بمكوّن (فهم المقروء، الصنف اللغوي، الوظيفة النحوية، الأسلوب اللغوي، الرسم الإملائي، الرسم الكتابي) ودرس وهدف ومستوى.
+type ASpec = { kind: string; comp: string; lesson: string; obj: string; lv: string; mk: number; nopts: number };
+function readASpecs(v: unknown): ASpec[] {
+  if (!Array.isArray(v)) return [];
+  return v.slice(0, 30).map((s) => {
+    const o = (s && typeof s === "object" ? s : {}) as Record<string, unknown>;
+    return { kind: txt(o.kind, 10), comp: txt(o.comp, 40), lesson: txt(o.lesson, 120), obj: txt(o.obj, 300), lv: txt(o.lv, 4), mk: Number(o.mk) || 1, nopts: Number(o.nopts) === 3 ? 3 : 4 };
+  });
+}
+const ALV: Record<string, string> = { k: "معرفة (تذكّر القاعدة أو تحديد المطلوب مباشرة)", a: "تطبيق (توظيف القاعدة في جملة جديدة)", r: "استدلال (تعليل أو تصويب خطأ أو إعراب أو تمييز دقيق)" };
+function arabicHeader(grade: string, term: string, difficulty: string) {
+  return `أنت معلم لغة عربية خبير تكتب أسئلة اختبار نهائي لمقرر «لغتي» المعتمد من وزارة التعليم في المملكة العربية السعودية.
+الصف: ${grade}، الفصل الدراسي: ${term}.
+مستوى الصعوبة: ${MLEVEL[lvl(difficulty)] || MLEVEL.medium}
+قواعد صارمة:
+- كل فقرة تقيس هدفها المحدد فقط من الدرس المحدد، وبمستواها المحدد. لا تختبر قاعدة من دروس أو صفوف لاحقة، ولا تخترع قاعدة.
+- لغة عربية فصيحة سليمة، وجمل قصيرة واضحة مناسبة لعمر الطلاب، وسياقات سعودية وإسلامية لائقة (أسماء عربية، مدن المملكة، قيم إيجابية).
+- اضبط بالشكل ما يحتاج إليه الطالب لفهم السؤال أو الحكم عليه (العلامة الإعرابية، حركة الحرف المطلوب)، ولا تُثقل الجملة بالتشكيل.
+- قبل الكتابة: حلّ كل فقرة بنفسك وتحقق من الإجابة مرتين؛ يجب أن تكون صحيحة نحوياً وإملائياً بلا خلاف بين النحاة.
+- لا آيات قرآنية ولا أحاديث نبوية ما لم تكن مشهورة ونصّها دقيق تماماً.
+- أعد JSON فقط بلا أي نص آخر.`;
+}
+const aLines = (specs: ASpec[]) => specs.map((s, i) => `${i + 1}. [${s.kind}${s.kind === "mcq" ? `، ${s.nopts} خيارات` : ""}] المكوّن: ${s.comp} — الدرس: ${s.lesson} — الهدف: ${s.obj} — المستوى: ${ALV[s.lv] || s.lv}`).join("\n");
+function buildArabicPrompt(section: string, h0: string, specs: ASpec[], ctx: Record<string, unknown>): string | null {
+  const avoid = Array.isArray(ctx.avoid) ? (ctx.avoid as unknown[]).slice(0, 40).map((x) => txt(x, 200)).filter(Boolean) : [];
+  const names = Array.isArray(ctx.names) ? (ctx.names as unknown[]).slice(0, 8).map((x) => txt(x, 30)).filter(Boolean) : [];
+  const h = `${h0}${names.length ? "\nعند الحاجة لأسماء أشخاص استعمل: " + names.join("، ") + "." : ""}
+نوّع الجمل والسياقات بين الفقرات، ولا تبدأ الفقرات بالصيغة نفسها.${avoid.length ? "\nهذه فقرات ونصوص وردت سابقاً — لا تكررها ولا تكتب صيغاً قريبة منها:\n" + avoid.map((a) => "- " + a).join("\n") : ""}`;
+  if (section === "arabic_read") {
+    const nq = Math.max(1, Math.min(14, Number(ctx.nq) || specs.length)); const no = Number(ctx.nopts) === 3 ? 3 : 4;
+    const given = txt(ctx.passage, 3000);
+    return `${h}
+${given ? `هذا نص القراءة الموجود في الاختبار (لا تغيّره):\n${given}\nاكتب ${nq} سؤال فهم جديداً عليه فقط.` : `اكتب نص قراءة جديداً أصيلاً (لم يُنشر في الكتاب) بعنوان مناسب، في محور: ${txt(ctx.theme, 160) || "قيم ومعارف عامة"}، طوله نحو ${/الأول المتوسط|الثاني المتوسط|الثالث المتوسط/.test(h0) ? "١٨٠–٢٤٠" : "١٢٠–١٨٠"} كلمة في ٣–٤ فقرات، بلغة فصيحة سليمة غنية بالمعلومات والأحداث، ويصلح لأسئلة الفهم المطلوبة (فيه شخصيات أو أفكار وأسباب ونتائج، وكلمات يُسأل عن معناها أو مضادها).`}
+ثم اكتب ${nq} سؤال اختيار من متعدد على النص، بالترتيب الآتي، كل سؤال يقيس هدفه ومستواه (إجابته من النص أو مستنتجة منه بوضوح، وخيار واحد فقط صحيح، و${no} خيارات قصيرة متقاربة الطول):
+${aLines(specs.slice(0, nq))}
+أعد JSON: {"data":{"title":"...","paragraphs":["",""],"mcq":[{"q":"...","options":[${Array(no).fill('""').join(",")}],"answer":"<نص الخيار الصحيح حرفياً>"}]}}`;
+  }
+  if (section === "arabic") {
+    return `${h}
+اكتب فقرة واحدة لكل سطر من الأسطر الآتية بالترتيب نفسه، بنوعها المحدد:
+- mcq: سؤال اختيار من متعدد قصير (جملة أو مثال ثم المطلوب، مثل: «كرمت المديرةُ المتفوقاتِ. علامة نصب "المتفوقات": ...») بعدد الخيارات المحدد، كلها من جنس واحد، وخيار واحد فقط صحيح بلا خلاف. "answer" نص الخيار الصحيح حرفياً.
+- tf: عبارة واحدة قصيرة لـ«صح أم خطأ» عن القاعدة أو عن مثال (مثل: «الفاعل في جملة: (الطلاب كتبوا الدرس) ضمير مستتر»). اجعل نحو نصف العبارات خاطئة خطأً واضحاً لمن يعرف القاعدة، واكتب في "fix" تصويب الخاطئة.
+- do: جملة قصيرة "s" ومطلوب قصير بين القوسين "ins" يقيس الهدف (مثل: اجعل الفاعل مثنى وغيّر ما يلزم / أعرب ما تحته خط / صوّب الخطأ / ضع حرف نداء مناسباً / مثّل في جملة من عندك)، و"answer" الإجابة النموذجية الكاملة الصحيحة.
+- hand: عبارة "s" قصيرة جميلة (٦–١٠ كلمات) لنسخها بخط الرقعة، تكثر فيها الحروف المذكورة في الدرس، قيمتها تربوية أو وطنية.
+- dict: نص إملاء "text" قصير (٢٥–٤٠ كلمة) يقرؤه المعلم على الطلاب، تتكرر فيه الظاهرة الإملائية المذكورة في الدرس ثلاث مرات على الأقل، بموضوع: ${txt(ctx.theme, 120) || "قيمة إيجابية"}.
+${aLines(specs)}
+أعد JSON: {"items":[ ...كائن لكل سطر بالترتيب... ]}
+mcq: {"kind":"mcq","q":"...","options":["",""...],"answer":"..."}
+tf: {"kind":"tf","s":"...","answer":true,"fix":""}
+do: {"kind":"do","s":"...","ins":"...","answer":"..."}
+hand: {"kind":"hand","s":"..."}
+dict: {"kind":"dict","text":"..."}`;
+  }
+  if (section === "arabic_review") {
+    const its = Array.isArray(ctx.review) ? (ctx.review as unknown[]).slice(0, 30).map((x) => txt(x, 1200)) : [];
+    const passage = txt(ctx.passage, 3000);
+    return `أنت مدقق لغة عربية صارم لاختبار نهائي في مقرر «لغتي» (${txt(ctx.grade, 40)}).
+${passage ? "نص القراءة الذي تقوم عليه أسئلة الفهم:\n" + passage + "\n" : ""}لكل فقرة مرقمة أدناه: حلّها بنفسك من البداية، ثم قرر "ok": true فقط إذا تحقق كل ما يلي:
+١) الإجابة المعلَّمة صحيحة لغوياً ونحوياً وإملائياً بلا خلاف (وفي أسئلة الفهم: صحيحة وفق النص)؛
+٢) في الاختيار من متعدد: خيار واحد فقط صحيح والخيارات مختلفة؛ في صح وخطأ: الحكم صحيح بلا لبس؛
+٣) الفقرة واضحة وسليمة اللغة وتقيس الدرس المذكور.
+إن كانت الإجابة المعلَّمة خاطئة لكن السؤال سليم فاكتب الإجابة الصحيحة في "fix" (نص الخيار الصحيح حرفياً، أو true/false، أو الإجابة النموذجية الصحيحة).
+${its.map((x, i) => `${i + 1}. ${x}`).join("\n")}
+أعد JSON: {"items":[{"ok":true,"why":"","fix":""}, ...واحد لكل فقرة بالترتيب]} — "why" سبب مختصر عند ok=false.`;
+  }
+  return null;
+}
+
 // قراءة متسامحة لرد النموذج: أسوار الكود، مصفوفة في الأعلى، فواصل زائدة، علامات اقتباس ذكية، وفاصل «|» بين الكائنات
 function parseLoose(raw: string): any {
   let c = raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/i, "").trim();
@@ -412,7 +481,11 @@ const handleRequest = async (req: Request): Promise<Response> => {
   const section = txt(body.section, 24);
   const ctx = (body.ctx && typeof body.ctx === "object" ? body.ctx : {}) as Record<string, unknown>;
   let prompt: string | null = null;
-  if (section === "math" || section === "math_review") {
+  if (section === "arabic" || section === "arabic_read" || section === "arabic_review") {
+    const as = readASpecs(body.items);
+    const ah = arabicHeader(txt(body.grade, 40) || "المتوسط", txt(body.term, 10) || "الأول", txt(body.difficulty, 10));
+    prompt = as.length ? buildArabicPrompt(section, ah, as, { ...ctx, grade: txt(body.grade, 40) }) : null;
+  } else if (section === "math" || section === "math_review") {
     const ms = readMSpecs(body.items);
     const mh = mathHeader(txt(body.grade, 40) || "المتوسط", txt(body.term, 10) || "الأول", txt(body.difficulty, 10));
     prompt = ms.length ? buildMathPrompt(section, mh, ms, ctx) : null;
@@ -425,7 +498,7 @@ const handleRequest = async (req: Request): Promise<Response> => {
   if (!GEMINI_KEYS.length) return jsonResponse({ failed: true, reason: "not_configured" });
 
   // رد غير صالح؟ نعيد فوراً بمفتاح آخر (حتى ٣ محاولات ضمن المهلة)
-  const temp = section === "grammar_review" || section === "math_review" ? 0.1 : section === "math" ? 0.7 : 0.95;
+  const temp = section === "grammar_review" || section === "math_review" || section === "arabic_review" ? 0.1 : section === "math" || section === "arabic" ? 0.7 : section === "arabic_read" ? 0.8 : 0.95;
   const t0 = Date.now(); const used = new Set<string>();
   let v: any = null; let got = false;
   for (let attempt = 0; attempt < 3 && !v; attempt++) {
