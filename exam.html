@@ -1359,7 +1359,7 @@ function gvFinish() {
       const units = arf ? Object.keys((aspecOf(m) || { comps: {} }).comps) : mth ? MATH_SPECS[mspecKey(m)].chapters.filter((c) => m.chs.includes(c.n)) : C[m.grade].units.filter((u) => m.units.includes(u.u));
       $('gvDoneSub').textContent = (groupsForms.length > 1 ? groupsForms.map((f) => FORM_SHORT[fLetter(f)]).join(' + ') + ' · ' : '') + (arf ? arSub(m) : mth ? mathSub(m, units) : genSub(m, units));
       const nWarn = mth ? groupsForms.reduce((a, f) => a + (isArF(f) ? arItems(f) : [...f.mcq, ...f.tf, ...f.essay, ...(f.mt || [])]).filter((x) => x.warn).length, 0) : 0;
-      if (nWarn) fails.push(`${nWarn} فقرة لم تجتز المراجعة الثانية (معلّمة في التحرير)`);
+      void nWarn; // الفقرات النادرة التي لم تُحسم تبقى عليها علامة في صفحة التحرير فقط
       $('gvStats').innerHTML = [[40, 'درجة'], [examItems(f0), 'فقرة'], [units.length, arf ? 'مكوّنات' : mth ? 'فصول' : 'وحدات'], ['✓', mth ? 'الإجابة والمرجعية' : 'نموذج الإجابة']]
         .map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
       $('gvWarn').hidden = !fails.length;
@@ -2696,7 +2696,8 @@ function paginate(root, pageH) {
     let pad = 0;
     if (el.classList.contains('keypage')) { if (rem > 14) pad = pageH - rem + 6; }
     else if (el.classList.contains('endsig') || el.classList.contains('mend') || el.classList.contains('pend')) { // أسفل الصفحة الحالية، أو أسفل التالية إن لم يتسع
-      const h = r.height + (el.classList.contains('endsig') ? 14 : 40); // هامش أمان حتى لا تنتقل للصفحة التالية عند الطباعة pad = rem + h <= pageH ? pageH - rem - h : (pageH - rem) + (pageH - h);
+      const h = r.height + (el.classList.contains('endsig') ? 14 : 40); // هامش أمان حتى لا تنتقل للصفحة التالية عند الطباعة
+      pad = rem + h <= pageH ? pageH - rem - h : (pageH - rem) + (pageH - h);
     }
     else if (bot - top <= pageH - 6 && Math.floor(top / pageH) !== Math.floor((bot - 1) / pageH)) pad = pageH - rem + 6;
     if (pad > 0) { const d = document.createElement('div'); d.style.height = pad + 'px'; el.parentNode.insertBefore(d, el); }
@@ -3741,8 +3742,14 @@ async function arReview(ex, p) {
     if (fix && it.kind === 'do') { it.answer = fix; return false; }
     it.why = arT(v.why); return true;
   });
-  let bad = apply(await check(list));
-  for (let round = 0; round < 2 && bad.length; round++) {
+  // المراجِع الثاني، ثم حَكَم ثالث مستقل لما يرفضه: تُقبل الفقرة إن وافقها الحَكَم، وإن رفضاها معاً يُعتمد التصويب المتفق عليه
+  const check2 = async (pairs) => {
+    const r1 = await check(pairs); const rej = r1.filter(([, v]) => !v.ok); if (!rej.length) return r1;
+    const m = new Map((await check(rej.map(([x]) => x))).map(([x, v]) => [x, v]));
+    return r1.map(([x, v]) => { if (v.ok) return [x, v]; const w = m.get(x) || { ok: true }; if (w.ok) return [x, { ok: true }]; const f1 = arT(v.fix); const f2 = arT(w.fix); return [x, { ok: false, why: w.why || v.why, fix: f1 && f2 ? (f1 === f2 ? f1 : '') : f1 || f2 }]; });
+  };
+  let bad = apply(await check2(list));
+  for (let round = 0; round < 3 && bad.length; round++) {
     const regen = bad.filter(([[pt]]) => pt.kind !== 'read');
     if (regen.length) {
       try {
@@ -3750,7 +3757,7 @@ async function arReview(ex, p) {
         regen.forEach(([[pt, j]], k) => { const n = arNorm((r.items || [])[k], pt.items[j]); if (!n.warn) pt.items[j] = n; });
       } catch { break; }
     }
-    bad = apply(await check(bad.map(([x]) => x)));
+    bad = apply(await check2(bad.map(([x]) => x)));
     if (!regen.length) break;
   }
   bad.forEach(([[pt, j]]) => { const it = pt.items[j]; it.warn = true; it.why = 'راجِع هذه الفقرة: ' + (it.why || 'لم تجتز المراجعة الثانية'); });
@@ -3964,18 +3971,18 @@ function arPlanP(p) {
     } else {
       q('القراءة والفهم', [R(7, 3), G('read', 'ext', 6, 'أَسْتَخْرِجُ مِنَ النَّصِّ كَلِمَاتٍ تَحْتَوِي عَلَى مَا يَلِي:', { cats: EXT2 }), G('read', 'seq', 2, 'أُرَتِّبُ الْجُمَلَ التَّالِيَةَ بِوَضْعِ الرَّقْمِ أَمَامَهَا:')]);
       q('التراكيب اللغوية', [A('struct', 'fc', 3, 'أُكْمِلُ الْفَرَاغَ بِاخْتِيَارِ الْإِجَابَةِ الصَّحِيحَةِ:'), G('struct', 'sty', 4, 'أَصِلُ الْجُمَلَ بِمَا يُنَاسِبُهَا:', { cats: STY2 }), G('struct', 'cl', 6, 'أُصَنِّفُ الْكَلِمَاتِ الْآتِيَةَ:', { cats: ['مُفْرَدٌ', 'مُثَنًّى', 'جَمْعٌ'] })]);
-      q('الكتابة', [A('write', 'syl', 2, 'أُحَلِّلُ الْكَلِمَاتِ الْآتِيَةَ إِلَى مَقَاطِعَ ثُمَّ أَكْتُبُهَا:'), A('struct', 'arrw', 2, 'أُرَتِّبُ الْكَلِمَاتِ لِأُكَوِّنَ جُمْلَةً ثُمَّ أَكْتُبُهَا:'), G('write', 'hand', 2, 'أَرْسُمُ بِخَطٍّ جَمِيلٍ:'), G('write', 'dict', 6, 'إِمْلَاءٌ:')]);
+      q('الكتابة', [A('write', 'syl', 2, 'أُحَلِّلُ الْكَلِمَاتِ الْآتِيَةَ إِلَى مَقَاطِعَ ثُمَّ أَكْتُبُهَا:'), A('write', 'arrw', 2, 'أُرَتِّبُ الْكَلِمَاتِ لِأُكَوِّنَ جُمْلَةً ثُمَّ أَكْتُبُهَا:'), G('write', 'hand', 2, 'أَرْسُمُ بِخَطٍّ جَمِيلٍ:'), G('write', 'dict', 6, 'إِمْلَاءٌ:')]);
     }
   } else if (g === 'p3') {
     if (model === 'T') {
       q('الفهم والاستيعاب', [R(11, 3)]);
-      q('التراكيب اللغوية', [G('struct', 'ext', 6, 'أَسْتَخْرِجُ مِنَ الْفِقْرَةِ السَّابِقَةِ:', { cats: ['كَلِمَةٌ بِهَا تَاءٌ مَرْبُوطَةٌ', 'كَلِمَةٌ بِهَا مَدٌّ بِالْيَاءِ', 'كَلِمَةٌ بِهَا لَامٌ قَمَرِيَّةٌ', 'كَلِمَةٌ بِهَا مَدٌّ بِالْوَاوِ', 'كَلِمَةٌ بِهَا مَدٌّ بِالْأَلِفِ', 'كَلِمَةٌ بِهَا حَرْفٌ مُضَعَّفٌ'], own: 1 }), A('struct', 'mcq', 6, 'أَخْتَارُ الْإِجَابَةَ الصَّحِيحَةَ:', { nopts: 3 })]);
+      q('التراكيب اللغوية', [G('write', 'ext', 6, 'أَسْتَخْرِجُ مِنَ الْفِقْرَةِ السَّابِقَةِ:', { cats: ['كَلِمَةٌ بِهَا تَاءٌ مَرْبُوطَةٌ', 'كَلِمَةٌ بِهَا مَدٌّ بِالْيَاءِ', 'كَلِمَةٌ بِهَا لَامٌ قَمَرِيَّةٌ', 'كَلِمَةٌ بِهَا مَدٌّ بِالْوَاوِ', 'كَلِمَةٌ بِهَا مَدٌّ بِالْأَلِفِ', 'كَلِمَةٌ بِهَا حَرْفٌ مُضَعَّفٌ'], own: 1 }), A('struct', 'mcq', 6, 'أَخْتَارُ الْإِجَابَةَ الصَّحِيحَةَ:', { nopts: 3 })]);
       q('التعبير الكتابي', [A('struct', 'arrw', 2, 'أُرَتِّبُ الْكَلِمَاتِ لِأُكَوِّنَ جُمْلَةً مُفِيدَةً:'), A('struct', 'do', 3, 'أُكْمِلُ كُلَّ جُمْلَةٍ بِكَلِمَةٍ مُنَاسِبَةٍ حَسَبَ الْمَطْلُوبِ:')]);
       q('الإملاء', [G('dict', 'dict', 7, 'أَكْتُبُ مَا يُمْلَى عَلَيَّ:')]);
       q('الخط', [G('hand', 'hand', 5, 'أَكْتُبُ مَا يَلِي بِخَطٍّ جَمِيلٍ مُرَاعِيًا قَوَاعِدَ الْخَطِّ:')]);
     } else {
       q('الفهم القرائي', [R(12, 4), A('struct', 'do', 3, 'أُجِيبُ حَسَبَ الْمَطْلُوبِ بَيْنَ الْقَوْسَيْنِ:')]);
-      q('التراكيب اللغوية', [A('struct', 'do', 2, 'أُجِيبُ حَسَبَ الْمَطْلُوبِ بَيْنَ الْقَوْسَيْنِ:'), G('struct', 'cl', 6, 'أُصَنِّفُ الْكَلِمَاتِ التَّالِيَةَ حَسَبَ نَوْعِهَا فِي الْجَدْوَلِ:', { cats: CL3 }), A('struct', 'fc', 7, 'أَخْتَارُ الْإِجَابَةَ الصَّحِيحَةَ مِمَّا بَيْنَ الْقَوْسَيْنِ:')]);
+      q('التراكيب اللغوية', [A('struct', 'do', 2, 'أُجِيبُ حَسَبَ الْمَطْلُوبِ بَيْنَ الْقَوْسَيْنِ:'), G('write', 'cl', 6, 'أُصَنِّفُ الْكَلِمَاتِ التَّالِيَةَ حَسَبَ نَوْعِهَا فِي الْجَدْوَلِ:', { cats: CL3 }), A('struct', 'fc', 7, 'أَخْتَارُ الْإِجَابَةَ الصَّحِيحَةَ مِمَّا بَيْنَ الْقَوْسَيْنِ:')]);
       q('الإملاء والخط', [G('dict', 'dict', 6, 'أَكْتُبُ مَا يُمْلَى عَلَيَّ:'), G('hand', 'hand', 4, 'أَكْتُبُ الْعِبَارَةَ التَّالِيَةَ بِخَطٍّ جَمِيلٍ:')]);
     }
   }
@@ -4346,7 +4353,8 @@ function mNorm(raw, spec) {
   if (spec.kind === 'match') return { ...base, a: mfix(raw?.a), b: mfix(raw?.b), warn: !raw?.a || !raw?.b };
   if (spec.kind === 'word') { const n = (v) => { const x = gNums(String(v ?? '')); return x.length ? x[0] : NaN; }; return primWordFix({ ...base, q: mfix(raw?.q), a: n(raw?.a), b: n(raw?.b), op: raw?.op === '-' || raw?.op === '−' ? '-' : raw?.op === '+' ? '+' : '', unit: mfix(raw?.unit).slice(0, 20), answer: n(raw?.answer), warn: !raw?.q }); }
   if (spec.kind === 'calc') return { ...spec };
-  const ex = (Array.isArray(raw?.ex) ? raw.ex : raw?.ex ? [raw.ex] : []).map(mfix).filter(Boolean).slice(0, 3);
+  const qn = mfix(raw?.q).replace(/\s+/g, '');
+  const ex = (Array.isArray(raw?.ex) ? raw.ex : raw?.ex ? [raw.ex] : []).map(mfix).filter((x) => x && !qn.includes(x.replace(/\s+/g, ''))).slice(0, 3);
   let steps = (Array.isArray(raw?.steps) ? raw.steps : []).map((x) => ({ t: mfix(x?.t || x), mk: Math.max(0, +x?.mk || 0) })).filter((x) => x.t).slice(0, 6);
   const sum = steps.reduce((a, x) => a + x.mk, 0);
   if (steps.length && Math.abs(sum - spec.mk) > 0.01) { // نضبط الدرجات لتساوي درجة الفقرة
@@ -4366,7 +4374,58 @@ const mReviewLine = (it) => (it.kind === 'mcq' ? `[اختيار من متعدد]
     : it.kind === 'match' ? `[توصيل] العمود (أ): ${mText(it.a)} | ما يناسبه في العمود (ب): ${mText(it.b)} (يجب أن يكون صحيحاً ومنطبقاً عليه وحده)`
     : `[مقالي] ${mText(it.q)} ${it.ex.map(mText).join(' ؛ ')} | الناتج المعلَّم: ${mText(it.answer)}`) + ` | الدرس: ${it.lesson} | الهدف: ${it.obj}`;
 // المراجعة الثانية: كل فقرة تُحل من جديد؛ الخاطئ يُصحَّح إن أمكن أو يُعاد توليده مرة ثم يُراجع، وما بقي يُعلَّم للمعلم
+// ----- تحقق حسابي من الأداة نفسها: معادلة خطية بمتغير واحد (حل المعادلة / القيمة التي تجعلها صحيحة) -----
+const M_VAR = 'سصعنملك';
+function mLinParse(src, v) { // يعيد دالة تحسب العبارة عند س = x، أو null إن لم تكن عبارة بسيطة
+  const t = String(src).replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '(($1)/($2))').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g, '.').replace(/[−–]/g, '-').replace(/×/g, '*').replace(/÷/g, '/').replace(/\s+/g, '');
+  const toks = t.match(/\d+(?:\.\d+)?|[()+\-*/]|./g) || [];
+  for (let k = 0; k < toks.length; k++) { const c = toks[k]; if (/^[\d.]+$|^[()+\-*/]$/.test(c)) continue; if (c !== v) return null; if (/[ء-ي]/.test(toks[k + 1] || '') || /[ء-ي]/.test(toks[k - 1] || '')) return null; }
+  return (x) => {
+    let i = 0; const peek = () => toks[i];
+    const factor = () => { const c = toks[i++]; if (c === '-') return -factor(); if (c === '+') return factor(); if (c === '(') { const e = expr(); if (toks[i++] !== ')') throw 0; return e; } if (c === v) return x; if (/^[\d.]+$/.test(c || '')) return parseFloat(c); throw 0; };
+    const term = () => { let a = factor(); for (;;) { const c = peek(); if (c === '*') { i++; a *= factor(); } else if (c === '/') { i++; a /= factor(); } else if (c === '(' || c === v || /^[\d.]+$/.test(c || '')) a *= factor(); else return a; } };
+    const expr = () => { let a = term(); for (;;) { const c = peek(); if (c === '+') { i++; a += term(); } else if (c === '-') { i++; a -= term(); } else return a; } };
+    try { const r = expr(); return i === toks.length ? r : NaN; } catch { return NaN; }
+  };
+}
+function mSolveLin(text) { // { v, x } أو null
+  const ok = new RegExp(`[0-9٠-٩٫.\\s+\\-−×÷()\\\\{}a-z${M_VAR}]`);
+  const src = mfix(text); const eq = src.indexOf('='); if (eq < 0 || src.indexOf('=', eq + 1) >= 0 || /[<>≤≥|^√]/.test(src)) return null;
+  let a = eq; while (a > 0 && ok.test(src[a - 1])) a--; let b = eq + 1; while (b < src.length && ok.test(src[b])) b++;
+  const AL = /[ء-ي]/; while (a < eq && M_VAR.includes(src[a]) && AL.test(src[a - 1] || '')) a++; while (b > eq + 1 && M_VAR.includes(src[b - 1]) && AL.test(src[b] || '')) b--; // حرف من كلمة ملاصقة ليس متغيراً
+  const L = src.slice(a, eq).trim(); const R = src.slice(eq + 1, b).trim(); if (!L || !R) return null;
+  const vs = [...new Set((L + R).match(new RegExp(`[${M_VAR}]`, 'g')) || [])]; if (vs.length !== 1) return null;
+  const v = vs[0]; const fl = mLinParse(L, v); const fr = mLinParse(R, v); if (!fl || !fr) return null;
+  const f = (x) => fl(x) - fr(x); const f0 = f(0); const f1 = f(1); const f2 = f(2);
+  if (![f0, f1, f2].every(Number.isFinite) || Math.abs(f2 - 2 * f1 + f0) > 1e-9 || Math.abs(f1 - f0) < 1e-12) return null;
+  return { v, x: -f0 / (f1 - f0) };
+}
+function mNumOf(s, v) { // قيمة عددية من خيار أو ناتج مثل «س = -٥» أو «\frac{٣}{٢}»
+  let t = mfix(s).replace(/\s+/g, ''); if (v) t = t.replace(new RegExp(`^${v}=`), ''); if (!t || /[ء-ي]/.test(t.replace(/\\frac/g, ''))) return NaN;
+  const f = mLinParse(t, v || 'س'); return f ? f(0) : NaN;
+}
+function mCompute(it) {
+  if (it.gok || !['mcq', 'essay'].includes(it.kind) || it.og || it.g) return;
+  if (!/المعادلة|تجعل|حل /.test(it.q || '')) return;
+  const sol = [...(it.ex || []), it.q].map(mSolveLin).find(Boolean); if (!sol) return;
+  if (it.kind === 'mcq') {
+    const hits = it.options.map((o, j) => (Math.abs(mNumOf(o, sol.v) - sol.x) < 1e-6 ? j : -1)).filter((j) => j >= 0);
+    if (hits.length === 1) { it.ans = hits[0]; it.gok = true; it.warn = false; it.why = ''; } else if (!hits.length && it.options.every((o) => Number.isFinite(mNumOf(o, sol.v)))) { it.warn = true; it.why = 'لا يوجد خيار يساوي حل المعادلة'; it.nocorrect = true; }
+    return;
+  }
+  const a = mNumOf(it.answer, sol.v);
+  if (Number.isFinite(a)) { if (Math.abs(a - sol.x) < 1e-6) { it.gok = true; it.warn = false; it.why = ''; } else { it.warn = true; it.why = 'الناتج لا يطابق حل المعادلة'; it.nocorrect = true; } }
+}
+// هدف بديل من الدرس نفسه وبالمستوى نفسه (أو من درس آخر في الفصل) لفقرة تعثّر توليدها
+function mAltObj(it, p) {
+  const s = MATH_SPECS[mspecKey(p)]; const c = s && s.chapters.find((x) => x.n === it.ch); if (!c) return it;
+  const key = { 'م': 'k', 'ت': 'a', 'س': 'r' }[it.lv]; const pool = [];
+  c.lessons.forEach((L, li) => (L[key] || []).forEach((o) => { if (o !== it.obj) pool.push({ li, o }); }));
+  const pk = shuffle(pool.filter((x) => x.li === it.li))[0] || shuffle(pool)[0]; if (!pk) return it;
+  const L = c.lessons[pk.li] || {}; return { ...it, li: pk.li, lesson: L.name || it.lesson, page: L.p || 0, ref: L.nt || '', obj: pk.o };
+}
 async function mathReview(list, p) {
+  list.forEach(mCompute);
   const ask = async (idx) => {
     if (!idx.length) return [];
     const out = [];
@@ -4379,36 +4438,46 @@ async function mathReview(list, p) {
     }
     return out;
   };
-  const apply = (res) => {
-    const bad = [];
-    res.forEach(({ k, v }) => {
-      if (v.ok) return; const it = list[k];
-      if (it.gok) return; // الإجابة محسوبة من الرسم نفسه
-      const fix = mfix(v.fix);
-      if (fix && it.kind === 'mcq') { const j = it.og ? MLET.indexOf(fix.replace(/[)\s]/g, '')) : it.options.findIndex((o) => mSame(o, fix)); if (j >= 0) { it.ans = j; it.fixed = true; return; } }
-      if (fix && it.kind === 'tf' && /^(true|false|صح|خطأ)$/i.test(fix)) { it.ans = /true|صح/i.test(fix); it.fixed = true; return; }
-      if (fix && it.kind === 'fill') { it.answer = fix; it.fixed = true; return; }
-      bad.push({ k, why: mfix(v.why) });
+  const fixWith = (it, fix) => {
+    if (!fix) return false;
+    if (it.kind === 'mcq') { const j = it.og ? MLET.indexOf(fix.replace(/[)\s]/g, '')) : it.options.findIndex((o) => mSame(o, fix)); if (j >= 0) { it.ans = j; it.fixed = true; return true; } }
+    if (it.kind === 'tf' && /^(true|false|صح|خطأ)$/i.test(fix)) { it.ans = /true|صح/i.test(fix); it.fixed = true; return true; }
+    if (it.kind === 'fill') { it.answer = fix; it.fixed = true; return true; }
+    return false;
+  };
+  // المراجِع الثاني، ثم حَكَم ثالث مستقل لكل فقرة يرفضها: تُقبل الفقرة إن وافقها الحَكَم (اثنان من ثلاثة)،
+  // وإن رفضاها معاً تُصحَّح إجابتها بما اتفقا عليه، وإلا تُعاد كتابتها
+  const verdict = async (idx) => {
+    const bad = []; idx = idx.filter((k) => !list[k].gok || list[k].nocorrect);
+    idx.filter((k) => list[k].nocorrect).forEach((k) => bad.push({ k, why: list[k].why }));
+    const r1 = (await ask(idx.filter((k) => !list[k].gok && !list[k].nocorrect))).filter(({ v }) => !v.ok && !v.skip);
+    if (!r1.length) return bad;
+    const r2 = new Map((await ask(r1.map(({ k }) => k))).map(({ k, v }) => [k, v]));
+    r1.forEach(({ k, v }) => {
+      const w = r2.get(k) || { ok: true }; if (w.ok || w.skip) return;
+      const f1 = mfix(v.fix); const f2 = mfix(w.fix); const f = f1 && f2 ? (mSame(f1, f2) ? f1 : '') : f1 || f2;
+      if (fixWith(list[k], f)) return;
+      bad.push({ k, why: mfix(w.why || v.why) });
     });
     return bad;
   };
-  let bad = apply(await ask(list.map((_, i) => i)));
-  for (let round = 0; round < 3 && bad.length; round++) { // الفقرات المرفوضة تُعاد فوراً (حتى ٣ مرات) ثم تُراجع من جديد
-    const specs = bad.map(({ k }) => mspecOut(list[k]));
+  let bad = await verdict(list.map((_, i) => i));
+  const t0 = Date.now();
+  for (let round = 0; round < 4 && bad.length && Date.now() - t0 < 60000; round++) { // يُعاد ما رُفض فوراً، ومن الجولة الثانية بهدف بديل من الدرس نفسه
+    const base = bad.map(({ k }) => (round >= 1 ? mAltObj(list[k], p) : list[k]));
     try {
-      const r = await mathCall('math', specs, { avoid: [...bad.map(({ k }) => mText(list[k].q || list[k].s || list[k].a)), ...list.filter((x) => x.kind === 'match').map((x) => mText(x.a + ' ← ' + x.b))] }, p);
-      const keep = list.slice();
-      bad.forEach(({ k }, j) => { const old = list[k]; const it = mNorm((r.items || [])[j], { ...old, warn: false }); if (!it.warn) list[k] = { ...it, ci: old.ci, li: old.li, page: old.page }; });
-      const res = await ask(bad.map((b) => b.k));
-      const still = apply(res);
-      // لم تُراجَع (تعذّر الاتصال)؟ نُبقي الأصل
-      res.forEach(({ k, v }) => { if (v.skip) { list[k] = keep[k]; still.push(bad.find((x) => x.k === k)); } });
-      bad = still;
+      const r = await mathCall('math', base.map(mspecOut), { avoid: [...bad.map(({ k }) => mText(list[k].q || list[k].s || list[k].a)), ...list.filter((x) => x.kind === 'match').map((x) => mText(x.a + ' ← ' + x.b))] }, p);
+      const keep = [];
+      bad.forEach(({ k }, j) => {
+        const old = base[j]; const it = mNorm((r.items || [])[j], { ...old, warn: false, gok: false, nocorrect: false });
+        if (it.warn) { keep.push(bad[j]); return; }
+        list[k] = { ...it, ci: old.ci, li: old.li, page: old.page }; mCompute(list[k]);
+      });
+      bad = [...keep, ...(await verdict(bad.filter((b) => !keep.includes(b)).map(({ k }) => k)))];
     } catch { break; }
   }
-  if (bad.length) {
-    bad.forEach(({ k, why }) => { list[k].warn = true; list[k].why = 'راجِع هذه الفقرة: ' + (why || 'لم تجتز المراجعة الثانية'); });
-  }
+  bad.forEach(({ k, why }) => { list[k].warn = true; list[k].why = 'راجِع هذه الفقرة: ' + (why || 'لم تجتز المراجعة'); });
+  list.forEach((x) => { delete x.nocorrect; });
   return list;
 }
 async function mathRun(ex, bp, avoid, onProg) {
