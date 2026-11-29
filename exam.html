@@ -733,6 +733,14 @@ table.marks td{border:1px solid #000;padding:1px 4px;text-align:center;min-width
 .kmodel{border:1px dashed #c00000;border-radius:6px;padding:5px 8px;margin:4px 0;line-height:1.6}
 /* قالب التصحيح الآلي وفق نموذج المعلم */
 .xh{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;font-size:10.5pt;line-height:1.3;text-align:center}
+/* الكليشة الكبيرة */
+.bh{direction:rtl;margin-bottom:6px}.bh table{border-collapse:collapse;width:100%}
+.bht td{vertical-align:middle;text-align:center;font-weight:700;font-size:10pt;line-height:1.45;border:0}
+.bht .bh1{width:36%;border:1.2px solid #000}.bht .bh2{width:22%}.bht .bh2 img{height:62px}.bht .bh3{width:42%;padding:0}
+.bhi th,.bhi td{border:1px solid #000;font-size:9.5pt;padding:2px 6px;height:20px}.bhi th{background:#f2f2f2;width:48%}
+.bh4{display:flex;align-items:center;gap:10px;margin:6px 0 4px}.bh40{border:1.4px solid #000;min-width:58px;text-align:center;font-weight:700;font-size:13pt;padding:1px 6px}.bht2{flex:1;text-align:center;font-weight:700;font-size:11pt}
+.bhg th,.bhg td{border:1px solid #000;font-size:9.5pt;padding:2px 5px;height:21px;text-align:center}.bhg th{background:#f2f2f2;font-weight:700}
+.bhg td.tips{text-align:right;vertical-align:middle;font-size:9pt;line-height:1.7;padding:4px 8px;background:#fff}.bhg .tip{display:flex;gap:5px;align-items:flex-start;justify-content:flex-start;margin:3px 0}
 .xb1{border:1.5px solid #a9d18e;border-radius:14px;padding:6px 8px}
 .xb2{background:#ededed;border-radius:14px;padding:6px 8px}
 .xh .logo{height:52px}
@@ -897,7 +905,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
           <label class="f">اسم المدرسة<input type="text" id="school" class="en" placeholder="... Intermediate School"></label>
           <label class="f">اسم المعلم/ة<input type="text" id="teacher" class="en" placeholder="Teacher's name"></label>
           <div class="f" style="grid-column:1/-1"><span>صيغة الورقة (تذكير أو تأنيث)</span><div class="seg" id="gender" style="margin-top:6px"><button type="button" data-v="m" class="on">معلم · طلاب</button><button type="button" data-v="f">معلمة · طالبات</button></div><div class="muted" id="genderHint" style="font-size:12px;margin-top:4px"></div></div>
-          <label class="f">العام<input type="text" id="year" value="1447"></label>
+          <label class="f">العام<input type="text" id="year" value="1448"></label>
           <label class="f">الزمن<input type="text" id="time" value="1.5 hours" class="en"></label>
         </div>
       </div>
@@ -944,6 +952,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
           <button data-v="pB" hidden><b>نموذج ٢ (ابتدائي)</b><small>توصيل، إكمال فقرة، صور وجمل ونص قصير، تعريفات</small></button>
           <button data-v="pC" hidden><b>نموذج الثالث والرابع</b><small>ورقة واحدة: توصيل ٨، كتابة ٧، قراءة ٥، قواعد ٧، مفردات ٨، إملاء ٥</small></button>
           <button data-v="auto"><b>قالب التصحيح الآلي</b><small>جداول A/B/C وصح وخطأ تُصحَّح آلياً</small></button>
+          <button data-v="autoL"><b>قالب التصحيح الآلي — كليشة كبيرة</b><small>الأسئلة نفسها، برأس عربي كبير وجدول درجات لكل سؤال وتعليمات للطالب</small></button>
         </div>
         <div class="hint" id="tmplHint"></div></div>
         <div style="margin-top:16px">
@@ -1398,7 +1407,7 @@ function prefs() {
     grade: $('grade').value, term: $('term').value, dirCity: dirCity($('directorate').value), directorate: dirPhrase(dirCity($('directorate').value), document.querySelector('#subj .on')?.dataset.v || 'en'), school: $('school').value.trim(), teacher: $('teacher').value.trim(),
     year: $('year').value.trim(), time: $('time').value.trim(),
     diff: document.querySelector('#diff .on')?.dataset.v || 'medium', cmode: document.querySelector('#cmode .on')?.dataset.v || 'guided',
-    tmpl: document.querySelector('#tmpl .on')?.dataset.v || 'ministry', gcount: +(document.querySelector('#gcount .on')?.dataset.v || 9),
+    tmpl: ((v) => (v === 'autoL' ? 'auto' : v))(document.querySelector('#tmpl .on')?.dataset.v || 'ministry'), bigHead: document.querySelector('#tmpl .on')?.dataset.v === 'autoL', gcount: +(document.querySelector('#gcount .on')?.dataset.v || 9),
     forms: ['A', ...['B', 'C', 'D'].filter((l) => $('f' + l)?.checked)], twoForms: !!$('fB')?.checked, gender: document.querySelector('#gender .on')?.dataset.v || 'm', gman: !!($('gender') && $('gender').dataset.man === '1'),
     subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', model: document.querySelector('#amodel .on')?.dataset.v || 'A',
   };
@@ -1446,7 +1455,7 @@ function initUI() {
   genderAuto();
   $('diff').innerHTML = LEVELS.map(([v, n], i) => `<button data-v="${v}"${v === 'medium' ? ' class="on"' : ''}><span class="bars">${[0, 1, 2, 3, 4, 5].map((j) => `<i class="${j <= i ? 'f' : ''}" style="height:${4 + j * 2}px"></i>`).join('')}</span>${n}</button>`).join('');
   for (const id of ['diff', 'cmode', 'tmpl', 'gcount', 'mgraphs', 'mtmpl']) {
-    const v = sp[id] != null ? String(sp[id]) : '';
+    const v = id === 'tmpl' && sp.bigHead && sp.tmpl === 'auto' ? 'autoL' : sp[id] != null ? String(sp[id]) : '';
     if (v) document.querySelectorAll('#' + id + ' button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
     $(id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $(id).querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); savePrefs(); tmplUI(); if (id === 'mtmpl') mtHint(); });
   }
@@ -1483,7 +1492,7 @@ function diffUI() { const d = document.querySelector('#diff .on')?.dataset.v || 
 function tmplUI() {
   const prim = isPrimG($('grade').value); const tb = $('tmpl');
   const g34 = isG34($('grade').value);
-  tb.querySelector('[data-v=ministry]').hidden = prim; tb.querySelector('[data-v=pA]').hidden = !prim; tb.querySelector('[data-v=pB]').hidden = !prim; tb.querySelector('[data-v=pC]').hidden = !g34;
+  tb.querySelector('[data-v=ministry]').hidden = prim; tb.querySelector('[data-v=pA]').hidden = !prim; tb.querySelector('[data-v=pB]').hidden = !prim; tb.querySelector('[data-v=pC]').hidden = !g34; tb.querySelector('[data-v=autoL]').hidden = prim;
   if (g34 && tb.dataset.g34 !== $('grade').value) { tb.dataset.g34 = $('grade').value; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === 'pC')); } else if (!g34) delete tb.dataset.g34;
   const cur = tb.querySelector('.on');
   if (!cur || cur.hidden) { const want = g34 ? 'pC' : prim ? 'pA' : 'ministry'; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === want)); }
@@ -1493,7 +1502,7 @@ function tmplUI() {
   if (prefs().subject === 'math') { $('gcountBox').hidden = true; $('cmodeBox').hidden = true; }
   if (isPEnT(prefs().tmpl)) { $('cmodeBox').hidden = true; $('tmplHint').textContent = prefs().tmpl === 'pC' ? 'نموذج الصفين الثالث والرابع (ورقة واحدة): أسئلة عامة ٨ (توصيل ٨ أسئلة بإجاباتها) · كتابة موجّهة ٧ (فقرة بكلمات مساعدة ٥ + ترتيب جملتين ٢) · قراءة جمل قصيرة ٥ (جملة الصورة ٢ + إكمال من صندوق ٣) · قواعد ٧ · مفردات ٨ (كلمات تحت الصور) · إملاء ٥. في الكليشة: شعار الوزارة وإدارة التعليم والمدرسة والزمن والعام الدراسي.' : prefs().tmpl === 'pA' ? 'نموذج ١: أسئلة عامة ٧ (توصيل) · تعبير موجّه ٧ (فقرة بكلمات مساعدة + ترتيب كلمات + أضداد) · قراءة جمل قصيرة ٧ (جمل وصور + إكمال من صندوق) · قواعد ٧ (اختيار من ثلاثة) · مفردات ٧ (كلمات تحت الصور) · إملاء ٥ (حروف ناقصة). مع صفحة غلاف وجدول الدرجات.' : 'نموذج ٢: أسئلة عامة ٧ (توصيل) · تعبير موجّه ٧ (إكمال فقرة من صندوق) · قراءة جمل قصيرة ٧ (جمل وصور + نص قصير وسؤالان) · قواعد ٧ (اختيار من ثلاثة) · مفردات ٧ (صور + تعريفات) · إملاء ٥ (اختيار الحرف الناقص، ½ لكل كلمة). مع صفحة غلاف وجدول الدرجات.'; return; }
   $('tmplHint').textContent = auto
-    ? 'وفق نموذجك: قواعد 9 (a/b/c) · إملاء 5 (الحرف الناقص) · مفردات 9 (صور وكلمات) · قراءة 9 (صح وخطأ) · كتابة 8 (فقرة بثماني كلمات). كل الأسئلة تُصحَّح آلياً عدا الكتابة.'
+    ? 'وفق نموذجك: قواعد 9 (a/b/c) · إملاء 5 (الحرف الناقص) · مفردات 9 (صور وكلمات) · قراءة 9 (صح وخطأ) · كتابة 8 (فقرة بثماني كلمات). كل الأسئلة تُصحَّح آلياً عدا الكتابة.' + (prefs().bigHead ? ' والرأس كليشة عربية كبيرة: بيانات الاختبار وجدول درجات لكل سؤال وتعليمات للطالب.' : '')
     : 'نموذج الوزارة المعتاد: تعبير 8 · قراءة 9 · قواعد 9 (اختيار + افعل كما هو مطلوب) · مفردات 9 · إملاء 5.';
 }
 const isAuto = () => (EXAM ? EXAM.meta.tmpl : prefs().tmpl) === 'auto';
@@ -2217,6 +2226,31 @@ const AUTO_TXT = {
   r: 'Read the passage, then choose T for True and F for False.',
   w: 'Write a coherent paragraph of 3-5 sentences using 8 words from the following list:',
 };
+// الكليشة الكبيرة: رأس عربي (الوزارة والإدارة والمدرسة · الشعار · بيانات الاختبار) وجدول درجات لكل سؤال وتعليمات
+const AR_GRADE_EN = { sg1: 'الأول المتوسط', sg2: 'الثاني المتوسط', sg3: 'الثالث المتوسط' };
+const BIG_TIPS = ['استفتح بالبسملة والدعاء بالتيسير والتوفيق من الله.', 'ثق بنفسك وعقلك وأنك قادر على الحل.', 'الكتابة بالقلم الأزرق في ورقة الإجابة.'];
+function bigInfo(m) {
+  const y = String(m.year || '').trim(); const t = String(m.time || '').trim();
+  const time = /[؀-ۿ]/.test(t) ? t : /^2(\.0)?\s*h/i.test(t) ? 'ساعتان' : /^1\.5\s*h/i.test(t) ? 'ساعة ونصف' : /^1(\.0)?\s*h/i.test(t) ? 'ساعة' : /^2\.5\s*h/i.test(t) ? 'ساعتان ونصف' : t;
+  return {
+    dir: dirPhrase(dirCity(m.directorate), 'math') || 'إدارة التعليم في ....................', school: m.school || 'مدرسة ....................',
+    grade: AR_GRADE_EN[m.grade] || '', time, date: `/ / ${ARD(y)}هـ`,
+    title: `أسئلة اختبار الفصل الدراسي ${+m.term === 2 ? 'الثاني' : 'الأول'} (${roundAr(m)}${isAltM(m) ? ' — البديل' : ''}) لعام ${/^14\d\d$/.test(y) ? ARD(`${+y - 1}/${y}`) : ARD(y)}هـ`,
+    qs: ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس'],
+  };
+}
+function autoBigHeadHTML(m) {
+  const I = bigInfo(m); const A = (t) => art(esc(t));
+  return `<div class="bh" dir="rtl"><table class="bht"><tr>
+    <td class="bh1">${A('المملكة العربية السعودية')}<br>${A('وزارة التعليم')}<br>${A(I.dir)}<br>${A(I.school)}</td>
+    <td class="bh2"><img src="${LOGO}" alt=""></td>
+    <td class="bh3"><table class="bhi">${[['الصف الدراسي', I.grade], ['المادة', 'اللغة الإنجليزية'], ['عدد صفحات الأسئلة', ''], ['زمن الاختبار', I.time], ['التاريخ', I.date]].map(([a, b]) => `<tr><th>${A(a)}</th><td>${b ? A(b) : ''}</td></tr>`).join('')}</table></td></tr></table>
+    <div class="bh4"><div class="bh40">٤٠</div><div class="bht2">${A(I.title)}</div></div>
+    <table class="bhg"><tr><th colspan="2">${A('اسم الطالب')}</th><td colspan="5"></td></tr>
+    <tr><th rowspan="2" style="width:13%">${A('الأسئلة')}</th><th colspan="2">${A('الدرجة')}</th><th rowspan="2" style="width:19%">${A('المعلم المصحح وتوقيعه')}</th><th rowspan="2" style="width:16%">${A('المراجع وتوقيعه')}</th><td rowspan="8" class="tips">${BIG_TIPS.map((t) => `<div class="tip"><span>•</span>${A(t)}</div>`).join('')}</td></tr>
+    <tr><th style="width:9%">${A('رقمًا')}</th><th style="width:11%">${A('كتابة')}</th></tr>
+    ${[...I.qs, 'المجموع'].map((q) => `<tr><th>${A(q)}</th><td></td><td></td><td></td><td></td></tr>`).join('')}</table></div>`;
+}
 function autoBody(ka) {
   const m = EXAM.meta;
   const { gm, vm, pics, r, c, sp } = autoParts();
@@ -2226,7 +2260,7 @@ function autoBody(ka) {
   const head = (name, n, title, mark) => `<div class="ash xash"><span class="xsec" style="background:${SEC_COL[name]}">${name}</span>${frac(mark)}</div><div class="xqt">${n} ${title}</div>`;
   let h = ka ? keyBanner() : '';
   const hl = autoHeadLines(m);
-  h += `<div class="xh">
+  if (m.bigHead) h += autoBigHeadHTML(m); else h += `<div class="xh">
     <div class="xb1">Kingdom of Saudi Arabia Ministry of Education${m.directorate ? ', ' + esc(m.directorate) : ''}<br>${esc(m.school || schoolDef(m))}</div>
     <img class="logo" src="${LOGO}" alt="">
     <div class="xb2">${hl.map(esc).join('<br>')}</div>
@@ -2435,6 +2469,35 @@ function ministryDocx(D, ka) {
   return kids;
 }
 
+function autoBigHeadDocx(D, kids, m) {
+  const I = bigInfo(m); const CTR = D.AlignmentType.CENTER; const RT = D.AlignmentType.RIGHT;
+  const sb = { style: D.BorderStyle.SINGLE, size: 6, color: '000000' }; const nb = { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' };
+  const ALL = { top: sb, bottom: sb, left: sb, right: sb }; const NONE = { top: nb, bottom: nb, left: nb, right: nb };
+  const R = (t, o = {}) => new D.TextRun({ text: String(t), font: 'Arial', size: o.size || 19, sizeComplexScript: o.size || 19, bold: o.b !== false, boldComplexScript: o.b !== false, rightToLeft: true });
+  const Pa = (t, o = {}) => new D.Paragraph({ bidirectional: true, alignment: o.al || CTR, spacing: { after: 0 }, children: Array.isArray(t) ? t : [R(t, o)] });
+  const C = (ch, o = {}) => new D.TableCell({ children: Array.isArray(ch) ? ch : [ch], columnSpan: o.span, rowSpan: o.rows, width: o.w ? { size: o.w, type: D.WidthType.DXA } : undefined, verticalAlign: D.VerticalAlign.CENTER, borders: o.borders || ALL, shading: o.fill ? { type: D.ShadingType.CLEAR, fill: o.fill, color: 'auto' } : undefined, margins: { top: 30, bottom: 30, left: 80, right: 80 } });
+  const TB = (cols, rows, o = {}) => new D.Table({ visuallyRightToLeft: true, layout: D.TableLayoutType.FIXED, width: { size: cols.reduce((a, b) => a + b, 0), type: D.WidthType.DXA }, columnWidths: cols, rows, borders: o.borders });
+  const Row = (cells, h) => new D.TableRow({ cantSplit: true, children: cells, height: h ? { value: h, rule: D.HeightRule.ATLEAST } : undefined });
+  const info = TB([2100, 2200], [['الصف الدراسي', I.grade], ['المادة', 'اللغة الإنجليزية'], ['عدد صفحات الأسئلة', ''], ['زمن الاختبار', I.time], ['التاريخ', I.date]].map(([a, b]) => Row([C(Pa(a), { fill: 'F2F2F2' }), C(Pa(b, { b: false }))], 300)));
+  kids.push(TB([3700, 2200, 4400], [Row([
+    C([Pa('المملكة العربية السعودية'), Pa('وزارة التعليم'), Pa(I.dir), Pa(I.school)]),
+    C(docxImg(D, LOGO, 116, 62), { borders: NONE }),
+    C(info, { borders: NONE }),
+  ])], { borders: NONE }));
+  kids.push(new D.Paragraph({ spacing: { after: 60 }, children: [] }));
+  kids.push(TB([9000, 1300], [Row([C(Pa(I.title, { size: 22 }), { borders: NONE }), C(Pa('٤٠', { size: 26 }))], 380)], { borders: NONE }));
+  kids.push(new D.Paragraph({ spacing: { after: 60 }, children: [] }));
+  const cw = [1350, 950, 1150, 1950, 1650, 3250];
+  const H = (t, o = {}) => C(Pa(t), { fill: 'F2F2F2', ...o }); const E = () => C(Pa('', { b: false }));
+  const tips = C(BIG_TIPS.map((t) => Pa('• ' + t, { al: RT, b: false, size: 18 })), { rows: 8 });
+  kids.push(TB(cw, [
+    Row([H('اسم الطالب', { span: 2 }), C(Pa(''), { span: 4 })], 380),
+    Row([H('الأسئلة', { rows: 2 }), H('الدرجة', { span: 2 }), H('المعلم المصحح وتوقيعه', { rows: 2 }), H('المراجع وتوقيعه', { rows: 2 }), tips]),
+    Row([H('رقمًا'), H('كتابة')]),
+    ...[...I.qs, 'المجموع'].map((q) => Row([H(q), E(), E(), E(), E()], 300)),
+  ]));
+  kids.push(new D.Paragraph({ spacing: { after: 80 }, children: [] }));
+}
 function autoDocx(D, ka) {
   const K = docxKit(D, 20); const { T, P, TC, fixedW, noB, fracCell } = K;
   const m = EXAM.meta; const CTR = D.AlignmentType.CENTER;
@@ -2468,6 +2531,7 @@ function autoDocx(D, ka) {
     cellX([P([T(` ${name} `, { bold: true, color: 'FFFFFF', size: 21, fill: SEC_COL[name].slice(1) })], { keep: true, after: 60 }), new D.Paragraph({ keepNext: true, keepLines: true, spacing: { after: 60 }, children: [new D.TextRun({ text: `${n} ${title}`, font: 'Arial', size: 20, bold: true, italics: true, underline: {} })] })], { span, borders: NB, va: D.VerticalAlign.BOTTOM }),
     fracCell(mark)] });
   if (ka) kids.push(P([T(`Answer Key${showForm(m) ? ' — ' + FORM_EN[m.form || 'A'] : ''} — نموذج الإجابة`, { red: true, size: 26 })], { align: CTR, after: 100 }));
+  if (m.bigHead) autoBigHeadDocx(D, kids, m); else {
   // الرأس: مربع الوزارة (حد أخضر فاتح) · الشعار · مربع المادة (رمادي)
   const lines = (arr) => arr.map((l) => P(l, { align: CTR, after: 0, size: 21 }));
   const gB = { style: D.BorderStyle.SINGLE, size: 8, color: 'A9D18E' };
@@ -2495,6 +2559,7 @@ function autoDocx(D, ka) {
     cellX([P([T('رقم الجلوس', { bold: true, rtl: true })], { align: CTR, after: 0, rtl: true })], { fill: 'DAE3F3', borders: { top: nb, bottom: nb, left: nb, right: nb } }),
     cellX([P('', { after: 0 })], { fill: 'F2F2F2', borders: { top: nb, bottom: nb, left: { style: D.BorderStyle.SINGLE, size: 24, color: 'FFFFFF' }, right: nb } }),
   ] })] }));
+  }
   let n = 0;
   if (gm.length) { head('Grammar', '1.', AUTO_TXT.g, 9); gm.forEach((q) => kids.push(mcqT(++n, q.stem, q))); }
   if (sp.length) { head('Orthography', '2.', AUTO_TXT.g, 5); sp.forEach((q) => kids.push(mcqT(++n, orthoStem(q), { options: q.choices, ans: q.ans }))); }
