@@ -3737,7 +3737,7 @@ async function arReview(ex, p) {
   }
   bad.forEach(([[pt, j]]) => { const it = pt.items[j]; it.warn = true; it.why = 'راجِع هذه الفقرة: ' + (it.why || 'لم تجتز المراجعة الثانية'); });
 }
-function arSub(p) { const s = aspecOf(p); return `لغتي · ${s ? s.grade : ''} · الفصل ${p.term === '2' ? 'الثاني' : 'الأول'} · ${AR_MODELS[arModelOf(p)] || ''} · ${s && s.est ? 'توزيع تقديري' : 'وفق جدول المواصفات'}`; }
+function arSub(p) { const s = aspecOf(p); return `لغتي · ${s ? s.grade : ''} · الفصل ${p.term === '2' ? 'الثاني' : 'الأول'} · ${AR_MODELS[arModelOf(p)] || ''} · وفق جدول المواصفات`; }
 function arNewExam(p, letter) { return { v: 1, subj: 'ar', meta: { ...p, tmpl: 'ar', form: letter }, ar: { Q: arPlan(p) }, mcq: [], tf: [], essay: [] }; }
 const arAvoid = (forms) => ({ read: forms.map((F) => (F.ar && F.ar.Q[0] && F.ar.Q[0].parts[0].title) || '').filter(Boolean), mcq: forms.flatMap((F) => arItems(F).filter((x) => x.kind === 'mcq').map((x) => x.stem)).slice(0, 40), tf: forms.flatMap((F) => arItems(F).filter((x) => x.kind === 'tf').map((x) => x.s)).slice(0, 30), do: forms.flatMap((F) => arItems(F).filter((x) => x.kind === 'do').map((x) => x.s)).slice(0, 30) });
 async function arGenerate() {
@@ -3823,7 +3823,7 @@ function arCoverage() {
   const f = EXAM; const spec = aspecOf(f.meta); if (!spec) { $('coverage').innerHTML = ''; return; }
   const act = {}; arItems(f).forEach((it) => { act[it.comp] = (act[it.comp] || 0) + it.mk; const k = it.comp + it.lv; act[k] = (act[k] || 0) + it.mk; });
   const rows = Object.entries(spec.comps).map(([c, v]) => `<tr><td>${esc(AR_COMP[c])}</td><td>${ARD(v.mk)}</td><td><b>${ARD(act[c] || 0)}</b></td><td class="muted">${['k', 'a', 'r'].map((l) => ARD(act[c + l] || 0)).join(' · ')}</td></tr>`).join('');
-  $('coverage').innerHTML = `<h3 style="margin:0 0 8px">جدول المواصفات</h3><div class="muted" style="font-size:12px;margin-bottom:8px">${esc(spec.grade)} · الفصل ${f.meta.term === '2' ? 'الثاني' : 'الأول'} · ${esc(AR_MODELS[arModelOf(f.meta)] || '')}${spec.est ? ' · <b>توزيع تقديري</b> (من محتوى الكتاب ونماذج الاختبارات حتى يصل جدول المواصفات الرسمي)' : ''}</div>
+  $('coverage').innerHTML = `<h3 style="margin:0 0 8px">جدول المواصفات</h3><div class="muted" style="font-size:12px;margin-bottom:8px">${esc(spec.grade)} · الفصل ${f.meta.term === '2' ? 'الثاني' : 'الأول'} · ${esc(AR_MODELS[arModelOf(f.meta)] || '')}</div>
     <table class="cov"><tr><th>المكوّن</th><th>المطلوب</th><th>المحقق</th><th>معرفة · تطبيق · استدلال</th></tr>${rows}<tr><th>المجموع</th><th>٤٠</th><th>${ARD(arItems(f).reduce((a, x) => a + x.mk, 0))}</th><th></th></tr></table>
     ${arModelOf(f.meta) === 'B' ? '<div class="muted" style="font-size:12px;margin-top:6px">النموذج الثاني يتبع توزيع الأسئلة في القالب (١٠ + ١٢ + ٦ + ١٠ + ٢)، وتُوزَّع فقراته اللغوية على المكوّنات بنسبة درجاتها في جدول المواصفات.</div>' : ''}`;
 }
