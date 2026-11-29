@@ -341,6 +341,81 @@ ${its.map((x, i) => `${i + 1}. ${x}`).join("\n")}
   return null;
 }
 
+// ===================== العلوم (وفق جدول المواصفات) =====================
+// كل فقرة مرتبطة بفصل ودرس وهدف ومستوى؛ «من الكتاب» ملخص الدرس ومفرداته من كتاب الطالب.
+type SSpec = MSpec & { form: string; n: number };
+function readSSpecs(v: unknown): SSpec[] {
+  const base = readMSpecs(v);
+  return base.map((b, i) => {
+    const o = (Array.isArray(v) && v[i] && typeof v[i] === "object" ? v[i] : {}) as Record<string, unknown>;
+    return { ...b, ref: txt(o.ref, 1500), form: txt(o.form, 12), n: Math.max(0, Math.min(8, Number(o.n) || 0)) };
+  });
+}
+function scienceHeader(grade: string, term: string, difficulty: string) {
+  const prim = /الابتدائي/.test(grade);
+  return `أنت معلم علوم خبير تكتب أسئلة اختبار نهائي وفق مقرر العلوم المعتمد من وزارة التعليم في المملكة العربية السعودية.
+الصف: ${grade}، الفصل الدراسي: ${term}.
+مستوى الصعوبة: ${MLEVEL[lvl(difficulty)] || MLEVEL.medium}
+قواعد صارمة:
+- كل فقرة تقيس هدفها المحدد فقط من الدرس المحدد وبمستواه (معرفة/تطبيق/استدلال). التزم بما ورد «من الكتاب» (ملخص الدرس ومفرداته): المصطلحات والتعريفات والأمثلة والقوانين كما في كتاب الطالب، ولا تأتِ بمعلومة من خارج الدرس أو من صفوف لاحقة.
+- معلومات علمية صحيحة ودقيقة بلا خلاف، ولغة عربية فصيحة واضحة ومختصرة${prim ? " مناسبة لطفل في المرحلة الابتدائية (جمل قصيرة وكلمات سهلة)" : ""}، وسياقات سعودية (بيئة المملكة، حيواناتها ونباتاتها، مدنها).
+- الأرقام هندية عربية (٠١٢٣٤٥٦٧٨٩)، والوحدات بالعربية كما في الكتاب (م، كجم، ث، نيوتن، باسكال، جول، °س).
+- لا تكتب سؤالًا يحتاج صورة أو رسمًا ليُفهم.
+- قبل الكتابة: تحقق من صحة كل إجابة مرتين.
+- أعد JSON فقط بلا أي نص آخر.`;
+}
+function sciLines(specs: SSpec[]) {
+  return specs.map((s, i) => `${i + 1}. [${s.kind}${s.form ? "/" + s.form : ""}${s.kind === "essay" ? `، ${s.mk} درجات` : ""}${s.n ? `، العدد: ${s.n}` : ""}] الفصل ${s.ch} «${s.chTitle}» — الدرس: ${s.lesson} — الهدف: ${s.obj} — المستوى: ${LVTXT[s.lv] || s.lv}${s.ref ? " — من الكتاب: " + s.ref : ""}`).join("\n");
+}
+function buildSciencePrompt(section: string, h0: string, specs: SSpec[], ctx: Record<string, unknown>): string | null {
+  const avoid = Array.isArray(ctx.avoid) ? (ctx.avoid as unknown[]).slice(0, 40).map((x) => txt(x, 200)).filter(Boolean) : [];
+  const recent = Array.isArray(ctx.recent) ? (ctx.recent as unknown[]).slice(0, 40).map((x) => txt(x, 200)).filter(Boolean) : [];
+  const names = Array.isArray(ctx.names) ? (ctx.names as unknown[]).slice(0, 8).map((x) => txt(x, 30)).filter(Boolean) : [];
+  const no = [...avoid, ...recent];
+  const nop = Number(ctx.nopts) === 3 ? 3 : 4;
+  const h = `${h0}${names.length ? "\nعند الحاجة لأسماء أشخاص استعمل: " + names.join("، ") + "." : ""}
+نوّع الصيغ والسياقات بين الفقرات، ولا تبدأ الفقرات بالصيغة نفسها.${no.length ? "\nهذه فقرات وردت سابقًا — لا تكررها ولا تكتب صيغًا قريبة منها:\n" + no.map((a) => "- " + a).join("\n") : ""}`;
+  if (section === "science") {
+    return `${h}
+اكتب فقرة واحدة لكل سطر من الأسطر الآتية بالترتيب نفسه، بنوعها المحدد:
+- mcq: سؤال اختيار من متعدد قصير له ${nop} خيارات قصيرة متقاربة الطول، واحد فقط صحيح، والمشتتات من أخطاء الطلاب الشائعة في الدرس. "answer" نص الخيار الصحيح حرفيًا.
+- tf: عبارة علمية واحدة قصيرة لـ«صح أم خطأ». اجعل نحو نصف عبارات الطلب خاطئة، وخطؤها حقيقي وواضح لمن درس الدرس (تبديل مصطلح أو قيمة أو علاقة)، واكتب في "fix" تصويبها المختصر.
+- match: فقرة توصيل: "a" مصطلح أو مفهوم قصير من الدرس (عمود أ)، و"b" تعريفه أو وصفه المختصر (عمود ب). كل فقرات التوصيل في الطلب مختلفة بوضوح فلا ينطبق "b" إلا على "a" واحد.
+- term: جملة تعريفية أو وصفية "s" فيها فراغ واحد مكتوب ".........." مكان مصطلح علمي من الدرس، و"answer" المصطلح (كلمة أو كلمتان كما في الكتاب). مصطلحات الطلب كلها مختلفة.
+- essay: سؤال مقالي قصير بدرجته المحددة، وحسب "form":
+  • explain: «علّل» أو «فسّر» ظاهرة من الدرس؛ "answer" التعليل العلمي المختصر.
+  • compare: «قارن بين» مفهومين من الدرس؛ أعد "table": {"cols":["المفهوم الأول","المفهوم الثاني"],"rows":[{"aspect":"وجه المقارنة","a":"...","b":"..."}]} بعدد أوجه يساوي درجة الفقرة، واترك "answer" فارغًا.
+  • calc: مسألة حسابية قصيرة على قانون من الدرس بأعداد سهلة؛ أعد "calc": {"formula":"القانون بحروف لاتينية مثل P=F/A أو d=m/V أو v=d/t أو a=F/m أو F=m*a أو W=F*d","vars":{"F":400,"A":4},"result":100,"unit":"الوحدة بالعربية"} و"answer" الناتج مع وحدته.
+  • define: «ما المقصود بـ» أو «عرّف» مصطلحًا من الدرس؛ "answer" التعريف كما في الكتاب.
+  • example: «اذكر مثالين على»؛ "answer" مثالان صحيحان من الكتاب.
+  • experiment: صف خطوات تجربة بسيطة أو حدد متغيراتها (المستقل والتابع والثابت)؛ "answer" الإجابة النموذجية.
+  "steps" توزيع الدرجة على عناصر الإجابة ومجموعها يساوي درجة الفقرة بالضبط.
+- classify: صنّف: "cats" فئتان أو ثلاث من الدرس، و"items" كلمات بالعدد المحدد موزعة على الفئات (كلمتان على الأقل لكل فئة إن أمكن)، لكل منها "w" و"cat" (اسم الفئة حرفيًا).
+- order: رتّب: "items" بالعدد المحدد بترتيبها الصحيح (مراحل أو خطوات أو سلسلة غذائية من الدرس)، و"head" نص السؤال القصير (مثل: رتّب مراحل دورة حياة الضفدع).
+${sciLines(specs)}
+أعد JSON بالشكل: {"items":[ ...كائن لكل سطر بالترتيب... ]}
+mcq: {"kind":"mcq","q":"...","options":[${Array(nop).fill('""').join(",")}],"answer":"..."}
+tf: {"kind":"tf","s":"...","answer":true,"fix":""}
+match: {"kind":"match","a":"...","b":"..."}
+term: {"kind":"term","s":"... .......... ...","answer":"..."}
+essay: {"kind":"essay","form":"explain","q":"...","answer":"...","steps":[{"t":"...","mk":1}],"table":null,"calc":null}
+classify: {"kind":"classify","cats":["",""],"items":[{"w":"...","cat":"..."}]}
+order: {"kind":"order","head":"...","items":["","",""]}`;
+  }
+  if (section === "science_review") {
+    const its = Array.isArray(ctx.review) ? (ctx.review as unknown[]).slice(0, 30).map((x) => txt(x, 1500)) : [];
+    return `أنت مدقق علوم صارم لاختبار نهائي سعودي (${txt(ctx.grade, 40)}).
+لكل فقرة مرقمة أدناه (معها درسها وهدفها والإجابة المعلَّمة): أجب عنها بنفسك من البداية، ثم قرر "ok": true فقط إذا تحقق كل ما يلي:
+١) المعلومة العلمية والإجابة المعلَّمة صحيحتان تمامًا وبلا خلاف، ومطابقتان لما في كتاب الطالب لهذا الصف؛
+٢) في الاختيار من متعدد: خيار واحد فقط صحيح والخيارات مختلفة؛ في صح وخطأ: الحكم صحيح بلا لبس؛ في التوصيل والمصطلحات والتصنيف والترتيب: كل عنصر في مكانه الصحيح ولا يحتمل غيره؛
+٣) الفقرة واضحة ولا تحتاج صورة، وتقيس هدفها من الدرس ولا تخرج عنه.
+إن كانت الإجابة المعلَّمة خاطئة لكن السؤال سليم فاكتب الصحيحة في "fix" (نص الخيار الصحيح حرفيًا، أو true/false، أو المصطلح الصحيح).
+${its.map((x, i) => `${i + 1}. ${x}`).join("\n")}
+أعد JSON: {"items":[{"ok":true,"why":"","fix":""}, ...واحد لكل فقرة بالترتيب]} — "why" سبب مختصر عند ok=false.`;
+  }
+  return null;
+}
+
 // ===================== لغتي (وفق جدول المواصفات) =====================
 // كل فقرة مرتبطة بمكوّن (فهم المقروء، الصنف اللغوي، الوظيفة النحوية، الأسلوب اللغوي، الرسم الإملائي، الرسم الكتابي) ودرس وهدف ومستوى.
 type ASpec = { kind: string; comp: string; lesson: string; obj: string; lv: string; mk: number; nopts: number; cats: string[]; letters: string[]; own: boolean };
@@ -507,6 +582,10 @@ const handleRequest = async (req: Request): Promise<Response> => {
     const as = readASpecs(body.items);
     const ah = arabicHeader(txt(body.grade, 40) || "المتوسط", txt(body.term, 10) || "الأول", txt(body.difficulty, 10));
     prompt = as.length ? buildArabicPrompt(section, ah, as, { ...ctx, grade: txt(body.grade, 40) }) : null;
+  } else if (section === "science" || section === "science_review") {
+    const ss = readSSpecs(body.items);
+    const sh = scienceHeader(txt(body.grade, 40) || "المتوسط", txt(body.term, 10) || "الأول", txt(body.difficulty, 10));
+    prompt = ss.length ? buildSciencePrompt(section, sh, ss, { ...ctx, grade: txt(body.grade, 40) }) : null;
   } else if (section === "math" || section === "math_review") {
     const ms = readMSpecs(body.items);
     const mh = mathHeader(txt(body.grade, 40) || "المتوسط", txt(body.term, 10) || "الأول", txt(body.difficulty, 10));
@@ -520,7 +599,7 @@ const handleRequest = async (req: Request): Promise<Response> => {
   if (!GEMINI_KEYS.length) return jsonResponse({ failed: true, reason: "not_configured" });
 
   // رد غير صالح؟ نعيد فوراً بمفتاح آخر (حتى ٣ محاولات ضمن المهلة)
-  const temp = section === "grammar_review" || section === "math_review" || section === "arabic_review" ? 0.1 : section === "math" || section === "arabic" ? 0.7 : section === "arabic_read" ? 0.8 : 0.95;
+  const temp = section === "grammar_review" || section === "math_review" || section === "arabic_review" || section === "science_review" ? 0.1 : section === "math" || section === "arabic" || section === "science" ? 0.7 : section === "arabic_read" ? 0.8 : 0.95;
   const t0 = Date.now(); const used = new Set<string>();
   let v: any = null; let got = false;
   for (let attempt = 0; attempt < 3 && !v; attempt++) {

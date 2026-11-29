@@ -888,7 +888,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
           <option value="en">اللغة الإنجليزية — وفق جدول المواصفات</option>
           <option value="math">الرياضيات — وفق جدول المواصفات</option>
           <option value="ar">لغتي — وفق جدول المواصفات</option>
-          <option disabled>العلوم — قريباً</option>
+          <option value="sc">العلوم — وفق جدول المواصفات</option>
           <option disabled>الدراسات الإسلامية — قريباً</option>
           <option disabled>الدراسات الاجتماعية — قريباً</option>
           <option disabled>المهارات الرقمية — قريباً</option>
@@ -896,7 +896,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
           <option disabled>التربية الفنية — قريباً</option>
           <option disabled>التربية البدنية — قريباً</option>
         </select></label>
-        <div class="subj" id="subj" hidden><button type="button" data-v="en" class="on">en</button><button type="button" data-v="math">math</button><button type="button" data-v="ar">ar</button></div>
+        <div class="subj" id="subj" hidden><button type="button" data-v="en" class="on">en</button><button type="button" data-v="math">math</button><button type="button" data-v="ar">ar</button><button type="button" data-v="sc">sc</button></div>
       </div>
 
       <div class="card">
@@ -919,6 +919,9 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
           </label>
           <label class="f" id="agradeF" hidden>الصف
             <select id="agrade"><option value="p1">الأول الابتدائي</option><option value="p2">الثاني الابتدائي</option><option value="p3">الثالث الابتدائي</option><option value="g4">الرابع الابتدائي</option><option value="g5">الخامس الابتدائي</option><option value="g6">السادس الابتدائي</option><option value="m1" selected>الأول المتوسط</option><option value="m2">الثاني المتوسط</option><option value="m3">الثالث المتوسط</option></select>
+          </label>
+          <label class="f" id="sgradeF" hidden>الصف
+            <select id="sgrade"><option value="p3" disabled>الثالث الابتدائي — قريباً</option><option value="g4" disabled>الرابع الابتدائي — قريباً</option><option value="g5" disabled>الخامس الابتدائي — قريباً</option><option value="g6" disabled>السادس الابتدائي — قريباً</option><option value="m1" disabled>الأول المتوسط — قريباً</option><option value="m2">الثاني المتوسط</option><option value="m3" disabled>الثالث المتوسط — قريباً</option></select>
           </label>
           <label class="f" id="gradeF">الصف
             <select id="grade"><option value="wc3">ثالث ابتدائي — We Can! 3</option><option value="tg1">رابع ابتدائي — Top Goal 1</option><option value="tg2">خامس ابتدائي — Top Goal 2</option><option value="tg3">سادس ابتدائي — Top Goal 3</option><option value="sg1">أول متوسط — Super Goal 1</option><option value="sg2">ثاني متوسط — Super Goal 2</option><option value="sg3">ثالث متوسط — Super Goal 3</option></select>
@@ -943,6 +946,10 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
         <div class="hint" id="mathHint" hidden style="margin-top:0">قالب الرياضيات: السؤال الأول اختيار من متعدد (٢٠ درجة) · الثاني صح وخطأ (١٠ درجات) · الثالث أسئلة مقالية (١٠ درجات: ٣ + ٣ + ٢ + ٢). كل فقرة مرتبطة بدرس وهدف ومستوى من جدول المواصفات، وكل إجابة تُراجَع مرة ثانية، ونموذج الإجابة يتضمن المرجعية.
           <div style="margin-top:10px"><div class="lbl2">الأسئلة البيانية (رسم في السؤال أو في الخيارات)</div><div class="seg" id="mgraphs"><button data-v="0">بدون</button><button data-v="2">٢</button><button data-v="3" class="on">٣</button><button data-v="4">٤</button></div><div class="muted" style="margin-top:4px;font-size:12px">تُختار من دروس أهدافها تمثيل بياني، والأداة ترسمها وتحسب إجابتها بنفسها.</div></div>
           <div id="mtmplWrap" style="margin-top:12px"><div class="lbl2">قالب الأسئلة</div><div class="seg big" id="mtmpl"><button data-v="std" class="on"><b>القالب الأساسي</b><small>اختيار ٢٠ · صح وخطأ ١٠ · مقالي ١٠ (٣ + ٣ + ٢ + ٢)</small></button><button data-v="a1"><b>قالب التصحيح الآلي (١)</b><small>اختيار من متعدد ٢٥ · صح وخطأ ١٣ · مسألة بدرجتين</small></button><button data-v="a2"><b>قالب التصحيح الآلي (٢)</b><small>اختيار ٢٥ · توصيل ٥ · صح وخطأ ٨ · مسألة بدرجتين</small></button></div></div></div>
+        <div id="scWrap" hidden><div class="lbl2">قالب الأسئلة</div>
+          <div class="seg big" id="stmpl"><button data-v="auto" class="on"><b>المتوسط — التصحيح الآلي</b><small>اختيار ١٥ (يُظلَّل) · صح وخطأ ١٠ · توصيل ٥ ومصطلحات ٥ · قارن وعلّل ومسألة ٥</small></button><button data-v="guide"><b>وفق دليل الوزارة (٤ × ١٠)</b><small>اختيار ١٠ · توصيل ومصطلحات ١٠ · فسّر وقارن وعرّف ١٠ · مسألة وتجربة وتصنيف وترتيب ١٠</small></button><button data-v="prim" hidden><b>القالب الابتدائي (٣ أسئلة)</b><small>اختيار ١٥ · صح وخطأ ١٠ وتوصيل ٥ · مصطلحات ٦ وتصنيف ٤</small></button></div>
+          <label class="switch" id="stfBox" style="margin-top:8px"><input type="checkbox" id="stf"><span class="tg"></span><span>صح وخطأ بدل المصطلحات في السؤال الثاني (يوصي الدليل بتقليله)</span></label>
+          <div class="hint" style="margin-top:8px">كل فقرة مرتبطة بفصل ودرس وهدف ومستوى من جدول المواصفات، ومبنية على ملخص الدرس ومفرداته من كتاب الطالب، والمسائل تُحسب نواتجها آلياً، وكل إجابة تُراجَع مرة ثانية، ونموذج الإجابة يتضمن جدول الوزن النسبي والمخطط التفصيلي.</div></div>
         <div id="arWrap" hidden><div class="lbl2">نموذج الاختبار</div>
           <div class="seg big" id="amodel"><button data-v="A" class="on"><b>النموذج الأول — حسب المهارات</b><small>ستة أسئلة بدرجات جدول المواصفات: الفهم، الصنف، الوظيفة، الأسلوب، الإملاء، الخط</small></button><button data-v="T" hidden><b>النموذج الثاني — ثلاثة أسئلة</b><small>فهم المقروء والأسلوب · الظاهرة الإملائية والصنف · الوظيفة النحوية والرسم الكتابي (كنماذج الرابع–السادس)</small></button><button data-v="B"><b>النموذج الثاني — حسب الأسئلة</b><small>فهم المقروء ١٠ · اختر ١٢ · صح وخطأ ٦ · أجب حسب المطلوب والإملاء ١٠ · خط الرقعة ٢</small></button></div>
           <div class="hint" id="arHint">كل فقرة مرتبطة بمكوّن ودرس وهدف ومستوى من جدول المواصفات، ونص القراءة جديد من محاور كتاب الطالب، وكل إجابة تُراجَع مرة ثانية، ونموذج الإجابة يتضمن المرجعية.</div></div>
@@ -1344,6 +1351,7 @@ function gvTick() {
 }
 function examItems(f) {
   if (isArF(f)) return arItems(f).length;
+  if (isScF(f)) return scItems(f).length;
   if (isMathF(f)) return f.mcq.length + f.tf.length + f.essay.length + (f.mt || []).length;
   return (f.grammar || []).length + (f.vocab || []).length + (f.spelling || []).length + (f.reading ? f.reading.mcq.length + f.reading.tf.length : 0) + (f.composition ? 1 : 0) + (f.prim ? f.prim.qa.length + f.prim.ps.length + f.prim.pf.length + f.prim.opp.length + (f.prim.text ? f.prim.text.mcq.length : 0) : 0);
 }
@@ -1351,7 +1359,7 @@ function gvFinish() {
   const fails = []; GV.st.forEach((st, gi) => { for (const k of GV.secs) if (st && st[k] === 'err') fails.push(SM(k)[0] + (GV.groups.length > 1 ? ` (${GV.groups[gi]})` : '')); });
   clearInterval(GV.timer); gvSetPct(1);
   $('gvState').textContent = 'اكتمل';
-  const empty = (f) => !f || (isArF(f) ? !arItems(f).some((x) => x.stem || x.s || x.text) : isMathF(f) ? !f.mcq.length && !f.tf.length && !f.essay.length : !f.grammar.length && !f.vocab.length && !f.spelling.length && !f.reading && !f.composition);
+  const empty = (f) => !f || (isScF(f) ? !scItems(f).some((x) => scText(x)) : isArF(f) ? !arItems(f).some((x) => x.stem || x.s || x.text) : isMathF(f) ? !f.mcq.length && !f.tf.length && !f.essay.length : !f.grammar.length && !f.vocab.length && !f.spelling.length && !f.reading && !f.composition);
   const groupsForms = (GV.letters && GV.letters.length ? GV.letters : [fLetter(EXAM)]).map((l) => FORMS.find((f) => fLetter(f) === l)).filter(Boolean);
   const bad = groupsForms.every(empty);
   setTimeout(() => {
@@ -1365,10 +1373,10 @@ function gvFinish() {
     } else {
       $('gvEdit').innerHTML = '<i class="fas fa-pen-to-square"></i> مراجعة وتحرير';
       $('gvDoneT').textContent = groupsForms.length > 2 ? `الاختبارات جاهزة (${groupsForms.length})` : groupsForms.length > 1 ? 'الاختباران جاهزان' : GV.groups[0] ? GV.groups[0] + ' جاهز' : 'اختبارك جاهز';
-      const f0 = groupsForms[0]; const mth = isMathF(f0); const arf = isArF(f0);
-      const units = arf ? Object.keys((aspecOf(m) || { comps: {} }).comps) : mth ? MATH_SPECS[mspecKey(m)].chapters.filter((c) => m.chs.includes(c.n)) : C[m.grade].units.filter((u) => m.units.includes(u.u));
-      $('gvDoneSub').textContent = (groupsForms.length > 1 ? groupsForms.map((f) => FORM_SHORT[fLetter(f)]).join(' + ') + ' · ' : '') + (arf ? arSub(m) : mth ? mathSub(m, units) : genSub(m, units));
-      const nWarn = mth ? groupsForms.reduce((a, f) => a + (isArF(f) ? arItems(f) : [...f.mcq, ...f.tf, ...f.essay, ...(f.mt || [])]).filter((x) => x.warn).length, 0) : 0;
+      const f0 = groupsForms[0]; const mth = isMathF(f0); const arf = isArF(f0); const scf = isScF(f0);
+      const units = scf ? scSpecOf(m).chapters.filter((c) => m.chs.includes(c.n)) : arf ? Object.keys((aspecOf(m) || { comps: {} }).comps) : mth ? MATH_SPECS[mspecKey(m)].chapters.filter((c) => m.chs.includes(c.n)) : C[m.grade].units.filter((u) => m.units.includes(u.u));
+      $('gvDoneSub').textContent = (groupsForms.length > 1 ? groupsForms.map((f) => FORM_SHORT[fLetter(f)]).join(' + ') + ' · ' : '') + (scf ? scSub(m, units) : arf ? arSub(m) : mth ? mathSub(m, units) : genSub(m, units));
+      const nWarn = mth ? groupsForms.reduce((a, f) => a + (isScF(f) ? scItems(f) : isArF(f) ? arItems(f) : [...f.mcq, ...f.tf, ...f.essay, ...(f.mt || [])]).filter((x) => x.warn).length, 0) : 0;
       void nWarn; // الفقرات النادرة التي لم تُحسم تبقى عليها علامة في صفحة التحرير فقط
       $('gvStats').innerHTML = [[40, 'درجة'], [examItems(f0), 'فقرة'], [units.length, arf ? 'مكوّنات' : mth ? 'فصول' : 'وحدات'], ['✓', mth ? 'الإجابة والمرجعية' : 'نموذج الإجابة']]
         .map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
@@ -1410,7 +1418,7 @@ function prefs() {
     diff: document.querySelector('#diff .on')?.dataset.v || 'medium', cmode: document.querySelector('#cmode .on')?.dataset.v || 'guided',
     tmpl: ((v) => (v === 'autoL' ? 'auto' : v))(document.querySelector('#tmpl .on')?.dataset.v || 'ministry'), bigHead: document.querySelector('#tmpl .on')?.dataset.v === 'autoL', gcount: +(document.querySelector('#gcount .on')?.dataset.v || 9),
     forms: ['A', ...['B', 'C', 'D'].filter((l) => $('f' + l)?.checked)], twoForms: !!$('fB')?.checked, gender: document.querySelector('#gender .on')?.dataset.v || 'm', gman: !!($('gender') && $('gender').dataset.man === '1'),
-    subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', model: document.querySelector('#amodel .on')?.dataset.v || 'A',
+    subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), model: document.querySelector('#amodel .on')?.dataset.v || 'A',
   };
 }
 function termUnits(g, t) { const b = C[g]; const [a, z] = b.terms[t]; return b.units.filter((u) => u.u >= a && u.u <= z); }
@@ -1444,6 +1452,11 @@ function initUI() {
   $('mgrade').onchange = () => { renderChapters(); savePrefs(); };
   if (sp.agrade && !$('agrade').querySelector(`option[value="${sp.agrade}"]`)?.disabled) $('agrade').value = sp.agrade;
   $('agrade').onchange = () => { savePrefs(); subjUI(); };
+  if (sp.sgrade && !$('sgrade').querySelector(`option[value="${sp.sgrade}"]`)?.disabled) $('sgrade').value = sp.sgrade;
+  $('sgrade').onchange = () => { savePrefs(); subjUI(); };
+  if (sp.stmpl) document.querySelectorAll('#stmpl button').forEach((b) => b.classList.toggle('on', b.dataset.v === sp.stmpl));
+  $('stf').checked = !!sp.stf; $('stf').onchange = savePrefs;
+  $('stmpl').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('stmpl').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); savePrefs(); subjUI(); });
   if (sp.model) document.querySelectorAll('#amodel button').forEach((b) => b.classList.toggle('on', b.dataset.v === sp.model));
   $('amodel').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('amodel').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); savePrefs(); });
   $('mchs').addEventListener('change', mchsUI);
@@ -1767,6 +1780,7 @@ function fixOpts(f) {
 async function generate() {
   if (prefs().subject === 'math') return mathGenerate();
   if (prefs().subject === 'ar') return arGenerate();
+  if (prefs().subject === 'sc') return scGenerate();
   const units = selectedUnits();
   if (!units.length) { toast('اختر وحدة واحدة على الأقل'); return; }
   const p = prefs(); savePrefs();
@@ -1872,6 +1886,7 @@ let ENG_NAV = '';
 function renderEditor() {
   if (!EXAM) return;
   if (isArF(EXAM)) return arEditor();
+  if (isScF(EXAM)) return scEditor();
   if (isMathF(EXAM)) { $('secNav').innerHTML = '<button data-go="mcq">الاختيار من متعدد</button>' + ((EXAM.mt || []).length ? '<button data-go="mt">التوصيل</button>' : '') + '<button data-go="tf">صح وخطأ</button><button data-go="essay">المقالي</button><button data-go="coverage">جدول المواصفات</button>'; mathEditor(); return; }
   if (isPEnF(EXAM)) return peEditor();
   if (ENG_NAV && $('secNav').innerHTML !== ENG_NAV) $('secNav').innerHTML = ENG_NAV;
@@ -2846,7 +2861,7 @@ function dirPlace(city) {
 function dirPhrase(city, subj) {
   city = String(city || '').trim(); if (!city) return '';
   const p = dirPlace(city);
-  if (subj === 'math' || subj === 'ar') { // ورقة عربية: لا كلمة إنجليزية في الرأس
+  if (subj === 'math' || subj === 'ar' || subj === 'sc') { // ورقة عربية: لا كلمة إنجليزية في الرأس
     if (!p) return /[؀-ۿ]/.test(city) ? 'إدارة التعليم في ' + (/^(ال|منطقة|محافظة)/.test(city) ? '' : 'منطقة ') + city : '';
     return 'إدارة التعليم في ' + (p[2] === 'e' ? p[1] : p[2] === 'g' ? 'محافظة ' + p[1] : 'منطقة ' + p[1]);
   }
@@ -4219,6 +4234,470 @@ function arDocx(D, ka) {
   return k;
 }
 
+// ===================== العلوم: اختبار وفق جدول المواصفات =====================
+// كل فقرة مرتبطة بفصل ودرس وهدف ومستوى من جدول المواصفات، والأسئلة مبنية على ملخص الدرس ومفرداته من كتاب الطالب.
+// ثلاثة قوالب: الابتدائي (٣ أسئلة)، المتوسط للتصحيح الآلي (٤ أسئلة)، ودليل الوزارة (٤ أسئلة × ١٠).
+const isScF = (f) => !!f && f.subj === 'sc';
+const isSc = () => (EXAM ? isScF(EXAM) : prefs().subject === 'sc');
+const SGRADES = [['p3', 'الثالث الابتدائي'], ['g4', 'الرابع الابتدائي'], ['g5', 'الخامس الابتدائي'], ['g6', 'السادس الابتدائي'], ['m1', 'الأول المتوسط'], ['m2', 'الثاني المتوسط'], ['m3', 'الثالث المتوسط']];
+const scKey = (p) => `${p.sgrade}-${p.term}`;
+const scSpecOf = (p) => SC_SPECS[scKey(p)] || null;
+const scPrimG = (g) => /^[gp]/.test(g || '');
+const scTmplOf = (p) => (scPrimG(p.sgrade) ? 'prim' : p.stmpl === 'guide' ? 'guide' : 'auto');
+const SC_TMPL = { prim: 'القالب الابتدائي (٣ أسئلة)', auto: 'المتوسط — التصحيح الآلي (٤ أسئلة)', guide: 'وفق دليل الوزارة (٤ × ١٠)' };
+const SSECS = ['sobj', 'sess', 'sreview'];
+Object.assign(SEC_META, {
+  sobj: ['الأسئلة الموضوعية', 'اختيار · صح وخطأ · توصيل · مصطلحات', 'fa-list-check'],
+  sess: ['الأسئلة المقالية والتطبيقية', 'فسّر · قارن · مسائل · صنّف · رتّب', 'fa-pen-to-square'],
+  sreview: ['مراجعة الإجابات', 'حلّ كل فقرة مرة ثانية والتحقق منها', 'fa-magnifying-glass'],
+});
+const SC_FORMN = { explain: 'علّل', compare: 'قارن', calc: 'مسألة', define: 'عرّف', example: 'أمثلة', experiment: 'تجربة' };
+const SC_LET = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح'];
+
+// ----- المخطط: الأسئلة وأجزاؤها حسب القالب -----
+// كل جزء: { kind, head, items:[{ mk, form?, n?, pref:[مستويات مفضلة] }] }
+function scLayout(p) {
+  const t = scTmplOf(p); const prim = t === 'prim';
+  const R = (n, kind, mk, pref, extra = {}) => Array.from({ length: n }, () => ({ kind, mk, pref, ...extra }));
+  const shade = t === 'auto' ? ' ثم ظلّل الإجابة في ورقة الإجابة' : '';
+  const TF = { kind: 'tf', head: `ضع علامة ( ✓ ) أمام العبارة الصحيحة وعلامة ( ✗ ) أمام العبارة الخاطئة${shade}:` };
+  const MCQ = { kind: 'mcq', head: `اختر الإجابة الصحيحة فيما يلي${shade}:` };
+  const MT = { kind: 'match', head: 'اختر من العمود ( ب ) ما يناسبه من العمود ( أ ):' };
+  const TERM = { kind: 'term', head: 'أكمل الفراغات الآتية بالمصطلح العلمي المناسب من الصندوق:' };
+  const ES = { kind: 'essay', head: 'أجب عن الأسئلة الآتية:' };
+  if (prim) return [
+    { skill: 'اختر الإجابة الصحيحة', parts: [{ ...MCQ, nopts: 3, items: R(15, 'mcq', 1, ['م', 'ت', 'س']) }] },
+    { skill: 'صح أم خطأ · التوصيل', parts: [{ ...TF, items: R(10, 'tf', 1, ['م', 'ت']) }, { ...MT, items: R(5, 'match', 1, ['م', 'ت']) }] },
+    { skill: 'المصطلحات · التصنيف', parts: [{ ...TERM, items: R(6, 'term', 1, ['م', 'ت']) }, { kind: 'classify', head: 'صنّف الكلمات الآتية في الجدول:', items: [{ kind: 'classify', mk: 4, n: 4, pref: ['ت', 'س'] }] }] },
+  ];
+  if (t === 'guide') {
+    const q2 = p.stf ? [{ ...MT, items: R(5, 'match', 1, ['م', 'ت']) }, { ...TF, items: R(5, 'tf', 1, ['م', 'ت']) }] : [{ ...MT, items: R(5, 'match', 1, ['م', 'ت']) }, { ...TERM, items: R(5, 'term', 1, ['م', 'ت']) }];
+    return [
+      { skill: 'اختر الإجابة الصحيحة', parts: [{ ...MCQ, nopts: 4, items: R(10, 'mcq', 1, ['م', 'ت', 'س']) }] },
+      { skill: p.stf ? 'التوصيل · صح أم خطأ' : 'التوصيل · المصطلحات العلمية', parts: q2 },
+      { skill: 'فسّر · قارن · عرّف', parts: [{ ...ES, items: [{ kind: 'essay', form: 'explain', mk: 2, pref: ['س', 'ت'] }, { kind: 'essay', form: 'compare', mk: 2, pref: ['ت', 'س'] }, { kind: 'essay', form: 'define', mk: 2, pref: ['م', 'ت'] }, { kind: 'essay', form: 'explain', mk: 2, pref: ['ت', 'س'] }, { kind: 'essay', form: 'example', mk: 2, pref: ['م', 'ت'] }] }] },
+      { skill: 'التطبيق والاستدلال', parts: [{ ...ES, items: [{ kind: 'essay', form: 'calc', mk: 2, pref: ['ت', 'س'] }, { kind: 'essay', form: 'experiment', mk: 2, pref: ['س', 'ت'] }, { kind: 'essay', form: 'compare', mk: 2, pref: ['س', 'ت'] }] }, { kind: 'classify', head: 'صنّف ما يلي في الجدول:', items: [{ kind: 'classify', mk: 2, n: 4, pref: ['ت', 'م'] }] }, { kind: 'order', head: 'رتّب ما يلي ترتيبًا صحيحًا:', items: [{ kind: 'order', mk: 2, n: 4, pref: ['ت', 'س'] }] }] },
+    ];
+  }
+  return [ // المتوسط — التصحيح الآلي
+    { skill: 'اختر الإجابة الصحيحة', parts: [{ ...MCQ, nopts: 4, items: R(15, 'mcq', 1, ['م', 'ت', 'س']) }] },
+    { skill: 'صح أم خطأ', parts: [{ ...TF, items: R(10, 'tf', 1, ['م', 'ت']) }] },
+    { skill: 'التوصيل · المصطلحات العلمية', parts: [{ ...MT, items: R(5, 'match', 1, ['م', 'ت']) }, { ...TERM, items: R(5, 'term', 1, ['م', 'ت']) }] },
+    { skill: 'أجب عن الأسئلة', parts: [{ ...ES, items: [{ kind: 'essay', form: 'compare', mk: 2, pref: ['ت', 'س'] }, { kind: 'essay', form: 'calc', mk: 1, pref: ['ت', 'س'] }, { kind: 'essay', form: 'explain', mk: 1, pref: ['س', 'ت'] }, { kind: 'essay', form: 'define', mk: 1, pref: ['م', 'ت'] }] }] },
+  ];
+}
+const SC_CALC_RE = /حساب|احسب|رياضي|قانون|الكثافة|الضغط|السرعة|التسارع|القوة|الشغل|القدرة|الطاقة الحركية|الزخم|الجهد|التيار|المقاومة/;
+function scPlan(p, chs) {
+  const L = scLayout(p); const cells = mathCells(chs).map((x) => ({ ...x }));
+  // كل فقرة تأخذ خلية (فصل × مستوى) فيها درجات كافية، بالمستوى المفضل لنوعها، والفصل الأكثر رصيدًا (فتتوزع على الفصول)
+  const slots = []; L.forEach((q, qi) => q.parts.forEach((pt, pi) => pt.items.forEach((s, ii) => slots.push({ s, qi, pi, ii }))));
+  const order = [...slots].sort((a, b) => b.s.mk - a.s.mk);
+  for (const sl of order) {
+    const calcOk = (ci) => chs[ci].lessons.some((Lx) => SC_CALC_RE.test([...Lx.a, ...Lx.r, ...Lx.k].join(' ')));
+    const pickCell = (lvs, strict) => cells.filter((x) => lvs.includes(x.lv) && (!strict || x.v >= sl.s.mk) && (sl.s.form !== 'calc' || calcOk(x.ci))).sort((a, b) => b.v - a.v || lvs.indexOf(a.lv) - lvs.indexOf(b.lv))[0];
+    let c = null; for (const lv of sl.s.pref) { c = pickCell([lv], true); if (c) break; }
+    if (!c) c = pickCell(MLV, true) || pickCell(sl.s.pref, false) || pickCell(MLV, false);
+    if (!c && sl.s.form === 'calc') { sl.s.form = 'explain'; c = cells.filter((x) => x.v >= sl.s.mk).sort((a, b) => b.v - a.v)[0] || cells.sort((a, b) => b.v - a.v)[0]; }
+    c.v -= sl.s.mk; sl.ci = c.ci; sl.lv = c.lv;
+  }
+  // الأهداف: لكل فصل ومستوى قائمة بالتناوب على الدروس
+  const queues = {};
+  const objFor = (ci, lv, calc) => {
+    for (const l2 of [lv, 'ت', 'م', 'س']) {
+      const k = ci + l2; const key = { 'م': 'k', 'ت': 'a', 'س': 'r' }[l2];
+      if (!queues[k] || !queues[k].length) { const ls = chs[ci].lessons.map((Lx, li) => shuffle(Lx[key].map((o) => ({ li, obj: o })))); const out = []; let more = true; while (more) { more = false; for (const X of shuffle(ls)) { const x = X.shift(); if (x) { out.push(x); more = true; } } } queues[k] = out; }
+      const q = queues[k]; if (!q.length) continue;
+      const j = calc ? Math.max(0, q.findIndex((x) => SC_CALC_RE.test(x.obj + ' ' + chs[ci].lessons[x.li].name))) : 0;
+      const x = q.splice(j, 1)[0]; q.push(x); return x;
+    }
+    return { li: 0, obj: chs[ci].title };
+  };
+  const Q = L.map((q, qi) => ({ t: `السؤال ${AR_ORD[qi]}`, skill: q.skill, parts: q.parts.map((pt) => ({ kind: pt.kind, head: pt.head, nopts: pt.nopts, items: [] })) }));
+  slots.forEach((sl) => {
+    const c = chs[sl.ci]; const o = objFor(sl.ci, sl.lv, sl.s.form === 'calc'); const Lx = c.lessons[o.li] || {};
+    Q[sl.qi].parts[sl.pi].items[sl.ii] = { kind: sl.s.kind, form: sl.s.form || '', n: sl.s.n || 0, mk: sl.s.mk, ci: sl.ci, ch: c.n, chTitle: c.title, lesson: Lx.name || '', li: o.li, page: Lx.p || 0, ref: Lx.nt || '', lv: sl.lv, obj: o.obj, nopts: Q[sl.qi].parts[sl.pi].nopts || 0 };
+  });
+  Q.forEach((q) => { q.mk = q.parts.reduce((a, pt) => a + pt.items.reduce((b, x) => b + x.mk, 0), 0); });
+  return { Q, cells: cells.map((x) => ({ ch: chs[x.ci].n, lv: x.lv, req: x.req, act: x.act })) };
+}
+const scItems = (f) => (f.sc ? f.sc.Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)) : []);
+const scSpecOut = (it) => ({ kind: it.kind, form: it.form || '', n: it.n || 0, ch: it.ch, chTitle: it.chTitle, lesson: it.lesson, obj: it.obj, lv: it.lv, mk: it.mk, ref: it.ref || '' });
+
+// ----- التوليد -----
+async function scCall(section, items, ctx, p) {
+  const s = scSpecOf(p);
+  const body = { section, grade: s ? s.grade : '', term: p.term === '2' ? 'الثاني' : 'الأول', difficulty: p.diff, items, ctx: { names: pick(['محمد', 'خالد', 'فهد', 'سعد', 'عبدالله', 'فيصل', 'تركي', 'ناصر', 'نورة', 'سارة', 'هند', 'ريم'], 4), ...(ctx || {}) } };
+  return genInvoke(body);
+}
+// قانون من الذكاء الاصطناعي (حروف لاتينية) يُحسب هنا: لا يُقبل إلا أرقام ومتغيرات وعمليات
+function scEvalFormula(f, vars) {
+  const m = /^\s*([A-Za-z]\w*)\s*=\s*(.+)$/.exec(String(f || '')); if (!m) return NaN;
+  let e = m[2]; const keys = Object.keys(vars || {}).sort((a, b) => b.length - a.length);
+  for (const k of keys) { const v = +vars[k]; if (!Number.isFinite(v)) return NaN; e = e.replace(new RegExp(`\\b${k}\\b`, 'g'), `(${v})`); }
+  e = e.replace(/\^/g, '**').replace(/×/g, '*').replace(/÷/g, '/');
+  if (!/^[\d\s.+\-*/()]+$/.test(e)) return NaN;
+  try { const r = Function(`"use strict";return (${e});`)(); return Number.isFinite(r) ? r : NaN; } catch { return NaN; }
+}
+const scNum = (x) => { const v = typeof x === 'number' ? x : parseFloat(String(x ?? '').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g, '.')); return Number.isFinite(v) ? v : NaN; };
+const scFmt = (v) => ARD(String(Math.round(v * 1000) / 1000)).replace('.', '٫');
+function scNorm(raw, spec) {
+  const r = raw || {}; const base = { ...spec, warn: false, why: '', gok: false };
+  if (spec.kind === 'mcq') {
+    const n = spec.nopts || 4; let options = (Array.isArray(r.options) ? r.options : []).map(arT).filter(Boolean).slice(0, n);
+    const ans0 = options.findIndex((o) => o === arT(r.answer)); const dup = new Set(options).size !== options.length;
+    let ans = ans0; if (ans0 >= 0) { const c = options[ans0]; options = shuffle(options); ans = options.indexOf(c); }
+    while (options.length < n) options.push('');
+    return { ...base, stem: arT(r.q || r.stem), options, ans: Math.max(0, ans), warn: ans0 < 0 || dup || !r.q, why: ans0 < 0 ? 'لم تُحدَّد الإجابة الصحيحة' : dup ? 'خياران متطابقان' : '' };
+  }
+  if (spec.kind === 'tf') { const a = r.answer === true || String(r.answer).toLowerCase() === 'true' || r.answer === 'صح'; return { ...base, s: arT(r.s), ans: a, fix: arT(r.fix), warn: !r.s }; }
+  if (spec.kind === 'match') return { ...base, a: arT(r.a), b: arT(r.b), warn: !r.a || !r.b };
+  if (spec.kind === 'term') { const s = arT(r.s).replace(/_{2,}|\.{4,}|…+/, '..........'); return { ...base, s, answer: arT(r.answer), warn: !r.s || !r.answer || !/\.{10}/.test(s) }; }
+  if (spec.kind === 'classify') {
+    const cats = (Array.isArray(r.cats) ? r.cats : []).map(arT).filter(Boolean).slice(0, 3);
+    const items = (Array.isArray(r.items) ? r.items : []).map((x) => ({ w: arT(x && x.w), cat: arT(x && x.cat) })).filter((x) => x.w && cats.includes(x.cat)).slice(0, spec.n || 4);
+    return { ...base, cats, words: items, warn: cats.length < 2 || items.length < Math.min(4, spec.n || 4) };
+  }
+  if (spec.kind === 'order') {
+    const items = (Array.isArray(r.items) ? r.items : []).map(arT).filter(Boolean).slice(0, spec.n || 4);
+    let perm = shuffle(items.map((_, i) => i)); if (perm.every((x, i) => x === i) && perm.length > 1) perm = [...perm.slice(1), perm[0]];
+    return { ...base, head2: arT(r.head), items, perm, warn: items.length < 3 };
+  }
+  // مقالي
+  const steps0 = (Array.isArray(r.steps) ? r.steps : []).map((x) => ({ t: arT(x && (x.t || x)), mk: Math.max(0, +(x && x.mk) || 0) })).filter((x) => x.t).slice(0, 6);
+  const it = { ...base, form: spec.form || 'explain', q: arT(r.q), answer: arT(r.answer), steps: steps0, table: null, calc: null };
+  if (spec.form === 'compare' && r.table && Array.isArray(r.table.rows)) {
+    const cols = (Array.isArray(r.table.cols) ? r.table.cols : []).map(arT).slice(0, 2);
+    const rows = r.table.rows.map((x) => ({ aspect: arT(x && x.aspect), a: arT(x && x.a), b: arT(x && x.b) })).filter((x) => x.aspect).slice(0, Math.max(2, spec.mk));
+    if (cols.length === 2 && rows.length) it.table = { cols, rows };
+  }
+  if (spec.form === 'calc' && r.calc && r.calc.formula) {
+    const vars = {}; Object.entries(r.calc.vars || {}).forEach(([k, v]) => { vars[k] = scNum(v); });
+    const got = scEvalFormula(r.calc.formula, vars); const said = scNum(r.calc.result);
+    it.calc = { formula: String(r.calc.formula).slice(0, 40), vars, result: Number.isFinite(got) ? got : said, unit: arT(r.calc.unit) };
+    if (Number.isFinite(got)) { it.gok = true; if (!Number.isFinite(said) || Math.abs(got - said) > 1e-6 * Math.max(1, Math.abs(got))) it.answer = `${scFmt(got)} ${it.calc.unit}`.trim(); }
+  }
+  const sum = it.steps.reduce((a, x) => a + x.mk, 0);
+  if (it.steps.length && Math.abs(sum - spec.mk) > 0.01) { const each = Math.floor((spec.mk / it.steps.length) * 2) / 2; it.steps.forEach((x) => { x.mk = each; }); it.steps[it.steps.length - 1].mk = spec.mk - each * (it.steps.length - 1); }
+  it.warn = !it.q || (!it.answer && !it.table);
+  return it;
+}
+const scText = (it) => it.stem || it.s || it.q || (it.a ? it.a + ' ← ' + it.b : '') || (it.items || []).join('، ') || (it.words || []).map((x) => x.w).join('، ');
+async function scRun(ex, avoid, onProg) {
+  const p = ex.meta; const st = { sobj: '', sess: '', sreview: '' }; onProg && onProg(st);
+  const errors = []; const Q = ex.sc.Q;
+  const parts = Q.flatMap((q) => q.parts);
+  const obj = parts.filter((pt) => ['mcq', 'tf', 'match', 'term'].includes(pt.kind)); const es = parts.filter((pt) => !['mcq', 'tf', 'match', 'term'].includes(pt.kind));
+  const gen = async (pt) => {
+    for (let i = 0; i < pt.items.length; i += 10) {
+      const part = pt.items.slice(i, i + 10);
+      let r = null; for (let a = 0; a < 2 && !r; a++) { try { r = await scCall('science', part.map(scSpecOut), { nopts: pt.nopts || 4, avoid: [...((avoid && avoid[pt.kind]) || []), ...scRecent(p)].slice(0, 40) }, p); } catch (e) { if (a) throw e; } }
+      part.forEach((s, j) => { pt.items[i + j] = scNorm((r.items || [])[j], s); });
+    }
+    for (let round = 0; round < 2; round++) { // ناقص؟ يُعاد فوراً
+      const miss = pt.items.map((x, i) => (x.warn ? i : -1)).filter((i) => i >= 0); if (!miss.length) break;
+      try { const r = await scCall('science', miss.map((i) => scSpecOut(pt.items[i])), { nopts: pt.nopts || 4, avoid: pt.items.map(scText).filter(Boolean) }, p); miss.forEach((i, j) => { const n = scNorm((r.items || [])[j], pt.items[i]); if (!n.warn) pt.items[i] = n; }); } catch { break; }
+    }
+    if (pt.kind === 'match') pt.perm = scPerm(pt.items.length);
+    if (pt.kind === 'term') pt.bank = shuffle(pt.items.map((x) => x.answer).filter(Boolean));
+  };
+  const job = async (k, list) => { try { await Promise.all(list.map(gen)); st[k] = 'ok'; } catch (e) { st[k] = 'err'; errors.push(e.message); } onProg && onProg(st); };
+  await Promise.all([job('sobj', obj), job('sess', es)]);
+  st.sreview = 'rev'; onProg && onProg(st);
+  await scReview(ex, p);
+  parts.forEach((pt) => { if (pt.kind === 'match') pt.perm = scPerm(pt.items.length); if (pt.kind === 'term') pt.bank = shuffle(pt.items.map((x) => x.answer).filter(Boolean)); });
+  st.sreview = 'ok'; onProg && onProg(st);
+  return errors;
+}
+function scPerm(n) { let p; for (let t = 0; t < 20; t++) { p = shuffle(Array.from({ length: n }, (_, i) => i)); if (n < 2 || p.every((x, i) => x !== i)) break; } return p; }
+const scReviewLine = (it) => (it.kind === 'mcq' ? `[اختيار من متعدد] ${it.stem} | الخيارات: ${it.options.map((o, j) => `${MLET[j]}) ${o}`).join(' ، ')} | الإجابة المعلَّمة: ${it.options[it.ans]}`
+  : it.kind === 'tf' ? `[صح أم خطأ] ${it.s} | الحكم المعلَّم: ${it.ans ? 'صح (true)' : 'خطأ (false)'}`
+    : it.kind === 'match' ? `[توصيل] العمود (أ): ${it.a} | ما يناسبه في العمود (ب): ${it.b}`
+      : it.kind === 'term' ? `[المصطلح العلمي] ${it.s} | المصطلح المعلَّم: ${it.answer}`
+        : it.kind === 'classify' ? `[تصنيف] الفئات: ${it.cats.join(' | ')} | ${it.words.map((x) => `${x.w} ← ${x.cat}`).join(' ، ')}`
+          : it.kind === 'order' ? `[ترتيب] ${it.head2 || ''} | الترتيب المعلَّم: ${it.items.join(' ← ')}`
+            : `[مقالي: ${SC_FORMN[it.form] || ''}] ${it.q} | الإجابة المعلَّمة: ${it.table ? it.table.rows.map((x) => `${x.aspect}: ${it.table.cols[0]} = ${x.a} ؛ ${it.table.cols[1]} = ${x.b}`).join(' ؛ ') : it.answer}`) + ` | الدرس: ${it.lesson} | الهدف: ${it.obj}`;
+async function scReview(ex, p) {
+  const list = []; ex.sc.Q.forEach((q) => q.parts.forEach((pt) => pt.items.forEach((it, j) => list.push([pt, j]))));
+  const ask = async (pairs) => {
+    const out = [];
+    for (let i = 0; i < pairs.length; i += 12) {
+      const part = pairs.slice(i, i + 12);
+      try { const r = await scCall('science_review', part.map(([pt, j]) => scSpecOut(pt.items[j])), { review: part.map(([pt, j]) => scReviewLine(pt.items[j])) }, p); part.forEach((x, k) => out.push([x, (r.items || [])[k] || { ok: true }])); } catch { part.forEach((x) => out.push([x, { ok: true, skip: true }])); }
+    }
+    return out;
+  };
+  const fixWith = (it, fix) => {
+    if (!fix) return false;
+    if (it.kind === 'mcq') { const k = it.options.findIndex((o) => o === fix); if (k >= 0) { it.ans = k; return true; } }
+    if (it.kind === 'tf' && /^(true|false|صح|خطأ)$/i.test(fix)) { it.ans = /true|صح/i.test(fix); return true; }
+    if (it.kind === 'term' && fix.split(/\s+/).length <= 3) { it.answer = fix; return true; }
+    return false;
+  };
+  // المراجِع الثاني ثم حَكَم ثالث مستقل لما يرفضه (اثنان من ثلاثة)، وإن رفضاها يُعتمد التصويب المتفق عليه أو تُعاد كتابتها
+  const verdict = async (pairs) => {
+    const todo = pairs.filter(([pt, j]) => !pt.items[j].gok);
+    const r1 = (await ask(todo)).filter(([, v]) => !v.ok && !v.skip); if (!r1.length) return [];
+    const m = new Map((await ask(r1.map(([x]) => x))).map(([x, v]) => [x, v])); const bad = [];
+    r1.forEach(([x, v]) => { const w = m.get(x) || { ok: true }; if (w.ok || w.skip) return; const f1 = arT(v.fix); const f2 = arT(w.fix); const f = f1 && f2 ? (f1 === f2 ? f1 : '') : f1 || f2; const it = x[0].items[x[1]]; if (fixWith(it, f)) return; it.why = arT(w.why || v.why); bad.push(x); });
+    return bad;
+  };
+  let bad = await verdict(list); const t0 = Date.now();
+  for (let round = 0; round < 3 && bad.length && Date.now() - t0 < 60000; round++) {
+    const base = bad.map(([pt, j]) => (round >= 1 ? scAltObj(pt.items[j], p) : pt.items[j]));
+    try {
+      const r = await scCall('science', base.map(scSpecOut), { avoid: bad.map(([pt, j]) => scText(pt.items[j])) }, p);
+      const keep = [];
+      bad.forEach(([pt, j], k) => { const n = scNorm((r.items || [])[k], { ...base[k] }); if (n.warn) keep.push(bad[k]); else pt.items[j] = n; });
+      bad = [...keep, ...(await verdict(bad.filter((b) => !keep.includes(b))))];
+    } catch { break; }
+  }
+  bad.forEach(([pt, j]) => { const it = pt.items[j]; it.warn = true; it.why = 'راجِع هذه الفقرة: ' + (it.why || 'لم تجتز المراجعة'); });
+}
+function scAltObj(it, p) {
+  const s = scSpecOf(p); const c = s && s.chapters.find((x) => x.n === it.ch); if (!c) return it;
+  const key = { 'م': 'k', 'ت': 'a', 'س': 'r' }[it.lv]; const pool = [];
+  c.lessons.forEach((L, li) => (L[key] || []).forEach((o) => { if (o !== it.obj) pool.push({ li, o }); }));
+  const pk = shuffle(pool.filter((x) => x.li === it.li))[0] || shuffle(pool)[0]; if (!pk) return it;
+  const L = c.lessons[pk.li] || {}; return { ...it, li: pk.li, lesson: L.name || it.lesson, page: L.p || 0, ref: L.nt || '', obj: pk.o };
+}
+const SHIST_KEY = 'enjaz_sci_hist_v1';
+const scRecent = (p) => ((lsGet(SHIST_KEY) || {})[scKey(p)] || []).slice(0, 30);
+function scHistPush(f) { if (!isScF(f)) return; const h = lsGet(SHIST_KEY) || {}; h[scKey(f.meta)] = [...scItems(f).map(scText).filter(Boolean), ...(h[scKey(f.meta)] || [])].slice(0, 60); lsSet(SHIST_KEY, h); }
+function scSub(p, chs) { const s = scSpecOf(p); return `العلوم · ${s ? s.grade : ''} · الفصل ${p.term === '2' ? 'الثاني' : 'الأول'} · ${ARD(chs.length)} فصول · ${SC_TMPL[scTmplOf(p)]}`; }
+function scNewExam(p, chs, letter) { const pl = scPlan(p, chs); return { v: 1, subj: 'sc', meta: { ...p, tmpl: 'sc', chs: chs.map((c) => c.n), form: letter }, sc: { Q: pl.Q }, bp: { cells: pl.cells }, mcq: [], tf: [], essay: [] }; }
+const scAvoid = (forms) => { const o = {}; forms.forEach((F) => F.sc && F.sc.Q.forEach((q) => q.parts.forEach((pt) => { (o[pt.kind] = o[pt.kind] || []).push(...pt.items.map(scText).filter(Boolean)); }))); return o; };
+async function scGenerate() {
+  const p = prefs(); const chs = selectedChapters();
+  if (!scSpecOf(p)) { toast('لا يتوفر جدول مواصفات لهذا الصف والفصل بعد'); return; }
+  if (!chs.length) { toast('اختر فصلاً واحداً على الأقل'); return; }
+  savePrefs();
+  const ex = scNewExam(p, chs, 'A');
+  $('genBtn').disabled = true;
+  const letters = p.forms && p.forms.length ? p.forms : ['A'];
+  GV.letters = letters; gvOpen(letters.length > 1 ? letters.map((l) => FORM_LABEL[l]) : [null], scSub(p, chs), SSECS);
+  await scRun(ex, null, (st) => gvProg(0, st));
+  FORMS = [ex]; CUR = 0; EXAM = ex;
+  saveDraft(); renderEditor(); formsUI(); showStep(2);
+  for (let i = 1; i < letters.length; i++) await scGenerateForm(letters[i], true, i);
+  FORMS.forEach(scHistPush);
+  $('genBtn').disabled = false;
+  gvFinish();
+}
+async function scGenerateForm(letter, auto, gi = 0) {
+  const A = FORMS.find((f) => fLetter(f) === 'A') || FORMS[0]; if (!A) return;
+  const cur = FORMS.find((f) => fLetter(f) === letter);
+  if (!auto && cur && !confirm(`سيُستبدل «${FORM_LABEL[letter]}» الحالي بأسئلة جديدة. متابعة؟`)) return;
+  const others = FORMS.filter((f) => fLetter(f) !== letter);
+  const p = { ...A.meta, form: letter }; const s = scSpecOf(p); const chs = s.chapters.filter((c) => p.chs.includes(c.n));
+  const ex = scNewExam(p, chs, letter);
+  const btn = $('altBtn'); btn.disabled = true;
+  if (!auto) { GV.letters = [letter]; gvOpen([FORM_LABEL[letter]], scSub(p, chs), SSECS); }
+  await scRun(ex, scAvoid(others), (st) => gvProg(auto ? gi : 0, st));
+  btn.disabled = false;
+  FORMS = [...others, ex]; sortForms();
+  setForm(auto ? 0 : FORMS.indexOf(ex));
+  if (!auto) { scHistPush(ex); gvFinish(); }
+}
+async function scRegen(section, idx) {
+  const m = /^q(\d+)p(\d+)$/.exec(section); if (!m) return;
+  const pt = EXAM.sc.Q[+m[1]].parts[+m[2]]; const p = EXAM.meta;
+  const host = idx != null ? document.querySelector(`.it[data-sec="${section}"][data-i="${idx}"]`) : $('sec-' + section); host?.classList.add('busy');
+  try {
+    const which = idx == null ? pt.items.map((_, i) => i) : [idx];
+    const r = await scCall('science', which.map((i) => scSpecOut(pt.items[i])), { nopts: pt.nopts || 4, avoid: [...which.map((i) => scText(pt.items[i])), ...pt.items.filter((_, i) => !which.includes(i)).map(scText)].filter(Boolean) }, p);
+    const fresh = which.map((i, j) => scNorm((r.items || [])[j], pt.items[i]));
+    const tmp = { sc: { Q: [{ parts: [{ ...pt, items: fresh }] }] } }; await scReview(tmp, p);
+    which.forEach((i, j) => { pt.items[i] = tmp.sc.Q[0].parts[0].items[j]; });
+    if (pt.kind === 'match') pt.perm = scPerm(pt.items.length);
+    if (pt.kind === 'term') pt.bank = shuffle(pt.items.map((x) => x.answer).filter(Boolean));
+    saveDraft(); renderEditor();
+  } catch (e) { toast(e.message); host?.classList.remove('busy'); }
+}
+
+// ----- التحرير -----
+function scEditor() {
+  const tg = (it) => `<span class="tag" title="${esc(it.obj)}"><b>ف${ARD(it.ch)}</b> · ${esc(it.lesson)} · ${MLVN[it.lv] || ''}${it.form ? ' · ' + SC_FORMN[it.form] : ''}${it.mk !== 1 ? ` · ${ARD(it.mk)} درجة` : ''}${it.gok ? ' · <span style="color:var(--acc)">✓ محسوبة</span>' : ''}${it.why ? `<em class="why">${esc(it.why)}</em>` : ''}</span>`;
+  const ar = (path, val, ph = '') => `<input type="text" dir="rtl" data-p="${path}" value="${esc(val)}" placeholder="${esc(ph)}">`;
+  const opts = (path, it, uid) => `<div class="opts">${it.options.map((o, j) => `<label class="opt${it.ans === j ? ' ok' : ''}"><input type="radio" name="${uid}" data-ans="${path}" value="${j}"${it.ans === j ? ' checked' : ''} title="الإجابة الصحيحة"><span class="muted">${MLET[j]})</span><input type="text" dir="rtl" data-p="${path}.options.${j}" value="${esc(o)}"></label>`).join('')}</div>`;
+  let h = ''; const nav = [];
+  EXAM.sc.Q.forEach((q, qi) => q.parts.forEach((pt, pi) => {
+    const sec = `q${qi}p${pi}`; const base = `sc.Q.${qi}.parts.${pi}`; let s = '';
+    pt.items.forEach((it, i) => {
+      const P = `${base}.items.${i}`; let b = '';
+      if (it.kind === 'mcq') b = `${ar(P + '.stem', it.stem)}${opts(P, it, sec + 'm' + i)}`;
+      else if (it.kind === 'tf') b = `${ar(P + '.s', it.s)}<div class="seg tfseg" data-stf="${P}"><button data-v="1"${it.ans ? ' class="on"' : ''}>✓ صح</button><button data-v="0"${!it.ans ? ' class="on"' : ''}>✗ خطأ</button></div>${it.ans ? '' : `<label class="f" style="margin-top:6px">التصويب (في نموذج الإجابة)${ar(P + '.fix', it.fix)}</label>`}`;
+      else if (it.kind === 'match') b = `<div class="row" style="gap:8px"><label class="f" style="flex:1">العمود (أ)${ar(P + '.a', it.a)}</label><label class="f" style="flex:1">ما يناسبه في العمود (ب)${ar(P + '.b', it.b)}</label></div>`;
+      else if (it.kind === 'term') b = `<label class="f">الجملة (الفراغ = ..........)${ar(P + '.s', it.s)}</label><label class="f" style="margin-top:4px">المصطلح${ar(P + '.answer', it.answer)}</label>`;
+      else if (it.kind === 'essay') b = `<label class="f">السؤال${ar(P + '.q', it.q)}</label>${it.table ? `<div class="msheet" style="border:0;padding:4px">${scCompareHTML(it, true)}</div>` : `<label class="f" style="margin-top:4px">الإجابة النموذجية${ar(P + '.answer', it.answer)}</label>`}`;
+      else b = `<div class="msheet" style="border:0;padding:4px">${scPartHTML({ ...pt, items: [it] }, true)}</div>`;
+      s += `<div class="it${it.warn ? ' warn' : ''}" data-sec="${sec}" data-i="${i}"><div class="it-h">${tg(it)}${rbtn(sec, i)}</div>${b}</div>`;
+    });
+    const mk = pt.items.reduce((a, x) => a + x.mk, 0);
+    h += secCard(sec, `${q.t} — ${q.skill}${q.parts.length > 1 ? ` (${SC_LET[pi]})` : ''}`, ARD(mk), s || '<div class="muted">لم يُولَّد — اضغط «↻ القسم».</div>');
+    if (!pi) nav.push(`<button data-go="${sec}">${AR_ORD[qi]}</button>`);
+  }));
+  $('secNav').innerHTML = nav.join('') + '<button data-go="coverage">جدول المواصفات</button>';
+  $('edBody').innerHTML = h;
+  scCoverage();
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-stf] button'); if (!b || !EXAM || !isScF(EXAM)) return;
+  setPath(b.closest('[data-stf]').dataset.stf + '.ans', b.dataset.v === '1'); saveDraft(); renderEditor();
+});
+function scCoverage() {
+  const f = EXAM; const s = scSpecOf(f.meta); const chs = s ? s.chapters.filter((c) => f.meta.chs.includes(c.n)) : [];
+  const all = scItems(f); const act = {}; all.forEach((it) => { const k = it.ch + it.lv; act[k] = (act[k] || 0) + it.mk; });
+  const req = {}; ((f.bp && f.bp.cells) || []).forEach((x) => { req[x.ch + x.lv] = x.req; });
+  const warn = all.filter((x) => x.warn).length;
+  let h = `<h2>جدول المواصفات <span class="muted" style="font-size:12px">المطلوب ← المحقق</span></h2><table class="cov"><tr><th>الفصل</th>${MLV.map((l) => `<th>${MLVN[l]}</th>`).join('')}<th>المجموع</th></tr>`;
+  chs.forEach((c) => {
+    const tr = MLV.reduce((a, l) => a + (req[c.n + l] || 0), 0); const ta = MLV.reduce((a, l) => a + (act[c.n + l] || 0), 0);
+    h += `<tr><td title="${esc(c.title)}">ف${ARD(c.n)}</td>${MLV.map((l) => `<td>${ARD((req[c.n + l] || 0).toFixed(1)).replace('.', '٫')} ← <b>${ARD(act[c.n + l] || 0)}</b></td>`).join('')}<td>${ARD(tr.toFixed(1)).replace('.', '٫')} ← <b>${ARD(ta)}</b></td></tr>`;
+  });
+  h += `</table><div class="muted" style="margin-top:8px">المجموع: <b>${ARD(all.reduce((a, x) => a + x.mk, 0))}</b> درجة · ${ARD(all.length)} فقرة · ${esc(SC_TMPL[scTmplOf(f.meta)])}${warn ? ` · <span style="color:var(--pen)">${ARD(warn)} للمراجعة</span>` : ''}</div>`;
+  $('coverage').innerHTML = h;
+}
+
+// ----- الورقة -----
+function scHeaderHTML(m, ka) {
+  const s = scSpecOf(m) || {}; const yr = ARD(String(m.year || '').trim()); const tm = hasAr(m.time) ? m.time : 'ساعتان';
+  const Q = (EXAM.sc && EXAM.sc.Q) || [];
+  return `${ka ? '<div class="mkey">نموذج الإجابة</div>' : ''}<table class="mh"><tr>
+  <td style="width:36%">المملكة العربية السعودية<br>وزارة التعليم<br>${esc(mDir(m))}<br>${hasAr(m.school) ? esc(m.school) : 'مدرسة ..................'}</td>
+  <td class="c" style="width:28%"><img src="${LOGO}" alt="" style="height:58px"></td>
+  <td style="width:36%">المادة : العلوم<br>الصف : ${esc(s.grade || '')}<br>الزمن : ${esc(tm)}<br>التاريخ : &nbsp;&nbsp; / &nbsp;&nbsp; / ${yr}هـ</td></tr>
+  <tr><td colspan="3" class="c">اختبار نهاية الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} ( ${roundAr(m)} ) للعام الدراسي ${yr}هـ${isAltM(m) ? ' — الاختبار البديل' : ''}</td></tr></table>
+  <table class="mh mn"><tr><td style="width:14%">اسم الطالب :</td><td style="width:50%"></td><td style="width:14%">رقم الجلوس :</td><td></td></tr></table>
+  <table class="mh ag"><tr><th style="width:8%">السؤال</th><th style="width:9%">الدرجة</th><th style="width:12%">الدرجة بالأرقام</th><th style="width:19%">الدرجة بالأحرف</th><th>المصحح</th><th>المراجع</th><th>المدقق</th></tr>
+  ${Q.map((q, i) => `<tr><td class="c">${AR_ORD[i]}</td><td class="c">${ARD(q.mk)}</td><td></td><td></td><td></td><td></td><td></td></tr>`).join('')}
+  <tr><td class="c"><b>المجموع</b></td><td class="c"><b>٤٠</b></td><td></td><td></td><td></td><td></td><td></td></tr></table>`;
+}
+const scLines = (n) => '<div class="aln"></div>'.repeat(n);
+function scCompareHTML(it, ka) {
+  const K = (t) => `<span class="mka">${esc(t)}</span>`;
+  const rows = it.table ? it.table.rows : [{ aspect: '' }, { aspect: '' }];
+  const cols = it.table ? it.table.cols : ['', ''];
+  return `<table class="atb"><tr><th style="width:26%">وجه المقارنة</th><th>${esc(cols[0])}</th><th>${esc(cols[1])}</th></tr>${rows.map((r) => `<tr><td><b>${esc(r.aspect)}</b></td><td>${ka ? K(r.a) : ''}</td><td>${ka ? K(r.b) : ''}</td></tr>`).join('')}</table>`;
+}
+function scPartHTML(pt, ka) {
+  const K = (t) => `<span class="mka">${t}</span>`;
+  switch (pt.kind) {
+    case 'mcq': return arMcqTable(pt.items, 0, ka);
+    case 'tf': return `<table class="mtf">${pt.items.map((t, i) => `<tr><td class="n">${ARD(i + 1)}-</td><td>${esc(t.s)}${ka && !t.ans && t.fix ? ` <span class="mka">( الصواب: ${esc(t.fix)} )</span>` : ''}</td><td class="a${ka ? ' mka' : ''}">${ka ? (t.ans ? '✓' : '✗') : '(&nbsp;&nbsp;&nbsp;&nbsp;)'}</td></tr>`).join('')}</table>`;
+    case 'match': { const pm = pt.perm && pt.perm.length === pt.items.length ? pt.perm : pt.items.map((_, i) => i); const letOf = (i) => SC_LET[pm.indexOf(i)];
+      return `<table class="mmt"><tr><th class="n">م</th><th>العمود ( أ )</th><th class="a">الإجابة</th><th class="n">الحرف</th><th>العمود ( ب )</th></tr>${pt.items.map((x, i) => `<tr><td class="n">${ARD(i + 1)}</td><td>${esc(x.a)}</td><td class="a">${ka ? K(letOf(i)) : ''}</td><td class="n">${SC_LET[i]}</td><td>${esc((pt.items[pm[i]] || {}).b || '')}</td></tr>`).join('')}</table>`; }
+    case 'term': return `<div class="abox">${(pt.bank && pt.bank.length ? pt.bank : pt.items.map((x) => x.answer)).map(esc).join(' &nbsp;–&nbsp; ')}</div>${pt.items.map((x, i) => `<div class="ado">${ARD(i + 1)}- ${ka ? esc(x.s).replace('..........', K(esc(x.answer))) : esc(x.s).replace('..........', '....................')}</div>`).join('')}`;
+    case 'essay': return pt.items.map((it, i) => {
+      let b = `<div class="ado"><div>${ARD(i + 1)}- ${esc(it.q)} <small>( ${mDeg(it.mk)} )</small></div>`;
+      if (it.form === 'compare') b += scCompareHTML(it, ka);
+      else if (ka) b += `<div class="mka">${esc(it.answer)}${it.steps && it.steps.length > 1 ? `<br><small>${it.steps.map((x) => `${esc(x.t)} ← ${ARD(x.mk).replace('.', '٫')}`).join(' ؛ ')}</small>` : ''}</div>`;
+      else b += scLines(it.form === 'calc' || it.form === 'experiment' ? 3 : it.mk >= 2 ? 2 : 1);
+      return b + '</div>';
+    }).join('');
+    case 'classify': { const it = pt.items[0]; if (!it || !it.cats) return '';
+      return `<div class="abox">${shuffle(it.words.map((x) => x.w)).map(esc).join(' &nbsp;–&nbsp; ')}</div><table class="atb"><tr>${it.cats.map((c) => `<th>${esc(c)}</th>`).join('')}</tr><tr>${it.cats.map((c) => `<td style="height:60px">${ka ? K(it.words.filter((x) => x.cat === c).map((x) => esc(x.w)).join('، ')) : ''}</td>`).join('')}</tr></table>`; }
+    case 'order': { const it = pt.items[0]; if (!it || !it.items) return '';
+      return `${it.head2 ? `<div class="ado"><b>${esc(it.head2)}</b></div>` : ''}<table class="atb">${it.perm.map((k) => `<tr><td style="width:14%">${ka ? K(ARD(k + 1)) : '(&nbsp;&nbsp;&nbsp;&nbsp;)'}</td><td>${esc(it.items[k])}</td></tr>`).join('')}</table>`; }
+  }
+  return '';
+}
+function scBody(ka) {
+  const m = EXAM.meta; let h = scHeaderHTML(m, ka);
+  EXAM.sc.Q.forEach((q) => {
+    const one = q.parts.length === 1;
+    h += mQH(one ? `${q.t} : ${q.parts[0].head}` : `${q.t} : ${q.skill}`, mDeg(q.mk));
+    q.parts.forEach((pt, pi) => {
+      const mk = pt.items.reduce((a, x) => a + x.mk, 0);
+      const hd = one ? '' : `<div class="ahd">${SC_LET[pi]}) ${pt.head} <small>( ${mDeg(mk)} )</small></div>`;
+      // كل فقرة كتلة مستقلة، والعنوان مع أول فقرة حتى لا ينفصل عنها في آخر الصفحة
+      const blocks = pt.kind === 'mcq' ? pt.items.map((_, i) => arMcqTable([pt.items[i]], i, ka)) : pt.kind === 'essay' ? pt.items.map((_, i) => scPartHTML({ ...pt, items: [pt.items[i]] }, ka).replace(/^<div class="ado"><div>١-/, `<div class="ado"><div>${ARD(i + 1)}-`)) : [scPartHTML(pt, ka)];
+      blocks.forEach((b, i) => { h += i ? (pt.kind === 'mcq' ? b : `<div class="keep">${b}</div>`) : `<div class="keep">${hd}${b}</div>`; });
+    });
+  });
+  h += '<div class="mend">انتهت الأسئلة &nbsp;&nbsp; مع تمنياتي لكم بالتوفيق والنجاح' + (m.teacher && hasAr(m.teacher) ? `<br>المعلم: ${esc(m.teacher)}` : '') + '</div>';
+  if (ka) h += scReference();
+  return h;
+}
+function scReference() {
+  const f = EXAM; const s = scSpecOf(f.meta) || {}; const chs = (s.chapters || []).filter((c) => f.meta.chs.includes(c.n));
+  const all = []; f.sc.Q.forEach((q, qi) => q.parts.forEach((pt, pi) => pt.items.forEach((it, i) => all.push({ ...it, no: `س${ARD(qi + 1)}${q.parts.length > 1 ? SC_LET[pi] : ''} - ${ARD(i + 1)}` }))));
+  const act = {}; all.forEach((it) => { act[it.ch + it.lv] = (act[it.ch + it.lv] || 0) + it.mk; });
+  const req = {}; ((f.bp && f.bp.cells) || []).forEach((x) => { req[x.ch + x.lv] = x.req; });
+  const fx = (x) => ARD((x || 0).toFixed(1)).replace('.', '٫'); const per = chs.reduce((a, c) => a + c.periods, 0);
+  let h = `<div class="mref keypage"><h3>المرجعية : جدول الوزن النسبي ومصدر كل فقرة</h3>
+  <p>المرجع: ${s.book ? esc(s.book) + '، و' : ''}جدول مواصفات العلوم ${esc(s.grade || '')} للفصل الدراسي ${f.meta.term === '2' ? 'الثاني' : 'الأول'} (${ARD(per)} حصة). وُزّعت الدرجات على الفصول بنسبة حصصها، ثم على مستويات الأهداف بنسبة عددها في كل فصل.</p>
+  <table><tr><th rowspan="2">الفصل</th><th rowspan="2">الحصص</th>${MLV.map((l) => `<th colspan="2">${MLVN[l]}</th>`).join('')}<th colspan="2">المجموع</th></tr><tr>${'<th>المطلوب</th><th>المحقق</th>'.repeat(4)}</tr>`;
+  chs.forEach((c) => { const r = MLV.map((l) => req[c.n + l] || 0); const a = MLV.map((l) => act[c.n + l] || 0); h += `<tr><td class="r">الفصل ${ARD(c.n)}: ${esc(c.title)}</td><td>${ARD(c.periods)}</td>${r.map((v, j) => `<td>${fx(v)}</td><td><b>${ARD(a[j])}</b></td>`).join('')}<td>${fx(r[0] + r[1] + r[2])}</td><td><b>${ARD(a[0] + a[1] + a[2])}</b></td></tr>`; });
+  h += `</table><h3>المخطط التفصيلي: مصدر كل فقرة</h3><table><tr><th>الفقرة</th><th>الإجابة</th><th>الدرجة</th><th>المستوى</th><th>الفصل والدرس</th>${s.book ? '<th>الصفحة</th>' : ''}<th>الهدف (من جدول المواصفات)</th></tr>`;
+  const ansOf = (it) => (it.kind === 'mcq' ? `${MLET[it.ans]}) ${esc(it.options[it.ans] || '')}` : it.kind === 'tf' ? (it.ans ? '✓' : '✗') : it.kind === 'match' ? esc(it.b) : it.kind === 'term' ? esc(it.answer) : it.kind === 'classify' ? 'تصنيف' : it.kind === 'order' ? 'ترتيب' : esc(it.answer || SC_FORMN[it.form] || ''));
+  all.forEach((it) => { h += `<tr><td style="white-space:nowrap">${it.no}</td><td>${ansOf(it)}</td><td>${ARD(it.mk)}</td><td>${MLVN[it.lv]}</td><td class="r">${ARD(it.ch)}-${ARD(it.li + 1)} ${esc(it.lesson)}</td>${s.book ? `<td>${it.page ? ARD(it.page) : ''}</td>` : ''}<td class="r">${esc(it.obj)}</td></tr>`; });
+  return h + '</table></div>';
+}
+
+// ----- Word -----
+function scDocx(D, ka) {
+  const sb = { style: D.BorderStyle.SINGLE, size: 8, color: '000000' }; const nb = { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' };
+  const ALL = { top: sb, bottom: sb, left: sb, right: sb }; const NONE = { top: nb, bottom: nb, left: nb, right: nb };
+  const T = (t, o = {}) => new D.TextRun({ text: String(t ?? ''), font: 'Sakkal Majalla', size: o.size || 28, sizeComplexScript: o.size || 28, bold: o.b, boldComplexScript: o.b, color: o.red ? 'C00000' : undefined, rightToLeft: true });
+  const P = (runs, o = {}) => new D.Paragraph({ bidirectional: true, alignment: o.align || D.AlignmentType.RIGHT, keepNext: !!o.keep, keepLines: true, spacing: { before: o.before || 0, after: o.after ?? 40 }, children: Array.isArray(runs) ? runs : [T(runs, o)] });
+  const C = (ch, o = {}) => new D.TableCell({ children: Array.isArray(ch) ? ch : [ch], columnSpan: o.span, verticalAlign: D.VerticalAlign.CENTER, borders: o.borders || ALL, shading: o.fill ? { type: D.ShadingType.CLEAR, fill: o.fill, color: 'auto' } : undefined, margins: { top: 30, bottom: 30, left: 80, right: 80 } });
+  const Tb = (cols, rows) => new D.Table({ visuallyRightToLeft: true, layout: D.TableLayoutType.FIXED, width: { size: cols.reduce((a, b) => a + b, 0), type: D.WidthType.DXA }, columnWidths: cols, rows });
+  const R = (cells, o = {}) => new D.TableRow({ children: cells, cantSplit: true, height: o.h ? { value: o.h, rule: D.HeightRule.ATLEAST } : undefined });
+  const CEN = D.AlignmentType.CENTER; const m = EXAM.meta; const s = scSpecOf(m) || {}; const yr = ARD(String(m.year || '').trim()); const W = 10700;
+  const k = []; const gap = (n = 80) => k.push(P('', { after: n }));
+  const B = (t, o = {}) => C(P([T(t, { b: true, size: o.size || 24 })], { align: CEN, after: 0 }), o); const E = () => C(P('', { after: 0 }));
+  const dots = () => P(''.padEnd(110, '.'), { after: 120 });
+  if (ka) k.push(P([T('نموذج الإجابة', { b: true, red: true, size: 32 })], { align: CEN, after: 80 }));
+  const lines = (arr) => arr.map((l) => P([T(l, { b: true })], { after: 0 }));
+  k.push(Tb([3850, 3000, 3850], [
+    R([C(lines(['المملكة العربية السعودية', 'وزارة التعليم', mDir(m), hasAr(m.school) ? m.school : 'مدرسة ..................'])), C([new D.Paragraph({ alignment: CEN, children: [docxImgRun(D, LOGO, 116, 62)] })]), C(lines(['المادة : العلوم', `الصف : ${s.grade || ''}`, `الزمن : ${hasAr(m.time) ? m.time : 'ساعتان'}`, `التاريخ :      /      / ${yr}هـ`]))]),
+    R([C(P([T(`اختبار نهاية الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} ( ${roundAr(m)} ) للعام الدراسي ${yr}هـ${isAltM(m) ? ' — الاختبار البديل' : ''}`, { b: true })], { align: CEN, after: 0 }), { span: 3 })]),
+  ]));
+  gap(60);
+  k.push(Tb([1500, 5400, 1500, 2300], [R([B('اسم الطالب :'), E(), B('رقم الجلوس :'), E()], { h: 420 })]));
+  gap(60);
+  const Q = EXAM.sc.Q;
+  k.push(Tb([1100, 900, 1300, 2000, 1800, 1800, 1800], [R(['السؤال', 'الدرجة', 'بالأرقام', 'بالأحرف', 'المصحح', 'المراجع', 'المدقق'].map((x) => B(x, { fill: 'EEEEEE', size: 22 }))), ...Q.map((q, i) => R([B(AR_ORD[i], { size: 22 }), B(ARD(q.mk), { size: 22 }), E(), E(), E(), E(), E()], { h: 360 })), R([B('المجموع', { size: 22 }), B('٤٠', { size: 22 }), E(), E(), E(), E(), E()], { h: 360 })]));
+  const qhead = (t, mk) => { gap(140); k.push(Tb([8500, 1100, 1100], [R([C(P([T(t, { b: true })], { after: 0, keep: true }), { borders: NONE }), C(P('', { after: 0 })), C(P([T(mk, { b: true })], { align: CEN, after: 0 }))])])); gap(40); };
+  const cell = (t, o = {}) => C(P([T(String(t ?? ''), { red: o.red, b: o.b, size: o.size })], { align: o.al || CEN, after: 0 }), { fill: o.fill });
+  Q.forEach((q) => {
+    const one = q.parts.length === 1;
+    qhead(one ? `${q.t} : ${q.parts[0].head}` : `${q.t} : ${q.skill}`, mDeg(q.mk));
+    q.parts.forEach((pt, pi) => {
+      const mk = pt.items.reduce((a, x) => a + x.mk, 0);
+      if (!one) k.push(P([T(`${SC_LET[pi]}) ${pt.head}`, { b: true }), T(`  ( ${mDeg(mk)} )`, { size: 22 })], { keep: true, after: 60 }));
+      if (pt.kind === 'mcq') pt.items.forEach((it, i) => { const n = it.options.length; const cw = Math.floor(W / n); k.push(Tb(Array(n).fill(cw), [R([C(P([T(`${ARD(i + 1)}- ${it.stem}`, { b: true })], { after: 0, keep: true }), { span: n })]), R(it.options.map((o, j) => C(P([T(`${MLET[j]}) `, { b: true }), T(o, { red: ka && it.ans === j, b: ka && it.ans === j })], { after: 0 }), { fill: ka && it.ans === j ? 'FDE8E8' : undefined })))])); });
+      else if (pt.kind === 'tf') k.push(Tb([700, 8600, 1400], pt.items.map((t, i) => R([B(`${ARD(i + 1)}-`), C(P([T(t.s), ...(ka && !t.ans && t.fix ? [T(`  ( الصواب: ${t.fix} )`, { red: true, size: 24 })] : [])], { after: 0 })), C(P([T(ka ? (t.ans ? '✓' : '✗') : '(        )', { red: ka, b: true })], { align: CEN, after: 0 }))], { h: 400 }))));
+      else if (pt.kind === 'match') { const pm = pt.perm && pt.perm.length === pt.items.length ? pt.perm : pt.items.map((_, i) => i); k.push(Tb([600, 3800, 1000, 900, 4400], [R(['م', 'العمود ( أ )', 'الإجابة', 'الحرف', 'العمود ( ب )'].map((x) => B(x, { fill: 'EEEEEE', size: 22 }))), ...pt.items.map((x, i) => R([B(ARD(i + 1)), C(P([T(x.a)], { after: 0 })), cell(ka ? SC_LET[pm.indexOf(i)] : '', { red: true, b: true }), B(SC_LET[i]), C(P([T((pt.items[pm[i]] || {}).b || '')], { after: 0 }))], { h: 420 }))])); }
+      else if (pt.kind === 'term') { k.push(Tb([W], [R([C(P([T((pt.bank && pt.bank.length ? pt.bank : pt.items.map((x) => x.answer)).join('   –   '), { b: true })], { align: CEN, after: 0 }))])])); gap(40); pt.items.forEach((x, i) => { const [a, b] = String(x.s).split('..........'); k.push(P([T(`${ARD(i + 1)}- ${a || ''}`), T(ka ? x.answer : '....................', { red: ka, b: ka }), T(b || '')], { after: 80 })); }); }
+      else if (pt.kind === 'essay') pt.items.forEach((it, i) => {
+        k.push(P([T(`${ARD(i + 1)}- ${it.q}`), T(`  ( ${mDeg(it.mk)} )`, { size: 22 })], { keep: true, after: 40 }));
+        if (it.form === 'compare') { const cols = it.table ? it.table.cols : ['', '']; const rows = it.table ? it.table.rows : [{ aspect: '' }, { aspect: '' }]; k.push(Tb([2700, 4000, 4000], [R(['وجه المقارنة', cols[0], cols[1]].map((x) => B(x, { fill: 'EEEEEE', size: 22 }))), ...rows.map((r) => R([B(r.aspect, { size: 22 }), cell(ka ? r.a : '', { red: true }), cell(ka ? r.b : '', { red: true })], { h: 520 }))])); gap(60); }
+        else if (ka) k.push(P([T(it.answer, { red: true, b: true })], { after: 100 }));
+        else for (let j = 0; j < (it.form === 'calc' || it.form === 'experiment' ? 3 : it.mk >= 2 ? 2 : 1); j++) k.push(dots());
+      });
+      else if (pt.kind === 'classify') { const it = pt.items[0]; if (it && it.cats) { k.push(P([T(shuffle(it.words.map((x) => x.w)).join('   –   '), { b: true })], { align: CEN, after: 60 })); const cw = Math.floor(W / it.cats.length); k.push(Tb(Array(it.cats.length).fill(cw), [R(it.cats.map((c) => B(c, { fill: 'EEEEEE', size: 22 }))), R(it.cats.map((c) => cell(ka ? it.words.filter((x) => x.cat === c).map((x) => x.w).join('، ') : '', { red: true })), { h: 800 })])); } }
+      else if (pt.kind === 'order') { const it = pt.items[0]; if (it && it.items) { if (it.head2) k.push(P([T(it.head2, { b: true })], { after: 40 })); k.push(Tb([1400, W - 1400], it.perm.map((j) => R([cell(ka ? ARD(j + 1) : '(      )', { red: ka, b: true }), C(P([T(it.items[j])], { after: 0 }))], { h: 420 })))); } }
+      gap(40);
+    });
+  });
+  { const tch = m.teacher && hasAr(m.teacher) ? m.teacher : '';
+    k.push(new D.Paragraph({ alignment: CEN, bidirectional: true, children: [T('انتهت الأسئلة      مع تمنياتي لكم بالتوفيق والنجاح', { b: true }), ...(tch ? [new D.TextRun({ text: 'المعلم: ' + tch, bold: true, rightToLeft: true, break: 1, font: 'Sakkal Majalla', size: 28 })] : [])],
+      frame: { type: 'alignment', width: 9000, height: tch ? 750 : 420, anchor: { horizontal: D.FrameAnchorType.MARGIN, vertical: D.FrameAnchorType.MARGIN }, alignment: { x: D.HorizontalPositionAlign.CENTER, y: D.VerticalPositionAlign.BOTTOM } } })); }
+  if (ka) {
+    k.push(new D.Paragraph({ children: [new D.PageBreak()] }));
+    k.push(P([T('المخطط التفصيلي : مصدر كل فقرة', { b: true, size: 30 })], { align: CEN, after: 100 }));
+    const S = (t, o = {}) => C(P([T(String(t), { size: 20, b: o.b })], { align: o.al || CEN, after: 0 }), { fill: o.fill });
+    const rows = [R(['الفقرة', 'الفصل والدرس', 'المستوى', 'الدرجة', 'الهدف'].map((x) => S(x, { b: true, fill: 'EEEEEE' })))];
+    Q.forEach((q, qi) => q.parts.forEach((pt, pi) => pt.items.forEach((it, i) => rows.push(R([S(`س${ARD(qi + 1)}${q.parts.length > 1 ? SC_LET[pi] : ''} - ${ARD(i + 1)}`), S(`${ARD(it.ch)}-${ARD(it.li + 1)} ${it.lesson}`, { al: D.AlignmentType.RIGHT }), S(MLVN[it.lv] || ''), S(ARD(it.mk)), S(it.obj, { al: D.AlignmentType.RIGHT })])))));
+    k.push(Tb([1200, 3000, 1000, 800, 4700], rows));
+  }
+  return k;
+}
+
+// جداول مواصفات العلوم: الفصول وحصصها، ودروسها وأهدافها بالمستويات، وملخص كل درس من كتاب الطالب
+const SC_SPECS = {"m2-1":{"grade":"الثاني المتوسط","book":"كتاب العلوم للصف الثاني المتوسط – الجزء الأول","chapters":[{"n":1,"title":"طبيعة العلم","periods":8,"cnt":[4,2,5],"lessons":[{"name":"أسلوب العلم","p":0,"k":["توضيح مفهوم علم الآثار","ذكر أقسام علم الآثار","توضيح مفهوم علم الجيولوجيا"],"a":["المقارنة بين العلم والتقنية"],"r":["تفسير أهمية العلم والتقنية في حياتنا اليومية","استكشاف أهمية رسم خرائط المواقع الأثرية القديمة","شرح مراحل استكشاف المواقع الأثرية برسوم او صور"],"nt":"العلم طريقة تساعدنا على فهم العالم من حولنا، ويخضع كل اكتشاف للاختبار العلمي للتحقق من صحته. علم الآثار جزء من الدراسات العلمية يدرس الحضارات القديمة من الآثار التي خلّفتها، ويستخدم علماء الآثار تقنيات حديثة (مثل المسح بالرادار لباطن الأرض والتصوير الجوي والحاسوب) ويرسمون خرائط المواقع الأثرية قبل الحفر. علم الجيولوجيا يدرس الأرض وصخورها. التقنية تطبيق للمعرفة التي يتوصل إليها العلم، وتقدّم أحدهما يؤدي إلى تقدّم الآخر. العمل الميداني والعمل المختبري كلاهما مهم للدراسات العلمية. المفردات: العلم، التقنية، علم الآثار، علم الجيولوجيا."},{"name":"حل المشكلات بطريقة علمية","p":0,"k":["توضيح خطوات الطرائق العلمية"],"a":["المقارنة بين المتغيرات والثوابت في التجارب العلمية"],"r":["توضيح كيفية ضبط المتغيرات في أثناء التجربة","استخدام الطرائق العلمية في حل أنواع مختلفة من المشكلات"],"nt":"الطرائق العلمية خطوات منظمة تُتبع في الاستقصاء العلمي: تحديد المشكلة (الخطوة الأولى)، ثم الملاحظة وجمع المعلومات، ثم تكوين الفرضية (عبارة يمكن اختبارها)، ثم اختبار الفرضية بإجراء تجربة، ثم تحليل البيانات (حسابات ورسوم بيانية)، ثم استخلاص النتائج، ثم التواصل ونشر النتائج. في التجربة: المتغير المستقل هو العامل الذي يغيّره الباحث، والمتغير التابع هو الذي يُقاس ويتغير بتغير المستقل، والثوابت عوامل تبقى دون تغيير، والمجموعة الضابطة تُستعمل للمقارنة. المفردات: الطرائق العلمية، الملاحظة، الفرضية، المتغير المستقل، المتغير التابع، الثابت، المجموعة الضابطة."}]},{"n":2,"title":"المخاليط والمحاليل","periods":8,"cnt":[5,8,6],"lessons":[{"name":"المحاليل والذائبية","p":0,"k":["وصف أنواع مختلفة من المحاليل","وصف تأثير درجة الحرارة في سرعة الذوبان","وصف تأثير المركب في نوع المواد المذابة فيه","تحديد مفهوم الذائبية ومعدل الذوبان في المحلول"],"a":["التمييز بين المادة النقية والمخلوط","توضيح كيفية تكون الروابط التساهمية والأيونية باستخدام الرسوم التوضيحية","المقارنة بين المخاليط المتجانسة وغير المتجانسة","تفسير قدرة الماء على إذابة العديد من المواد"],"r":["دراسة العلاقة بين ذائبية المواد ودرجة الحرارة بيانياً","تفسير كيفية ذوبان المركبات الأيونية والمركبات الجزيئية في الماء","استنتاج العوامل المؤثرة في كمية المذاب التي تذوب في مذيب ما","توضيح العلاقة بين معدل الذائبية والاستفادة منها من واقع الحياة"],"nt":"العناصر مواد نقية لا يمكن تجزئتها إلى مواد أبسط، والمركب يتكون من عنصرين أو أكثر بينهما روابط كيميائية. المخلوط مادتان أو أكثر لا ترتبطان كيميائيًا، وقد يكون متجانسًا (مكوّناته موزعة بانتظام مثل المحلول) أو غير متجانس. المحلول مخلوط متجانس يتكوّن من مذاب (المادة الأقل) ومذيب (المادة الأكثر)، وقد يكون صلبًا (مثل السبائك كالبرونز) أو سائلًا أو غازيًا (مثل الهواء). الترسيب والتبلور من طرائق الحصول على المواد الصلبة من المحاليل، والراسب مادة صلبة تنفصل عن المحلول. الماء مذيب عام لأن جزيئه قطبي (توزيع الإلكترونات فيه غير منتظم)، والجزيء غير القطبي توزيع إلكتروناته منتظم، والمركب الأيوني تفقد فيه الذرات الإلكترونات أو تكسبها. قاعدة «المثل يذيب المثل»: المذيب القطبي يذيب المواد القطبية والأيونية، ولا يذيب الزيت غير القطبي. الذائبية أكبر كمية من المذاب تذوب في كمية معينة من المذيب عند درجة حرارة معينة، والمحلول المشبع يحتوي على أكبر كمية ممكنة من المذاب. يزداد معدل الذوبان بالتحريك وتصغير حجم الجسيمات (المسحوق) ورفع درجة الحرارة. التركيز نسبة كمية المذاب إلى كمية المذيب في حجم معين من المحلول. المفردات: المادة النقية، المخلوط المتجانس، المخلوط غير المتجانس، المحلول، المذاب، المذيب، الراسب، المحلول المائي، الذائبية، المحلول المشبع، التركيز."},{"name":"المحاليل الحمضية والمحاليل القاعدية","p":0,"k":["التعرف على مفهوم التعادل"],"a":["وصف الاستخدامات التطبيقية للأحماض والقواعد","مقارنة خصائص الأحماض والقواعد وأثرها على الكواشف","توضيح كيفية تحديد قوة الحمض أو القاعدة من خلال الجداول والرسومات البيانية","كتابة معادلات لتفاعلات التعادل"],"r":["توضيح استخدامات مقياس الرقم الهيدروجيني PH لوصف قوة الحمض والقاعدة","تحديد حمضية أو قاعدية عدد من المحاليل الشائعة"],"nt":"الأحماض مواد تطلق أيونات الهيدروجين الموجبة في الماء فتكوّن أيونات الهيدرونيوم، وطعمها حمضي، وتغيّر لون الكواشف، وتتفاعل مع بعض الفلزات، ومن أمثلتها الخل (حمض الأسيتيك) والليمون (حمض الستريك) وحمض الهيدروكلوريك في المعدة. القواعد مواد تكوّن أيونات الهيدروكسيد في الماء أو تستقبل أيونات الهيدروجين، وملمسها زلق وطعمها مرّ، ومن أمثلتها الصابون والأمونيا وصودا الخبز. المحاليل الحمضية والقاعدية موصلة للكهرباء. الرقم الهيدروجيني (pH) مقياس حمضية المحلول أو قاعديته، ويتراوح بين صفر و١٤: أقل من ٧ حمضي، و٧ متعادل (الماء النقي)، وأكبر من ٧ قاعدي، وكل نقص بمقدار ١ يعني زيادة الحمضية عشر مرات. الأحماض والقواعد القوية تتأين كليًا في الماء، والضعيفة جزئيًا. الكاشف مادة يتغير لونها بتغير الرقم الهيدروجيني (مثل ورق تباع الشمس: الحمض يحوّله إلى الأحمر والقاعدة إلى الأزرق). التعادل تفاعل حمض مع قاعدة لإنتاج ملح وماء. المفردات: الحمض، أيون الهيدرونيوم، القاعدة، الرقم الهيدروجيني، الكاشف، التعادل، الملح."}]},{"n":3,"title":"المادة والطاقة","periods":12,"cnt":[7,7,8],"lessons":[{"name":"المادة","p":0,"k":["وصف جسيمات المادة وحركتها"],"a":["مقارنة المواد الصلبة البلورية والمواد الصلبة غير البلورية","التمييز بين البخار والغاز"],"r":["ربط حالات المادة الثلاث بنمذجة الجسيمات","تفسير خصائص السوائل من تطبيقات حياتية"],"nt":"المادة كل ما له كتلة ويشغل حيزًا، والحالات الثلاث الشائعة للمادة على الأرض: الصلبة والسائلة والغازية. جسيمات المادة في حركة دائمة. المادة الصلبة لها شكل وحجم ثابتان، وجسيماتها متقاربة جدًا تهتز في أماكنها؛ في الصلب البلوري تترتب الجسيمات بشكل منتظم متكرر (مثل الملح والسكر)، وفي الصلب غير البلوري لا تترتب بانتظام (مثل الزجاج والمطاط). السائل له حجم ثابت ويأخذ شكل الإناء، وجسيماته متقاربة تنزلق بعضها فوق بعض. اللزوجة مقاومة السائل للجريان (العسل لزج). التوتر السطحي قوة تجعل جسيمات سطح السائل متماسكة كغشاء رقيق (يفسر وقوف بعض الحشرات على سطح الماء وطفو إبرة). الغاز ليس له شكل ولا حجم ثابتان، وجسيماته متباعدة تتحرك بسرعة في جميع الاتجاهات فينتشر ليملأ الإناء. البخار هو الحالة الغازية لمادة تكون عادة صلبة أو سائلة في درجة حرارة الغرفة. المفردات: المادة، المادة الصلبة، السائل، اللزوجة، التوتر السطحي، الغاز."},{"name":"الحرارة وتحولات المادة","p":0,"k":["تعريف الطاقة الحرارية","تعريف درجة الحرارة","تعريف الحرارة"],"a":["مقارنة الطاقة الحرارية ودرجة الحرارة"],"r":["ربط تغير الطاقة الحرارية بتغير حالة المادة","استنتاج تغيرات الطاقة ودرجات الحرارة من خلال الرسوم البيانية"],"nt":"الطاقة الحرارية مجموع طاقتي الوضع والحركة لجسيمات المادة، وتعتمد على كمية المادة والطاقة الحركية لجسيماتها. درجة الحرارة متوسط الطاقة الحركية لجسيمات المادة. الحرارة انتقال الطاقة الحرارية من الجسم الأسخن إلى الجسم الأبرد. الحرارة النوعية كمية الحرارة اللازمة لرفع درجة حرارة ١ كجم من المادة درجة سيليزية واحدة، وللماء حرارة نوعية كبيرة. تبقى درجة حرارة المادة ثابتة خلال تحولها من حالة إلى أخرى. الانصهار تحول المادة من الحالة الصلبة إلى السائلة (عند درجة الانصهار)، والتجمد تحولها من السائلة إلى الصلبة. التبخر تحول المادة من الحالة السائلة إلى الغازية؛ والغليان تبخر يحدث داخل السائل عند درجة الغليان، والتبخر السطحي يحدث على سطح السائل في أي درجة حرارة. التكثف تحول المادة من الحالة الغازية إلى السائلة (مثل تكوّن قطرات الماء على كأس بارد). التسامي تحول المادة من الصلبة إلى الغازية مباشرة (مثل الثلج الجاف). المفردات: الطاقة الحرارية، درجة الحرارة، الحرارة، الحرارة النوعية، الانصهار، التجمد، التبخر، التكثف."},{"name":"سلوك الموائع","p":0,"k":["التعرف على مفهوم الضغط","وصف انتقال الضغط عبر الموائع","ذكر نص مبدأ أرخميدس"],"a":["تحديد العوامل المؤثرة على الضغط","تفسير طفو بعض الأجسام وانغمار بعضها الآخر","توظيف مبدأ أرخميدس في توقع طفو جسم أو انغماره رياضياً","شرح مبدأ باسكال"],"r":["دراسة علاقة القوة المؤثرة على المساحة الكلية","توظيف مبدأ باسكال في الحياة اليومية","ربط علاقة تغيرات الضغط الجوي بسطح البحر","ربط تغيرات الضغط بأمثلة بواقع الحياة"],"nt":"الموائع هي السوائل والغازات لأنها تنساب. الضغط هو القوة المؤثرة عموديًا على وحدة المساحات: الضغط = القوة ÷ المساحة، ووحدته الباسكال (نيوتن/م²). يزداد الضغط بزيادة القوة ويقل بزيادة المساحة. يسبب الهواء الجوي ضغطًا جويًا يقل كلما ارتفعنا عن سطح البحر، والضغط داخل أجسامنا يساوي الضغط الجوي المؤثر فيها. يعتمد ضغط الغاز على حجمه ودرجة حرارته: يزداد الضغط بنقص الحجم وبارتفاع درجة الحرارة. قوة الطفو قوة يؤثر بها المائع في الجسم المغمور فيه إلى أعلى. مبدأ أرخميدس: قوة الطفو المؤثرة في جسم تساوي وزن المائع الذي يزيحه الجسم. الكثافة = الكتلة ÷ الحجم (جم/سم³)؛ يطفو الجسم إذا كانت كثافته أقل من كثافة المائع، وينغمر إذا كانت أكبر. مبدأ باسكال: الضغط المؤثر في مائع محصور ينتقل بالتساوي إلى جميع أجزاء المائع، ويُستخدم في الروافع الهيدروليكية والفرامل. المفردات: الضغط، قوة الطفو، مبدأ أرخميدس، الكثافة، مبدأ باسكال."}]},{"n":4,"title":"الطاقة وتحولاتها","periods":12,"cnt":[4,6,4],"lessons":[{"name":"ما الطاقة","p":0,"k":["توضيح معنى الطاقة","تعريف الأشكال المختلفة للطاقة"],"a":["توضيح كيفية انتقال الطاقة","مقارنة بين الطاقة الحركية وطاقة الوضع","تمثيل أشكال الطاقة من واقع الحياة"],"r":["استنتاج اتجاه انتقال الحرارة بين الأجسام","التمييز بين العوامل المؤثرة على الطاقة الحركية وطاقة الوضع"],"nt":"الطاقة هي القدرة على إحداث تغيير، ووحدتها الجول. الطاقة الحركية طاقة الجسم بسبب حركته، وتعتمد على كتلته وسرعته (تزداد بزيادتهما، والجسم الساكن طاقته الحركية صفر). طاقة الوضع (الكامنة) طاقة مختزنة في الجسم بسبب موضعه، وطاقة الوضع الناتجة عن الجاذبية تعتمد على كتلة الجسم وارتفاعه (تزداد كلما زاد الارتفاع). أشكال الطاقة: الطاقة الحرارية (ترتبط بدرجة الحرارة)، والطاقة الكيميائية (المخزنة في الروابط الكيميائية بين الذرات كما في الطعام والوقود)، والطاقة الإشعاعية أو الضوئية (تنتقل بالموجات الكهرومغناطيسية ومنها ضوء الشمس)، والطاقة الكهربائية (تحملها التيارات الكهربائية)، والطاقة النووية (المخزنة في أنوية الذرات وتستخدم في المحطات النووية لتوليد الكهرباء). المفردات: الطاقة، الطاقة الحركية، طاقة الوضع، الطاقة الحرارية، الطاقة الكيميائية، الطاقة الإشعاعية، الطاقة الكهربائية، الطاقة النووية."},{"name":"تحولات الطاقة","p":0,"k":["تعريف قانون حفظ الطاقة","توضيح كيفية تحول الطاقة من شكل إلى آخر"],"a":["تطبيق قانون حفظ الطاقة على تحولات الطاقة","وصف كيفية توليد الطاقة في منشآت الطاقة الكهربائية","وصف تركيب المولد الكهربائي وعمله في توليد الطاقة الكهربائية"],"r":["تحليل تحولات الطاقة بأمثلة من واقع الحياة","اقتراح طرق لتوليد الطاقة"],"nt":"تتحول الطاقة من شكل إلى آخر، مثل تحول الطاقة الكيميائية في الطعام إلى طاقة حركية وحرارية في الجسم، وتحول الطاقة الكهربائية إلى ضوئية وحرارية في المصباح، وتحول الطاقة الكيميائية في البطارية إلى كهربائية. الحرارة شكل من أشكال الطاقة ينتج خلال معظم تحولات الطاقة. قانون حفظ الطاقة: الطاقة لا تستحدث ولا تفنى إلا بإذن الله، وإنما تتحول من شكل إلى آخر، وتبقى الطاقة الكلية ثابتة في أثناء أي تحول. عند قذف جسم إلى أعلى ثم سقوطه تتحول الطاقة الحركية إلى طاقة وضع ثم العكس دون أن تتغير الطاقة الكلية. المولد الكهربائي يحوّل الطاقة الحركية إلى طاقة كهربائية، والتوربين مجموعة ريش تدور بفعل البخار أو الماء أو الرياح فيدير المولد. في محطات الوقود الأحفوري ينتج الاحتراق طاقة حرارية تغلي الماء فيدير البخار التوربين. مصادر الطاقة المتجددة: الشمس والرياح والماء الجاري، وغير المتجددة: النفط والفحم والغاز الطبيعي. المفردات: قانون حفظ الطاقة، المولد الكهربائي، التوربين."}]},{"n":5,"title":"جهازا الدوران والمناعة","periods":12,"cnt":[8,6,2],"lessons":[{"name":"جهاز الدوران","p":0,"k":["تحديد مكونات الدم ووظائفه","وصف وظائف الجهاز اللمفاوي","تقديم أمثلة على أمراض الدم"],"a":["تفسير أهمية فحص الدم والعامل الريزيسي قبل عمليات نقله في سياقات واقعية","توضيح حركة الدم داخل القلب باستخدام الرسوم التوضيحية","المقارنة بين الشرايين والأوردة والشعيرات الدموية"],"r":["تحديد وظيفة الدورة الرئوية والدورة الجسمية"],"nt":"الدم نسيج ينقل الأكسجين والمواد الغذائية إلى الخلايا وينقل ثاني أكسيد الكربون والفضلات منها، ويتكوّن من: البلازما (الجزء السائل)، وخلايا الدم الحمراء (تحمل الأكسجين بالهيموجلوبين)، وخلايا الدم البيضاء (تقاوم الجراثيم)، والصفائح الدموية (تساعد على تخثر الدم ووقف النزف). فصائل الدم: A وB وAB وO، والعامل الريزيسي موجب أو سالب، ويجب فحص الفصيلة قبل نقل الدم. من أمراض الدم: الأنيميا (فقر الدم) وتؤثر في خلايا الدم الحمراء، واللوكيميا (سرطان الدم) وتؤثر في خلايا الدم البيضاء. القلب عضو عضلي فيه أربع حجرات: أذينان في الأعلى وبطينان في الأسفل. الدورة الرئوية تنقل الدم من القلب إلى الرئتين ثم تعيده إليه، والدورة الجسمية تنقل الدم الغني بالأكسجين من القلب إلى جميع أجزاء الجسم. الشرايين تنقل الدم بعيدًا عن القلب وجدرانها سميكة مرنة، والأوردة تعيد الدم إلى القلب وفيها صمامات، والشعيرات الدموية أوعية دقيقة جدًا يحدث عبرها تبادل المواد مع الخلايا. الجهاز اللمفاوي يجمع السائل الزائد من الأنسجة ويعيده إلى الدم ويسهم في مقاومة الأمراض (العقد اللمفاوية). المفردات: البلازما، خلايا الدم الحمراء، خلايا الدم البيضاء، الصفائح الدموية، الشريان، الوريد، الشعيرات الدموية، الدورة الرئوية، الدورة الجسمية، الجهاز اللمفاوي."},{"name":"المناعة والمرض","p":0,"k":["وصف دور كل من باستور وليستر في اكتشاف المرض والوقاية منه","شرح خطوط الدفاع الطبيعية في الجسم","التعرف على مفهوم المناعة النوعية","تحديد الأمراض التي تنتج عن الفيروسات والبكتيريا","تحديد الأمراض غير المعدية، وتعداد أسبابها"],"a":["توضيح الفرق بين مولد الضد والجسم المضاد والمضادات الحيوية","المقارنة بين المناعة الطبيعية والمناعة الاصطناعية","توضيح كيفية مهاجمة فيروس HIV جهاز المناعة"],"r":["توضيح ما يحدث خلال تفاعلات الحساسية"],"nt":"اكتشف باستور أن المخلوقات الدقيقة تسبب الأمراض وطوّر البسترة، واستخدم ليستر المطهرات في العمليات الجراحية لتقليل العدوى. المرض المعدي ينتقل من مخلوق إلى آخر وتسببه مسببات مثل البكتيريا (السل، والتسمم الغذائي) والفيروسات (الإنفلونزا، والزكام، والإيدز HIV الذي يهاجم خلايا الدم البيضاء فيُضعف جهاز المناعة). خطوط الدفاع الطبيعية: الجلد، والمخاط والأهداب في الجهاز التنفسي، والإنزيمات والأحماض في المعدة، وخلايا الدم البيضاء. المناعة النوعية: يكوّن الجسم أجسامًا مضادة تهاجم مولّد الضد (الأنتيجين) وهو جزيء غريب على سطح الجرثومة. المناعة الطبيعية (النشطة) ينتج فيها الجسم أجسامه المضادة بعد الإصابة أو التطعيم، والمناعة الاصطناعية (السلبية) يحصل فيها الجسم على أجسام مضادة جاهزة. اللقاح مادة تحتوي مسببات مرض ضعيفة أو ميتة تحفّز الجسم على إنتاج أجسام مضادة. المضاد الحيوي يقتل البكتيريا ولا يؤثر في الفيروسات. الحساسية استجابة قوية من جهاز المناعة لمادة غير ضارة (مسبب الحساسية) كحبوب اللقاح والغبار. الأمراض غير المعدية لا تنتقل بالعدوى، مثل السكري والسرطان وأمراض القلب، وتنتج عن الوراثة ونمط الحياة. المفردات: المرض المعدي، مولد الضد، الجسم المضاد، المناعة النشطة، المناعة السلبية، اللقاح، المضاد الحيوي، الحساسية، المرض غير المعدي."}]},{"n":6,"title":"الهضم والتنفس والإخراج","periods":10,"cnt":[3,4,4],"lessons":[{"name":"الجهاز الهضمي والمواد الغذائية","p":0,"k":["التعرف على مجموعات المواد الغذائية الست"],"a":["تحديد أعضاء الجهاز الهضمي ودور كل منها","تفسير تحقق الاتزان الداخلي خلال عملية الهضم"],"r":["التمييز بين الهضم الميكانيكي والهضم الكيميائي"],"nt":"مجموعات المواد الغذائية الست: الكربوهيدرات (المصدر الرئيس للطاقة)، والبروتينات (للنمو وبناء الخلايا وإصلاحها)، والدهون (تخزين الطاقة)، والفيتامينات (تنظيم وظائف الجسم ومنها فيتامين K الذي تصنعه البكتيريا في الأمعاء)، والأملاح المعدنية (مثل الكالسيوم للعظام والحديد للدم)، والماء (يشكل نحو ثلثي الجسم). الهضم الميكانيكي تقطيع الطعام وطحنه وخلطه بالأسنان والمعدة، والهضم الكيميائي تفكيك جزيئات الطعام الكبيرة بالإنزيمات. أعضاء القناة الهضمية: الفم (اللعاب يبدأ هضم النشا)، والمريء (أنبوب ينقل الطعام بحركة دودية)، والمعدة (عصارات حمضية وإنزيمات)، والأمعاء الدقيقة (يكتمل فيها الهضم وتُمتص المواد الغذائية عبر الخملات)، والأمعاء الغليظة (تمتص الماء). ويساعد الكبد (يفرز العصارة الصفراوية التي تخزنها الحوصلة الصفراوية وتساعد على هضم الدهون) والبنكرياس (يفرز إنزيمات). يحافظ الجسم على الاتزان الداخلي خلال الهضم. المفردات: المواد الغذائية، الكربوهيدرات، البروتينات، الدهون، الفيتامينات، الأملاح المعدنية، الهضم الميكانيكي، الهضم الكيميائي، الإنزيم، الحركة الدودية، الخملات."},{"name":"جهاز التنفس والإخراج","p":0,"k":["وصف وظائف الجهاز التنفسي","وصف عمل الكلية"],"a":["شرح كيفية حدوث عملية تبادل الأكسجين وثاني أكسيد الكربون في الرئتين والأنسجة","توضيح ما يحدث إذا لم تعمل أعضاء الجهاز البولي بشكل صحيح"],"r":["التمييز بين جهازي الإخراج والبول","تحديد المسار الذي يسلكه الهواء من الرئة وإليها","توضيح تأثير التدخين في الجهاز التنفسي من خلال تقارير الصحة"],"nt":"التنفس الخارجي تبادل الغازات بين الجسم والهواء، والتنفس الخلوي تحرير الطاقة من الغذاء داخل الخلايا. مسار الهواء: الأنف ثم البلعوم ثم الحنجرة (فيها الحبال الصوتية، ويغطيها لسان المزمار عند البلع) ثم القصبة الهوائية ثم الشعبتان الهوائيتان ثم الشعيبات ثم الحويصلات الهوائية في الرئتين، حيث يحدث تبادل الأكسجين وثاني أكسيد الكربون مع الشعيرات الدموية. الحجاب الحاجز عضلة تحت الرئتين: ينقبض في الشهيق فيدخل الهواء وينبسط في الزفير فيخرج الهواء. من أمراض الجهاز التنفسي الربو والتهاب الشعب الهوائية وانتفاخ الرئة وسرطان الرئة، والتدخين يضر الجهاز التنفسي. جهاز الإخراج يخلّص الجسم من الفضلات، ويشمل الرئتين (ثاني أكسيد الكربون) والجلد (العرق) والقناة الهضمية والجهاز البولي. الجهاز البولي يتكون من الكليتين والحالبين والمثانة البولية والإحليل؛ والكلية تنقّي الدم من الفضلات وتكوّن البول، ووحدتها الوظيفية النفرون (وفيه محفظة بومان). إذا توقفت الكليتان عن العمل يُستخدم الغسيل الكلوي أو زراعة الكلية. المفردات: الحويصلات الهوائية، الحجاب الحاجز، القصبة الهوائية، الحنجرة، الكلية، النفرون، الحالب، المثانة، الإحليل، البول."}]}]}};
+
 // ===================== الرياضيات: اختبار وفق جدول المواصفات =====================
 // جدول المواصفات لكل صف وفصل (من ملفات المواصفات الرسمية): الفصول وحصصها، ودروسها وأهدافها بمستويات
 // المعرفة والتطبيق والاستدلال. توزَّع الدرجات الأربعون على الفصول بنسبة الحصص، ثم على المستويات بنسبة الأهداف،
@@ -4228,7 +4707,7 @@ const MGRADES = [['p1', 'الأول الابتدائي'], ['p2', 'الثاني �
 const MLV = ['م', 'ت', 'س']; const MLVN = { 'م': 'معرفة', 'ت': 'تطبيق', 'س': 'استدلال' };
 const MLET = ['أ', 'ب', 'جـ', 'د'];
 const ARD = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
-const isMathF = (f) => !!f && (f.subj === 'math' || f.subj === 'ar'); // ورقة عربية (الرياضيات ولغتي)
+const isMathF = (f) => !!f && (f.subj === 'math' || f.subj === 'ar' || f.subj === 'sc'); // ورقة عربية (الرياضيات ولغتي والعلوم)
 const isMath = () => (EXAM ? isMathF(EXAM) : prefs().subject === 'math');
 const mspecKey = (p) => `${p.mgrade}-${p.term}`;
 const mspecOf = (p) => MATH_SPECS[mspecKey(p)] || null;
@@ -4266,24 +4745,25 @@ const MSEC_META = {
 
 // ----- الإعداد -----
 function subjUI() {
-  const sj = prefs().subject; const m = sj === 'math'; const a = sj === 'ar'; const rtl = m || a;
-  $('gradeF').hidden = rtl; $('mgradeF').hidden = !m; $('agradeF').hidden = !a;
-  $('unitsWrap').hidden = rtl; $('mchsWrap').hidden = !m;
+  const sj = prefs().subject; const m = sj === 'math'; const a = sj === 'ar'; const sc = sj === 'sc'; const rtl = m || a || sc;
+  $('gradeF').hidden = rtl; $('mgradeF').hidden = !m; $('agradeF').hidden = !a; $('sgradeF').hidden = !sc;
+  $('unitsWrap').hidden = rtl; $('mchsWrap').hidden = !(m || sc); $('scWrap').hidden = !sc;
+  if (sc) { const pg = scPrimG($('sgrade').value); const tb = $('stmpl'); tb.querySelector('[data-v=prim]').hidden = !pg; tb.querySelector('[data-v=auto]').hidden = pg; tb.querySelector('[data-v=guide]').hidden = pg; const want = pg ? 'prim' : (tb.querySelector('.on:not([hidden])') || {}).dataset?.v || 'auto'; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === want)); $('stfBox').hidden = want !== 'guide'; renderChapters(); }
   $('tmplWrap').hidden = rtl; $('gcountBox').hidden = rtl || prefs().tmpl !== 'auto'; $('cmodeBox').hidden = rtl || prefs().tmpl === 'auto';
   $('mathHint').hidden = !m; $('arWrap').hidden = !a;
-  if (m) renderChapters(); else if (!a) tmplUI();
+  if (m) renderChapters(); else if (!a && !sc) tmplUI();
   if (a) { const pg = arPrimG($('agrade').value); const mb = $('amodel'); mb.querySelector('[data-v=B]').hidden = pg; mb.querySelector('[data-v=T]').hidden = !pg; const tb2 = mb.querySelector('[data-v=T]'); tb2.querySelector('b').textContent = /^p/.test($('agrade').value) ? 'النموذج الثاني' : 'النموذج الثاني — ثلاثة أسئلة'; tb2.querySelector('small').textContent = { p1: 'سؤالان (٢٠ + ٢٠): حروف وصور ومقاطع، ثم الضمائر وأسماء الإشارة والنسخ والإملاء', p2: 'سؤالان (٢٠ + ٢٠): النص والاستخراج والمقاطع، ثم الخط والأساليب والتصنيف والترتيب والإملاء', p3: 'خمسة أسئلة: الفهم ١١ · التراكيب ١٢ · التعبير الكتابي ٥ · الإملاء ٧ · الخط ٥' }[$('agrade').value] || 'فهم المقروء والأسلوب · الظاهرة الإملائية والصنف · الوظيفة النحوية والرسم الكتابي (كنماذج الرابع–السادس)'; const on = mb.querySelector('.on'); if (!on || on.hidden) mb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === 'A')); }
   if (a) { const s2 = aspecOf(prefs()); $('arHint').dataset.na = s2 ? '' : '1'; if (!s2) toast('لا يتوفر جدول مواصفات لهذا الصف والفصل بعد'); }
   document.querySelectorAll('#directorate,#school,#teacher,#time').forEach((x) => { x.dir = 'auto'; x.classList.toggle('en', !rtl); });
   $('directorate').placeholder = rtl ? 'مكة / Makkah' : 'Makkah / مكة';
   { const c = dirCity($('directorate').value); if (c && document.activeElement !== $('directorate')) $('directorate').value = dirPhrase(c, rtl ? sj : 'en'); dirUI(); }
   if ($('subjSel')) $('subjSel').value = sj;
-  { const t = $('time'); if (rtl && /^1\.5 hours$/i.test(t.value.trim())) t.value = a ? 'ساعتان' : 'ساعتان ونصف'; else if (!rtl && /^ساعتان/.test(t.value.trim())) t.value = '1.5 hours'; }
+  { const t = $('time'); if (rtl && /^1\.5 hours$/i.test(t.value.trim())) t.value = a || sc ? 'ساعتان' : 'ساعتان ونصف'; else if (!rtl && /^ساعتان/.test(t.value.trim())) t.value = '1.5 hours'; }
   $('school').placeholder = rtl ? 'مدرسة …' : (C[$('grade').value] && C[$('grade').value].primary ? '... Primary School' : '... Intermediate School');
   $('teacher').placeholder = rtl ? 'اسم المعلم' : "Teacher's name";
 }
 function renderChapters() {
-  const p = prefs(); const s = mspecOf(p); const box = $('mchs');
+  const p = prefs(); const s = p.subject === 'sc' ? scSpecOf(p) : mspecOf(p); const box = $('mchs');
   const mh = $('mathHint'); if (!mh.dataset.orig) mh.dataset.orig = mh.innerHTML;
   if (isPrimP(p)) { mh.firstChild.nodeValue = 'قالب الصفوف الأولية: السؤال الأول ١٥ اختيار (ضع دائرة حول الإجابة) · الثاني ٣ صح وخطأ · الثالث أكمل · الرابع والخامس جمع وطرح رأسي تحسبهما الأداة · السادس مسألة لفظية. المجموع ٤٠، والتوزيع وفق جدول المواصفات.'; }
   else if (mh.dataset.orig && mh.firstChild.nodeValue !== mh.dataset.orig.split('<div')[0]) mh.firstChild.nodeValue = mh.dataset.orig.split('<div')[0];
@@ -4298,7 +4778,7 @@ function mchsUI() {
   $('mAll').textContent = on === all.length ? 'إلغاء الكل' : 'تحديد الكل';
 }
 function selectedChapters() {
-  const s = mspecOf(prefs()); if (!s) return [];
+  const s = prefs().subject === 'sc' ? scSpecOf(prefs()) : mspecOf(prefs()); if (!s) return [];
   const ids = [...document.querySelectorAll('#mchs input:checked')].map((i) => +i.value);
   return s.chapters.filter((c) => ids.includes(c.n));
 }
@@ -4620,6 +5100,7 @@ async function mathGenerate() {
 }
 async function mathGenerateForm(letter, auto, gi = 0) {
   if (isArF(FORMS[0])) return arGenerateForm(letter, auto, gi);
+  if (isScF(FORMS[0])) return scGenerateForm(letter, auto, gi);
   const A = FORMS.find((f) => fLetter(f) === 'A') || FORMS[0]; if (!A) return;
   const cur = FORMS.find((f) => fLetter(f) === letter);
   if (!auto && cur && !confirm(`سيُستبدل «${FORM_LABEL[letter]}» الحالي بأسئلة جديدة. متابعة؟`)) return;
@@ -4641,7 +5122,7 @@ const mathGenerateAlt = (auto) => mathGenerateForm('B', auto, 1);
 // تنويع: فقرات آخر الاختبارات لنفس الصف والفصل لا تتكرر
 const MHIST_KEY = 'enjaz_math_hist_v1';
 function mHistPush(f) {
-  if (isArF(f)) return;
+  if (isArF(f) || isScF(f)) return;
   if (!isMathF(f)) return; const k = mspecKey(f.meta); const h = lsGet(MHIST_KEY) || {};
   h[k] = [...f.mcq.map((x) => mText(x.q)), ...f.tf.map((x) => mText(x.s)), ...f.essay.map((x) => mText(x.q))].concat(h[k] || []).slice(0, 60);
   lsSet(MHIST_KEY, h);
@@ -4649,6 +5130,7 @@ function mHistPush(f) {
 const mRecent = (p) => ((lsGet(MHIST_KEY) || {})[mspecKey(p)] || []).slice(0, 40);
 async function mathRegen(section, idx) {
   if (isArF(EXAM)) return arRegen(section, idx);
+  if (isScF(EXAM)) return scRegen(section, idx);
   const p = EXAM.meta; const host = idx != null ? document.querySelector(`.it[data-sec="${section}"][data-i="${idx}"]`) : $('sec-' + section);
   host?.classList.add('busy');
   try {
@@ -4715,6 +5197,7 @@ function mathEditor() {
 }
 function mathCoverage() {
   if (isArF(EXAM)) return arCoverage();
+  if (isScF(EXAM)) return scCoverage();
   const f = EXAM; const s = MATH_SPECS[mspecKey(f.meta)]; const chs = s ? s.chapters.filter((c) => f.meta.chs.includes(c.n)) : [];
   const all = [...f.mcq, ...f.tf, ...f.essay, ...(f.mt || [])]; const act = {};
   all.forEach((it) => { const k = it.ch + it.lv; act[k] = (act[k] || 0) + it.mk; });
@@ -4780,6 +5263,7 @@ function numberLineSVG(sol) {
 }
 function mathBody(ka) {
   if (isArF(EXAM)) return arBody(ka);
+  if (isScF(EXAM)) return scBody(ka);
   if (isPrimF(EXAM)) return mathBodyP(ka);
   const m = EXAM.meta; let h = mathHeaderHTML(m, ka);
   const sumMk = (l) => l.reduce((a, x) => a + x.mk, 0);
@@ -4855,10 +5339,10 @@ function mathPrint() {
 }
 function mathFileBase() { // اسم الملف بحروف لاتينية (بعض المتصفحات تتجاهل الاسم العربي للتنزيل)
   const m = EXAM.meta; const fs = FORMS.length > 1 || fLetter(EXAM) !== 'A' ? exportForms().map((f) => FORM_FILE[fLetter(f)]).join('_') : '';
-  const g = { p1: 1, p2: 2, p3: 3, g4: 4, g5: 5, g6: 6, m1: 7, m2: 8, m3: 9 }[isArF(EXAM) ? m.agrade : m.mgrade] || '';
-  return `${isArF(EXAM) ? 'Arabic' : 'Math'}_Grade${g}_T${m.term}${fs ? '_' + fs : ''}${$('withKey').checked ? '_withKey' : ''}`;
+  const g = { p1: 1, p2: 2, p3: 3, g4: 4, g5: 5, g6: 6, m1: 7, m2: 8, m3: 9 }[isScF(EXAM) ? m.sgrade : isArF(EXAM) ? m.agrade : m.mgrade] || '';
+  return `${isScF(EXAM) ? 'Science' : isArF(EXAM) ? 'Arabic' : 'Math'}_Grade${g}_T${m.term}${fs ? '_' + fs : ''}${$('withKey').checked ? '_withKey' : ''}`;
 }
-const mathTitle = () => { const m = EXAM.meta; return `اختبار ${isArF(EXAM) ? arSubjName(m.agrade) + ' ' + ((aspecOf(m) || {}).grade || '') : 'رياضيات ' + ((MATH_SPECS[mspecKey(m)] || {}).grade || '')} الفصل ${m.term === '2' ? 'الثاني' : 'الأول'}${$('withKey').checked ? ' مع نموذج الإجابة' : ''}`; };
+const mathTitle = () => { const m = EXAM.meta; return `اختبار ${isScF(EXAM) ? 'العلوم ' + ((scSpecOf(m) || {}).grade || '') : isArF(EXAM) ? arSubjName(m.agrade) + ' ' + ((aspecOf(m) || {}).grade || '') : 'رياضيات ' + ((MATH_SPECS[mspecKey(m)] || {}).grade || '')} الفصل ${m.term === '2' ? 'الثاني' : 'الأول'}${$('withKey').checked ? ' مع نموذج الإجابة' : ''}`; };
 
 // ----- Word -----
 // الكسر وخط الأعداد صورٌ صغيرة (تظهر صحيحة في أي برنامج)، وبقية النص قابل للتعديل
@@ -4894,6 +5378,7 @@ function mNumberLineImg() {
 }
 function mathDocx(D, ka) {
   if (isArF(EXAM)) return arDocx(D, ka);
+  if (isScF(EXAM)) return scDocx(D, ka);
   const RED = 'C00000'; const W = 10700; const SZ = 24;
   const T = (t, o = {}) => new D.TextRun({ text: t, font: 'Arial', size: o.size || SZ, sizeComplexScript: o.size || SZ, bold: o.b, boldComplexScript: o.b, color: o.red ? RED : undefined, rightToLeft: true, superScript: o.sup });
   // نص رياضي ← أجزاء: الكسر صورة، الأس مرتفع، والسالب يسار العدد (LRE…PDF)
