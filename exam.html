@@ -2259,7 +2259,7 @@ function autoBigHeadHTML(m) {
   const I = bigInfo(m); const A = (t) => art(esc(t));
   return `<div class="bh" dir="rtl"><table class="bht"><tr>
     <td class="bh1">${A('المملكة العربية السعودية')}<br>${A('وزارة التعليم')}<br>${A(I.dir)}<br>${A(I.school)}</td>
-    <td class="bh2"><img src="${LOGO}" alt=""><div class="bhf"><span></span><span>٤٠</span></div></td>
+    <td class="bh2"><img src="${LOGO}" alt=""><div class="bhf"><span></span><span>40</span></div></td>
     <td class="bh3"><table class="bhi">${[['الصف الدراسي', I.grade], ['المادة', 'اللغة الإنجليزية'], ['عدد صفحات الأسئلة', I.np], ['زمن الاختبار', I.time], ['التاريخ', I.date]].map(([a, b]) => `<tr><th>${A(a)}</th><td>${b ? A(b) : ''}</td></tr>`).join('')}</table></td></tr></table>
     <div class="bh4"><div class="bht2">${A(I.title)}</div></div>
     <table class="bhg"><tr><th colspan="2">${A('اسم الطالب')}</th><td colspan="5"></td></tr>
@@ -2497,7 +2497,7 @@ function autoBigHeadDocx(D, kids, m) {
   const info = TB([2100, 2200], [['الصف الدراسي', I.grade], ['المادة', 'اللغة الإنجليزية'], ['عدد صفحات الأسئلة', I.np], ['زمن الاختبار', I.time], ['التاريخ', I.date]].map(([a, b]) => Row([C(Pa(a, { size: 18 }), { fill: 'F2F2F2' }), C(Pa(b, { b: false, size: 18 }))], 250)));
   kids.push(TB([3700, 2200, 4400], [Row([
     C([Pa('المملكة العربية السعودية'), Pa('وزارة التعليم'), Pa(I.dir), Pa(I.school)]),
-    C([docxImg(D, LOGO, 116, 62), new D.Table({ alignment: CTR, layout: D.TableLayoutType.FIXED, width: { size: 1100, type: D.WidthType.DXA }, columnWidths: [1100], rows: [Row([C(Pa(''), {})], 380), Row([C(Pa('٤٠', { size: 24 }))], 340)] }), Pa('', { b: false, size: 4 })], { borders: NONE }),
+    C([docxImg(D, LOGO, 116, 62), new D.Table({ alignment: CTR, layout: D.TableLayoutType.FIXED, width: { size: 1100, type: D.WidthType.DXA }, columnWidths: [1100], rows: [Row([C(Pa(''), {})], 380), Row([C(Pa('40', { size: 24 }))], 340)] }), Pa('', { b: false, size: 4 })], { borders: NONE }),
     C(info, { borders: NONE }),
   ])], { borders: NONE }));
   kids.push(new D.Paragraph({ bidirectional: true, alignment: CTR, spacing: { before: 60, after: 60 }, children: [R(I.title, { size: 21 })] }));
