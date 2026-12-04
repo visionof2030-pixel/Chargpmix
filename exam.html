@@ -851,7 +851,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
 <body>
 <header class="appbar"><div class="appbar-in">
   <div class="brand"><span class="stamp" aria-hidden="true">م</span><b>مِحَكّ</b></div>
-  <a class="back" id="backEnj" href="./" hidden><i class="fas fa-arrow-right"></i><span>العودة لإنجاز</span></a>
+  <a class="back" id="backEnj" href="./?home" hidden><i class="fas fa-arrow-right"></i><span>الرئيسية</span></a>
   <button class="back" id="fbOpen" type="button" hidden style="background:none;cursor:pointer;font:inherit"><i class="fas fa-star"></i><span>رأيك</span></button>
   <button class="back" id="signOut" type="button" hidden style="background:none;cursor:pointer;font:inherit"><i class="fas fa-right-from-bracket"></i><span>خروج</span></button>
 </div></header>
@@ -1159,7 +1159,7 @@ const ENJAZ_KEY = 'sb-exulmefyudxtvybadnds-auth-token';
 const VIA_KEY = 'mihak-via-enjaz'; const OUT_KEY = 'mihak-signed-out';
 function lsFlag(k, v) { try { if (v) localStorage.setItem(k, '1'); else localStorage.removeItem(k); } catch {} }
 function lsHas(k) { try { return localStorage.getItem(k) === '1'; } catch { return false; } }
-function showBack() { const a = $('backEnj'); if (a) a.hidden = !lsHas(VIA_KEY); }
+function showBack() { const a = $('backEnj'); if (a) a.hidden = !(lsHas(VIA_KEY) || lsHas('portal-via')); }
 // يأخذ جلسة إنجاز (إن وُجدت) ويحوّلها إلى جلسة محك مستقلة دون نسخ الرموز (حتى لا يُلغي أحدهما الآخر)
 async function adoptFromEnjaz() {
   try {
@@ -1561,7 +1561,7 @@ function navInit() {
       const st = e.state;
       if (st && st.r) { // وصلنا إلى بداية محك: الخروج إلى إنجاز
         // رجوعان متتاليان خلال ٣ ثوانٍ يخرجان إلى إنجاز؛ الرجوع الواحد لا يُخرج المستخدم بالخطأ
-        if (Date.now() - NAVLAST < 3000) { NAVON = false; history.back(); } else { NAVLAST = Date.now(); history.pushState({ d: 0 }, ''); toast('اضغط «رجوع» مرة أخرى للعودة إلى إنجاز' + (EXAM ? ' (مسوّدتك محفوظة)' : ''), 3000); }
+        if (Date.now() - NAVLAST < 3000) { NAVON = false; history.back(); } else { NAVLAST = Date.now(); history.pushState({ d: 0 }, ''); toast('اضغط «رجوع» مرة أخرى للخروج' + (EXAM ? ' (مسوّدتك محفوظة)' : ''), 3000); }
         return;
       }
       const t = (st && st.d) || 0; NAVPOP = true;
