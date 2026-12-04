@@ -5391,40 +5391,42 @@ function mathReference() {
 }
 
 // ----- PDF: عبر نافذة الطباعة (تحفظ الخط العربي وترتيبه كما هو) -----
-function mathPrint() {
-  // نطبع نفس صفحات المعاينة تماماً: كل صفحة A4 كاملة بهوامشها وإطارها، و@page بلا هوامش فلا يضيف المتصفح ترويسة (العنوان والتاريخ) ولا تذييلاً (رابط الصفحة)
-  const parts = exportParts(); const css = MATH_SHEET_CSS; const g = pvGeom();
-  const title = mathTitle().replace(/^اختبار\s+/, '');
-  const fr = document.createElement('iframe'); fr.style.cssText = `position:fixed;width:${g.iw}px;height:${g.pageH}px;border:0;left:-9999px;top:0`;
-  document.body.appendChild(fr);
-  const d = fr.contentDocument; d.open();
-  const meas = parts.map((pt, i) => `<div class="pmeas" data-i="${i}" style="position:absolute;left:0;top:0;width:${g.iw}px;visibility:hidden"><div class="msheet${isPrimF(pt.f) ? ' prim' : ''}">${withForm(pt.f, () => gz(mathBody(pt.ka))).replace(/class="pbreak keypage"/g, 'class="keypage"')}</div></div>`).join('');
-  d.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(title)}</title><style>@page{size:A4;margin:0}html,body{margin:0;background:#fff}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.ppg{position:relative;width:210mm;height:296.5mm;overflow:hidden;background:#fff;break-after:page;page-break-after:always}.ppg:last-child{break-after:auto;page-break-after:auto}
-.ppgin{position:absolute;overflow:hidden}.pgfr{position:absolute;inset:0;border:1.6px solid #000;z-index:2}.pgfr.dbl{border:3px double #000}
-${css}.mframe{display:none}</style></head><body>${meas}</body></html>`);
-  d.close();
-  const old = document.title; let restored = false;
-  const restore = () => { if (!restored) { restored = true; document.title = old; } };
-  const go = () => {
-    try { document.title = title; fr.contentWindow.addEventListener('afterprint', restore); fr.contentWindow.focus(); fr.contentWindow.print(); } catch { toast('تعذّر فتح نافذة الطباعة.'); restore(); }
-    setTimeout(() => { restore(); fr.remove(); }, 60000);
-  };
-  const imgs = [...d.images];
-  Promise.race([Promise.all(imgs.map((im) => (im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; })))), new Promise((r) => setTimeout(r, 3000))]).then(() => {
-    // نفس تقسيم المعاينة: لا سؤال ينقسم بين صفحتين، وعبارة الختام واسم المعلم أسفل آخر صفحة
-    let pages = '';
-    try {
-      d.querySelectorAll('.pmeas').forEach((m) => {
-        const pt = parts[+m.dataset.i]; negFix(m); paginate(m, g.pageH);
-        const n = Math.max(1, Math.ceil((m.scrollHeight - 24) / g.pageH)); const inner = m.firstElementChild.parentElement.innerHTML;
-        for (let i = 0; i < n; i++) pages += `<div class="ppg"><div class="ppgin" style="top:${g.m[0]}mm;left:${g.m[3]}mm;width:${g.iw}px;height:${g.pageH}px"><div style="position:absolute;top:${-i * g.pageH}px;left:0;width:${g.iw}px">${inner}</div><div class="pgfr${isPrimF(pt.f) ? ' dbl' : ''}"></div></div></div>`;
-      });
-    } catch (e) { console.error(e); }
-    d.body.innerHTML = pages;
-    setTimeout(go, 250);
-  });
-  toast('اختر «حفظ بتنسيق PDF» في نافذة الطباعة، وأزل علامة «الرؤوس والتذييلات» إن ظهرت.', 6000);
+async function mathPrint() {
+  // ملف PDF يُبنى مباشرةً بنفس تقسيم المعاينة (صورة لكل صفحة A4 بإطارها): لا نافذة طباعة ولا ترويسة أو تذييل من المتصفح، ويعمل على الجوال
+  if (!EXAM) return;
+  busyBtns(true); toast('جارٍ تجهيز ملف PDF…', 8000);
+  const wrap = document.createElement('div'); wrap.style.cssText = 'position:fixed;left:0;top:0;z-index:-1;background:#fff';
+  try {
+    if (!window.html2pdf) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');
+    if (!window.html2canvas) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+    const parts = exportParts(); const g = pvGeom(); const SC = 2.2; const mm = 96 / 25.4;
+    document.body.appendChild(wrap);
+    const wait = async () => { await Promise.race([Promise.all([...wrap.querySelectorAll('img')].map((im) => (im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; })))), new Promise((r) => setTimeout(r, 4000))]); await Promise.all([...wrap.querySelectorAll('img')].map((im) => (im.decode ? im.decode().catch(() => 0) : 0))); await new Promise((r) => setTimeout(r, 250)); };
+    let pdf = null; const PW = Math.round(210 * mm * SC); const PH = Math.round(297 * mm * SC);
+    for (let pi = 0; pi < parts.length; pi++) {
+      const pt = parts[pi];
+      wrap.innerHTML = `<div class="pmeas" style="width:${g.iw}px;background:#fff"><div class="msheet${isPrimF(pt.f) ? ' prim' : ''}">${withForm(pt.f, () => gz(mathBody(pt.ka))).replace(/class="pbreak keypage"/g, 'class="keypage"')}</div></div>`;
+      await wait(); const m = wrap.firstElementChild; negFix(m); paginate(m, g.pageH);
+      const n = Math.max(1, Math.ceil((m.scrollHeight - 24) / g.pageH));
+      for (let i = 0; i < n; i++) {
+        const strip = await window.html2canvas(m, { scale: SC, useCORS: true, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0, x: 0, y: i * g.pageH, width: g.iw, height: g.pageH, windowWidth: Math.max(window.innerWidth, g.iw + 40), windowHeight: Math.ceil(g.pageH * (n + 2)) });
+        const pg = document.createElement('canvas'); pg.width = PW; pg.height = PH; const cx = pg.getContext('2d');
+        cx.fillStyle = '#fff'; cx.fillRect(0, 0, PW, PH);
+        const ox = Math.round(g.m[3] * mm * SC); const oy = Math.round(g.m[0] * mm * SC); const w = Math.round(g.iw * SC); const h = Math.round(g.pageH * SC);
+        cx.drawImage(strip, 0, 0, strip.width, strip.height, ox, oy, w, h);
+        cx.strokeStyle = '#000';
+        if (isPrimF(pt.f)) { cx.lineWidth = 1 * SC; cx.strokeRect(ox + 0.5 * SC, oy + 0.5 * SC, w - SC, h - SC); cx.strokeRect(ox + 2.5 * SC, oy + 2.5 * SC, w - 5 * SC, h - 5 * SC); }
+        else { cx.lineWidth = 1.6 * SC; cx.strokeRect(ox + 0.8 * SC, oy + 0.8 * SC, w - 1.6 * SC, h - 1.6 * SC); }
+        const img = pg.toDataURL('image/jpeg', 0.95);
+        if (!pdf) { pdf = await window.html2pdf().set({ margin: 0, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from('<div style="width:10px;height:10px"></div>', 'string').toPdf().get('pdf'); while (pdf.internal.getNumberOfPages() > 1) pdf.deletePage(pdf.internal.getNumberOfPages()); }
+        else pdf.addPage('a4', 'portrait');
+        pdf.addImage(img, 'JPEG', 0, 0, 210, 297);
+      }
+    }
+    pdf.save(mathFileBase() + '.pdf');
+    toast('تم تنزيل ملف PDF.');
+  } catch (e) { console.error(e); toast('تعذّر إنشاء ملف PDF.', 5000); }
+  finally { wrap.remove(); busyBtns(false); }
 }
 function mathFileBase() { // اسم الملف باسم المادة والصف والفصل
   const m = EXAM.meta; const fs = FORMS.length > 1 || fLetter(EXAM) !== 'A' ? exportForms().map((f) => FORM_FILE[fLetter(f)]).join('_') : '';
