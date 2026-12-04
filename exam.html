@@ -2714,6 +2714,7 @@ async function renderPreview0() {
   const imgs = [...meas.querySelectorAll('img')].map((im) => (im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; })));
   await Promise.race([Promise.all(imgs), new Promise((r) => setTimeout(r, 3000))]);
   if (seq !== PV_SEQ) { meas.remove(); return; }
+  try { negFix(meas); } catch (e) { console.error(e); }
   paginate(meas, g.pageH);
   // هامش صغير: عبارة الختام أسفل الصفحة لا تفتح صفحة فارغة
   const n = Math.max(1, Math.ceil((meas.scrollHeight - 24) / g.pageH)); const inner = meas.innerHTML; meas.remove();
@@ -4913,13 +4914,24 @@ function mathBlueprint(chs, p) {
   };
 }
 
+// السالب يسار العدد (-٧ لا ٧-): يُغلَّف في كتلة تُكتب من اليسار — للعلوم ولغتي (الرياضيات تفعلها mHTML)
+function negFix(root) {
+  const re = /(^|[\s(=،{[|×÷+;:<>≤≥])-([٠-٩٫]+)/g; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const list = []; let n;
+  while ((n = w.nextNode())) { if (!/-[٠-٩]/.test(n.data) || n.parentElement.closest('.ng,svg,style,script')) continue; list.push(n); }
+  list.forEach((t) => {
+    const txt = t.data; re.lastIndex = 0; let last = 0; let m; const f = document.createDocumentFragment();
+    while ((m = re.exec(txt))) { f.append(txt.slice(last, m.index) + m[1]); const sp = document.createElement('span'); sp.className = 'ng'; sp.textContent = '-' + m[2]; f.append(sp); last = re.lastIndex; }
+    if (last) { f.append(txt.slice(last)); t.replaceWith(f); }
+  });
+}
 // ----- النصوص الرياضية -----
 // تطبيع: أرقام هندية، فاصلة عشرية «٫»، ×، ومسافات
 function mfix(s) {
   // ‎\f و‎\t داخل JSON رمزا تحكم: «\frac» تصل «rac{» و«\times» تصل «imes» — نعيدهما
   return String(s ?? '').replace(/\\?f?rac\s*\{/g, '\\frac{').replace(/(^|[\s\t])\\?t?imes(?=[\s\d٠-٩(]|$)/g, '$1×').replace(/[۰-۹]/g, (d) => '٠١٢٣٤٥٦٧٨٩'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)]).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d])
     .replace(/([٠-٩])\.([٠-٩])/g, '$1٫$2').replace(/\*/g, '×').replace(/\\times/g, '×').replace(/\\div/g, '÷').replace(/\\le(q)?/g, '≤').replace(/\\ge(q)?/g, '≥').replace(/\\neq/g, '≠').replace(/\\sqrt/g, '√').replace(/\\pi/g, 'π')
-    .replace(/\\\(|\\\)|\$/g, '').replace(/\s+/g, ' ').trim();
+    .replace(/\\\(|\\\)|\$/g, '').replace(/\s+/g, ' ')
+    .replace(/(^|[\s(=<>≤≥،{[|×÷+;:])[−–—‐](?=[٠-٩\\√(]|[س-ي]|[a-zA-Z])/g, '$1-').trim();
 }
 // إلى HTML: الكسر \frac{a}{b} عمودي، الأس ^، والسالب يُكتب يسار العدد كما في الكتاب، والطرح «−»
 function mHTML(s) {
@@ -4929,6 +4941,8 @@ function mHTML(s) {
   h = h.replace(/\^\{([^{}]*)\}/g, '<sup>$1</sup>').replace(/\^([٠-٩a-zA-Zس-ي]+)/g, '<sup>$1</sup>');
   h = h.replace(/(^|[\s(=<>≤≥،{[|×÷+;:]|&lt;|&gt;)-(<span class="fr">.*?<\/span><\/span>)/g, '$1<span class="ng">-$2</span>');
   h = h.replace(/(^|[\s(=،{[|×÷+;:]|&lt;|&gt;|≤|≥)-([٠-٩٫]+)/g, '$1<span class="ng">-$2</span>');
+  h = h.replace(/(^|[\s(=،{[|×÷+;:]|&lt;|&gt;|≤|≥)-([س-يa-zA-Z](?![س-يa-zA-Z])(?:<sup>[^<]*<\/sup>)?)/g, '$1<span class="ng">-$2</span>');
+  h = h.replace(/(^|[\s(=،{[|×÷+;:]|&lt;|&gt;|≤|≥)-(<span class="rt">.*?<\/span><\/span>)/g, '$1<span class="ng">-$2</span>');
   return h.replace(/ - /g, ' − ');
 }
 const mText = (s) => mfix(s).replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1/$2').replace(/\^\{?([^{}\s]+)\}?/g, '^$1');
@@ -5377,21 +5391,39 @@ function mathReference() {
 
 // ----- PDF: عبر نافذة الطباعة (تحفظ الخط العربي وترتيبه كما هو) -----
 function mathPrint() {
-  const parts = exportParts(); const css = MATH_SHEET_CSS;
-  const body = `<div class="mframe${parts.some((pt) => isPrimF(pt.f)) ? ' dbl' : ''}"></div>` + parts.map((pt, i) => `<div class="msheet${isPrimF(pt.f) ? ' prim' : ''}"${i ? ' style="break-before:page"' : ''}>${withForm(pt.f, () => gz(mathBody(pt.ka)))}</div>`).join('');
-  const g = pvGeom(); const fr = document.createElement('iframe'); fr.style.cssText = `position:fixed;width:${g.iw}px;height:${g.pageH}px;border:0;left:-9999px;top:0`;
+  // نطبع نفس صفحات المعاينة تماماً: كل صفحة A4 كاملة بهوامشها وإطارها، و@page بلا هوامش فلا يضيف المتصفح ترويسة (العنوان والتاريخ) ولا تذييلاً (رابط الصفحة)
+  const parts = exportParts(); const css = MATH_SHEET_CSS; const g = pvGeom();
+  const title = mathTitle().replace(/^اختبار\s+/, '');
+  const fr = document.createElement('iframe'); fr.style.cssText = `position:fixed;width:${g.iw}px;height:${g.pageH}px;border:0;left:-9999px;top:0`;
   document.body.appendChild(fr);
   const d = fr.contentDocument; d.open();
-  d.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(mathTitle())}</title><style>@page{size:A4;margin:10mm 11mm}body{margin:0;background:#fff}${css}</style></head><body>${body}</body></html>`);
+  const meas = parts.map((pt, i) => `<div class="pmeas" data-i="${i}" style="position:absolute;left:0;top:0;width:${g.iw}px;visibility:hidden"><div class="msheet${isPrimF(pt.f) ? ' prim' : ''}">${withForm(pt.f, () => gz(mathBody(pt.ka))).replace(/class="pbreak keypage"/g, 'class="keypage"')}</div></div>`).join('');
+  d.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(title)}</title><style>@page{size:A4;margin:0}html,body{margin:0;background:#fff}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ppg{position:relative;width:210mm;height:296.5mm;overflow:hidden;background:#fff;break-after:page;page-break-after:always}.ppg:last-child{break-after:auto;page-break-after:auto}
+.ppgin{position:absolute;overflow:hidden}.pgfr{position:absolute;inset:0;border:1.6px solid #000;z-index:2}.pgfr.dbl{border:3px double #000}
+${css}.mframe{display:none}</style></head><body>${meas}</body></html>`);
   d.close();
-  const go = () => { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch { toast('تعذّر فتح نافذة الطباعة.'); } setTimeout(() => fr.remove(), 60000); };
+  const old = document.title; let restored = false;
+  const restore = () => { if (!restored) { restored = true; document.title = old; } };
+  const go = () => {
+    try { document.title = title; fr.contentWindow.addEventListener('afterprint', restore); fr.contentWindow.focus(); fr.contentWindow.print(); } catch { toast('تعذّر فتح نافذة الطباعة.'); restore(); }
+    setTimeout(() => { restore(); fr.remove(); }, 60000);
+  };
   const imgs = [...d.images];
   Promise.race([Promise.all(imgs.map((im) => (im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; })))), new Promise((r) => setTimeout(r, 3000))]).then(() => {
     // نفس تقسيم المعاينة: لا سؤال ينقسم بين صفحتين، وعبارة الختام واسم المعلم أسفل آخر صفحة
-    try { d.querySelectorAll('.msheet').forEach((sh) => paginate(sh, g.pageH)); } catch (e) { console.error(e); }
-    setTimeout(go, 150);
+    let pages = '';
+    try {
+      d.querySelectorAll('.pmeas').forEach((m) => {
+        const pt = parts[+m.dataset.i]; negFix(m); paginate(m, g.pageH);
+        const n = Math.max(1, Math.ceil((m.scrollHeight - 24) / g.pageH)); const inner = m.firstElementChild.parentElement.innerHTML;
+        for (let i = 0; i < n; i++) pages += `<div class="ppg"><div class="ppgin" style="top:${g.m[0]}mm;left:${g.m[3]}mm;width:${g.iw}px;height:${g.pageH}px"><div style="position:absolute;top:${-i * g.pageH}px;left:0;width:${g.iw}px">${inner}</div><div class="pgfr${isPrimF(pt.f) ? ' dbl' : ''}"></div></div></div>`;
+      });
+    } catch (e) { console.error(e); }
+    d.body.innerHTML = pages;
+    setTimeout(go, 250);
   });
-  toast('اختر «حفظ بتنسيق PDF» في نافذة الطباعة لتنزيل الملف.', 6000);
+  toast('اختر «حفظ بتنسيق PDF» في نافذة الطباعة، وأزل علامة «الرؤوس والتذييلات» إن ظهرت.', 6000);
 }
 function mathFileBase() { // اسم الملف بحروف لاتينية (بعض المتصفحات تتجاهل الاسم العربي للتنزيل)
   const m = EXAM.meta; const fs = FORMS.length > 1 || fLetter(EXAM) !== 'A' ? exportForms().map((f) => FORM_FILE[fLetter(f)]).join('_') : '';
@@ -5436,7 +5468,7 @@ function mathDocx(D, ka) {
   if (isArF(EXAM)) return arDocx(D, ka);
   if (isScF(EXAM)) return scDocx(D, ka);
   const RED = 'C00000'; const W = 10700; const SZ = 24;
-  const T = (t, o = {}) => new D.TextRun({ text: t, font: 'Arial', size: o.size || SZ, sizeComplexScript: o.size || SZ, bold: o.b, boldComplexScript: o.b, color: o.red ? RED : undefined, rightToLeft: true, superScript: o.sup });
+  const T = (t, o = {}) => new D.TextRun({ text: typeof t === 'string' ? t.replace(/(^|[\s(=،{[|×÷+;:<>≤≥])-([٠-٩٫]+)/g, '$1\u202A-$2\u202C') : t, font: 'Arial', size: o.size || SZ, sizeComplexScript: o.size || SZ, bold: o.b, boldComplexScript: o.b, color: o.red ? RED : undefined, rightToLeft: true, superScript: o.sup });
   // نص رياضي ← أجزاء: الكسر صورة، الأس مرتفع، والسالب يسار العدد (LRE…PDF)
   const runs = (s, o = {}) => {
     const out = []; const src = mfix(s); const re = /(-?)\\frac\{([^{}]*)\}\{([^{}]*)\}|\^\{([^{}]*)\}|\^([٠-٩a-zA-Zس-ي]+)|√\s*(?:\{([^{}]*)\}|\(([^()]*)\)|([٠-٩٫a-zA-Zء-ي]+))/g; let last = 0; let mm;
