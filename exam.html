@@ -5488,6 +5488,12 @@ function mathBlueprint(chs, p) {
   const want = p.mgraphs == null ? 3 : +p.mgraphs; const G_RE = /بياني|التمثيل|الأعمدة|القطاعات|الدائرية|بالنقاط|بالخطوط|البيانات|الوسيط|المنوال|المتوسط الحسابي|الإحصاء|تمثيل (العلاقات|المعادلات|الدوال|موقف)|الخط الرأسي|المستوى الإحداثي|النظام الإحداثي|الإحداثي|المقطع|الميل|خط الأعداد|المستقيم/;
   const cand = shuffle(M.filter((it) => G_RE.test(it.obj + ' ' + it.lesson))); const usedC = new Set();
   for (const pass of [0, 1]) for (const it of cand) { if (M.filter((x) => x.graph).length >= want) break; if (it.graph || (pass === 0 && usedC.has(it.ch))) continue; it.graph = true; usedC.add(it.ch); }
+  // رسوم تولّدها الأداة للرابع–السادس: كسور مظللة · محيط ومساحة بالأبعاد · زوايا
+  if (/^g[456]/.test(p.mgrade)) {
+    const nv = perOf(p) ? 1 : 3; let have = 0; const used = new Set();
+    const plan = [['gfrac', /الكسور|الكسر|الأعشار|الاجزاء|الأجزاء|النسب المئوية|العشرية/], ['gcirc', /محيط الدائرة/], ['gperim', /محيط|المحيط/], ['garea', /مساحة|المساحة/], ['gangle', /الزوايا|زاوية|مفردات هندسية/], ['gtri', /المثلثات|المثلث/]];
+    for (const [k, re] of shuffle(plan)) { if (have >= nv) break; const c = shuffle(M.filter((x) => !x.graph && !x.vis && !used.has(x.ch) && !(k === 'gperim' && /الدائرة/.test(x.lesson)) && re.test(x.lesson + ' ' + (k === 'gfrac' ? x.chTitle : '')))); if (!c.length) continue; c[0].vis = k; c[0].grade = p.mgrade; used.add(c[0].ch); have++; }
+  }
   return {
     cells: cells.map((x) => ({ ch: chs[x.ci].n, lv: x.lv, req: x.req, act: x.act })),
     mcq: M, tf: tf.map(mk('tf')).sort(byPos), essay: ess.map(mk('essay')).sort(byPos), mt: mt.map(mk('match')).sort(byPos),
@@ -6220,7 +6226,7 @@ async function mathExportDOCX() {
 // الذكاء الاصطناعي يصف الرسم بالأرقام (مستقيمات، قطع مكافئ، قيمة مطلقة، أشعة، نقاط، خط أعداد)،
 // والأداة ترسمه بدقة، وتحسب الإجابة بنفسها حيث يمكن (التقاطع، الميل، اختبار الخط الرأسي، عدد الحلول).
 const gWide = (g) => g && (g.type === 'bar' || g.type === 'linechart' || g.type === 'dotplot' || g.type === 'pie' || g.type === 'tally');
-const gW = (g) => (g.type === 'objs' ? (g.groups.length > 1 ? 330 : 220) : g.type === 'blocks' ? 150 : g.type === 'shape' ? 150 : g.type === 'tframe' ? (g.frames.length > 1 ? 330 : 190) : g.type === 'pnl' ? 300 : g.type === 'tally' ? 230 : gWide(g) ? 270 : g.type === 'numberline' ? 300 : 150);
+const gW = (g) => (g.type === 'objs' ? (g.groups.length > 1 ? 330 : 220) : g.type === 'blocks' ? 150 : g.type === 'shape' ? 150 : g.type === 'fcirc' || g.type === 'fgrid' ? 140 : g.type === 'fbar' ? 230 : g.type === 'angle' ? 180 : g.type === 'tri3' || g.type === 'poly' ? 210 : g.type === 'tframe' ? (g.frames.length > 1 ? 330 : 190) : g.type === 'pnl' ? 300 : g.type === 'tally' ? 230 : gWide(g) ? 270 : g.type === 'numberline' ? 300 : 150);
 const gWo = (g) => (g.type === 'numberline' ? 160 : gWide(g) ? 150 : 140);
 const gL = (v) => (v < 0 ? '\u2066-' + ARD(-v) + '\u2069' : ARD(v)); // السالب يسار العدد
 const GCOL = ['#1f6fd1', '#d1342b', '#1d8a4e', '#8a4fd1'];
@@ -6384,6 +6390,7 @@ function gSVG(g, opt = {}) {
   if (!g) return '';
   if (g.type === 'numberline') return gNumberLineSVG(g, opt);
   if (g.type === 'shape' || g.type === 'tframe' || g.type === 'pnl') return gP1SVG(g);
+  if (['fcirc', 'fbar', 'fgrid', 'angle', 'tri3', 'poly'].includes(g.type)) return gGeoSVG(g);
   if (g.type === 'objs' || g.type === 'blocks') return gObjSVG(g, opt);
   if (g.type === 'bar' || g.type === 'linechart') return gChartSVG(g, opt);
   if (g.type === 'dotplot') return gDotSVG(g, opt);
@@ -6705,8 +6712,95 @@ function gObjSVG(g, opt = {}) {
   });
   return `<svg class="mg" xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="direction:ltr"><rect width="${W}" height="${H}" fill="#fff"/>${s}</svg>`;
 }
+// رسوم الأسئلة للصفوف الرابع–السادس: كسور مظللة · أشكال بأبعادها · زوايا (تولّدها الأداة فتطابق الإجابة الرسم)
+function gGeoSVG(g) {
+  let s = ''; let W = 150; let H = 130; const K = 'stroke="#1565c0" stroke-width="2.5" stroke-linejoin="round"'; const F = 'fill="#90caf9"'; const U = (n) => ARD(n) + ' سم';
+  const wrap = () => `<svg class="mg" xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="direction:ltr"><rect width="${W}" height="${H}" fill="#fff"/>${s}</svg>`;
+  const ra = (x, y, sz = 9, dx = 1, dy = 1) => `<path d="M${x + dx * sz} ${y} L${x + dx * sz} ${y + dy * sz} L${x} ${y + dy * sz}" fill="none" stroke="#333" stroke-width="1.5"/>`;
+  if (g.type === 'fcirc') {
+    W = 140; H = 140; const cx = 70; const cy = 70; const r = 58; const d = g.d;
+    for (let i = 0; i < d; i++) { const a0 = -Math.PI / 2 + (2 * Math.PI * i) / d; const a1 = -Math.PI / 2 + (2 * Math.PI * (i + 1)) / d; const big = a1 - a0 > Math.PI ? 1 : 0; const pt = (a) => `${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`; s += d === 1 ? '' : `<path d="M${cx} ${cy} L${pt(a0)} A${r} ${r} 0 ${big} 1 ${pt(a1)} Z" fill="${i < g.n ? '#64b5f6' : '#fff'}" stroke="#1565c0" stroke-width="2"/>`; }
+    return wrap();
+  }
+  if (g.type === 'fbar') {
+    W = 230; H = 60; const w = 210 / g.d;
+    for (let i = 0; i < g.d; i++) s += `<rect x="${10 + i * w}" y="10" width="${w}" height="40" fill="${i < g.n ? '#64b5f6' : '#fff'}" stroke="#1565c0" stroke-width="2"/>`;
+    return wrap();
+  }
+  if (g.type === 'fgrid') {
+    W = 140; H = 140; const c = 12;
+    for (let i = 0; i < 100; i++) { const col = Math.floor(i / 10); const row = i % 10; s += `<rect x="${10 + col * c}" y="${10 + row * c}" width="${c}" height="${c}" fill="${i < g.n ? '#64b5f6' : '#fff'}" stroke="#78909c" stroke-width="1"/>`; }
+    s += '<rect x="10" y="10" width="120" height="120" fill="none" stroke="#1565c0" stroke-width="2.5"/>';
+    return wrap();
+  }
+  if (g.type === 'angle') {
+    W = 200; H = 110; const vx = 100; const vy = 95; const th = (g.deg * Math.PI) / 180; const L = 90; const ex = vx + L * Math.cos(th); const ey = vy - L * Math.sin(th);
+    s += `<line x1="${vx}" y1="${vy}" x2="${vx + L + 10}" y2="${vy}" stroke="#1565c0" stroke-width="3" stroke-linecap="round"/><line x1="${vx}" y1="${vy}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="#1565c0" stroke-width="3" stroke-linecap="round"/><circle cx="${vx}" cy="${vy}" r="3.5" fill="#1565c0"/>`;
+    if (g.deg === 90) s += ra(vx, vy - 14, 14, 1, 1); else s += `<path d="M${vx + 26} ${vy} A26 26 0 0 0 ${(vx + 26 * Math.cos(th)).toFixed(1)} ${(vy - 26 * Math.sin(th)).toFixed(1)}" fill="none" stroke="#e53935" stroke-width="2.5"/>`;
+    if (g.show) s += gT(vx + 46 * Math.cos(th / 2) + 4, vy - 46 * Math.sin(th / 2) + 4, ARD(g.deg) + '°', { fs: 13, b: 1 });
+    return wrap();
+  }
+  if (g.type === 'tri3') {
+    W = 210; H = 120; const a = (g.a * Math.PI) / 180; const b = (g.b * Math.PI) / 180; const AC = Math.sin(b) / Math.sin(a + b); const cx = AC * Math.cos(a); const cy = AC * Math.sin(a);
+    const k = Math.min(170 / Math.max(1, cx), 90 / cy);
+    const A = [20, 105]; const B = [20 + k, 105]; const C = [20 + cx * k, 105 - cy * k];
+    s += `<polygon points="${A} ${B} ${C.map((v) => v.toFixed(1))}" fill="#e3f2fd" ${K}/>`;
+    s += gT(A[0] + 22, A[1] - 6, ARD(g.a) + '°', { fs: 12, b: 1 }) + gT(B[0] - 22, B[1] - 6, ARD(g.b) + '°', { fs: 12, b: 1 }) + gT(C[0], C[1] + 22, '؟', { fs: 16, b: 1 });
+    return wrap();
+  }
+  // poly
+  W = 210; H = 130; const a = g.a; const b = g.b || g.a;
+  if (g.shape === 'circ') {
+    s += `<circle cx="100" cy="62" r="48" ${F} ${K}/><line x1="100" y1="62" x2="148" y2="62" stroke="#e53935" stroke-width="2.5"/><circle cx="100" cy="62" r="3" fill="#333"/>${gT(124, 50, 'نق = ' + U(a), { fs: 12, b: 1 })}`;
+    return wrap();
+  }
+  const sc = Math.min(150 / (g.shape === 'para' ? a * 1.3 : a), 80 / b); const w = a * sc; const h = b * sc; const x0 = 25; const y0 = 14;
+  if (g.shape === 'rect' || g.shape === 'square') {
+    s += `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" ${F} ${K}/>` + gT(x0 + w / 2, y0 + h + 18, U(a), { fs: 13, b: 1 }) + gT(x0 + w + 6, y0 + h / 2 + 4, U(b), { fs: 13, b: 1, a: 'end' });
+  } else if (g.shape === 'tri') {
+    const ax = x0 + w * 0.35; s += `<polygon points="${x0},${y0 + h} ${x0 + w},${y0 + h} ${ax},${y0}" ${F} ${K}/><line x1="${ax}" y1="${y0}" x2="${ax}" y2="${y0 + h}" stroke="#e53935" stroke-width="2" stroke-dasharray="5 4"/>` + ra(ax, y0 + h - 10, 10, 1, 1) + gT(x0 + w / 2, y0 + h + 18, U(a), { fs: 13, b: 1 }) + gT(ax + 5, y0 + h / 2 + 4, U(b), { fs: 13, b: 1, a: 'end' });
+  } else { // para
+    const o = w * 0.28; s += `<polygon points="${x0 + o},${y0} ${x0 + o + w},${y0} ${x0 + w},${y0 + h} ${x0},${y0 + h}" ${F} ${K}/><line x1="${x0 + o}" y1="${y0}" x2="${x0 + o}" y2="${y0 + h}" stroke="#e53935" stroke-width="2" stroke-dasharray="5 4"/>` + ra(x0 + o, y0 + h - 10, 10, 1, 1) + gT(x0 + w / 2 + o / 2, y0 + h + 18, U(a), { fs: 13, b: 1 }) + gT(x0 + o + 5, y0 + h / 2 + 4, U(b), { fs: 13, b: 1, a: 'end' });
+  }
+  return wrap();
+}
+const visOpts = (v, cands, fmt) => { const rp = (a) => a[Math.floor(Math.random() * a.length)]; const out = [v]; for (const c of shuffle(cands)) { if (out.length >= 4) break; if (c > 0 && !out.includes(c)) out.push(c); } let k = 1; while (out.length < 4) { const c = v + k++; if (c > 0 && !out.includes(c)) out.push(c); } const o = shuffle(out); void rp; return { opts: o.map(fmt), ans: o.indexOf(v) }; };
+function geoVisItem(spec) {
+  const kind = spec.vis; const rp = (a) => a[Math.floor(Math.random() * a.length)]; const title = (spec.chTitle || '') + ' ' + (spec.lesson || ''); const gr = spec.grade || '';
+  let q; let opts; let ans; let g;
+  if (kind === 'gfrac') {
+    if (/المئوية/.test(title)) { const n = rnd(1, 19) * 5; g = { type: 'fgrid', n }; q = 'ما النسبة المئوية للجزء المظلل من الشبكة؟'; const r = visOpts(n, [100 - n, n + 5, n - 5, n + 10, n * 2, n / 2 | 0], (x) => ARD(x) + '٪'); opts = r.opts; ans = r.ans; }
+    else if (/العشرية|الأعشار|الاجزاء من مئة|الأجزاء من مئة/.test(title)) {
+      const hund = /مئة|المئوية|العشرية/.test(title) && !/الأعشار/.test(title); const dec = (v, d) => ARD((v / d).toFixed(d === 10 ? 1 : 2)).replace('.', '٫');
+      if (hund) { const n = rnd(3, 97); g = { type: 'fgrid', n }; q = 'ما الكسر العشري الذي يمثله الجزء المظلل من الشبكة؟'; const r = visOpts(n, [100 - n, n + 10, n - 10, n + 1, n - 1, (n % 10) * 10 + (n / 10 | 0)], (x) => dec(x, 100)); opts = r.opts; ans = r.ans; }
+      else { const n = rnd(1, 9); g = { type: 'fbar', n, d: 10 }; q = 'ما الكسر العشري الذي يمثله الجزء المظلل؟'; const r = visOpts(n, [10 - n, n + 1, n - 1, n + 2], (x) => dec(x, 10)); opts = r.opts; ans = r.ans; }
+    } else {
+      const d = rnd(3, 10); const n = rnd(1, d - 1); const circ = d <= 8 && Math.random() < 0.55; g = circ ? { type: 'fcirc', n, d } : { type: 'fbar', n, d };
+      q = 'ما الكسر الذي يمثله الجزء المظلل في الصورة؟'; const fr = (a, b) => `\\frac{${ARD(a)}}{${ARD(b)}}`; const set = [fr(n, d)]; [fr(d - n, d), fr(n, d - 1 > n ? d - 1 : d + 1), fr(n + 1 < d ? n + 1 : n - 1 || 2, d), fr(n, d + 1), fr(d, n)].forEach((x) => { if (set.length < 4 && !set.includes(x)) set.push(x); });
+      const o = shuffle(set); opts = o; ans = o.indexOf(fr(n, d));
+    }
+  } else if (kind === 'gperim') {
+    const sq = Math.random() < 0.3; const a = rnd(3, 14); const b = sq ? a : rnd(2, 12); const v = 2 * (a + b); g = { type: 'poly', shape: sq ? 'square' : 'rect', a, b };
+    q = sq ? 'ما محيط المربع في الصورة؟' : 'ما محيط المستطيل في الصورة؟'; const r = visOpts(v, [a * b, a + b, 2 * a + b, a + 2 * b, v + 2, v - 2, 4 * a], (x) => ARD(x) + ' سم'); opts = r.opts; ans = r.ans;
+  } else if (kind === 'gcirc') {
+    const rr = rnd(2, 10); const v = Math.round(6.28 * rr * 100); g = { type: 'poly', shape: 'circ', a: rr }; q = 'ما محيط الدائرة في الصورة؟ (π = ٣٫١٤)'; const f = (x) => ARD((x / 100).toFixed(2).replace(/\.?0+$/, '')).replace('.', '٫') + ' سم';
+    const r = visOpts(v, [Math.round(3.14 * rr * 100), Math.round(3.14 * rr * rr * 100), Math.round(6.28 * rr * 100) + 628, Math.round(6.28 * (rr + 1) * 100)], f); opts = r.opts; ans = r.ans;
+  } else if (kind === 'garea') {
+    const tri = /^g6/.test(gr) ? rp(['tri', 'para']) : rp(['rect', 'square', 'rect']); const a = rnd(3, 14); let b = tri === 'square' ? a : rnd(2, 12);
+    if (tri === 'tri' && (a * b) % 2) b += 1; const v = tri === 'tri' ? (a * b) / 2 : a * b; g = { type: 'poly', shape: tri, a, b };
+    const nm = { tri: 'المثلث', para: 'متوازي الأضلاع', rect: 'المستطيل', square: 'المربع' }[tri]; q = `ما مساحة ${nm} في الصورة؟`;
+    const r = visOpts(v, [a * b, tri === 'tri' ? a + b : 2 * (a + b), v + a, v - b, tri === 'tri' ? a * b : (a * b) / 2 | 0, 2 * (a + b)], (x) => ARD(x) + ' سم٢'); opts = r.opts; ans = r.ans;
+  } else if (kind === 'gangle') {
+    const T = { 'حادة': rnd(2, 8) * 10, 'قائمة': 90, 'منفرجة': rnd(11, 16) * 10, 'مستقيمة': 180 }; const k = rp(['حادة', 'قائمة', 'منفرجة', 'حادة', 'منفرجة']); g = { type: 'angle', deg: T[k], show: false };
+    q = 'ما نوع الزاوية في الصورة؟'; const o = ['حادة', 'قائمة', 'منفرجة', 'مستقيمة']; opts = o; ans = o.indexOf(k);
+  } else { // gtri
+    const a = rnd(3, 11) * 5; const b = rnd(3, 11) * 5; const v = 180 - a - b; g = { type: 'tri3', a, b }; q = 'ما قياس الزاوية المجهولة (؟) في المثلث؟'; const r = visOpts(v, [a + b, 90 - a, 180 - a, 180 - b, v + 10, v - 10, v + 5], (x) => ARD(x) + '°'); opts = r.opts; ans = r.ans;
+  }
+  return { ...spec, kind: 'mcq', q, options: opts, ans, g, og: null, verify: '', gok: true, warn: false, why: '', fixed: false, vis: kind, nocorrect: false };
+}
 // فقرة اختيار برسم تولّدها الأداة بنفسها: عدّ · مقارنة · جمع بالصور · قيمة منزلية
 function primVisItem(spec) {
+  if (/^g[a-z]/.test(spec.vis)) return geoVisItem(spec);
   const kind = spec.vis; const icons = Object.keys(OBJ_ICON); const rp = (a) => a[Math.floor(Math.random() * a.length)]; const ic = rp(icons); const T4 = (c, w) => { const out = new Set([c]); let g = 0; while (out.size < 4 && g++ < 60) { const v = c + rp([-2, -1, 1, 2, 3, -3]); if (v >= 0 && v <= w) out.add(v); } let k = 0; while (out.size < 4) out.add(c + 4 + k++); return shuffle([...out]); };
   const title = spec.chTitle || ''; let q; let opts; let ans; let g;
   if (kind === 'count') {
