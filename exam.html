@@ -879,16 +879,16 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
     <section id="setup">
       <div class="intro">
         <h1>اختبار جديد، <u>جاهز للطباعة</u></h1>
-        <p>حدّد المادة والصف والوحدات، ونجهّز لك ورقة كاملة بتوزيع الدرجات المعتمد ونموذج إجابتها.</p>
+        <p>تُعدّ الاختبارات <b>وفق جدول المواصفات</b> المعتمد. حدّد المادة والصف والوحدات، ونجهّز لك ورقة كاملة بتوزيع الدرجات ونموذج إجابتها.</p>
       </div>
 
       <div class="card">
         <div class="ch"><span class="n">١</span><div><b>المادة</b><small>اختر المادة أولاً، فتتبعها لغة رأس الورقة وحقولها.</small></div></div>
         <label class="f" style="max-width:460px">المادة<select id="subjSel">
-          <option value="en">اللغة الإنجليزية — وفق جدول المواصفات</option>
-          <option value="math">الرياضيات — وفق جدول المواصفات</option>
-          <option value="ar">لغتي — وفق جدول المواصفات</option>
-          <option value="sc">العلوم — وفق جدول المواصفات</option>
+          <option value="en">اللغة الإنجليزية</option>
+          <option value="math">الرياضيات</option>
+          <option value="ar">لغتي</option>
+          <option value="sc">العلوم</option>
           <option disabled>الدراسات الإسلامية — قريباً</option>
           <option disabled>الدراسات الاجتماعية — قريباً</option>
           <option disabled>المهارات الرقمية — قريباً</option>
@@ -916,7 +916,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
         <div id="covBox" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
           <img id="covThumb" alt="" style="display:none;height:110px;border:1px solid var(--bd,#ccc);border-radius:6px;background:#fff">
           <div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:200px">
-            <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sec" id="covUp">رفع كليشة</button><button type="button" class="btn sec" id="covDel" style="display:none">حذف الكليشة</button></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sec" id="covUp">رفع كليشة</button><button type="button" class="btn sec" id="covEdit" style="display:none">تعديل بيانات الكليشة</button><button type="button" class="btn sec" id="covDel" style="display:none">حذف الكليشة</button></div>
             <label style="display:none;gap:8px;align-items:center;font-size:14px" id="covUseL"><input type="checkbox" id="useCover"> استخدام الكليشة في هذا الاختبار (تحلّ محل رأس الورقة المدمج)</label>
             <small class="muted" id="covMsg"></small>
           </div>
@@ -1459,14 +1459,58 @@ function selectedUnits() {
 const COV_K = 'enjaz_cover_v1';
 function coverGet() { const c = lsGet(COV_K); return c && c.img ? c : null; }
 function coverOn() { const u = $('useCover'); return !!(u && u.checked && coverGet()); }
+const coverNone = () => !!(EXAM && EXAM.cvMode === 'none' && !coverOn());
+const coverAny = () => coverOn() || coverNone();
 function coverHTML() {
-  const c = coverGet(); const g = pvGeom();
-  return `<div class="covpg" style="height:${g.pageH}px;display:flex;align-items:center;justify-content:center;overflow:hidden;break-inside:avoid"><img src="${c.img}" alt="" style="max-width:100%;max-height:100%;object-fit:contain"></div>`;
+  if (!coverOn()) return '';
+  const g = pvGeom();
+  return `<div class="covpg" style="height:${g.pageH}px;display:flex;align-items:center;justify-content:center;overflow:hidden;break-inside:avoid"><img src="${coverSrc()}" alt="" style="max-width:100%;max-height:100%;object-fit:contain"></div>`;
+}
+// ----- تعبئة حقول الكليشة من بيانات الاختبار (تغطية القيمة القديمة بلون الخلفية وكتابة الجديدة) -----
+const COV_FT = [['yearL', 'العام الدراسي + الرقم'], ['year', 'الرقم فقط (مثل ١٤٤٨هـ)'], ['termL', 'الفصل الدراسي والدور'], ['term', 'الفصل الدراسي'], ['round', 'الدور'], ['grade', 'الصف / المستوى'], ['subject', 'المادة'], ['time', 'الزمن'], ['qn', 'عدد الأسئلة'], ['m1', 'درجة السؤال ١'], ['m2', 'درجة السؤال ٢'], ['m3', 'درجة السؤال ٣'], ['m4', 'درجة السؤال ٤'], ['m5', 'درجة السؤال ٥'], ['m6', 'درجة السؤال ٦'], ['mT', 'مجموع الدرجات']];
+const covDig = (t, lat) => { const a = String(t).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)); return lat ? a : ARD(a); };
+function covVals(lat) {
+  const ex = EXAM; if (!ex) return {};
+  const m = ex.meta; const sum = (l) => (l || []).reduce((a, x) => a + (+x.mk || 0), 0);
+  let grade = ''; let subj = ''; let secs = [];
+  if (isArF(ex)) { grade = (aspecOf(m) || {}).grade; subj = arSubjName(m.agrade); secs = ((ex.ar && ex.ar.Q) || []).map((q) => +q.mk || 0); }
+  else if (isScF(ex)) { grade = (scSpecOf(m) || {}).grade; subj = 'العلوم'; secs = ((ex.sc && ex.sc.Q) || []).map((q) => +q.mk || 0); }
+  else if (isMathF(ex)) { grade = (MATH_SPECS[mspecKey(m)] || {}).grade; subj = 'رياضيات'; secs = mSecOrder(ex).map((k) => sum(ex[k])); }
+  else return {};
+  const yr = String(m.year || '').trim(); const term = m.term === '2' ? 'الثاني' : 'الأول'; const rd = roundAr(m).replace('الدور ', '');
+  const o = { yearL: 'العام الدراسي ' + yr + 'هـ', year: yr + 'هـ', termL: `الفصل الدراسي (${term}) الدور (${rd})`, term, round: rd, grade: grade || '', subject: subj, time: hasAr(m.time) ? m.time : 'ساعتان ونصف', qn: String(secs.length) };
+  secs.forEach((v, i) => { if (i < 6) o['m' + (i + 1)] = String(v); });
+  o.mT = String(secs.reduce((a, b) => a + b, 0));
+  return o;
+}
+let COV_IM = null; let COV_IM_SRC = ''; const COV_CACHE = { k: '', u: '' };
+function covPreload() { const c = coverGet(); if (!c) { COV_IM = null; return; } if (COV_IM_SRC !== c.img) { COV_IM_SRC = c.img; COV_IM = new Image(); COV_IM.src = c.img; } }
+function coverSrc() {
+  const c = coverGet(); if (!c) return '';
+  if (!c.fields || !c.fields.length || !EXAM) return c.img;
+  covPreload(); if (!COV_IM || !COV_IM.complete || !COV_IM.naturalWidth) return c.img;
+  const vals = covVals(); const key = JSON.stringify([vals, c.fields, c.img.length]);
+  if (COV_CACHE.k === key) return COV_CACHE.u;
+  const W = COV_IM.naturalWidth; const H = COV_IM.naturalHeight; const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(COV_IM, 0, 0);
+  c.fields.forEach((f) => {
+    const raw = vals[f.t]; if (raw == null || raw === '') return;
+    const x = Math.round(f.x * W); const y = Math.round(f.y * H); const w = Math.round(f.w * W); const h = Math.round(f.h * H); if (w < 4 || h < 4) return;
+    let bg = [255, 255, 255];
+    try { const pts = [[2, 2], [w - 3, 2], [2, h - 3], [w - 3, h - 3]].map(([a, b]) => cx.getImageData(Math.min(W - 1, x + a), Math.min(H - 1, y + b), 1, 1).data); bg = pts.sort((a, b) => (b[0] + b[1] + b[2]) - (a[0] + a[1] + a[2]))[0]; } catch {}
+    cx.fillStyle = `rgb(${bg[0]},${bg[1]},${bg[2]})`; cx.fillRect(x, y, w, h);
+    const txt = covDig(raw, f.lat !== false); const bold = f.b ? 'bold ' : '';
+    let fs = Math.floor(h * 0.78); cx.direction = 'rtl'; cx.textBaseline = 'middle';
+    for (; fs > 8; fs--) { cx.font = `${bold}${fs}px "Segoe UI",Tahoma,Arial,sans-serif`; if (cx.measureText(txt).width <= w - 6) break; }
+    cx.fillStyle = '#000'; cx.textAlign = f.al === 'l' ? 'left' : f.al === 'c' ? 'center' : 'right';
+    cx.fillText(txt, f.al === 'l' ? x + 3 : f.al === 'c' ? x + w / 2 : x + w - 3, y + h / 2 + fs * 0.05);
+  });
+  const u = cv.toDataURL('image/jpeg', 0.92); COV_CACHE.k = key; COV_CACHE.u = u; return u;
 }
 function covUI(sp) {
   const c = coverGet(); const th = $('covThumb');
   th.style.display = c ? '' : 'none'; if (c) th.src = c.img;
-  $('covDel').style.display = c ? '' : 'none'; $('covUseL').style.display = c ? 'flex' : 'none';
+  $('covDel').style.display = c ? '' : 'none'; $('covEdit').style.display = c ? '' : 'none'; covPreload(); $('covUseL').style.display = c ? 'flex' : 'none';
   $('covMsg').textContent = c ? 'الكليشة: ' + (c.name || '') : '';
   if (!c) $('useCover').checked = false;
 }
@@ -1501,6 +1545,7 @@ function covInit(sp) {
   $('useCover').checked = !!sp.cover; $('useCover').onchange = savePrefs;
   covUI();
   $('covUp').onclick = () => $('coverFile').click();
+  $('covEdit').onclick = covEditor;
   $('covDel').onclick = () => { try { localStorage.removeItem(COV_K); } catch {} $('useCover').checked = false; covUI(); savePrefs(); toast('حُذفت الكليشة.'); };
   $('coverFile').onchange = async (e) => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -1512,15 +1557,82 @@ function covInit(sp) {
       if (ext === 'pdf' || f.type === 'application/pdf') r = await covFromPdf(f);
       else if (ext === 'docx') r = await covFromDocx(f);
       else { const u = URL.createObjectURL(f); try { r = await covImgToDataUrl(u, 1500); } finally { URL.revokeObjectURL(u); } }
-      if (!lsSet(COV_K, { img: r.img, w: r.w, h: r.h, name: n })) { toast('تعذّر حفظ الكليشة على الجهاز (المساحة ممتلئة).', 5000); return; }
-      $('useCover').checked = true; covUI(); savePrefs(); toast('تمت إضافة الكليشة وستظهر كأول صفحة.');
+      if (!lsSet(COV_K, { img: r.img, w: r.w, h: r.h, name: n, fields: [] })) { toast('تعذّر حفظ الكليشة على الجهاز (المساحة ممتلئة).', 5000); return; }
+      $('useCover').checked = true; covUI(); savePrefs(); toast('تمت إضافة الكليشة. اضغط «تعديل بيانات الكليشة» لتحديث العام والفصل وغيرها تلقائياً.', 6000);
     } catch (err) { console.error(err); toast('تعذّر قراءة الملف. جرّب صورة أو PDF آخر.', 5000); }
   };
 }
 // Word: الكليشة صفحة كاملة ثم فاصل صفحة في الفقرة نفسها
 function coverDocx(D, k) {
-  const c = coverGet(); const u8 = b64u8(c.img); const mw = 640, mh = 930; const r = Math.min(mw / c.w, mh / c.h);
+  if (!coverOn()) return;
+  const c = coverGet(); const u8 = b64u8(coverSrc()); const mw = 640, mh = 930; const r = Math.min(mw / c.w, mh / c.h);
   k.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, spacing: { before: 0, after: 0 }, children: [new D.ImageRun({ data: u8, transformation: { width: Math.round(c.w * r), height: Math.round(c.h * r) } }), new D.PageBreak()] }));
+}
+
+// ----- محرّر حقول الكليشة: يحدّد المعلم مواضع العام والفصل… مرة واحدة -----
+function covEditor() {
+  const c = coverGet(); if (!c) return;
+  const ov = document.createElement('div'); ov.id = 'covEd';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(20,25,20,.72);overflow:auto;padding:12px;direction:rtl';
+  ov.innerHTML = `<div style="max-width:760px;margin:0 auto;background:#fffdf8;border-radius:14px;padding:14px;box-shadow:0 8px 40px rgba(0,0,0,.35)">
+    <div style="font-weight:800;font-size:17px;margin-bottom:4px">تعديل بيانات الكليشة</div>
+    <div style="font-size:13px;color:#555;line-height:1.8;margin-bottom:10px">ارسم مستطيلاً بإصبعك أو الفأرة فوق كل نص تريد تحديثه تلقائياً (العام، الفصل، المادة…)، ثم اختر نوعه من القائمة. سيُغطّى النص القديم ويُكتب مكانه ما يناسب الاختبار. تفعل هذا مرة واحدة فقط وتُحفظ على هذا الجهاز.</div>
+    <div id="covWrap" style="position:relative;touch-action:none;user-select:none;border:1px solid #ccc;background:#fff;line-height:0"><img id="covEdImg" src="${c.img}" style="width:100%;display:block" draggable="false"></div>
+    <div id="covCtl" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px"></div>
+    <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-start"><button type="button" class="btn" id="covEdOk">حفظ</button><button type="button" class="btn sec" id="covEdCancel">إلغاء</button></div>
+    <div style="font-size:12px;color:#777;margin-top:8px">ملاحظة: يختلف خط الأرقام المكتوبة قليلاً عن خط الكليشة، ولا يمكن تحديث الجدول المعقّد تلقائياً إلا بتحديد خلاياه خلية خلية.</div></div>`;
+  document.body.appendChild(ov);
+  const wrap = ov.querySelector('#covWrap'); const ctl = ov.querySelector('#covCtl');
+  let fields = JSON.parse(JSON.stringify(c.fields || [])); let sel = -1;
+  const boxes = () => { wrap.querySelectorAll('.cvb').forEach((x) => x.remove()); fields.forEach((f, i) => { const d = document.createElement('div'); d.className = 'cvb'; d.dataset.i = i; d.style.cssText = `position:absolute;left:${f.x * 100}%;top:${f.y * 100}%;width:${f.w * 100}%;height:${f.h * 100}%;border:2px solid ${i === sel ? '#0a7' : '#d33'};background:${i === sel ? 'rgba(0,170,120,.18)' : 'rgba(220,50,50,.12)'};box-sizing:border-box;font-size:10px;line-height:1.2;color:#000;overflow:hidden`; d.textContent = (COV_FT.find((t) => t[0] === f.t) || [])[1] || ''; wrap.appendChild(d); }); };
+  const ctls = () => {
+    if (sel < 0 || !fields[sel]) { ctl.innerHTML = '<span style="color:#666">اختر مستطيلاً أو ارسم مستطيلاً جديداً.</span>'; return; }
+    const f = fields[sel];
+    ctl.innerHTML = `<select id="cfT">${COV_FT.map((t) => `<option value="${t[0]}"${t[0] === f.t ? ' selected' : ''}>${t[1]}</option>`).join('')}</select>
+      <select id="cfD"><option value="1"${f.lat !== false ? ' selected' : ''}>أرقام إنجليزية 1448</option><option value="0"${f.lat === false ? ' selected' : ''}>أرقام عربية ١٤٤٨</option></select>
+      <select id="cfA"><option value="r"${f.al !== 'l' && f.al !== 'c' ? ' selected' : ''}>محاذاة يمين</option><option value="c"${f.al === 'c' ? ' selected' : ''}>وسط</option><option value="l"${f.al === 'l' ? ' selected' : ''}>يسار</option></select>
+      <label><input type="checkbox" id="cfB"${f.b ? ' checked' : ''}> غامق</label><button type="button" class="btn sec" id="cfX">حذف المستطيل</button>`;
+    ctl.querySelector('#cfT').onchange = (e) => { f.t = e.target.value; boxes(); };
+    ctl.querySelector('#cfD').onchange = (e) => { f.lat = e.target.value === '1'; };
+    ctl.querySelector('#cfA').onchange = (e) => { f.al = e.target.value; };
+    ctl.querySelector('#cfB').onchange = (e) => { f.b = e.target.checked; };
+    ctl.querySelector('#cfX').onclick = () => { fields.splice(sel, 1); sel = -1; boxes(); ctls(); };
+  };
+  let st = null; let tmp = null;
+  const pos = (e) => { const r = wrap.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; };
+  wrap.onpointerdown = (e) => { const hit = e.target.closest('.cvb'); if (hit) { sel = +hit.dataset.i; boxes(); ctls(); return; } st = pos(e); wrap.setPointerCapture(e.pointerId); tmp = document.createElement('div'); tmp.style.cssText = 'position:absolute;border:2px dashed #06c;background:rgba(0,100,255,.12)'; wrap.appendChild(tmp); };
+  wrap.onpointermove = (e) => { if (!st) return; const q = pos(e); const x = Math.min(st[0], q[0]); const y = Math.min(st[1], q[1]); tmp.style.left = x * 100 + '%'; tmp.style.top = y * 100 + '%'; tmp.style.width = Math.abs(q[0] - st[0]) * 100 + '%'; tmp.style.height = Math.abs(q[1] - st[1]) * 100 + '%'; };
+  wrap.onpointerup = (e) => { if (!st) return; const q = pos(e); tmp.remove(); tmp = null; const x = Math.min(st[0], q[0]); const y = Math.min(st[1], q[1]); const w = Math.abs(q[0] - st[0]); const h = Math.abs(q[1] - st[1]); st = null; if (w > 0.02 && h > 0.008) { const used = new Set(fields.map((f) => f.t)); const nt = (COV_FT.find((t) => !used.has(t[0])) || COV_FT[0])[0]; fields.push({ t: nt, x, y, w, h, lat: true, al: 'r', b: false }); sel = fields.length - 1; boxes(); ctls(); } };
+  const close = () => ov.remove();
+  ov.querySelector('#covEdCancel').onclick = close;
+  ov.querySelector('#covEdOk').onclick = () => { const cur = coverGet(); if (cur) { cur.fields = fields; lsSet(COV_K, cur); } close(); covUI(); renderPreviewIfOpen(); toast(fields.length ? 'حُفظت حقول الكليشة وستتحدث تلقائياً مع كل اختبار.' : 'لا توجد حقول مُحدَّدة.'); };
+  boxes(); ctls();
+}
+function renderPreviewIfOpen() { try { if ($('pv').classList.contains('open')) renderPreview(); } catch {} }
+// ----- عند الطباعة دون كليشة مرفوعة: يختار المعلم ما يناسبه -----
+function coverGateNeeded() { return !!(EXAM && isMathF(EXAM) && !coverOn() && !EXAM.cvMode); }
+function coverGate() {
+  if (!coverGateNeeded()) return Promise.resolve(true);
+  return new Promise((res) => {
+    const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(20,25,20,.6);display:flex;align-items:center;justify-content:center;padding:14px;direction:rtl';
+    const opt = (id, ttl, dsc) => `<button type="button" id="${id}" style="display:block;width:100%;text-align:right;border:1.5px solid #cfd8cf;background:#fff;border-radius:12px;padding:12px 14px;margin-top:10px;cursor:pointer"><b style="display:block;font-size:15px;color:#164f3a">${ttl}</b><span style="display:block;font-size:13px;color:#666;line-height:1.7;margin-top:3px">${dsc}</span></button>`;
+    ov.innerHTML = `<div style="max-width:440px;width:100%;background:#fffdf8;border-radius:16px;padding:18px;box-shadow:0 10px 50px rgba(0,0,0,.35)">
+      <div style="font-weight:800;font-size:18px;color:#164f3a">قبل الطباعة: ماذا نفعل بكليشة الورقة؟</div>
+      <div style="font-size:13px;color:#666;line-height:1.7;margin-top:4px">لم تضف كليشة خاصة بمدرستك. اختر ما يناسبك:</div>
+      ${opt('cgKeep', 'الإبقاء على الكليشة الحالية', 'تبقى ترويسة الورقة المدمجة (الوزارة والمدرسة والاسم وجدول الدرجات) في أعلى الصفحة الأولى.')}
+      ${opt('cgNone', 'حذف الكليشة وإضافتها لاحقاً في المدرسة', 'تُطبع الأسئلة فقط وتبدأ من أعلى الصفحة الأولى، لتضع كليشة مدرستك عند التصوير.')}
+      ${opt('cgAdd', 'إضافة كليشتي الآن', 'ارفع كليشتك (PDF أو Word أو صورة) لتكون الصفحة الأولى.<br><small style="color:#a15a00">تنبيه: قد تختلف بيانات الكليشة (توزيع الأسئلة والدرجات وغيرها) عن هذا الاختبار، فراجعها بعد إضافتها.</small>')}
+      <div style="text-align:left;margin-top:12px"><button type="button" id="cgCancel" style="border:0;background:none;color:#777;cursor:pointer;font-size:13px">إلغاء</button></div></div>`;
+    document.body.appendChild(ov);
+    const done = (ok) => { ov.remove(); res(ok); };
+    ov.querySelector('#cgKeep').onclick = () => { EXAM.cvMode = 'keep'; saveDraft(); done(true); };
+    ov.querySelector('#cgNone').onclick = () => { EXAM.cvMode = 'none'; saveDraft(); renderPreviewIfOpen(); done(true); };
+    ov.querySelector('#cgAdd').onclick = () => {
+      const f = $('coverFile'); const once = () => { f.removeEventListener('change', once); setTimeout(() => { if (coverOn()) { renderPreviewIfOpen(); done(false); toast('تمت إضافة الكليشة. اضغط التنزيل مرة أخرى بعد مراجعتها.', 6000); } }, 3000); };
+      f.addEventListener('change', once); ov.remove(); f.click(); res(false);
+    };
+    ov.querySelector('#cgCancel').onclick = () => done(false);
+  });
 }
 function initUI() {
   const sp = lsGet(PREF_KEY) || {};
@@ -1574,8 +1686,9 @@ function initUI() {
   $('newBtn').onclick = () => showStep(1);
   $('pvBtn').onclick = openPreview;
   $('pvClose').onclick = closePreview;
-  $('pdfBtn').onclick = $('pvPdf').onclick = exportPDF;
-  $('docBtn').onclick = $('pvDoc').onclick = exportDOCX;
+  const gated = (fn) => async () => { if (await coverGate()) fn(); };
+  $('pdfBtn').onclick = $('pvPdf').onclick = gated(exportPDF);
+  $('docBtn').onclick = $('pvDoc').onclick = gated(exportDOCX);
   $('copyBtn').onclick = $('pvCopy').onclick = copyExam;
   $('withKey').onchange = () => { $('pvKey').checked = $('withKey').checked; if ($('pv').classList.contains('open')) renderPreview(); };
   $('pvKey').onchange = () => { $('withKey').checked = $('pvKey').checked; renderPreview(); };
@@ -4047,7 +4160,7 @@ async function arReview(ex, p) {
 }
 const arText = (it) => it.stem || it.s || it.q || it.text || it.word || '';
 function arHistPush(f) { if (!isArF(f)) return; divRecord(arItems(f).filter((x) => x.kind !== 'hand'), arText); const t = f.ar.Q[0] && f.ar.Q[0].parts[0] && f.ar.Q[0].parts[0].title; if (t) { const c = divCur(); c.titles = [t, ...c.titles].slice(0, 20); divSave(); } }
-function arSub(p) { const s = aspecOf(p); return `لغتي · ${s ? s.grade : ''} · الفصل ${p.term === '2' ? 'الثاني' : 'الأول'} · ${AR_MODELS[arModelOf(p)] || ''} · وفق جدول المواصفات`; }
+function arSub(p) { const s = aspecOf(p); return `لغتي · ${s ? s.grade : ''} · الفصل ${p.term === '2' ? 'الثاني' : 'الأول'} · ${AR_MODELS[arModelOf(p)] || ''}`; }
 function arNewExam(p, letter) { return { v: 1, subj: 'ar', meta: { ...p, tmpl: 'ar', form: letter }, ar: { Q: arPlan(p) }, mcq: [], tf: [], essay: [] }; }
 const arAvoid = (forms) => ({ read: forms.map((F) => (F.ar && F.ar.Q[0] && F.ar.Q[0].parts[0].title) || '').filter(Boolean), mcq: forms.flatMap((F) => arItems(F).filter((x) => x.kind === 'mcq').map((x) => x.stem)).slice(0, 40), tf: forms.flatMap((F) => arItems(F).filter((x) => x.kind === 'tf').map((x) => x.s)).slice(0, 30), do: forms.flatMap((F) => arItems(F).filter((x) => x.kind === 'do').map((x) => x.s)).slice(0, 30) });
 async function arGenerate() {
@@ -4145,7 +4258,7 @@ function arCoverage() {
 
 // ----- الورقة -----
 function arHeaderHTML(m, ka) {
-  if (coverOn()) return ka ? '<div class="mkey">نموذج الإجابة</div>' : coverHTML();
+  if (coverAny()) return ka ? '<div class="mkey">نموذج الإجابة</div>' : coverHTML();
   const spec = aspecOf(m) || {}; const yr = ARD(String(m.year || '').trim()); const tm = hasAr(m.time) ? m.time : arPrimG(m.agrade) ? 'ساعتان ونصف' : 'ساعتان';
   const Q = (EXAM.ar && EXAM.ar.Q) || [];
   return `${ka ? '<div class="mkey">نموذج الإجابة</div>' : ''}<table class="mh"><tr>
@@ -4393,7 +4506,7 @@ function arDocx(D, ka) {
   gap(80);
   const Q = EXAM.ar.Q;
   k.push(Tb([600, 2900, 900, 1150, 1650, 1150, 1150, 1200], [R(['س', arModelOf(m) === 'A' ? 'المهارة' : 'السؤال', 'الدرجة', 'الدرجة بالأرقام', 'الدرجة بالأحرف', 'المصحح', 'المراجع', 'المدقق'].map((x) => B(x, { fill: 'EEEEEE' }))), ...Q.map((q, i) => R([B(ARD(i + 1)), C(P([T(arModelOf(m) === 'A' ? q.skill : q.t, { size: 20 })], { after: 0 })), B(ARD(q.mk)), E(), E(), E(), E(), E()], { h: 380 })), R([C(P([T('المجموع النهائي', { b: true, size: 20 })], { align: CEN, after: 0 }), { span: 2 }), B('٤٠'), E(), E(), E(), E(), E()], { h: 380 })]));
-  if (coverOn() && !ka) { k.length = 0; coverDocx(D, k); }
+  if (coverAny() && !ka) { k.length = 0; coverDocx(D, k); }
   const qhead = (t, mk) => { gap(160); k.push(Tb([8500, 1100, 1100], [R([C(P([T(t, { b: true })], { after: 0, keep: true }), { borders: NONE }), C(P('', { after: 0 })), C(P([T(mk, { b: true })], { align: CEN, after: 0 }))])])); gap(60); };
   const mcqs = (items) => items.forEach((it, i) => {
     const n = it.options.length; const cw = Math.floor(W / n);
@@ -4794,7 +4907,7 @@ function scCoverage() {
 
 // ----- الورقة -----
 function scHeaderHTML(m, ka) {
-  if (coverOn()) return ka ? '<div class="mkey">نموذج الإجابة</div>' : coverHTML();
+  if (coverAny()) return ka ? '<div class="mkey">نموذج الإجابة</div>' : coverHTML();
   const s = scSpecOf(m) || {}; const yr = ARD(String(m.year || '').trim()); const tm = hasAr(m.time) ? m.time : 'ساعتان';
   const Q = (EXAM.sc && EXAM.sc.Q) || [];
   return `${ka ? '<div class="mkey">نموذج الإجابة</div>' : ''}<table class="mh"><tr>
@@ -4908,7 +5021,7 @@ function scDocx(D, ka) {
   gap(60);
   const Q = EXAM.sc.Q;
   k.push(Tb([1100, 900, 1300, 2000, 1800, 1800, 1800], [R(['السؤال', 'الدرجة', 'بالأرقام', 'بالأحرف', 'المصحح', 'المراجع', 'المدقق'].map((x) => B(x, { fill: 'EEEEEE', size: 22 }))), ...Q.map((q, i) => R([B(AR_ORD[i], { size: 22 }), B(ARD(q.mk), { size: 22 }), E(), E(), E(), E(), E()], { h: 360 })), R([B('المجموع', { size: 22 }), B('٤٠', { size: 22 }), E(), E(), E(), E(), E()], { h: 360 })]));
-  if (coverOn() && !ka) { k.length = 0; coverDocx(D, k); }
+  if (coverAny() && !ka) { k.length = 0; coverDocx(D, k); }
   const qhead = (t, mk) => { gap(140); k.push(Tb([8500, 1100, 1100], [R([C(P([T(t, { b: true })], { after: 0, keep: true }), { borders: NONE }), C(P('', { after: 0 })), C(P([T(mk, { b: true })], { align: CEN, after: 0 }))])])); gap(40); };
   const cell = (t, o = {}) => C(P([T(String(t ?? ''), { red: o.red, b: o.b, size: o.size })], { align: o.al || CEN, after: 0 }), { fill: o.fill });
   Q.forEach((q) => {
@@ -5352,7 +5465,7 @@ async function mathRun(ex, bp, avoid, onProg) {
   st.review = 'ok'; onProg && onProg(st);
   return errors;
 }
-function mathSub(p, chs) { const s = mspecOf(p); return `رياضيات · ${s ? s.grade : ''} · الفصل ${p.term === '2' ? 'الثاني' : 'الأول'} · ${ARD(chs.length)} فصول (${chs.map((c) => ARD(c.n)).join('، ')}) · وفق جدول المواصفات`; }
+function mathSub(p, chs) { const s = mspecOf(p); return `رياضيات · ${s ? s.grade : ''} · الفصل ${p.term === '2' ? 'الثاني' : 'الأول'} · ${ARD(chs.length)} فصول (${chs.map((c) => ARD(c.n)).join('، ')})`; }
 async function mathGenerate() {
   const p = prefs(); const chs = selectedChapters();
   if (!mspecOf(p)) { toast('لا يتوفر جدول مواصفات لهذا الصف والفصل'); return; }
@@ -5518,7 +5631,7 @@ document.addEventListener('input', (e) => { // معاينة فورية للنص 
 const hasAr = (s) => /[؀-ۿ]/.test(s || '') && !/[A-Za-z]/.test(s || ''); // عربي خالص (لا كلمة إنجليزية في ورقة عربية)
 const mDir = (m) => dirPhrase(dirCity(m.directorate), 'math') || 'إدارة التعليم في ..................';
 function mathHeaderHTML(m, ka) {
-  if (coverOn()) return ka ? '<div class="mkey">نموذج الإجابة</div>' : coverHTML();
+  if (coverAny()) return ka ? '<div class="mkey">نموذج الإجابة</div>' : coverHTML();
   const s = MATH_SPECS[mspecKey(m)] || {}; const yr = ARD(String(m.year || '').trim());
   const tm = hasAr(m.time) ? m.time : 'ساعتان ونصف';
   return `${ka ? '<div class="mkey">نموذج الإجابة</div>' : ''}<table class="mh"><tr>
@@ -5716,7 +5829,7 @@ function mathDocx(D, ka) {
   const B = (t) => Cc(P([T(t, { b: true })], { align: CEN, after: 0 })); const E = (o = {}) => Cc(P('', { after: 0 }), o);
   k.push(Tb([1300, 850, 1300, 1700, 1100, 1700, 1050, 1700], [R([B('الدرجة رقمًا'), B('٤٠'), B('الدرجة كتابة'), E(), B('المصحح'), E(), B('المراجع'), E()], { h: 420 }), R([E({ span: 4 }), B('التوقيع'), E(), B('التوقيع'), E()], { h: 420 })]));
   k.push(gap(160)); k.push(Tb([1300, 5300, 1700, 2400], [R([B('الاسم :'), E(), B('رقم الجلوس :'), E()], { h: 420 })]));
-  if (coverOn() && !ka) { k.length = 0; coverDocx(D, k); }
+  if (coverAny() && !ka) { k.length = 0; coverDocx(D, k); }
   if (isPrimF(EXAM)) { mathDocxPrim(D, ka, k, { T, runs, P, Cc, Tb, R, gap, CEN, W, NONE }); if (ka) k.push(...mathRefDocx(D, T, runs, P, Cc, Tb, R)); return k; }
   const qhead = (t, mk) => { k.push(gap(220)); k.push(Tb([8500, 1100, 1100], [R([Cc(P([T(t, { b: true })], { after: 0, keep: true }), { borders: NONE }), Cc(P('', { after: 0 })), Cc(P([T(mk, { b: true })], { align: CEN, after: 0 }))])])); k.push(gap(80)); };
   const sum = (l) => l.reduce((a, x) => a + x.mk, 0);
