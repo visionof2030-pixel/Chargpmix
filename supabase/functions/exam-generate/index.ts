@@ -614,6 +614,20 @@ async function callGemini(prompt: string, deadlineMs: number, temp = 0.9, used?:
   return null;
 }
 
+// وضع «التبسيط الشديد جدًا»: يُضاف لكل المواد فوق أي مستوى صعوبة، ولا يغيّر سلّم الصعوبة نفسه
+const SIMPLE_GEN = `
+
+⚠️ تعليمات إضافية حاسمة — وضع «تبسيط شديد جدًا» (تتقدّم على أي تعليمة أخرى عن الصعوبة، دون الخروج عن هدف الدرس المحدد):
+- كل فقرة بفكرة واحدة وخطوة واحدة فقط، وبأقصر صياغة ممكنة (٨ كلمات أو أقل في السؤال) وبكلمات يومية بسيطة جدًا.
+- الإجابة الصحيحة واضحة ومباشرة من نص الدرس نفسه، دون أي حيلة أو نفي أو مقارنة أو استنتاج.
+- المشتتات بعيدة جدًا عن الإجابة وواضحة الخطأ لمن درس الدرس ولو قليلًا.
+- في الحساب: أعداد صغيرة جدًا (١٠ فأقل ما أمكن) ونتائج صحيحة موجبة، وبلا كسور أو سالب أو عشري إلا إن كان هو موضوع الدرس نفسه وبأبسط صورة؛ وفقرات المقال مطلوب واحد قصير بخطوة واحدة.
+- ممنوع الأسئلة الطويلة أو متعددة الخطوات أو التي تحتاج استدلالًا أو تعليلًا مركبًا، ولا تذكر في أي مكان أن الأسئلة مبسطة أو لفئة معينة.
+For English items apply the same idea: one step, sentences of 5–7 words, only the most frequent unit words, one obvious clue, clearly wrong distractors.`;
+const SIMPLE_REV = `
+
+ملاحظة للمراجِع: الاختبار مبسّط للغاية عن قصد؛ لا ترفض فقرة لأنها سهلة جدًا، وارفضها فقط إن كانت خاطئة أو ملتبسة أو خارج الدرس. / The test is intentionally very simple: do NOT reject an item for being too easy; reject only if it is wrong, ambiguous or outside the lesson.`;
+
 const handleRequest = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS_HEADERS });
   if (req.method !== "POST") return jsonResponse({ detail: "Method not allowed" }, 405);
@@ -648,6 +662,7 @@ const handleRequest = async (req: Request): Promise<Response> => {
     prompt = specs.length ? buildPrompt(section, h, specs, ctx) : null;
   }
   if (!prompt) return jsonResponse({ detail: "Bad request", code: "bad_request" }, 400);
+  if (ctx.simple === true) prompt += /_review$/.test(section) ? SIMPLE_REV : SIMPLE_GEN;
   if (!GEMINI_KEYS.length) return jsonResponse({ failed: true, reason: "not_configured" });
 
   // رد غير صالح؟ نعيد فوراً بمفتاح آخر (حتى ٣ محاولات ضمن المهلة)
