@@ -1493,20 +1493,21 @@ function cov1HTML(v) {
   <table class="c1m"><tr><td colspan="7" class="h">بيان تقدير الدرجات</td></tr>
   <tr><td rowspan="2" class="q h">رقم السؤال<small>(الدرجة)</small></td><td colspan="2" class="h">الدرجة المستحقة</td><td colspan="2" class="h">المصحح</td><td colspan="2" class="h">المراجع</td></tr>
   <tr><td class="h">رقماً</td><td class="h">كتابة</td><td class="h">الاسم</td><td class="h">التوقيع</td><td class="h">الاسم</td><td class="h">التوقيع</td></tr>
-  ${rows}<tr><td class="q">المجموع<small>(${ARD(v.total)})</small></td><td></td><td></td><td class="l" colspan="2">جمعه: ${me}</td><td class="l" colspan="2">راجعه:</td></tr>
+  ${rows}<tr style="height:${rh}"><td class="q">المجموع<small>(${ARD(v.total)})</small></td><td></td><td></td><td class="l" colspan="2">جمعه: ${me}</td><td class="l" colspan="2">راجعه:</td></tr>
   <tr class="tall"><td class="q">الدرجة بعد المراجعة</td><td colspan="2"></td><td class="l" colspan="4">التوقيع:</td></tr></table></div>`;
 }
 function cov2HTML(v) {
   const me = CV.me && v.teacher ? cvE(v.teacher) : '';
   const ord = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن'];
-  const rows = v.secs.map((mk, i) => `<tr><td class="q">${ord[i] || ARD(i + 1)}<small>(${ARD(mk)} درجة)</small></td><td></td><td></td><td class="nm">${me}</td><td></td></tr>`).join('');
+  const rh = (100 / (v.secs.length + 3.2)).toFixed(2) + '%';
+  const rows = v.secs.map((mk, i) => `<tr style="height:${rh}"><td class="q">${ord[i] || ARD(i + 1)}<small>(${ARD(mk)} درجة)</small></td><td></td><td></td><td class="nm">${me}</td><td></td></tr>`).join('');
   return `<div class="cv cv2">
   <div class="c2b"><img src="${COV_IMG.bsm}" alt=""></div>
   <div class="c2box"><div class="r"><img class="kg" src="${COV_IMG.kg}" alt=""><br>وزارة التعليم<br>${cvE(v.dir)}<br><b>${cvE(v.school) || '....................'}</b></div><div class="c"><img src="${LOGO}" alt=""></div><div class="l"><img src="${COV_IMG.v30}" alt=""></div></div>
   <table class="c2n"><tr><td class="k">اسم الطالب</td><td></td></tr></table>
   <table class="c2i"><tr><td class="k">الصف الدراسي</td><td class="k">المادة</td><td class="k">عدد صفحات الأسئلة</td><td class="k">زمن الاختبار</td><td class="k">التاريخ</td></tr><tr><td>${cvE(v.grade)}</td><td>${cvE(v.subj)}</td><td class="cvqp">${v.qp}</td><td>${cvE(v.time)}</td><td>&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;/ ${v.yr}هـ</td></tr></table>
   <div class="c2m"><div class="t">أسئلة اختبار الفصل الدراسي ${v.term} (الدور ${v.round}) لعام ${v.yr}هـ</div>
-  <div class="bd"><table><tr><td rowspan="2" class="k">الأسئلة</td><td colspan="2" class="k">الدرجة</td><td rowspan="2" class="k">المعلم المصحح وتوقيعه</td><td rowspan="2" class="k">المراجع وتوقيعه</td></tr><tr><td class="k">رقماً</td><td class="k">كتابة</td></tr>${rows}<tr><td class="q">المجموع<small>(${ARD(v.total)})</small></td><td></td><td></td><td></td><td></td></tr></table>
+  <div class="bd"><table><tr style="height:1px"><td rowspan="2" class="k">الأسئلة</td><td colspan="2" class="k">الدرجة</td><td rowspan="2" class="k">المعلم المصحح وتوقيعه</td><td rowspan="2" class="k">المراجع وتوقيعه</td></tr><tr style="height:1px"><td class="k">رقماً</td><td class="k">كتابة</td></tr>${rows}<tr style="height:${rh}"><td class="q">المجموع<small>(${ARD(v.total)})</small></td><td></td><td></td><td></td><td></td></tr></table>
   <ul><li>استفتح بالبسملة والدعاء بالتيسير والتوفيق من الله.</li><li>ثق بنفسك وعقلك وأنك قادر على الحل.</li><li>الكتابة بالقلم لون أزرق في ورقة الإجابة.</li></ul></div></div></div>`;
 }
 const COV_CSS = `.cv{direction:rtl;font-family:inherit;color:#000;box-sizing:border-box;padding:6px 4px;height:100%;display:flex;flex-direction:column;gap:12px}
@@ -1514,10 +1515,10 @@ const COV_CSS = `.cv{direction:rtl;font-family:inherit;color:#000;box-sizing:bor
 .c1top{display:flex;align-items:center;justify-content:space-between;border:1.4px solid #000;padding:8px 10px}.c1top .r,.c1top .l{font-size:13px;line-height:1.9;width:36%}.c1top .l{text-align:right}.c1top .c{text-align:center}.c1top img{height:62px}
 .c1band{display:flex;border:1.4px solid #000;background:#c6e0b4;font-weight:700;font-size:15px}.c1band span{padding:6px 10px;border-left:1.4px solid #000;text-align:center}.c1band .b{flex:1;font-weight:700}.c1band .a{color:#c00000}.c1band .n{width:90px;border-left:0}
 .c1t td.k{width:50%;font-weight:600}.c1t td{height:28px}.c1n td{height:34px}.c1n td.k{width:15%;font-weight:600}.c1n td.s{width:15%}.c1n td.sv{width:20%}
-.c1m td.h{font-weight:600;background:#fff}.c1m td.q{width:11%;font-weight:600}.c1m td{height:34px}.c1m tr.sp{display:none}.c1m td.l{text-align:right}.c1m tr.tall td{height:64px}.c1m td.nm{font-size:12px}
-.cv2{gap:10px}.c2b{text-align:center}.c2b img{height:62px}.c2box{display:flex;align-items:center;justify-content:space-between;border:1.4px solid #000;padding:8px 12px}.c2box .r{font-size:13px;line-height:1.9;width:38%;text-align:right}.c2box .kg{height:22px}.c2box .c img{height:60px}.c2box .l{width:32%;text-align:left}.c2box .l img{height:72px}
+.c1m td.h{font-weight:600;background:#fff}.c1m td.q{width:11%;font-weight:600}.c1m td{height:34px}.c1m tr.sp{display:none}.c1m td.l{text-align:right}.c1m tr.tall td{height:64px}.c1m td.nm{font-size:15px;font-weight:700}
+.cv2{gap:10px;border:4px double #000;padding:10px 12px;height:calc(100% - 6px)}.c2b{text-align:center}.c2b img{height:62px}.c2box{display:flex;align-items:center;justify-content:space-between;border:1.4px solid #000;padding:8px 12px}.c2box .r{font-size:13px;line-height:1.9;width:38%;text-align:right}.c2box .kg{height:22px}.c2box .c img{height:60px}.c2box .l{width:32%;text-align:left}.c2box .l img{height:72px}
 .c2n td{height:42px}.c2n td.k{width:16%;font-weight:700;font-size:16px}.c2i td.k,.c2m td.k{background:#dbe5f1;font-weight:700}.c2i td{height:34px}
-.c2m{border:1.4px solid #000;flex:1;display:flex;flex-direction:column}.c2m .t{background:#dbe5f1;font-weight:800;font-size:16px;text-align:center;padding:10px;border-bottom:1.4px solid #000}.c2m .bd{display:flex;gap:10px;padding:10px;flex:1}.c2m .bd table{width:62%;align-self:flex-start}.c2m .bd td{height:44px}.c2m .bd td.q{font-weight:700}.c2m .bd td.nm{font-size:12px}.c2m ul{flex:1;margin:0;padding:10px 14px 0 0;font-size:13px;line-height:2;text-align:right}`;
+.c2m{border:1.4px solid #000;flex:1;display:flex;flex-direction:column}.c2m .t{background:#dbe5f1;font-weight:800;font-size:16px;text-align:center;padding:10px;border-bottom:1.4px solid #000}.c2m .bd{display:flex;gap:10px;padding:10px;flex:1}.c2m .bd table{width:66%;align-self:stretch}.c2m .bd td{height:44px}.c2m .bd td.q{font-weight:700}.c2m .bd td.nm{font-size:15px;font-weight:700}.c2m ul{flex:1;margin:0;padding:10px 14px 0 0;font-size:13px;line-height:2;text-align:right}`;
 function coverHTML() {
   if (!coverOn()) return '';
   const g = pvGeom();
