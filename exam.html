@@ -2791,12 +2791,26 @@ function paginate(root, pageH) {
     const r = el.getBoundingClientRect(); const b0 = base();
     const top = r.top - b0; let bot = r.bottom - b0; const rem = top % pageH;
     // عنوان السؤال لا يبقى وحده أسفل الصفحة: يُحسب مع أول كتلة بعده
-    if ((el.classList.contains('pqh') || el.classList.contains('mqh')) && el.nextElementSibling) { const nb = el.nextElementSibling.getBoundingClientRect(); if (nb.height < pageH / 3) bot = Math.max(bot, nb.bottom - b0); }
+    // (كل العناوين تلازم ما بعدها: إن لم تتسع أول كتلة تحتها في الصفحة انتقل العنوان معها)
+    if (el.matches('.pqh, .mqh, .qhead, .ash')) {
+      let nx = el.nextElementSibling;
+      for (let k = 0; nx && k < 2; k++) {
+        const nb = nx.getBoundingClientRect(); if (nb.bottom - b0 - top > pageH - 14) break;
+        bot = Math.max(bot, nb.bottom - b0);
+        if (!nx.matches('.xqt')) break; nx = nx.nextElementSibling;
+      }
+    }
     let pad = 0;
     if (el.classList.contains('keypage')) { if (rem > 14) pad = pageH - rem + 6; }
     else if (el.classList.contains('endsig') || el.classList.contains('mend') || el.classList.contains('pend')) { // أسفل الصفحة الحالية، أو أسفل التالية إن لم يتسع
-      const h = r.height + (el.classList.contains('endsig') ? 14 : 40); // هامش أمان حتى لا تنتقل للصفحة التالية عند الطباعة
-      pad = rem + h <= pageH ? pageH - rem - h : (pageH - rem) + (pageH - h);
+      const gap = el.classList.contains('endsig') ? 14 : 18; // هامش أمان حتى لا تنتقل للصفحة التالية عند الطباعة
+      let h = r.height + gap;
+      if (rem < 40 && top > pageH / 2) { el.style.display = 'none'; return; } // وقعت وحدها في أول صفحة جديدة: تُحذف
+      if (rem + h > pageH) { // لا تتسع: نضغطها في سطر واحد، فإن لم تتسع تُحذف بدل صفحة فيها هذا السطر وحده
+        el.classList.add('cmp'); h = el.getBoundingClientRect().height + gap;
+        if (rem + h > pageH) { el.style.display = 'none'; return; }
+      }
+      pad = pageH - rem - h;
     }
     else if (bot - top <= pageH - 6 && Math.floor(top / pageH) !== Math.floor((bot - 1) / pageH)) pad = pageH - rem + 6;
     if (pad > 0) { const d = document.createElement('div'); d.style.height = pad + 'px'; el.parentNode.insertBefore(d, el); }
@@ -6251,6 +6265,7 @@ const MATH_SHEET_CSS = `
 .msheet .mes .sp{height:118px}.msheet .mes .sp.s{height:64px}
 .msheet .mka{color:#c00000;font-weight:700}.msheet .mes .st{margin:4px 18px;line-height:1.9}
 .msheet .mend{text-align:center;font-weight:700;margin:16px 0 4px}
+.mend.cmp,.pend.cmp,.endsig.cmp{font-size:.82em;margin-top:2px;margin-bottom:0;padding-top:0;padding-bottom:0}.mend.cmp br{display:none}
 .msheet .ng{unicode-bidi:isolate;direction:ltr;display:inline-block}
 .msheet .fr,.mpv .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;font-size:.92em;margin:0 2px}
 .msheet .fr span:first-child,.mpv .fr span:first-child{border-bottom:1.3px solid currentColor;padding:0 3px}
