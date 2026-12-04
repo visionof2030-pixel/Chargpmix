@@ -913,7 +913,8 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
 
       <div class="card">
         <div class="ch"><span class="n">★</span><div><b>كليشة الغلاف (اختياري)</b><small>صفحة أولى مستقلة قبل الأسئلة، وتحلّ محل ترويسة الورقة المدمجة. تُحفظ على هذا الجهاز.</small></div></div>
-        <div class="seg" id="covSeg"><button type="button" data-v="" class="on">بدون</button><button type="button" data-v="b1">كليشة ١</button><button type="button" data-v="b2">كليشة ٢</button><button type="button" data-v="up">كليشتي</button></div>
+        <div class="seg" id="covSeg"><button type="button" data-v="" class="on">الترويسة الأصلية</button><button type="button" data-v="none">بلا ترويسة</button><button type="button" data-v="b1">كليشة ١</button><button type="button" data-v="b2">كليشة ٢</button><button type="button" data-v="up">كليشتي</button></div>
+        <small class="muted" id="covHint" style="display:block;margin-top:8px"></small>
         <div id="covBuiltBox" style="display:none;margin-top:12px"><button type="button" class="btn sec" id="covPv">معاينة الكليشة</button>
           <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-top:10px"><input type="checkbox" id="covMe"> اكتب اسمي (المعلم) مكان المصحح</label>
           <small class="muted" style="display:block;margin-top:6px">تتحدّث بيانات الكليشة (العام والفصل والمادة والزمن وتوزيع الدرجات) تلقائياً مع كل اختبار.</small></div>
@@ -966,7 +967,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
           <label class="switch" style="margin-top:6px"><input type="checkbox" id="spic" checked><span class="tg"></span><span>صور في بعض أسئلة الاختيار من متعدد</span></label>
           <div class="hint" style="margin-top:8px">كل فقرة مرتبطة بفصل ودرس وهدف ومستوى من جدول المواصفات، ومبنية على ملخص الدرس ومفرداته من كتاب الطالب، والمسائل تُحسب نواتجها آلياً، وكل إجابة تُراجَع مرة ثانية، ونموذج الإجابة يتضمن جدول الوزن النسبي والمخطط التفصيلي.</div></div>
         <div id="arWrap" hidden><div class="lbl2">نموذج الاختبار</div>
-          <div class="seg big" id="amodel"><button data-v="A" class="on"><b>النموذج الأول — حسب المهارات</b><small>ستة أسئلة بدرجات جدول المواصفات: الفهم، الصنف، الوظيفة، الأسلوب، الإملاء، الخط</small></button><button data-v="T" hidden><b>النموذج الثاني — ثلاثة أسئلة</b><small>فهم المقروء والأسلوب · الظاهرة الإملائية والصنف · الوظيفة النحوية والرسم الكتابي (كنماذج الرابع–السادس)</small></button><button data-v="B"><b>النموذج الثاني — حسب الأسئلة</b><small>فهم المقروء ١٠ · اختر ١٢ · صح وخطأ ٦ · أجب حسب المطلوب والإملاء ١٠ · خط الرقعة ٢</small></button></div>
+          <div class="seg big" id="amodel"><button data-v="A" class="on"><b>النموذج الأول — حسب المهارات</b><small>ستة أسئلة بدرجات جدول المواصفات: الفهم، الصنف، الوظيفة، الأسلوب، الإملاء، الخط</small></button><button data-v="T" hidden><b>النموذج الثاني — ثلاثة أسئلة</b><small>فهم المقروء والأسلوب · الظاهرة الإملائية والصنف · الوظيفة النحوية والرسم الكتابي (كنماذج الرابع–السادس)</small></button><button data-v="B"><b>النموذج الثاني — حسب الأسئلة</b><small>فهم المقروء ١٠ · اختر ١٢ · صح وخطأ ٦ · أجب حسب المطلوب والإملاء ١٠ · خط الرقعة ٢</small></button><button data-v="C"><b>نموذج ٣ صفحات A3</b><small>٣٠ سؤال اختيار من متعدد (نص ولغة)، ثم صح وخطأ (٧)، ثم الرسم الكتابي (٣). بلا ترويسة مدمجة ويُطبع بالكليشة ٢ على ٣ صفحات</small></button></div>
           <div class="hint" id="arHint">كل فقرة مرتبطة بمكوّن ودرس وهدف ومستوى من جدول المواصفات، ونص القراءة جديد من محاور كتاب الطالب، وكل إجابة تُراجَع مرة ثانية، ونموذج الإجابة يتضمن المرجعية.</div></div>
         <div id="tmplWrap"><div class="lbl2">قالب الأسئلة</div>
         <div class="seg big" id="tmpl">
@@ -1469,7 +1470,7 @@ const saveCV = () => lsSet(COV_SEL_K, CV);
 function coverGet() { const c = lsGet(COV_K); return c && c.img ? c : null; }
 const coverBuilt = () => CV.sel === 'b1' || CV.sel === 'b2';
 const coverOn = () => coverBuilt() || (CV.sel === 'up' && !!coverGet());
-const coverNone = () => !!(EXAM && EXAM.cvMode === 'none' && !coverOn());
+const coverNone = () => !coverOn() && CV.sel === 'none';
 const coverAny = () => coverOn() || coverNone();
 // بيانات الكليشة من الاختبار (أو من الإعدادات الحالية قبل التوليد)
 function covData() {
@@ -1591,6 +1592,7 @@ function covUI() {
   $('covBuiltBox').style.display = coverBuilt() ? 'block' : 'none';
   $('covUpBox').style.display = CV.sel === 'up' ? 'block' : 'none';
   $('covMe').checked = !!CV.me;
+  $('covHint').textContent = { '': 'تُطبع ترويسة الورقة المدمجة كما هي.', none: 'تُطبع الأسئلة فقط لتضع كليشة مدرستك عند التصوير.', b1: '', b2: '', up: '' }[CV.sel] || '';
   const th = $('covThumb'); th.style.display = c ? '' : 'none'; if (c) th.src = c.img;
   $('covDel').style.display = c ? '' : 'none';
   $('covMsg').textContent = c ? 'الكليشة: ' + (c.name || '') : 'لم ترفع كليشة بعد.';
@@ -1628,7 +1630,7 @@ function covInit() {
 }
 function renderPreviewIfOpen() { try { if ($('pv').classList.contains('open')) renderPreview(); } catch {} }
 // ----- عند الطباعة دون كليشة: يختار المعلم ما يناسبه -----
-function coverGateNeeded() { return !!(EXAM && !coverOn() && !EXAM.cvMode); }
+function coverGateNeeded() { return false; } // الاختيار صار مسبقاً من أزرار الكليشة
 function coverGate() {
   if (!coverGateNeeded()) return Promise.resolve(true);
   return new Promise((res) => {
@@ -1681,7 +1683,7 @@ function initUI() {
   $('sdiag').checked = sp.sdiag !== false; $('sdiag').onchange = savePrefs; $('spic').checked = sp.spic !== false; $('spic').onchange = savePrefs;
   $('stmpl').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('stmpl').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); savePrefs(); subjUI(); });
   if (sp.model) document.querySelectorAll('#amodel button').forEach((b) => b.classList.toggle('on', b.dataset.v === sp.model));
-  $('amodel').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('amodel').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); savePrefs(); });
+  $('amodel').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('amodel').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); if (b.dataset.v === 'C' && !coverOn()) { CV.sel = 'b2'; saveCV(); covUI(); } savePrefs(); });
   $('mchs').addEventListener('change', mchsUI);
   $('mAll').onclick = () => { const all = [...document.querySelectorAll('#mchs input')]; const v = !all.every((x) => x.checked); all.forEach((x) => { x.checked = v; }); mchsUI(); };
   { const st = document.createElement('style'); st.textContent = MATH_SHEET_CSS; document.head.appendChild(st); }
@@ -3982,7 +3984,7 @@ const AR_THEMES = {
   m2: ['التقنيات الحديثة ووسائل الاتصال وآدابها', 'القيم والأخلاق (الصدق، الأمانة، آداب الضيافة)', 'أعلام سابقون من الصحابة والقادة'],
   m3: ['الحقوق والواجبات (حقوق ذوي الإعاقة، حقوق المرضى)', 'أعلام معاصرون من المملكة', 'الأمن والازدهار والعمل التطوعي'],
 };
-const AR_MODELS = { A: 'النموذج الأول', B: 'النموذج الثاني — حسب الأسئلة', T: 'النموذج الثاني' };
+const AR_MODELS = { A: 'النموذج الأول', B: 'النموذج الثاني — حسب الأسئلة', T: 'النموذج الثاني', C: 'نموذج ٣ صفحات A3' };
 const arPrimG = (g) => /^[gp]/.test(g || '');
 const arModelOf = (p) => (arPrimG(p.agrade) ? (p.model === 'B' ? 'T' : p.model === 'T' ? 'T' : 'A') : (p.model === 'T' ? 'B' : p.model || 'A'));
 const AR_ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع'];
@@ -4119,6 +4121,12 @@ function arPlan(p) {
   if (model === 'T') { // ثلاثة أسئلة (نماذج الرابع–السادس)
     const groups = [['read', 'style'], ['spell', 'cls'], ['gram', 'hand']];
     groups.forEach((g) => { const parts = g.flatMap((c) => compParts(c, 3).map((pt, i) => ({ ...pt, head: i ? pt.head : `${AR_COMP[c]}: ${pt.head}` }))); const mk = g.reduce((a, c) => a + M(c), 0); if (mk) Q.push({ skill: g.filter((c) => M(c)).map((c) => AR_COMP[c]).join(' · '), mk, parts }); });
+  } else if (model === 'C') { // نموذج ٣ صفحات A3: ٣٠ اختيار من متعدد (نص + لغة) ثم صح وخطأ ثم الرسم الكتابي
+    const m = arSplit(spec, AR_LANG, 20); const its = []; AR_LANG.forEach((c) => { for (let i = 0; i < m[c]; i++) its.push(S(c, 'mcq', 1, 4)); });
+    Q.push({ skill: 'اقرأ النص الآتي ثم اختر الإجابة الصحيحة لكل فقرة', mk: 30, parts: [readPart(10, 4), { kind: 'mcq', head: 'اختر الإجابة الصحيحة فيما يلي:', nopts: 4, items: its }] });
+    const t = arSplit(spec, AR_LANG, 7); const tf = []; AR_LANG.forEach((c) => { for (let i = 0; i < t[c]; i++) tf.push(S(c, 'tf')); });
+    Q.push({ skill: 'صح أم خطأ', mk: 7, parts: [{ kind: 'tf', head: 'ضع علامة ( ✓ ) أمام العبارة الصحيحة وعلامة ( ✗ ) أمام العبارة الخاطئة:', items: tf }] });
+    Q.push({ skill: 'الرسم الكتابي', mk: 3, parts: handParts(1).map((pt) => ({ ...pt, items: [{ ...pt.items[0], mk: 3 }] })) });
   } else if (model === 'B') {
     Q.push({ skill: 'فهم المقروء', mk: 10, parts: [readPart(10, 3)] });
     const m = arSplit(spec, AR_LANG, 12); const its = []; AR_LANG.forEach((c) => { for (let i = 0; i < m[c]; i++) its.push(S(c, 'mcq', 1, 3)); });
@@ -4337,6 +4345,7 @@ function arCoverage() {
 
 // ----- الورقة -----
 function arHeaderHTML(m, ka) {
+  if (arModelOf(m) === 'C') return ka ? '<div class="mkey">نموذج الإجابة</div>' : coverAny() ? coverHTML() : '';
   if (coverAny()) return ka ? '<div class="mkey">نموذج الإجابة</div>' : coverHTML();
   const spec = aspecOf(m) || {}; const yr = ARD(String(m.year || '').trim()); const tm = hasAr(m.time) ? m.time : arPrimG(m.agrade) ? 'ساعتان ونصف' : 'ساعتان';
   const Q = (EXAM.ar && EXAM.ar.Q) || [];
@@ -4361,15 +4370,17 @@ function arMcqTable(items, n0, ka) {
   }).join('');
 }
 function arBody(ka) {
-  const m = EXAM.meta; let h = arHeaderHTML(m, ka);
-  EXAM.ar.Q.forEach((q) => {
-    h += mQH(`${q.t} : ${q.skill}`, mDeg(q.mk));
+  const m = EXAM.meta; let h = arHeaderHTML(m, ka); const C3 = arModelOf(m) === 'C';
+  if (C3) h += '<div class="arc3">';
+  EXAM.ar.Q.forEach((q, qi) => {
+    if (C3 && qi === 1 && !ka) h += '<div class="keypage pgb"></div>';
+    h += mQH(`${q.t} : ${q.skill}`, mDeg(q.mk)); let n0 = 0;
     q.parts.forEach((pt, pi) => {
-      const L = q.parts.length > 1 ? `${'أبجدهوزحطيك'[pi]}) ` : '';
+      const L = q.parts.length > 1 && !C3 ? `${'أبجدهوزحطيك'[pi]}) ` : '';
       if (pt.kind === 'read') {
         h += `<div class="ahd">${L}${pt.head}</div><div class="apas">${pt.title ? `<div class="t">${esc(pt.title)}</div>` : ''}${(pt.paras || []).map((x) => `<p>${esc(x)}</p>`).join('')}</div>`;
-        h += arMcqTable(pt.items, 0, ka);
-      } else if (pt.kind === 'mcq') h += `<div class="ahd">${L}${pt.head}</div>${arMcqTable(pt.items, 0, ka)}`;
+        h += arMcqTable(pt.items, n0, ka); n0 += pt.items.length;
+      } else if (pt.kind === 'mcq') { h += `<div class="ahd">${L}${pt.head}</div>${arMcqTable(pt.items, n0, ka)}`; n0 += pt.items.length; }
       else if (pt.kind === 'tf') h += `<div class="ahd">${L}${pt.head}</div><table class="mtf">${pt.items.map((t, i) => `<tr><td class="n">${ARD(i + 1)}-</td><td>${esc(t.s)}${ka && !t.ans && t.fix ? ` <span class="mka">( الصواب: ${esc(t.fix)} )</span>` : ''}</td><td class="a${ka ? ' mka' : ''}">${ka ? (t.ans ? '✓' : '✗') : ''}</td></tr>`).join('')}</table>`;
       else if (pt.kind === 'do') h += `<div class="ahd">${L}${pt.head}</div>${pt.items.map((it, i) => `<div class="ado"><div>${ARD(i + 1)}- ${esc(it.s)} <b class="ains">( ${esc(it.ins)} )</b></div>${ka ? `<div class="mka">${esc(it.answer)}</div>` : '<div class="aln"></div>'}</div>`).join('')}`;
       else if (pt.kind === 'dict') h += `<div class="keep"><div class="ahd">${L}${pt.head}</div>${ka ? `<div class="mka adict">${esc(pt.items[0].text)}</div>` : '<div class="aln"></div>'.repeat(5)}</div>`;
@@ -4378,6 +4389,7 @@ function arBody(ka) {
     });
   });
   h += '<div class="mend">انتهت الأسئلة &nbsp;&nbsp; مع تمنياتي لكم بالتوفيق والنجاح' + (m.teacher && hasAr(m.teacher) ? `<br>المعلم: ${esc(m.teacher)}` : '') + '</div>';
+  if (C3) h += '</div>';
   if (ka) h += arReference();
   return h;
 }
@@ -4553,6 +4565,7 @@ function arPartDocx(D, pt, ka, h) {
 const AR_SHEET_CSS = `
 .msheet table.ag{margin-top:8px}.msheet table.ag th,.msheet table.ag td{font-size:11pt;height:26px;text-align:right}.msheet table.ag th{background:#eee;text-align:center}
 .msheet .ahd{font-weight:700;margin:8px 0 6px}
+.msheet .arc3{font-size:12.5px}.msheet .arc3 .mqh{margin:8px 0 4px}.msheet .arc3 .ahd{margin:5px 0 4px}.msheet .arc3 .apas{line-height:1.7;padding:6px 10px;margin-bottom:6px}.msheet .arc3 table.mq td.st{padding:3px 8px}.msheet .arc3 table.mq td.o{padding:2px 8px}.msheet .arc3 .mtf td{padding-top:5px;padding-bottom:5px}
 .msheet .apas{border:1.5px solid #000;padding:8px 12px;margin:0 0 8px;line-height:1.85;text-align:justify}.msheet .apas .t{text-align:center;font-weight:800;margin-bottom:4px}.msheet .apas p{margin:0 0 4px;text-indent:24px}
 .msheet .ado{margin:6px 0 8px;break-inside:avoid}.msheet .ado .ains{font-weight:700}.msheet .aln{border-bottom:1.2px dotted #000;height:30px;margin:0 6px}
 .msheet .ahand{text-align:center;font-size:20pt;font-weight:700;margin:6px 0 10px}
@@ -4585,22 +4598,23 @@ function arDocx(D, ka) {
   gap(80);
   const Q = EXAM.ar.Q;
   k.push(Tb([600, 2900, 900, 1150, 1650, 1150, 1150, 1200], [R(['س', arModelOf(m) === 'A' ? 'المهارة' : 'السؤال', 'الدرجة', 'الدرجة بالأرقام', 'الدرجة بالأحرف', 'المصحح', 'المراجع', 'المدقق'].map((x) => B(x, { fill: 'EEEEEE' }))), ...Q.map((q, i) => R([B(ARD(i + 1)), C(P([T(arModelOf(m) === 'A' ? q.skill : q.t, { size: 20 })], { after: 0 })), B(ARD(q.mk)), E(), E(), E(), E(), E()], { h: 380 })), R([C(P([T('المجموع النهائي', { b: true, size: 20 })], { align: CEN, after: 0 }), { span: 2 }), B('٤٠'), E(), E(), E(), E(), E()], { h: 380 })]));
-  if (coverAny() && !ka) { k.length = 0; coverDocx(D, k); }
+  if (coverAny() && !ka) { k.length = 0; coverDocx(D, k); } else if (arModelOf(m) === 'C') { k.length = 0; if (ka) k.push(P([T('نموذج الإجابة', { b: true, red: true, size: 30 })], { align: CEN, after: 80 })); }
   const qhead = (t, mk) => { gap(160); k.push(Tb([8500, 1100, 1100], [R([C(P([T(t, { b: true })], { after: 0, keep: true }), { borders: NONE }), C(P('', { after: 0 })), C(P([T(mk, { b: true })], { align: CEN, after: 0 }))])])); gap(60); };
-  const mcqs = (items) => items.forEach((it, i) => {
+  const mcqs = (items, n0 = 0) => items.forEach((it, i) => {
     const n = it.options.length; const cw = Math.floor(W / n);
-    k.push(Tb(Array(n).fill(cw), [R([C(P([T(`${ARD(i + 1)}- ${it.stem}`, { b: true })], { after: 0, keep: true }), { span: n })]), R(it.options.map((o, j) => C(P([T(`${MLET[j]}) `, { b: true }), T(o, { red: ka && it.ans === j, b: ka && it.ans === j })], { after: 0 }), { fill: ka && it.ans === j ? 'FDE8E8' : undefined })))]));
+    k.push(Tb(Array(n).fill(cw), [R([C(P([T(`${ARD(n0 + i + 1)}- ${it.stem}`, { b: true })], { after: 0, keep: true }), { span: n })]), R(it.options.map((o, j) => C(P([T(`${MLET[j]}) `, { b: true }), T(o, { red: ka && it.ans === j, b: ka && it.ans === j })], { after: 0 }), { fill: ka && it.ans === j ? 'FDE8E8' : undefined })))]));
   });
-  Q.forEach((q) => {
-    qhead(`${q.t} : ${q.skill}`, mDeg(q.mk));
+  Q.forEach((q, qi) => {
+    if (arModelOf(m) === 'C' && qi === 1 && !ka) k.push(new D.Paragraph({ children: [new D.PageBreak()] }));
+    qhead(`${q.t} : ${q.skill}`, mDeg(q.mk)); let n0 = 0;
     q.parts.forEach((pt, pi) => {
-      const L = q.parts.length > 1 ? `${'أبجدهوزحطيك'[pi]}) ` : '';
+      const L = q.parts.length > 1 && arModelOf(m) !== 'C' ? `${'أبجدهوزحطيك'[pi]}) ` : '';
       k.push(P([T(L + pt.head, { b: true })], { keep: true, after: 60 }));
       if (pt.kind === 'read') {
         const thick = { style: D.BorderStyle.SINGLE, size: 12, color: '000000' };
         k.push(Tb([W], [R([C([...(pt.title ? [P([T(pt.title, { b: true })], { align: CEN, after: 40 })] : []), ...(pt.paras || []).map((x) => new D.Paragraph({ bidirectional: true, alignment: D.AlignmentType.JUSTIFIED, spacing: { after: 60, line: 340 }, indent: { firstLine: 360 }, children: [T(x)] }))], { borders: { top: thick, bottom: thick, left: thick, right: thick } })])]));
-        gap(60); mcqs(pt.items);
-      } else if (pt.kind === 'mcq') mcqs(pt.items);
+        gap(60); mcqs(pt.items, n0); n0 += pt.items.length;
+      } else if (pt.kind === 'mcq') { mcqs(pt.items, n0); n0 += pt.items.length; }
       else if (pt.kind === 'tf') k.push(Tb([700, 8600, 1400], pt.items.map((t, i) => R([B(`${ARD(i + 1)}-`), C(P([T(t.s), ...(ka && !t.ans && t.fix ? [T(`  ( الصواب: ${t.fix} )`, { red: true })] : [])], { after: 0 })), C(P([T(ka ? (t.ans ? '✓' : '✗') : '(        )', { red: ka, b: true })], { align: CEN, after: 0 }))], { h: 420 }))));
       else if (pt.kind === 'do') pt.items.forEach((it, i) => { k.push(P([T(`${ARD(i + 1)}- ${it.s}  `), T(`( ${it.ins} )`, { b: true })], { keep: true, after: 40 })); k.push(ka ? P([T(it.answer, { red: true, b: true })], { after: 100 }) : P(''.padEnd(120, '.'), { after: 140 })); });
       else if (pt.kind === 'dict') { if (ka) k.push(P([T(pt.items[0].text, { red: true, b: true })], { after: 100 })); else for (let i = 0; i < 5; i++) k.push(P(''.padEnd(120, '.'), { after: 200, keep: i < 4 })); }
@@ -5199,7 +5213,7 @@ function subjUI() {
   $('tmplWrap').hidden = rtl; $('gcountBox').hidden = rtl || prefs().tmpl !== 'auto'; $('cmodeBox').hidden = rtl || prefs().tmpl === 'auto';
   $('mathHint').hidden = !m; $('arWrap').hidden = !a;
   if (m) renderChapters(); else if (!a && !sc) tmplUI();
-  if (a) { const pg = arPrimG($('agrade').value); const mb = $('amodel'); mb.querySelector('[data-v=B]').hidden = pg; mb.querySelector('[data-v=T]').hidden = !pg; const tb2 = mb.querySelector('[data-v=T]'); tb2.querySelector('b').textContent = /^p/.test($('agrade').value) ? 'النموذج الثاني' : 'النموذج الثاني — ثلاثة أسئلة'; tb2.querySelector('small').textContent = { p1: 'سؤالان (٢٠ + ٢٠): حروف وصور ومقاطع، ثم الضمائر وأسماء الإشارة والنسخ والإملاء', p2: 'سؤالان (٢٠ + ٢٠): النص والاستخراج والمقاطع، ثم الخط والأساليب والتصنيف والترتيب والإملاء', p3: 'خمسة أسئلة: الفهم ١١ · التراكيب ١٢ · التعبير الكتابي ٥ · الإملاء ٧ · الخط ٥' }[$('agrade').value] || 'فهم المقروء والأسلوب · الظاهرة الإملائية والصنف · الوظيفة النحوية والرسم الكتابي (كنماذج الرابع–السادس)'; const on = mb.querySelector('.on'); if (!on || on.hidden) mb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === 'A')); }
+  if (a) { const pg = arPrimG($('agrade').value); const mb = $('amodel'); mb.querySelector('[data-v=B]').hidden = pg; mb.querySelector('[data-v=C]').hidden = pg; mb.querySelector('[data-v=T]').hidden = !pg; const tb2 = mb.querySelector('[data-v=T]'); tb2.querySelector('b').textContent = /^p/.test($('agrade').value) ? 'النموذج الثاني' : 'النموذج الثاني — ثلاثة أسئلة'; tb2.querySelector('small').textContent = { p1: 'سؤالان (٢٠ + ٢٠): حروف وصور ومقاطع، ثم الضمائر وأسماء الإشارة والنسخ والإملاء', p2: 'سؤالان (٢٠ + ٢٠): النص والاستخراج والمقاطع، ثم الخط والأساليب والتصنيف والترتيب والإملاء', p3: 'خمسة أسئلة: الفهم ١١ · التراكيب ١٢ · التعبير الكتابي ٥ · الإملاء ٧ · الخط ٥' }[$('agrade').value] || 'فهم المقروء والأسلوب · الظاهرة الإملائية والصنف · الوظيفة النحوية والرسم الكتابي (كنماذج الرابع–السادس)'; const on = mb.querySelector('.on'); if (!on || on.hidden) mb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === 'A')); }
   if (a) { const s2 = aspecOf(prefs()); $('arHint').dataset.na = s2 ? '' : '1'; if (!s2) toast('لا يتوفر جدول مواصفات لهذا الصف والفصل بعد'); }
   document.querySelectorAll('#directorate,#school,#teacher,#time').forEach((x) => { x.dir = 'auto'; x.classList.toggle('en', !rtl); });
   $('directorate').placeholder = rtl ? 'مكة / Makkah' : 'Makkah / مكة';
