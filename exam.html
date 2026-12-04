@@ -961,7 +961,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
           <div style="margin-top:10px"><div class="lbl2">الأسئلة البيانية (رسم في السؤال أو في الخيارات)</div><div class="seg" id="mgraphs"><button data-v="0">بدون</button><button data-v="2">٢</button><button data-v="3" class="on">٣</button><button data-v="4">٤</button></div><div class="muted" style="margin-top:4px;font-size:12px">تُختار من دروس أهدافها تمثيل بياني، والأداة ترسمها وتحسب إجابتها بنفسها.</div></div>
           <div id="mtmplWrap" style="margin-top:12px"><div class="lbl2">قالب الأسئلة</div><div class="seg big" id="mtmpl"><button data-v="std" class="on"><b>القالب الأساسي</b><small>اختيار ٢٠ · صح وخطأ ١٠ · مقالي ١٠ (٣ + ٣ + ٢ + ٢)</small></button><button data-v="a1"><b>قالب التصحيح الآلي (١)</b><small>اختيار من متعدد ٢٥ · صح وخطأ ١٣ · مسألة بدرجتين</small></button><button data-v="c3"><b>نموذج ٣ صفحات (A3)</b><small>اختيار ٢٠ · صح وخطأ ١٠ · مقالي ١٠ — بتقسيم A3، وتُدرج الكليشة في الصفحة الأولى</small></button><button data-v="c2"><b>نموذج صفحتين</b><small>اختيار ١٠ · صح وخطأ ٧ · مقالي ٢٣ (٤+٤+٤+٣+٤+٤) — ورقتان مضغوطتان</small></button><button data-v="a2"><b>قالب التصحيح الآلي (٢)</b><small>اختيار ٢٥ · توصيل ٥ · صح وخطأ ٨ · مسألة بدرجتين</small></button></div></div></div>
         <div id="scWrap" hidden><div class="lbl2">قالب الأسئلة</div>
-          <div class="seg big" id="stmpl"><button data-v="auto" class="on"><b>المتوسط — التصحيح الآلي</b><small>اختيار ١٥ (يُظلَّل) · صح وخطأ ١٠ · توصيل ٥ ومصطلحات ٥ · قارن وعلّل ومسألة ٥</small></button><button data-v="guide"><b>وفق دليل الوزارة (٤ × ١٠)</b><small>اختيار ١٠ · توصيل ومصطلحات ١٠ · فسّر وقارن وعرّف ١٠ · مسألة وتجربة وتصنيف وترتيب ١٠</small></button><button data-v="prim" hidden><b>القالب الابتدائي (٣ أسئلة)</b><small>اختيار ١٥ · صح وخطأ ١٠ وتوصيل ٥ · مصطلحات ٦ وتصنيف ٤</small></button></div>
+          <div class="seg big" id="stmpl"><button data-v="auto" class="on"><b>المتوسط — التصحيح الآلي</b><small>اختيار ١٥ (يُظلَّل) · صح وخطأ ١٠ · توصيل ٥ ومصطلحات ٥ · قارن وعلّل ومسألة ٥</small></button><button data-v="ac"><b>نموذج التصحيح الآلي</b><small>اختيار ٢٠ · صح وخطأ ١٠ · مزاوجة ٦ · مقالي ٤ — بورقة إجابة تُظلَّل، وبتنسيق مضغوط</small></button><button data-v="guide"><b>وفق دليل الوزارة (٤ × ١٠)</b><small>اختيار ١٠ · توصيل ومصطلحات ١٠ · فسّر وقارن وعرّف ١٠ · مسألة وتجربة وتصنيف وترتيب ١٠</small></button><button data-v="prim" hidden><b>القالب الابتدائي (٣ أسئلة)</b><small>اختيار ١٥ · صح وخطأ ١٠ وتوصيل ٥ · مصطلحات ٦ وتصنيف ٤</small></button></div>
           <label class="switch" id="stfBox" style="margin-top:8px"><input type="checkbox" id="stf"><span class="tg"></span><span>صح وخطأ بدل المصطلحات في السؤال الثاني (يوصي الدليل بتقليله)</span></label>
           <label class="switch" style="margin-top:6px"><input type="checkbox" id="sdiag" checked><span class="tg"></span><span>سؤال «اكتب البيانات على الرسم» بدل المصطلحات (إن توفر رسم لأحد الفصول المختارة)</span></label>
           <label class="switch" style="margin-top:6px"><input type="checkbox" id="spic" checked><span class="tg"></span><span>صور في بعض أسئلة الاختيار من متعدد</span></label>
@@ -4672,8 +4672,8 @@ const SGRADES = [['p3', 'الثالث الابتدائي'], ['g4', 'الرابع
 const scKey = (p) => `${p.sgrade}-${p.term}`;
 const scSpecOf = (p) => SC_SPECS[scKey(p)] || null;
 const scPrimG = (g) => /^[gp]/.test(g || '');
-const scTmplOf = (p) => (scPrimG(p.sgrade) ? 'prim' : p.stmpl === 'guide' ? 'guide' : 'auto');
-const SC_TMPL = { prim: 'القالب الابتدائي (٣ أسئلة)', auto: 'المتوسط — التصحيح الآلي (٤ أسئلة)', guide: 'وفق دليل الوزارة (٤ × ١٠)' };
+const scTmplOf = (p) => (scPrimG(p.sgrade) ? 'prim' : p.stmpl === 'guide' ? 'guide' : p.stmpl === 'ac' ? 'ac' : 'auto');
+const SC_TMPL = { prim: 'القالب الابتدائي (٣ أسئلة)', auto: 'المتوسط — التصحيح الآلي (٤ أسئلة)', ac: 'نموذج التصحيح الآلي', guide: 'وفق دليل الوزارة (٤ × ١٠)' };
 const SSECS = ['sobj', 'sess', 'sreview'];
 Object.assign(SEC_META, {
   sobj: ['الأسئلة الموضوعية', 'اختيار · صح وخطأ · توصيل · مصطلحات', 'fa-list-check'],
@@ -4693,7 +4693,7 @@ function scLayout(p, chs) {
   const t = scTmplOf(p); const prim = t === 'prim';
   const DIAG = p.sdiag !== false && scDiagChs(p, chs).length ? { kind: 'diag', head: 'اكتب البيانات المشار إليها بالأرقام على الرسم:', items: [{ kind: 'diag', mk: 5, n: 5, pref: ['م'] }] } : null;
   const R = (n, kind, mk, pref, extra = {}) => Array.from({ length: n }, () => ({ kind, mk, pref, ...extra }));
-  const shade = t === 'auto' ? ' ثم ظلّل الإجابة في ورقة الإجابة' : '';
+  const shade = t === 'auto' || t === 'ac' ? ' ثم ظلّل الإجابة في ورقة الإجابة' : '';
   const TF = { kind: 'tf', head: `ضع علامة ( ✓ ) أمام العبارة الصحيحة وعلامة ( ✗ ) أمام العبارة الخاطئة${shade}:` };
   const MCQ = { kind: 'mcq', head: `اختر الإجابة الصحيحة فيما يلي${shade}:` };
   const MT = { kind: 'match', head: 'اختر من العمود ( ب ) ما يناسبه من العمود ( أ ):' };
@@ -4703,6 +4703,12 @@ function scLayout(p, chs) {
     { skill: 'اختر الإجابة الصحيحة', parts: [{ ...MCQ, nopts: 3, items: R(15, 'mcq', 1, ['م', 'ت', 'س']) }] },
     { skill: 'صح أم خطأ · التوصيل', parts: [{ ...TF, items: R(10, 'tf', 1, ['م', 'ت']) }, { ...MT, items: R(5, 'match', 1, ['م', 'ت']) }] },
     { skill: 'المصطلحات · التصنيف', parts: [{ ...TERM, items: R(6, 'term', 1, ['م', 'ت']) }, { kind: 'classify', head: 'صنّف الكلمات الآتية في الجدول:', items: [{ kind: 'classify', mk: 4, n: 4, pref: ['ت', 'س'] }] }] },
+  ];
+  if (t === 'ac') return [ // نموذج التصحيح الآلي: اختيار ٢٠ · صح وخطأ ١٠ · مزاوجة ٦ · مقالي ٤
+    { skill: 'اختر الإجابة الصحيحة', parts: [{ ...MCQ, nopts: 4, items: R(20, 'mcq', 1, ['م', 'ت', 'س']) }] },
+    { skill: 'صح أم خطأ', parts: [{ ...TF, head: 'ظلّل في ورقة الإجابة على الحرف ( ص ) أمام العبارة الصحيحة وعلى الحرف ( خ ) أمام العبارة الخاطئة فيما يلي:', items: R(10, 'tf', 1, ['م', 'ت']) }] },
+    { skill: 'المزاوجة', parts: [{ ...MT, head: 'اختر من العمود ( ب ) ما يناسب العمود ( أ ) ثم ظلّل في ورقة الإجابة:', items: R(6, 'match', 1, ['م', 'ت']) }] },
+    { skill: 'السؤال المقالي', parts: [{ ...ES, items: [{ kind: 'essay', form: 'example', mk: 2, pref: ['م', 'ت'] }, { kind: 'essay', form: 'explain', mk: 2, pref: ['ت', 'س'] }] }] },
   ];
   if (t === 'guide') {
     const q2 = p.stf ? [{ ...MT, items: R(5, 'match', 1, ['م', 'ت']) }, { ...TF, items: R(5, 'tf', 1, ['م', 'ت']) }] : [{ ...MT, items: R(5, 'match', 1, ['م', 'ت']) }, DIAG || { ...TERM, items: R(5, 'term', 1, ['م', 'ت']) }];
@@ -5040,6 +5046,7 @@ function scHeaderHTML(m, ka) {
   ${Q.map((q, i) => `<tr><td class="c">${AR_ORD[i]}</td><td class="c">${ARD(q.mk)}</td><td></td><td></td><td></td><td></td><td></td></tr>`).join('')}
   <tr><td class="c"><b>المجموع</b></td><td class="c"><b>٤٠</b></td><td></td><td></td><td></td><td></td><td></td></tr></table>`;
 }
+const scAcOf = (m) => scTmplOf(m) === 'ac';
 const scLines = (n) => '<div class="aln"></div>'.repeat(n);
 // الرسم بأرقامه: دوائر مرقمة على الهامشين بخطوط إلى الأجزاء (أو على الرسم نفسه في الدورات)
 function scDiagSVG(it) {
@@ -5064,8 +5071,10 @@ function scPartHTML(pt, ka) {
   const K = (t) => `<span class="mka">${t}</span>`;
   switch (pt.kind) {
     case 'mcq': return arMcqTable(pt.items, 0, ka);
-    case 'tf': return `<table class="mtf">${pt.items.map((t, i) => `<tr><td class="n">${ARD(i + 1)}-</td><td>${esc(t.s)}${ka && !t.ans && t.fix ? ` <span class="mka">( الصواب: ${esc(t.fix)} )</span>` : ''}</td><td class="a${ka ? ' mka' : ''}">${ka ? (t.ans ? '✓' : '✗') : '(&nbsp;&nbsp;&nbsp;&nbsp;)'}</td></tr>`).join('')}</table>`;
+    case 'tf': if (scAcOf(EXAM.meta)) return `<table class="mtf sact"><tr><th class="n">الرقم</th><th>العبارة</th><th class="a">ص / خ</th></tr>${pt.items.map((t, i) => `<tr><td class="n">${ARD(i + 1)}</td><td>${esc(t.s)}${ka && !t.ans && t.fix ? ` <span class="mka">( الصواب: ${esc(t.fix)} )</span>` : ''}</td><td class="a${ka ? ' mka' : ''}">${ka ? (t.ans ? 'ص' : 'خ') : ''}</td></tr>`).join('')}</table>`;
+      return `<table class="mtf">${pt.items.map((t, i) => `<tr><td class="n">${ARD(i + 1)}-</td><td>${esc(t.s)}${ka && !t.ans && t.fix ? ` <span class="mka">( الصواب: ${esc(t.fix)} )</span>` : ''}</td><td class="a${ka ? ' mka' : ''}">${ka ? (t.ans ? '✓' : '✗') : '(&nbsp;&nbsp;&nbsp;&nbsp;)'}</td></tr>`).join('')}</table>`;
     case 'match': { const pm = pt.perm && pt.perm.length === pt.items.length ? pt.perm : pt.items.map((_, i) => i); const letOf = (i) => SC_LET[pm.indexOf(i)];
+      if (scAcOf(EXAM.meta)) return `<table class="mmt sact"><tr><th class="n">الرقم</th><th>عمود ( أ )</th><th class="n">الحرف</th><th>عمود ( ب )</th><th class="a">الإجابة</th></tr>${pt.items.map((x, i) => `<tr><td class="n">${ARD(i + 1)}</td><td>${esc(x.a)}</td><td class="n">${SC_LET[i]}</td><td>${esc((pt.items[pm[i]] || {}).b || '')}</td><td class="a">${ka ? K(letOf(i)) : ''}</td></tr>`).join('')}</table>`;
       return `<table class="mmt"><tr><th class="n">م</th><th>العمود ( أ )</th><th class="a">الإجابة</th><th class="n">الحرف</th><th>العمود ( ب )</th></tr>${pt.items.map((x, i) => `<tr><td class="n">${ARD(i + 1)}</td><td>${esc(x.a)}</td><td class="a">${ka ? K(letOf(i)) : ''}</td><td class="n">${SC_LET[i]}</td><td>${esc((pt.items[pm[i]] || {}).b || '')}</td></tr>`).join('')}</table>`; }
     case 'term': return `<div class="abox">${(pt.bank && pt.bank.length ? pt.bank : pt.items.map((x) => x.answer)).map(esc).join(' &nbsp;–&nbsp; ')}</div>${pt.items.map((x, i) => `<div class="ado">${ARD(i + 1)}- ${ka ? esc(x.s).replace('..........', K(esc(x.answer))) : esc(x.s).replace('..........', '....................')}</div>`).join('')}`;
     case 'essay': return pt.items.map((it, i) => {
@@ -5085,7 +5094,7 @@ function scPartHTML(pt, ka) {
   return '';
 }
 function scBody(ka) {
-  const m = EXAM.meta; let h = scHeaderHTML(m, ka);
+  const m = EXAM.meta; let h = scHeaderHTML(m, ka); const AC = scAcOf(m); if (AC) h += '<div class="sacw">';
   EXAM.sc.Q.forEach((q) => {
     const one = q.parts.length === 1;
     h += mQH(one ? `${q.t} : ${q.parts[0].head}` : `${q.t} : ${q.skill}`, mDeg(q.mk));
@@ -5097,6 +5106,7 @@ function scBody(ka) {
       blocks.forEach((b, i) => { h += i ? (pt.kind === 'mcq' ? b : `<div class="keep">${b}</div>`) : `<div class="keep">${hd}${b}</div>`; });
     });
   });
+  if (AC) h += '</div>';
   h += '<div class="mend">انتهت الأسئلة &nbsp;&nbsp; مع تمنياتي لكم بالتوفيق والنجاح' + (m.teacher && hasAr(m.teacher) ? `<br>المعلم: ${esc(m.teacher)}` : '') + '</div>';
   if (ka) h += scReference();
   return h;
@@ -5151,7 +5161,9 @@ function scDocx(D, ka) {
       const mk = pt.items.reduce((a, x) => a + x.mk, 0);
       if (!one) k.push(P([T(`${SC_LET[pi]}) ${pt.head}`, { b: true }), T(`  ( ${mDeg(mk)} )`, { size: 22 })], { keep: true, after: 60 }));
       if (pt.kind === 'mcq') pt.items.forEach((it, i) => { const n = it.options.length; const cw = Math.floor(W / n); const pim = it.pic && SC_PIC.img[it.pic]; k.push(Tb(Array(n).fill(cw), [R([C(P([T(`${ARD(i + 1)}- ${it.stem}`, { b: true })], { after: 0, keep: true }), { span: pim ? n - 1 : n }), ...(pim ? [C(new D.Paragraph({ alignment: CEN, keepNext: true, children: [docxImgRun(D, pim, 76, 76)] }))] : [])]), R(it.options.map((o, j) => C(P([T(`${MLET[j]}) `, { b: true }), T(o, { red: ka && it.ans === j, b: ka && it.ans === j })], { after: 0 }), { fill: ka && it.ans === j ? 'FDE8E8' : undefined })))])); });
+      else if (pt.kind === 'tf' && scAcOf(m)) k.push(Tb([800, 8400, 1500], [R(['الرقم', 'العبارة', 'ص / خ'].map((x) => B(x, { fill: 'E7E6E6', size: 22 }))), ...pt.items.map((t, i) => R([B(ARD(i + 1)), C(P([T(t.s), ...(ka && !t.ans && t.fix ? [T(`  ( الصواب: ${t.fix} )`, { red: true })] : [])], { after: 0 })), cell(ka ? (t.ans ? 'ص' : 'خ') : '', { red: true, b: true })], { h: 420 }))]));
       else if (pt.kind === 'tf') k.push(Tb([700, 8600, 1400], pt.items.map((t, i) => R([B(`${ARD(i + 1)}-`), C(P([T(t.s), ...(ka && !t.ans && t.fix ? [T(`  ( الصواب: ${t.fix} )`, { red: true, size: 24 })] : [])], { after: 0 })), C(P([T(ka ? (t.ans ? '✓' : '✗') : '(        )', { red: ka, b: true })], { align: CEN, after: 0 }))], { h: 400 }))));
+      else if (pt.kind === 'match' && scAcOf(m)) { const pm = pt.perm && pt.perm.length === pt.items.length ? pt.perm : pt.items.map((_, i) => i); k.push(Tb([800, 4200, 900, 3200, 1600], [R(['الرقم', 'عمود ( أ )', 'الحرف', 'عمود ( ب )', 'الإجابة'].map((x) => B(x, { fill: 'E7E6E6', size: 22 }))), ...pt.items.map((x, i) => R([B(ARD(i + 1)), C(P([T(x.a)], { after: 0 })), B(SC_LET[i]), C(P([T((pt.items[pm[i]] || {}).b || '')], { after: 0 })), cell(ka ? SC_LET[pm.indexOf(i)] : '', { red: true, b: true })], { h: 420 }))])); }
       else if (pt.kind === 'match') { const pm = pt.perm && pt.perm.length === pt.items.length ? pt.perm : pt.items.map((_, i) => i); k.push(Tb([600, 3800, 1000, 900, 4400], [R(['م', 'العمود ( أ )', 'الإجابة', 'الحرف', 'العمود ( ب )'].map((x) => B(x, { fill: 'EEEEEE', size: 22 }))), ...pt.items.map((x, i) => R([B(ARD(i + 1)), C(P([T(x.a)], { after: 0 })), cell(ka ? SC_LET[pm.indexOf(i)] : '', { red: true, b: true }), B(SC_LET[i]), C(P([T((pt.items[pm[i]] || {}).b || '')], { after: 0 }))], { h: 420 }))])); }
       else if (pt.kind === 'term') { k.push(Tb([W], [R([C(P([T((pt.bank && pt.bank.length ? pt.bank : pt.items.map((x) => x.answer)).join('   –   '), { b: true })], { align: CEN, after: 0 }))])])); gap(40); pt.items.forEach((x, i) => { const [a, b] = String(x.s).split('..........'); k.push(P([T(`${ARD(i + 1)}- ${a || ''}`), T(ka ? x.answer : '....................', { red: ka, b: ka }), T(b || '')], { after: 80 })); }); }
       else if (pt.kind === 'essay') pt.items.forEach((it, i) => {
@@ -5236,7 +5248,7 @@ function subjUI() {
   const sj = prefs().subject; const m = sj === 'math'; const a = sj === 'ar'; const sc = sj === 'sc'; const rtl = m || a || sc;
   $('gradeF').hidden = rtl; $('mgradeF').hidden = !m; $('agradeF').hidden = !a; $('sgradeF').hidden = !sc;
   $('unitsWrap').hidden = rtl; $('mchsWrap').hidden = !(m || sc); $('scWrap').hidden = !sc;
-  if (sc) { const pg = scPrimG($('sgrade').value); const tb = $('stmpl'); tb.querySelector('[data-v=prim]').hidden = !pg; tb.querySelector('[data-v=auto]').hidden = pg; tb.querySelector('[data-v=guide]').hidden = pg; const want = pg ? 'prim' : (tb.querySelector('.on:not([hidden])') || {}).dataset?.v || 'auto'; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === want)); $('stfBox').hidden = want !== 'guide'; renderChapters(); }
+  if (sc) { const pg = scPrimG($('sgrade').value); const tb = $('stmpl'); tb.querySelector('[data-v=prim]').hidden = !pg; tb.querySelector('[data-v=auto]').hidden = pg; tb.querySelector('[data-v=ac]').hidden = pg; tb.querySelector('[data-v=guide]').hidden = pg; const want = pg ? 'prim' : (tb.querySelector('.on:not([hidden])') || {}).dataset?.v || 'auto'; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === want)); $('stfBox').hidden = want !== 'guide'; renderChapters(); }
   $('tmplWrap').hidden = rtl; $('gcountBox').hidden = rtl || prefs().tmpl !== 'auto'; $('cmodeBox').hidden = rtl || prefs().tmpl === 'auto';
   $('mathHint').hidden = !m; $('arWrap').hidden = !a;
   if (m) renderChapters(); else if (!a && !sc) tmplUI();
@@ -6629,6 +6641,14 @@ const MATH_SHEET_CSS = `
 .msheet .mes.c2 .nb2{display:inline-block;background:#dfe9f7;border:1.3px solid #2f5d9e;border-radius:6px;min-width:22px;text-align:center;font-weight:800;margin-left:4px}
 .msheet .dl{background:#eee;border-radius:12px;padding:8px 14px;margin:6px 28px 4px}.msheet .dl i{display:block;border-bottom:1.5px dotted #333;height:26px}
 .msheet .pgb{height:0}
+.msheet .sacw{font-size:12pt}.msheet .sacw .mqh{margin:9px 0 4px}.msheet .sacw .ahd{margin:4px 0}
+.msheet .sacw table.mq{border-collapse:collapse;width:100%;margin-bottom:-1px}
+.msheet .sacw table.mq td{border:1px solid #000}
+.msheet .sacw table.mq td.st{background:#e7e6e6;padding:2px 8px}.msheet .sacw table.mq td.o{padding:2px 8px}
+.msheet .sacw table.sact{border-collapse:collapse;width:100%}.msheet .sacw table.sact th{background:#e7e6e6;border:1px solid #000;padding:2px 6px}
+.msheet .sacw table.sact td{border:1px solid #000;padding:2px 8px}.msheet .sacw table.sact td.n{width:46px;text-align:center;font-weight:700}
+.msheet .sacw table.sact td.a,.msheet .sacw table.sact th.a{width:84px;text-align:center}
+.msheet .sacw table.mtf.sact td{height:30px;font-size:12pt}.msheet .sacw table.mmt.sact td{height:32px}
 .msheet .mka{color:#c00000;font-weight:700}.msheet .mes .st{margin:4px 18px;line-height:1.9}
 .msheet .mend{text-align:center;font-weight:700;margin:16px 0 4px}
 .mend.cmp,.pend.cmp,.endsig.cmp{font-size:.82em;margin-top:2px;margin-bottom:0;padding-top:0;padding-bottom:0}.mend.cmp br{display:none}
