@@ -958,7 +958,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
         <div class="ch"><span class="n">٤</span><div><b>شكل الاختبار</b><small>القالب ومستوى الصعوبة ونوع سؤال التعبير.</small></div></div>
         <div class="hint" id="mathHint" hidden style="margin-top:0">قالب الرياضيات: السؤال الأول اختيار من متعدد (٢٠ درجة) · الثاني صح وخطأ (١٠ درجات) · الثالث أسئلة مقالية (١٠ درجات: ٣ + ٣ + ٢ + ٢). كل فقرة مرتبطة بدرس وهدف ومستوى من جدول المواصفات، وكل إجابة تُراجَع مرة ثانية، ونموذج الإجابة يتضمن المرجعية.
           <div style="margin-top:10px"><div class="lbl2">الأسئلة البيانية (رسم في السؤال أو في الخيارات)</div><div class="seg" id="mgraphs"><button data-v="0">بدون</button><button data-v="2">٢</button><button data-v="3" class="on">٣</button><button data-v="4">٤</button></div><div class="muted" style="margin-top:4px;font-size:12px">تُختار من دروس أهدافها تمثيل بياني، والأداة ترسمها وتحسب إجابتها بنفسها.</div></div>
-          <div id="mtmplWrap" style="margin-top:12px"><div class="lbl2">قالب الأسئلة</div><div class="seg big" id="mtmpl"><button data-v="std" class="on"><b>القالب الأساسي</b><small>اختيار ٢٠ · صح وخطأ ١٠ · مقالي ١٠ (٣ + ٣ + ٢ + ٢)</small></button><button data-v="a1"><b>قالب التصحيح الآلي (١)</b><small>اختيار من متعدد ٢٥ · صح وخطأ ١٣ · مسألة بدرجتين</small></button><button data-v="a2"><b>قالب التصحيح الآلي (٢)</b><small>اختيار ٢٥ · توصيل ٥ · صح وخطأ ٨ · مسألة بدرجتين</small></button></div></div></div>
+          <div id="mtmplWrap" style="margin-top:12px"><div class="lbl2">قالب الأسئلة</div><div class="seg big" id="mtmpl"><button data-v="std" class="on"><b>القالب الأساسي</b><small>اختيار ٢٠ · صح وخطأ ١٠ · مقالي ١٠ (٣ + ٣ + ٢ + ٢)</small></button><button data-v="a1"><b>قالب التصحيح الآلي (١)</b><small>اختيار من متعدد ٢٥ · صح وخطأ ١٣ · مسألة بدرجتين</small></button><button data-v="c3"><b>نموذج ٣ صفحات (A3)</b><small>اختيار ٢٠ · صح وخطأ ١٠ · مقالي ١٠ — بتقسيم A3، وتُدرج الكليشة في الصفحة الأولى</small></button><button data-v="c2"><b>نموذج صفحتين</b><small>اختيار ١٠ · صح وخطأ ٧ · مقالي ٢٣ (٤+٤+٤+٣+٤+٤) — ورقتان مضغوطتان</small></button><button data-v="a2"><b>قالب التصحيح الآلي (٢)</b><small>اختيار ٢٥ · توصيل ٥ · صح وخطأ ٨ · مسألة بدرجتين</small></button></div></div></div>
         <div id="scWrap" hidden><div class="lbl2">قالب الأسئلة</div>
           <div class="seg big" id="stmpl"><button data-v="auto" class="on"><b>المتوسط — التصحيح الآلي</b><small>اختيار ١٥ (يُظلَّل) · صح وخطأ ١٠ · توصيل ٥ ومصطلحات ٥ · قارن وعلّل ومسألة ٥</small></button><button data-v="guide"><b>وفق دليل الوزارة (٤ × ١٠)</b><small>اختيار ١٠ · توصيل ومصطلحات ١٠ · فسّر وقارن وعرّف ١٠ · مسألة وتجربة وتصنيف وترتيب ١٠</small></button><button data-v="prim" hidden><b>القالب الابتدائي (٣ أسئلة)</b><small>اختيار ١٥ · صح وخطأ ١٠ وتوصيل ٥ · مصطلحات ٦ وتصنيف ٤</small></button></div>
           <label class="switch" id="stfBox" style="margin-top:8px"><input type="checkbox" id="stf"><span class="tg"></span><span>صح وخطأ بدل المصطلحات في السؤال الثاني (يوصي الدليل بتقليله)</span></label>
@@ -5095,9 +5095,10 @@ const mspecKey = (p) => `${p.mgrade}-${p.term}`;
 const mspecOf = (p) => MATH_SPECS[mspecKey(p)] || null;
 const MSECS = ['mcq', 'tf', 'essay', 'review'];
 // قوالب المرحلة المتوسطة: الأساسي، والتصحيح الآلي (١) و(٢) وفق نماذج المعلمين
-const MT_CFG = { std: { ess: [3, 3, 2, 2], tf: 10, mt: 0 }, a1: { ess: [2], tf: 13, mt: 0 }, a2: { ess: [2], tf: 8, mt: 5 } };
+const MT_CFG = { std: { ess: [3, 3, 2, 2], tf: 10, mt: 0 }, a1: { ess: [2], tf: 13, mt: 0, auto: 1 }, a2: { ess: [2], tf: 8, mt: 5, auto: 1 }, c3: { ess: [3, 3, 2, 2], tf: 10, mt: 0 }, c2: { ess: [4, 4, 4, 3, 4, 4], tf: 7, mt: 0 } };
+const isC23 = (m) => ['c2', 'c3'].includes(mtOf(m));
 const mtOf = (m) => (m && MT_CFG[m.mtmpl] && /^m\d/.test(m.mgrade || '') ? m.mtmpl : 'std');
-const isAutoM = (m) => mtOf(m) !== 'std';
+const isAutoM = (m) => !!MT_CFG[mtOf(m)].auto;
 const mSecsOf = (p) => (MT_CFG[mtOf(p)].mt ? ['mcq', 'mt', 'tf', 'essay', 'review'] : MSECS);
 const MT_LET = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح'];
 const AR_ORDS = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'];
@@ -5111,7 +5112,7 @@ function mMatchPerm(f) {
   return f.mperm;
 }
 const mMatchLet = (f, i) => MT_LET[mMatchPerm(f).indexOf(i)];
-const MT_HINT = { a1: 'قالب التصحيح الآلي (١): السؤال الأول اختيار من متعدد (٢٥ درجة) · الثاني صح وخطأ (١٣ درجة) · الثالث مسألة (درجتان). الطالب يظلّل إجاباته في ورقة الإجابة، والتوزيع وفق جدول المواصفات.', a2: 'قالب التصحيح الآلي (٢): السؤال الأول اختيار من متعدد (٢٥ درجة) · الثاني توصيل (٥ درجات) · الثالث صح وخطأ (٨ درجات) · الرابع مسألة (درجتان). الطالب يظلّل إجاباته في ورقة الإجابة، والتوزيع وفق جدول المواصفات.' };
+const MT_HINT = { c3: 'نموذج ٣ صفحات (A3): الصفحة الأولى والثانية اختيار من متعدد (٢٠ درجة)، والثالثة صح وخطأ (١٠) ثم مقالي (١٠) في أربعة مربعات. التوزيع وفق جدول المواصفات.', c2: 'نموذج صفحتين: الصفحة الأولى اختيار من متعدد (١٠) وصح وخطأ (٧)، والثانية ثلاثة أسئلة مقالية (٢٣ درجة: ٤+٤ · ٤+٣ · ٤+٤) بمساحات إجابة منقّطة. التوزيع وفق جدول المواصفات.', a1: 'قالب التصحيح الآلي (١): السؤال الأول اختيار من متعدد (٢٥ درجة) · الثاني صح وخطأ (١٣ درجة) · الثالث مسألة (درجتان). الطالب يظلّل إجاباته في ورقة الإجابة، والتوزيع وفق جدول المواصفات.', a2: 'قالب التصحيح الآلي (٢): السؤال الأول اختيار من متعدد (٢٥ درجة) · الثاني توصيل (٥ درجات) · الثالث صح وخطأ (٨ درجات) · الرابع مسألة (درجتان). الطالب يظلّل إجاباته في ورقة الإجابة، والتوزيع وفق جدول المواصفات.' };
 function mtHint() {
   const p = prefs(); const mid = /^m\d/.test(p.mgrade || ''); const w = $('mtmplWrap'); if (w) w.hidden = !mid;
   const mh = $('mathHint'); if (!mh || !mid) return; if (!mh.dataset.orig) mh.dataset.orig = mh.innerHTML;
@@ -5670,7 +5671,7 @@ function mathBody(ka) {
   if (isArF(EXAM)) return arBody(ka);
   if (isScF(EXAM)) return scBody(ka);
   if (isPrimF(EXAM)) return mathBodyP(ka);
-  const m = EXAM.meta; let h = mathHeaderHTML(m, ka);
+  const m = EXAM.meta; let h = (isC23(m) ? `<div class="c23w ${mtOf(m)}">` : '') + mathHeaderHTML(m, ka); const cl = isC23(m) ? '</div>' : '';
   const sumMk = (l) => l.reduce((a, x) => a + x.mk, 0);
   const AUTO = isAutoM(m); const shade = AUTO ? ' ثم ظلّل في ورقة الإجابة' : '';
   h += mQH(`السؤال الأول / اختر الإجابة الصحيحة لكل مما يلي${shade} :`, mDeg(sumMk(EXAM.mcq)));
@@ -5680,16 +5681,35 @@ function mathBody(ka) {
     const cell = (j) => `<td class="o${ka && q.ans === j ? ' ok' : ''}"><b>${MLET[j]})</b> ${mHTML(q.options[j])}${q.og ? `<div class="og">${gSVG(q.og[j], { w: gWo(q.og[j]) })}</div>` : ''}</td>`;
     h += long ? `<tr>${cell(0)}${cell(1)}</tr><tr>${cell(2)}${cell(3)}</tr>` : `<tr>${[0, 1, 2, 3].map(cell).join('')}</tr>`;
     h += '</table>';
+    if (mtOf(m) === 'c3' && (i === 8 || i === 19) && i < EXAM.mcq.length - 1) h += '<div class="keypage pgb"></div>';
   });
   if ((EXAM.mt || []).length) {
     const pm = mMatchPerm(EXAM);
     h += mQH(`${mQName(EXAM, 'mt')} / اختر من العمود ( أ ) ما يناسبه من العمود ( ب )${shade} :`, mDeg(sumMk(EXAM.mt)));
     h += `<table class="mmt"><tr><th class="n">م</th><th>العمود ( أ )</th><th class="a">الإجابة</th><th class="n">الحرف</th><th>العمود ( ب )</th></tr>${EXAM.mt.map((x, i) => `<tr><td class="n">${ARD(i + 1)}</td><td>${mHTML(x.a)}</td><td class="a${ka ? ' mka' : ''}">${ka ? mMatchLet(EXAM, i) : ''}</td><td class="n">${MT_LET[i]}</td><td>${mHTML(EXAM.mt[pm[i]].b)}</td></tr>`).join('')}</table>`;
   }
-  const tfW = mtOf(m) === 'a2';
+  const tfW = mtOf(m) === 'a2'; const tfP = tfW || isC23(m);
   h += mQH(tfW ? `${mQName(EXAM, 'tf')} / ضع كلمة ( صح ) أو ( خطأ ) أمام كل عبارة مما يلي${shade} :` : `${mQName(EXAM, 'tf')} / ضع علامة ( ✓ ) أمام العبارة الصحيحة وعلامة ( ✗ ) أمام العبارة الخاطئة${shade} :`, mDeg(sumMk(EXAM.tf)));
-  h += `<table class="mtf">${EXAM.tf.map((t, i) => `<tr><td class="n">${ARD(i + 1)}-</td><td>${mHTML(t.s)}${ka && !t.ans && t.fix ? ` <span class="mka">( الصواب: ${mHTML(t.fix)} )</span>` : ''}</td><td class="a${ka ? ' mka' : ''}"${tfW ? ' style="width:86px;font-size:12pt"' : ''}>${ka ? (tfW ? (t.ans ? 'صح' : 'خطأ') : (t.ans ? '✓' : '✗')) : tfW ? '(&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)' : ''}</td></tr>`).join('')}</table>`;
+  h += `<table class="mtf">${EXAM.tf.map((t, i) => `<tr><td class="n">${ARD(i + 1)}-</td><td>${mHTML(t.s)}${ka && !t.ans && t.fix ? ` <span class="mka">( الصواب: ${mHTML(t.fix)} )</span>` : ''}</td><td class="a${ka ? ' mka' : ''}"${tfW ? ' style="width:86px;font-size:12pt"' : ''}>${ka ? (tfW ? (t.ans ? 'صح' : 'خطأ') : (t.ans ? '✓' : '✗')) : tfP ? '(&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)' : ''}</td></tr>`).join('')}</table>`;
+  if (mtOf(m) === 'c2') {
+    h += '<div class="keypage pgb"></div>';
+    const base = mSecOrder(EXAM).indexOf('essay');
+    for (let g = 0; g * 2 < EXAM.essay.length; g++) {
+      const part = EXAM.essay.slice(g * 2, g * 2 + 2);
+      h += mQH(`السؤال ${AR_ORDS[base + g] || ''} / أجب عن الأسئلة التالية :`, mDeg(sumMk(part)));
+      part.forEach((e, k) => {
+        h += `<div class="mes c2"><div class="t"><span class="nb2">${ARD(g * 2 + k + 1)}</span> ${mHTML(e.q)} <small>( ${mDeg(e.mk)} )</small></div>${e.ex.length ? `<div class="ex">${e.ex.map(mHTML).join('<br>')}</div>` : ''}`;
+        h += ka ? `<div class="mka st">${e.steps.map((x) => `${mHTML(x.t)} ← ${ARD(x.mk).replace('.', '٫')} ${x.mk === 1 ? 'درجة' : ''}`).join('<br>')}</div>` : `<div class="dl"><i></i><i></i><i></i></div>`;
+        if (e.nl) h += `<div class="c">${numberLineSVG()}</div>`;
+        h += '</div>';
+      });
+    }
+    h += '<div class="mend">انتهت الأسئلة &nbsp;&nbsp; مع تمنياتي لكم بالتوفيق والنجاح' + (m.teacher && hasAr(m.teacher) ? `<br>المعلم: ${esc(m.teacher)}` : '') + '</div>';
+    if (ka) h += mathReference();
+    return h + cl;
+  }
   h += mQH(`${mQName(EXAM, 'essay')} / أجب عمّا يلي :`, mDeg(sumMk(EXAM.essay)));
+  if (mtOf(m) === 'c3') h += '<div class="mgrid">';
   EXAM.essay.forEach((e, i) => {
     h += `<div class="mes"><div class="t">${EXAM.essay.length > 1 ? `( ${MLET[i] || ARD(i + 1)} ) ` : ''}${mHTML(e.q)} <small>( ${mDeg(e.mk)} )</small></div>${e.ex.length ? `<div class="ex">${e.ex.map(mHTML).join('<br>')}</div>` : ''}`;
     if (ka) h += `<div class="mka st">${e.steps.map((s) => `${mHTML(s.t)} ← ${ARD(s.mk).replace('.', '٫').replace('٫٥', '½').replace(/^٠½$/, '½')} ${s.mk === 1 ? 'درجة' : ''}`).join('<br>')}</div>`;
@@ -5697,9 +5717,10 @@ function mathBody(ka) {
     if (e.nl) h += `<div class="c">${numberLineSVG()}</div>`;
     h += '</div>';
   });
+  if (mtOf(m) === 'c3') h += '</div>';
   h += '<div class="mend">انتهت الأسئلة &nbsp;&nbsp; مع تمنياتي لكم بالتوفيق والنجاح' + (m.teacher && hasAr(m.teacher) ? `<br>المعلم: ${esc(m.teacher)}` : '') + '</div>';
   if (ka) h += mathReference();
-  return h;
+  return h + cl;
 }
 // المرجعية: جدول المواصفات (المطلوب والمحقق) ومصدر كل فقرة (الدرس والصفحة والهدف والمستوى)
 function mathReference() {
@@ -6491,6 +6512,17 @@ const MATH_SHEET_CSS = `
 .msheet .mes .t{font-weight:700}.msheet .mes .t small{font-weight:400;font-size:10pt}
 .msheet .mes .ex{font-size:14pt;margin:8px 30px;line-height:1.8}
 .msheet .mes .sp{height:118px}.msheet .mes .sp.s{height:64px}
+.msheet .c23w .mh td{padding:2px 6px;font-size:10pt;line-height:1.35}.msheet .c23w .mh img{height:42px!important}
+.msheet .c23w table.mg tr:nth-child(2){display:none}.msheet .c23w table.mn td{height:24px}
+.msheet .c23w .mqh{margin:8px 0 4px}.msheet .c23w table.mq td.st{padding:3px 8px;font-size:12pt}.msheet .c23w table.mq td.o{padding:3px 8px;font-size:12pt}
+.msheet .c23w.c2 table.mq td.st,.msheet .c23w.c2 table.mq td.o{padding:1px 8px;font-size:11pt}.msheet .c23w.c2 .mqh{margin:5px 0 3px}.msheet .c23w.c2 table.mtf td{height:26px}
+.msheet .mgrid{display:grid;grid-template-columns:1fr 1fr;border:1.3px solid #000;margin-top:6px}
+.msheet .mgrid .mes{border:0;border-left:1.3px solid #000;border-bottom:1.3px solid #000;padding:8px 10px;min-height:150px}
+.msheet .mgrid .mes:nth-child(2n){border-left:0}.msheet .mgrid .mes:nth-last-child(-n+2){border-bottom:0}
+.msheet .mes.c2{border:0;padding:6px 4px 4px}
+.msheet .mes.c2 .nb2{display:inline-block;background:#dfe9f7;border:1.3px solid #2f5d9e;border-radius:6px;min-width:22px;text-align:center;font-weight:800;margin-left:4px}
+.msheet .dl{background:#eee;border-radius:12px;padding:8px 14px;margin:6px 28px 4px}.msheet .dl i{display:block;border-bottom:1.5px dotted #333;height:26px}
+.msheet .pgb{height:0}
 .msheet .mka{color:#c00000;font-weight:700}.msheet .mes .st{margin:4px 18px;line-height:1.9}
 .msheet .mend{text-align:center;font-weight:700;margin:16px 0 4px}
 .mend.cmp,.pend.cmp,.endsig.cmp{font-size:.82em;margin-top:2px;margin-bottom:0;padding-top:0;padding-bottom:0}.mend.cmp br{display:none}
