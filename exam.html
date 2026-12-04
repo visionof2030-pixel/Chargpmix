@@ -2130,7 +2130,7 @@ function fixOpts(f) {
   [...(f.grammar || []), ...(f.vocab || []), ...((f.reading && f.reading.mcq) || [])].forEach(fx);
 }
 async function generate() {
-  { const pp = prefs(); if (perOf(pp) && ((pp.subject === 'math' && isPrimP(pp)) || (pp.subject === 'sc' && scPrimG(pp.sgrade)))) { toast(pp.subject === 'en' ? '' : 'الاختبار الفتري لهذا الصف قيد الإعداد — اختر «اختبار نهائي» الآن.', 7000); return; } }
+  { const pp = prefs(); if (perOf(pp) && pp.subject === 'sc' && scPrimG(pp.sgrade)) { toast(pp.subject === 'en' ? '' : 'الاختبار الفتري لهذا الصف قيد الإعداد — اختر «اختبار نهائي» الآن.', 7000); return; } }
   if (prefs().subject === 'math') return mathGenerate();
   if (prefs().subject === 'ar') return arGenerate();
   if (prefs().subject === 'sc') return scGenerate();
@@ -5388,7 +5388,7 @@ function subjUI() {
 function renderChapters() {
   const p = prefs(); const s = p.subject === 'sc' ? scSpecOf(p) : mspecOf(p); const box = $('mchs');
   const mh = $('mathHint'); if (!mh.dataset.orig) mh.dataset.orig = mh.innerHTML;
-  if (isPrimP(p)) { mh.firstChild.nodeValue = 'قالب الصفوف الأولية: السؤال الأول ١٥ اختيار (ضع دائرة حول الإجابة) · الثاني ٣ صح وخطأ · الثالث أكمل · الرابع والخامس جمع وطرح رأسي تحسبهما الأداة · السادس مسألة لفظية. المجموع ٤٠، والتوزيع وفق جدول المواصفات.'; }
+  if (isPrimP(p)) { mh.firstChild.nodeValue = perOf(p) ? 'الاختبار الفتري للصفوف الأولية (٢٠ درجة): ٨ اختيار (ضع دائرة حول الإجابة) · ٢ صح وخطأ · أكمل · جمع وطرح رأسي تحسبهما الأداة · مسألة لفظية. المجموع ٢٠،' : 'قالب الصفوف الأولية: السؤال الأول ١٥ اختيار (ضع دائرة حول الإجابة) · الثاني ٣ صح وخطأ · الثالث أكمل · الرابع والخامس جمع وطرح رأسي تحسبهما الأداة · السادس مسألة لفظية. المجموع ٤٠، والتوزيع وفق جدول المواصفات.'; }
   else if (mh.dataset.orig && mh.firstChild.nodeValue !== mh.dataset.orig.split('<div')[0]) mh.firstChild.nodeValue = mh.dataset.orig.split('<div')[0];
   mtHint();
   if (!s) { box.innerHTML = '<div class="muted">لا يتوفر جدول مواصفات لهذا الصف والفصل بعد.</div>'; $('mCount').textContent = ''; return; }
@@ -6535,7 +6535,7 @@ function mathBlueprintP(chs, p) {
   const take = (filter, n = 1) => { const out = []; for (const lv of ['ت', 'س', 'م']) for (const t of toks) { if (out.length >= n) break; if (!t.used && t.lv === lv && filter(t)) { t.used = true; out.push(t); } } return out; };
   // الجمع والطرح الرأسي: من درجات فصول الجمع والطرح نفسها (درجتان لكل فقرة)، حتى ٤ لكل منهما
   const cap = (list) => toks.filter((t) => list.includes(t.ci)).length;
-  let nAdd = Math.min(4, Math.floor(cap(addCh) / 2)); let nSub = Math.min(4, Math.floor(cap(subCh) / 2));
+  const PM = !!perOf(p); let nAdd = Math.min(PM ? 1 : 4, Math.floor(cap(addCh) / 2)); let nSub = Math.min(PM ? 1 : 4, Math.floor(cap(subCh) / 2));
   const calc = [];
   const mkCalc = (op, ci) => { const ts = take((t) => t.ci === ci, 2); return ts.length === 2 ? { kind: 'calc', op, ci, lv: ts[0].lv, mk: 2 } : null; };
   for (let i = 0; i < nAdd; i++) { const c = mkCalc('+', addCh[i % addCh.length]); if (c) calc.push(c); }
@@ -6544,9 +6544,9 @@ function mathBlueprintP(chs, p) {
   const wf = [...addCh, ...subCh]; let w = take((t) => wf.includes(t.ci), 2); if (w.length < 2) { w.forEach((t) => { t.used = false; }); w = take(() => true, 2); }
   const word = w.length === 2 ? [{ kind: 'word', ci: w[0].ci, lv: w.find((t) => t.lv === 'س') ? 'س' : w[0].lv, mk: 2 }] : [];
   // صح وخطأ (٣) من المعرفة، ثم الاختيار من متعدد (١٥)، والباقي «أكمل» بدرجتين
-  const tf = take((t) => t.lv === 'م', 3); if (tf.length < 3) tf.push(...take(() => true, 3 - tf.length));
+  const nTf = PM ? 2 : 3; const nMc = PM ? 8 : 15; const tf = take((t) => t.lv === 'م', nTf); if (tf.length < nTf) tf.push(...take(() => true, nTf - tf.length));
   const mcq = []; const byCh = {}; toks.filter((t) => !t.used).forEach((t) => { (byCh[t.ci] = byCh[t.ci] || []).push(t); });
-  while (mcq.length < 15) { let added = false; for (const ci of Object.keys(byCh)) { if (mcq.length >= 15) break; const t = byCh[ci].find((x) => !x.used); if (t) { t.used = true; mcq.push(t); added = true; } } if (!added) break; }
+  while (mcq.length < nMc) { let added = false; for (const ci of Object.keys(byCh)) { if (mcq.length >= nMc) break; const t = byCh[ci].find((x) => !x.used); if (t) { t.used = true; mcq.push(t); added = true; } } if (!added) break; }
   const rest = toks.filter((t) => !t.used); const fill = [];
   while (rest.length >= 2) { const a = rest.shift(); let j = rest.findIndex((t) => t.ci === a.ci); if (j < 0) j = 0; const b = rest.splice(j, 1)[0]; fill.push({ kind: 'fill', ci: a.ci, lv: a.lv === 'م' ? b.lv : a.lv, mk: 2 }); }
   if (rest.length) mcq.push(rest[0]); // لا يحدث عادة
