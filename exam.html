@@ -1445,7 +1445,7 @@ function gvOpen(labels, sub, secs) {
   $('gvSub').textContent = sub || '';
   $('gvSteps').innerHTML = labels.map((lb, gi) => `<div class="gv-grp">${lb ? `<div class="gv-gt">${lb}</div>` : ''}<div class="gv-list">${GV.secs.map((k, n) => `<div class="gv-r wait" id="gvr-${gi}-${k}"><span class="si">${'١٢٣٤٥'[n]}</span><span class="nm"><b>${SM(k)[0]}</b><small>${SM(k)[1]}</small></span><span class="stt"><svg viewBox="0 0 28 24"><path d="M4 13 C 7 15, 9 17, 11 21 C 15 13, 20 7, 25 3"/></svg></span></div>`).join('')}</div></div>`).join('');
   GV.tipI = Math.floor(Math.random() * GV_TIPS.length); gvTip();
-  $('gv').hidden = false; document.body.style.overflow = 'hidden';
+  $('gv').hidden = false; document.body.style.overflow = 'hidden'; navSync();
   clearInterval(GV.timer); GV.timer = setInterval(gvTick, 250); gvTick();
 }
 function gvProg(gi, st) {
@@ -1525,7 +1525,7 @@ function gvFinish() {
     $('gvKey').checked = $('withKey').checked;
   }, 450);
 }
-function gvClose() { $('gv').hidden = true; document.body.style.overflow = ''; }
+function gvClose() { $('gv').hidden = true; document.body.style.overflow = ''; navSync(); }
 function gvInit() {
   $('gvX').onclick = $('gvEdit').onclick = () => { gvClose(); if ($('gvDone').classList.contains('bad')) showStep(1); };
   $('gvPreview').onclick = () => { gvClose(); openPreview(); };
@@ -1542,11 +1542,45 @@ function setSteps(n) {
 }
 
 // ===================== المراحل =====================
+// زر «رجوع» في المتصفح (سفاري وغيره): يرجع خطوة داخل محك (معاينة ← تحرير ← إعدادات) ولا يقفز إلى إنجاز إلا من الشاشة الأولى
+let NAVON = false; let NAVPOP = false; let NAVBUSY = false; let NAVT = 0;
+const navDepth = () => (($('editor') && !$('editor').hidden) ? 1 : 0) + (($('gv') && !$('gv').hidden) ? 1 : 0) + ($('pv') && $('pv').classList.contains('open') ? 1 : 0);
+const navCur = () => (history.state && history.state.d) || 0;
+function navSync() {
+  if (!NAVON || NAVPOP) return; clearTimeout(NAVT);
+  NAVT = setTimeout(() => { // يُجمَّع في دورة واحدة فلا يتعارض إغلاق شاشة مع فتح أخرى
+    if (!NAVON || NAVPOP || NAVBUSY) return; const d = navDepth(); let c = navCur();
+    try { if (d > c) { while (c < d) { c += 1; history.pushState({ d: c }, ''); } } else if (d < c) { NAVBUSY = true; history.go(d - c); setTimeout(() => { NAVBUSY = false; }, 600); } } catch (e) { NAVON = false; }
+  }, 0);
+}
+function navInit() {
+  try {
+    history.replaceState({ r: 1 }, ''); history.pushState({ d: 0 }, ''); NAVON = true;
+    window.addEventListener('popstate', (e) => {
+      if (!NAVON) return; if (NAVBUSY) { NAVBUSY = false; return; }
+      const st = e.state;
+      if (st && st.r) { // وصلنا إلى بداية محك: الخروج إلى إنجاز
+        if (!EXAM || confirm('العودة إلى إنجاز؟ (مسوّدتك تبقى محفوظة في هذا الجهاز)')) { NAVON = false; history.back(); } else history.pushState({ d: 0 }, '');
+        return;
+      }
+      const t = (st && st.d) || 0; NAVPOP = true;
+      try {
+        while (navDepth() > t) {
+          if ($('pv').classList.contains('open')) closePreview();
+          else if (!$('gv').hidden) { if ($('gvDone').hidden) break; gvClose(); }
+          else if (!$('editor').hidden) showStep(1);
+          else break;
+        }
+      } finally { NAVPOP = false; }
+      for (let c = t + 1; c <= navDepth(); c++) history.pushState({ d: c }, ''); // شاشة لا تُغلق (التوليد جارٍ): نعيد الرجوع لها
+    });
+  } catch (e) { NAVON = false; }
+}
 function showStep(n) {
   $('setup').hidden = n !== 1; $('editor').hidden = n !== 2;
   setSteps(n);
   $('backEdit').hidden = !(n === 1 && EXAM);
-  window.scrollTo(0, 0);
+  window.scrollTo(0, 0); navSync();
 }
 
 // ===================== الإعدادات =====================
@@ -1830,7 +1864,7 @@ function initUI() {
   $('units').addEventListener('change', unitsUI);
   $('uAll').onclick = () => { const all = [...document.querySelectorAll('#units input')]; const v = !all.every((x) => x.checked); all.forEach((x) => { x.checked = v; }); unitsUI(); };
   $('secNav').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const el = $(b.dataset.go === 'coverage' ? 'coverage' : 'sec-' + b.dataset.go); if (!el) return; const tb = getComputedStyle(document.querySelector('.toolbar')).position === 'sticky' ? document.querySelector('.toolbar').offsetHeight + 70 : 70; window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - tb, behavior: 'smooth' }); });
-  gvInit();
+  gvInit(); setTimeout(navInit, 0);
   $('backEdit').onclick = () => showStep(2);
   $('newBtn').onclick = () => showStep(1);
   $('pvBtn').onclick = openPreview;
@@ -3126,12 +3160,12 @@ async function renderPreview0() {
 function openPreview() {
   if (!EXAM) return;
   $('pvKey').checked = $('withKey').checked;
-  $('pv').classList.add('open'); document.body.style.overflow = 'hidden';
+  $('pv').classList.add('open'); document.body.style.overflow = 'hidden'; navSync();
   setSteps(3);
   $('pvTitle').textContent = 'معاينة الملف' + (FORMS.length > 1 ? ' — ' + FORM_LABEL[fLetter(EXAM)] : '');
   renderPreview();
 }
-function closePreview() { $('pv').classList.remove('open'); document.body.style.overflow = ''; setSteps(2); }
+function closePreview() { $('pv').classList.remove('open'); document.body.style.overflow = ''; setSteps(2); navSync(); }
 window.addEventListener('resize', () => { if ($('pv').classList.contains('open')) fitPreview(); });
 
 // ===================== التنزيل =====================
