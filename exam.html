@@ -5489,6 +5489,14 @@ function mathBlueprint(chs, p) {
   const cand = shuffle(M.filter((it) => G_RE.test(it.obj + ' ' + it.lesson))); const usedC = new Set();
   for (const pass of [0, 1]) for (const it of cand) { if (M.filter((x) => x.graph).length >= want) break; if (it.graph || (pass === 0 && usedC.has(it.ch))) continue; it.graph = true; usedC.add(it.ch); }
   // رسوم تولّدها الأداة للرابع–السادس: كسور مظللة · محيط ومساحة بالأبعاد · زوايا
+  if (/^m[123]/.test(p.mgrade)) {
+    const nv = perOf(p) ? 1 : 3; let have = 0; const used = new Set();
+    const plan = [['mpyth', /فيثاغورس|المسافة بين نقطتين|الأبعاد في المستوى/], ['marea', /مساحة المثلث|شبة المنحرف|مساحة الدائرة|محيط الدائرة/], ['mapair', /الزوايا المتتامة|العلاقات بين الزوايا|علاقات الزوايا/], ['gtri', /المثلثات$|^المثلثات/], ['msolid', /حجم المنشور|حجم الاسطوانة|حجم الأسطوانة/], ['mstat', /الساق|الصندوق|المدرجات|مقاييس النزعة|مقاييس التشتت/], ['mslope', /الميل|ميل المستقيم|معدل التغير|المعدل الثابت/], ['msys', /نظام من معادلتين خطيتين بيانيًا/], ['mpar', /الدوال التربيعية بيانيًّا|الدوال التربيعية|المعادلات التربيعية بيانيًّا/], ['mpt', /المستوى الاحداثي|الأزواج المرتبة/]];
+    for (const [k, re] of shuffle(plan)) { if (have >= nv) break; const c = shuffle(M.filter((x) => !x.graph && !x.vis && !used.has(x.ch) && re.test(x.lesson))); if (!c.length) continue; c[0].vis = k; c[0].grade = p.mgrade; used.add(c[0].ch); have++; }
+    // إن لم يكفِ: ما يوافق عنوان الفصل (دون الدرس)
+    const CH = { mpyth: /فيثاغورس|الجذرية/, marea: /الأشكال الثنائية|المساحة والحجم/, mapair: /المضلعات|الاستدلال المكاني/, msolid: /الأشكال الثنائية|المساحة والحجم/, mstat: /الإحصاء/, mslope: /الدوال الخطية|العلاقات والدوال/, msys: /أنظمة/, mpar: /الدوال التربيعية/, mpt: /الأعداد الصحيحة/ };
+    for (const k of shuffle(Object.keys(CH))) { if (have >= nv) break; const c = shuffle(M.filter((x) => !x.graph && !x.vis && !used.has(x.ch) && CH[k].test(x.chTitle))); if (!c.length) continue; c[0].vis = k; c[0].grade = p.mgrade; used.add(c[0].ch); have++; }
+  }
   if (/^g[456]/.test(p.mgrade)) {
     const nv = perOf(p) ? 1 : 3; let have = 0; const used = new Set();
     const plan = [['gfrac', /الكسور|الكسر|الأعشار|الاجزاء|الأجزاء|النسب المئوية|العشرية/], ['gcirc', /محيط الدائرة/], ['gperim', /محيط|المحيط/], ['garea', /مساحة|المساحة/], ['gangle', /الزوايا|زاوية|مفردات هندسية/], ['gtri', /المثلثات|المثلث/]];
@@ -6226,7 +6234,7 @@ async function mathExportDOCX() {
 // الذكاء الاصطناعي يصف الرسم بالأرقام (مستقيمات، قطع مكافئ، قيمة مطلقة، أشعة، نقاط، خط أعداد)،
 // والأداة ترسمه بدقة، وتحسب الإجابة بنفسها حيث يمكن (التقاطع، الميل، اختبار الخط الرأسي، عدد الحلول).
 const gWide = (g) => g && (g.type === 'bar' || g.type === 'linechart' || g.type === 'dotplot' || g.type === 'pie' || g.type === 'tally');
-const gW = (g) => (g.type === 'objs' ? (g.groups.length > 1 ? 330 : 220) : g.type === 'blocks' ? 150 : g.type === 'shape' ? 150 : g.type === 'fcirc' || g.type === 'fgrid' ? 140 : g.type === 'fbar' ? 230 : g.type === 'angle' ? 180 : g.type === 'tri3' || g.type === 'poly' ? 210 : g.type === 'tframe' ? (g.frames.length > 1 ? 330 : 190) : g.type === 'pnl' ? 300 : g.type === 'tally' ? 230 : gWide(g) ? 270 : g.type === 'numberline' ? 300 : 150);
+const gW = (g) => (g.type === 'objs' ? (g.groups.length > 1 ? 330 : 220) : g.type === 'blocks' ? 150 : g.type === 'shape' ? 150 : g.type === 'fcirc' || g.type === 'fgrid' ? 140 : g.type === 'fbar' ? 230 : g.type === 'angle' ? 180 : g.type === 'solid' ? 230 : g.type === 'tri3' || g.type === 'poly' || g.type === 'rtri' ? 210 : g.type === 'apair' || g.type === 'stem' ? 200 : g.type === 'box' ? 270 : g.type === 'tframe' ? (g.frames.length > 1 ? 330 : 190) : g.type === 'pnl' ? 300 : g.type === 'tally' ? 230 : gWide(g) ? 270 : g.type === 'numberline' ? 300 : 150);
 const gWo = (g) => (g.type === 'numberline' ? 160 : gWide(g) ? 150 : 140);
 const gL = (v) => (v < 0 ? '\u2066-' + ARD(-v) + '\u2069' : ARD(v)); // السالب يسار العدد
 const GCOL = ['#1f6fd1', '#d1342b', '#1d8a4e', '#8a4fd1'];
@@ -6390,7 +6398,7 @@ function gSVG(g, opt = {}) {
   if (!g) return '';
   if (g.type === 'numberline') return gNumberLineSVG(g, opt);
   if (g.type === 'shape' || g.type === 'tframe' || g.type === 'pnl') return gP1SVG(g);
-  if (['fcirc', 'fbar', 'fgrid', 'angle', 'tri3', 'poly'].includes(g.type)) return gGeoSVG(g);
+  if (['fcirc', 'fbar', 'fgrid', 'angle', 'tri3', 'poly', 'rtri', 'apair', 'solid', 'stem', 'box'].includes(g.type)) return gGeoSVG(g);
   if (g.type === 'objs' || g.type === 'blocks') return gObjSVG(g, opt);
   if (g.type === 'bar' || g.type === 'linechart') return gChartSVG(g, opt);
   if (g.type === 'dotplot') return gDotSVG(g, opt);
@@ -6748,23 +6756,67 @@ function gGeoSVG(g) {
     s += gT(A[0] + 22, A[1] - 6, ARD(g.a) + '°', { fs: 12, b: 1 }) + gT(B[0] - 22, B[1] - 6, ARD(g.b) + '°', { fs: 12, b: 1 }) + gT(C[0], C[1] + 22, '؟', { fs: 16, b: 1 });
     return wrap();
   }
+  if (g.type === 'rtri') { // مثلث قائم: الضلعان القائمان أ ، ب والوتر ج (المجهول ؟)
+    W = 210; H = 130; const k = Math.min(140 / g.a, 85 / g.b); const x0 = 40; const y1 = 112; const B = [x0 + g.a * k, y1]; const C = [x0, y1 - g.b * k]; const lab = (key, v) => (g.unk === key ? '؟' : U(v));
+    s += `<polygon points="${x0},${y1} ${B} ${C}" ${F} ${K}/>` + ra(x0, y1 - 11, 11, 1, 1) + gT((x0 + B[0]) / 2, y1 + 15, lab('a', g.a), { fs: 13, b: 1 }) + gT(x0 - 6, (y1 + C[1]) / 2 + 4, lab('b', g.b), { fs: 13, b: 1, a: 'start' }) + gT((B[0] + C[0]) / 2 + 8, (B[1] + C[1]) / 2 - 4, lab('c', g.c), { fs: 13, b: 1, a: 'end' });
+    return wrap();
+  }
+  if (g.type === 'apair') { // زاويتان على مستقيم (متكاملتان) أو عند زاوية قائمة (متتامتان)
+    W = 200; H = 115; const vx = 100; const vy = 100; const L = 85; const th = (g.a * Math.PI) / 180; const ex = vx + L * Math.cos(th); const ey = vy - L * Math.sin(th);
+    const line = (x2, y2) => `<line x1="${vx}" y1="${vy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#1565c0" stroke-width="3" stroke-linecap="round"/>`;
+    s += line(vx + L, vy) + line(g.tot === 180 ? vx - L : vx, g.tot === 180 ? vy : vy - L) + line(ex, ey) + `<circle cx="${vx}" cy="${vy}" r="3.5" fill="#1565c0"/>`;
+    if (g.tot === 90) s += ra(vx, vy - 14, 14, 1, 1);
+    const mid1 = th / 2; const rest = ((g.tot * Math.PI) / 180 - th); const mid2 = th + rest / 2;
+    s += gT(vx + 46 * Math.cos(mid1) + 4, vy - 46 * Math.sin(mid1) + 4, ARD(g.a) + '°', { fs: 12, b: 1 }) + gT(vx + 44 * Math.cos(mid2), vy - 44 * Math.sin(mid2) + 4, '؟', { fs: 16, b: 1 });
+    return wrap();
+  }
+  if (g.type === 'solid') {
+    W = 230; H = 150;
+    if (g.shape === 'cyl') {
+      const cx = 80; const rx = 48; const ry = 13; const top = 44; const hh = 78;
+      s += `<path d="M${cx - rx} ${top} L${cx - rx} ${top + hh} A${rx} ${ry} 0 0 0 ${cx + rx} ${top + hh} L${cx + rx} ${top} Z" ${F} ${K}/><ellipse cx="${cx}" cy="${top}" rx="${rx}" ry="${ry}" fill="#bbdefb" ${K}/><line x1="${cx}" y1="${top}" x2="${cx + rx}" y2="${top}" stroke="#e53935" stroke-width="2.5"/>`;
+      s += gT(cx + 4, top - 18, 'نق = ' + U(g.r), { fs: 12, b: 1, a: 'end' }) + gT(cx + rx + 6, top + hh / 2 + 4, 'ع = ' + U(g.h), { fs: 12, b: 1, a: 'end' });
+      return wrap();
+    }
+    const sx = Math.min(95 / g.l, 55 / g.h); const fw = g.l * sx; const fh = g.h * sx; const dx = 34; const dy = -24; const x0 = 42; const y0 = 150 - 22 - fh; // الأمام
+    s += `<polygon points="${x0},${y0} ${x0 + fw},${y0} ${x0 + fw + dx},${y0 + dy} ${x0 + dx},${y0 + dy}" fill="#bbdefb" ${K}/><polygon points="${x0 + fw},${y0} ${x0 + fw + dx},${y0 + dy} ${x0 + fw + dx},${y0 + fh + dy} ${x0 + fw},${y0 + fh}" fill="#64b5f6" ${K}/><rect x="${x0}" y="${y0}" width="${fw}" height="${fh}" ${F} ${K}/>`;
+    s += gT(x0 + fw / 2, y0 + fh + 15, 'الطول ' + U(g.l), { fs: 12, b: 1 }) + gT(x0 - 5, y0 + fh / 2 + 4, U(g.h), { fs: 12, b: 1, a: 'start' }) + gT(x0 + fw / 2 + dx / 2 + 30, y0 + dy - 6, 'العرض ' + U(g.w), { fs: 12, b: 1, a: 'end' });
+    return wrap();
+  }
+  if (g.type === 'stem') {
+    const rows = g.rows; W = 200; H = 30 + rows.length * 20 + 24; s += gT(100, 16, 'الساق | الورقة', { fs: 13, b: 1 });
+    rows.forEach((r, i) => { const y = 40 + i * 20; s += gT(88, y, ARD(r.s), { fs: 14, b: 1, a: 'start' }) + `<line x1="94" y1="${y - 14}" x2="94" y2="${y + 5}" stroke="#333" stroke-width="2"/>` + r.l.map((lf, j) => gT(110 + j * 15, y, ARD(lf), { fs: 14 })).join(''); });
+    s += gT(100, H - 6, `مفتاح: ${ARD(rows[0].s)} | ${ARD(rows[0].l[0])} تعني ${ARD(rows[0].s * 10 + rows[0].l[0])}`, { fs: 11 });
+    return wrap();
+  }
+  if (g.type === 'box') {
+    W = 270; H = 96; const mx = g.axis; const X = (v) => 15 + (v / mx) * 240; const y = 36;
+    s += `<line x1="${X(0)}" y1="70" x2="${X(mx)}" y2="70" stroke="#222" stroke-width="1.6"/>`;
+    for (let v = 0; v <= mx; v += 5) { s += `<line x1="${X(v)}" y1="${v % 10 ? 67 : 64}" x2="${X(v)}" y2="73" stroke="#222" stroke-width="1.4"/>`; if (v % 10 === 0) s += gT(X(v), 87, ARD(v), { fs: 11 }); }
+    s += `<line x1="${X(g.min)}" y1="${y}" x2="${X(g.q1)}" y2="${y}" stroke="#1565c0" stroke-width="2.5"/><line x1="${X(g.q3)}" y1="${y}" x2="${X(g.max)}" y2="${y}" stroke="#1565c0" stroke-width="2.5"/><line x1="${X(g.min)}" y1="${y - 9}" x2="${X(g.min)}" y2="${y + 9}" stroke="#1565c0" stroke-width="2.5"/><line x1="${X(g.max)}" y1="${y - 9}" x2="${X(g.max)}" y2="${y + 9}" stroke="#1565c0" stroke-width="2.5"/>`;
+    s += `<rect x="${X(g.q1)}" y="${y - 15}" width="${X(g.q3) - X(g.q1)}" height="30" fill="#bbdefb" ${K}/><line x1="${X(g.med)}" y1="${y - 15}" x2="${X(g.med)}" y2="${y + 15}" stroke="#e53935" stroke-width="3"/>`;
+    return wrap();
+  }
   // poly
   W = 210; H = 130; const a = g.a; const b = g.b || g.a;
   if (g.shape === 'circ') {
     s += `<circle cx="100" cy="62" r="48" ${F} ${K}/><line x1="100" y1="62" x2="148" y2="62" stroke="#e53935" stroke-width="2.5"/><circle cx="100" cy="62" r="3" fill="#333"/>${gT(124, 50, 'نق = ' + U(a), { fs: 12, b: 1 })}`;
     return wrap();
   }
-  const sc = Math.min(150 / (g.shape === 'para' ? a * 1.3 : a), 80 / b); const w = a * sc; const h = b * sc; const x0 = 25; const y0 = 14;
+  const sc = Math.min(150 / (g.shape === 'para' ? a * 1.3 : a), 80 / (b || 1)); const w = a * sc; const h = b * sc; const x0 = 25; const y0 = 14;
   if (g.shape === 'rect' || g.shape === 'square') {
     s += `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" ${F} ${K}/>` + gT(x0 + w / 2, y0 + h + 18, U(a), { fs: 13, b: 1 }) + gT(x0 + w + 6, y0 + h / 2 + 4, U(b), { fs: 13, b: 1, a: 'end' });
   } else if (g.shape === 'tri') {
     const ax = x0 + w * 0.35; s += `<polygon points="${x0},${y0 + h} ${x0 + w},${y0 + h} ${ax},${y0}" ${F} ${K}/><line x1="${ax}" y1="${y0}" x2="${ax}" y2="${y0 + h}" stroke="#e53935" stroke-width="2" stroke-dasharray="5 4"/>` + ra(ax, y0 + h - 10, 10, 1, 1) + gT(x0 + w / 2, y0 + h + 18, U(a), { fs: 13, b: 1 }) + gT(ax + 5, y0 + h / 2 + 4, U(b), { fs: 13, b: 1, a: 'end' });
+  } else if (g.shape === 'trap') {
+    const sc2 = Math.min(150 / g.a, 70 / g.h); const w1 = g.a * sc2; const w2 = g.b * sc2; const hh = g.h * sc2; const off = (w1 - w2) / 2 + 8; const yy = 24;
+    s += `<polygon points="${x0},${yy + hh} ${x0 + w1},${yy + hh} ${x0 + off + w2},${yy} ${x0 + off},${yy}" ${F} ${K}/><line x1="${x0 + off}" y1="${yy}" x2="${x0 + off}" y2="${yy + hh}" stroke="#e53935" stroke-width="2" stroke-dasharray="5 4"/>` + ra(x0 + off, yy + hh - 10, 10, 1, 1) + gT(x0 + w1 / 2, yy + hh + 18, U(g.a), { fs: 13, b: 1 }) + gT(x0 + off + w2 / 2, yy - 6, U(g.b), { fs: 13, b: 1 }) + gT(x0 + off + 5, yy + hh / 2 + 4, U(g.h), { fs: 13, b: 1, a: 'end' });
   } else { // para
     const o = w * 0.28; s += `<polygon points="${x0 + o},${y0} ${x0 + o + w},${y0} ${x0 + w},${y0 + h} ${x0},${y0 + h}" ${F} ${K}/><line x1="${x0 + o}" y1="${y0}" x2="${x0 + o}" y2="${y0 + h}" stroke="#e53935" stroke-width="2" stroke-dasharray="5 4"/>` + ra(x0 + o, y0 + h - 10, 10, 1, 1) + gT(x0 + w / 2 + o / 2, y0 + h + 18, U(a), { fs: 13, b: 1 }) + gT(x0 + o + 5, y0 + h / 2 + 4, U(b), { fs: 13, b: 1, a: 'end' });
   }
   return wrap();
 }
-const visOpts = (v, cands, fmt) => { const rp = (a) => a[Math.floor(Math.random() * a.length)]; const out = [v]; for (const c of shuffle(cands)) { if (out.length >= 4) break; if (c > 0 && !out.includes(c)) out.push(c); } let k = 1; while (out.length < 4) { const c = v + k++; if (c > 0 && !out.includes(c)) out.push(c); } const o = shuffle(out); void rp; return { opts: o.map(fmt), ans: o.indexOf(v) }; };
+const visOpts = (v, cands, fmt, neg) => { const rp = (a) => a[Math.floor(Math.random() * a.length)]; const out = [v]; for (const c of shuffle(cands)) { if (out.length >= 4) break; if ((neg || c > 0) && !out.includes(c)) out.push(c); } let k = 1; while (out.length < 4) { const c = v + k++; if ((neg || c > 0) && !out.includes(c)) out.push(c); } const o = shuffle(out); void rp; return { opts: o.map(fmt), ans: o.indexOf(v) }; };
 function geoVisItem(spec) {
   const kind = spec.vis; const rp = (a) => a[Math.floor(Math.random() * a.length)]; const title = (spec.chTitle || '') + ' ' + (spec.lesson || ''); const gr = spec.grade || '';
   let q; let opts; let ans; let g;
@@ -6798,9 +6850,55 @@ function geoVisItem(spec) {
   }
   return { ...spec, kind: 'mcq', q, options: opts, ans, g, og: null, verify: '', gok: true, warn: false, why: '', fixed: false, vis: kind, nocorrect: false };
 }
+// رسوم المتوسط: مثلث قائم · مساحات · زوايا · حجوم · ساق وورقة · صندوق · ميل · نظام · قطع مكافئ · نقطة
+function mVisItem(spec) {
+  const kind = spec.vis; const rp = (a) => a[Math.floor(Math.random() * a.length)]; const title = spec.lesson || '';
+  const sg = (v) => (v < 0 ? '-' : '') + ARD(Math.abs(v)); const dec = (x) => ARD((x / 100).toFixed(2).replace(/\.?0+$/, '')).replace('.', '٫');
+  const pair = (a, b) => `( ${sg(a)} ، ${sg(b)} )`; let q; let opts; let ans; let g;
+  if (kind === 'mpyth') {
+    const T = rp([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [9, 40, 41], [12, 16, 20], [7, 24, 25]]); const [a, b, c] = Math.random() < 0.5 ? T : [T[1], T[0], T[2]]; const unk = rp(['c', 'c', 'a', 'b']);
+    g = { type: 'rtri', a, b, c, unk }; const v = { a, b, c }[unk]; q = unk === 'c' ? 'ما طول الوتر (؟) في المثلث القائم الزاوية؟' : 'ما طول الضلع المجهول (؟) في المثلث القائم الزاوية؟';
+    const r = visOpts(v, [a + b, Math.abs(a - b), v + 1, v - 1, a * a + b * b, c - 1], (x) => ARD(x) + ' سم'); opts = r.opts; ans = r.ans;
+  } else if (kind === 'marea') {
+    const t = /شبة|المنحرف/.test(title) ? 'trap' : /مساحة الدائرة/.test(title) ? 'circA' : /محيط الدائرة/.test(title) ? 'circP' : /المثلث/.test(title) ? 'tri' : rp(['trap', 'circA', 'tri']);
+    if (t === 'trap') { const a = rnd(8, 16); const b = rnd(3, a - 2); let h = rnd(3, 10); if (((a + b) * h) % 2) h += 1; const v = ((a + b) * h) / 2; g = { type: 'poly', shape: 'trap', a, b, h }; q = 'ما مساحة شبه المنحرف في الصورة؟'; const r = visOpts(v, [(a + b) * h, a * h, v + h, v - b, a + b + h], (x) => ARD(x) + ' سم٢'); opts = r.opts; ans = r.ans; }
+    else if (t === 'tri') { const a = rnd(4, 16); let b = rnd(3, 12); if ((a * b) % 2) b += 1; const v = (a * b) / 2; g = { type: 'poly', shape: 'tri', a, b }; q = 'ما مساحة المثلث في الصورة؟'; const r = visOpts(v, [a * b, a + b, v + a, v - b], (x) => ARD(x) + ' سم٢'); opts = r.opts; ans = r.ans; }
+    else { const rr = rnd(2, 10); const A = Math.round(314 * rr * rr); const P = Math.round(628 * rr); const circA = t === 'circA'; g = { type: 'poly', shape: 'circ', a: rr }; q = circA ? 'ما مساحة الدائرة في الصورة؟ (π = ٣٫١٤)' : 'ما محيط الدائرة في الصورة؟ (π = ٣٫١٤)'; const v = circA ? A : P; const r = visOpts(v, circA ? [P, Math.round(314 * rr), Math.round(314 * 2 * rr * rr), Math.round(314 * (rr + 1) * (rr + 1))] : [A, Math.round(314 * rr), Math.round(628 * (rr + 1)), Math.round(314 * rr * rr)], (x) => dec(x) + (circA ? ' سم٢' : ' سم')); opts = r.opts; ans = r.ans; }
+  } else if (kind === 'mapair') {
+    const tot = /المتتامة/.test(title) || (/العلاقات|المستقيمات/.test(title) && Math.random() < 0.4) ? 90 : 180; const a = tot === 90 ? rnd(2, 8) * 10 : rnd(3, 15) * 10; const v = tot - a; g = { type: 'apair', tot, a };
+    q = tot === 90 ? 'ما قياس الزاوية المجهولة (؟) إذا كانت الزاويتان متتامتين؟' : 'ما قياس الزاوية المجهولة (؟) إذا كانت الزاويتان متكاملتين؟'; const r = visOpts(v, [a, tot === 90 ? 180 - a : 90 - a, v + 10, v - 10, 360 - a, 90 + a], (x) => ARD(x) + '°'); opts = r.opts; ans = r.ans;
+  } else if (kind === 'msolid') {
+    if (/الاسطوانة|الأسطوانة/.test(title) && Math.random() < 0.7 || Math.random() < 0.3) { const rr = rnd(2, 6); const h = rnd(3, 10); const v = Math.round(314 * rr * rr * h); g = { type: 'solid', shape: 'cyl', r: rr, h }; q = 'ما حجم الأسطوانة في الصورة؟ (π = ٣٫١٤)'; const r = visOpts(v, [Math.round(314 * rr * h), Math.round(628 * rr * h), Math.round(314 * rr * rr), Math.round(314 * rr * rr * h * 2)], (x) => dec(x) + ' سم٣'); opts = r.opts; ans = r.ans; }
+    else { const l = rnd(3, 12); const w = rnd(2, 8); const h = rnd(2, 8); const v = l * w * h; g = { type: 'solid', shape: 'box', l, w, h }; q = 'ما حجم المنشور الرباعي في الصورة؟'; const r = visOpts(v, [2 * (l * w + l * h + w * h), l * w + h, l + w + h, l * w, v + l], (x) => ARD(x) + ' سم٣'); opts = r.opts; ans = r.ans; }
+  } else if (kind === 'mstat') {
+    if (/الساق/.test(title) || Math.random() < 0.5) {
+      const n = rp([9, 11, 13]); const vals = Array.from({ length: n }, () => rnd(11, 58)).sort((x, y) => x - y); const rows = []; vals.forEach((v) => { const st = Math.floor(v / 10); let r = rows.find((z) => z.s === st); if (!r) { r = { s: st, l: [] }; rows.push(r); } r.l.push(v % 10); });
+      g = { type: 'stem', rows }; const med = vals[(n - 1) / 2]; const rng = vals[n - 1] - vals[0]; const askMed = Math.random() < 0.5; q = askMed ? 'ما وسيط البيانات الممثلة بالساق والورقة؟' : 'ما مدى البيانات الممثلة بالساق والورقة؟'; const v = askMed ? med : rng;
+      const r = visOpts(v, askMed ? [vals[0], vals[n - 1], vals[(n - 1) / 2 + 1], vals[(n - 1) / 2 - 1], Math.round(vals.reduce((x, y) => x + y, 0) / n)] : [vals[n - 1], rng + 10, rng - 10, rng + 1, med], ARD); opts = r.opts; ans = r.ans;
+    } else {
+      const mn = rnd(1, 4) * 5; const q1 = mn + rnd(1, 3) * 5; const med = q1 + rnd(1, 3) * 5; const q3 = med + rnd(1, 3) * 5; const mxv = q3 + rnd(1, 3) * 5; g = { type: 'box', min: mn, q1, med, q3, max: mxv, axis: Math.ceil((mxv + 5) / 10) * 10 };
+      const t = rp(['med', 'rng', 'iqr']); q = { med: 'ما وسيط البيانات الممثلة بالتمثيل بالصندوق وطرفيه؟', rng: 'ما مدى البيانات الممثلة بالتمثيل بالصندوق وطرفيه؟', iqr: 'ما المدى الربيعي للبيانات الممثلة بالتمثيل بالصندوق وطرفيه؟' }[t]; const v = { med, rng: mxv - mn, iqr: q3 - q1 }[t];
+      const r = visOpts(v, [mn, q1, q3, mxv, mxv - mn, q3 - q1, med, v + 5, v - 5], ARD); opts = r.opts; ans = r.ans;
+    }
+  } else if (kind === 'mslope') {
+    const m = rp([-2, -1, 1, 2]); const b = rp([-1, 0, 1]); const x1 = rnd(-3, -1); const dx = rp([2, 3]); const x2 = x1 + dx; const P = [[x1, m * x1 + b], [x2, m * x2 + b]];
+    g = { type: 'plane', range: [-7, 7, -7, 7], items: [{ k: 'line', m, b }, { k: 'pts', p: P, lab: true }] }; q = 'ما ميل المستقيم الممثل في الرسم؟'; const r = visOpts(m, [-m, m + 1, m - 1, 2 * m, -2 * m, m + 2], sg, true); opts = r.opts; ans = r.ans;
+  } else if (kind === 'msys') {
+    let m1 = rp([1, 2, -1, -2]); let m2 = rp([1, 2, -1, -2, 0.5]); while (m2 === m1) m2 = rp([1, 2, -1, -2, 0.5]); let x0 = rnd(-3, 3); let y0 = rnd(-3, 3); while (x0 === y0 || !x0 || !y0) { x0 = rnd(-3, 3); y0 = rnd(-3, 3); }
+    if (m2 === 0.5) { if (x0 % 2) x0 += x0 < 3 ? 1 : -1; if (!x0 || x0 === y0) { x0 = 2; y0 = -1; } }
+    g = { type: 'plane', range: [-7, 7, -7, 7], items: [{ k: 'line', m: m1, b: y0 - m1 * x0 }, { k: 'line', m: m2, b: y0 - m2 * x0 }] }; q = 'ما حل نظام المعادلتين الممثل بالمستقيمين في الرسم؟ (س ، ص)'; const set = [pair(x0, y0)]; [pair(y0, x0), pair(-x0, y0), pair(x0, -y0), pair(-x0, -y0), pair(x0 + 1, y0)].forEach((z) => { if (set.length < 4 && !set.includes(z)) set.push(z); }); const o = shuffle(set); opts = o; ans = o.indexOf(pair(x0, y0));
+  } else if (kind === 'mpar') {
+    let r1 = rnd(-3, 3); let r2 = rnd(-3, 3); while (r1 === r2 || r1 + r2 === 0) { r1 = rnd(-3, 3); r2 = rnd(-3, 3); } const lo = Math.min(r1, r2); const hi = Math.max(r1, r2); g = { type: 'plane', range: [-6, 6, -9, 5], items: [{ k: 'parab', a: 1, b: -(r1 + r2), c: r1 * r2 }] };
+    q = 'ما حلا المعادلة التربيعية الممثلة بالمنحنى في الرسم (نقطتا تقاطعه مع محور س)؟'; const f = (a, b) => `${sg(a)} ، ${sg(b)}`; const set = [f(lo, hi)]; [f(-hi, -lo), f(-lo, hi), f(lo, -hi), f(lo + 1, hi + 1)].forEach((z) => { if (set.length < 4 && !set.includes(z)) set.push(z); }); const o = shuffle(set); opts = o; ans = o.indexOf(f(lo, hi));
+  } else { // mpt
+    let x = rnd(-4, 4); let y = rnd(-4, 4); while (!x || !y || x === y) { x = rnd(-4, 4); y = rnd(-4, 4); } g = { type: 'plane', range: [-5, 5, -5, 5], items: [{ k: 'pts', p: [[x, y]] }] }; q = 'ما إحداثيا النقطة المرسومة في المستوى الإحداثي؟'; const set = [pair(x, y)]; [pair(y, x), pair(-x, y), pair(x, -y), pair(-x, -y)].forEach((z) => { if (set.length < 4 && !set.includes(z)) set.push(z); }); const o = shuffle(set); opts = o; ans = o.indexOf(pair(x, y));
+  }
+  return { ...spec, kind: 'mcq', q, options: opts, ans, g, og: null, verify: '', gok: true, warn: false, why: '', fixed: false, vis: kind, nocorrect: false };
+}
 // فقرة اختيار برسم تولّدها الأداة بنفسها: عدّ · مقارنة · جمع بالصور · قيمة منزلية
 function primVisItem(spec) {
   if (/^g[a-z]/.test(spec.vis)) return geoVisItem(spec);
+  if (/^m[a-z]/.test(spec.vis)) return mVisItem(spec);
   const kind = spec.vis; const icons = Object.keys(OBJ_ICON); const rp = (a) => a[Math.floor(Math.random() * a.length)]; const ic = rp(icons); const T4 = (c, w) => { const out = new Set([c]); let g = 0; while (out.size < 4 && g++ < 60) { const v = c + rp([-2, -1, 1, 2, 3, -3]); if (v >= 0 && v <= w) out.add(v); } let k = 0; while (out.size < 4) out.add(c + 4 + k++); return shuffle([...out]); };
   const title = spec.chTitle || ''; let q; let opts; let ans; let g;
   if (kind === 'count') {
