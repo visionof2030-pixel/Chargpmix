@@ -6220,7 +6220,7 @@ async function mathExportDOCX() {
 // الذكاء الاصطناعي يصف الرسم بالأرقام (مستقيمات، قطع مكافئ، قيمة مطلقة، أشعة، نقاط، خط أعداد)،
 // والأداة ترسمه بدقة، وتحسب الإجابة بنفسها حيث يمكن (التقاطع، الميل، اختبار الخط الرأسي، عدد الحلول).
 const gWide = (g) => g && (g.type === 'bar' || g.type === 'linechart' || g.type === 'dotplot' || g.type === 'pie' || g.type === 'tally');
-const gW = (g) => (g.type === 'objs' ? (g.groups.length > 1 ? 330 : 220) : g.type === 'blocks' ? 150 : g.type === 'tally' ? 230 : gWide(g) ? 270 : g.type === 'numberline' ? 300 : 150);
+const gW = (g) => (g.type === 'objs' ? (g.groups.length > 1 ? 330 : 220) : g.type === 'blocks' ? 150 : g.type === 'shape' ? 150 : g.type === 'tframe' ? (g.frames.length > 1 ? 330 : 190) : g.type === 'pnl' ? 300 : g.type === 'tally' ? 230 : gWide(g) ? 270 : g.type === 'numberline' ? 300 : 150);
 const gWo = (g) => (g.type === 'numberline' ? 160 : gWide(g) ? 150 : 140);
 const gL = (v) => (v < 0 ? '\u2066-' + ARD(-v) + '\u2069' : ARD(v)); // السالب يسار العدد
 const GCOL = ['#1f6fd1', '#d1342b', '#1d8a4e', '#8a4fd1'];
@@ -6383,6 +6383,7 @@ function gApplyVerify(it) {
 function gSVG(g, opt = {}) {
   if (!g) return '';
   if (g.type === 'numberline') return gNumberLineSVG(g, opt);
+  if (g.type === 'shape' || g.type === 'tframe' || g.type === 'pnl') return gP1SVG(g);
   if (g.type === 'objs' || g.type === 'blocks') return gObjSVG(g, opt);
   if (g.type === 'bar' || g.type === 'linechart') return gChartSVG(g, opt);
   if (g.type === 'dotplot') return gDotSVG(g, opt);
@@ -6594,9 +6595,13 @@ function mathBlueprintP(chs, p) {
   const pg = p.mgrade; const free = () => M.filter((x) => !x.graph && !x.vis);
   const setVis = (kind, test, n) => { for (const it of shuffle(free().filter(test))) { if (n <= 0) break; it.vis = kind; n--; } };
   if (pg === 'p1') {
-    const nv = PM ? 2 : 4; const C = (it) => /الأعداد حتى/.test(it.chTitle) && /الأعداد|قراءة|العدد/.test(it.lesson);
-    setVis('count', C, PM ? 1 : 2); setVis('compare', (it) => /أكثر من|يساوي|مقارنة الأعداد/.test(it.lesson), 1); setVis('addpic', (it) => /الجمع/.test(it.chTitle) && /قصص|تمثيل|جمل|تكوين/.test(it.lesson), 1);
-    const have = M.filter((x) => x.vis).length; if (have < nv) setVis('count', C, nv - have);
+    const CN = (it) => /الأعداد حتى/.test(it.chTitle) && /الأعداد|قراءة|العدد/.test(it.lesson);
+    const plan = [['count', CN], ['compare', (it) => /أكثر من|يساوي|مقارنة الأعداد/.test(it.lesson)], ['addpic', (it) => /الجمع/.test(it.chTitle) && /قصص|تمثيل|جمل|تكوين/.test(it.lesson)],
+      ['shape', (it) => /المقارنة والتصنيف/.test(it.chTitle)], ['nline', (it) => /الأعداد حتى/.test(it.chTitle) && /ترتيب|الترتيبي|مقارنة|الأعداد/.test(it.lesson)], ['tframe', (it) => /الأعداد حتى|الجمع/.test(it.chTitle) && /تكوين|الأعداد/.test(it.lesson)]];
+    const nv = PM ? 3 : 6; let have = 0;
+    for (const [k, t] of shuffle(plan)) { if (have >= nv) break; const before = M.filter((x) => x.vis).length; setVis(k, t, 1); if (M.filter((x) => x.vis).length > before) have++; }
+    if (have < nv) setVis('count', CN, nv - have);
+    have = M.filter((x) => x.vis).length; if (have < nv) setVis('count', () => true, nv - have);
   } else if (pg === 'p2') setVis('tens', (it) => /القيمة المنزلية/.test(it.chTitle) && /الآحاد|القيمة|قراءة|ترتيب|مقارنة/.test(it.lesson), PM ? 1 : 3);
   return {
     cells: cells.map((x) => ({ ch: chs[x.ci].n, lv: x.lv, req: x.req, act: x.act })),
@@ -6652,6 +6657,29 @@ const OBJ_ICON = {
   pencil: '<path d="M10 54l4-12 32-32 8 8-32 32z" fill="#fdd835"/><path d="M46 10l8 8 4-4-8-8z" fill="#ec407a"/><path d="M10 54l4-12 8 8z" fill="#ffe0b2"/><path d="M10 54l2-6 4 4z" fill="#333"/>',
 };
 const OBJ_NAME = { apple: 'تفاحة', banana: 'موزة', star: 'نجمة', ball: 'كرة', fish: 'سمكة', flower: 'زهرة', car: 'سيارة', balloon: 'بالونة', pencil: 'قلم' };
+function gP1SVG(g) {
+  let s = ''; let W = 300; let H = 100;
+  const wrap = () => `<svg class="mg" xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="direction:ltr"><rect width="${W}" height="${H}" fill="#fff"/>${s}</svg>`;
+  if (g.type === 'shape') {
+    W = 150; H = 110; const c = '#42a5f5'; const e = '#1565c0'; const k = `fill="${c}" stroke="${e}" stroke-width="3" stroke-linejoin="round"`;
+    s = { circle: `<circle cx="75" cy="55" r="42" ${k}/>`, square: `<rect x="33" y="13" width="84" height="84" ${k}/>`, triangle: `<polygon points="75,10 123,100 27,100" ${k}/>`, rect: `<rect x="15" y="25" width="120" height="60" ${k}/>` }[g.shape];
+    return wrap();
+  }
+  if (g.type === 'tframe') { // إطار العشرة: صفّان × ٥ خانات
+    const cell = 30; const frames = g.frames; const gap = 16; W = frames.length * (5 * cell + 4) + (frames.length - 1) * gap + 12; H = 2 * cell + 16;
+    frames.forEach((n, fi) => {
+      const x0 = W - 6 - (fi + 1) * (5 * cell + 4) - fi * gap; s += `<rect x="${x0}" y="6" width="${5 * cell + 4}" height="${2 * cell + 4}" fill="#fff" stroke="#333" stroke-width="2"/>`;
+      for (let i = 0; i < 10; i++) { const cx = x0 + 2 + (i % 5) * cell; const cy = 8 + Math.floor(i / 5) * cell; s += `<rect x="${cx}" y="${cy}" width="${cell}" height="${cell}" fill="none" stroke="#333" stroke-width="1.3"/>`; if (i < n) s += `<circle cx="${cx + cell / 2}" cy="${cy + cell / 2}" r="${cell / 2 - 5}" fill="#e53935"/>`; }
+    });
+    return wrap();
+  }
+  // pnl: خط أعداد من ٠ إلى max، والعدد المطلوب مخفي (سهم أحمر) أو ملوّن
+  const mx = g.max; W = 300; H = 78; const x0 = 18; const dx = (W - 36) / mx; const y = 44;
+  s += `<line x1="8" y1="${y}" x2="${W - 8}" y2="${y}" stroke="#333" stroke-width="2.5"/><polygon points="${W - 4},${y} ${W - 12},${y - 5} ${W - 12},${y + 5}" fill="#333"/>`;
+  for (let i = 0; i <= mx; i++) { const x = x0 + i * dx; s += `<line x1="${x}" y1="${y - 7}" x2="${x}" y2="${y + 7}" stroke="#333" stroke-width="2"/>`; const hid = g.mode === 'next' ? g.n + 1 : g.n; if (i !== hid && (mx <= 12 || i % 2 === 0 || i === g.n)) s += gT(x, y + 24, ARD(i), { fs: mx > 12 ? 12 : 14, b: i === g.n ? 1 : 0 }); }
+  const xn = x0 + g.n * dx; s += `<line x1="${xn}" y1="6" x2="${xn}" y2="${y - 9}" stroke="#e53935" stroke-width="3"/><polygon points="${xn},${y - 4} ${xn - 6},${y - 15} ${xn + 6},${y - 15}" fill="#e53935"/>`;
+  return wrap();
+}
 function gObjSVG(g, opt = {}) {
   const sz = g.sz || 34; const gp = 5; const per = g.per || 5; let s = ''; let x = 4; let H = 0;
   if (g.type === 'blocks') { // القيمة المنزلية: عشرات (أعمدة من ١٠ مربعات) وآحاد
@@ -6693,6 +6721,19 @@ function primVisItem(spec) {
   } else if (kind === 'addpic') {
     const a = rnd(1, 8); const b = rnd(1, Math.min(8, 12 - a)); g = { type: 'objs', icon: ic, groups: [{ n: a }, { n: b }], op: '+', per: 5, sz: 28 };
     q = `كم ${OBJ_NAME[ic]} يوجد في المجموعتين معاً؟`; const o = T4(a + b, 14); opts = o.map((v) => ARD(v)); ans = o.indexOf(a + b);
+  } else if (kind === 'shape') {
+    const NM = { circle: 'دائرة', square: 'مربع', triangle: 'مثلث', rect: 'مستطيل' }; const ks = Object.keys(NM); const k = rp(ks); g = { type: 'shape', shape: k };
+    q = 'ما اسم الشكل في الصورة؟'; const o = shuffle(ks); opts = o.map((x) => NM[x]); ans = o.indexOf(k);
+  } else if (kind === 'tframe') {
+    const big = /٢٠/.test(title); const n = big ? rnd(11, 20) : rnd(1, 10); g = { type: 'tframe', frames: big ? [10, n - 10] : [n] };
+    const empty = !big && Math.random() < 0.4; const v = empty ? 10 - n : n;
+    q = big ? 'كم عدد النقاط الحمراء في الإطارين معاً؟' : empty ? 'كم خانة فارغة في إطار العشرة؟' : 'كم عدد النقاط الحمراء في إطار العشرة؟';
+    const o = T4(v, big ? 23 : 12); if (empty && !o.includes(v)) o[0] = v; opts = o.map((x) => ARD(x)); ans = o.indexOf(v);
+  } else if (kind === 'nline') {
+    const mx = /٢٠/.test(title) ? 20 : 10; const mode = Math.random() < 0.5 ? 'point' : 'next'; const n = mode === 'next' ? rnd(1, mx - 1) : rnd(1, mx);
+    g = { type: 'pnl', max: mx, n, mode }; const v = mode === 'next' ? n + 1 : n;
+    q = mode === 'next' ? 'ما العدد الذي يأتي بعد العدد الذي يشير إليه السهم الأحمر مباشرة؟' : 'ما العدد الذي يشير إليه السهم الأحمر على خط الأعداد؟';
+    const o = T4(v, mx + 2); opts = o.map((x) => ARD(x)); ans = o.indexOf(v);
   } else { // tens
     const t = rnd(1, 9); const u = rnd(0, 9); const n = t * 10 + u; g = { type: 'blocks', tens: t, ones: u };
     q = 'ما العدد الذي تمثله القطع في الصورة؟ (العمود = ١٠ ، المربع = ١)'; const sw = u * 10 + t; const set = new Set([n]); [sw, n + 10, n - 10, n + 1, n - 1, n + 2].forEach((v) => { if (set.size < 4 && v > 0 && v < 100) set.add(v); }); const o = shuffle([...set]); opts = o.map((v) => ARD(v)); ans = o.indexOf(n);
