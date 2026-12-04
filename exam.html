@@ -912,6 +912,19 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
       </div>
 
       <div class="card">
+        <div class="ch"><span class="n">★</span><div><b>كليشة الغلاف (اختياري)</b><small>ارفع كليشة مدرستك (PDF أو Word أو صورة) لتكون الصفحة الأولى، وتبدأ الأسئلة من الصفحة الثانية. تُحفظ على هذا الجهاز فقط.</small></div></div>
+        <div id="covBox" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <img id="covThumb" alt="" style="display:none;height:110px;border:1px solid var(--bd,#ccc);border-radius:6px;background:#fff">
+          <div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:200px">
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sec" id="covUp">رفع كليشة</button><button type="button" class="btn sec" id="covDel" style="display:none">حذف الكليشة</button></div>
+            <label style="display:none;gap:8px;align-items:center;font-size:14px" id="covUseL"><input type="checkbox" id="useCover"> استخدام الكليشة في هذا الاختبار (تحلّ محل رأس الورقة المدمج)</label>
+            <small class="muted" id="covMsg"></small>
+          </div>
+          <input type="file" id="coverFile" accept=".pdf,.docx,image/*" style="display:none">
+        </div>
+      </div>
+
+      <div class="card">
         <div class="ch"><span class="n">٣</span><div><b>الصف والوحدات</b><small>الوحدات تُحدَّد تلقائياً حسب الفصل الدراسي، ويمكنك تعديلها.</small></div></div>
         <div class="grid">
           <label class="f" id="mgradeF" hidden>الصف
@@ -1416,7 +1429,7 @@ function showStep(n) {
 function prefs() {
   return {
     grade: $('grade').value, term: $('term').value, dirCity: dirCity($('directorate').value), directorate: dirPhrase(dirCity($('directorate').value), document.querySelector('#subj .on')?.dataset.v || 'en'), school: $('school').value.trim(), teacher: $('teacher').value.trim(),
-    year: $('year').value.trim(), time: $('time').value.trim(),
+    year: $('year').value.trim(), time: $('time').value.trim(), cover: !!$('useCover')?.checked,
     diff: document.querySelector('#diff .on')?.dataset.v || 'medium', cmode: document.querySelector('#cmode .on')?.dataset.v || 'guided',
     tmpl: ((v) => (v === 'autoL' ? 'auto' : v))(document.querySelector('#tmpl .on')?.dataset.v || 'ministry'), bigHead: document.querySelector('#tmpl .on')?.dataset.v === 'autoL', gcount: +(document.querySelector('#gcount .on')?.dataset.v || 9),
     forms: ['A', ...['B', 'C', 'D'].filter((l) => $('f' + l)?.checked)], twoForms: !!$('fB')?.checked, gender: document.querySelector('#gender .on')?.dataset.v || 'm', gman: !!($('gender') && $('gender').dataset.man === '1'),
@@ -1442,8 +1455,76 @@ function selectedUnits() {
   const p = prefs(); const ids = [...document.querySelectorAll('#units input:checked')].map((i) => +i.value);
   return C[p.grade].units.filter((u) => ids.includes(u.u));
 }
+// ===================== الكليشة (صفحة غلاف مرفوعة) =====================
+const COV_K = 'enjaz_cover_v1';
+function coverGet() { const c = lsGet(COV_K); return c && c.img ? c : null; }
+function coverOn() { const u = $('useCover'); return !!(u && u.checked && coverGet()); }
+function coverHTML() {
+  const c = coverGet(); const g = pvGeom();
+  return `<div class="covpg" style="height:${g.pageH}px;display:flex;align-items:center;justify-content:center;overflow:hidden;break-inside:avoid"><img src="${c.img}" alt="" style="max-width:100%;max-height:100%;object-fit:contain"></div>`;
+}
+function covUI(sp) {
+  const c = coverGet(); const th = $('covThumb');
+  th.style.display = c ? '' : 'none'; if (c) th.src = c.img;
+  $('covDel').style.display = c ? '' : 'none'; $('covUseL').style.display = c ? 'flex' : 'none';
+  $('covMsg').textContent = c ? 'الكليشة: ' + (c.name || '') : '';
+  if (!c) $('useCover').checked = false;
+}
+function covImgToDataUrl(src, maxW) {
+  return new Promise((res, rej) => { const im = new Image(); im.onload = () => { const k = Math.min(1, maxW / im.naturalWidth); const cv = document.createElement('canvas'); cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k); const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height); res({ img: cv.toDataURL('image/jpeg', 0.9), w: cv.width, h: cv.height }); }; im.onerror = rej; im.src = src; });
+}
+async function covFromPdf(file) {
+  if (!window.pdfjsLib) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+  try { const w = await (await fetch('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js')).text(); window.pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([w], { type: 'text/javascript' })); } catch { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; }
+  const doc = await window.pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  const pg = await doc.getPage(1); const v0 = pg.getViewport({ scale: 1 }); const vp = pg.getViewport({ scale: Math.min(3, 1500 / v0.width) });
+  const cv = document.createElement('canvas'); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+  const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+  await pg.render({ canvasContext: cx, viewport: vp }).promise;
+  return { img: cv.toDataURL('image/jpeg', 0.9), w: cv.width, h: cv.height };
+}
+async function covFromDocx(file) {
+  if (!window.JSZip) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
+  if (!window.docx || !window.docx.renderAsync) await loadScript('https://cdn.jsdelivr.net/npm/docx-preview@0.3.3/dist/docx-preview.min.js');
+  if (!window.html2canvas) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:0;top:0;z-index:-1;background:#fff';
+  document.body.appendChild(host);
+  try {
+    await window.docx.renderAsync(await file.arrayBuffer(), host, null, { breakPages: true, ignoreLastRenderedPageBreak: false, inWrapper: false });
+    await new Promise((r) => setTimeout(r, 300));
+    const pg = host.querySelector('section.docx') || host.firstElementChild;
+    const cv = await window.html2canvas(pg, { scale: 1.6, backgroundColor: '#ffffff', useCORS: true });
+    return { img: cv.toDataURL('image/jpeg', 0.9), w: cv.width, h: cv.height };
+  } finally { host.remove(); }
+}
+function covInit(sp) {
+  $('useCover').checked = !!sp.cover; $('useCover').onchange = savePrefs;
+  covUI();
+  $('covUp').onclick = () => $('coverFile').click();
+  $('covDel').onclick = () => { try { localStorage.removeItem(COV_K); } catch {} $('useCover').checked = false; covUI(); savePrefs(); toast('حُذفت الكليشة.'); };
+  $('coverFile').onchange = async (e) => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    const n = f.name || ''; const ext = (n.split('.').pop() || '').toLowerCase();
+    if (ext === 'doc') { toast('صيغة .doc القديمة غير مدعومة؛ احفظ الملف بصيغة .docx أو PDF ثم ارفعه.', 6000); return; }
+    toast('جارٍ تجهيز الكليشة…', 20000);
+    try {
+      let r;
+      if (ext === 'pdf' || f.type === 'application/pdf') r = await covFromPdf(f);
+      else if (ext === 'docx') r = await covFromDocx(f);
+      else { const u = URL.createObjectURL(f); try { r = await covImgToDataUrl(u, 1500); } finally { URL.revokeObjectURL(u); } }
+      if (!lsSet(COV_K, { img: r.img, w: r.w, h: r.h, name: n })) { toast('تعذّر حفظ الكليشة على الجهاز (المساحة ممتلئة).', 5000); return; }
+      $('useCover').checked = true; covUI(); savePrefs(); toast('تمت إضافة الكليشة وستظهر كأول صفحة.');
+    } catch (err) { console.error(err); toast('تعذّر قراءة الملف. جرّب صورة أو PDF آخر.', 5000); }
+  };
+}
+// Word: الكليشة صفحة كاملة ثم فاصل صفحة في الفقرة نفسها
+function coverDocx(D, k) {
+  const c = coverGet(); const u8 = b64u8(c.img); const mw = 640, mh = 930; const r = Math.min(mw / c.w, mh / c.h);
+  k.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, spacing: { before: 0, after: 0 }, children: [new D.ImageRun({ data: u8, transformation: { width: Math.round(c.w * r), height: Math.round(c.h * r) } }), new D.PageBreak()] }));
+}
 function initUI() {
   const sp = lsGet(PREF_KEY) || {};
+  covInit(sp);
   for (const k of ['grade', 'term', 'directorate', 'school', 'teacher', 'year', 'time', 'mgrade']) if (sp[k]) $(k).value = sp[k];
   if (sp.subject) document.querySelectorAll('#subj button').forEach((b) => b.classList.toggle('on', b.dataset.v === sp.subject));
   $('subjSel').value = document.querySelector('#subj .on')?.dataset.v || 'en';
@@ -2718,7 +2799,7 @@ async function renderPreview0() {
   paginate(meas, g.pageH);
   // هامش صغير: عبارة الختام أسفل الصفحة لا تفتح صفحة فارغة
   const n = Math.max(1, Math.ceil((meas.scrollHeight - 24) / g.pageH)); const inner = meas.innerHTML; meas.remove();
-  body.innerHTML = Array.from({ length: n }, (_, i) => `<div class="pvp"><div class="pg"><div class="pgin" style="top:${g.m[0]}mm;left:${g.m[3]}mm;width:${g.iw}px;height:${g.pageH}px"><div style="position:absolute;top:${-i * g.pageH}px;left:0;width:${g.iw}px">${inner}</div>${isMath() ? `<div class="pgfr${isPrim() ? ' dbl' : ''}"></div>` : ''}</div></div></div><div class="pvn">صفحة ${i + 1} من ${n}</div>`).join('');
+  body.innerHTML = Array.from({ length: n }, (_, i) => `<div class="pvp"><div class="pg"><div class="pgin" style="top:${g.m[0]}mm;left:${g.m[3]}mm;width:${g.iw}px;height:${g.pageH}px"><div style="position:absolute;top:${-i * g.pageH}px;left:0;width:${g.iw}px">${inner}</div>${isMath() && !(i === 0 && coverOn()) ? `<div class="pgfr${isPrim() ? ' dbl' : ''}"></div>` : ''}</div></div></div><div class="pvn">صفحة ${i + 1} من ${n}</div>`).join('');
   $('pvCount').textContent = n === 1 ? 'صفحة واحدة' : n === 2 ? 'صفحتان' : n <= 10 ? `${n} صفحات` : `${n} صفحة`;
   fitPreview();
 }
@@ -4057,6 +4138,7 @@ function arCoverage() {
 
 // ----- الورقة -----
 function arHeaderHTML(m, ka) {
+  if (coverOn()) return ka ? '<div class="mkey">نموذج الإجابة</div>' : coverHTML();
   const spec = aspecOf(m) || {}; const yr = ARD(String(m.year || '').trim()); const tm = hasAr(m.time) ? m.time : arPrimG(m.agrade) ? 'ساعتان ونصف' : 'ساعتان';
   const Q = (EXAM.ar && EXAM.ar.Q) || [];
   return `${ka ? '<div class="mkey">نموذج الإجابة</div>' : ''}<table class="mh"><tr>
@@ -4304,6 +4386,7 @@ function arDocx(D, ka) {
   gap(80);
   const Q = EXAM.ar.Q;
   k.push(Tb([600, 2900, 900, 1150, 1650, 1150, 1150, 1200], [R(['س', arModelOf(m) === 'A' ? 'المهارة' : 'السؤال', 'الدرجة', 'الدرجة بالأرقام', 'الدرجة بالأحرف', 'المصحح', 'المراجع', 'المدقق'].map((x) => B(x, { fill: 'EEEEEE' }))), ...Q.map((q, i) => R([B(ARD(i + 1)), C(P([T(arModelOf(m) === 'A' ? q.skill : q.t, { size: 20 })], { after: 0 })), B(ARD(q.mk)), E(), E(), E(), E(), E()], { h: 380 })), R([C(P([T('المجموع النهائي', { b: true, size: 20 })], { align: CEN, after: 0 }), { span: 2 }), B('٤٠'), E(), E(), E(), E(), E()], { h: 380 })]));
+  if (coverOn() && !ka) { k.length = 0; coverDocx(D, k); }
   const qhead = (t, mk) => { gap(160); k.push(Tb([8500, 1100, 1100], [R([C(P([T(t, { b: true })], { after: 0, keep: true }), { borders: NONE }), C(P('', { after: 0 })), C(P([T(mk, { b: true })], { align: CEN, after: 0 }))])])); gap(60); };
   const mcqs = (items) => items.forEach((it, i) => {
     const n = it.options.length; const cw = Math.floor(W / n);
@@ -4704,6 +4787,7 @@ function scCoverage() {
 
 // ----- الورقة -----
 function scHeaderHTML(m, ka) {
+  if (coverOn()) return ka ? '<div class="mkey">نموذج الإجابة</div>' : coverHTML();
   const s = scSpecOf(m) || {}; const yr = ARD(String(m.year || '').trim()); const tm = hasAr(m.time) ? m.time : 'ساعتان';
   const Q = (EXAM.sc && EXAM.sc.Q) || [];
   return `${ka ? '<div class="mkey">نموذج الإجابة</div>' : ''}<table class="mh"><tr>
@@ -4817,6 +4901,7 @@ function scDocx(D, ka) {
   gap(60);
   const Q = EXAM.sc.Q;
   k.push(Tb([1100, 900, 1300, 2000, 1800, 1800, 1800], [R(['السؤال', 'الدرجة', 'بالأرقام', 'بالأحرف', 'المصحح', 'المراجع', 'المدقق'].map((x) => B(x, { fill: 'EEEEEE', size: 22 }))), ...Q.map((q, i) => R([B(AR_ORD[i], { size: 22 }), B(ARD(q.mk), { size: 22 }), E(), E(), E(), E(), E()], { h: 360 })), R([B('المجموع', { size: 22 }), B('٤٠', { size: 22 }), E(), E(), E(), E(), E()], { h: 360 })]));
+  if (coverOn() && !ka) { k.length = 0; coverDocx(D, k); }
   const qhead = (t, mk) => { gap(140); k.push(Tb([8500, 1100, 1100], [R([C(P([T(t, { b: true })], { after: 0, keep: true }), { borders: NONE }), C(P('', { after: 0 })), C(P([T(mk, { b: true })], { align: CEN, after: 0 }))])])); gap(40); };
   const cell = (t, o = {}) => C(P([T(String(t ?? ''), { red: o.red, b: o.b, size: o.size })], { align: o.al || CEN, after: 0 }), { fill: o.fill });
   Q.forEach((q) => {
@@ -5421,6 +5506,7 @@ document.addEventListener('input', (e) => { // معاينة فورية للنص 
 const hasAr = (s) => /[؀-ۿ]/.test(s || '') && !/[A-Za-z]/.test(s || ''); // عربي خالص (لا كلمة إنجليزية في ورقة عربية)
 const mDir = (m) => dirPhrase(dirCity(m.directorate), 'math') || 'إدارة التعليم في ..................';
 function mathHeaderHTML(m, ka) {
+  if (coverOn()) return ka ? '<div class="mkey">نموذج الإجابة</div>' : coverHTML();
   const s = MATH_SPECS[mspecKey(m)] || {}; const yr = ARD(String(m.year || '').trim());
   const tm = hasAr(m.time) ? m.time : 'ساعتان ونصف';
   return `${ka ? '<div class="mkey">نموذج الإجابة</div>' : ''}<table class="mh"><tr>
@@ -5523,7 +5609,8 @@ async function mathPrint() {
         const ox = Math.round(g.m[3] * mm * SC); const oy = Math.round(g.m[0] * mm * SC); const w = Math.round(g.iw * SC); const h = Math.round(g.pageH * SC);
         cx.drawImage(strip, 0, 0, strip.width, strip.height, ox, oy, w, h);
         cx.strokeStyle = '#000';
-        if (isPrimF(pt.f)) { cx.lineWidth = 1 * SC; cx.strokeRect(ox + 0.5 * SC, oy + 0.5 * SC, w - SC, h - SC); cx.strokeRect(ox + 2.5 * SC, oy + 2.5 * SC, w - 5 * SC, h - 5 * SC); }
+        if (i === 0 && !pt.ka && coverOn()) { /* الكليشة بلا إطار */ }
+        else if (isPrimF(pt.f)) { cx.lineWidth = 1 * SC; cx.strokeRect(ox + 0.5 * SC, oy + 0.5 * SC, w - SC, h - SC); cx.strokeRect(ox + 2.5 * SC, oy + 2.5 * SC, w - 5 * SC, h - 5 * SC); }
         else { cx.lineWidth = 1.6 * SC; cx.strokeRect(ox + 0.8 * SC, oy + 0.8 * SC, w - 1.6 * SC, h - 1.6 * SC); }
         const img = pg.toDataURL('image/jpeg', 0.95);
         if (!pdf) { pdf = await window.html2pdf().set({ margin: 0, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from('<div style="width:10px;height:10px"></div>', 'string').toPdf().get('pdf'); while (pdf.internal.getNumberOfPages() > 1) pdf.deletePage(pdf.internal.getNumberOfPages()); }
@@ -5617,6 +5704,7 @@ function mathDocx(D, ka) {
   const B = (t) => Cc(P([T(t, { b: true })], { align: CEN, after: 0 })); const E = (o = {}) => Cc(P('', { after: 0 }), o);
   k.push(Tb([1300, 850, 1300, 1700, 1100, 1700, 1050, 1700], [R([B('الدرجة رقمًا'), B('٤٠'), B('الدرجة كتابة'), E(), B('المصحح'), E(), B('المراجع'), E()], { h: 420 }), R([E({ span: 4 }), B('التوقيع'), E(), B('التوقيع'), E()], { h: 420 })]));
   k.push(gap(160)); k.push(Tb([1300, 5300, 1700, 2400], [R([B('الاسم :'), E(), B('رقم الجلوس :'), E()], { h: 420 })]));
+  if (coverOn() && !ka) { k.length = 0; coverDocx(D, k); }
   if (isPrimF(EXAM)) { mathDocxPrim(D, ka, k, { T, runs, P, Cc, Tb, R, gap, CEN, W, NONE }); if (ka) k.push(...mathRefDocx(D, T, runs, P, Cc, Tb, R)); return k; }
   const qhead = (t, mk) => { k.push(gap(220)); k.push(Tb([8500, 1100, 1100], [R([Cc(P([T(t, { b: true })], { after: 0, keep: true }), { borders: NONE }), Cc(P('', { after: 0 })), Cc(P([T(mk, { b: true })], { align: CEN, after: 0 }))])])); k.push(gap(80)); };
   const sum = (l) => l.reduce((a, x) => a + x.mk, 0);
