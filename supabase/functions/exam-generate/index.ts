@@ -663,6 +663,7 @@ const handleRequest = async (req: Request): Promise<Response> => {
   }
   if (!prompt) return jsonResponse({ detail: "Bad request", code: "bad_request" }, 400);
   if (ctx.simple === true) prompt += /_review$/.test(section) ? SIMPLE_REV : SIMPLE_GEN;
+  if (ctx.simple === true && ctx.tfAlt === true && !/_review$/.test(section)) prompt += "\nعبارات «صح أم خطأ» (tf) في ردّك: اجعل إجاباتها بالتناوب بحسب ترتيب ظهورها: الأولى صحيحة (true)، الثانية خاطئة (false)، الثالثة صحيحة، وهكذا. العبارة الخاطئة يكون خطؤها حقيقيًا وواضحًا، وليس مجرد نفي لعبارة صحيحة.";
   if (!GEMINI_KEYS.length) return jsonResponse({ failed: true, reason: "not_configured" });
 
   // رد غير صالح؟ نعيد فوراً بمفتاح آخر (حتى ٣ محاولات ضمن المهلة)
