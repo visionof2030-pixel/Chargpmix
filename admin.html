@@ -199,6 +199,9 @@ select.type-select{
         <button class="tab-btn" data-tab="logTab" onclick="switchTab('logTab')">
             <i class="fas fa-clock-rotate-left"></i> سجل التقارير
         </button>
+        <button class="tab-btn" data-tab="mfbTab" onclick="switchTab('mfbTab')">
+            <i class="fas fa-star"></i> آراء محك
+        </button>
     </div>
 
     <!-- Accounts tab -->
@@ -358,6 +361,15 @@ select.type-select{
             <div class="log-note" id="logNote"></div>
         </div>
     </div>
+<div class="tab-panel" id="mfbTab">
+    <div class="stats-row">
+        <div class="stat-card"><div class="stat-value" id="mfbStatTotal">—</div><div class="stat-label">عدد التقييمات</div></div>
+        <div class="stat-card"><div class="stat-value" id="mfbStatAvg">—</div><div class="stat-label">متوسط التقييم من ٥</div></div>
+        <div class="stat-card"><div class="stat-value" id="mfbStatReuse">—</div><div class="stat-label">سيستخدمونه مرة أخرى</div></div>
+        <div class="stat-card"><div class="stat-value" id="mfbStatIssue">—</div><div class="stat-label">أبلغوا عن مشكلة</div></div>
+    </div>
+    <div class="card"><div id="mfbList" style="display:grid;gap:12px;padding:12px"><div class="muted">جارِ التحميل...</div></div></div>
+</div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -452,6 +464,7 @@ function enterPanel(){
     loadAccounts();
     loadCodes();
     loadLog();
+    loadMihakFb();
 }
 
 function switchTab(id){
@@ -722,6 +735,35 @@ function renderLog(){
             <td><button class="btn btn-danger btn-sm" onclick="deleteLogRow(${Number(r.id)})" title="حذف هذا السجل"><i class="fas fa-trash"></i></button></td>
         </tr>`;
     }).join('');
+}
+
+// ---------- آراء محك ----------
+const MFB_Q = [['ease_of_use','سهولة الاستخدام'],['question_quality','جودة الأسئلة'],['spec_alignment','مطابقة جدول المواصفات'],['layout_print','التنسيق والطباعة'],['answer_key','نموذج الإجابة'],['speed','سرعة التوليد']];
+const MFB_EDIT = { none:'لا، مناسب كما هو', light:'تعديلات بسيطة', medium:'تعديلات متوسطة', heavy:'تعديلات كثيرة', rewrite:'أعدت كتابته تقريباً' };
+const MFB_REUSE = { yes:'نعم', maybe:'ربما', no:'لا' };
+const MFB_SUBJ = { en:'الإنجليزي', math:'الرياضيات', ar:'لغتي', sc:'العلوم' };
+async function loadMihakFb(){
+    const box = document.getElementById('mfbList');
+    try{
+        const res = await rpc('admin_list_mihak_feedback', { p_limit: 500 }) || {};
+        const rows = res.rows || [];
+        const avgOf = r => MFB_Q.reduce((a,q)=>a+(r[q[0]]||0),0)/MFB_Q.length;
+        const set = (id,v)=>{ document.getElementById(id).textContent = v; };
+        set('mfbStatTotal', res.total || rows.length);
+        set('mfbStatAvg', rows.length ? (rows.reduce((a,r)=>a+avgOf(r),0)/rows.length).toFixed(1) : '—');
+        set('mfbStatReuse', rows.length ? Math.round(rows.filter(r=>r.reuse_intent==='yes').length*100/rows.length)+'%' : '—');
+        set('mfbStatIssue', rows.filter(r=>r.technical_issue).length);
+        if(!rows.length){ box.innerHTML = '<div class="empty-state"><i class="fas fa-star"></i>لا توجد تقييمات بعد</div>'; return; }
+        box.innerHTML = rows.map(r => `<div style="border:1px solid #ddd;border-radius:12px;padding:12px">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(r.name || r.user_email || 'مستخدم')}</b><span class="muted">${fmtDate(r.created_at)}</span></div>
+            <div class="muted" style="margin:4px 0">${esc(MFB_SUBJ[r.subject] || r.subject || '')} ${r.grade ? '· ' + esc(r.grade) : ''} ${r.template ? '· ' + esc(r.template) : ''}</div>
+            <div style="display:flex;gap:6px 14px;flex-wrap:wrap;margin:6px 0">${MFB_Q.map(q=>`<span>${q[1]}: <b>${'★'.repeat(r[q[0]]||0)}${'☆'.repeat(5-(r[q[0]]||0))}</b></span>`).join('')}</div>
+            <div>التعديل: <b>${esc(MFB_EDIT[r.editing_needed] || '')}</b> · الاستخدام مرة أخرى: <b>${esc(MFB_REUSE[r.reuse_intent] || '')}</b></div>
+            ${r.liked_most ? `<div style="margin-top:6px"><b>أعجبه:</b> ${esc(r.liked_most)}</div>` : ''}
+            ${r.improvement_suggestion ? `<div style="margin-top:4px"><b>اقتراح:</b> ${esc(r.improvement_suggestion)}</div>` : ''}
+            ${r.technical_issue ? `<div style="margin-top:4px;color:#b42318"><b>مشكلة:</b> ${esc(r.technical_issue)}</div>` : ''}
+        </div>`).join('');
+    }catch(e){ box.innerHTML = `<div class="empty-state">${esc(e.message)}</div>`; }
 }
 
 async function deleteLogRow(id){

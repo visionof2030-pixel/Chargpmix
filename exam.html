@@ -838,18 +838,27 @@ table.ak{border-collapse:collapse;font-size:10pt;margin:2px 0 8px}
 .sheet.exp.auto table.ak td{padding:0 6px}
 .sheet.exp.auto .k{padding:0;line-height:1.15}
 table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24px}
+.fbm{position:fixed;inset:0;background:rgba(20,30,25,.55);z-index:9000;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px}
+.fbm[hidden]{display:none}.fbc{background:var(--card);border:1px solid var(--line2);border-radius:16px;max-width:560px;width:100%;padding:16px;margin:auto}
+.fbh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:17px}.fbh button{font:inherit;font-size:24px;line-height:1;border:0;background:none;cursor:pointer;color:var(--mut)}
+.fbq{margin:0 0 14px}.fbq>span,.fbq>label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.fbs{display:flex;gap:4px;direction:rtl}.fbs i{display:inline-block;min-width:1em;min-height:1em;font-size:26px;color:var(--line2);cursor:pointer}.fbs i.on{color:var(--gold)}
+.fbch{display:flex;flex-wrap:wrap;gap:6px}.fbch button{font:inherit;font-size:13px;border:1px solid var(--line2);background:var(--card2);border-radius:999px;padding:6px 12px;cursor:pointer}.fbch button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.fbq textarea{width:100%;font:inherit;border:1px solid var(--line2);border-radius:10px;padding:8px;background:#fff;resize:vertical}
+.fbmsg{min-height:18px;margin:0 0 8px;font-size:13px;color:var(--bad)}
 </style>
 </head>
 <body>
 <header class="appbar"><div class="appbar-in">
   <div class="brand"><span class="stamp" aria-hidden="true">م</span><b>مِحَكّ</b></div>
   <a class="back" id="backEnj" href="./" hidden><i class="fas fa-arrow-right"></i><span>العودة لإنجاز</span></a>
+  <button class="back" id="fbOpen" type="button" hidden style="background:none;cursor:pointer;font:inherit"><i class="fas fa-star"></i><span>رأيك</span></button>
   <button class="back" id="signOut" type="button" hidden style="background:none;cursor:pointer;font:inherit"><i class="fas fa-right-from-bracket"></i><span>خروج</span></button>
 </div></header>
 <div class="wrap">
   <div id="gate" class="card gate">جارٍ التحقق من تسجيل الدخول…</div>
   <div id="auth" class="card auth" hidden>
-    <div class="auth-h"><span class="stamp" aria-hidden="true">م</span><div><b>مِحَكّ — منشئ الاختبارات</b><small>ادخل بحسابك في إنجاز نفسه. ومن يُنشئ حساباً هنا يدخل به إنجاز أيضاً.</small></div></div>
+    <div class="auth-h"><span class="stamp" aria-hidden="true">م</span><div><b>مِحَكّ — منشئ الاختبارات</b><small>ادخل بحسابك أو أنشئ حساباً جديداً.</small></div></div>
     <div class="seg" id="authTabs"><button type="button" data-v="login" class="on">تسجيل الدخول</button><button type="button" data-v="signup">إنشاء حساب</button></div>
     <form id="loginF" autocomplete="on">
       <label class="f">البريد الإلكتروني أو اسم المستخدم<input type="text" id="aId" autocomplete="username" dir="auto" required></label>
@@ -1087,6 +1096,26 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
   <div class="pv-body" id="pvBody"></div>
 </div>
 <input type="file" id="picFile" accept="image/*" hidden>
+<div class="fbm" id="fbModal" hidden role="dialog" aria-modal="true" aria-labelledby="fbT"><div class="fbc">
+  <div id="fbForm">
+    <div class="fbh"><b id="fbT">شاركنا رأيك في مِحَكّ</b><button type="button" id="fbClose" aria-label="إغلاق">×</button></div>
+    <p class="muted" style="margin:0 0 10px;font-size:13px">رأيك يساعدنا على تحسين الأسئلة والتنسيق. تأخذ أقل من دقيقة.</p>
+    <div class="fbq"><span>ما مدى سهولة إعداد الاختبار؟</span><div class="fbs" data-f="ease_of_use"></div></div>
+    <div class="fbq"><span>كيف تقيّم جودة الأسئلة التي ولّدها مِحَكّ؟</span><div class="fbs" data-f="question_quality"></div></div>
+    <div class="fbq"><span>إلى أي مدى التزم الاختبار بجدول المواصفات والمنهج؟</span><div class="fbs" data-f="spec_alignment"></div></div>
+    <div class="fbq"><span>كيف تقيّم تنسيق الورقة والطباعة؟</span><div class="fbs" data-f="layout_print"></div></div>
+    <div class="fbq"><span>كيف تقيّم نموذج الإجابة؟</span><div class="fbs" data-f="answer_key"></div></div>
+    <div class="fbq"><span>كيف تقيّم سرعة التوليد؟</span><div class="fbs" data-f="speed"></div></div>
+    <div class="fbq"><span>هل احتجت إلى تعديل الأسئلة بعد توليدها؟</span><div class="fbch" data-f="editing_needed"><button type="button" data-v="none">لا، مناسب كما هو</button><button type="button" data-v="light">تعديلات بسيطة</button><button type="button" data-v="medium">تعديلات متوسطة</button><button type="button" data-v="heavy">تعديلات كثيرة</button><button type="button" data-v="rewrite">أعدت كتابته تقريباً</button></div></div>
+    <div class="fbq"><span>هل ستستخدم مِحَكّ مرة أخرى؟</span><div class="fbch" data-f="reuse_intent"><button type="button" data-v="yes">نعم، بالتأكيد</button><button type="button" data-v="maybe">ربما</button><button type="button" data-v="no">لا</button></div></div>
+    <div class="fbq"><label for="fbLiked">ما أكثر شيء أعجبك؟ (اختياري)</label><textarea id="fbLiked" rows="2" maxlength="1500"></textarea></div>
+    <div class="fbq"><label for="fbImp">ما الذي تقترحه لتحسين مِحَكّ؟ (اختياري)</label><textarea id="fbImp" rows="2" maxlength="1500"></textarea></div>
+    <div class="fbq"><label for="fbIssue">هل واجهت مشكلة؟ مثلاً سؤال خاطئ أو تنسيق مكسور (اختياري)</label><textarea id="fbIssue" rows="2" maxlength="1500"></textarea></div>
+    <div class="fbmsg" id="fbMsg"></div>
+    <button class="btn" type="button" id="fbSend" style="width:100%"><i class="fas fa-paper-plane"></i> إرسال</button>
+  </div>
+  <div id="fbDone" hidden style="text-align:center;padding:26px 8px"><i class="fas fa-circle-check" style="font-size:40px;color:var(--acc)"></i><h3 style="margin:10px 0 4px">شكراً لك</h3><p class="muted" style="margin:0 0 16px">وصلنا تقييمك وسنأخذه بالاعتبار في التطوير.</p><button class="btn" type="button" id="fbDoneClose">إغلاق</button></div>
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1146,9 +1175,9 @@ async function gate() {
   let { data } = await sb.auth.getSession();
   if (!data?.session && await adoptFromEnjaz()) ({ data } = await sb.auth.getSession());
   showBack();
-  if (!data?.session) { $('gate').hidden = true; $('app').hidden = true; $('signOut').hidden = true; authUI(); return; }
+  if (!data?.session) { $('gate').hidden = true; $('app').hidden = true; $('signOut').hidden = true; $('fbOpen').hidden = true; authUI(); return; }
   if (!C) { $('gate').textContent = 'تعذّر تحميل المنهج — حدّث الصفحة.'; return; }
-  $('auth').hidden = true; $('gate').hidden = true; $('app').hidden = false; $('signOut').hidden = false;
+  $('auth').hidden = true; $('gate').hidden = true; $('app').hidden = false; $('signOut').hidden = false; $('fbOpen').hidden = false;
   if (!UI_READY) { UI_READY = true; initUI(); }
 }
 function aMsg(t, cls) { const el = $('aMsg'); el.textContent = t || ''; el.className = 'amsg' + (cls ? ' ' + cls : ''); }
@@ -1188,15 +1217,51 @@ function authUI() {
       $('authTabs').querySelector('[data-v=login]').click(); $('aId').value = email;
     } finally { busy('sGo', false); }
   });
-  $('aForgot').addEventListener('click', () => aMsg('لاستعادة كلمة المرور تواصل مع دعم إنجاز من الصفحة الرئيسية.', ''));
+  $('aForgot').addEventListener('click', () => aMsg('لاستعادة كلمة المرور تواصل مع الدعم.', ''));
   $('aGoogle').addEventListener('click', async () => {
     aMsg('');
     lsFlag(VIA_KEY, false); lsFlag(OUT_KEY, false); const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.href.split('#')[0].split('?')[0], queryParams: { prompt: 'select_account' } } });
     if (error) aMsg('تعذّر بدء الدخول عبر Google', 'err');
   });
 }
-sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN' && $('app').hidden) gate(); if (ev === 'SIGNED_OUT') { $('app').hidden = true; $('signOut').hidden = true; authUI(); } });
+sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN' && $('app').hidden) gate(); if (ev === 'SIGNED_OUT') { $('app').hidden = true; $('signOut').hidden = true; $('fbOpen').hidden = true; authUI(); } });
 document.addEventListener('click', async (e) => { if (e.target.closest('#signOut')) { lsFlag(OUT_KEY, true); lsFlag(VIA_KEY, false); await sb.auth.signOut({ scope: 'local' }); } });
+
+// ===== رأيك: تقييم المستخدم لمحك =====
+const FB_STARS = ['ease_of_use', 'question_quality', 'spec_alignment', 'layout_print', 'answer_key', 'speed'];
+function fbReset() {
+  document.querySelectorAll('#fbModal .fbs').forEach((c) => { c.dataset.v = '0'; c.querySelectorAll('i').forEach((i) => i.classList.remove('on')); });
+  document.querySelectorAll('#fbModal .fbch').forEach((c) => { c.dataset.v = ''; c.querySelectorAll('button').forEach((b) => b.classList.remove('on')); });
+  ['fbLiked', 'fbImp', 'fbIssue'].forEach((id) => { $(id).value = ''; });
+  $('fbMsg').textContent = ''; $('fbSend').disabled = false; $('fbForm').hidden = false; $('fbDone').hidden = true;
+}
+(function fbInit() {
+  document.querySelectorAll('#fbModal .fbs').forEach((c) => { c.dataset.v = '0'; for (let n = 1; n <= 5; n++) { const i = document.createElement('i'); i.className = 'fas fa-star'; i.dataset.n = n; c.appendChild(i); } });
+  $('fbModal').addEventListener('click', (e) => {
+    const st = e.target.closest('.fbs i'); if (st) { const c = st.parentElement; c.dataset.v = st.dataset.n; c.querySelectorAll('i').forEach((i) => i.classList.toggle('on', +i.dataset.n <= +st.dataset.n)); return; }
+    const ch = e.target.closest('.fbch button'); if (ch) { const g = ch.parentElement; g.dataset.v = ch.dataset.v; g.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === ch)); return; }
+    if (e.target === $('fbModal')) $('fbModal').hidden = true;
+  });
+  $('fbClose').onclick = $('fbDoneClose').onclick = () => { $('fbModal').hidden = true; };
+  $('fbOpen').onclick = () => { fbReset(); $('fbModal').hidden = false; };
+  $('fbSend').onclick = async () => {
+    const row = {};
+    for (const f of FB_STARS) { const v = +(document.querySelector(`#fbModal .fbs[data-f="${f}"]`).dataset.v || 0); if (!v) { $('fbMsg').textContent = 'قيّم كل الأسئلة بالنجوم قبل الإرسال'; return; } row[f] = v; }
+    for (const f of ['editing_needed', 'reuse_intent']) { const v = document.querySelector(`#fbModal .fbch[data-f="${f}"]`).dataset.v; if (!v) { $('fbMsg').textContent = 'اختر إجابة لكل سؤال قبل الإرسال'; return; } row[f] = v; }
+    row.liked_most = $('fbLiked').value.trim().slice(0, 1500) || null; row.improvement_suggestion = $('fbImp').value.trim().slice(0, 1500) || null; row.technical_issue = $('fbIssue').value.trim().slice(0, 1500) || null;
+    const { data } = await sb.auth.getSession(); const u = data && data.session && data.session.user;
+    if (!u) { $('fbMsg').textContent = 'انتهت الجلسة، سجّل الدخول من جديد'; return; }
+    // المادة والصف والقالب من الاختبار الحالي أو من آخر إعدادات المعلم
+    const m = (EXAM && EXAM.meta) || {}; const pr = prefs();
+    row.subject = EXAM ? (EXAM.subj || pr.subject || null) : (pr.subject || null);
+    row.grade = m.sgrade || m.agrade || m.mgrade || m.grade || null; row.template = m.stmpl || m.mtmpl || m.tmpl || null;
+    row.user_id = u.id; row.user_email = u.email || null;
+    $('fbSend').disabled = true; $('fbMsg').textContent = '';
+    const { error } = await sb.from('mihak_feedback').insert(row);
+    if (error) { $('fbSend').disabled = false; $('fbMsg').textContent = 'تعذّر الإرسال، تحقق من الاتصال وحاول مجدداً'; return; }
+    $('fbForm').hidden = true; $('fbDone').hidden = false;
+  };
+})();
 
 // ===================== التنويع والالتزام بالمنهج =====================
 const HIST_KEY = 'enjaz_exam_hist_v1';
