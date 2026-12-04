@@ -905,6 +905,9 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
           <option disabled>التربية الفنية — قريباً</option>
           <option disabled>التربية البدنية — قريباً</option>
         </select></label>
+        <div class="f" style="margin-top:16px"><span>نوع الاختبار</span>
+          <div class="seg" id="ptype" style="margin-top:6px"><button type="button" data-v="" class="on">اختبار نهائي (الفصل الدراسي)</button><button type="button" data-v="1">فتري أول</button><button type="button" data-v="2">فتري ثاني</button></div>
+          <div class="muted" id="ptypeHint" style="font-size:12.5px;margin-top:6px" hidden></div></div>
         <div class="subj" id="subj" hidden><button type="button" data-v="en" class="on">en</button><button type="button" data-v="math">math</button><button type="button" data-v="ar">ar</button><button type="button" data-v="sc">sc</button></div>
       </div>
 
@@ -1389,6 +1392,28 @@ const FORM_EN = { A: 'First Round', B: 'First Round – Alternative', C: 'Second
 const FORM_FILE = { A: 'Round1', B: 'Round1_Alt', C: 'Round2', D: 'Round2_Alt' };
 const fLetter = (f) => (f && f.meta && f.meta.form) || 'A';
 const roundAr = (m) => (/[CD]/.test((m && m.form) || 'A') ? 'الدور الثاني' : 'الدور الأول');
+// ----- الاختبار الفتري: ٢٠ درجة، يُحدّد المعلم وحداته (الافتراضي: نصف الوحدات الأول للفتري الأول والثاني للفتري الثاني) -----
+const perOf = (m) => (m && (m.period === '1' || m.period === '2') ? m.period : '');
+const perTot = (m) => (perOf(m) ? 20 : 40);
+const perName = (m) => (perOf(m) === '2' ? 'الفترة الثانية' : 'الفترة الأولى');
+const perTimeAr = (m) => (hasAr(m.time) && !/^\s*(ساعتان|ساعة ونصف)/.test(m.time) ? m.time : 'ساعة واحدة');
+// يحدد نصف الوحدات (حسب الحصص إن وُجدت) في قائمة مربعات الاختيار
+function perApply(boxId, w) {
+  const per = perOf(prefs()); const all = [...document.querySelectorAll(`#${boxId} input`)]; if (!per || all.length < 2) return;
+  const ws = all.map((_, i) => Math.max(0.0001, +(w && w[i]) || 1)); const tot = ws.reduce((a, x) => a + x, 0); let acc = 0; const half = [];
+  ws.forEach((x) => { half.push(acc + x / 2 <= tot / 2); acc += x; });
+  if (!half.some(Boolean)) half[0] = true; if (half.every(Boolean)) half[half.length - 1] = false;
+  all.forEach((x, i) => { x.checked = per === '1' ? half[i] : !half[i]; });
+}
+function perUI() {
+  const per = perOf(prefs()); const h = $('ptypeHint'); if (!h) return;
+  { const t = $('time'); const sj = prefs().subject; if (t && sj !== 'en') { const v = t.value.trim(); if (per && /^(ساعتان|1\.5 hours)/.test(v)) t.value = 'ساعة واحدة'; else if (!per && v === 'ساعة واحدة') t.value = sj === 'math' ? 'ساعتان ونصف' : 'ساعتان'; savePrefs(); } }
+  h.hidden = !per; h.textContent = per ? `الاختبار الفتري من ٢٠ درجة، وحدّدنا لك ${per === '1' ? 'النصف الأول' : 'النصف الثاني'} من الوحدات اقتراحاً فقط — عدّلها حسب ما درّسته فعلاً.` : '';
+  const mh = document.querySelector('#mchsWrap .hint'); if (mh) { if (!mh.dataset.o) mh.dataset.o = mh.textContent; mh.textContent = per ? mh.dataset.o.replace('الأربعون', 'العشرون') : mh.dataset.o; }
+  { const am = $('amodel'); if (am) { am.style.display = per ? 'none' : ''; const l = am.previousElementSibling; if (l && l.classList.contains('lbl2')) l.style.display = per ? 'none' : ''; } }
+  { const fc = $('formsCard'); if (fc) { fc.style.display = per ? 'none' : ''; if (per) ['fB', 'fC', 'fD'].forEach((id) => { if ($(id)) $(id).checked = false; }); } }
+  const hide = !!per; ['stmpl', 'stfBox'].forEach((id) => { const e = $(id); if (e) { e.style.display = hide ? 'none' : ''; const l = e.previousElementSibling; if (id === 'stmpl' && l && l.classList.contains('lbl2')) l.style.display = hide ? 'none' : ''; } });
+}
 const isAltM = (m) => /[BD]/.test((m && m.form) || 'A');
 const showForm = (m) => FORMS.length > 1 || ((m && m.form) || 'A') !== 'A';
 const sortForms = () => FORMS.sort((a, b) => 'ABCD'.indexOf(fLetter(a)) - 'ABCD'.indexOf(fLetter(b)));
@@ -1486,7 +1511,7 @@ function gvFinish() {
       $('gvDoneSub').textContent = (groupsForms.length > 1 ? groupsForms.map((f) => FORM_SHORT[fLetter(f)]).join(' + ') + ' · ' : '') + (scf ? scSub(m, units) : arf ? arSub(m) : mth ? mathSub(m, units) : genSub(m, units));
       const nWarn = mth ? groupsForms.reduce((a, f) => a + (isScF(f) ? scItems(f) : isArF(f) ? arItems(f) : [...f.mcq, ...f.tf, ...f.essay, ...(f.mt || [])]).filter((x) => x.warn).length, 0) : 0;
       void nWarn; // الفقرات النادرة التي لم تُحسم تبقى عليها علامة في صفحة التحرير فقط
-      $('gvStats').innerHTML = [[40, 'درجة'], [examItems(f0), 'فقرة'], [units.length, arf ? 'مكوّنات' : mth ? 'فصول' : 'وحدات'], ['✓', mth ? 'الإجابة والمرجعية' : 'نموذج الإجابة']]
+      $('gvStats').innerHTML = [[perTot(m), 'درجة'], [examItems(f0), 'فقرة'], [units.length, arf ? 'مكوّنات' : mth ? 'فصول' : 'وحدات'], ['✓', mth ? 'الإجابة والمرجعية' : 'نموذج الإجابة']]
         .map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
       $('gvWarn').hidden = !fails.length;
       if (fails.length) $('gvWarn').innerHTML = `<i class="fas fa-triangle-exclamation"></i> ${mth && !GV.st.some((st) => st && GV.secs.some((k) => st[k] === 'err')) ? '' : 'لم يُولَّد: '}${fails.map(esc).join('، ')}. ${mth ? 'راجعها أو أعد توليدها من زر «↻» في صفحة التحرير.' : 'أعد إعداده من زر «↻ القسم» في صفحة التحرير.'}`;
@@ -1526,7 +1551,7 @@ function prefs() {
     diff: document.querySelector('#diff .on')?.dataset.v || 'medium', cmode: document.querySelector('#cmode .on')?.dataset.v || 'guided',
     tmpl: ((v) => (v === 'autoL' ? 'auto' : v))(document.querySelector('#tmpl .on')?.dataset.v || 'ministry'), bigHead: document.querySelector('#tmpl .on')?.dataset.v === 'autoL', gcount: +(document.querySelector('#gcount .on')?.dataset.v || 9),
     forms: ['A', ...['B', 'C', 'D'].filter((l) => $('f' + l)?.checked)], twoForms: !!$('fB')?.checked, gender: document.querySelector('#gender .on')?.dataset.v || 'm', gman: !!($('gender') && $('gender').dataset.man === '1'),
-    subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sdiag: !$('sdiag') || $('sdiag').checked, spic: !$('spic') || $('spic').checked, model: document.querySelector('#amodel .on')?.dataset.v || 'A',
+    period: document.querySelector('#ptype .on')?.dataset.v || '', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sdiag: !$('sdiag') || $('sdiag').checked, spic: !$('spic') || $('spic').checked, model: document.querySelector('#amodel .on')?.dataset.v || 'A',
   };
 }
 function termUnits(g, t) { const b = C[g]; const [a, z] = b.terms[t]; return b.units.filter((u) => u.u >= a && u.u <= z); }
@@ -1537,6 +1562,7 @@ function renderUnits() {
     l.innerHTML = `<input type="checkbox" checked value="${u.u}"><span class="un">الوحدة ${u.u}</span><bdi dir="ltr">${esc(u.title)}</bdi>`; l.title = u.title;
     box.appendChild(l);
   }
+  perApply('units', termUnits(p.grade, p.term).slice().sort((a, b) => a.u - b.u).map(() => 1));
   unitsUI();
 }
 function unitsUI() {
@@ -1574,7 +1600,7 @@ function covData() {
   } catch {}
   if (!secs.length) secs = [25, 15];
   const hs = (s0) => (sk === 'en' ? String(s0 || '') : hasAr(s0) ? s0 : '');
-  return { school: hs(m.school), teacher: hs(m.teacher), dir: mDir(m), yr: ARD(String(m.year || '').trim() || '١٤٤٨'), term: m.term === '2' ? 'الثاني' : 'الأول', round: roundAr(m).replace('الدور ', ''), grade: grade || '', subj, time: hasAr(m.time) ? m.time : (sk === 'math' ? 'ساعتان ونصف' : sk === 'en' ? (/^\s*(2|two)\b/i.test(m.time || '') ? 'ساعتان' : /^\s*1\b(?!\.5)/.test(m.time || '') ? 'ساعة' : 'ساعة ونصف') : 'ساعتان'), secs, total: secs.reduce((a, b) => a + b, 0), form: ARD({ A: 1, B: 2, C: 3, D: 4 }[(m.form || 'A')] || 1), qp: window.__qp ? ARD(window.__qp) : '٤' };
+  return { school: hs(m.school), teacher: hs(m.teacher), dir: mDir(m), yr: ARD(String(m.year || '').trim() || '١٤٤٨'), period: perOf(m), term: m.term === '2' ? 'الثاني' : 'الأول', round: roundAr(m).replace('الدور ', ''), grade: grade || '', subj, time: perOf(m) ? perTimeAr(m) : hasAr(m.time) ? m.time : (sk === 'math' ? 'ساعتان ونصف' : sk === 'en' ? (/^\s*(2|two)\b/i.test(m.time || '') ? 'ساعتان' : /^\s*1\b(?!\.5)/.test(m.time || '') ? 'ساعة' : 'ساعة ونصف') : 'ساعتان'), secs, total: secs.reduce((a, b) => a + b, 0), form: ARD({ A: 1, B: 2, C: 3, D: 4 }[(m.form || 'A')] || 1), qp: window.__qp ? ARD(window.__qp) : '٤' };
 }
 const cvE = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function cov1HTML(v) {
@@ -1583,7 +1609,7 @@ function cov1HTML(v) {
   const rows = v.secs.map((mk, i) => `<tr style="height:${rh}"><td class="q">${ARD(i + 1)}<small>(${ARD(mk)})</small></td><td></td><td></td><td class="nm">${me}</td><td></td><td></td><td></td></tr>`).join('');
   return `<div class="cv cv1">
   <div class="c1top"><div class="r">المملكة العربية السعودية<br>وزارة التعليم<br>${cvE(v.dir)}<br>الشؤون التعليمية<br>إدارة الاختبارات والقبول</div><div class="c"><img src="${LOGO}" alt=""></div><div class="l">${cvE(v.school) || 'مدرسة ....................'}<br>العام الدراسي ${v.yr}هـ<br>الفصل الدراسي (${v.term}) الدور (${v.round})</div></div>
-  <div class="c1band"><span class="a">اسم النموذج</span><span class="b">البيانات الأولية لورقة الأسئلة</span><span class="a">رقم نموذج</span><span class="n">( ${v.form} )</span></div>
+  <div class="c1band"><span class="a">اسم النموذج</span><span class="b">${v.period ? `البيانات الأولية لورقة أسئلة ${v.period === '2' ? 'الفترة الثانية' : 'الفترة الأولى'}` : 'البيانات الأولية لورقة الأسئلة'}</span><span class="a">رقم نموذج</span><span class="n">( ${v.form} )</span></div>
   <table class="c1t"><tr><td class="k">العام الدراسي</td><td>${v.yr}هـ</td></tr><tr><td class="k">الفصل الدراسي</td><td>${v.term}</td></tr><tr><td class="k">الدور</td><td>${v.round}</td></tr><tr><td class="k">الصف / المستوى</td><td><b>${cvE(v.grade)}</b></td></tr><tr><td class="k">المسار</td><td><b>انتظام</b></td></tr><tr><td class="k">المادة</td><td><b>${cvE(v.subj)}</b></td></tr><tr><td class="k">الزمن</td><td><b>${cvE(v.time)}</b></td></tr><tr><td class="k">عدد الأسئلة</td><td><b>${ARD(v.secs.length)}</b></td></tr><tr><td class="k">عدد الأوراق</td><td><b class="cvqp">${v.qp}</b></td></tr></table>
   <table class="c1n"><tr><td class="k">اسم الطالب</td><td></td><td class="k s">رقم الجلوس</td><td class="sv"></td></tr></table>
   <table class="c1m"><tr style="height:1px"><td colspan="7" class="h">بيان تقدير الدرجات</td></tr>
@@ -1602,7 +1628,7 @@ function cov2HTML(v) {
   <div class="c2box"><div class="r"><img class="kg" src="${COV_IMG.kg}" alt=""><br>وزارة التعليم<br>${cvE(v.dir)}<br><b>${cvE(v.school) || '....................'}</b></div><div class="c"><img src="${LOGO}" alt=""></div><div class="l"><img src="${COV_IMG.v30}" alt=""></div></div>
   <table class="c2n"><tr><td class="k">اسم الطالب</td><td></td></tr></table>
   <table class="c2i"><tr><td class="k">الصف الدراسي</td><td class="k">المادة</td><td class="k">عدد صفحات الأسئلة</td><td class="k">زمن الاختبار</td><td class="k">التاريخ</td></tr><tr><td>${cvE(v.grade)}</td><td>${cvE(v.subj)}</td><td class="cvqp">${v.qp}</td><td>${cvE(v.time)}</td><td>&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;/ ${v.yr}هـ</td></tr></table>
-  <div class="c2m"><div class="t">أسئلة اختبار الفصل الدراسي ${v.term} (الدور ${v.round}) لعام ${v.yr}هـ</div>
+  <div class="c2m"><div class="t">${v.period ? `أسئلة اختبار ${v.period === '2' ? 'الفترة الثانية' : 'الفترة الأولى'} – الفصل الدراسي ${v.term} لعام ${v.yr}هـ` : `أسئلة اختبار الفصل الدراسي ${v.term} (الدور ${v.round}) لعام ${v.yr}هـ`}</div>
   <div class="bd"><table><tr style="height:1px"><td rowspan="2" class="k">الأسئلة</td><td colspan="2" class="k">الدرجة</td><td rowspan="2" class="k">المعلم المصحح وتوقيعه</td><td rowspan="2" class="k">المراجع وتوقيعه</td></tr><tr style="height:1px"><td class="k">رقماً</td><td class="k">كتابة</td></tr>${rows}<tr style="height:${rh}"><td class="q">المجموع<small>(${ARD(v.total)})</small></td><td></td><td></td><td></td><td></td></tr></table>
   <ul><li>استفتح بالبسملة والدعاء بالتيسير والتوفيق من الله.</li><li>ثق بنفسك وعقلك وأنك قادر على الحل.</li><li>الكتابة بالقلم لون أزرق في ورقة الإجابة.</li></ul></div></div></div>`;
 }
@@ -1754,11 +1780,13 @@ function initUI() {
   ['patMcq', 'patCustom', 'patTf'].forEach((k) => { $(k).onchange = savePrefs; $(k).oninput = savePrefs; });
   for (const k of ['grade', 'term', 'directorate', 'school', 'teacher', 'year', 'time', 'mgrade']) if (sp[k]) $(k).value = sp[k];
   if (sp.subject) document.querySelectorAll('#subj button').forEach((b) => b.classList.toggle('on', b.dataset.v === sp.subject));
+  if (sp.period) document.querySelectorAll('#ptype button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(sp.period)));
+  $('ptype').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('ptype').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); savePrefs(); renderUnits(); renderChapters(); subjUI(); perUI(); });
   $('subjSel').value = document.querySelector('#subj .on')?.dataset.v || 'en';
   $('subjSel').addEventListener('change', () => { document.querySelector(`#subj button[data-v="${$('subjSel').value}"]`)?.click(); });
   if (sp.dirCity != null) $('directorate').value = sp.dirCity; else if (sp.directorate) $('directorate').value = dirCity(sp.directorate);
   ENG_NAV = $('secNav').innerHTML;
-  $('subj').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; document.querySelectorAll('#subj button').forEach((x) => x.classList.toggle('on', x === b)); savePrefs(); subjUI(); });
+  $('subj').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; document.querySelectorAll('#subj button').forEach((x) => x.classList.toggle('on', x === b)); savePrefs(); subjUI(); perUI(); });
   $('mgrade').onchange = () => { renderChapters(); savePrefs(); };
   if (sp.agrade && !$('agrade').querySelector(`option[value="${sp.agrade}"]`)?.disabled) $('agrade').value = sp.agrade;
   $('agrade').onchange = () => { savePrefs(); subjUI(); };
@@ -1788,7 +1816,7 @@ function initUI() {
   renderUnits();
   $('grade').onchange = () => { renderUnits(); tmplUI(); savePrefs(); };
   $('term').onchange = () => { renderUnits(); renderChapters(); savePrefs(); };
-  subjUI();
+  subjUI(); perUI();
   for (const k of ['directorate', 'school', 'teacher', 'year', 'time']) $(k).addEventListener('input', () => { savePrefs(); if (EXAM) { FORMS.forEach((f) => { f.meta[k] = k === 'directorate' ? dirPhrase(dirCity($(k).value), isMathF(f) ? 'math' : 'en') : $(k).value.trim(); }); saveDraft(); } if (k === 'directorate') dirUI(); });
   $('directorate').addEventListener('blur', () => { const c = dirCity($('directorate').value); if (c) $('directorate').value = dirPhrase(c, prefs().subject); dirUI(); });
   dirUI();
@@ -2098,6 +2126,7 @@ function fixOpts(f) {
   [...(f.grammar || []), ...(f.vocab || []), ...((f.reading && f.reading.mcq) || [])].forEach(fx);
 }
 async function generate() {
+  { const pp = prefs(); if (perOf(pp) && (pp.subject === 'en' || (pp.subject === 'math' && isPrimP(pp)) || (pp.subject === 'sc' && scPrimG(pp.sgrade)))) { toast(pp.subject === 'en' ? 'الاختبار الفتري للغة الإنجليزية قيد الإعداد — المتاح الآن: العلوم والرياضيات (الرابع الابتدائي فما فوق) ولغتي.' : 'الاختبار الفتري لهذا الصف قيد الإعداد — اختر «اختبار نهائي» الآن.', 7000); return; } }
   if (prefs().subject === 'math') return mathGenerate();
   if (prefs().subject === 'ar') return arGenerate();
   if (prefs().subject === 'sc') return scGenerate();
@@ -4072,12 +4101,23 @@ const AR_THEMES = {
 };
 const AR_MODELS = { A: 'النموذج الأول', B: 'النموذج الثاني — حسب الأسئلة', T: 'النموذج الثاني', C: 'نموذج ٣ صفحات A3' };
 const arPrimG = (g) => /^[gp]/.test(g || '');
-const arModelOf = (p) => (arPrimG(p.agrade) ? (p.model === 'B' ? 'T' : p.model === 'T' ? 'T' : 'A') : (p.model === 'T' ? 'B' : p.model || 'A'));
+const arModelOf = (p) => (perOf(p) && !arPrimG(p.agrade) ? 'A' : arPrimG(p.agrade) ? (p.model === 'B' ? 'T' : p.model === 'T' ? 'T' : 'A') : (p.model === 'T' ? 'B' : p.model || 'A'));
 const AR_ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع'];
 const isArF = (f) => !!f && f.subj === 'ar';
 const isAr = () => (EXAM ? isArF(EXAM) : prefs().subject === 'ar');
 const aspecKey = (p) => `${p.agrade}-${p.term}`;
-const aspecOf = (p) => AR_SPECS[aspecKey(p)] || null;
+// الفتري: درجات المكوّنات تُقلَّص إلى ٢٠ بأكبر باقٍ (مع بقاء درجة واحدة على الأقل لكل مكوّن)
+const AR_PER_CACHE = {};
+const aspecOf = (p) => {
+  const b = AR_SPECS[aspecKey(p)] || null; if (!b || !perOf(p)) return b;
+  const k = aspecKey(p); if (AR_PER_CACHE[k]) return AR_PER_CACHE[k];
+  const cs = Object.keys(b.comps); const tot = cs.reduce((a, c) => a + b.comps[c].mk, 0); const raw = cs.map((c) => (b.comps[c].mk * 20) / tot);
+  const v = raw.map((x) => Math.max(1, Math.floor(x))); let rest = 20 - v.reduce((a, x) => a + x, 0);
+  const ord = raw.map((x, i) => [x - Math.floor(x), i]).sort((a, c) => c[0] - a[0]); for (let n = 0; rest > 0; n++, rest--) v[ord[n % ord.length][1]]++;
+  for (let g = 0; rest < 0 && g < 50; g++) { const i = v.indexOf(Math.max(...v)); v[i]--; rest++; }
+  const comps = {}; cs.forEach((c, i) => { comps[c] = { ...b.comps[c], mk: v[i] }; });
+  return (AR_PER_CACHE[k] = { ...b, comps });
+};
 const arSubjName = (g) => (/^m/.test(g) ? 'لغتي الخالدة' : /^g/.test(g) ? 'لغتي الجميلة' : 'لغتي');
 const ASECS = ['aread', 'alang', 'aext', 'areview'];
 Object.assign(SEC_META, {
@@ -4431,7 +4471,7 @@ function arCoverage() {
   const act = {}; arItems(f).forEach((it) => { act[it.comp] = (act[it.comp] || 0) + it.mk; const k = it.comp + it.lv; act[k] = (act[k] || 0) + it.mk; });
   const rows = Object.entries(spec.comps).map(([c, v]) => `<tr><td>${esc(AR_COMP[c])}</td><td>${ARD(v.mk)}</td><td><b>${ARD(act[c] || 0)}</b></td><td class="muted">${['k', 'a', 'r'].map((l) => ARD(act[c + l] || 0)).join(' · ')}</td></tr>`).join('');
   $('coverage').innerHTML = `<h3 style="margin:0 0 8px">جدول المواصفات</h3><div class="muted" style="font-size:12px;margin-bottom:8px">${esc(spec.grade)} · الفصل ${f.meta.term === '2' ? 'الثاني' : 'الأول'} · ${esc(AR_MODELS[arModelOf(f.meta)] || '')}</div>
-    <table class="cov"><tr><th>المكوّن</th><th>المطلوب</th><th>المحقق</th><th>معرفة · تطبيق · استدلال</th></tr>${rows}<tr><th>المجموع</th><th>٤٠</th><th>${ARD(arItems(f).reduce((a, x) => a + x.mk, 0))}</th><th></th></tr></table>
+    <table class="cov"><tr><th>المكوّن</th><th>المطلوب</th><th>المحقق</th><th>معرفة · تطبيق · استدلال</th></tr>${rows}<tr><th>المجموع</th><th>${ARD(perTot(f.meta))}</th><th>${ARD(arItems(f).reduce((a, x) => a + x.mk, 0))}</th><th></th></tr></table>
     ${arModelOf(f.meta) === 'B' ? '<div class="muted" style="font-size:12px;margin-top:6px">النموذج الثاني يتبع توزيع الأسئلة في القالب (١٠ + ١٢ + ٦ + ١٠ + ٢)، وتُوزَّع فقراته اللغوية على المكوّنات بنسبة درجاتها في جدول المواصفات.</div>' : ''}`;
 }
 
@@ -4439,17 +4479,17 @@ function arCoverage() {
 function arHeaderHTML(m, ka) {
   if (arModelOf(m) === 'C') return ka ? '<div class="mkey">نموذج الإجابة</div>' : coverAny() ? coverHTML() : '';
   if (coverAny()) return ka ? '<div class="mkey">نموذج الإجابة</div>' : coverHTML();
-  const spec = aspecOf(m) || {}; const yr = ARD(String(m.year || '').trim()); const tm = hasAr(m.time) ? m.time : arPrimG(m.agrade) ? 'ساعتان ونصف' : 'ساعتان';
+  const spec = aspecOf(m) || {}; const yr = ARD(String(m.year || '').trim()); const tm = perOf(m) ? perTimeAr(m) : hasAr(m.time) ? m.time : arPrimG(m.agrade) ? 'ساعتان ونصف' : 'ساعتان';
   const Q = (EXAM.ar && EXAM.ar.Q) || [];
   return `${ka ? '<div class="mkey">نموذج الإجابة</div>' : ''}<table class="mh"><tr>
   <td style="width:36%">المملكة العربية السعودية<br>وزارة التعليم<br>${esc(mDir(m))}<br>${hasAr(m.school) ? esc(m.school) : 'مدرسة ..................'}</td>
   <td class="c" style="width:28%"><img src="${LOGO}" alt="" style="height:58px"></td>
   <td style="width:36%">المادة : ${esc(arSubjName(m.agrade))}<br>الصف : ${esc(spec.grade || '')}<br>الزمن : ${esc(tm)}<br>التاريخ : &nbsp;&nbsp; / &nbsp;&nbsp; / ${yr}هـ</td></tr>
-  <tr><td colspan="3" class="c">اختبار نهاية الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} ( ${roundAr(m)} ) للعام الدراسي ${yr}هـ${isAltM(m) ? ' — الاختبار البديل' : ''}</td></tr></table>
+  <tr><td colspan="3" class="c">${perOf(m) ? `اختبار ${perName(m)} – الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} للعام الدراسي ${yr}هـ` : `اختبار نهاية الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} ( ${roundAr(m)} ) للعام الدراسي ${yr}هـ${isAltM(m) ? ' — الاختبار البديل' : ''}`}</td></tr></table>
   <table class="mh mn"><tr><td style="width:14%">اسم الطالب :</td><td style="width:50%"></td><td style="width:14%">رقم الجلوس :</td><td></td></tr></table>
   <table class="mh ag"><tr><th style="width:6%">س</th><th>${arModelOf(m) === 'A' ? 'المهارة' : 'السؤال'}</th><th style="width:9%">الدرجة</th><th style="width:11%">الدرجة بالأرقام</th><th style="width:17%">الدرجة بالأحرف</th><th style="width:11%">المصحح</th><th style="width:11%">المراجع</th><th style="width:11%">المدقق</th></tr>
   ${Q.map((q, i) => `<tr><td class="c">${ARD(i + 1)}</td><td>${arModelOf(m) === 'A' ? esc(q.skill) : q.t}</td><td class="c">${ARD(q.mk)}</td><td></td><td></td><td></td><td></td><td></td></tr>`).join('')}
-  <tr><td colspan="2" class="c"><b>المجموع النهائي</b></td><td class="c"><b>٤٠</b></td><td></td><td></td><td></td><td></td><td></td></tr></table>`;
+  <tr><td colspan="2" class="c"><b>المجموع النهائي</b></td><td class="c"><b>${ARD(perTot(m))}</b></td><td></td><td></td><td></td><td></td><td></td></tr></table>`;
 }
 const arOptCell = (it, j, ka) => `<td class="o${ka && it.ans === j ? ' ok' : ''}"><b>${MLET[j]})</b> ${esc(it.options[j] || '')}</td>`;
 function arMcqTable(items, n0, ka) {
@@ -4681,15 +4721,15 @@ function arDocx(D, ka) {
   if (ka) k.push(P([T('نموذج الإجابة', { b: true, red: true, size: 30 })], { align: CEN, after: 80 }));
   const lines = (arr) => arr.map((l) => P([T(l, { b: true })], { after: 20 }));
   k.push(Tb([3850, 3000, 3850], [
-    R([C(lines(['المملكة العربية السعودية', 'وزارة التعليم', mDir(m), hasAr(m.school) ? m.school : 'مدرسة ..................'])), C([new D.Paragraph({ alignment: CEN, children: [docxImgRun(D, LOGO, 116, 62)] })]), C(lines([`المادة : ${arSubjName(m.agrade)}`, `الصف : ${spec.grade || ''}`, `الزمن : ${hasAr(m.time) ? m.time : 'ساعتان'}`, `التاريخ :      /      / ${yr}هـ`]))]),
-    R([C(P([T(`اختبار نهاية الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} ( ${roundAr(m)} ) للعام الدراسي ${yr}هـ${isAltM(m) ? ' — الاختبار البديل' : ''}`, { b: true })], { align: CEN, after: 0 }), { span: 3 })]),
+    R([C(lines(['المملكة العربية السعودية', 'وزارة التعليم', mDir(m), hasAr(m.school) ? m.school : 'مدرسة ..................'])), C([new D.Paragraph({ alignment: CEN, children: [docxImgRun(D, LOGO, 116, 62)] })]), C(lines([`المادة : ${arSubjName(m.agrade)}`, `الصف : ${spec.grade || ''}`, `الزمن : ${perOf(m) ? perTimeAr(m) : hasAr(m.time) ? m.time : 'ساعتان'}`, `التاريخ :      /      / ${yr}هـ`]))]),
+    R([C(P([T(perOf(m) ? `اختبار ${perName(m)} – الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} للعام الدراسي ${yr}هـ` : `اختبار نهاية الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} ( ${roundAr(m)} ) للعام الدراسي ${yr}هـ${isAltM(m) ? ' — الاختبار البديل' : ''}`, { b: true })], { align: CEN, after: 0 }), { span: 3 })]),
   ]));
   gap(80);
   const B = (t, o = {}) => C(P([T(t, { b: true, size: 20 })], { align: CEN, after: 0 }), o); const E = () => C(P('', { after: 0 }));
   k.push(Tb([1500, 5400, 1500, 2300], [R([B('اسم الطالب :'), E(), B('رقم الجلوس :'), E()], { h: 420 })]));
   gap(80);
   const Q = EXAM.ar.Q;
-  k.push(Tb([600, 2900, 900, 1150, 1650, 1150, 1150, 1200], [R(['س', arModelOf(m) === 'A' ? 'المهارة' : 'السؤال', 'الدرجة', 'الدرجة بالأرقام', 'الدرجة بالأحرف', 'المصحح', 'المراجع', 'المدقق'].map((x) => B(x, { fill: 'EEEEEE' }))), ...Q.map((q, i) => R([B(ARD(i + 1)), C(P([T(arModelOf(m) === 'A' ? q.skill : q.t, { size: 20 })], { after: 0 })), B(ARD(q.mk)), E(), E(), E(), E(), E()], { h: 380 })), R([C(P([T('المجموع النهائي', { b: true, size: 20 })], { align: CEN, after: 0 }), { span: 2 }), B('٤٠'), E(), E(), E(), E(), E()], { h: 380 })]));
+  k.push(Tb([600, 2900, 900, 1150, 1650, 1150, 1150, 1200], [R(['س', arModelOf(m) === 'A' ? 'المهارة' : 'السؤال', 'الدرجة', 'الدرجة بالأرقام', 'الدرجة بالأحرف', 'المصحح', 'المراجع', 'المدقق'].map((x) => B(x, { fill: 'EEEEEE' }))), ...Q.map((q, i) => R([B(ARD(i + 1)), C(P([T(arModelOf(m) === 'A' ? q.skill : q.t, { size: 20 })], { after: 0 })), B(ARD(q.mk)), E(), E(), E(), E(), E()], { h: 380 })), R([C(P([T('المجموع النهائي', { b: true, size: 20 })], { align: CEN, after: 0 }), { span: 2 }), B(ARD(perTot(m))), E(), E(), E(), E(), E()], { h: 380 })]));
   if (coverAny() && !ka) { k.length = 0; coverDocx(D, k); } else if (arModelOf(m) === 'C') { k.length = 0; if (ka) k.push(P([T('نموذج الإجابة', { b: true, red: true, size: 30 })], { align: CEN, after: 80 })); }
   const qhead = (t, mk) => { gap(160); k.push(Tb([8500, 1100, 1100], [R([C(P([T(t, { b: true })], { after: 0, keep: true }), { borders: NONE }), C(P('', { after: 0 })), C(P([T(mk, { b: true })], { align: CEN, after: 0 }))])])); gap(60); };
   const mcqs = (items, n0 = 0) => items.forEach((it, i) => {
@@ -4737,8 +4777,8 @@ const SGRADES = [['p3', 'الثالث الابتدائي'], ['g4', 'الرابع
 const scKey = (p) => `${p.sgrade}-${p.term}`;
 const scSpecOf = (p) => SC_SPECS[scKey(p)] || null;
 const scPrimG = (g) => /^[gp]/.test(g || '');
-const scTmplOf = (p) => (scPrimG(p.sgrade) ? 'prim' : p.stmpl === 'guide' ? 'guide' : p.stmpl === 'ac' ? 'ac' : 'auto');
-const SC_TMPL = { prim: 'القالب الابتدائي (٣ أسئلة)', auto: 'المتوسط — التصحيح الآلي (٤ أسئلة)', ac: 'نموذج التصحيح الآلي', guide: 'وفق دليل الوزارة (٤ × ١٠)' };
+const scTmplOf = (p) => (scPrimG(p.sgrade) ? 'prim' : perOf(p) ? 'per' : p.stmpl === 'guide' ? 'guide' : p.stmpl === 'ac' ? 'ac' : 'auto');
+const SC_TMPL = { prim: 'القالب الابتدائي (٣ أسئلة)', auto: 'المتوسط — التصحيح الآلي (٤ أسئلة)', ac: 'نموذج التصحيح الآلي', guide: 'وفق دليل الوزارة (٤ × ١٠)', per: 'اختبار فتري (٢٠ درجة)' };
 const SSECS = ['sobj', 'sess', 'sreview'];
 Object.assign(SEC_META, {
   sobj: ['الأسئلة الموضوعية', 'اختيار · صح وخطأ · توصيل · مصطلحات', 'fa-list-check'],
@@ -4753,7 +4793,10 @@ const SC_LET = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح'];
 // صور العلوم: رسوم «اكتب البيانات» وصور أسئلة الاختيار المرتبطة بكل درس (SC_PIC من science_pics/embed.py)
 const scPicMap = (p) => (typeof SC_PIC !== 'undefined' && SC_PIC.map[scKey(p)]) || {};
 const scLessonPics = (p, ch, li) => scPicMap(p)[`${ch}-${li}`] || { d: [], t: [] };
-const scDiagChs = (p, chs) => (chs || []).map((c, ci) => (c.lessons.some((_, li) => scLessonPics(p, c.n, li).d.length) ? ci : -1)).filter((ci) => ci >= 0);
+// الرسم المناسب: عدد أجزائه المرقَّمة لا يقل عن المطلوب (٥ في الاختبار الكامل و٤ في الفتري) حتى لا ينقص مجموع الدرجات
+const scDiagMin = (p) => (perOf(p) ? 4 : 5);
+const scDiagsOf = (p, ch, li) => scLessonPics(p, ch, li).d.filter((d) => SC_PIC.diag[d] && SC_PIC.diag[d].marks.length >= scDiagMin(p));
+const scDiagChs = (p, chs) => (chs || []).map((c, ci) => (c.lessons.some((_, li) => scDiagsOf(p, c.n, li).length) ? ci : -1)).filter((ci) => ci >= 0);
 function scLayout(p, chs) {
   const t = scTmplOf(p); const prim = t === 'prim';
   const DIAG = p.sdiag !== false && scDiagChs(p, chs).length ? { kind: 'diag', head: 'اكتب البيانات المشار إليها بالأرقام على الرسم:', items: [{ kind: 'diag', mk: 5, n: 5, pref: ['م'] }] } : null;
@@ -4764,6 +4807,15 @@ function scLayout(p, chs) {
   const MT = { kind: 'match', head: 'اختر من العمود ( ب ) ما يناسبه من العمود ( أ ):' };
   const TERM = { kind: 'term', head: 'أكمل الفراغات الآتية بالمصطلح العلمي المناسب من الصندوق:' };
   const ES = { kind: 'essay', head: 'أجب عن الأسئلة الآتية:' };
+  if (t === 'per') { // الفتري: اختيار ٦ · صح وخطأ ٤ · رسم أو توصيل ٤ · مقالي ٦ = ٢٠
+    const DG = DIAG ? { ...DIAG, items: [{ kind: 'diag', mk: 4, n: 4, pref: ['م'] }] } : null;
+    return [
+      { skill: 'اختر الإجابة الصحيحة', parts: [{ ...MCQ, nopts: 4, items: R(6, 'mcq', 1, ['م', 'ت', 'س']) }] },
+      { skill: 'صح أم خطأ', parts: [{ ...TF, items: R(4, 'tf', 1, ['م', 'ت']) }] },
+      { skill: DG ? 'الرسم العلمي' : 'التوصيل', parts: [DG || { ...MT, items: R(4, 'match', 1, ['م', 'ت']) }] },
+      { skill: 'أجب عن الأسئلة', parts: [{ ...ES, items: [{ kind: 'essay', form: 'compare', mk: 2, pref: ['ت', 'س'] }, { kind: 'essay', form: 'explain', mk: 2, pref: ['س', 'ت'] }, { kind: 'essay', form: 'define', mk: 1, pref: ['م', 'ت'] }, { kind: 'essay', form: 'calc', mk: 1, pref: ['ت', 'س'] }] }] },
+    ];
+  }
   if (prim) return [
     { skill: 'اختر الإجابة الصحيحة', parts: [{ ...MCQ, nopts: 3, items: R(15, 'mcq', 1, ['م', 'ت', 'س']) }] },
     { skill: 'صح أم خطأ · التوصيل', parts: [{ ...TF, items: R(10, 'tf', 1, ['م', 'ت']) }, { ...MT, items: R(5, 'match', 1, ['م', 'ت']) }] },
@@ -4793,7 +4845,7 @@ function scLayout(p, chs) {
 }
 const SC_CALC_RE = /حساب|احسب|رياضي|قانون|الكثافة|الضغط|السرعة|التسارع|القوة|الشغل|القدرة|الطاقة الحركية|الزخم|الجهد|التيار|المقاومة/;
 function scPlan(p, chs) {
-  const L = scLayout(p, chs); const cells = mathCells(chs).map((x) => ({ ...x })); const dch = scDiagChs(p, chs);
+  const L = scLayout(p, chs); const cells = mathCells(chs, perTot(p)).map((x) => ({ ...x })); const dch = scDiagChs(p, chs);
   // كل فقرة تأخذ خلية (فصل × مستوى) فيها درجات كافية، بالمستوى المفضل لنوعها، والفصل الأكثر رصيدًا (فتتوزع على الفصول)
   const slots = []; L.forEach((q, qi) => q.parts.forEach((pt, pi) => pt.items.forEach((s, ii) => slots.push({ s, qi, pi, ii }))));
   const order = [...slots].sort((a, b) => b.s.mk - a.s.mk);
@@ -4832,9 +4884,9 @@ function scPlan(p, chs) {
 // الرسم: درس له رسم في الفصل المختار، ورسم منه، و٥ أجزاء عشوائية تُرقَّم بترتيبها (يسار ثم يمين)
 function scDiagPick(it, p, chs, avoid) {
   const c = chs[it.ci] || chs.find((x) => x.n === it.ch); if (!c) return it;
-  const ls = c.lessons.map((_, li) => li).filter((li) => scLessonPics(p, c.n, li).d.length);
+  const ls = c.lessons.map((_, li) => li).filter((li) => scDiagsOf(p, c.n, li).length);
   const li = ls.includes(it.li) && Math.random() < 0.5 ? it.li : shuffle(ls)[0]; if (li == null) return it;
-  const ds = scLessonPics(p, c.n, li).d; const pic = shuffle(ds.filter((d) => d !== avoid))[0] || ds[0];
+  const ds = scDiagsOf(p, c.n, li); const pic = shuffle(ds.filter((d) => d !== avoid))[0] || ds[0];
   const mk = SC_PIC.diag[pic].marks; const n = Math.min(it.n || 5, mk.length);
   const sel = shuffle(mk.map((_, i) => i)).slice(0, n).sort((a, b) => a - b);
   const L = c.lessons[li]; const obj = (L.k || []).find((o) => /أجزاء|تركيب|مكونات|أعضاء|عضو|يسمي|تسمية|يحدد|تحديد/.test(o)) || (L.k || [])[0] || L.name;
@@ -5099,17 +5151,17 @@ function scCoverage() {
 // ----- الورقة -----
 function scHeaderHTML(m, ka) {
   if (coverAny()) return ka ? '<div class="mkey">نموذج الإجابة</div>' : coverHTML();
-  const s = scSpecOf(m) || {}; const yr = ARD(String(m.year || '').trim()); const tm = hasAr(m.time) ? m.time : 'ساعتان';
-  const Q = (EXAM.sc && EXAM.sc.Q) || [];
+  const s = scSpecOf(m) || {}; const yr = ARD(String(m.year || '').trim()); const tm = perOf(m) ? perTimeAr(m) : hasAr(m.time) ? m.time : 'ساعتان';
+  const Q = (EXAM.sc && EXAM.sc.Q) || []; const TOT = Q.reduce((a, q) => a + q.mk, 0);
   return `${ka ? '<div class="mkey">نموذج الإجابة</div>' : ''}<table class="mh"><tr>
   <td style="width:36%">المملكة العربية السعودية<br>وزارة التعليم<br>${esc(mDir(m))}<br>${hasAr(m.school) ? esc(m.school) : 'مدرسة ..................'}</td>
   <td class="c" style="width:28%"><img src="${LOGO}" alt="" style="height:58px"></td>
   <td style="width:36%">المادة : العلوم<br>الصف : ${esc(s.grade || '')}<br>الزمن : ${esc(tm)}<br>التاريخ : &nbsp;&nbsp; / &nbsp;&nbsp; / ${yr}هـ</td></tr>
-  <tr><td colspan="3" class="c">اختبار نهاية الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} ( ${roundAr(m)} ) للعام الدراسي ${yr}هـ${isAltM(m) ? ' — الاختبار البديل' : ''}</td></tr></table>
+  <tr><td colspan="3" class="c">${perOf(m) ? `اختبار ${perName(m)} – الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} للعام الدراسي ${yr}هـ` : `اختبار نهاية الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} ( ${roundAr(m)} ) للعام الدراسي ${yr}هـ${isAltM(m) ? ' — الاختبار البديل' : ''}`}</td></tr></table>
   <table class="mh mn"><tr><td style="width:14%">اسم الطالب :</td><td style="width:50%"></td><td style="width:14%">رقم الجلوس :</td><td></td></tr></table>
   <table class="mh ag"><tr><th style="width:8%">السؤال</th><th style="width:9%">الدرجة</th><th style="width:12%">الدرجة بالأرقام</th><th style="width:19%">الدرجة بالأحرف</th><th>المصحح</th><th>المراجع</th><th>المدقق</th></tr>
   ${Q.map((q, i) => `<tr><td class="c">${AR_ORD[i]}</td><td class="c">${ARD(q.mk)}</td><td></td><td></td><td></td><td></td><td></td></tr>`).join('')}
-  <tr><td class="c"><b>المجموع</b></td><td class="c"><b>٤٠</b></td><td></td><td></td><td></td><td></td><td></td></tr></table>`;
+  <tr><td class="c"><b>المجموع</b></td><td class="c"><b>${ARD(TOT)}</b></td><td></td><td></td><td></td><td></td><td></td></tr></table>`;
 }
 const scAcOf = (m) => scTmplOf(m) === 'ac';
 const scLines = (n) => '<div class="aln"></div>'.repeat(n);
@@ -5208,14 +5260,14 @@ function scDocx(D, ka) {
   if (ka) k.push(P([T('نموذج الإجابة', { b: true, red: true, size: 32 })], { align: CEN, after: 80 }));
   const lines = (arr) => arr.map((l) => P([T(l, { b: true })], { after: 0 }));
   k.push(Tb([3850, 3000, 3850], [
-    R([C(lines(['المملكة العربية السعودية', 'وزارة التعليم', mDir(m), hasAr(m.school) ? m.school : 'مدرسة ..................'])), C([new D.Paragraph({ alignment: CEN, children: [docxImgRun(D, LOGO, 116, 62)] })]), C(lines(['المادة : العلوم', `الصف : ${s.grade || ''}`, `الزمن : ${hasAr(m.time) ? m.time : 'ساعتان'}`, `التاريخ :      /      / ${yr}هـ`]))]),
-    R([C(P([T(`اختبار نهاية الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} ( ${roundAr(m)} ) للعام الدراسي ${yr}هـ${isAltM(m) ? ' — الاختبار البديل' : ''}`, { b: true })], { align: CEN, after: 0 }), { span: 3 })]),
+    R([C(lines(['المملكة العربية السعودية', 'وزارة التعليم', mDir(m), hasAr(m.school) ? m.school : 'مدرسة ..................'])), C([new D.Paragraph({ alignment: CEN, children: [docxImgRun(D, LOGO, 116, 62)] })]), C(lines(['المادة : العلوم', `الصف : ${s.grade || ''}`, `الزمن : ${perOf(m) ? perTimeAr(m) : hasAr(m.time) ? m.time : 'ساعتان'}`, `التاريخ :      /      / ${yr}هـ`]))]),
+    R([C(P([T(perOf(m) ? `اختبار ${perName(m)} – الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} للعام الدراسي ${yr}هـ` : `اختبار نهاية الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} ( ${roundAr(m)} ) للعام الدراسي ${yr}هـ${isAltM(m) ? ' — الاختبار البديل' : ''}`, { b: true })], { align: CEN, after: 0 }), { span: 3 })]),
   ]));
   gap(60);
   k.push(Tb([1500, 5400, 1500, 2300], [R([B('اسم الطالب :'), E(), B('رقم الجلوس :'), E()], { h: 420 })]));
   gap(60);
   const Q = EXAM.sc.Q;
-  k.push(Tb([1100, 900, 1300, 2000, 1800, 1800, 1800], [R(['السؤال', 'الدرجة', 'بالأرقام', 'بالأحرف', 'المصحح', 'المراجع', 'المدقق'].map((x) => B(x, { fill: 'EEEEEE', size: 22 }))), ...Q.map((q, i) => R([B(AR_ORD[i], { size: 22 }), B(ARD(q.mk), { size: 22 }), E(), E(), E(), E(), E()], { h: 360 })), R([B('المجموع', { size: 22 }), B('٤٠', { size: 22 }), E(), E(), E(), E(), E()], { h: 360 })]));
+  k.push(Tb([1100, 900, 1300, 2000, 1800, 1800, 1800], [R(['السؤال', 'الدرجة', 'بالأرقام', 'بالأحرف', 'المصحح', 'المراجع', 'المدقق'].map((x) => B(x, { fill: 'EEEEEE', size: 22 }))), ...Q.map((q, i) => R([B(AR_ORD[i], { size: 22 }), B(ARD(q.mk), { size: 22 }), E(), E(), E(), E(), E()], { h: 360 })), R([B('المجموع', { size: 22 }), B(ARD(Q.reduce((a, q) => a + q.mk, 0)), { size: 22 }), E(), E(), E(), E(), E()], { h: 360 })]));
   if (coverAny() && !ka) { k.length = 0; coverDocx(D, k); }
   const qhead = (t, mk) => { gap(140); k.push(Tb([8500, 1100, 1100], [R([C(P([T(t, { b: true })], { after: 0, keep: true }), { borders: NONE }), C(P('', { after: 0 })), C(P([T(mk, { b: true })], { align: CEN, after: 0 }))])])); gap(40); };
   const cell = (t, o = {}) => C(P([T(String(t ?? ''), { red: o.red, b: o.b, size: o.size })], { align: o.al || CEN, after: 0 }), { fill: o.fill });
@@ -5277,9 +5329,9 @@ const mspecKey = (p) => `${p.mgrade}-${p.term}`;
 const mspecOf = (p) => MATH_SPECS[mspecKey(p)] || null;
 const MSECS = ['mcq', 'tf', 'essay', 'review'];
 // قوالب المرحلة المتوسطة: الأساسي، والتصحيح الآلي (١) و(٢) وفق نماذج المعلمين
-const MT_CFG = { std: { ess: [3, 3, 2, 2], tf: 10, mt: 0 }, a1: { ess: [2], tf: 13, mt: 0, auto: 1 }, a2: { ess: [2], tf: 8, mt: 5, auto: 1 }, c3: { ess: [3, 3, 2, 2], tf: 10, mt: 0 }, c2: { ess: [4, 4, 4, 3, 4, 4], tf: 7, mt: 0 } };
+const MT_CFG = { per: { ess: [3, 2], tf: 5, mt: 0 }, std: { ess: [3, 3, 2, 2], tf: 10, mt: 0 }, a1: { ess: [2], tf: 13, mt: 0, auto: 1 }, a2: { ess: [2], tf: 8, mt: 5, auto: 1 }, c3: { ess: [3, 3, 2, 2], tf: 10, mt: 0 }, c2: { ess: [4, 4, 4, 3, 4, 4], tf: 7, mt: 0 } };
 const isC23 = (m) => ['c2', 'c3'].includes(mtOf(m));
-const mtOf = (m) => (m && MT_CFG[m.mtmpl] && /^m\d/.test(m.mgrade || '') ? m.mtmpl : 'std');
+const mtOf = (m) => (m && perOf(m) && !/^p\d/.test(m.mgrade || '') ? 'per' : m && MT_CFG[m.mtmpl] && /^m\d/.test(m.mgrade || '') ? m.mtmpl : 'std');
 const isAutoM = (m) => !!MT_CFG[mtOf(m)].auto;
 const mSecsOf = (p) => (MT_CFG[mtOf(p)].mt ? ['mcq', 'mt', 'tf', 'essay', 'review'] : MSECS);
 const MT_LET = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح'];
@@ -5294,10 +5346,10 @@ function mMatchPerm(f) {
   return f.mperm;
 }
 const mMatchLet = (f, i) => MT_LET[mMatchPerm(f).indexOf(i)];
-const MT_HINT = { c3: 'نموذج ٣ صفحات (A3): الصفحة الأولى والثانية اختيار من متعدد (٢٠ درجة)، والثالثة صح وخطأ (١٠) ثم مقالي (١٠) في أربعة مربعات. التوزيع وفق جدول المواصفات.', c2: 'نموذج صفحتين: الصفحة الأولى اختيار من متعدد (١٠) وصح وخطأ (٧)، والثانية ثلاثة أسئلة مقالية (٢٣ درجة: ٤+٤ · ٤+٣ · ٤+٤) بمساحات إجابة منقّطة. التوزيع وفق جدول المواصفات.', a1: 'قالب التصحيح الآلي (١): السؤال الأول اختيار من متعدد (٢٥ درجة) · الثاني صح وخطأ (١٣ درجة) · الثالث مسألة (درجتان). الطالب يظلّل إجاباته في ورقة الإجابة، والتوزيع وفق جدول المواصفات.', a2: 'قالب التصحيح الآلي (٢): السؤال الأول اختيار من متعدد (٢٥ درجة) · الثاني توصيل (٥ درجات) · الثالث صح وخطأ (٨ درجات) · الرابع مسألة (درجتان). الطالب يظلّل إجاباته في ورقة الإجابة، والتوزيع وفق جدول المواصفات.' };
+const MT_HINT = { per: 'الاختبار الفتري (٢٠ درجة): السؤال الأول اختيار من متعدد (١٠) · الثاني صح وخطأ (٥) · الثالث مقالي (٥: ٣ + ٢). كل فقرة مرتبطة بدرس وهدف ومستوى من جدول المواصفات.', c3: 'نموذج ٣ صفحات (A3): الصفحة الأولى والثانية اختيار من متعدد (٢٠ درجة)، والثالثة صح وخطأ (١٠) ثم مقالي (١٠) في أربعة مربعات. التوزيع وفق جدول المواصفات.', c2: 'نموذج صفحتين: الصفحة الأولى اختيار من متعدد (١٠) وصح وخطأ (٧)، والثانية ثلاثة أسئلة مقالية (٢٣ درجة: ٤+٤ · ٤+٣ · ٤+٤) بمساحات إجابة منقّطة. التوزيع وفق جدول المواصفات.', a1: 'قالب التصحيح الآلي (١): السؤال الأول اختيار من متعدد (٢٥ درجة) · الثاني صح وخطأ (١٣ درجة) · الثالث مسألة (درجتان). الطالب يظلّل إجاباته في ورقة الإجابة، والتوزيع وفق جدول المواصفات.', a2: 'قالب التصحيح الآلي (٢): السؤال الأول اختيار من متعدد (٢٥ درجة) · الثاني توصيل (٥ درجات) · الثالث صح وخطأ (٨ درجات) · الرابع مسألة (درجتان). الطالب يظلّل إجاباته في ورقة الإجابة، والتوزيع وفق جدول المواصفات.' };
 function mtHint() {
-  const p = prefs(); const mid = /^m\d/.test(p.mgrade || ''); const w = $('mtmplWrap'); if (w) w.hidden = !mid;
-  const mh = $('mathHint'); if (!mh || !mid) return; if (!mh.dataset.orig) mh.dataset.orig = mh.innerHTML;
+  const p = prefs(); const mid = /^m\d/.test(p.mgrade || ''); const w = $('mtmplWrap'); if (w) w.hidden = !mid || !!perOf(p);
+  const mh = $('mathHint'); if (!mh || !(mid || (perOf(p) && !isPrimP(p)))) return; if (!mh.dataset.orig) mh.dataset.orig = mh.innerHTML;
   const t = MT_HINT[mtOf(p)] || mh.dataset.orig.split('<div')[0]; if (mh.firstChild.nodeValue !== t) mh.firstChild.nodeValue = t;
 }
 const MSEC_META = {
@@ -5335,6 +5387,7 @@ function renderChapters() {
   mtHint();
   if (!s) { box.innerHTML = '<div class="muted">لا يتوفر جدول مواصفات لهذا الصف والفصل بعد.</div>'; $('mCount').textContent = ''; return; }
   box.innerHTML = s.chapters.map((c) => `<label title="${esc(c.title)}"><input type="checkbox" checked value="${c.n}"><span class="un">الفصل ${ARD(c.n)}</span><bdi>${esc(c.title)}</bdi><small class="muted">${ARD(c.periods)} حصة · ${ARD(c.lessons.length)} دروس</small></label>`).join('');
+  perApply('mchs', s.chapters.map((c) => c.periods));
   mchsUI();
 }
 function mchsUI() {
@@ -5364,7 +5417,7 @@ function mathCells(chs, total = 40) {
 }
 function mathBlueprint(chs, p) {
   if (isPrimP(p)) return mathBlueprintP(chs, p);
-  const cells = mathCells(chs); const cfg = MT_CFG[mtOf(p)];
+  const cells = mathCells(chs, perTot(p)); const cfg = MT_CFG[mtOf(p)];
   // الأسئلة المقالية (الأساسي ١٠ درجات: ٣ + ٣ + ٢ + ٢ · التصحيح الآلي: مسألة بدرجتين) من خلايا التطبيق ثم الاستدلال، كل فقرة من فصل مختلف ما أمكن
   const ess = []; const usedCh = new Set();
   for (const m0 of cfg.ess) {
@@ -5831,13 +5884,13 @@ const mDir = (m) => dirPhrase(dirCity(m.directorate), 'math') || 'إدارة ا�
 function mathHeaderHTML(m, ka) {
   if (coverAny()) return ka ? '<div class="mkey">نموذج الإجابة</div>' : coverHTML();
   const s = MATH_SPECS[mspecKey(m)] || {}; const yr = ARD(String(m.year || '').trim());
-  const tm = hasAr(m.time) ? m.time : 'ساعتان ونصف';
+  const tm = perOf(m) ? perTimeAr(m) : hasAr(m.time) ? m.time : 'ساعتان ونصف';
   return `${ka ? '<div class="mkey">نموذج الإجابة</div>' : ''}<table class="mh"><tr>
   <td style="width:36%">المملكة العربية السعودية<br>وزارة التعليم<br>${esc(mDir(m))}<br>${hasAr(m.school) ? esc(m.school) : 'مدرسة ..................'}</td>
   <td class="c" style="width:28%"><img src="${LOGO}" alt="" style="height:58px"></td>
   <td style="width:36%">الصف : ${esc(s.grade || '')}<br>المادة : رياضيات<br>الزمن : ${esc(tm)}<br>التاريخ : &nbsp;&nbsp; / &nbsp;&nbsp; / ${yr}هـ</td></tr>
-  <tr><td colspan="3" class="c">اختبار نهائي الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} ( ${roundAr(m)} ) للعام الدراسي ${yr}هـ${isAltM(m) ? ' — الاختبار البديل' : ''}</td></tr></table>
-  <table class="mh mg"><tr><td class="c">الدرجة رقمًا</td><td class="c">٤٠</td><td class="c">الدرجة كتابة</td><td></td><td class="c">المصحح</td><td></td><td class="c">المراجع</td><td></td></tr>
+  <tr><td colspan="3" class="c">${perOf(m) ? `اختبار ${perName(m)} – الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} للعام الدراسي ${yr}هـ` : `اختبار نهائي الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} ( ${roundAr(m)} ) للعام الدراسي ${yr}هـ${isAltM(m) ? ' — الاختبار البديل' : ''}`}</td></tr></table>
+  <table class="mh mg"><tr><td class="c">الدرجة رقمًا</td><td class="c">${ARD(perTot(m))}</td><td class="c">الدرجة كتابة</td><td></td><td class="c">المصحح</td><td></td><td class="c">المراجع</td><td></td></tr>
   <tr><td colspan="4"></td><td class="c">التوقيع</td><td></td><td class="c">التوقيع</td><td></td></tr></table>
   <table class="mh mn"><tr><td style="width:12%">الاسم :</td><td style="width:50%"></td><td style="width:14%">رقم الجلوس :</td><td></td></tr></table>`;
 }
@@ -6042,11 +6095,11 @@ function mathDocx(D, ka) {
   k.push(Tb([3850, 3000, 3850], [
     R([Cc(lines(['المملكة العربية السعودية', 'وزارة التعليم', mDir(m), hasAr(m.school) ? m.school : 'مدرسة ..................'])),
       Cc([new D.Paragraph({ alignment: CEN, children: [docxImgRun(D, LOGO, 116, 62)] })]),
-      Cc(lines([`الصف : ${s.grade || ''}`, 'المادة : رياضيات', `الزمن : ${hasAr(m.time) ? m.time : 'ساعتان ونصف'}`, `التاريخ :      /      / ${yr}هـ`]))]),
-    R([Cc(P([T(`اختبار نهائي الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} ( ${roundAr(m)} ) للعام الدراسي ${yr}هـ${isAltM(m) ? ' — الاختبار البديل' : ''}`, { b: true })], { align: CEN, after: 0 }), { span: 3 })]),
+      Cc(lines([`الصف : ${s.grade || ''}`, 'المادة : رياضيات', `الزمن : ${perOf(m) ? perTimeAr(m) : hasAr(m.time) ? m.time : 'ساعتان ونصف'}`, `التاريخ :      /      / ${yr}هـ`]))]),
+    R([Cc(P([T(perOf(m) ? `اختبار ${perName(m)} – الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} للعام الدراسي ${yr}هـ` : `اختبار نهائي الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} ( ${roundAr(m)} ) للعام الدراسي ${yr}هـ${isAltM(m) ? ' — الاختبار البديل' : ''}`, { b: true })], { align: CEN, after: 0 }), { span: 3 })]),
   ]));
   const B = (t) => Cc(P([T(t, { b: true })], { align: CEN, after: 0 })); const E = (o = {}) => Cc(P('', { after: 0 }), o);
-  k.push(Tb([1300, 850, 1300, 1700, 1100, 1700, 1050, 1700], [R([B('الدرجة رقمًا'), B('٤٠'), B('الدرجة كتابة'), E(), B('المصحح'), E(), B('المراجع'), E()], { h: 420 }), R([E({ span: 4 }), B('التوقيع'), E(), B('التوقيع'), E()], { h: 420 })]));
+  k.push(Tb([1300, 850, 1300, 1700, 1100, 1700, 1050, 1700], [R([B('الدرجة رقمًا'), B(ARD(perTot(m))), B('الدرجة كتابة'), E(), B('المصحح'), E(), B('المراجع'), E()], { h: 420 }), R([E({ span: 4 }), B('التوقيع'), E(), B('التوقيع'), E()], { h: 420 })]));
   k.push(gap(160)); k.push(Tb([1300, 5300, 1700, 2400], [R([B('الاسم :'), E(), B('رقم الجلوس :'), E()], { h: 420 })]));
   if (coverAny() && !ka) { k.length = 0; coverDocx(D, k); }
   if (isPrimF(EXAM)) { mathDocxPrim(D, ka, k, { T, runs, P, Cc, Tb, R, gap, CEN, W, NONE }); if (ka) k.push(...mathRefDocx(D, T, runs, P, Cc, Tb, R)); return k; }
@@ -6468,7 +6521,7 @@ const isPrimF = (f) => !!f && f.subj === 'math' && isPrimP(f.meta);
 const isPrim = () => (EXAM ? isPrimF(EXAM) : isPrimP(prefs()) && prefs().subject === 'math');
 const P_ADD = /جمع/; const P_SUB = /طرح/;
 function mathBlueprintP(chs, p) {
-  const cells = mathCells(chs);
+  const cells = mathCells(chs, perTot(p));
   const toks = []; cells.forEach((x) => { for (let i = 0; i < x.v; i++) toks.push({ ci: x.ci, lv: x.lv }); });
   const chTxt = (ci) => chs[ci].title + ' ' + chs[ci].lessons.map((l) => l.name).join(' ');
   const addCh = chs.map((c, ci) => ci).filter((ci) => P_ADD.test(chs[ci].title) && !P_SUB.test(chs[ci].title));
