@@ -1543,7 +1543,7 @@ function setSteps(n) {
 
 // ===================== المراحل =====================
 // زر «رجوع» في المتصفح (سفاري وغيره): يرجع خطوة داخل محك (معاينة ← تحرير ← إعدادات) ولا يقفز إلى إنجاز إلا من الشاشة الأولى
-let NAVON = false; let NAVPOP = false; let NAVBUSY = false; let NAVT = 0;
+let NAVLAST = 0; let NAVON = false; let NAVPOP = false; let NAVBUSY = false; let NAVT = 0;
 const navDepth = () => (($('editor') && !$('editor').hidden) ? 1 : 0) + (($('gv') && !$('gv').hidden) ? 1 : 0) + ($('pv') && $('pv').classList.contains('open') ? 1 : 0);
 const navCur = () => (history.state && history.state.d) || 0;
 function navSync() {
@@ -1560,7 +1560,8 @@ function navInit() {
       if (!NAVON) return; if (NAVBUSY) { NAVBUSY = false; return; }
       const st = e.state;
       if (st && st.r) { // وصلنا إلى بداية محك: الخروج إلى إنجاز
-        if (!EXAM || confirm('العودة إلى إنجاز؟ (مسوّدتك تبقى محفوظة في هذا الجهاز)')) { NAVON = false; history.back(); } else history.pushState({ d: 0 }, '');
+        // رجوعان متتاليان خلال ٣ ثوانٍ يخرجان إلى إنجاز؛ الرجوع الواحد لا يُخرج المستخدم بالخطأ
+        if (Date.now() - NAVLAST < 3000) { NAVON = false; history.back(); } else { NAVLAST = Date.now(); history.pushState({ d: 0 }, ''); toast('اضغط «رجوع» مرة أخرى للعودة إلى إنجاز' + (EXAM ? ' (مسوّدتك محفوظة)' : ''), 3000); }
         return;
       }
       const t = (st && st.d) || 0; NAVPOP = true;
