@@ -2676,7 +2676,7 @@ async function exportDOCX() {
     const build = pe ? peDocx : auto ? autoDocx : ministryDocx;
     let kids = [];
     exportParts().forEach((pt, i) => { if (i) kids.push(new D.Paragraph({ children: [new D.PageBreak()] })); kids = kids.concat(withForm(pt.f, () => build(D, pt.ka))); });
-    await docxSave(D, kids, auto ? { top: 700, bottom: 700, left: 760, right: 760 } : { top: 720, bottom: 720, left: 800, right: 800 }, fileBase() + (auto ? '_Auto' : pe ? '_Primary' + EXAM.meta.tmpl.slice(1) : '') + '.docx');
+    await docxSave(D, kids, auto ? { top: 700, bottom: 700, left: 760, right: 760 } : { top: 720, bottom: 720, left: 800, right: 800 }, fileBase() + (auto ? ' تصحيح آلي' : pe ? ' ابتدائي' : '') + '.docx');
     toast('تم تنزيل ملف Word.');
   } catch (e) { console.error(e); toast('تعذّر إنشاء ملف Word.'); }
   finally { busyBtns(false); }
@@ -2737,8 +2737,9 @@ window.addEventListener('resize', () => { if ($('pv').classList.contains('open')
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
 function fileBase() {
   const m = EXAM.meta; const fs = FORMS.length > 1 || fLetter(EXAM) !== 'A' ? exportForms().map((f) => FORM_FILE[fLetter(f)]).join('_') : '';
-  return `Exam_${C[m.grade].name.replace(/\s+/g, '')}_T${m.term}${fs ? '_' + fs : ''}${$('withKey').checked ? '_withKey' : ''}`;
+  return safeName(`اللغة الإنجليزية ${C[m.grade].grade || C[m.grade].name} الفصل ${m.term === '2' ? 'الثاني' : 'الأول'}${fs ? ' ' + fs : ''}${$('withKey').checked ? ' مع نموذج الإجابة' : ''}`);
 }
+const safeName = (t) => String(t).replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
 function busyBtns(on) { for (const id of ['pdfBtn', 'docBtn', 'pvPdf', 'pvDoc', 'copyBtn', 'pvCopy']) $(id).disabled = on; }
 // نسخ الورقة إلى الحافظة (بتنسيقها وصورها) للصقها في Word أو Google Docs أو غيرهما
 async function copyExam() {
@@ -5425,10 +5426,9 @@ ${css}.mframe{display:none}</style></head><body>${meas}</body></html>`);
   });
   toast('اختر «حفظ بتنسيق PDF» في نافذة الطباعة، وأزل علامة «الرؤوس والتذييلات» إن ظهرت.', 6000);
 }
-function mathFileBase() { // اسم الملف بحروف لاتينية (بعض المتصفحات تتجاهل الاسم العربي للتنزيل)
+function mathFileBase() { // اسم الملف باسم المادة والصف والفصل
   const m = EXAM.meta; const fs = FORMS.length > 1 || fLetter(EXAM) !== 'A' ? exportForms().map((f) => FORM_FILE[fLetter(f)]).join('_') : '';
-  const g = { p1: 1, p2: 2, p3: 3, g4: 4, g5: 5, g6: 6, m1: 7, m2: 8, m3: 9 }[isScF(EXAM) ? m.sgrade : isArF(EXAM) ? m.agrade : m.mgrade] || '';
-  return `${isScF(EXAM) ? 'Science' : isArF(EXAM) ? 'Arabic' : 'Math'}_Grade${g}_T${m.term}${fs ? '_' + fs : ''}${$('withKey').checked ? '_withKey' : ''}`;
+  return safeName(mathTitle().replace(/^اختبار\s+/, '') + (fs ? ' ' + fs : '')) || 'اختبار';
 }
 const mathTitle = () => { const m = EXAM.meta; return `اختبار ${isScF(EXAM) ? 'العلوم ' + ((scSpecOf(m) || {}).grade || '') : isArF(EXAM) ? arSubjName(m.agrade) + ' ' + ((aspecOf(m) || {}).grade || '') : 'رياضيات ' + ((MATH_SPECS[mspecKey(m)] || {}).grade || '')} الفصل ${m.term === '2' ? 'الثاني' : 'الأول'}${$('withKey').checked ? ' مع نموذج الإجابة' : ''}`; };
 
