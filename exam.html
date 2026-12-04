@@ -1707,7 +1707,14 @@ function buildBlueprint(units, p, exclude) {
 async function genInvoke(body, tries = 3) {
   let last = null;
   for (let a = 0; a < tries; a++) {
-    const { data, error } = await sb.functions.invoke('exam-generate', { body });
+    // إن تأخّر الرد أكثر من ٢٠ ثانية (مفتاح بطيء) نرسل نسخة ثانية معاً ونأخذ أسرع رد ناجح؛ الجودة نفسها
+    const call = () => sb.functions.invoke('exam-generate', { body });
+    const { data, error } = await new Promise((res) => {
+      let n = 1; let done = false; let lastR = null;
+      const fin = (r) => { n--; if (done) return; if (!r.error && r.data && !r.data.failed) { done = true; clearTimeout(tm); res(r); } else { lastR = r; if (n <= 0) { done = true; clearTimeout(tm); res(lastR); } } };
+      const tm = setTimeout(() => { if (!done) { n++; call().then(fin, (e) => fin({ error: e, data: null })); } }, 20000);
+      call().then(fin, (e) => fin({ error: e, data: null }));
+    });
     if (error) {
       let code = ''; try { const j = await error.context.json(); code = j.code || j.detail || ''; } catch {}
       if (code === 'forbidden' || code === 'auth') throw new Error(code === 'forbidden' ? 'غير مسموح' : 'انتهت الجلسة — سجّل الدخول من جديد');
@@ -5249,15 +5256,17 @@ async function mathReview(list, p) {
   list.forEach(mCompute);
   const ask = async (idx) => {
     if (!idx.length) return [];
-    const out = [];
-    for (let i = 0; i < idx.length; i += 12) {
-      const part = idx.slice(i, i + 12);
+    const parts = []; for (let i = 0; i < idx.length; i += 12) parts.push(idx.slice(i, i + 12));
+    // الدفعات تُراجَع معاً (لا واحدة بعد الأخرى): النتيجة نفسها بوقت أقل
+    const rs = await Promise.all(parts.map(async (part) => {
+      const out = [];
       try {
         const r = await mathCall('math_review', part.map((k) => mspecOut(list[k])), { review: part.map((k) => mReviewLine(list[k])), grade: (mspecOf(p) || {}).grade }, p);
         part.forEach((k, j) => out.push({ k, v: (r.items || [])[j] || { ok: true } }));
       } catch { part.forEach((k) => out.push({ k, v: { ok: true, skip: true } })); }
-    }
-    return out;
+      return out;
+    }));
+    return rs.flat();
   };
   const fixWith = (it, fix) => {
     if (!fix) return false;
@@ -5330,11 +5339,12 @@ async function mathRun(ex, bp, avoid, onProg) {
       st[k] = 'ok';
     } catch (e) { st[k] = 'err'; errors.push(e.message); ex[k] = []; }
     onProg && onProg(st);
+    // المراجعة تبدأ لكل قسم فور اكتمال توليده (دون انتظار بقية الأقسام)
+    if (ex[k].length) { st.review = 'rev'; onProg && onProg(st); try { await mathReview(ex[k], p); } catch (e) { console.error(e); } }
   }));
   st.review = 'rev'; onProg && onProg(st);
   const all = [...ex.mcq, ...ex.tf, ...ex.essay, ...(ex.mt || [])];
   if (all.length) {
-    await mathReview(all, p);
     ex.mcq = all.filter((x) => x.kind === 'mcq'); ex.tf = all.filter((x) => x.kind === 'tf'); ex.mt = all.filter((x) => x.kind === 'match'); ex.essay = all.filter((x) => x.kind !== 'mcq' && x.kind !== 'tf' && x.kind !== 'match');
   }
   ex.mperm = null; mMatchPerm(ex);
