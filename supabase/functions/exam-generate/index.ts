@@ -236,14 +236,20 @@ JSON: {"data":{"mode":"guided","title":"...","instructions":"...","questions":["
 }
 
 
+
+const extraLine = (ctx: Record<string, unknown>) => {
+  const nums = Array.isArray(ctx.nums) ? (ctx.nums as unknown[]).slice(0, 14).map((x) => txt(x, 12)).filter(Boolean) : [];
+  const sc = Array.isArray(ctx.scenes) ? (ctx.scenes as unknown[]).slice(0, 8).map((x) => txt(x, 60)).filter(Boolean) : [];
+  return (nums.length ? "\nأعداد مقترحة لهذه الدفعة، استعمل منها ما يناسب الفقرات ولا تكرر الأعداد الشائعة المعتادة: " + nums.join("، ") + "." : "") + (sc.length ? "\nسياقات ومواضيع مقترحة للتنويع (اختر لكل فقرة سياقًا مختلفًا): " + sc.join("، ") + "." : "");
+};
 // ===================== الرياضيات (وفق جدول المواصفات) =====================
 // كل فقرة مرتبطة بفصل ودرس وهدف ومستوى (معرفة/تطبيق/استدلال) تحدده الصفحة من جدول المواصفات.
-type MSpec = { kind: string; ch: number; chTitle: string; lesson: string; obj: string; lv: string; mk: number; graph: boolean; ref: string };
+type MSpec = { kind: string; ch: number; chTitle: string; lesson: string; obj: string; lv: string; mk: number; graph: boolean; ref: string; angle: string };
 function readMSpecs(v: unknown): MSpec[] {
   if (!Array.isArray(v)) return [];
   return v.slice(0, 30).map((s) => {
     const o = (s && typeof s === "object" ? s : {}) as Record<string, unknown>;
-    return { kind: txt(o.kind, 10), ch: Number(o.ch) || 0, chTitle: txt(o.chTitle, 120), lesson: txt(o.lesson, 160), obj: txt(o.obj, 300), lv: txt(o.lv, 12), mk: Number(o.mk) || 1, graph: o.graph === true, ref: txt(o.ref, 700) };
+    return { kind: txt(o.kind, 10), ch: Number(o.ch) || 0, chTitle: txt(o.chTitle, 120), lesson: txt(o.lesson, 160), obj: txt(o.obj, 300), lv: txt(o.lv, 12), mk: Number(o.mk) || 1, graph: o.graph === true, ref: txt(o.ref, 700), angle: txt(o.angle, 160) };
   });
 }
 const MLEVEL: Record<string, string> = {
@@ -254,6 +260,51 @@ const MLEVEL: Record<string, string> = {
   hard: "صعب (٥ من ٦): مسائل متعددة الخطوات ومواقف حياتية تحتاج ترجمة إلى معادلة، ومشتتات قريبة جدًا.",
   vhard: "صعب جدًا (٦ من ٦): أصعب ما يسمح به الدرس نفسه: تفكير متعدد الخطوات وتفسير وتبرير، لكن دون الخروج عن أهداف الدرس.",
 };
+
+// قواعد الصعوبة: تؤثر في صياغة السؤال ومشتتاته وعدد خطواته فقط، لا في توزيع المعرفة والتطبيق والاستدلال.
+const DIFF_COMMON: Record<string, string> = {
+  veasy: "سهل جدًا (١ من ٦) — اجعل كل سؤال بسيطًا إلى أقصى حد: فكرة واحدة وخطوة واحدة مباشرة، وجملة قصيرة جدًا (لا تزيد عن ٨–١٠ كلمات في السؤال) بكلمات يومية بسيطة بلا أي تعقيد أو التباس، دون سياق طويل ولا بيانات زائدة، والإجابة تُعرف من أول قراءة لمن حضر الدرس. في الاختيار من متعدد: مشتتان أو ثلاثة بعيدة جدًا عن الإجابة وواضحة الخطأ، والإجابة الصحيحة ظاهرة لا تحتمل لبسًا، ولا تستعمل «كل ما سبق» ولا «لا شيء مما سبق» ولا النفي في السؤال. وفي صح وخطأ: عبارة واضحة تقيس معلومة أساسية معروفة. ولا تذكر في أي مكان أن الأسئلة مبسطة أو لفئة معينة.",
+  easy: "سهل (٢ من ٦) — فكرة واحدة بخطوة أو خطوتين، وصياغة قصيرة واضحة، ومشتتات واضحة الخطأ لمن درس الدرس، وبلا نفي ولا حيل.",
+  medium: "متوسط (٣ من ٦) — مستوى اختبار نهاية الفصل المعتاد: صياغة متوازنة، ومشتتات من الأخطاء الشائعة.",
+  mhard: "فوق المتوسط (٤ من ٦) — أسئلة تحتاج فهمًا لا حفظًا فقط، وخطوات أكثر، ومشتتات قريبة من الإجابة تحتاج تمييزًا، وصياغة أقل مباشرة.",
+  hard: "صعب (٥ من ٦) — أسئلة تحتاج ربط أكثر من فكرة داخل الدرس، وسياقات جديدة غير مألوفة، ومشتتات متقاربة جدًا لا يميزها إلا من أتقن الدرس، وصياغة تتطلب تحليلًا.",
+  vhard: "صعب جدًا (٦ من ٦) — أصعب ما يسمح به الدرس نفسه: تفكير عميق متعدد الخطوات أو الأفكار، ومواقف جديدة تمامًا تحتاج تحليلًا وتفسيرًا وتبريرًا، ومشتتات متقاربة جدًا وكلها تبدو معقولة، وإجابة لا تُعرف بالحفظ المباشر؛ دون الخروج عن أهداف الدرس.",
+};
+const DIFF_SUBJ: Record<string, Record<string, string>> = {
+  math: {
+    veasy: "في الرياضيات: أعداد صغيرة جدًا وصحيحة موجبة (وبلا كسور أو سالب أو عشري إلا إن كان هو موضوع الدرس نفسه وبأبسط صورة)، وعملية أو قاعدة واحدة، ومسائل المقال خطوة أو خطوتان صغيرتان بأعداد سهلة ونتائج صحيحة جميلة، وعبارات الدرس الجبرية من حد واحد أو حدين.",
+    easy: "في الرياضيات: أعداد صغيرة ونتائج صحيحة، وخطوة أو خطوتان.",
+    medium: "",
+    mhard: "في الرياضيات: يحسن استعمال أعداد سالبة وكسور وعبارات بحدود أكثر حيث يناسب الدرس.",
+    hard: "في الرياضيات: مسائل متعددة الخطوات ومواقف حياتية تحتاج ترجمة إلى معادلة أو متباينة، وأعداد غير مألوفة (سالبة وكسور وعشرية)، وفخاخ شائعة في الإشارات.",
+    vhard: "في الرياضيات: مسائل مركبة تجمع أكثر من مهارة من الدرس، وتحتاج تحليل بيانات أو شرطًا مخفيًا أو اختيار أفضل طريقة وتبريرها، وأعداد غير مألوفة، ومشتتات ناتجة عن خطأ في خطوة وسطى.",
+  },
+  science: {
+    veasy: "في العلوم: أسئلة تذكّر مباشرة لمصطلح أو تعريف أو اسم أو مثال أساسي من الدرس بكلمات الكتاب نفسها، وبلا حسابات (وإن كانت الفقرة حسابية فبقانون واحد وعددين صغيرين ونتيجة صحيحة)، وصح وخطأ على معلومة أساسية واضحة، وفي التعليل والتفسير جواب من جملة واحدة قصيرة مذكورة في الكتاب.",
+    easy: "في العلوم: أسئلة تذكّر وفهم بسيطة بكلمات قريبة من الكتاب، وحسابات سهلة بأعداد صغيرة.",
+    medium: "",
+    mhard: "في العلوم: يحسن ربط المفهوم بمثال أو موقف من الحياة، ومشتتات قريبة من الأخطاء الشائعة.",
+    hard: "في العلوم: مواقف وتجارب جديدة تحتاج تحليلًا وربط مفهومين من الدرس، وحسابات بأعداد أقل مباشرة، ومشتتات متقاربة جدًا.",
+    vhard: "في العلوم: مواقف وبيانات وتجارب جديدة تحتاج استنتاجًا وتفسيرًا وتبريرًا علميًا، وربطًا بين مفاهيم الدرس، وتمييزًا دقيقًا بين مفاهيم متقاربة، وحسابات متعددة الخطوات.",
+  },
+  arabic: {
+    veasy: "في لغتي: جمل قصيرة جدًا من ثلاث إلى خمس كلمات مشكولة شكلًا واضحًا، وأمثلة مألوفة من الحياة اليومية، والمطلوب سؤال مباشر عن الظاهرة الواضحة في المثال (لا تعليل ولا تصويب مركب)، والخيارات قصيرة جدًا (كلمة أو كلمتان) وبعيدة عن بعضها، وأسئلة الفهم إجابتها جملة ظاهرة في النص بلفظها، والإعراب والتحليل في أبسط صورة وأقصر جملة.",
+    easy: "في لغتي: جمل قصيرة واضحة، وأمثلة مألوفة، ومطلوب مباشر، وخيارات متباعدة، وأسئلة فهم إجابتها مذكورة صراحة في النص.",
+    medium: "",
+    mhard: "في لغتي: أمثلة تحتاج تمييزًا دقيقًا بين خيارات متقاربة، وأسئلة فهم تحتاج جمع معلومتين من النص.",
+    hard: "في لغتي: جمل أطول وأمثلة أقل شيوعًا، وخيارات متقاربة جدًا، وأسئلة فهم تحتاج استنتاجًا لا يُذكر صراحة.",
+    vhard: "في لغتي: أمثلة دقيقة تحتمل أكثر من وجه ظاهري ويحسمها قيد نحوي أو معنوي، وتصويب أخطاء خفية وتعليلها، وأسئلة فهم وتحليل تحتاج استنتاجًا ونقدًا وربطًا بين أجزاء النص.",
+  },
+};
+function diffBlock(subj: string, difficulty: string) {
+  const k = lvl(difficulty); const key = DIFF_COMMON[k] ? k : "medium";
+  return `${DIFF_COMMON[key]}${DIFF_SUBJ[subj] && DIFF_SUBJ[subj][key] ? "\n" + DIFF_SUBJ[subj][key] : ""}\nالتزم بهذا المستوى في كل فقرة بوضوح شديد، ويجب أن يظهر الفرق بينه وبين المستويات الأخرى في الصياغة والمشتتات وعدد الخطوات.`;
+}
+const diffReview = (ctx: Record<string, unknown>, subj: string) => {
+  const d = txt(ctx.diff, 10); if (!d || d === "medium") return "";
+  const k = lvl(d);
+  return `\n٥) المستوى المطلوب للاختبار: «${DIFF_COMMON[k] ? DIFF_COMMON[k].split("—")[0].trim() : ""}». اجعل ok=false إن كانت الفقرة تخالف هذا المستوى مخالفة واضحة (أصعب بكثير أو أسهل بكثير مما يناسبه) واكتب السبب في "why"؛ وتساهل في الفروق البسيطة.`;
+};
 const LVTXT: Record<string, string> = {
   "م": "معرفة: تذكّر مفهوم أو تعريف أو خاصية أو تمييز مصطلح من الدرس (بلا حساب طويل).",
   "ت": "تطبيق: تنفيذ إجراء أو حل روتيني مباشر من الدرس (حل معادلة، إيجاد قيمة، كتابة معادلة…).",
@@ -262,7 +313,7 @@ const LVTXT: Record<string, string> = {
 function mathHeader(grade: string, term: string, difficulty: string) {
   return `أنت معلم رياضيات خبير تكتب أسئلة اختبار نهائي وفق منهج الرياضيات المعتمد من وزارة التعليم في المملكة العربية السعودية.
 الصف: ${grade}، الفصل الدراسي: ${term}.
-مستوى الصعوبة: ${MLEVEL[lvl(difficulty)] || MLEVEL.medium}
+مستوى الصعوبة: ${diffBlock("math", difficulty)}
 قواعد صارمة:
 - كل فقرة تقيس هدفها المحدد فقط من الدرس المحدد، وبمستواه المعرفي المحدد. لا تستعمل أي مفهوم أو مهارة من فصول أو صفوف لاحقة، ولا تخترع مصطلحات أو قوانين غير موجودة في الكتاب.
 - اللغة عربية فصيحة واضحة ومختصرة، وسياقات سعودية مناسبة (أسماء عربية، ريال، مدن المملكة).
@@ -296,14 +347,14 @@ const GRAPH_HELP = `الفقرات المعلَّمة «بياني» (اختيا
 أضف "verify" إن انطبق: "intersection" (حل نظام من مستقيمين بيانيًا؛ الخيارات أزواج مرتبة) أو "slope" (ميل المستقيم الأول؛ الخيارات أعداد) أو "notfunction" / "function" (أي الرسوم الأربعة ليست / هي دالة) أو "count" (عدد حلول نظام من مستقيمين). الأداة تتحقق من الإجابة بنفسها.
 إن كان الهدف يحتاج تمثيلًا غير ممكن بهذه العناصر (صور، أشكال هندسية مرسومة…) فاكتب فقرة عادية بلا رسم.`;
 function mathLines(specs: MSpec[]) {
-  return specs.map((s, i) => `${i + 1}. [${s.kind}${s.kind === "essay" ? `، ${s.mk} درجات` : ""}${s.graph ? "، بياني" : ""}] الفصل ${s.ch} «${s.chTitle}» — الدرس: ${s.lesson} — الهدف: ${s.obj} — المستوى: ${LVTXT[s.lv] || s.lv}${s.ref ? " — من الكتاب: " + s.ref : ""}`).join("\n");
+  return specs.map((s, i) => `${i + 1}. [${s.kind}${s.kind === "essay" ? `، ${s.mk} درجات` : ""}${s.graph ? "، بياني" : ""}] الفصل ${s.ch} «${s.chTitle}» — الدرس: ${s.lesson} — الهدف: ${s.obj} — المستوى: ${LVTXT[s.lv] || s.lv}${s.ref ? " — من الكتاب: " + s.ref : ""}${s.angle ? " — الزاوية المطلوبة (غيّر بها صيغة السؤال وسياقه عن المعتاد): " + s.angle : ""}`).join("\n");
 }
 function buildMathPrompt(section: string, h0: string, specs: MSpec[], ctx: Record<string, unknown>): string | null {
-  const avoid = Array.isArray(ctx.avoid) ? (ctx.avoid as unknown[]).slice(0, 40).map((x) => txt(x, 200)).filter(Boolean) : [];
-  const recent = Array.isArray(ctx.recent) ? (ctx.recent as unknown[]).slice(0, 40).map((x) => txt(x, 200)).filter(Boolean) : [];
+  const avoid = Array.isArray(ctx.avoid) ? (ctx.avoid as unknown[]).slice(0, 90).map((x) => txt(x, 150)).filter(Boolean) : [];
+  const recent = Array.isArray(ctx.recent) ? (ctx.recent as unknown[]).slice(0, 40).map((x) => txt(x, 150)).filter(Boolean) : [];
   const names = Array.isArray(ctx.names) ? (ctx.names as unknown[]).slice(0, 8).map((x) => txt(x, 30)).filter(Boolean) : [];
   const no = [...avoid, ...recent];
-  const h = `${h0}${names.length ? "\nعند الحاجة لأسماء أشخاص استعمل: " + names.join("، ") + "." : ""}
+  const h = `${h0}${names.length ? "\nعند الحاجة لأسماء أشخاص استعمل: " + names.join("، ") + "." : ""}${extraLine(ctx)}
 نوّع الأعداد والصيغ والسياقات بين الفقرات، ولا تبدأ الفقرات بالصيغة نفسها.${no.length ? "\nهذه فقرات وردت سابقًا — لا تكررها ولا تكتب صيغًا قريبة منها (أعداد وسياقات جديدة):\n" + no.map((a) => "- " + a).join("\n") : ""}`;
   const lines = mathLines(specs);
   if (section === "math") {
@@ -332,7 +383,7 @@ essay: {"kind":"essay","q":"...","ex":[""],"steps":[{"t":"...","mk":1}],"answer"
 ١) الإجابة المعلَّمة صحيحة رياضيًا تمامًا؛
 ٢) في الاختيار من متعدد: خيار واحد فقط صحيح والخيارات مختلفة؛ في صح وخطأ: الحكم (صح/خطأ) صحيح بلا لبس؛
 ٣) الفقرة واضحة ومكتملة البيانات ولا تحتاج رسمًا؛
-٤) تقيس هدفها من الدرس ولا تحتاج مفهومًا من خارج الدرس.
+٤) تقيس هدفها من الدرس ولا تحتاج مفهومًا من خارج الدرس.${diffReview(ctx, "math")}
 إن كانت الإجابة المعلَّمة خاطئة لكن السؤال سليم فاكتب الإجابة الصحيحة في "fix" (نص الخيار الصحيح حرفيًا، أو حرف الخيار أ/ب/جـ/د إن كانت الخيارات رسومًا، أو true/false).
 الرسوم موصوفة بصيغة JSON: line ص = m س + b، vline مستقيم رأسي، parab ص = a س^٢ + b س + c، abs ص = a|س - h| + v، ray شعاع من p باتجاه v (open = بدايته مفرغة)، seg قطعة، pts نقاط، circle دائرة، numberline خط أعداد (sol فترات الحل، ca/cb طرف مغلق)، bar تمثيل بالأعمدة وlinechart تمثيل بالخطوط (cats الفئات وvals قيمها بالترتيب)، dotplot تمثيل بالنقاط (data قيم البيانات)، tally جدول إشارات (cats وvals)، pie تمثيل بالقطاعات الدائرية (cats الفئات وvals مقاديرها، وحجم كل قطاع يتناسب مع قيمته).
 ${its.map((x, i) => `${i + 1}. ${x}`).join("\n")}
@@ -355,7 +406,7 @@ function scienceHeader(grade: string, term: string, difficulty: string) {
   const prim = /الابتدائي/.test(grade);
   return `أنت معلم علوم خبير تكتب أسئلة اختبار نهائي وفق مقرر العلوم المعتمد من وزارة التعليم في المملكة العربية السعودية.
 الصف: ${grade}، الفصل الدراسي: ${term}.
-مستوى الصعوبة: ${MLEVEL[lvl(difficulty)] || MLEVEL.medium}
+مستوى الصعوبة: ${diffBlock("science", difficulty)}
 قواعد صارمة:
 - كل فقرة تقيس هدفها المحدد فقط من الدرس المحدد وبمستواه (معرفة/تطبيق/استدلال). التزم بما ورد «من الكتاب» (ملخص الدرس ومفرداته): المصطلحات والتعريفات والأمثلة والقوانين كما في كتاب الطالب، ولا تأتِ بمعلومة من خارج الدرس أو من صفوف لاحقة.
 - معلومات علمية صحيحة ودقيقة بلا خلاف، ولغة عربية فصيحة واضحة ومختصرة${prim ? " مناسبة لطفل في المرحلة الابتدائية (جمل قصيرة وكلمات سهلة)" : ""}، وسياقات سعودية (بيئة المملكة، حيواناتها ونباتاتها، مدنها).
@@ -365,15 +416,15 @@ function scienceHeader(grade: string, term: string, difficulty: string) {
 - أعد JSON فقط بلا أي نص آخر.`;
 }
 function sciLines(specs: SSpec[]) {
-  return specs.map((s, i) => `${i + 1}. [${s.kind}${s.form ? "/" + s.form : ""}${s.kind === "essay" ? `، ${s.mk} درجات` : ""}${s.n ? `، العدد: ${s.n}` : ""}] الفصل ${s.ch} «${s.chTitle}» — الدرس: ${s.lesson} — الهدف: ${s.obj} — المستوى: ${LVTXT[s.lv] || s.lv}${s.ref ? " — من الكتاب: " + s.ref : ""}${s.pic ? ` — مع الفقرة صورة تُظهر: «${s.pic}»` : ""}`).join("\n");
+  return specs.map((s, i) => `${i + 1}. [${s.kind}${s.form ? "/" + s.form : ""}${s.kind === "essay" ? `، ${s.mk} درجات` : ""}${s.n ? `، العدد: ${s.n}` : ""}] الفصل ${s.ch} «${s.chTitle}» — الدرس: ${s.lesson} — الهدف: ${s.obj} — المستوى: ${LVTXT[s.lv] || s.lv}${s.ref ? " — من الكتاب: " + s.ref : ""}${s.pic ? ` — مع الفقرة صورة تُظهر: «${s.pic}»` : ""}${s.angle ? " — الزاوية المطلوبة (غيّر بها صيغة السؤال وسياقه عن المعتاد): " + s.angle : ""}`).join("\n");
 }
 function buildSciencePrompt(section: string, h0: string, specs: SSpec[], ctx: Record<string, unknown>): string | null {
-  const avoid = Array.isArray(ctx.avoid) ? (ctx.avoid as unknown[]).slice(0, 40).map((x) => txt(x, 200)).filter(Boolean) : [];
-  const recent = Array.isArray(ctx.recent) ? (ctx.recent as unknown[]).slice(0, 40).map((x) => txt(x, 200)).filter(Boolean) : [];
+  const avoid = Array.isArray(ctx.avoid) ? (ctx.avoid as unknown[]).slice(0, 90).map((x) => txt(x, 150)).filter(Boolean) : [];
+  const recent = Array.isArray(ctx.recent) ? (ctx.recent as unknown[]).slice(0, 40).map((x) => txt(x, 150)).filter(Boolean) : [];
   const names = Array.isArray(ctx.names) ? (ctx.names as unknown[]).slice(0, 8).map((x) => txt(x, 30)).filter(Boolean) : [];
   const no = [...avoid, ...recent];
   const nop = Number(ctx.nopts) === 3 ? 3 : 4;
-  const h = `${h0}${names.length ? "\nعند الحاجة لأسماء أشخاص استعمل: " + names.join("، ") + "." : ""}
+  const h = `${h0}${names.length ? "\nعند الحاجة لأسماء أشخاص استعمل: " + names.join("، ") + "." : ""}${extraLine(ctx)}
 نوّع الصيغ والسياقات بين الفقرات، ولا تبدأ الفقرات بالصيغة نفسها.${no.length ? "\nهذه فقرات وردت سابقًا — لا تكررها ولا تكتب صيغًا قريبة منها:\n" + no.map((a) => "- " + a).join("\n") : ""}`;
   if (section === "science") {
     return `${h}
@@ -409,7 +460,7 @@ order: {"kind":"order","head":"...","items":["","",""]}`;
 لكل فقرة مرقمة أدناه (معها درسها وهدفها والإجابة المعلَّمة): أجب عنها بنفسك من البداية، ثم قرر "ok": true فقط إذا تحقق كل ما يلي:
 ١) المعلومة العلمية والإجابة المعلَّمة صحيحتان تمامًا وبلا خلاف، ومطابقتان لما في كتاب الطالب لهذا الصف؛
 ٢) في الاختيار من متعدد: خيار واحد فقط صحيح والخيارات مختلفة؛ في صح وخطأ: الحكم صحيح بلا لبس؛ في التوصيل والمصطلحات والتصنيف والترتيب: كل عنصر في مكانه الصحيح ولا يحتمل غيره؛
-٣) الفقرة واضحة ولا تحتاج صورة (إلا إن ذُكر معها «مع الفقرة صورة تُظهر» فالصورة مطبوعة بجانبها وما فيها معلوم)، وتقيس هدفها من الدرس ولا تخرج عنه.
+٣) الفقرة واضحة ولا تحتاج صورة (إلا إن ذُكر معها «مع الفقرة صورة تُظهر» فالصورة مطبوعة بجانبها وما فيها معلوم)، وتقيس هدفها من الدرس ولا تخرج عنه.${diffReview(ctx, "science")}
 إن كانت الإجابة المعلَّمة خاطئة لكن السؤال سليم فاكتب الصحيحة في "fix" (نص الخيار الصحيح حرفيًا، أو true/false، أو المصطلح الصحيح).
 ${its.map((x, i) => `${i + 1}. ${x}`).join("\n")}
 أعد JSON: {"items":[{"ok":true,"why":"","fix":""}, ...واحد لكل فقرة بالترتيب]} — "why" سبب مختصر عند ok=false.`;
@@ -419,20 +470,20 @@ ${its.map((x, i) => `${i + 1}. ${x}`).join("\n")}
 
 // ===================== لغتي (وفق جدول المواصفات) =====================
 // كل فقرة مرتبطة بمكوّن (فهم المقروء، الصنف اللغوي، الوظيفة النحوية، الأسلوب اللغوي، الرسم الإملائي، الرسم الكتابي) ودرس وهدف ومستوى.
-type ASpec = { kind: string; comp: string; lesson: string; obj: string; lv: string; mk: number; nopts: number; cats: string[]; letters: string[]; own: boolean };
+type ASpec = { kind: string; comp: string; lesson: string; obj: string; lv: string; mk: number; nopts: number; cats: string[]; letters: string[]; own: boolean; angle: string };
 function readASpecs(v: unknown): ASpec[] {
   if (!Array.isArray(v)) return [];
   return v.slice(0, 30).map((s) => {
     const o = (s && typeof s === "object" ? s : {}) as Record<string, unknown>;
     const arr = (x: unknown, n: number, m: number) => (Array.isArray(x) ? x.slice(0, n).map((y) => txt(y, m)).filter(Boolean) : []);
-    return { kind: txt(o.kind, 10), comp: txt(o.comp, 40), lesson: txt(o.lesson, 120), obj: txt(o.obj, 300), lv: txt(o.lv, 4), mk: Math.min(12, Number(o.mk) || 1), nopts: [2, 3].includes(Number(o.nopts)) ? Number(o.nopts) : 4, cats: arr(o.cats, 12, 40), letters: arr(o.letters, 30, 2), own: !!o.own };
+    return { kind: txt(o.kind, 10), comp: txt(o.comp, 40), lesson: txt(o.lesson, 120), obj: txt(o.obj, 300), lv: txt(o.lv, 4), mk: Math.min(12, Number(o.mk) || 1), nopts: [2, 3].includes(Number(o.nopts)) ? Number(o.nopts) : 4, cats: arr(o.cats, 12, 40), letters: arr(o.letters, 30, 2), own: !!o.own, angle: txt(o.angle, 160) };
   });
 }
 const ALV: Record<string, string> = { k: "معرفة (تذكّر القاعدة أو تحديد المطلوب مباشرة)", a: "تطبيق (توظيف القاعدة في جملة جديدة)", r: "استدلال (تعليل أو تصويب خطأ أو إعراب أو تمييز دقيق)" };
 function arabicHeader(grade: string, term: string, difficulty: string) {
   return `أنت معلم لغة عربية خبير تكتب أسئلة اختبار نهائي لمقرر «لغتي» المعتمد من وزارة التعليم في المملكة العربية السعودية.
 الصف: ${grade}، الفصل الدراسي: ${term}.
-مستوى الصعوبة: ${MLEVEL[lvl(difficulty)] || MLEVEL.medium}
+مستوى الصعوبة: ${diffBlock("arabic", difficulty)}
 قواعد صارمة:
 - كل فقرة تقيس هدفها المحدد فقط من الدرس المحدد، وبمستواها المحدد. لا تختبر قاعدة من دروس أو صفوف لاحقة، ولا تخترع قاعدة.
 - لغة عربية فصيحة سليمة، وجمل قصيرة واضحة مناسبة لعمر الطلاب، وسياقات سعودية وإسلامية لائقة (أسماء عربية، مدن المملكة، قيم إيجابية).
@@ -442,11 +493,11 @@ function arabicHeader(grade: string, term: string, difficulty: string) {
 - في الأول والثاني والثالث الابتدائي: اشكل كل الكلمات شكلاً تاماً، واجعل الجمل قصيرة جداً وسهلة.
 - أعد JSON فقط بلا أي نص آخر.`;
 }
-const aLines = (specs: ASpec[]) => specs.map((s, i) => `${i + 1}. [${s.kind}${s.kind === "mcq" ? `، ${s.nopts} خيارات` : ""}${s.cats.length ? `، الفئات: ${s.cats.join(" | ")}` : ""}${["sty", "cl", "seq", "ext"].includes(s.kind) ? `، العدد: ${s.kind === "ext" ? s.cats.length : s.mk}` : ""}${s.letters.length ? `، بحروف مدروسة فقط: ${s.letters.join(" ")} (مع ا و ي للمد)` : ""}] المكوّن: ${s.comp} — الدرس: ${s.lesson} — الهدف: ${s.obj} — المستوى: ${ALV[s.lv] || s.lv}`).join("\n");
+const aLines = (specs: ASpec[]) => specs.map((s, i) => `${i + 1}. [${s.kind}${s.kind === "mcq" ? `، ${s.nopts} خيارات` : ""}${s.cats.length ? `، الفئات: ${s.cats.join(" | ")}` : ""}${["sty", "cl", "seq", "ext"].includes(s.kind) ? `، العدد: ${s.kind === "ext" ? s.cats.length : s.mk}` : ""}${s.letters.length ? `، بحروف مدروسة فقط: ${s.letters.join(" ")} (مع ا و ي للمد)` : ""}] المكوّن: ${s.comp} — الدرس: ${s.lesson} — الهدف: ${s.obj} — المستوى: ${ALV[s.lv] || s.lv}${s.angle ? " — الزاوية المطلوبة (غيّر بها صيغة السؤال وسياقه عن المعتاد): " + s.angle : ""}`).join("\n");
 function buildArabicPrompt(section: string, h0: string, specs: ASpec[], ctx: Record<string, unknown>): string | null {
-  const avoid = Array.isArray(ctx.avoid) ? (ctx.avoid as unknown[]).slice(0, 40).map((x) => txt(x, 200)).filter(Boolean) : [];
+  const avoid = Array.isArray(ctx.avoid) ? (ctx.avoid as unknown[]).slice(0, 90).map((x) => txt(x, 150)).filter(Boolean) : [];
   const names = Array.isArray(ctx.names) ? (ctx.names as unknown[]).slice(0, 8).map((x) => txt(x, 30)).filter(Boolean) : [];
-  const h = `${h0}${names.length ? "\nعند الحاجة لأسماء أشخاص استعمل: " + names.join("، ") + "." : ""}
+  const h = `${h0}${names.length ? "\nعند الحاجة لأسماء أشخاص استعمل: " + names.join("، ") + "." : ""}${extraLine(ctx)}
 نوّع الجمل والسياقات بين الفقرات، ولا تبدأ الفقرات بالصيغة نفسها.${avoid.length ? "\nهذه فقرات ونصوص وردت سابقاً — لا تكررها ولا تكتب صيغاً قريبة منها:\n" + avoid.map((a) => "- " + a).join("\n") : ""}`;
   if (section === "arabic_read") {
     const nq = Math.max(1, Math.min(14, Number(ctx.nq) || specs.length)); const no = Number(ctx.nopts) === 3 ? 3 : 4;
@@ -497,7 +548,7 @@ cl: {"kind":"cl","words":[{"w":"...","cat":"..."}]}`;
 ${passage ? "نص القراءة الذي تقوم عليه أسئلة الفهم:\n" + passage + "\n" : ""}لكل فقرة مرقمة أدناه: حلّها بنفسك من البداية، ثم قرر "ok": true فقط إذا تحقق كل ما يلي:
 ١) الإجابة المعلَّمة صحيحة لغوياً ونحوياً وإملائياً بلا خلاف (وفي أسئلة الفهم: صحيحة وفق النص)؛
 ٢) في الاختيار من متعدد: خيار واحد فقط صحيح والخيارات مختلفة؛ في صح وخطأ: الحكم صحيح بلا لبس؛
-٣) الفقرة واضحة وسليمة اللغة وتقيس الدرس المذكور.
+٣) الفقرة واضحة وسليمة اللغة وتقيس الدرس المذكور.${diffReview(ctx, "arabic")}
 إن كانت الإجابة المعلَّمة خاطئة لكن السؤال سليم فاكتب الإجابة الصحيحة في "fix" (نص الخيار الصحيح حرفياً، أو true/false، أو الإجابة النموذجية الصحيحة).
 ${its.map((x, i) => `${i + 1}. ${x}`).join("\n")}
 أعد JSON: {"items":[{"ok":true,"why":"","fix":""}, ...واحد لكل فقرة بالترتيب]} — "why" سبب مختصر عند ok=false.`;

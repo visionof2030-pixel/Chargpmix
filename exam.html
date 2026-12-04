@@ -3707,6 +3707,86 @@ Object.assign(SEC_META, {
 
 // ----- اختيار الأهداف: كل فقرة من درس وهدف ومستوى (دوراناً على دروس المكوّن ومستوياته) -----
 const AR_LVSEQ = ['a', 'k', 'a', 'r', 'k', 'a', 'a', 'r', 'k', 'a'];
+// ===================== نظام التنويع (ذاكرة لكل حساب) =====================
+// يحفظ في جدول exam_history (لكل معلم): آخر نصوص الأسئلة، وعدد مرات استعمال كل هدف وكل «زاوية» سؤال،
+// فيُقدَّم الأقل استعمالاً ويُمنع تكرار الصياغة عند إعادة التوليد لنفس المادة والفصل.
+const DIV_CACHE = {}; let DIV_K = '';
+const divHash = (t) => { let h = 5381; t = String(t); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+const divEmpty = () => ({ stems: [], used: {}, ang: {}, titles: [] });
+const divCur = () => (DIV_CACHE[DIV_K] = DIV_CACHE[DIV_K] || ((x) => (x ? { ...divEmpty(), ...x } : divEmpty()))(lsGet('enjaz_div_' + DIV_K)));
+async function divLoad(key, seed) {
+  DIV_K = key; if (DIV_CACHE[key]) return;
+  let d = null;
+  try {
+    const r = await Promise.race([sb.from('exam_history').select('data').eq('hkey', key).maybeSingle(), new Promise((_, no) => setTimeout(() => no(new Error('t')), 3500))]);
+    if (r && r.data && r.data.data) d = r.data.data;
+  } catch (e) { /* بلا اتصال: نستعمل نسخة الجهاز */ }
+  if (!d) d = lsGet('enjaz_div_' + key);
+  d = { ...divEmpty(), ...(d || {}) };
+  if (!d.stems.length && seed && seed.length) d.stems = seed.slice(0, 60);
+  DIV_CACHE[key] = d;
+}
+const divStems = (n) => divCur().stems.slice(0, n);
+async function divSave() {
+  const key = DIV_K; const c = DIV_CACHE[key]; if (!c) return;
+  lsSet('enjaz_div_' + key, c);
+  try { const { data } = await sb.auth.getSession(); const uid = data && data.session && data.session.user && data.session.user.id; if (uid) await sb.from('exam_history').upsert({ user_id: uid, hkey: key, data: c, updated_at: new Date().toISOString() }); } catch (e) { /* يبقى محفوظًا على الجهاز */ }
+}
+function divRecord(items, textOf) {
+  const c = divCur(); const fresh = [];
+  items.forEach((x) => {
+    const t = String(textOf(x) || '').replace(/\s+/g, ' ').trim().slice(0, 110); if (t) fresh.push(t);
+    if (x.obj) { const k = divHash((x.ch || '') + '|' + x.obj); c.used[k] = (c.used[k] || 0) + 1; }
+    if (x.angle) c.ang[x.angle] = (c.ang[x.angle] || 0) + 1;
+  });
+  c.stems = [...fresh, ...c.stems].slice(0, 150);
+  const ks = Object.keys(c.used); if (ks.length > 450) ks.slice(0, ks.length - 450).forEach((k) => delete c.used[k]);
+  divSave();
+}
+// ترتيب الأهداف: الأقل استعمالاً أولاً (بعد الخلط العشوائي، فالتعادل عشوائي)
+const divSort = (list, ch) => { const u = divCur().used; return list.map((x, i) => [x, i]).sort((a, b) => ((u[divHash(ch + '|' + a[0].obj)] || 0) - (u[divHash(ch + '|' + b[0].obj)] || 0)) || a[1] - b[1]).map((x) => x[0]); };
+const divUsedN = (ch, obj) => divCur().used[divHash(ch + '|' + obj)] || 0;
+// زوايا الأسئلة: ما يبدأ بـ * لا يُستعمل في المستويين «سهل جدًا» و«سهل»
+const DIV_ANG = {
+  math: {
+    mcq: ['سؤال مباشر عن الناتج أو القيمة', 'أي الخيارات يمثل العبارة المكتوبة بالكلمات', 'أكمل العبارة الرياضية بالخيار المناسب', 'أي العبارات الآتية صحيحة', 'ما الخيار الذي يحقق الشرط المعطى', '*مسألة قصيرة من واقع الحياة', '*اكتشاف الخطأ في حل مكتوب', '*يُعطى الناتج ويُطلب المعطى الأصلي', '*أي الخيارات الآتية لا يحقق الشرط (نفي)', '*تحديد الخطوة الأولى أو التالية في الحل', '*مقارنة بين قيمتين أو عبارتين', '*التحقق من معقولية الناتج'],
+    tf: ['عبارة عن تعريف أو خاصية', 'عبارة عن ناتج عملية بأعداد محددة', 'عبارة عن مثال تطبيقي قصير', 'عبارة تقارن بين شيئين', '*عبارة فيها خطأ شائع في الإشارة أو الترتيب'],
+    essay: ['حل مباشر بخطوات', 'أوجد القيمة ثم تحقق من الحل', '*مسألة لفظية تُترجم إلى معادلة', '*حل ثم تفسير النتيجة بجملة', '*بيانات من جدول أو قائمة'],
+  },
+  sc: {
+    mcq: ['تعريف مصطلح', 'تمييز مثال من غير مثال', 'وظيفة أو دور', 'تحديد السبب أو النتيجة', 'موقف من الحياة اليومية', 'ربط مفهوم بمثال من البيئة', '*مقارنة بين مفهومين', '*أي العبارات الآتية غير صحيحة', '*تحليل نتيجة تجربة قصيرة', '*تطبيق المفهوم في موقف جديد'],
+    tf: ['عبارة تعريفية', 'عبارة عن علاقة سبب ونتيجة', 'عبارة عن مثال أو تطبيق', '*عبارة غُيّر فيها مصطلح واحد'],
+    essay: ['سياق من الحياة اليومية', 'سياق من بيئة المملكة', 'سياق من المختبر أو تجربة', '*موقف جديد يحتاج تفسيرًا'],
+    term: ['مصطلح يُستنتج من وصفه', 'مصطلح يُستنتج من وظيفته', 'مصطلح يُستنتج من مثال عليه'],
+  },
+  ar: {
+    mcq: ['جملة من الحياة المدرسية', 'جملة من البيت والأسرة', 'جملة عن الوطن والمجتمع', 'جملة عن الطبيعة والحيوان', 'جملة عن العلم والقراءة', 'جملة عن الصحة والرياضة', 'جملة عن الأخلاق والقيم', '*اختيار الجملة التي فيها الظاهرة', '*اختيار الخطأ'],
+    tf: ['عبارة عن القاعدة', 'عبارة عن مثال محدد', 'عبارة من الحياة المدرسية', 'عبارة عن الوطن أو الطبيعة', '*عبارة فيها خطأ دقيق'],
+    do: ['جملة من الحياة المدرسية', 'جملة من البيت والأسرة', 'جملة عن الوطن والمجتمع', 'جملة عن الطبيعة والحيوان', 'جملة عن العلم والقراءة'],
+  },
+};
+function divAssign(items, subj, p, re) {
+  const c = divCur(); const hard = !['veasy', 'easy'].includes(p.diff); const loc = {};
+  items.forEach((it) => {
+    const L = (DIV_ANG[subj] || {})[it.kind]; if (!L) return;
+    let pool = L.filter((a) => hard || a[0] !== '*').map((a) => a.replace(/^\*/, ''));
+    if (re && it.angle && pool.length > 1) pool = pool.filter((a) => a !== it.angle);
+    const sc = (a) => (c.ang[a] || 0) + (loc[a] || 0) * 3 + Math.random() * 0.9;
+    pool.sort((a, b) => sc(a) - sc(b)); it.angle = pool[0]; loc[pool[0]] = (loc[pool[0]] || 0) + 1;
+  });
+}
+const DIV_SCENES = {
+  math: ['مزرعة', 'مدرسة', 'سوق شعبي', 'ملعب كرة', 'رحلة بالسيارة', 'مكتبة', 'مطبخ البيت', 'حديقة عامة', 'مشروع تجاري صغير', 'معرض كتاب', 'رحلة إلى الطائف', 'متجر ألعاب', 'مسابقة مدرسية', 'نادي رياضي', 'مخبز', 'محطة وقود', 'حفل عائلي', 'رحلة بحرية في جدة'],
+  sc: ['مختبر المدرسة', 'المطبخ', 'الصحراء', 'ساحل البحر الأحمر', 'الحديقة', 'الملعب', 'السيارة', 'المزرعة', 'المستشفى', 'رحلة برية', 'بيت الأسرة'],
+  ar: ['المدرسة', 'البيت', 'الحديقة', 'السوق', 'الملعب', 'المكتبة', 'الرحلة', 'المزرعة', 'المسجد', 'المستشفى', 'العيد', 'الصيف'],
+};
+const divScenes = (subj, n) => pick(DIV_SCENES[subj] || [], n);
+function divNums(p) {
+  const prim = /^p/.test(p.mgrade || ''); const low = ['veasy', 'easy'].includes(p.diff);
+  const max = prim ? (/^p[12]/.test(p.mgrade) ? 20 : 100) : low ? 30 : 99; const out = new Set();
+  while (out.size < 12) out.add(2 + Math.floor(Math.random() * (max - 1)));
+  return [...out].map(ARD);
+}
 function arPicker(spec) {
   const st = {};
   return (comp, kindOk) => {
@@ -3717,7 +3797,8 @@ function arPicker(spec) {
       const lv = AR_LVSEQ[(s.i + t) % AR_LVSEQ.length]; const L = c.lessons[(s.li + s.i + t) % c.lessons.length];
       const objs = L[lv] || []; if (!objs.length || (kindOk && !kindOk(lv))) continue;
       const key = L.n + lv; const u = s.used[key] || 0; s.used[key] = u + 1; s.i++;
-      return { comp, lesson: L.n, obj: objs[u % objs.length], lv };
+      const ord = divSort(objs.map((o, i) => ({ obj: o, i })), 'A' + comp + L.n); const o = ord[u % ord.length].obj;
+      return { comp, lesson: L.n, obj: o, lv };
     }
     s.i++; const L = c.lessons[s.i % c.lessons.length]; const lv = ['a', 'k', 'r'].find((x) => (L[x] || []).length) || 'a';
     return { comp, lesson: L.n, obj: (L[lv] || [AR_COMP[comp]])[0], lv };
@@ -3761,12 +3842,12 @@ function arPlan(p) {
   return Q;
 }
 const arItems = (f) => (f.ar ? f.ar.Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)) : []);
-const arSpecOut = (it) => ({ kind: it.kind, comp: AR_COMP[it.comp], lesson: it.lesson, obj: it.obj, lv: it.lv, mk: it.mk, nopts: it.nopts || 0 });
+const arSpecOut = (it) => ({ kind: it.kind, comp: AR_COMP[it.comp], lesson: it.lesson, obj: it.obj, lv: it.lv, mk: it.mk, nopts: it.nopts || 0, angle: it.angle || '' });
 
 // ----- التوليد -----
 async function arCall(section, items, ctx, p) {
   const spec = aspecOf(p);
-  const body = { section, grade: spec ? spec.grade : '', term: p.term === '2' ? 'الثاني' : 'الأول', difficulty: p.diff, items, ctx: { names: pick(['محمد', 'خالد', 'فهد', 'سعد', 'عبدالله', 'فيصل', 'تركي', 'ناصر', 'سلمان', 'يوسف', 'نورة', 'سارة', 'هند', 'ريم', 'لمى'], 4), ...(ctx || {}) } };
+  const body = { section, grade: spec ? spec.grade : '', term: p.term === '2' ? 'الثاني' : 'الأول', difficulty: p.diff, items, ctx: { names: pick(['محمد', 'خالد', 'فهد', 'سعد', 'عبدالله', 'فيصل', 'تركي', 'ناصر', 'سلمان', 'يوسف', 'نورة', 'سارة', 'هند', 'ريم', 'لمى'], 4), scenes: divScenes('ar', 4), diff: p.diff, ...(ctx || {}) } };
   return genInvoke(body);
 }
 const arT = (s) => String(s ?? '').replace(new RegExp('\u0645\u0648\u0642\u0639\\s*\u0645\u0646\u0647\u062c\u064a|\u0645\u0646\u0647\u062c\u064a\\.?\u0643\u0648\u0645|\u006d\u006e\u0068\u0061\u006a\u0069(\\.com)?', 'gi'), '').replace(/\s+/g, ' ').trim(); // لا أسماء مواقع في الورقة
@@ -3788,6 +3869,7 @@ function arNorm(raw, spec) {
 }
 async function arRun(ex, avoid, onProg) {
   const p = ex.meta; const Q = ex.ar.Q; const st = { aread: '', alang: '', aext: '', areview: '' }; onProg && onProg(st);
+  divAssign(Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)), 'ar', p);
   const theme = shuffle(AR_THEMES[p.agrade] || ['قيم ومعارف عامة'])[0];
   const errors = [];
   const rd = Q.flatMap((q) => q.parts.filter((pt) => pt.kind === 'read'));
@@ -3799,11 +3881,11 @@ async function arRun(ex, avoid, onProg) {
   const job = async (k, fn) => { try { await fn(); st[k] = 'ok'; } catch (e) { st[k] = 'err'; errors.push(e.message); } onProg && onProg(st); };
   await Promise.all([
     job('aread', async () => { for (const pt of rd) {
-      const r = await arCall('arabic_read', pt.items.map(arSpecOut), { theme, nq: pt.items.length, nopts: pt.nopts, avoid: (avoid && avoid.read) || [] }, p);
+      const r = await arCall('arabic_read', pt.items.map(arSpecOut), { theme, nq: pt.items.length, nopts: pt.nopts, avoid: [...((avoid && avoid.read) || []), ...divCur().titles.slice(0, 20)] }, p);
       const d = r.data || {}; pt.title = arT(d.title); pt.paras = (Array.isArray(d.paragraphs) ? d.paragraphs : String(d.text || '').split(/\n+/)).map(arT).filter(Boolean);
       pt.items = pt.items.map((s, j) => arNorm((d.mcq || [])[j], s));
     } }),
-    job('alang', async () => { await Promise.all(lang.map(async (pt) => { for (let i = 0; i < pt.items.length; i += 10) { const part = pt.items.slice(i, i + 10); const r = await arCall('arabic', part.map(arPSpecOut), { avoid: (avoid && avoid[pt.kind]) || [] }, p); part.forEach((s, j) => { pt.items[i + j] = arNorm((r.items || [])[j], s); }); } })); }),
+    job('alang', async () => { await Promise.all(lang.map(async (pt) => { for (let i = 0; i < pt.items.length; i += 10) { const part = pt.items.slice(i, i + 10); const r = await arCall('arabic', part.map(arPSpecOut), { avoid: [...((avoid && avoid[pt.kind]) || []), ...divStems(50)].slice(0, 90) }, p); part.forEach((s, j) => { pt.items[i + j] = arNorm((r.items || [])[j], s); }); } })); }),
     job('aext', async () => { await Promise.all(ext.map(async (pt) => { const r = await arCall('arabic', pt.items.map(arPSpecOut), { theme }, p); fill(pt, r); })); }),
   ]);
   if (deps.length) { const ps = rd[0] ? [rd[0].title, ...(rd[0].paras || [])].join('\n') : ''; await job('alang', async () => { await Promise.all(deps.map(async (pt) => { const r = await arCall('arabic', pt.items.map(arPSpecOut), { passage: ps }, p); fill(pt, r); })); }); }
@@ -3861,6 +3943,8 @@ async function arReview(ex, p) {
   }
   bad.forEach(([[pt, j]]) => { const it = pt.items[j]; it.warn = true; it.why = 'راجِع هذه الفقرة: ' + (it.why || 'لم تجتز المراجعة الثانية'); });
 }
+const arText = (it) => it.stem || it.s || it.q || it.text || it.word || '';
+function arHistPush(f) { if (!isArF(f)) return; divRecord(arItems(f).filter((x) => x.kind !== 'hand'), arText); const t = f.ar.Q[0] && f.ar.Q[0].parts[0] && f.ar.Q[0].parts[0].title; if (t) { const c = divCur(); c.titles = [t, ...c.titles].slice(0, 20); divSave(); } }
 function arSub(p) { const s = aspecOf(p); return `لغتي · ${s ? s.grade : ''} · الفصل ${p.term === '2' ? 'الثاني' : 'الأول'} · ${AR_MODELS[arModelOf(p)] || ''} · وفق جدول المواصفات`; }
 function arNewExam(p, letter) { return { v: 1, subj: 'ar', meta: { ...p, tmpl: 'ar', form: letter }, ar: { Q: arPlan(p) }, mcq: [], tf: [], essay: [] }; }
 const arAvoid = (forms) => ({ read: forms.map((F) => (F.ar && F.ar.Q[0] && F.ar.Q[0].parts[0].title) || '').filter(Boolean), mcq: forms.flatMap((F) => arItems(F).filter((x) => x.kind === 'mcq').map((x) => x.stem)).slice(0, 40), tf: forms.flatMap((F) => arItems(F).filter((x) => x.kind === 'tf').map((x) => x.s)).slice(0, 30), do: forms.flatMap((F) => arItems(F).filter((x) => x.kind === 'do').map((x) => x.s)).slice(0, 30) });
@@ -3868,6 +3952,7 @@ async function arGenerate() {
   const p = prefs();
   if (!aspecOf(p)) { toast('لا يتوفر جدول مواصفات لهذا الصف والفصل بعد'); return; }
   savePrefs();
+  await divLoad('a:' + aspecKey(p));
   const ex = arNewExam(p, 'A');
   $('genBtn').disabled = true;
   const letters = p.forms && p.forms.length ? p.forms : ['A'];
@@ -3876,6 +3961,7 @@ async function arGenerate() {
   FORMS = [ex]; CUR = 0; EXAM = ex;
   saveDraft(); renderEditor(); formsUI(); showStep(2);
   for (let i = 1; i < letters.length; i++) await arGenerateForm(letters[i], true, i);
+  FORMS.forEach(arHistPush);
   $('genBtn').disabled = false;
   gvFinish();
 }
@@ -3884,14 +3970,14 @@ async function arGenerateForm(letter, auto, gi = 0) {
   const cur = FORMS.find((f) => fLetter(f) === letter);
   if (!auto && cur && !confirm(`سيُستبدل «${FORM_LABEL[letter]}» الحالي بأسئلة جديدة. متابعة؟`)) return;
   const others = FORMS.filter((f) => fLetter(f) !== letter);
-  const p = { ...A.meta, form: letter }; const ex = arNewExam(p, letter);
+  const p = { ...A.meta, form: letter }; await divLoad('a:' + aspecKey(p)); const ex = arNewExam(p, letter);
   const btn = $('altBtn'); btn.disabled = true;
   if (!auto) { GV.letters = [letter]; gvOpen([FORM_LABEL[letter]], arSub(p), ASECS); }
   await arRun(ex, arAvoid(others), (st) => gvProg(auto ? gi : 0, st));
   btn.disabled = false;
   FORMS = [...others, ex]; sortForms();
   setForm(auto ? 0 : FORMS.indexOf(ex));
-  if (!auto) gvFinish();
+  if (!auto) { arHistPush(ex); gvFinish(); }
 }
 async function arRegen(section, idx) {
   // section = 'q{qi}p{pi}' ، idx = رقم الفقرة داخل الجزء (أو null للجزء كله)
@@ -4319,7 +4405,7 @@ function scPlan(p, chs) {
   const objFor = (ci, lv, calc) => {
     for (const l2 of [lv, 'ت', 'م', 'س']) {
       const k = ci + l2; const key = { 'م': 'k', 'ت': 'a', 'س': 'r' }[l2];
-      if (!queues[k] || !queues[k].length) { const ls = chs[ci].lessons.map((Lx, li) => shuffle(Lx[key].map((o) => ({ li, obj: o })))); const out = []; let more = true; while (more) { more = false; for (const X of shuffle(ls)) { const x = X.shift(); if (x) { out.push(x); more = true; } } } queues[k] = out; }
+      if (!queues[k] || !queues[k].length) { const ls = chs[ci].lessons.map((Lx, li) => divSort(shuffle(Lx[key].map((o) => ({ li, obj: o }))), chs[ci].n)); const out = []; let more = true; while (more) { more = false; for (const X of shuffle(ls)) { const x = X.shift(); if (x) { out.push(x); more = true; } } } queues[k] = out; }
       const q = queues[k]; if (!q.length) continue;
       const j = calc ? Math.max(0, q.findIndex((x) => SC_CALC_RE.test(x.obj + ' ' + chs[ci].lessons[x.li].name))) : 0;
       const x = q.splice(j, 1)[0]; q.push(x); return x;
@@ -4359,12 +4445,12 @@ function scPlacePics(Q, p, chs) {
   }
 }
 const scItems = (f) => (f.sc ? f.sc.Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)) : []);
-const scSpecOut = (it) => ({ kind: it.kind, form: it.form || '', n: it.n || 0, ch: it.ch, chTitle: it.chTitle, lesson: it.lesson, obj: it.obj, lv: it.lv, mk: it.mk, ref: it.ref || '', pic: it.picName || '' });
+const scSpecOut = (it) => ({ kind: it.kind, form: it.form || '', n: it.n || 0, ch: it.ch, chTitle: it.chTitle, lesson: it.lesson, obj: it.obj, lv: it.lv, mk: it.mk, ref: it.ref || '', pic: it.picName || '', angle: it.angle || '' });
 
 // ----- التوليد -----
 async function scCall(section, items, ctx, p) {
   const s = scSpecOf(p);
-  const body = { section, grade: s ? s.grade : '', term: p.term === '2' ? 'الثاني' : 'الأول', difficulty: p.diff, items, ctx: { names: pick(['محمد', 'خالد', 'فهد', 'سعد', 'عبدالله', 'فيصل', 'تركي', 'ناصر', 'نورة', 'سارة', 'هند', 'ريم'], 4), ...(ctx || {}) } };
+  const body = { section, grade: s ? s.grade : '', term: p.term === '2' ? 'الثاني' : 'الأول', difficulty: p.diff, items, ctx: { names: pick(['محمد', 'خالد', 'فهد', 'سعد', 'عبدالله', 'فيصل', 'تركي', 'ناصر', 'نورة', 'سارة', 'هند', 'ريم'], 4), scenes: divScenes('sc', 3), diff: p.diff, ...(ctx || {}) } };
   return genInvoke(body);
 }
 // قانون من الذكاء الاصطناعي (حروف لاتينية) يُحسب هنا: لا يُقبل إلا أرقام ومتغيرات وعمليات
@@ -4424,12 +4510,13 @@ const scText = (it) => it.stem || it.s || it.q || (it.a ? it.a + ' ← ' + it.b 
 async function scRun(ex, avoid, onProg) {
   const p = ex.meta; const st = { sobj: '', sess: '', sreview: '' }; onProg && onProg(st);
   const errors = []; const Q = ex.sc.Q;
+  divAssign(Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)), 'sc', p);
   const parts = Q.flatMap((q) => q.parts);
   const obj = parts.filter((pt) => ['mcq', 'tf', 'match', 'term'].includes(pt.kind)); const es = parts.filter((pt) => !['mcq', 'tf', 'match', 'term', 'diag'].includes(pt.kind));
   const gen = async (pt) => {
     for (let i = 0; i < pt.items.length; i += 10) {
       const part = pt.items.slice(i, i + 10);
-      let r = null; for (let a = 0; a < 2 && !r; a++) { try { r = await scCall('science', part.map(scSpecOut), { nopts: pt.nopts || 4, avoid: [...((avoid && avoid[pt.kind]) || []), ...scRecent(p)].slice(0, 40) }, p); } catch (e) { if (a) throw e; } }
+      let r = null; for (let a = 0; a < 2 && !r; a++) { try { r = await scCall('science', part.map(scSpecOut), { nopts: pt.nopts || 4, avoid: [...((avoid && avoid[pt.kind]) || []), ...scRecent(p)].slice(0, 90) }, p); } catch (e) { if (a) throw e; } }
       part.forEach((s, j) => { pt.items[i + j] = scNorm((r.items || [])[j], s); });
     }
     for (let round = 0; round < 2; round++) { // ناقص؟ يُعاد فوراً
@@ -4500,8 +4587,8 @@ function scAltObj(it, p) {
   const L = c.lessons[pk.li] || {}; return { ...it, li: pk.li, lesson: L.name || it.lesson, page: L.p || 0, ref: L.nt || '', obj: pk.o };
 }
 const SHIST_KEY = 'enjaz_sci_hist_v1';
-const scRecent = (p) => ((lsGet(SHIST_KEY) || {})[scKey(p)] || []).slice(0, 30);
-function scHistPush(f) { if (!isScF(f)) return; const h = lsGet(SHIST_KEY) || {}; h[scKey(f.meta)] = [...scItems(f).map(scText).filter(Boolean), ...(h[scKey(f.meta)] || [])].slice(0, 60); lsSet(SHIST_KEY, h); }
+const scRecent = (p) => divStems(60);
+function scHistPush(f) { if (!isScF(f)) return; divRecord(scItems(f), scText); const h = lsGet(SHIST_KEY) || {}; h[scKey(f.meta)] = [...scItems(f).map(scText).filter(Boolean), ...(h[scKey(f.meta)] || [])].slice(0, 60); lsSet(SHIST_KEY, h); }
 function scSub(p, chs) { const s = scSpecOf(p); return `العلوم · ${s ? s.grade : ''} · الفصل ${p.term === '2' ? 'الثاني' : 'الأول'} · ${ARD(chs.length)} فصول · ${SC_TMPL[scTmplOf(p)]}`; }
 function scNewExam(p, chs, letter) { const pl = scPlan(p, chs); return { v: 1, subj: 'sc', meta: { ...p, tmpl: 'sc', chs: chs.map((c) => c.n), form: letter }, sc: { Q: pl.Q }, bp: { cells: pl.cells }, mcq: [], tf: [], essay: [] }; }
 const scAvoid = (forms) => { const o = {}; forms.forEach((F) => F.sc && F.sc.Q.forEach((q) => q.parts.forEach((pt) => { (o[pt.kind] = o[pt.kind] || []).push(...pt.items.map(scText).filter(Boolean)); }))); return o; };
@@ -4510,6 +4597,7 @@ async function scGenerate() {
   if (!scSpecOf(p)) { toast('لا يتوفر جدول مواصفات لهذا الصف والفصل بعد'); return; }
   if (!chs.length) { toast('اختر فصلاً واحداً على الأقل'); return; }
   savePrefs();
+  await divLoad('s:' + scKey(p), ((lsGet(SHIST_KEY) || {})[scKey(p)] || []));
   const ex = scNewExam(p, chs, 'A');
   $('genBtn').disabled = true;
   const letters = p.forms && p.forms.length ? p.forms : ['A'];
@@ -4528,6 +4616,7 @@ async function scGenerateForm(letter, auto, gi = 0) {
   if (!auto && cur && !confirm(`سيُستبدل «${FORM_LABEL[letter]}» الحالي بأسئلة جديدة. متابعة؟`)) return;
   const others = FORMS.filter((f) => fLetter(f) !== letter);
   const p = { ...A.meta, form: letter }; const s = scSpecOf(p); const chs = s.chapters.filter((c) => p.chs.includes(c.n));
+  await divLoad('s:' + scKey(p));
   const ex = scNewExam(p, chs, letter);
   const btn = $('altBtn'); btn.disabled = true;
   if (!auto) { GV.letters = [letter]; gvOpen([FORM_LABEL[letter]], scSub(p, chs), SSECS); }
@@ -4544,6 +4633,7 @@ async function scRegen(section, idx) {
   const host = idx != null ? document.querySelector(`.it[data-sec="${section}"][data-i="${idx}"]`) : $('sec-' + section); host?.classList.add('busy');
   try {
     const which = idx == null ? pt.items.map((_, i) => i) : [idx];
+    divAssign(which.map((i) => pt.items[i]), 'sc', p, true);
     const r = await scCall('science', which.map((i) => scSpecOut(pt.items[i])), { nopts: pt.nopts || 4, avoid: [...which.map((i) => scText(pt.items[i])), ...pt.items.filter((_, i) => !which.includes(i)).map(scText)].filter(Boolean) }, p);
     const fresh = which.map((i, j) => scNorm((r.items || [])[j], pt.items[i]));
     const tmp = { sc: { Q: [{ parts: [{ ...pt, items: fresh }] }] } }; await scReview(tmp, p);
@@ -4891,7 +4981,7 @@ function mathBlueprint(chs, p) {
   const queues = {};
   const queue = (ci, lv) => {
     const k = ci + lv; if (queues[k] && queues[k].length) return queues[k];
-    const key = { 'م': 'k', 'ت': 'a', 'س': 'r' }[lv]; const ls = chs[ci].lessons.map((l, li) => shuffle(l[key].map((o) => ({ li, obj: o }))));
+    const key = { 'م': 'k', 'ت': 'a', 'س': 'r' }[lv]; const ls = chs[ci].lessons.map((l, li) => divSort(shuffle(l[key].map((o) => ({ li, obj: o }))), chs[ci].n));
     const out = []; let more = true; while (more) { more = false; for (const L of shuffle(ls)) { const x = L.shift(); if (x) { out.push(x); more = true; } } }
     queues[k] = out; return out;
   };
@@ -4951,10 +5041,10 @@ const mText = (s) => mfix(s).replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1/$2')
 // ----- التوليد -----
 async function mathCall(section, items, ctx, p) {
   const s = MATH_SPECS[mspecKey(p)];
-  const body = { section, grade: s ? s.grade : '', term: p.term === '2' ? 'الثاني' : 'الأول', difficulty: p.diff, items, ctx: { names: [...pick(['محمد', 'خالد', 'فهد', 'سعد', 'عبدالله', 'فيصل', 'تركي', 'ناصر', 'سلمان', 'يوسف'], 3), ...pick(['سارة', 'نورة', 'ريم', 'هند', 'لمى', 'جود', 'مها', 'أمل'], 3)], ...(ctx || {}) } };
+  const body = { section, grade: s ? s.grade : '', term: p.term === '2' ? 'الثاني' : 'الأول', difficulty: p.diff, items, ctx: { names: [...pick(['محمد', 'خالد', 'فهد', 'سعد', 'عبدالله', 'فيصل', 'تركي', 'ناصر', 'سلمان', 'يوسف'], 3), ...pick(['سارة', 'نورة', 'ريم', 'هند', 'لمى', 'جود', 'مها', 'أمل'], 3)], nums: divNums(p), scenes: divScenes('math', 4), diff: p.diff, ...(ctx || {}) } };
   return genInvoke(body);
 }
-const mspecOut = (it) => ({ kind: it.kind, ch: it.ch, chTitle: it.chTitle, lesson: it.lesson, obj: it.obj, lv: it.lv, mk: it.mk, graph: !!it.graph, ref: it.ref || '' });
+const mspecOut = (it) => ({ kind: it.kind, ch: it.ch, chTitle: it.chTitle, lesson: it.lesson, obj: it.obj, lv: it.lv, mk: it.mk, graph: !!it.graph, ref: it.ref || '', angle: it.angle || '' });
 const mSame = (a, b) => mfix(a).replace(/\s+/g, '') === mfix(b).replace(/\s+/g, '');
 function mNorm(raw, spec) {
   const base = { ...spec, warn: false, why: '', gok: false, fixed: false };
@@ -5112,7 +5202,8 @@ async function mathReview(list, p) {
 }
 async function mathRun(ex, bp, avoid, onProg) {
   const p = ex.meta; const st = { mcq: '', mt: '', tf: '', essay: '', review: '' }; onProg && onProg(st);
-  const av = (k) => ({ avoid: [...((avoid && avoid[k]) || []), ...mRecent(p)].slice(0, 40) });
+  ['mcq', 'tf', 'essay'].forEach((k) => divAssign(bp[k] || [], 'math', p));
+  const av = (k) => ({ avoid: [...((avoid && avoid[k]) || []), ...mRecent(p)].slice(0, 90) });
   const gen = async (kind, specs) => {
     const out = []; const chunks = []; for (let i = 0; i < specs.length; i += 10) chunks.push(specs.slice(i, i + 10));
     const rs = await Promise.all(chunks.map(async (c) => { for (let a = 0; a < 2; a++) { try { return await mathCall('math', c.map(mspecOut), av(kind), p); } catch (e) { if (a) throw e; } } }));
@@ -5156,6 +5247,7 @@ async function mathGenerate() {
   if (!mspecOf(p)) { toast('لا يتوفر جدول مواصفات لهذا الصف والفصل'); return; }
   if (!chs.length) { toast('اختر فصلاً واحداً على الأقل'); return; }
   savePrefs();
+  await divLoad('m:' + mspecKey(p), ((lsGet(MHIST_KEY) || {})[mspecKey(p)] || []));
   const bp = mathBlueprint(chs, p);
   const ex = { v: 1, subj: 'math', meta: { ...p, tmpl: 'math', chs: chs.map((c) => c.n), form: 'A' }, mcq: [], tf: [], essay: [], mt: [], bp };
   $('genBtn').disabled = true;
@@ -5177,6 +5269,7 @@ async function mathGenerateForm(letter, auto, gi = 0) {
   if (!auto && cur && !confirm(`سيُستبدل «${FORM_LABEL[letter]}» الحالي بأسئلة جديدة. متابعة؟`)) return;
   const others = FORMS.filter((f) => fLetter(f) !== letter);
   const p = { ...A.meta, form: letter }; const s = MATH_SPECS[mspecKey(p)];
+  await divLoad('m:' + mspecKey(p));
   const chs = s.chapters.filter((c) => p.chs.includes(c.n));
   const bp = mathBlueprint(chs, p);
   const avoid = { mcq: others.flatMap((F) => F.mcq.map((x) => mText(x.q))), tf: others.flatMap((F) => F.tf.map((x) => mText(x.s))), essay: others.flatMap((F) => F.essay.map((x) => mText((x.q || '') + ' ' + (x.ex || []).join(' ')))), mt: others.flatMap((F) => (F.mt || []).map((x) => mText(x.a + ' ← ' + x.b))) };
@@ -5194,11 +5287,11 @@ const mathGenerateAlt = (auto) => mathGenerateForm('B', auto, 1);
 const MHIST_KEY = 'enjaz_math_hist_v1';
 function mHistPush(f) {
   if (isArF(f) || isScF(f)) return;
-  if (!isMathF(f)) return; const k = mspecKey(f.meta); const h = lsGet(MHIST_KEY) || {};
+  if (!isMathF(f)) return; divRecord([...f.mcq, ...f.tf, ...f.essay], (x) => mText(x.q || x.s || x.a)); const k = mspecKey(f.meta); const h = lsGet(MHIST_KEY) || {};
   h[k] = [...f.mcq.map((x) => mText(x.q)), ...f.tf.map((x) => mText(x.s)), ...f.essay.map((x) => mText(x.q))].concat(h[k] || []).slice(0, 60);
   lsSet(MHIST_KEY, h);
 }
-const mRecent = (p) => ((lsGet(MHIST_KEY) || {})[mspecKey(p)] || []).slice(0, 40);
+const mRecent = (p) => divStems(60);
 async function mathRegen(section, idx) {
   if (isArF(EXAM)) return arRegen(section, idx);
   if (isScF(EXAM)) return scRegen(section, idx);
@@ -5211,6 +5304,7 @@ async function mathRegen(section, idx) {
       ids.filter((i) => list[i].kind === 'calc').forEach((i) => { list[i] = primCalc(list[i], p, used); });
       ids = ids.filter((i) => list[i].kind !== 'calc'); if (!ids.length) { saveDraft(); renderEditor(); return; }
     }
+    divAssign(ids.map((i) => list[i]), 'math', p, true);
     const specs = ids.map((i) => mspecOut(list[i]));
     const r = await mathCall('math', specs, { avoid: [...ids.map((i) => mText(list[i].q || list[i].s || list[i].a)), ...(section === 'mt' ? list.filter((_, j) => !ids.includes(j)).map((x) => mText(x.a + ' ← ' + x.b)) : []), ...mRecent(p)] }, p);
     const fresh = ids.map((i, j) => ({ ...mNorm((r.items || [])[j], { ...list[i] }), ci: list[i].ci, li: list[i].li, page: list[i].page }));
@@ -5955,7 +6049,7 @@ function mathBlueprintP(chs, p) {
   const queues = {};
   const queue = (ci, lv) => {
     const k = ci + lv; if (queues[k] && queues[k].length) return queues[k];
-    const key = { 'م': 'k', 'ت': 'a', 'س': 'r' }[lv]; const ls = chs[ci].lessons.map((l, li) => shuffle(l[key].map((o) => ({ li, obj: o }))));
+    const key = { 'م': 'k', 'ت': 'a', 'س': 'r' }[lv]; const ls = chs[ci].lessons.map((l, li) => divSort(shuffle(l[key].map((o) => ({ li, obj: o }))), chs[ci].n));
     const out = []; let more = true; while (more) { more = false; for (const L of shuffle(ls)) { const x = L.shift(); if (x) { out.push(x); more = true; } } }
     queues[k] = out; return out;
   };
