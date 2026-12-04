@@ -5106,11 +5106,11 @@ function mathBlueprint(chs, p) {
 
 // السالب يسار العدد (-٧ لا ٧-): يُغلَّف في كتلة تُكتب من اليسار — للعلوم ولغتي (الرياضيات تفعلها mHTML)
 function negFix(root) {
-  const re = /(^|[\s(=،{[|×÷+;:<>≤≥])-([٠-٩٫]+)/g; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const list = []; let n;
+  const re = /(^|[\s(=،{[|×÷+;:<>≤≥])-([٠-٩٫]+(?:\/[٠-٩٫]+)?)/g; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const list = []; let n;
   while ((n = w.nextNode())) { if (!/-[٠-٩]/.test(n.data) || n.parentElement.closest('.ng,svg,style,script')) continue; list.push(n); }
   list.forEach((t) => {
     const txt = t.data; re.lastIndex = 0; let last = 0; let m; const f = document.createDocumentFragment();
-    while ((m = re.exec(txt))) { f.append(txt.slice(last, m.index) + m[1]); const sp = document.createElement('span'); sp.className = 'ng'; sp.textContent = '-' + m[2]; f.append(sp); last = re.lastIndex; }
+    while ((m = re.exec(txt))) { f.append(txt.slice(last, m.index) + m[1]); const sp = document.createElement('span'); sp.className = 'ng'; sp.innerHTML = '<span class="nb"></span><i class="sg">-</i>'; sp.firstChild.textContent = m[2]; f.append(sp); last = re.lastIndex; }
     if (last) { f.append(txt.slice(last)); t.replaceWith(f); }
   });
 }
@@ -5131,10 +5131,10 @@ function mHTML(s) {
   for (let i = 0; i < 3; i++) h = h.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '<span class="fr"><span>$1</span><span>$2</span></span>');
   h = h.replace(/√\s*(?:\{([^{}]*)\}|\(([^()]*)\)|([٠-٩٫a-zA-Zء-ي]+))/g, (_, a, b, c) => `<span class="rt">√<span>${a ?? b ?? c}</span></span>`);
   h = h.replace(/\^\{([^{}]*)\}/g, '<sup>$1</sup>').replace(/\^([٠-٩a-zA-Zس-ي]+)/g, '<sup>$1</sup>');
-  h = h.replace(/(^|[\s(=<>≤≥،{[|×÷+;:]|&lt;|&gt;)-(<span class="fr">.*?<\/span><\/span>)/g, '$1<span class="ng">-$2</span>');
-  h = h.replace(/(^|[\s(=،{[|×÷+;:]|&lt;|&gt;|≤|≥)-([٠-٩٫]+)/g, '$1<span class="ng">-$2</span>');
-  h = h.replace(/(^|[\s(=،{[|×÷+;:]|&lt;|&gt;|≤|≥)-([س-يa-zA-Z](?![س-يa-zA-Z])(?:<sup>[^<]*<\/sup>)?)/g, '$1<span class="ng">-$2</span>');
-  h = h.replace(/(^|[\s(=،{[|×÷+;:]|&lt;|&gt;|≤|≥)-(<span class="rt">.*?<\/span><\/span>)/g, '$1<span class="ng">-$2</span>');
+  h = h.replace(/(^|[\s(=<>≤≥،{[|×÷+;:]|&lt;|&gt;)-(<span class="fr">.*?<\/span><\/span>)/g, '$1<span class="ng"><span class="nb">$2</span><i class="sg">-</i></span>');
+  h = h.replace(/(^|[\s(=،{[|×÷+;:]|&lt;|&gt;|≤|≥)-([٠-٩٫]+(?:\/[٠-٩٫]+)?)/g, '$1<span class="ng"><span class="nb">$2</span><i class="sg">-</i></span>');
+  h = h.replace(/(^|[\s(=،{[|×÷+;:]|&lt;|&gt;|≤|≥)-([س-يa-zA-Z](?![س-يa-zA-Z])(?:<sup>[^<]*<\/sup>)?)/g, '$1<span class="ng"><span class="nb">$2</span><i class="sg">-</i></span>');
+  h = h.replace(/(^|[\s(=،{[|×÷+;:]|&lt;|&gt;|≤|≥)-(<span class="rt">.*?<\/span><\/span>)/g, '$1<span class="ng"><span class="nb">$2</span><i class="sg">-</i></span>');
   return h.replace(/ - /g, ' − ');
 }
 const mText = (s) => mfix(s).replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1/$2').replace(/\^\{?([^{}\s]+)\}?/g, '^$1');
@@ -6356,10 +6356,10 @@ const MATH_SHEET_CSS = `
 .msheet .mka{color:#c00000;font-weight:700}.msheet .mes .st{margin:4px 18px;line-height:1.9}
 .msheet .mend{text-align:center;font-weight:700;margin:16px 0 4px}
 .mend.cmp,.pend.cmp,.endsig.cmp{font-size:.82em;margin-top:2px;margin-bottom:0;padding-top:0;padding-bottom:0}.mend.cmp br{display:none}
-.msheet .ng{unicode-bidi:isolate;direction:ltr;display:inline-block}
+.msheet .ng{display:inline-flex;flex-direction:row;direction:ltr;unicode-bidi:isolate;align-items:baseline}.msheet .ng .sg{font-style:normal}.msheet .ng .nb{direction:ltr;unicode-bidi:isolate}
 .msheet .fr,.mpv .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;font-size:.92em;margin:0 2px}
 .msheet .fr span:first-child,.mpv .fr span:first-child{border-bottom:1.3px solid currentColor;padding:0 3px}
-.mpv .ng{unicode-bidi:isolate;direction:ltr;display:inline-block}
+.mpv .ng{display:inline-flex;flex-direction:row;direction:ltr;unicode-bidi:isolate;align-items:baseline}.mpv .ng .sg{font-style:normal}.mpv .ng .nb{direction:ltr;unicode-bidi:isolate}
 .msheet .rt,.mpv .rt{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}.msheet .rt>span,.mpv .rt>span{display:inline-block;direction:rtl;unicode-bidi:isolate;border-top:1.3px solid currentColor;padding:0 2px 0 1px;margin-left:-1px;line-height:1.25}
 .msheet table.mmt td,.msheet table.mmt th{height:32px}.msheet table.mmt th{background:#eef2f7}.msheet table.mmt .n{width:42px;text-align:center;font-weight:700}.msheet table.mmt .a{width:64px;text-align:center;font-weight:700}.msheet table.mmt tr{break-inside:avoid;page-break-inside:avoid}
 .msheet sup{font-size:.7em}
