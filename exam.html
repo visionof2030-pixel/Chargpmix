@@ -470,7 +470,7 @@ table.cov{width:100%;border-collapse:collapse;font-size:12.5px}table.cov td,tabl
 .fcard{padding:14px 16px}.fcard .lbl2 small{font-weight:400;font-size:12px}
 .fchk{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-top:1px dashed var(--line);cursor:pointer}.fchk:first-of-type{border-top:0}
 .fchk input{width:19px;height:19px;margin-top:3px;accent-color:var(--acc);flex-shrink:0}.fchk b{display:block;font-size:14.5px}.fchk small{color:var(--mut);font-size:12.5px}
-.fchk.on{opacity:.85;cursor:default}
+.fchk[hidden]{display:none}.fchk.on{opacity:.85;cursor:default}
 .fmenu{position:fixed;z-index:80;background:var(--card);border:1px solid var(--line2);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column;gap:4px;min-width:250px}
 .fmenu button{justify-content:flex-start;text-align:right}
 /* مفتاح الاختبار البديل */
@@ -981,7 +981,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
         <div style="margin-top:16px">
           <div class="lbl2"><span>مستوى الصعوبة</span><span class="muted" id="diffHint"></span></div>
           <div class="lvls" id="diff"></div>
-          <label class="fchk" style="margin-top:10px"><input type="checkbox" id="simpleMode"><span><b>تبسيط شديد جداً</b><small>أسئلة بسيطة للغاية: خطوة واحدة وجمل قصيرة وإجابة واضحة ومشتتات بعيدة، ليسهل حلها على جميع الطلاب. يعمل مع كل المواد ومع أي مستوى صعوبة.</small></span></label>
+          <label class="fchk" id="simpleWrap" hidden style="margin-top:10px"><input type="checkbox" id="simpleMode"><span><b>تبسيط شديد جداً</b><small>أسئلة بسيطة للغاية: خطوة واحدة وجمل قصيرة وإجابة واضحة ومشتتات بعيدة، ليسهل حلها على جميع الطلاب، ويُخفَّف فيه بعض قيود الصياغة والمنهج. يظهر مع مستوى «سهل جداً» ويعمل مع كل المواد.</small></span></label>
         </div>
         <div class="grid" style="margin-top:16px">
           <div id="gcountBox" hidden><div class="lbl2">عدد فقرات القواعد</div><div class="seg" id="gcount"><button data-v="9" class="on">9 فقرات (درجة لكل فقرة)</button><button data-v="18">18 فقرة (½ لكل فقرة)</button></div></div>
@@ -1430,7 +1430,7 @@ function showStep(n) {
 function prefs() {
   return {
     grade: $('grade').value, term: $('term').value, dirCity: dirCity($('directorate').value), directorate: dirPhrase(dirCity($('directorate').value), document.querySelector('#subj .on')?.dataset.v || 'en'), school: $('school').value.trim(), teacher: $('teacher').value.trim(),
-    year: $('year').value.trim(), time: $('time').value.trim(), simple: !!$('simpleMode')?.checked,
+    year: $('year').value.trim(), time: $('time').value.trim(), simple: !!$('simpleMode')?.checked && (document.querySelector('#diff .on')?.dataset.v === 'veasy'),
     diff: document.querySelector('#diff .on')?.dataset.v || 'medium', cmode: document.querySelector('#cmode .on')?.dataset.v || 'guided',
     tmpl: ((v) => (v === 'autoL' ? 'auto' : v))(document.querySelector('#tmpl .on')?.dataset.v || 'ministry'), bigHead: document.querySelector('#tmpl .on')?.dataset.v === 'autoL', gcount: +(document.querySelector('#gcount .on')?.dataset.v || 9),
     forms: ['A', ...['B', 'C', 'D'].filter((l) => $('f' + l)?.checked)], twoForms: !!$('fB')?.checked, gender: document.querySelector('#gender .on')?.dataset.v || 'm', gman: !!($('gender') && $('gender').dataset.man === '1'),
@@ -1468,17 +1468,21 @@ const coverNone = () => !!(EXAM && EXAM.cvMode === 'none' && !coverOn());
 const coverAny = () => coverOn() || coverNone();
 // بيانات الكليشة من الاختبار (أو من الإعدادات الحالية قبل التوليد)
 function covData() {
-  const ex = EXAM; const m = ex ? ex.meta : prefs(); const sk = ex ? ex.subj : (document.querySelector('#subj .on')?.dataset.v || 'math');
+  const ex = EXAM; const m = ex ? ex.meta : prefs(); const sk = ex ? (ex.subj || 'en') : (document.querySelector('#subj .on')?.dataset.v || 'math');
   const sum = (l) => (l || []).reduce((a, x) => a + (+x.mk || 0), 0);
   let grade = ''; let subj = 'رياضيات'; let secs = [];
   try {
     if (sk === 'ar') { grade = (aspecOf(m) || {}).grade; subj = arSubjName(m.agrade); secs = ex ? ((ex.ar && ex.ar.Q) || []).map((q) => +q.mk || 0) : []; }
+    else if (sk === 'en') {
+      const pr = /^(wc3|tg1|tg2|tg3)$/.test(m.grade || ''); grade = pr ? peGrade(m).ar : (AR_GRADE_EN[m.grade] || ''); subj = 'اللغة الإنجليزية';
+      secs = pr ? (m.tmpl === 'pC' ? PC_MK : PE_MK).slice() : m.tmpl === 'auto' ? [9, 5, 9, 9, 8] : [8, 9, 9, 9, 5];
+    }
     else if (sk === 'sc') { grade = (scSpecOf(m) || {}).grade; subj = 'العلوم'; secs = ex ? ((ex.sc && ex.sc.Q) || []).map((q) => +q.mk || 0) : []; }
     else { grade = (MATH_SPECS[mspecKey(m)] || {}).grade; subj = 'رياضيات'; secs = ex && isMathF(ex) ? mSecOrder(ex).map((k) => sum(ex[k])) : []; }
   } catch {}
   if (!secs.length) secs = [25, 15];
-  const hs = (s0) => (hasAr(s0) ? s0 : '');
-  return { school: hs(m.school), teacher: hs(m.teacher), dir: mDir(m), yr: ARD(String(m.year || '').trim() || '١٤٤٨'), term: m.term === '2' ? 'الثاني' : 'الأول', round: roundAr(m).replace('الدور ', ''), grade: grade || '', subj, time: hasAr(m.time) ? m.time : (sk === 'math' ? 'ساعتان ونصف' : 'ساعتان'), secs, total: secs.reduce((a, b) => a + b, 0), form: ARD({ A: 1, B: 2, C: 3, D: 4 }[(m.form || 'A')] || 1), qp: window.__qp ? ARD(window.__qp) : '٤' };
+  const hs = (s0) => (sk === 'en' ? String(s0 || '') : hasAr(s0) ? s0 : '');
+  return { school: hs(m.school), teacher: hs(m.teacher), dir: mDir(m), yr: ARD(String(m.year || '').trim() || '١٤٤٨'), term: m.term === '2' ? 'الثاني' : 'الأول', round: roundAr(m).replace('الدور ', ''), grade: grade || '', subj, time: hasAr(m.time) ? m.time : (sk === 'math' ? 'ساعتان ونصف' : sk === 'en' ? (/^\s*(2|two)\b/i.test(m.time || '') ? 'ساعتان' : /^\s*1\b(?!\.5)/.test(m.time || '') ? 'ساعة' : 'ساعة ونصف') : 'ساعتان'), secs, total: secs.reduce((a, b) => a + b, 0), form: ARD({ A: 1, B: 2, C: 3, D: 4 }[(m.form || 'A')] || 1), qp: window.__qp ? ARD(window.__qp) : '٤' };
 }
 const cvE = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function cov1HTML(v) {
@@ -1619,7 +1623,7 @@ function covInit() {
 }
 function renderPreviewIfOpen() { try { if ($('pv').classList.contains('open')) renderPreview(); } catch {} }
 // ----- عند الطباعة دون كليشة: يختار المعلم ما يناسبه -----
-function coverGateNeeded() { return !!(EXAM && isMathF(EXAM) && !coverOn() && !EXAM.cvMode); }
+function coverGateNeeded() { return !!(EXAM && !coverOn() && !EXAM.cvMode); }
 function coverGate() {
   if (!coverGateNeeded()) return Promise.resolve(true);
   return new Promise((res) => {
@@ -1715,7 +1719,7 @@ function initUI() {
 }
 function savePrefs() { lsSet(PREF_KEY, prefs()); diffUI(); }
 const DIFF_HINT = { veasy: 'جمل قصيرة جداً وكلمات مألوفة ومشتتات واضحة، ونص قراءة نحو ٧٠ كلمة.', easy: 'جمل قصيرة ومشتتات واضحة، ونص قراءة نحو ٩٠ كلمة.', medium: 'مستوى نهاية الفصل المعتاد، ونص قراءة نحو ١٢٠ كلمة.', mhard: 'جمل أطول ومشتتات قريبة وسؤال استنتاج، ونص نحو ١٤٠ كلمة.', hard: 'جمل مركّبة ومشتتات قريبة جداً واستنتاج ومعنى من السياق، ونص نحو ١٦٠ كلمة.', vhard: 'أصعب ما يسمح به المنهج: مشتتات من عائلة الكلمة نفسها واستنتاج وفكرة رئيسة، ونص نحو ١٨٠ كلمة.' };
-function diffUI() { const d = document.querySelector('#diff .on')?.dataset.v || 'medium'; const h = $('diffNote') || Object.assign(document.createElement('div'), { id: 'diffNote', className: 'hint' }); h.textContent = DIFF_HINT[d] + ' والأسئلة كلها من المنهج في كل المستويات.'; $('diff').after(h); }
+function diffUI() { const d = document.querySelector('#diff .on')?.dataset.v || 'medium'; if ($('simpleWrap')) $('simpleWrap').hidden = d !== 'veasy'; const h = $('diffNote') || Object.assign(document.createElement('div'), { id: 'diffNote', className: 'hint' }); h.textContent = DIFF_HINT[d] + ' والأسئلة كلها من المنهج في كل المستويات.'; $('diff').after(h); }
 function tmplUI() {
   const prim = isPrimG($('grade').value); const tb = $('tmpl');
   const g34 = isG34($('grade').value);
@@ -2343,6 +2347,7 @@ function ministryBody(ka) {
     <div class="r">${esc(book.name)} – English Language<br>${GRADE_EN[m.grade]}<br>${termTxt} Term Final Exam ${esc(m.year || '')}<br>Time: ${esc(m.time || '')}${formLine(m)}</div>
   </div>
   <div class="sname" dir="rtl"><span class="af" style="flex:1">${art(AR_INFO.name + ':')} <span class="dl">……………………………………………</span></span><span class="af">${art(AR_INFO.cls + ':')} <span class="dl">………………</span></span><span class="af">${art(AR_INFO.seat + ':')} <span class="dl">………………</span></span></div>`;
+  if (coverAny()) h = ka ? keyBanner() : coverHTML();
   const qh = (n, name, mark) => `<div class="qhead"><b>Q${n} / ${name}</b>${frac(mark)}</div>`;
   const opt = (it, j, o) => (it.ans === j ? A(o) : o);
 
@@ -2518,6 +2523,7 @@ function autoBody(ka) {
   </div>
   <div class="xm"><div class="xl">Written Exam<br>40</div><div class="xl">Written</div><div class="xl">${art('المصحح')}</div><div class="xl">${art('المراجع')}</div><div class="xe"></div><div class="xe"></div><div class="xe"></div><div class="xe"></div></div>
   <div class="xn"><div class="xf"></div><div class="xnl">${art('رقم الجلوس')}</div><div class="xf"></div><div class="xnl">${art('اسم الطالب')}</div></div>`;
+  if (coverAny()) h = ka ? keyBanner() : coverHTML();
   let n = 0;
   if (gm.length) {
     h += `<div class="keep">${head('Grammar', '1.', AUTO_TXT.g, 9)}${mcq(++n, esc(gm[0].stem), gm[0])}</div>`;
@@ -2643,6 +2649,7 @@ function ministryDocx(D, ka) {
   const arRuns = [[AR_INFO.name, '……………………………………'], [AR_INFO.cls, '……………'], [AR_INFO.seat, '……………']].flatMap(([lbl, dots], i) => [T((i ? '     ' : '') + lbl + ': ', { rtl: true, bold: true }), T(dots, { rtl: true })]);
   kids.push(P(arRuns, { rtl: true, align: R, before: 120, after: 60, border: { bottom: { style: D.BorderStyle.SINGLE, size: 8, color: '000000' } } }));
 
+  if (coverAny() && !ka) { kids.length = 0; coverDocx(D, kids); }
   const c = EXAM.composition;
   kids.push(qh(1, 'Composition', 8));
   if (c) {
@@ -2809,6 +2816,7 @@ function autoDocx(D, ka) {
     cellX([P('', { after: 0 })], { fill: 'F2F2F2', borders: { top: nb, bottom: nb, left: { style: D.BorderStyle.SINGLE, size: 24, color: 'FFFFFF' }, right: nb } }),
   ] })] }));
   }
+  if (coverAny() && !ka) { kids.length = 0; coverDocx(D, kids); }
   let n = 0;
   if (gm.length) { head('Grammar', '1.', AUTO_TXT.g, 9); gm.forEach((q) => kids.push(mcqT(++n, q.stem, q))); }
   if (sp.length) { head('Orthography', '2.', AUTO_TXT.g, 5); sp.forEach((q) => kids.push(mcqT(++n, orthoStem(q), { options: q.choices, ans: q.ans }))); }
@@ -3056,6 +3064,7 @@ async function exportPDF() {
       const pageH = worker.prop.pageSize.inner.px.height;
       paginate(c, pageH);
       needPages = Math.ceil((c.scrollHeight - 8) / pageH);
+      if (coverOn()) covFixPages(c, needPages);
     }).toPdf().get('pdf').then((pdf) => {
       // حذف أي صفحات فارغة زائدة في النهاية (عدد الصفحات الحقيقي من ارتفاع المحتوى)
       while (needPages > 0 && pdf.internal.getNumberOfPages() > needPages) pdf.deletePage(pdf.internal.getNumberOfPages());
@@ -3449,6 +3458,7 @@ function primEnBody(ka) {
   if (ka) h += keyBanner();
   else h += `${peCover(m)}<div class="pbreak keypage">`;
   h += ka ? '' : peHead2(m);
+  if (coverAny() && !ka) h = coverHTML() + '<div class="keypage">';
   // I
   if (P.qa.length) {
     h += `<div class="keep">${peSH(0, 7)}${peST('A- <u>Match the questions with the correct answers:</u>')}<table class="pe-match"><colgroup><col style="width:50%"><col style="width:7%"><col></colgroup>${A ? '' : '<tr><th>A</th><th></th><th>B</th></tr>'}`;
@@ -3531,6 +3541,7 @@ function primEnBodyC(ka) {
   // الكليشة: شعار الوزارة · إدارة التعليم · المدرسة · الزمن · العام الدراسي
   h += `<table class="pc-hd"><tr><td class="l">${esc(m.directorate || 'Education Directorate')}<br>${esc(m.school || schoolDef(m))}</td><td class="c"><img src="${LOGO}" alt=""></td><td class="r">Time: ${esc(pcTime(m))}<br>Academic Year: ${esc(pcYear(m))}</td></tr></table>`;
   h += `<div class="pc-s">${esc(T.s)}</div><div class="pc-name">Student Name: <span class="pc-u" style="width:42%"></span> Class: <span class="pc-u" style="width:14%"></span> Date: <span class="pc-u" style="width:16%"></span></div>`;
+  if (coverAny()) h = ka ? keyBanner() : coverHTML();
   // I
   if (P.qa.length) {
     const n = P.qa.length; const pos = []; O.qa.forEach((j, i) => { pos[j] = i; });
@@ -3621,6 +3632,7 @@ function peDocxC(D, ka) {
   const TT = pcTitle(m);
   kids.push(P(TT.s, { align: CTR, after: 80 }));
   kids.push(P('Student Name: ________________________________  Class: __________  Date: ______________', { after: 60 }));
+  if (coverAny() && !ka) { kids.length = 0; coverDocx(D, kids); }
   // I
   if (Pr.qa.length) {
     const n = Pr.qa.length; const pos = []; O.qa.forEach((j, i) => { pos[j] = i; });
@@ -3796,6 +3808,7 @@ function peDocx(D, ka) {
       kids.push(new D.Paragraph({ alignment: CTR, spacing: { after: 100 }, border: { bottom: { style: D.BorderStyle.SINGLE, size: 10, color: '000000' } }, children: [T(`Final Exam – ${t.en} Term – ${y} AH${showForm(m) ? ' — ' + FORM_EN[m.form || 'A'] : ''}`)] }));
     }
   }
+  if (coverAny() && !ka) { kids.length = 0; coverDocx(D, kids); }
   // I
   if (Pr.qa.length) {
     sh(0, 7); st('A- Match the questions with the correct answers:');
