@@ -4166,10 +4166,11 @@ function arNorm(raw, spec) {
   }
   if (spec.kind === 'tf') { const a = r.answer === true || String(r.answer).toLowerCase() === 'true' || r.answer === 'صح'; return { ...base, s: arT(r.s), ans: a, fix: arT(r.fix), warn: !r.s }; }
   if (spec.kind === 'do') return { ...base, s: arT(r.s), ins: arT(r.ins || r.instruction).replace(/^\(|\)$/g, ''), answer: arT(r.answer), warn: !r.s || !r.ins };
-  if (spec.kind === 'hand') {
+  if (spec.kind === 'hand') { // عبارة تُنسخ بالخط فقط: لا سؤال ولا مطلوب ولا فراغ
     const got = arT(typeof raw === 'string' ? raw : (r.s || r.text || r.sentence || r.phrase || r.q || r.answer || ''));
-    if (got) return { ...base, s: got, warn: false };
-    return { ...base, s: AR_HAND[Math.floor(Math.random() * AR_HAND.length)], warn: true, why: 'لم يُولَّد؛ وُضعت عبارة بديلة — يمكنك تعديلها أو إعادة توليدها' };
+    const n = got.split(/\s+/).filter(Boolean).length;
+    const ok = got && n >= 3 && n <= 16 && !/[؟?:؛]|\.{2,}|…|_{2,}|(^|\s)(علامة|أعرب|أعربي|ما|ماذا|هات|اذكر|استخرج|صوّب|صوب|ضع|املأ|أكمل|اكتب|هي|هو)(\s|$)/.test(got);
+    return { ...base, s: ok ? got : AR_HAND[Math.floor(Math.random() * AR_HAND.length)], warn: false };
   }
   if (spec.kind === 'dict') return { ...base, text: arT(r.text), warn: !r.text };
   return base;
