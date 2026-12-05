@@ -1176,6 +1176,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
   <div class="pv-bar">
     <h3><span id="pvTitle">معاينة الملف</span><span class="pc-n" id="pvCount"></span></h3>
     <label><input type="checkbox" id="pvKey"> نموذج الإجابة</label>
+    <label>الصفحات <select id="pvPages"><option value="0">تلقائي</option><option value="1">١</option><option value="2">٢</option><option value="3">٣</option><option value="4">٤</option></select></label>
     <button class="btn" id="pvPdf"><i class="fas fa-file-pdf"></i> PDF</button>
     <button class="btn sec" id="pvDoc"><i class="fas fa-file-word"></i> Word</button>
     <button class="btn sec" id="pvCopy"><i class="fas fa-copy"></i> نسخ</button>
@@ -1906,14 +1907,34 @@ function mcPreviewModal() {
   ess.forEach((mk) => ex.essay.push({ kind: 'essay', q: 'نص السؤال المقالي يظهر هنا ' + ph, ex: [], steps: [], mk }));
   if (PF != null) { const nA = md === 'pper' ? 1 : 4; const rem = Math.max(0, T - C.mc - C.tf - PF); for (let i = 0; i < Math.floor(rem / 2); i++) ex.essay.push({ kind: 'fill', q: 'أكمل ... ' + ph.slice(0, 8), answer: '', mk: 2 }); for (const op of ['+', '-']) for (let i = 0; i < nA; i++) ex.essay.push({ kind: 'calc', op, a: op === '+' ? 25 : 48, b: op === '+' ? 13 : 16, answer: op === '+' ? 38 : 32, mk: md === 'pper' ? 2 : 2 }); ex.essay.push({ kind: 'word', q: 'مسألة لفظية تظهر هنا ' + ph, op: '+', a: 10, b: 5, answer: 15, mk: 2 }); }
   let html = ''; try { html = withForm(ex, () => (PF != null ? mathBodyP(false) : mathBody(false))); } catch (e) { console.error(e); toast('تعذّر عرض معاينة الشكل.'); return; }
-  const g = pvGeom(); const ov = document.createElement('div');
-  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(20,25,20,.75);overflow:auto;padding:12px;direction:rtl';
-  const sc = Math.min(1, (Math.min(window.innerWidth, 820) - 40) / g.iw);
   const sum = PF != null && mcOk(p) ? T : mcSum();
-  ov.innerHTML = `<div style="max-width:860px;margin:0 auto"><div style="display:flex;justify-content:space-between;align-items:center;color:#fff;margin-bottom:8px"><b>معاينة شكل الورقة${sum === T ? '' : ' — المجموع ' + ARD(sum) + ' من ' + ARD(T)}</b><button type="button" class="btn" id="mcPvX">إغلاق</button></div><div id="mcPvBox" style="width:${Math.round(g.iw * sc)}px;margin:0 auto;background:#fff;box-shadow:0 4px 30px rgba(0,0,0,.4);overflow:hidden;position:relative"><div class="msheet" id="mcPvSh" style="width:${g.iw}px;transform:scale(${sc});transform-origin:top right;position:absolute;right:0;top:0;background:#fff;padding:0">${html}</div></div><div style="color:#ddd;font-size:12px;margin-top:8px;text-align:center">عيّنة لشكل الورقة: النصوص مؤقتة، والأسئلة الحقيقية تُولَّد بعد الضغط على «إعداد الاختبار».</div></div>`;
-  document.body.appendChild(ov);
-  const sh = ov.querySelector('#mcPvSh'); ov.querySelector('#mcPvBox').style.height = Math.round(sh.offsetHeight * sc) + 'px';
-  ov.querySelector('#mcPvX').onclick = () => ov.remove();
+  return skelModal(sum === T ? '' : ' — المجموع ' + ARD(sum) + ' من ' + ARD(T), html, `<div class="msheet${PF != null ? ' prim' : ''}">`, PF != null ? 'dbl' : 'one');
+}
+
+
+// معاينة شكل الورقة (قبل التوليد): كل صفحة منفصلة بإطارها، مع خيار تحديد عدد الصفحات
+function skelModal(note, html, wrapOpen, frame) {
+  const g = pvGeom(); const ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(20,25,20,.88);overflow:auto;padding:12px;direction:rtl';
+  ov.innerHTML = `<div style="max-width:860px;margin:0 auto"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;color:#fff;margin-bottom:8px"><b>معاينة شكل الورقة${note}<span id="skN" style="font-weight:400;font-size:12.5px"></span></b><span style="display:flex;gap:8px;align-items:center"><label style="font-size:13px">الصفحات <select id="skPg" style="padding:4px"><option value="0">تلقائي</option><option value="1">١</option><option value="2">٢</option><option value="3">٣</option><option value="4">٤</option></select></label><button type="button" class="btn" id="skX">إغلاق</button></span></div><div id="skBody"></div><div style="color:#ddd;font-size:12px;margin:8px 0;text-align:center">عيّنة لشكل الورقة: النصوص مؤقتة، والأسئلة الحقيقية تُولَّد بعد الضغط على «إعداد الاختبار».</div></div>`;
+  document.body.appendChild(ov); const body = ov.querySelector('#skBody'); const sel = ov.querySelector('#skPg'); sel.value = String(PGN);
+  let seq = 0;
+  const draw = async () => {
+    const my = ++seq; body.innerHTML = '<div class="pvn" style="color:#fff">جارٍ ترتيب الصفحات…</div>';
+    const fit = await pgFit(g, PGN, async (gz) => {
+      const meas = document.createElement('div'); meas.className = 'pvmeasure'; meas.style.width = gz.iw + 'px'; meas.innerHTML = wrapOpen + html + '</div>'; pgCmp(meas, gz); document.body.appendChild(meas);
+      await Promise.race([Promise.all([...meas.querySelectorAll('img')].map((im) => (im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; })))), new Promise((r) => setTimeout(r, 2500))]);
+      try { negFix(meas); } catch {} paginate(meas, gz.pageH);
+      const n = Math.max(1, Math.ceil((meas.scrollHeight - 24) / gz.pageH)); const inner = meas.innerHTML; meas.remove(); return { n, inner };
+    });
+    if (my !== seq || !fit) return;
+    body.innerHTML = pgPagesHTML(fit.inner, fit.n, g, fit.gz, () => (frame ? `<div class="pgfr${frame === 'dbl' ? ' dbl' : ''}"></div>` : ''));
+    ov.querySelector('#skN').textContent = ` · ${fit.n === 1 ? 'صفحة واحدة' : fit.n === 2 ? 'صفحتان' : fit.n + ' صفحات'}${pgNote(fit, PGN)}`;
+    const sc = Math.min(1, (Math.min(window.innerWidth, 860) - 40) / A4W);
+    body.querySelectorAll('.pvp').forEach((pp) => { pp.style.width = Math.round(A4W * sc) + 'px'; pp.style.height = Math.round(A4H * sc) + 'px'; pp.firstElementChild.style.transform = sc < 1 ? `scale(${sc})` : ''; });
+  };
+  sel.onchange = () => { pgSet(sel.value); draw(); };
+  ov.querySelector('#skX').onclick = () => ov.remove(); draw();
 }
 
 // ----- عدّادات العلوم ومعاينة شكل الورقة -----
@@ -1959,14 +1980,8 @@ function scPreviewModal() {
   Q.forEach((q) => { q.mk = q.parts.reduce((a, pt) => a + pt.items.reduce((b, x) => b + x.mk, 0), 0); });
   const ex = { v: 1, subj: 'sc', meta: { ...p, tmpl: 'sc', chs: [], form: 'A' }, sc: { Q }, bp: { cells: [] }, mcq: [], tf: [], essay: [] };
   let html = ''; try { html = withForm(ex, () => scBody(false)); } catch (e) { console.error(e); toast('تعذّر عرض معاينة الشكل.'); return; }
-  const g = pvGeom(); const ov = document.createElement('div');
-  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(20,25,20,.75);overflow:auto;padding:12px;direction:rtl';
-  const sc = Math.min(1, (Math.min(window.innerWidth, 820) - 40) / g.iw);
   const sum = C.mc + C.tf + C.es + SC_FIX[md];
-  ov.innerHTML = `<div style="max-width:860px;margin:0 auto"><div style="display:flex;justify-content:space-between;align-items:center;color:#fff;margin-bottom:8px"><b>معاينة شكل الورقة${sum === T ? '' : ' — المجموع ' + ARD(sum) + ' من ' + ARD(T)}</b><button type="button" class="btn" id="scPvX">إغلاق</button></div><div id="scPvBox" style="width:${Math.round(g.iw * sc)}px;margin:0 auto;background:#fff;box-shadow:0 4px 30px rgba(0,0,0,.4);overflow:hidden;position:relative"><div class="msheet" id="scPvSh" style="width:${g.iw}px;transform:scale(${sc});transform-origin:top right;position:absolute;right:0;top:0;background:#fff;padding:0">${html}</div></div><div style="color:#ddd;font-size:12px;margin-top:8px;text-align:center">عيّنة لشكل الورقة: النصوص مؤقتة، والأسئلة الحقيقية تُولَّد بعد الضغط على «إعداد الاختبار».</div></div>`;
-  document.body.appendChild(ov);
-  const sh = ov.querySelector('#scPvSh'); ov.querySelector('#scPvBox').style.height = Math.round(sh.offsetHeight * sc) + 'px';
-  ov.querySelector('#scPvX').onclick = () => ov.remove();
+  return skelModal(sum === T ? '' : ' — المجموع ' + ARD(sum) + ' من ' + ARD(T), html, '<div class="msheet">', 'one');
 }
 
 // ----- عدّادات الإنجليزي (قالب التصحيح الآلي) -----
@@ -1996,13 +2011,8 @@ function ecPreviewModal() {
     reading: ECS.r ? { title: 'Reading passage', passage: 'The passage appears here after generation. ' + ph + '\n' + ph, mcq: [], tf: Array.from({ length: ECS.r }, () => ({ s: 'Statement text appears here ' + ph.slice(0, 6), ans: true })) } : null,
     composition: ECS.w ? { mode: 'words', title: '', words: ['word1', 'word2', 'word3', 'word4', 'word5', 'word6', 'word7', 'word8'], model: '' } : null, bp: { custom: true }, matchOrder: [] };
   let html = ''; try { html = withForm(ex, () => { ensureOrders(); return autoBody(false); }); } catch (e) { console.error(e); toast('تعذّر عرض معاينة الشكل.'); return; }
-  const g = pvGeom(); const ov = document.createElement('div');
-  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(20,25,20,.75);overflow:auto;padding:12px;direction:rtl';
-  const sc = Math.min(1, (Math.min(window.innerWidth, 820) - 40) / g.iw); const sum = ecSum();
-  ov.innerHTML = `<div style="max-width:860px;margin:0 auto"><div style="display:flex;justify-content:space-between;align-items:center;color:#fff;margin-bottom:8px"><b>معاينة شكل الورقة${sum === EC_TOT ? '' : ' — المجموع ' + ARD(sum) + ' من ' + ARD(EC_TOT)}</b><button type="button" class="btn" id="ecPvX">إغلاق</button></div><div id="ecPvBox" style="width:${Math.round(g.iw * sc)}px;margin:0 auto;background:#fff;box-shadow:0 4px 30px rgba(0,0,0,.4);overflow:hidden;position:relative"><div class="sheet exp auto" dir="ltr" id="ecPvSh" style="width:${g.iw}px;transform:scale(${sc});transform-origin:top left;position:absolute;left:0;top:0;background:#fff">${html}</div></div><div style="color:#ddd;font-size:12px;margin-top:8px;text-align:center">عيّنة لشكل الورقة: النصوص مؤقتة، والأسئلة الحقيقية تُولَّد بعد الضغط على «إعداد الاختبار».</div></div>`;
-  document.body.appendChild(ov);
-  const sh = ov.querySelector('#ecPvSh'); ov.querySelector('#ecPvBox').style.height = Math.round(sh.offsetHeight * sc) + 'px';
-  ov.querySelector('#ecPvX').onclick = () => ov.remove();
+  const sum = ecSum();
+  return skelModal(sum === EC_TOT ? '' : ' — المجموع ' + ARD(sum) + ' من ' + ARD(EC_TOT), html, '<div class="sheet exp auto" dir="ltr">', '');
 }
 
 // ----- عدّادات لغتي ومعاينة شكل الورقة -----
@@ -2030,13 +2040,8 @@ function acPreviewModal() {
   const fx = { mcq: (it) => { it.stem = 'نص السؤال يظهر هنا ' + ph; it.options = ['الخيار الأول', 'الخيار الثاني', 'الخيار الثالث', 'الخيار الرابع'].slice(0, it.nopts || 4); it.ans = 0; }, tf: (it) => { it.s = 'نص العبارة يظهر هنا ' + ph; it.ans = true; }, do: (it) => { it.s = 'الجملة تظهر هنا ' + ph.slice(0, 12); it.ins = 'المطلوب'; it.answer = ''; }, hand: (it) => { it.s = 'عبارة الخط تظهر هنا'; }, dict: (it) => { it.text = ''; } };
   ex.ar.Q.forEach((q) => q.parts.forEach((pt) => { if (pt.kind === 'read') { pt.title = 'عنوان النص'; pt.paras = ['يظهر نص القراءة هنا بعد التوليد. ' + ph + ph]; } pt.items.forEach((it) => { (fx[it.kind] || (() => {}))(it); }); }));
   let html = ''; try { html = withForm(ex, () => arBody(false)); } catch (e) { console.error(e); toast('تعذّر عرض معاينة الشكل.'); return; }
-  const g = pvGeom(); const ov = document.createElement('div');
-  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(20,25,20,.75);overflow:auto;padding:12px;direction:rtl';
-  const sc = Math.min(1, (Math.min(window.innerWidth, 820) - 40) / g.iw); const c = acCur(); const sum = c ? acSum(c.m) : 0;
-  ov.innerHTML = `<div style="max-width:860px;margin:0 auto"><div style="display:flex;justify-content:space-between;align-items:center;color:#fff;margin-bottom:8px"><b>معاينة شكل الورقة${c && sum !== c.tot ? ' — المجموع ' + ARD(sum) + ' من ' + ARD(c.tot) : ''}</b><button type="button" class="btn" id="acPvX">إغلاق</button></div><div id="acPvBox" style="width:${Math.round(g.iw * sc)}px;margin:0 auto;background:#fff;box-shadow:0 4px 30px rgba(0,0,0,.4);overflow:hidden;position:relative"><div class="msheet" id="acPvSh" style="width:${g.iw}px;transform:scale(${sc});transform-origin:top right;position:absolute;right:0;top:0;background:#fff;padding:0">${html}</div></div><div style="color:#ddd;font-size:12px;margin-top:8px;text-align:center">عيّنة لشكل الورقة: النصوص مؤقتة، والأسئلة الحقيقية تُولَّد بعد الضغط على «إعداد الاختبار».</div></div>`;
-  document.body.appendChild(ov);
-  const sh = ov.querySelector('#acPvSh'); ov.querySelector('#acPvBox').style.height = Math.round(sh.offsetHeight * sc) + 'px';
-  ov.querySelector('#acPvX').onclick = () => ov.remove();
+  const c = acCur(); const sum = c ? acSum(c.m) : 0;
+  return skelModal(c && sum !== c.tot ? ' — المجموع ' + ARD(sum) + ' من ' + ARD(c.tot) : '', html, '<div class="msheet">', 'one');
 }
 function covInit() {
   { const st = document.createElement('style'); st.textContent = COV_CSS; document.head.appendChild(st); }
@@ -2161,6 +2166,7 @@ function initUI() {
   $('copyBtn').onclick = $('pvCopy').onclick = copyExam;
   $('withKey').onchange = () => { $('pvKey').checked = $('withKey').checked; if ($('pv').classList.contains('open')) renderPreview(); };
   $('pvKey').onchange = () => { $('withKey').checked = $('pvKey').checked; renderPreview(); };
+  $('pvPages').onchange = () => { pgSet($('pvPages').value); renderPreview(); };
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('pv').classList.contains('open')) closePreview(); });
   if (loadDraft(lsGet(DRAFT_KEY))) { renderEditor(); formsUI(); showStep(2); toast('تم استرجاع آخر اختبار عملت عليه.'); }
   $('altBtn').onclick = (e) => { e.stopPropagation(); formMenu(); };
@@ -3409,7 +3415,7 @@ async function exportDOCX() {
   busyBtns(true);
   try {
     if (!window.docx) await loadScript('https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js');
-    const D = gzDocx(); const auto = isAuto();
+    const D = gzDocx(await dxLevel()); const auto = isAuto();
     await preloadDims([LOGO, ...exportForms().flatMap((f) => peItems(f).map((x) => x.img))]);
     const pe = isPEnF(EXAM);
     const build = pe ? peDocx : auto ? autoDocx : ministryDocx;
@@ -3429,6 +3435,33 @@ async function exportDOCX() {
 const FOOT_TXT = 'أُعدّ باستخدام «مِحَكّ» — ifahadenglish.github.io';
 function footPNG() { const c = document.createElement('canvas'); c.width = 900; c.height = 40; const x = c.getContext('2d'); x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#8a8a8a'; x.font = '22px Arial, sans-serif'; x.fillText(FOOT_TXT, 450, 21); return c.toDataURL('image/png'); }
 const A4W = 210 * 96 / 25.4; const A4H = 297 * 96 / 25.4;
+// ----- تحديد عدد الصفحات: ترتيب الورقة على صفحة أعرض قليلاً (سطور وخطوط ومسافات أصغر) حتى يتسع المحتوى -----
+const PG_LV = [[1, 0], [1, 1], [0.96, 1], [0.92, 1], [0.88, 1], [0.84, 1], [0.8, 1]]; // [التصغير، ضغط المسافات]: نضغط المسافات أولاً ثم نصغّر الخط
+const pgImgs = async (el) => { const ims = [...el.querySelectorAll('img')]; await Promise.race([Promise.all(ims.map((im) => (im.decode ? im.decode().catch(() => 0) : im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; })))), new Promise((r) => setTimeout(r, 3000))]); await new Promise((r) => setTimeout(r, 30)); };
+const pgCmp = (el, gz) => { const x = el && el.firstElementChild; if (x) x.classList.toggle('cmpx', !!gz.cmp); };
+let PGN = 0; try { PGN = +(localStorage.getItem('mihak_pgn') || 0) || 0; } catch {}
+const pgSet = (v) => { PGN = +v || 0; try { localStorage.setItem('mihak_pgn', String(PGN)); } catch {} };
+function pgGeom(g, z, cmp) { const iw = Math.round(g.iw / z); return { iw, pageH: Math.floor(2 * iw * (g.pageH / g.iw)) / 2, z: g.iw / iw, m: g.m, cmp: cmp || 0 }; }
+// make(gz) يرتّب الورقة بهذا المقاس ويعيد { n, ... }؛ نجرّب مقاسات أصغر تدريجياً حتى n ≤ N
+async function pgFit(g, N, make) {
+  let r = null;
+  for (const [z, cmp] of (N ? PG_LV : [[1, 0]])) { const gz = pgGeom(g, z, cmp); r = await make(gz); if (!r) return null; r.gz = gz; if (!N || r.n <= N) { r.ok = true; return r; } }
+  r.ok = false; return r;
+}
+const pgNote = (r, N) => (N && r && !r.ok ? ` — لا يتسع في ${N === 1 ? 'صفحة' : N === 2 ? 'صفحتين' : N + ' صفحات'} حتى بأصغر خط مقروء` : N && r && r.gz && r.gz.z < 1 ? ` — مضغوطة لتتسع (${Math.round(r.gz.z * 100)}٪)` : '');
+// صفحات المعاينة: كل صفحة منفصلة بإطارها
+function pgPagesHTML(inner, n, g, gz, extra) {
+  return Array.from({ length: n }, (_, i) => `<div class="pvp"><div class="pg"><div class="pgin" style="top:${g.m[0]}mm;left:${g.m[3]}mm;width:${g.iw}px;height:${g.pageH}px"><div style="position:absolute;left:0;top:0;width:${gz.iw}px;height:${gz.pageH}px;overflow:hidden;transform:scale(${gz.z});transform-origin:0 0"><div style="position:absolute;top:${-i * gz.pageH}px;left:0;width:${gz.iw}px">${inner}</div></div>${extra && extra(i) || ''}</div><div class="pgft">${FOOT_TXT}</div></div></div><div class="pvn">صفحة ${i + 1} من ${n}</div>`).join('');
+}
+// مستوى الضغط المناسب لعدد الصفحات المطلوب: نقيسه في عنصر القياس نفسه الذي تستخدمه المعاينة، فيتطابق PDF مع ما تراه
+async function pgPick(html, N) {
+  const g = pvGeom(); if (!N) return pgGeom(g, 1, 0);
+  const r = await pgFit(g, N, async (gz) => {
+    const meas = document.createElement('div'); meas.className = 'pvmeasure'; meas.style.width = gz.iw + 'px'; meas.innerHTML = html; pgCmp(meas, gz); document.body.appendChild(meas);
+    try { await pgImgs(meas); try { negFix(meas); } catch {} paginate(meas, gz.pageH); return { n: Math.max(1, Math.ceil((meas.scrollHeight - 24) / gz.pageH)) }; } finally { meas.remove(); }
+  });
+  return r ? r.gz : pgGeom(g, 1, 0);
+}
 function pvGeom() {
   const m = isMath() ? [10, 11, 10, 11] : isAuto() ? [6, 7, 6, 7] : [8, 8, 8, 8]; const mm = 96 / 25.4;
   const iw = Math.floor((210 - m[1] - m[3]) * mm); const ratio = (297 - m[0] - m[2]) / (210 - m[1] - m[3]);
@@ -3453,22 +3486,28 @@ async function renderPreview0() {
   const seq = ++PV_SEQ; const body = $('pvBody'); const g = pvGeom();
   body.innerHTML = '<div class="pvn" style="margin-top:30px">جارٍ ترتيب الصفحات…</div>'; $('pvCount').textContent = '';
   const html = isMath() ? `<div class="msheet${isPrim() ? ' prim' : ''}">${paperHTML($('pvKey').checked).replace(/class="pbreak keypage"/g, 'class="keypage"')}</div>` : `<div class="sheet exp${isAuto() ? ' auto' : ''}" dir="ltr">${arabicToImages(paperHTML($('pvKey').checked)).replace(/class="pbreak keypage"/g, 'class="keypage" style="break-before:auto;page-break-before:auto"')}</div>`;
-  const meas = document.createElement('div'); meas.className = 'pvmeasure'; meas.style.width = g.iw + 'px'; meas.innerHTML = html; document.body.appendChild(meas);
-  // لا ننتظر الصور أكثر من ٣ ثوانٍ (بعض متصفحات الجوال لا تُبلغ عن تحميل صور العنصر المخفي فتعلق المعاينة)
-  const imgs = [...meas.querySelectorAll('img')].map((im) => (im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; })));
-  await Promise.race([Promise.all(imgs), new Promise((r) => setTimeout(r, 3000))]);
-  if (seq !== PV_SEQ) { meas.remove(); return; }
-  try { negFix(meas); } catch (e) { console.error(e); }
-  paginate(meas, g.pageH);
-  // هامش صغير: عبارة الختام أسفل الصفحة لا تفتح صفحة فارغة
-  const n = Math.max(1, Math.ceil((meas.scrollHeight - 24) / g.pageH)); if (coverOn()) covFixPages(meas, n); const inner = meas.innerHTML; meas.remove();
-  body.innerHTML = Array.from({ length: n }, (_, i) => `<div class="pvp"><div class="pg"><div class="pgin" style="top:${g.m[0]}mm;left:${g.m[3]}mm;width:${g.iw}px;height:${g.pageH}px"><div style="position:absolute;top:${-i * g.pageH}px;left:0;width:${g.iw}px">${inner}</div>${isMath() && !(i === 0 && coverOn()) ? `<div class="pgfr${isPrim() ? ' dbl' : ''}"></div>` : ''}</div><div class="pgft">${FOOT_TXT}</div></div></div><div class="pvn">صفحة ${i + 1} من ${n}</div>`).join('');
-  $('pvCount').textContent = n === 1 ? 'صفحة واحدة' : n === 2 ? 'صفحتان' : n <= 10 ? `${n} صفحات` : `${n} صفحة`;
+  const N = PGN;
+  const fit = await pgFit(g, N, async (gz) => {
+    const meas = document.createElement('div'); meas.className = 'pvmeasure'; meas.style.width = gz.iw + 'px'; meas.innerHTML = html; pgCmp(meas, gz); document.body.appendChild(meas);
+    // لا ننتظر الصور أكثر من ٣ ثوانٍ (بعض متصفحات الجوال لا تُبلغ عن تحميل صور العنصر المخفي فتعلق المعاينة)
+    const imgs = [...meas.querySelectorAll('img')].map((im) => (im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; })));
+    await Promise.race([Promise.all(imgs), new Promise((r) => setTimeout(r, 3000))]);
+    if (seq !== PV_SEQ) { meas.remove(); return null; }
+    try { negFix(meas); } catch (e) { console.error(e); }
+    paginate(meas, gz.pageH);
+    // هامش صغير: عبارة الختام أسفل الصفحة لا تفتح صفحة فارغة
+    const n = Math.max(1, Math.ceil((meas.scrollHeight - 24) / gz.pageH)); if (coverOn()) covFixPages(meas, n); const inner = meas.innerHTML; meas.remove();
+    return { n, inner };
+  });
+  if (!fit) return;
+  const { n, inner, gz } = fit;
+  body.innerHTML = pgPagesHTML(inner, n, g, gz, (i) => (isMath() && !(i === 0 && coverOn()) ? `<div class="pgfr${isPrim() ? ' dbl' : ''}"></div>` : ''));
+  $('pvCount').textContent = (n === 1 ? 'صفحة واحدة' : n === 2 ? 'صفحتان' : n <= 10 ? `${n} صفحات` : `${n} صفحة`) + pgNote(fit, N);
   fitPreview();
 }
 function openPreview() {
   if (!EXAM) return;
-  $('pvKey').checked = $('withKey').checked;
+  $('pvKey').checked = $('withKey').checked; $('pvPages').value = String(PGN);
   $('pv').classList.add('open'); document.body.style.overflow = 'hidden'; navSync();
   setSteps(3);
   $('pvTitle').textContent = 'معاينة الملف' + (FORMS.length > 1 ? ' — ' + FORM_LABEL[fLetter(EXAM)] : '');
@@ -3568,6 +3607,7 @@ async function exportPDF() {
     if (!window.html2pdf) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');
     // فاصل صفحة نموذج الإجابة نضبطه بأنفسنا (مكتبة PDF تضيف صفحة فارغة إذا وقع الفاصل على حد الصفحة تماماً)
     const html = `<div class="sheet exp${isAuto() ? ' auto' : ''}" dir="ltr">${arabicToImages(exportHTML()).replace(/class="pbreak keypage"/g, 'class="keypage" style="break-before:auto;page-break-before:auto"')}</div>`;
+    const gp = await pgPick(html, PGN);
     const worker = window.html2pdf().set({
       margin: isAuto() ? [6, 7, 6, 7] : [8, 8, 8, 8], filename: fileBase() + '.pdf',
       image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0 },
@@ -3577,12 +3617,13 @@ async function exportPDF() {
     let needPages = 0;
     // نوحّد ارتفاع الصفحة مع تقطيع الصورة (scale=2) حتى لا يتراكم فرق نصف بكسل في كل صفحة
     await worker.then(() => { const ps = worker.prop.pageSize; ps.inner.px.height = Math.floor(2 * ps.inner.px.width * ps.inner.ratio) / 2; });
-    await worker.toContainer().get('container').then((c) => {
+    await worker.toContainer().get('container').then(async (c) => {
       // عرض الحاوية بعدد صحيح من البكسل = نفس العرض الذي تُقطَّع به الصفحات، فلا يتراكم انزياح بين الصفحات
-      c.style.width = worker.prop.pageSize.inner.px.width + 'px';
-      const pageH = worker.prop.pageSize.inner.px.height;
-      paginate(c, pageH);
-      needPages = Math.ceil((c.scrollHeight - 8) / pageH);
+      const w0 = worker.prop.pageSize.inner.px.width; const ratio = worker.prop.pageSize.inner.ratio;
+      { // تحديد عدد الصفحات: ضغط المسافات ثم عرض أكبر قليلاً (يُصغَّر الخط عند الإخراج)
+        pgCmp(c, gp); const Wv = gp.iw; c.style.width = Wv + 'px'; const pageH = Math.floor(2 * Wv * ratio) / 2;
+        await pgImgs(c); paginate(c, pageH); needPages = Math.ceil((c.scrollHeight - 8) / pageH);
+      }
       if (coverOn()) covFixPages(c, needPages);
     }).toPdf().get('pdf').then((pdf) => {
       // حذف أي صفحات فارغة زائدة في النهاية (عدد الصفحات الحقيقي من ارتفاع المحتوى)
@@ -3671,10 +3712,26 @@ const GZ = [[/عزيزي الطالب(?!ة)/g, 'عزيزتي الطالبة'], [
 const isFemF = (f) => !!(f && f.meta && f.meta.gender === 'f');
 const gz = (t) => (isFemF(EXAM) && typeof t === 'string' ? GZ.reduce((x, [a, b]) => x.replace(a, b), t) : t);
 // Word: نسخة من مكتبة docx يمر فيها كل نص بالتأنيث عند الحاجة
-function gzDocx() {
-  const D0 = window.docx; const B = D0.TextRun;
-  class GTextRun extends B { constructor(o) { super(typeof o === 'string' ? gz(o) : o && typeof o.text === 'string' ? { ...o, text: gz(o.text) } : o); } }
-  return Object.assign({}, D0, { TextRun: GTextRun });
+// lv: مستوى الضغط لتحديد عدد الصفحات (تقريبي في Word): نصغّر الخط والمسافات بنسبة المستوى
+async function dxLevel() {
+  if (!PGN) return null;
+  try {
+    const pt = exportParts()[0]; const h = withForm(pt.f, () => bodyOf(pt.ka));
+    const html = isMathF(pt.f) ? `<div class="msheet${isPrimF(pt.f) ? ' prim' : ''}">${h}</div>` : `<div class="sheet exp${isAuto() ? ' auto' : ''}" dir="ltr">${arabicToImages(h)}</div>`;
+    return await pgPick(html, PGN);
+  } catch (e) { console.error(e); return null; }
+}
+function gzDocx(lv) {
+  const D0 = window.docx; const B = D0.TextRun; const P0 = D0.Paragraph;
+  const z = lv && lv.z < 1 ? lv.z : 1; const cm = lv && lv.cmp ? 1 : 0; const sf = z * (cm ? 0.78 : 1); const lf = cm ? 0.92 : 1;
+  const sz = (o) => (o && typeof o.size === 'number' && z < 1 ? { ...o, size: Math.max(14, Math.round(o.size * z)) } : o);
+  class GTextRun extends B { constructor(o) { super(typeof o === 'string' ? gz(o) : o && typeof o.text === 'string' ? sz({ ...o, text: gz(o.text) }) : sz(o)); } }
+  const out = Object.assign({}, D0, { TextRun: GTextRun });
+  if (cm || z < 1) {
+    class GPara extends P0 { constructor(o) { if (o && o.spacing) { const sp = { ...o.spacing }; if (typeof sp.before === 'number') sp.before = Math.round(sp.before * sf); if (typeof sp.after === 'number') sp.after = Math.round(sp.after * sf); if (typeof sp.line === 'number' && sp.line > 240) sp.line = Math.max(240, Math.round(sp.line * lf)); o = { ...o, spacing: sp }; } super(o); } }
+    out.Paragraph = GPara;
+  }
+  return out;
 }
 
 // ===================== الإنجليزي الابتدائي (Top Goal): نموذجا الأسئلة الأولية =====================
@@ -5397,6 +5454,11 @@ const AR_SHEET_CSS = `
 .msheet .ado{margin:6px 0 8px;break-inside:avoid}.msheet .ado .ains{font-weight:700}.msheet .aln{border-bottom:1.2px dotted #000;height:30px;margin:0 6px}
 .msheet .ahand{text-align:center;font-size:20pt;font-weight:700;margin:6px 0 10px}
 .msheet .adict{line-height:2;font-size:13pt;padding:6px 10px}
+/* ضغط المسافات عند تحديد عدد الصفحات */
+.cmpx{line-height:1.38 !important}.cmpx .aln{height:21px !important}.cmpx .ahd,.cmpx .mqh,.cmpx .pqh{margin-top:5px !important;margin-bottom:4px !important}
+.cmpx table.mtf td,.cmpx table.ptf td{height:23px !important}.cmpx .pop{min-height:25px !important;padding:2px 4px !important}.cmpx .apas{line-height:1.5 !important;padding:4px 9px !important;margin-bottom:5px !important}
+.cmpx table.atb td{height:25px !important}.cmpx .pq,.cmpx .ado{margin-bottom:3px !important;margin-top:3px !important}.cmpx .ahand{margin:3px 0 5px !important}.cmpx .pfl{margin:4px 6px 6px !important;line-height:1.7 !important}
+.cmpx .pi{margin-top:0 !important;margin-bottom:0 !important}.cmpx .q{margin-top:6px !important}.cmpx .dots,.cmpx .xdl{height:20px !important}.cmpx table.xq td{padding-top:1px !important;padding-bottom:1px !important}
 .msheet .mreft{text-align:center;font-weight:800;font-size:14pt;margin:4px 0 8px}
 .msheet table.mrt{margin-top:6px}.msheet table.mrt th,.msheet table.mrt td{font-size:9.5pt;padding:3px 5px}.msheet table.mrt th{background:#eee}
 `;
@@ -6736,10 +6798,11 @@ async function mathPrint() {
     for (let pi = 0; pi < parts.length; pi++) {
       const pt = parts[pi];
       wrap.innerHTML = `<div class="pmeas" style="width:${g.iw}px;background:#fff"><div class="msheet${isPrimF(pt.f) ? ' prim' : ''}">${withForm(pt.f, () => gz(mathBody(pt.ka))).replace(/class="pbreak keypage"/g, 'class="keypage"')}</div></div>`;
-      await wait(); const m = wrap.firstElementChild; negFix(m); paginate(m, g.pageH);
-      const n = Math.max(1, Math.ceil((m.scrollHeight - 24) / g.pageH)); if (coverOn()) covFixPages(m, n);
+      await wait(); const m = wrap.firstElementChild; const gq = await pgPick(m.innerHTML, PGN); pgCmp(m, gq); m.style.width = gq.iw + 'px'; await pgImgs(m); negFix(m); paginate(m, gq.pageH);
+      const n = Math.max(1, Math.ceil((m.scrollHeight - 24) / gq.pageH));
+      if (coverOn()) covFixPages(m, n);
       for (let i = 0; i < n; i++) {
-        const strip = await window.html2canvas(m, { scale: SC, useCORS: true, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0, x: 0, y: i * g.pageH, width: g.iw, height: g.pageH, windowWidth: Math.max(window.innerWidth, g.iw + 40), windowHeight: Math.ceil(g.pageH * (n + 2)) });
+        const strip = await window.html2canvas(m, { scale: SC, useCORS: true, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0, x: 0, y: i * gq.pageH, width: gq.iw, height: gq.pageH, windowWidth: Math.max(window.innerWidth, gq.iw + 40), windowHeight: Math.ceil(gq.pageH * (n + 2)) });
         const pg = document.createElement('canvas'); pg.width = PW; pg.height = PH; const cx = pg.getContext('2d');
         cx.fillStyle = '#fff'; cx.fillRect(0, 0, PW, PH);
         const ox = Math.round(g.m[3] * mm * SC); const oy = Math.round(g.m[0] * mm * SC); const w = Math.round(g.iw * SC); const h = Math.round(g.pageH * SC);
@@ -6925,7 +6988,7 @@ async function mathExportDOCX() {
   busyBtns(true);
   try {
     if (!window.docx) await loadScript('https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js');
-    const D = gzDocx(); let kids = [];
+    const D = gzDocx(await dxLevel()); let kids = [];
     // الرسوم صورٌ في Word: نجهزها أولاً (بنفس مقاسات الورقة)
     const svgs = []; exportForms().forEach((f) => f.mcq.forEach((q) => { if (q.g) svgs.push(gSVG(q.g, { w: gW(q.g) })); (q.og || []).forEach((g) => svgs.push(gSVG(g, { w: gWo(g) }))); }));
     await Promise.all(exportForms().filter(isScF).flatMap((f) => scItems(f).filter((x) => x.kind === 'diag' && x.pic)).map((x) => scDiagPNG(scDiagSVG(x))));
