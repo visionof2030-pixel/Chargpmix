@@ -1568,7 +1568,7 @@ function gvFinish() {
     const m = (groupsForms[0] || EXAM).meta;
     if (bad) {
       $('gvDoneT').textContent = 'تعذّر إعداد الاختبار';
-      $('gvDoneSub').textContent = 'لم يكتمل الإعداد هذه المرة. تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى.';
+      $('gvDoneSub').textContent = 'لم يكتمل الإعداد هذه المرة. قد تكون خدمة الذكاء الاصطناعي مزدحمة أو بلغت حدّ الاستخدام، أو الاتصال ضعيف. انتظر قليلاً ثم حاول مرة أخرى.';
       $('gvWarn').hidden = true;
       $('gvEdit').innerHTML = '<i class="fas fa-arrow-right"></i> العودة للإعداد';
     } else {
