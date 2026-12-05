@@ -6772,7 +6772,7 @@ function mathBody(ka) {
   if (mtOf(m) === 'c3') h += '<div class="mgrid">';
   EXAM.essay.forEach((e, i) => {
     h += `<div class="mes"><div class="t">${EXAM.essay.length > 1 ? `( ${MLET[i] || ARD(i + 1)} ) ` : ''}${mHTML(e.q)} <small>( ${mDeg(e.mk)} )</small></div>${e.ex.length ? `<div class="ex">${e.ex.map(mHTML).join('<br>')}</div>` : ''}`;
-    if (ka) h += `<div class="mka st">${e.steps.map((s) => `${mHTML(s.t)} ← ${ARD(s.mk).replace('.', '٫').replace('٫٥', '½').replace(/^٠½$/, '½')} ${s.mk === 1 ? 'درجة' : ''}`).join('<br>')}</div>`;
+    if (ka) h += `<div class="mka st">${e.steps.map((s) => `${mHTML(s.t)} ← ${ARD(s.mk).replace('.', '٫')} ${s.mk === 1 ? 'درجة' : ''}`).join('<br>')}</div>`;
     else h += `<div class="sp${e.nl ? ' s' : ''}"></div>`;
     if (e.nl) h += `<div class="c">${numberLineSVG()}</div>`;
     h += '</div>';
