@@ -6288,7 +6288,7 @@ function mfix(s) {
 }
 // إلى HTML: الكسر \frac{a}{b} عمودي، الأس ^، والسالب يُكتب يسار العدد كما في الكتاب، والطرح «−»
 // المعادلات والعمليات (٥٦ ÷ ٤ = ١٤ ، ص = ٢س + ٤) تُكتب من اليسار إلى اليمين كما في الكتاب، فلا تنقلب في الصفحة العربية
-const MQ_T = String.raw`(?:<span class="fr">.*?</span></span>|<span class="ng">.*?</i></span>|<span class="rt">.*?</i></span>|<sup>[^<]*</sup>|[٠-٩]+(?:٫[٠-٩]+)?|(?<![A-Za-zء-ي])[س-يa-zA-Z](?![A-Za-zء-ي])|[=≤≥≠≈÷×+−\-٪%()|:]|&lt;|&gt;)`;
+const MQ_T = String.raw`(?:<span class="fr">.*?</span></span>|<span class="ng">.*?</i></span>|<span class="rt">.*?</i></span>|<sup>[^<]*</sup>|[²³¹⁰⁴-⁹]|[٠-٩]+(?:٫[٠-٩]+)?|(?<![A-Za-zء-ي])[س-يa-zA-Z](?![A-Za-zء-ي])|[=≤≥≠≈÷×+−\-٪%()|:]|&lt;|&gt;)`;
 const MQ_RE = new RegExp(`${MQ_T}(?:[ \u00a0]*${MQ_T})*`, 'g');
 function mWrapLTR(h) {
   // الأقواس غير المتوازنة على طرفي المعادلة (مثل «٣٨ = ٤٩ − ١١ (السباحة فقط)») تبقى خارج الفقاعة اليسارية حتى لا ينفصل القوس عن قرينه
@@ -7943,7 +7943,7 @@ const MATH_SHEET_CSS = `
 .msheet .fr,.mpv .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;font-size:.92em;margin:0 2px}
 .msheet .fr span:first-child,.mpv .fr span:first-child{border-bottom:1.3px solid currentColor;padding:0 3px}
 .mpv .ng{display:inline-flex;flex-direction:row;direction:ltr;unicode-bidi:isolate;align-items:baseline}.mpv .ng .sg{font-style:normal}.mpv .ng .nb{direction:ltr;unicode-bidi:isolate}
-.msheet .mqx,.mpv .mqx{unicode-bidi:isolate-override;direction:ltr}
+.msheet .mqx,.mpv .mqx{unicode-bidi:isolate;direction:rtl}
 .msheet .ngf,.mpv .ngf{align-items:center}
 .msheet .ngi,.mpv .ngi{font-weight:inherit;display:inline-flex;direction:ltr;unicode-bidi:isolate}.msheet .ngi .sg,.mpv .ngi .sg{font-style:normal}
 .msheet .rt .rk,.mpv .rt .rk{font-style:normal;display:inline-block;transform:scaleX(-1);margin-right:-1px;line-height:1.25}
