@@ -3199,11 +3199,14 @@ function fitPreview() {
   body.querySelectorAll('.pvp').forEach((pp) => { pp.style.width = Math.round(A4W * s) + 'px'; pp.style.height = Math.round(A4H * s) + 'px'; pp.firstElementChild.style.transform = s < 1 ? `scale(${s})` : ''; });
 }
 let PV_SEQ = 0;
-async function renderPreview() {
+async function renderPreview(again) {
   try { await renderPreview0(); } catch (e) {
     console.error(e); document.querySelectorAll('.pvmeasure').forEach((x) => x.remove());
-    $('pvBody').innerHTML = '<div class="pvn" style="margin-top:30px">تعذّر عرض المعاينة. <button type="button" class="btn sec" id="pvRetry" style="margin-top:10px">إعادة المحاولة</button><br><small>ويمكنك التنزيل مباشرة بزر PDF أو Word.</small></div>';
-    $('pvRetry').onclick = renderPreview;
+    // محاولة ثانية تلقائية (أحياناً يفشل أول ترتيب على الجوال بسبب الذاكرة أو تأخر الخطوط)
+    if (again !== 'retry') { await new Promise((r) => setTimeout(r, 700)); return renderPreview('retry'); }
+    const why = String((e && (e.message || e)) || '').replace(/[<>&]/g, '').slice(0, 160);
+    $('pvBody').innerHTML = '<div class="pvn" style="margin-top:30px">تعذّر عرض المعاينة. <button type="button" class="btn sec" id="pvRetry" style="margin-top:10px">إعادة المحاولة</button><br><small>ويمكنك التنزيل مباشرة بزر PDF أو Word.</small><br><small dir="ltr" style="opacity:.7">' + why + '</small></div>';
+    $('pvRetry').onclick = () => renderPreview();
   }
 }
 async function renderPreview0() {
