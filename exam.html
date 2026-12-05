@@ -1082,6 +1082,12 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
             <div id="ecSum" class="mcsum"></div>
             <button type="button" class="btn sec" id="ecPv" style="margin-top:8px"><i class="fas fa-file-lines"></i> معاينة شكل الورقة</button>
           </div>
+          <div id="acnt" hidden style="grid-column:1/-1"><div class="lbl2">توزيع الدرجات على المهارات <small class="muted" id="acTitle"></small></div>
+            <div id="acRows"></div>
+            <div class="muted" style="font-size:12.5px;margin-top:6px">درجة لكل فقرة؛ المجموع ثابت. اجعل المهارة صفراً لحذفها (فهم المقروء يبقى فقرة واحدة على الأقل).</div>
+            <div id="acSum" class="mcsum"></div>
+            <button type="button" class="btn sec" id="acPv" style="margin-top:8px"><i class="fas fa-file-lines"></i> معاينة شكل الورقة</button>
+          </div>
           <div id="cmodeBox"><div class="lbl2">نوع سؤال التعبير</div><div class="seg" id="cmode"><button data-v="guided" class="on">أسئلة موجّهة</button><button data-v="wordbox">إكمال من صندوق كلمات</button></div></div>
         </div>
       </div>
@@ -1696,7 +1702,7 @@ function prefs() {
     diff: document.querySelector('#diff .on')?.dataset.v || 'medium', cmode: document.querySelector('#cmode .on')?.dataset.v || 'guided',
     tmpl: ((v) => (v === 'autoL' ? 'auto' : v))(document.querySelector('#tmpl .on')?.dataset.v || 'ministry'), bigHead: document.querySelector('#tmpl .on')?.dataset.v === 'autoL', gcount: +(document.querySelector('#gcount .on')?.dataset.v || 9),
     forms: ['A', ...['B', 'C', 'D'].filter((l) => $('f' + l)?.checked)], twoForms: !!$('fB')?.checked, gender: document.querySelector('#gender .on')?.dataset.v || 'm', gman: !!($('gender') && $('gender').dataset.man === '1'),
-    period: document.querySelector('#ptype .on')?.dataset.v || '', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), eg: ECS.g, es: ECS.s, ev: ECS.v, er: ECS.r, ew: ECS.w ? 1 : 0, mmc: MCcur().mc, mtf: MCcur().tf, mess: MCcur().es, smc: SCcur().mc, stf2: SCcur().tf, ses: SCcur().es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sdiag: !$('sdiag') || $('sdiag').checked, spic: !$('spic') || $('spic').checked, model: document.querySelector('#amodel .on')?.dataset.v || 'A',
+    period: document.querySelector('#ptype .on')?.dataset.v || '', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), acm: ACS[acKeyDom()] ? { ...ACS[acKeyDom()] } : null, eg: ECS.g, es: ECS.s, ev: ECS.v, er: ECS.r, ew: ECS.w ? 1 : 0, mmc: MCcur().mc, mtf: MCcur().tf, mess: MCcur().es, smc: SCcur().mc, stf2: SCcur().tf, ses: SCcur().es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sdiag: !$('sdiag') || $('sdiag').checked, spic: !$('spic') || $('spic').checked, model: document.querySelector('#amodel .on')?.dataset.v || 'A',
   };
 }
 function termUnits(g, t) { const b = C[g]; const r = b.terms[t] || b.terms[1]; const [a, z] = r; return b.units.filter((u) => u.u >= a && u.u <= z); }
@@ -1998,6 +2004,40 @@ function ecPreviewModal() {
   const sh = ov.querySelector('#ecPvSh'); ov.querySelector('#ecPvBox').style.height = Math.round(sh.offsetHeight * sc) + 'px';
   ov.querySelector('#ecPvX').onclick = () => ov.remove();
 }
+
+// ----- عدّادات لغتي ومعاينة شكل الورقة -----
+function acntUI() {
+  const box = $('acnt'); if (!box) return;
+  const p = prefs(); const on = acOn(p) && !!aspec0({ ...p, acm: null }); box.hidden = !on; if (!on) return;
+  const c = acCur(); if (!c) { box.hidden = true; return; }
+  $('acTitle').textContent = `(المجموع ${ARD(c.tot)} درجة)`;
+  $('acRows').innerHTML = Object.keys(c.base.comps).map((k) => `<div class="mcrow"><span>${esc(AR_COMP[k])}</span><span class="mcst"><button type="button" data-k="${k}" data-d="-1">−</button><b>${ARD(c.m[k])}</b><button type="button" data-k="${k}" data-d="1">+</button></span></div>`).join('');
+  const sum = acSum(c.m); const d = Math.abs(c.tot - sum); const el = $('acSum'); const ok = sum === c.tot;
+  el.className = 'mcsum ' + (ok ? 'ok' : 'no');
+  el.textContent = ok ? `المجموع ${ARD(sum)} / ${ARD(c.tot)} ✓` : sum < c.tot ? `المجموع ${ARD(sum)} / ${ARD(c.tot)} — أضف ${ARD(d)} ${d === 1 ? 'درجة' : 'درجات'}` : `المجموع ${ARD(sum)} / ${ARD(c.tot)} — زاد ${ARD(d)} ${d === 1 ? 'درجة' : 'درجات'}، احذف بعض الفقرات`;
+}
+function acntInit() {
+  const box = $('acnt'); if (!box) return;
+  box.addEventListener('click', (e) => { const b = e.target.closest('.mcst button'); if (!b) return; const c = acCur(); if (!c) return; const k = b.dataset.k; c.m[k] = Math.max(k === 'read' ? 1 : 0, Math.min(c.tot, c.m[k] + (+b.dataset.d))); savePrefs(); });
+  $('acPv').onclick = acPreviewModal; setTimeout(acntUI, 0);
+  for (const id of ['subjSel', 'amodel', 'ptype']) $(id)?.addEventListener('click', () => setTimeout(acntUI, 0));
+  for (const id of ['subjSel', 'agrade', 'term']) $(id)?.addEventListener('change', () => setTimeout(acntUI, 0));
+}
+const acOk = (p) => { if (!acOn(p) || !p.acm) return true; return acSum(p.acm) === perTot(p); };
+function acPreviewModal() {
+  const p = prefs(); const ph = '…………………………………………'; let ex;
+  try { ex = arNewExam(p, 'A'); } catch (e) { console.error(e); toast('تعذّر عرض معاينة الشكل.'); return; }
+  const fx = { mcq: (it) => { it.stem = 'نص السؤال يظهر هنا ' + ph; it.options = ['الخيار الأول', 'الخيار الثاني', 'الخيار الثالث', 'الخيار الرابع'].slice(0, it.nopts || 4); it.ans = 0; }, tf: (it) => { it.s = 'نص العبارة يظهر هنا ' + ph; it.ans = true; }, do: (it) => { it.s = 'الجملة تظهر هنا ' + ph.slice(0, 12); it.ins = 'المطلوب'; it.answer = ''; }, hand: (it) => { it.s = 'عبارة الخط تظهر هنا'; }, dict: (it) => { it.text = ''; } };
+  ex.ar.Q.forEach((q) => q.parts.forEach((pt) => { if (pt.kind === 'read') { pt.title = 'عنوان النص'; pt.paras = ['يظهر نص القراءة هنا بعد التوليد. ' + ph + ph]; } pt.items.forEach((it) => { (fx[it.kind] || (() => {}))(it); }); }));
+  let html = ''; try { html = withForm(ex, () => arBody(false)); } catch (e) { console.error(e); toast('تعذّر عرض معاينة الشكل.'); return; }
+  const g = pvGeom(); const ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(20,25,20,.75);overflow:auto;padding:12px;direction:rtl';
+  const sc = Math.min(1, (Math.min(window.innerWidth, 820) - 40) / g.iw); const c = acCur(); const sum = c ? acSum(c.m) : 0;
+  ov.innerHTML = `<div style="max-width:860px;margin:0 auto"><div style="display:flex;justify-content:space-between;align-items:center;color:#fff;margin-bottom:8px"><b>معاينة شكل الورقة${c && sum !== c.tot ? ' — المجموع ' + ARD(sum) + ' من ' + ARD(c.tot) : ''}</b><button type="button" class="btn" id="acPvX">إغلاق</button></div><div id="acPvBox" style="width:${Math.round(g.iw * sc)}px;margin:0 auto;background:#fff;box-shadow:0 4px 30px rgba(0,0,0,.4);overflow:hidden;position:relative"><div class="msheet" id="acPvSh" style="width:${g.iw}px;transform:scale(${sc});transform-origin:top right;position:absolute;right:0;top:0;background:#fff;padding:0">${html}</div></div><div style="color:#ddd;font-size:12px;margin-top:8px;text-align:center">عيّنة لشكل الورقة: النصوص مؤقتة، والأسئلة الحقيقية تُولَّد بعد الضغط على «إعداد الاختبار».</div></div>`;
+  document.body.appendChild(ov);
+  const sh = ov.querySelector('#acPvSh'); ov.querySelector('#acPvBox').style.height = Math.round(sh.offsetHeight * sc) + 'px';
+  ov.querySelector('#acPvX').onclick = () => ov.remove();
+}
 function covInit() {
   { const st = document.createElement('style'); st.textContent = COV_CSS; document.head.appendChild(st); }
   covUI();
@@ -2089,7 +2129,8 @@ function initUI() {
   genderAuto();
   $('diff').innerHTML = LEVELS.map(([v, n], i) => `<button data-v="${v}"${v === 'medium' ? ' class="on"' : ''}><span class="bars">${[0, 1, 2, 3, 4, 5].map((j) => `<i class="${j <= i ? 'f' : ''}" style="height:${4 + j * 2}px"></i>`).join('')}</span>${n}</button>`).join('');
   if (sp.mmc != null) { const md = mcModeOf(sp.subject, sp.mgrade, perOf(sp), sp.mtmpl); const c = MCS[md]; if (c && sp.mmc >= 1 && sp.mtf >= 0 && Object.prototype.hasOwnProperty.call(MC_ES[md], sp.mess)) { c.mc = +sp.mmc; c.tf = +sp.mtf; c.es = +sp.mess; } }
-  mcntInit(); scntInit(); ecntInit();
+  mcntInit(); scntInit(); ecntInit(); acntInit();
+  if (sp.acm && sp.agrade) { try { ACS[`${sp.agrade}-${sp.term}-${sp.period || 'f'}`] = { ...sp.acm }; } catch {} }
   if (sp.eg != null && sp.ew != null) { for (const k of ['g', 's', 'v', 'r']) { const v = +sp['e' + k]; if (v >= 0 && v <= EC_MAX[k]) ECS[k] = v; } ECS.w = sp.ew ? 1 : 0; }
   if (sp.smc != null) { const md = scModeOf(sp.subject, sp.sgrade, perOf(sp), sp.stmpl); const c = SCS[md]; if (c && sp.smc >= 0 && sp.stf2 >= 0 && Object.prototype.hasOwnProperty.call(SC_ES[md], sp.ses)) { c.mc = +sp.smc; c.tf = +sp.stf2; c.es = +sp.ses; } }
   for (const id of ['diff', 'cmode', 'tmpl', 'gcount', 'mgraphs', 'mtmpl']) {
@@ -2125,7 +2166,7 @@ function initUI() {
   $('altBtn').onclick = (e) => { e.stopPropagation(); formMenu(); };
   $('formTabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setForm(+b.dataset.i); });
 }
-function savePrefs() { lsSet(PREF_KEY, prefs()); diffUI(); try { mcntUI(); scntUI(); ecntUI(); } catch (e) { console.error(e); } }
+function savePrefs() { lsSet(PREF_KEY, prefs()); diffUI(); try { mcntUI(); scntUI(); ecntUI(); acntUI(); } catch (e) { console.error(e); } }
 const DIFF_HINT = { veasy: 'جمل قصيرة جداً وكلمات مألوفة ومشتتات واضحة، ونص قراءة نحو ٧٠ كلمة.', easy: 'جمل قصيرة ومشتتات واضحة، ونص قراءة نحو ٩٠ كلمة.', medium: 'مستوى نهاية الفصل المعتاد، ونص قراءة نحو ١٢٠ كلمة.', mhard: 'جمل أطول ومشتتات قريبة وسؤال استنتاج، ونص نحو ١٤٠ كلمة.', hard: 'جمل مركّبة ومشتتات قريبة جداً واستنتاج ومعنى من السياق، ونص نحو ١٦٠ كلمة.', vhard: 'أصعب ما يسمح به المنهج: مشتتات من عائلة الكلمة نفسها واستنتاج وفكرة رئيسة، ونص نحو ١٨٠ كلمة.' };
 function diffUI() { const d = document.querySelector('#diff .on')?.dataset.v || 'medium'; if ($('simpleWrap')) $('simpleWrap').hidden = d !== 'veasy'; if ($('patBox')) { const on = d === 'veasy' && !!$('simpleMode').checked; $('patBox').hidden = !on; $('patBox').style.display = on ? 'flex' : 'none'; $('patCustom').hidden = $('patMcq').value !== 'custom'; } const h = $('diffNote') || Object.assign(document.createElement('div'), { id: 'diffNote', className: 'hint' }); h.textContent = DIFF_HINT[d] + ' والأسئلة كلها من المنهج في كل المستويات.'; $('diff').after(h); }
 function tmplUI() {
@@ -4746,7 +4787,7 @@ const isAr = () => (EXAM ? isArF(EXAM) : prefs().subject === 'ar');
 const aspecKey = (p) => `${p.agrade}-${p.term}`;
 // الفتري: درجات المكوّنات تُقلَّص إلى ٢٠ بأكبر باقٍ (مع بقاء درجة واحدة على الأقل لكل مكوّن)
 const AR_PER_CACHE = {};
-const aspecOf = (p) => {
+const aspec0 = (p) => {
   const b = AR_SPECS[aspecKey(p)] || null; if (!b || !perOf(p)) return b;
   const k = aspecKey(p); if (AR_PER_CACHE[k]) return AR_PER_CACHE[k];
   const cs = Object.keys(b.comps); const tot = cs.reduce((a, c) => a + b.comps[c].mk, 0); const raw = cs.map((c) => (b.comps[c].mk * 20) / tot);
@@ -4756,6 +4797,13 @@ const aspecOf = (p) => {
   const comps = {}; cs.forEach((c, i) => { comps[c] = { ...b.comps[c], mk: v[i] }; });
   return (AR_PER_CACHE[k] = { ...b, comps });
 };
+// عدّادات لغتي: يعدّل المعلم درجات المكوّنات (درجة لكل فقرة) والمجموع ثابت؛ النماذج تبني أسئلتها من هذه الدرجات
+const ACS = {};
+const acKeyDom = () => `${$('agrade') ? $('agrade').value : ''}-${$('term') ? $('term').value : ''}-${document.querySelector('#ptype .on')?.dataset.v || 'f'}`;
+const acOn = (p) => !!p && p.subject === 'ar' && !/^p/.test(p.agrade || '') && ['A', 'T'].includes(arModelOf(p));
+const aspecOf = (p) => { const b = aspec0(p); if (!b || !p.acm || !acOn(p)) return b; const comps = {}; for (const c of Object.keys(b.comps)) comps[c] = { ...b.comps[c], mk: c in p.acm ? +p.acm[c] : b.comps[c].mk }; return { ...b, comps }; };
+const acSum = (m) => Object.values(m).reduce((a, x) => a + (+x), 0);
+const acCur = () => { const p = prefs(); const b = aspec0({ ...p, acm: null }); if (!b) return null; const k = acKeyDom(); if (!ACS[k]) ACS[k] = Object.fromEntries(Object.keys(b.comps).map((c) => [c, b.comps[c].mk])); return { m: ACS[k], base: b, tot: perTot(p) }; };
 const arSubjName = (g) => (/^m/.test(g) ? 'لغتي الخالدة' : /^g/.test(g) ? 'لغتي الجميلة' : 'لغتي');
 const ASECS = ['aread', 'alang', 'aext', 'areview'];
 Object.assign(SEC_META, {
@@ -5031,6 +5079,7 @@ const arAvoid = (forms) => ({ read: forms.map((F) => (F.ar && F.ar.Q[0] && F.ar.
 async function arGenerate() {
   const p = prefs();
   if (!aspecOf(p)) { toast('لا يتوفر جدول مواصفات لهذا الصف والفصل بعد'); return; }
+  if (!acOk(p)) { const c = acCur(); toast('مجموع الدرجات ' + ARD(c ? acSum(c.m) : 0) + ' وليس ' + ARD(perTot(p)) + ': عدّل درجات المهارات أولاً.', 5000); return; }
   savePrefs();
   await divLoad('a:' + aspecKey(p));
   const ex = arNewExam(p, 'A');
