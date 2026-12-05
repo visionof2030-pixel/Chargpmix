@@ -6389,7 +6389,7 @@ function mathBody(ka) {
   EXAM.mcq.forEach((q, i) => {
     const long = !q.og && q.options.some((o) => mText(o).length > 22);
     h += q.g ? (gWide(q.g) ? `<table class="mq"><tr><td class="st" colspan="4">${ARD(i + 1)}/ ${mHTML(q.q)}<div class="og">${gSVG(q.g, { w: Math.round(gW(q.g) * gs) })}</div></td></tr>` : `<table class="mq"><tr><td class="st" colspan="${long ? 1 : 3}">${ARD(i + 1)}/ ${mHTML(q.q)}</td><td class="gc">${gSVG(q.g, { w: Math.round(gW(q.g) * gs) })}</td></tr>`) : `<table class="mq"><tr><td class="st" colspan="${long ? 2 : 4}">${ARD(i + 1)}/ ${mHTML(q.q)}</td></tr>`;
-    const cell = (j) => `<td class="o${ka && q.ans === j ? ' ok' : ''}"><b>${MLET[j]})</b> ${mHTML(q.options[j])}${q.og ? `<div class="og">${gSVG(q.og[j], { w: Math.round(gWo(q.og[j]) * gs) })}</div>` : ''}</td>`;
+    const cell = (j) => `<td class="o${ka && q.ans === j ? ' ok' : ''}"><b class="ol" style="unicode-bidi:isolate;direction:rtl">${MLET[j]})</b> <span class="oc" style="unicode-bidi:isolate">${mHTML(q.options[j])}</span>${q.og ? `<div class="og">${gSVG(q.og[j], { w: Math.round(gWo(q.og[j]) * gs) })}</div>` : ''}</td>`;
     h += long ? `<tr>${cell(0)}${cell(1)}</tr><tr>${cell(2)}${cell(3)}</tr>` : `<tr>${[0, 1, 2, 3].map(cell).join('')}</tr>`;
     h += '</table>';
   });
@@ -6436,7 +6436,7 @@ function mathBody(ka) {
 // المرجعية: جدول المواصفات (المطلوب والمحقق) ومصدر كل فقرة (الدرس والصفحة والهدف والمستوى)
 function mathReference() {
   const f = EXAM; const s = MATH_SPECS[mspecKey(f.meta)]; const chs = s.chapters.filter((c) => f.meta.chs.includes(c.n));
-  const all = [...f.mcq.map((x, i) => ({ ...x, no: `س١ - ${ARD(i + 1)}`, a: `${MLET[x.ans]}) ${mHTML(x.options[x.ans])}` })), ...(f.mt || []).map((x, i) => ({ ...x, no: `${mQNo(f, 'mt')} - ${ARD(i + 1)}`, a: `${mMatchLet(f, i)}) ${mHTML(x.b)}` })), ...f.tf.map((x, i) => ({ ...x, no: `${isPrimF(f) ? 'س٢' : mQNo(f, 'tf')} - ${ARD(i + 1)}`, a: x.ans ? '✓' : '✗' })), ...f.essay.map((x, i) => ({ ...x, no: isPrimF(f) ? ({ fill: 'أكمل', calc: x.op === '+' ? 'جمع رأسي' : 'طرح رأسي', word: 'مسألة' }[x.kind] || '') + ' ' + ARD(i + 1) : `${mQNo(f, 'essay')} - ${MLET[i] || ARD(i + 1)}`, a: x.kind === 'calc' || x.kind === 'word' ? ARD(`${x.a} ${x.op === '+' ? '+' : '−'} ${x.b} = ${x.answer}`) : mHTML(x.answer ?? '—') }))];
+  const all = [...f.mcq.map((x, i) => ({ ...x, no: `س١ - ${ARD(i + 1)}`, a: `<span style="unicode-bidi:isolate;direction:rtl">${MLET[x.ans]})</span> <span style="unicode-bidi:isolate">${mHTML(x.options[x.ans])}</span>` })), ...(f.mt || []).map((x, i) => ({ ...x, no: `${mQNo(f, 'mt')} - ${ARD(i + 1)}`, a: `${mMatchLet(f, i)}) ${mHTML(x.b)}` })), ...f.tf.map((x, i) => ({ ...x, no: `${isPrimF(f) ? 'س٢' : mQNo(f, 'tf')} - ${ARD(i + 1)}`, a: x.ans ? '✓' : '✗' })), ...f.essay.map((x, i) => ({ ...x, no: isPrimF(f) ? ({ fill: 'أكمل', calc: x.op === '+' ? 'جمع رأسي' : 'طرح رأسي', word: 'مسألة' }[x.kind] || '') + ' ' + ARD(i + 1) : `${mQNo(f, 'essay')} - ${MLET[i] || ARD(i + 1)}`, a: x.kind === 'calc' || x.kind === 'word' ? ARD(`${x.a} ${x.op === '+' ? '+' : '−'} ${x.b} = ${x.answer}`) : mHTML(x.answer ?? '—') }))];
   const act = {}; all.forEach((it) => { act[it.ch + it.lv] = (act[it.ch + it.lv] || 0) + it.mk; });
   const req = {}; (f.bp && f.bp.cells || []).forEach((x) => { req[x.ch + x.lv] = x.req; });
   const fx = (x) => ARD((x || 0).toFixed(2)).replace('.', '٫');
