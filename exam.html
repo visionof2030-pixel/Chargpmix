@@ -2117,18 +2117,26 @@ function buildBlueprint(units, p, exclude) {
 
 // ===================== التوليد =====================
 // طلب التوليد: إن فشل (رد غير صالح أو انقطاع) نعيده فوراً — كل محاولة يبدأها الخادم بمفتاح مختلف
-async function genInvoke(body, tries = 3) {
+// حدّ للطلبات المتزامنة: إرسال عشرات الطلبات دفعة واحدة يتجاوز حدّ الدقيقة عند مزوّد الذكاء الاصطناعي (429) فتفشل كلها
+const GEN_Q = { n: 0, w: [], max: 8 };
+function genSlot() { return new Promise((res) => { const go = () => { GEN_Q.n++; res(() => { GEN_Q.n--; const nx = GEN_Q.w.shift(); if (nx) nx(); }); }; GEN_Q.n < GEN_Q.max ? go() : GEN_Q.w.push(go); }); }
+async function genInvoke(body, tries = 4) {
   { const P = prefs(); if (body && body.ctx && P.simple && P.pat && P.pat.tf) body.ctx.tfAlt = true; }
   let last = null;
   for (let a = 0; a < tries; a++) {
+    if (a) await new Promise((r) => setTimeout(r, 1500 * a + Math.random() * 1500)); // مهلة قصيرة قبل الإعادة
+    const rel = await genSlot(); let rr;
+    try {
     // إن تأخّر الرد أكثر من ٢٠ ثانية (مفتاح بطيء) نرسل نسخة ثانية معاً ونأخذ أسرع رد ناجح؛ الجودة نفسها
     const call = () => sb.functions.invoke('exam-generate', { body });
-    const { data, error } = await new Promise((res) => {
+    rr = await new Promise((res) => {
       let n = 1; let done = false; let lastR = null;
       const fin = (r) => { n--; if (done) return; if (!r.error && r.data && !r.data.failed) { done = true; clearTimeout(tm); res(r); } else { lastR = r; if (n <= 0) { done = true; clearTimeout(tm); res(lastR); } } };
       const tm = setTimeout(() => { if (!done) { n++; call().then(fin, (e) => fin({ error: e, data: null })); } }, 20000);
       call().then(fin, (e) => fin({ error: e, data: null }));
     });
+    } finally { rel(); }
+    const { data, error } = rr;
     if (error) {
       let code = ''; try { const j = await error.context.json(); code = j.code || j.detail || ''; } catch {}
       if (code === 'forbidden' || code === 'auth') throw new Error(code === 'forbidden' ? 'غير مسموح' : 'انتهت الجلسة — سجّل الدخول من جديد');
