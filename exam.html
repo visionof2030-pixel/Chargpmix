@@ -1027,7 +1027,8 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
           <div id="mcnt" hidden style="margin-top:14px"><div class="lbl2">توزيع الأسئلة <small class="muted" id="mcTitle">(المجموع ٢٠ درجة)</small></div>
             <div class="mcrow"><span>اختيار من متعدد <small class="muted">(درجة لكل فقرة)</small></span><span class="mcst"><button type="button" data-k="mc" data-d="-1">−</button><b id="mcV_mc">10</b><button type="button" data-k="mc" data-d="1">+</button></span></div>
             <div class="mcrow"><span>صح وخطأ <small class="muted">(درجة لكل فقرة)</small></span><span class="mcst"><button type="button" data-k="tf" data-d="-1">−</button><b id="mcV_tf">5</b><button type="button" data-k="tf" data-d="1">+</button></span></div>
-            <div class="mcrow"><span>السؤال المقالي <small class="muted">(درجاته)</small></span><select id="mcEs"><option value="5">٥ درجات (٣ + ٢)</option><option value="3">٣ درجات</option><option value="2">درجتان</option><option value="0">بدون مقالي</option></select></div>
+            <div class="mcrow" id="mcEsRow"><span>السؤال المقالي <small class="muted">(درجاته)</small></span><select id="mcEs"><option value="5">٥ درجات (٣ + ٢)</option><option value="3">٣ درجات</option><option value="2">درجتان</option><option value="0">بدون مقالي</option></select></div>
+            <div class="muted" id="mcFix" hidden style="font-size:12.5px;margin-top:6px"></div>
             <div id="mcSum" class="mcsum"></div>
             <button type="button" class="btn sec" id="mcPv" style="margin-top:8px"><i class="fas fa-file-lines"></i> معاينة شكل الورقة</button>
           </div>
@@ -1656,14 +1657,16 @@ function showStep(n) {
 
 // ===================== الإعدادات =====================
 // توزيع أسئلة اختبار رياضيات المتوسط (الفترة ٢٠ درجة · النهائي ٤٠ درجة): عدد فقرات الاختيار والصح والخطأ ودرجات المقالي
-const MCS = { per: { mc: 10, tf: 5, es: 5 }, std: { mc: 20, tf: 10, es: 10 } };
-const MC_ES = { per: { 5: [3, 2], 3: [3], 2: [2], 0: [] }, std: { 10: [3, 3, 2, 2], 8: [3, 3, 2], 6: [3, 3], 5: [3, 2], 3: [3], 0: [] } };
-const MC_TOT = { per: 20, std: 40 };
-const mcModeOf = (subj, grade, per, tm) => (subj === 'math' && /^m\d/.test(grade || '') ? (per ? 'per' : (tm || 'std') === 'std' ? 'std' : '') : '');
+const MCS = { per: { mc: 10, tf: 5, es: 5 }, std: { mc: 20, tf: 10, es: 10 }, pper: { mc: 8, tf: 2, es: 0 }, pstd: { mc: 15, tf: 3, es: 0 } };
+const MC_FIXP = { pper: 6, pstd: 18 }; // الابتدائي: الجمع والطرح الرأسي + المسألة اللفظية ثابتان، و«أكمل» يأخذ الباقي (درجتان لكل فقرة)
+const MC_ES = { pper: { 0: [] }, pstd: { 0: [] }, per: { 5: [3, 2], 3: [3], 2: [2], 0: [] }, std: { 10: [3, 3, 2, 2], 8: [3, 3, 2], 6: [3, 3], 5: [3, 2], 3: [3], 0: [] } };
+const MC_TOT = { per: 20, std: 40, pper: 20, pstd: 40 };
+const mcModeOf = (subj, grade, per, tm) => (subj === 'math' && /^p\d/.test(grade || '') ? (per ? 'pper' : 'pstd') : subj === 'math' && /^m\d/.test(grade || '') ? (per ? 'per' : (tm || 'std') === 'std' ? 'std' : '') : '');
 const mcMode = () => mcModeOf(document.querySelector('#subj .on')?.dataset.v, $('mgrade') ? $('mgrade').value : '', document.querySelector('#ptype .on')?.dataset.v, document.querySelector('#mtmpl .on')?.dataset.v);
 const MCcur = () => MCS[mcMode()] || MCS.per;
 const isMcnt = (p) => !!p && !!mcModeOf(p.subject, p.mgrade, perOf(p), p.mtmpl) && p.mtf != null && p.mess != null;
-const mcSum = () => { const c = MCcur(); return c.mc + c.tf + c.es; };
+const mcSum = () => { const c = MCcur(); return c.mc + c.tf + c.es + (MC_FIXP[mcMode()] || 0); };
+const mcKey = (p) => mcModeOf(p.subject, p.mgrade, perOf(p), p.mtmpl);
 // عدّادات العلوم: الفتري (٢٠) والنهائي «المتوسط — التصحيح الآلي» (٤٠): اختيار وصح وخطأ ومقالي، والبقية ثابتة (رسم/توصيل/مصطلحات)
 const SCS = { per: { mc: 6, tf: 4, es: 6 }, pprim: { mc: 7, tf: 4, es: 0 }, auto: { mc: 15, tf: 10, es: 5 } };
 const SC_ES = { per: { 6: [['compare', 2], ['explain', 2], ['define', 1], ['calc', 1]], 4: [['compare', 2], ['explain', 2]], 3: [['compare', 2], ['define', 1]], 2: [['explain', 2]], 0: [] }, pprim: { 0: [] }, auto: { 5: [['compare', 2], ['calc', 1], ['explain', 1], ['define', 1]], 3: [['compare', 2], ['define', 1]], 2: [['compare', 2]], 0: [] } };
@@ -1853,11 +1856,14 @@ function covPreviewModal() {
 function mcntUI() {
   const md = mcMode(); const box = $('mcnt'); if (!box) return;
   box.hidden = !md; if (!md) return;
-  const C = MCS[md]; const T = MC_TOT[md]; const esOpts = Object.keys(MC_ES[md]).map(Number).sort((a, b) => b - a);
+  const C = MCS[md]; const T = MC_TOT[md]; const esOpts = Object.keys(MC_ES[md]).map(Number).sort((a, b) => b - a); const PF = MC_FIXP[md];
+  if ($('mcEsRow')) $('mcEsRow').hidden = PF != null;
+  if ($('mcFix')) { $('mcFix').hidden = PF == null; if (PF != null) $('mcFix').textContent = `ثابت في النموذج: الجمع والطرح الرأسي والمسألة اللفظية (${ARD(PF)} درجات)، وما يتبقى يملؤه قسم «أكمل» (درجتان لكل فقرة).`; }
   $('mcTitle').textContent = `(المجموع ${ARD(T)} درجة)`;
   const sel = $('mcEs'); const sig = esOpts.join(',');
   if (sel.dataset.sig !== sig) { sel.dataset.sig = sig; sel.innerHTML = esOpts.map((v) => `<option value="${v}">${v === 0 ? 'بدون مقالي' : v === 2 ? 'درجتان' : ARD(v) + ' درجات (' + MC_ES[md][v].map(ARD).join(' + ') + ')'}</option>`).join(''); }
   $('mcV_mc').textContent = ARD(C.mc); $('mcV_tf').textContent = ARD(C.tf); sel.value = String(C.es);
+  if (PF != null) { const rem = T - C.mc - C.tf - PF; const el0 = $('mcSum'); const ok0 = rem >= 0 && rem % 2 === 0; el0.className = 'mcsum ' + (ok0 ? 'ok' : 'no'); el0.textContent = ok0 ? `المجموع ${ARD(T)} / ${ARD(T)} ✓ — قسم «أكمل»: ${rem / 2 === 0 ? 'بدون فقرات' : rem / 2 === 1 ? 'فقرة واحدة' : rem / 2 === 2 ? 'فقرتان' : ARD(rem / 2) + ' فقرات'} (${ARD(rem)} درجات)` : rem < 0 ? `زاد ${ARD(-rem)} درجات عن ${ARD(T)}، احذف بعض الفقرات` : `يتبقى ${ARD(rem)} درجات لقسم «أكمل» وهي فردية، زد أو انقص فقرة واحدة`; return; }
   const sum = C.mc + C.tf + C.es; const el = $('mcSum'); const ok = sum === T; const d = Math.abs(T - sum);
   el.className = 'mcsum ' + (ok ? 'ok' : 'no');
   el.textContent = ok ? `المجموع ${ARD(sum)} / ${ARD(T)} ✓` : sum < T ? `المجموع ${ARD(sum)} / ${ARD(T)} — أضف ${ARD(d)} ${d === 1 ? 'درجة' : 'درجات'} (فقرات اختيار أو صح وخطأ، لكل فقرة درجة)` : `المجموع ${ARD(sum)} / ${ARD(T)} — زاد ${ARD(d)} ${d === 1 ? 'درجة' : 'درجات'}، احذف بعض الفقرات`;
@@ -1870,20 +1876,21 @@ function mcntInit() {
   for (const id of ['subjSel', 'mgrade', 'ptype', 'mtmpl']) $(id)?.addEventListener('click', () => setTimeout(mcntUI, 0));
   for (const id of ['subjSel', 'mgrade']) $(id)?.addEventListener('change', () => setTimeout(mcntUI, 0));
 }
-const mcOk = (p) => !isMcnt(p) || (+p.mmc) + (+p.mtf) + (+p.mess) === MC_TOT[mtOf(p)];
+const mcOk = (p) => { if (!isMcnt(p)) return true; const k = mcKey(p); const r = MC_TOT[k] - (+p.mmc) - (+p.mtf) - (+p.mess) - (MC_FIXP[k] || 0); return MC_FIXP[k] != null ? r >= 0 && r % 2 === 0 : r === 0; };
 function mcPreviewModal() {
   const p = prefs(); const chs = selectedChapters(); const md = mcMode(); const C = MCcur(); const T = MC_TOT[md];
   const ph = '…………………………………………';
-  const ess = MC_ES[md][C.es] || [];
+  const ess = MC_ES[md][C.es] || []; const PF = MC_FIXP[md];
   const ex = { v: 1, subj: 'math', meta: { ...p, tmpl: 'math', chs: chs.map((c) => c.n), form: 'A' }, mcq: [], tf: [], essay: [], mt: [], bp: { custom: true } };
   for (let i = 0; i < C.mc; i++) ex.mcq.push({ kind: 'mcq', q: 'نص السؤال يظهر هنا ' + ph, options: ['الخيار الأول', 'الخيار الثاني', 'الخيار الثالث', 'الخيار الرابع'], ans: 0, mk: 1 });
   for (let i = 0; i < C.tf; i++) ex.tf.push({ kind: 'tf', s: 'نص العبارة يظهر هنا ' + ph, ans: true, mk: 1 });
   ess.forEach((mk) => ex.essay.push({ kind: 'essay', q: 'نص السؤال المقالي يظهر هنا ' + ph, ex: [], steps: [], mk }));
-  let html = ''; try { html = withForm(ex, () => mathBody(false)); } catch (e) { console.error(e); toast('تعذّر عرض معاينة الشكل.'); return; }
+  if (PF != null) { const nA = md === 'pper' ? 1 : 4; const rem = Math.max(0, T - C.mc - C.tf - PF); for (let i = 0; i < Math.floor(rem / 2); i++) ex.essay.push({ kind: 'fill', q: 'أكمل ... ' + ph.slice(0, 8), answer: '', mk: 2 }); for (const op of ['+', '-']) for (let i = 0; i < nA; i++) ex.essay.push({ kind: 'calc', op, a: op === '+' ? 25 : 48, b: op === '+' ? 13 : 16, answer: op === '+' ? 38 : 32, mk: md === 'pper' ? 2 : 2 }); ex.essay.push({ kind: 'word', q: 'مسألة لفظية تظهر هنا ' + ph, op: '+', a: 10, b: 5, answer: 15, mk: 2 }); }
+  let html = ''; try { html = withForm(ex, () => (PF != null ? mathBodyP(false) : mathBody(false))); } catch (e) { console.error(e); toast('تعذّر عرض معاينة الشكل.'); return; }
   const g = pvGeom(); const ov = document.createElement('div');
   ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(20,25,20,.75);overflow:auto;padding:12px;direction:rtl';
   const sc = Math.min(1, (Math.min(window.innerWidth, 820) - 40) / g.iw);
-  const sum = mcSum();
+  const sum = PF != null && mcOk(p) ? T : mcSum();
   ov.innerHTML = `<div style="max-width:860px;margin:0 auto"><div style="display:flex;justify-content:space-between;align-items:center;color:#fff;margin-bottom:8px"><b>معاينة شكل الورقة${sum === T ? '' : ' — المجموع ' + ARD(sum) + ' من ' + ARD(T)}</b><button type="button" class="btn" id="mcPvX">إغلاق</button></div><div id="mcPvBox" style="width:${Math.round(g.iw * sc)}px;margin:0 auto;background:#fff;box-shadow:0 4px 30px rgba(0,0,0,.4);overflow:hidden;position:relative"><div class="msheet" id="mcPvSh" style="width:${g.iw}px;transform:scale(${sc});transform-origin:top right;position:absolute;right:0;top:0;background:#fff;padding:0">${html}</div></div><div style="color:#ddd;font-size:12px;margin-top:8px;text-align:center">عيّنة لشكل الورقة: النصوص مؤقتة، والأسئلة الحقيقية تُولَّد بعد الضغط على «إعداد الاختبار».</div></div>`;
   document.body.appendChild(ov);
   const sh = ov.querySelector('#mcPvSh'); ov.querySelector('#mcPvBox').style.height = Math.round(sh.offsetHeight * sc) + 'px';
@@ -6345,7 +6352,7 @@ async function mathGenerate() {
   const p = prefs(); const chs = selectedChapters();
   if (!mspecOf(p)) { toast('لا يتوفر جدول مواصفات لهذا الصف والفصل'); return; }
   if (!chs.length) { toast('اختر فصلاً واحداً على الأقل'); return; }
-  if (!mcOk(p)) { toast('مجموع الدرجات ' + ARD(mcSum()) + ' وليس ' + ARD(MC_TOT[mtOf(p)]) + ': عدّل أعداد الفقرات أولاً.', 5000); return; }
+  if (!mcOk(p)) { toast('مجموع الدرجات ' + ARD(mcSum()) + ' وليس ' + ARD(MC_TOT[mcKey(p)]) + ': عدّل أعداد الفقرات أولاً.', 5000); return; }
   savePrefs();
   await divLoad('m:' + mspecKey(p), ((lsGet(MHIST_KEY) || {})[mspecKey(p)] || []));
   const bp = mathBlueprint(chs, p);
@@ -7177,7 +7184,7 @@ function mathBlueprintP(chs, p) {
   const wf = [...addCh, ...subCh]; let w = take((t) => wf.includes(t.ci), 2); if (w.length < 2) { w.forEach((t) => { t.used = false; }); w = take(() => true, 2); }
   const word = w.length === 2 ? [{ kind: 'word', ci: w[0].ci, lv: w.find((t) => t.lv === 'س') ? 'س' : w[0].lv, mk: 2 }] : [];
   // صح وخطأ (٣) من المعرفة، ثم الاختيار من متعدد (١٥)، والباقي «أكمل» بدرجتين
-  const nTf = PM ? 2 : 3; const nMc = PM ? 8 : 15; const tf = take((t) => t.lv === 'م', nTf); if (tf.length < nTf) tf.push(...take(() => true, nTf - tf.length));
+  const custom = isMcnt(p); const nTf = custom ? +p.mtf : PM ? 2 : 3; const nMc = custom ? +p.mmc : PM ? 8 : 15; const tf = take((t) => t.lv === 'م', nTf); if (tf.length < nTf) tf.push(...take(() => true, nTf - tf.length));
   const mcq = []; const byCh = {}; toks.filter((t) => !t.used).forEach((t) => { (byCh[t.ci] = byCh[t.ci] || []).push(t); });
   while (mcq.length < nMc) { let added = false; for (const ci of Object.keys(byCh)) { if (mcq.length >= nMc) break; const t = byCh[ci].find((x) => !x.used); if (t) { t.used = true; mcq.push(t); added = true; } } if (!added) break; }
   const rest = toks.filter((t) => !t.used); const fill = [];
@@ -7225,7 +7232,7 @@ function mathBlueprintP(chs, p) {
   return {
     cells: cells.map((x) => ({ ch: chs[x.ci].n, lv: x.lv, req: x.req, act: x.act })),
     mcq: M, tf: tf.map(mk('tf')).sort(byPos),
-    essay: [...fill.map(mk('fill')).sort(byPos), ...calc.map(mk('calc')), ...word.map(mk('word'))],
+    essay: [...fill.map(mk('fill')).sort(byPos), ...calc.map(mk('calc')), ...word.map(mk('word'))], custom,
   };
 }
 // الجمع والطرح الرأسي: الأداة تولّد الأعداد بنفسها حسب الصف والدرس، فالإجابة صحيحة دائماً
