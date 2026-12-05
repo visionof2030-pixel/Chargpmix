@@ -497,7 +497,8 @@ const aLines = (specs: ASpec[]) => specs.map((s, i) => `${i + 1}. [${s.kind}${s.
 function buildArabicPrompt(section: string, h0: string, specs: ASpec[], ctx: Record<string, unknown>): string | null {
   const avoid = Array.isArray(ctx.avoid) ? (ctx.avoid as unknown[]).slice(0, 90).map((x) => txt(x, 150)).filter(Boolean) : [];
   const names = Array.isArray(ctx.names) ? (ctx.names as unknown[]).slice(0, 8).map((x) => txt(x, 30)).filter(Boolean) : [];
-  const h = `${h0}${names.length ? "\nعند الحاجة لأسماء أشخاص استعمل: " + names.join("، ") + "." : ""}${extraLine(ctx)}
+  const curr = txt(ctx.curr, 900);
+  const h = `${h0}${names.length ? "\nعند الحاجة لأسماء أشخاص استعمل: " + names.join("، ") + "." : ""}${extraLine(ctx)}${curr ? "\nقيد المنهج (من كتاب الطالب): " + curr + " لا تختبر ظاهرة أو أسلوباً خارج هذه القائمة، واستعمل في الأمثلة كلمات وتراكيب بسيطة من مستوى الكتاب وموضوعاته فقط." : ""}
 نوّع الجمل والسياقات بين الفقرات، ولا تبدأ الفقرات بالصيغة نفسها.${avoid.length ? "\nهذه فقرات ونصوص وردت سابقاً — لا تكررها ولا تكتب صيغاً قريبة منها:\n" + avoid.map((a) => "- " + a).join("\n") : ""}`;
   if (section === "arabic_read") {
     const nq = Math.max(1, Math.min(14, Number(ctx.nq) || specs.length)); const no = Number(ctx.nopts) === 3 ? 3 : 4;
