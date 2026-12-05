@@ -6288,20 +6288,21 @@ function mfix(s) {
 }
 // إلى HTML: الكسر \frac{a}{b} عمودي، الأس ^، والسالب يُكتب يسار العدد كما في الكتاب، والطرح «−»
 // المعادلات والعمليات (٥٦ ÷ ٤ = ١٤ ، ص = ٢س + ٤) تُكتب من اليسار إلى اليمين كما في الكتاب، فلا تنقلب في الصفحة العربية
-const MQ_T = String.raw`(?:<span class="fr">.*?</span></span>|<span class="ng">.*?</i></span>|<span class="rt">.*?</span></span>|<sup>[^<]*</sup>|[٠-٩]+(?:٫[٠-٩]+)?|(?<![A-Za-zء-ي])[س-يa-zA-Z](?![A-Za-zء-ي])|[=≤≥≠≈÷×+−\-٪%()|:]|&lt;|&gt;)`;
+const MQ_T = String.raw`(?:<span class="fr">.*?</span></span>|<span class="ng">.*?</i></span>|<span class="rt">.*?</i></span>|<sup>[^<]*</sup>|[٠-٩]+(?:٫[٠-٩]+)?|(?<![A-Za-zء-ي])[س-يa-zA-Z](?![A-Za-zء-ي])|[=≤≥≠≈÷×+−\-٪%()|:]|&lt;|&gt;)`;
 const MQ_RE = new RegExp(`${MQ_T}(?:[ \u00a0]*${MQ_T})*`, 'g');
 function mWrapLTR(h) {
   return h.replace(MQ_RE, (m) => (/[=≤≥≠≈÷×+]|&lt;|&gt;|class="fr"|class="rt"/.test(m) && m.length > 2 ? `<span class="mqx">${m}</span>` : m));
 }
 function mHTML(s) {
   let h = esc(mfix(s));
-  for (let i = 0; i < 3; i++) h = h.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '<span class="fr"><span>$1</span><span>$2</span></span>');
-  h = h.replace(/√\s*(?:\{([^{}]*)\}|\(([^()]*)\)|([٠-٩٫a-zA-Zء-ي]+))/g, (_, a, b, c) => `<span class="rt">√<span>${a ?? b ?? c}</span></span>`);
+  const ngIn = (x) => x.replace(/^-([٠-٩٫]+|[س-يa-zA-Z])$/, '<b class="ngi">$1<i class="sg">-</i></b>');
+  for (let i = 0; i < 3; i++) h = h.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, a, b) => `<span class="fr"><span>${ngIn(a)}</span><span>${ngIn(b)}</span></span>`);
+  h = h.replace(/√\s*(?:\{([^{}]*)\}|\(([^()]*)\)|([٠-٩٫a-zA-Zء-ي]+))/g, (_, a, b, c) => `<span class="rt"><span>${a ?? b ?? c}</span><i class="rk">√</i></span>`);
   h = h.replace(/\^\{([^{}]*)\}/g, '<sup>$1</sup>').replace(/\^([٠-٩a-zA-Zس-ي]+)/g, '<sup>$1</sup>');
-  h = h.replace(/(^|[\s(=<>≤≥،{[|×÷+;:]|&lt;|&gt;)-(<span class="fr">.*?<\/span><\/span>)/g, '$1<span class="ng"><span class="nb">$2</span><i class="sg">-</i></span>');
+  h = h.replace(/(^|[\s(=<>≤≥،{[|×÷+;:]|&lt;|&gt;)-(<span class="fr">.*?<\/span><\/span>)/g, '$1<span class="ng ngf"><span class="nb">$2</span><i class="sg">-</i></span>');
   h = h.replace(/(^|[\s(=،{[|×÷+;:]|&lt;|&gt;|≤|≥)-([٠-٩٫]+(?:\/[٠-٩٫]+)?)/g, '$1<span class="ng"><span class="nb">$2</span><i class="sg">-</i></span>');
   h = h.replace(/(^|[\s(=،{[|×÷+;:]|&lt;|&gt;|≤|≥)-([س-يa-zA-Z](?![س-يa-zA-Z])(?:<sup>[^<]*<\/sup>)?)/g, '$1<span class="ng"><span class="nb">$2</span><i class="sg">-</i></span>');
-  h = h.replace(/(^|[\s(=،{[|×÷+;:]|&lt;|&gt;|≤|≥)-(<span class="rt">.*?<\/span><\/span>)/g, '$1<span class="ng"><span class="nb">$2</span><i class="sg">-</i></span>');
+  h = h.replace(/(^|[\s(=،{[|×÷+;:]|&lt;|&gt;|≤|≥)-(<span class="rt">.*?<\/i><\/span>)/g, '$1<span class="ng"><span class="nb">$2</span><i class="sg">-</i></span>');
   return mWrapLTR(h.replace(/ - /g, ' − '));
 }
 const mText = (s) => mfix(s).replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1/$2').replace(/\^\{?([^{}\s]+)\}?/g, '^$1');
@@ -6844,11 +6845,11 @@ function mFracImg(a, b, red) {
   const r = mCanvasPNG(w, h, (cx) => { cx.font = font; cx.fillStyle = cx.strokeStyle = red ? '#c00000' : '#000'; cx.textAlign = 'center'; cx.direction = 'rtl'; cx.textBaseline = 'middle'; cx.fillText(a, w / 2, 9); cx.fillText(b, w / 2, 28); cx.lineWidth = 1.3; cx.beginPath(); cx.moveTo(2, 18); cx.lineTo(w - 2, 18); cx.stroke(); });
   MIMG.set(k, r); return r;
 }
-function mRootImg(x, red) { // الجذر في Word: صورة صغيرة (الرمز يسار العدد والخط فوقه)
+function mRootImg(x, red) { // الجذر في Word: صورة صغيرة (الرمز يمين العدد والخط فوقه ممتداً لليسار)
   const k = 'rt|' + x + (red ? '|r' : ''); if (MIMG.has(k)) return MIMG.get(k);
   const font = 'bold 15px Arial, Tahoma, sans-serif'; const c0 = document.createElement('canvas').getContext('2d'); c0.font = font;
   const w = Math.ceil(c0.measureText(x).width) + 18; const h = 26;
-  const r = mCanvasPNG(w, h, (cx) => { cx.font = font; cx.direction = 'rtl'; cx.fillStyle = cx.strokeStyle = red ? '#c00000' : '#000'; cx.textAlign = 'left'; cx.textBaseline = 'middle'; cx.fillText(x, 14, 15.5); cx.lineWidth = 1.4; cx.lineJoin = 'round'; cx.beginPath(); cx.moveTo(1, 15); cx.lineTo(4, 13); cx.lineTo(8, 23); cx.lineTo(12, 3); cx.lineTo(w - 1, 3); cx.stroke(); });
+  const r = mCanvasPNG(w, h, (cx) => { cx.font = font; cx.direction = 'rtl'; cx.fillStyle = cx.strokeStyle = red ? '#c00000' : '#000'; cx.textAlign = 'left'; cx.textBaseline = 'middle'; cx.fillText(x, 3, 15.5); cx.lineWidth = 1.4; cx.lineJoin = 'round'; cx.beginPath(); cx.moveTo(w - 1, 15); cx.lineTo(w - 4, 13); cx.lineTo(w - 8, 23); cx.lineTo(w - 12, 3); cx.lineTo(1, 3); cx.stroke(); });
   MIMG.set(k, r); return r;
 }
 function mNumberLineImg() {
@@ -7935,7 +7936,10 @@ const MATH_SHEET_CSS = `
 .msheet .fr span:first-child,.mpv .fr span:first-child{border-bottom:1.3px solid currentColor;padding:0 3px}
 .mpv .ng{display:inline-flex;flex-direction:row;direction:ltr;unicode-bidi:isolate;align-items:baseline}.mpv .ng .sg{font-style:normal}.mpv .ng .nb{direction:ltr;unicode-bidi:isolate}
 .msheet .mqx,.mpv .mqx{unicode-bidi:isolate-override;direction:ltr}
-.msheet .rt,.mpv .rt{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}.msheet .rt>span,.mpv .rt>span{display:inline-block;direction:rtl;unicode-bidi:isolate;border-top:1.3px solid currentColor;padding:0 2px 0 1px;margin-left:-1px;line-height:1.25}
+.msheet .ngf,.mpv .ngf{align-items:center}
+.msheet .ngi,.mpv .ngi{font-weight:inherit;display:inline-flex;direction:ltr;unicode-bidi:isolate}.msheet .ngi .sg,.mpv .ngi .sg{font-style:normal}
+.msheet .rt .rk,.mpv .rt .rk{font-style:normal;display:inline-block;transform:scaleX(-1);margin-right:-1px;line-height:1.25}
+.msheet .rt,.mpv .rt{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}.msheet .rt>span,.mpv .rt>span{display:inline-block;direction:rtl;unicode-bidi:isolate;border-top:1.3px solid currentColor;padding:0 1px 0 2px;margin-right:-1px;line-height:1.25}
 .msheet table.mmt td,.msheet table.mmt th{height:32px}.msheet table.mmt th{background:#eef2f7}.msheet table.mmt .n{width:42px;text-align:center;font-weight:700}.msheet table.mmt .a{width:64px;text-align:center;font-weight:700}.msheet table.mmt tr{break-inside:avoid;page-break-inside:avoid}
 .msheet sup{font-size:.7em}
 ${PRIM_CSS}
