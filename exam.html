@@ -1039,7 +1039,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
           <button data-v="pA" hidden><b>نموذج ١ (ابتدائي)</b><small>توصيل، تعبير بكلمات مساعدة، ترتيب وأضداد، صور وجمل</small></button>
           <button data-v="pB" hidden><b>نموذج ٢ (ابتدائي)</b><small>توصيل، إكمال فقرة، صور وجمل ونص قصير، تعريفات</small></button>
           <button data-v="pW" hidden><b>أوراق عمل (أول وثاني ابتدائي)</b><small>ورقة لكل وحدة: مهارات متنوعة وجدول تقييم لكل مهارة</small></button>
-          <button data-v="pC" hidden><b>نموذج الثالث والرابع</b><small>ورقة واحدة: توصيل ٨، كتابة ٧، قراءة ٥، قواعد ٧، مفردات ٨، إملاء ٥</small></button>
+          <button data-v="pC" hidden><b>نموذج الثالث إلى السادس</b><small>ورقة واحدة: توصيل ٨، كتابة ٧، قراءة ٥، قواعد ٧، مفردات ٨، إملاء ٥</small></button>
           <button data-v="auto"><b>قالب التصحيح الآلي</b><small>جداول A/B/C وصح وخطأ تُصحَّح آلياً</small></button>
           <button data-v="autoL"><b>قالب التصحيح الآلي — كليشة كبيرة</b><small>الأسئلة نفسها، برأس عربي كبير وجدول درجات لكل سؤال وتعليمات للطالب</small></button>
         </div>
@@ -3443,7 +3443,7 @@ function gzDocx() {
 // نموذج ٢ (pB): أسئلة عامة · إكمال فقرة من صندوق · قراءة جمل وصور + نص قصير وسؤالان · قواعد · مفردات (صور + تعريفات) ·
 //               إملاء (اختيار الحرف الناقص من حرفين، ½ لكل فقرة)
 const isPEnT = (t) => t === 'pA' || t === 'pB' || t === 'pC' || t === 'pW';
-const isG34 = (g) => g === 'wc1' || g === 'wc2' || g === 'wc3' || g === 'tg1'; // الأول والثاني والثالث (We Can!) والرابع (Top Goal 1) الابتدائي
+const isG34 = (g) => g === 'wc1' || g === 'wc2' || g === 'wc3' || g === 'tg1' || g === 'tg2' || g === 'tg3'; // الأول والثاني والثالث (We Can!) والرابع والخامس والسادس (Top Goal) الابتدائي
 const isPEnF = (f) => !!f && !isMathF(f) && isPEnT(f.meta && f.meta.tmpl);
 const isPEn = () => (EXAM ? isPEnF(EXAM) : prefs().subject !== 'math' && isPEnT(prefs().tmpl));
 const opts3 = (t) => t === 'auto' || t === 'per' || isPEnT(t);
@@ -3806,7 +3806,7 @@ function primEnBody(ka) {
   if (!ka) h += `<div class="pe-end"><b>END OF QUESTIONS</b><br><b>BEST OF LUCK</b>${m.teacher ? `<br><b>${esc(m.teacher)}</b>` : ''}</div></div>`;
   return h;
 }
-// ---------- نموذج الصفين الثالث والرابع الابتدائي (pC): ورقة واحدة بلا غلاف ----------
+// ---------- نموذج الصفوف الثالث إلى السادس الابتدائي (pC): ورقة واحدة بلا غلاف ----------
 // I أسئلة عامة ٨ · II كتابة موجّهة ٧ (فقرة ٥ + ترتيب ٢) · III قراءة جمل قصيرة ٥ (صور ٢ + إكمال ٣) · IV قواعد ٧ · V مفردات ٨ · VI إملاء ٥
 const PC_QS = ['General Questions', 'Controlled Writing', 'Reading Short Sentences', 'Grammar', 'Vocabulary', 'Orthography (Spelling)'];
 const PC_MK = [8, 7, 5, 7, 8, 5];
