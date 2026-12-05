@@ -6291,7 +6291,15 @@ function mfix(s) {
 const MQ_T = String.raw`(?:<span class="fr">.*?</span></span>|<span class="ng">.*?</i></span>|<span class="rt">.*?</i></span>|<sup>[^<]*</sup>|[٠-٩]+(?:٫[٠-٩]+)?|(?<![A-Za-zء-ي])[س-يa-zA-Z](?![A-Za-zء-ي])|[=≤≥≠≈÷×+−\-٪%()|:]|&lt;|&gt;)`;
 const MQ_RE = new RegExp(`${MQ_T}(?:[ \u00a0]*${MQ_T})*`, 'g');
 function mWrapLTR(h) {
-  return h.replace(MQ_RE, (m) => (/[=≤≥≠≈÷×+]|&lt;|&gt;|class="fr"|class="rt"/.test(m) && m.length > 2 ? `<span class="mqx">${m}</span>` : m));
+  // الأقواس غير المتوازنة على طرفي المعادلة (مثل «٣٨ = ٤٩ − ١١ (السباحة فقط)») تبقى خارج الفقاعة اليسارية حتى لا ينفصل القوس عن قرينه
+  const bal = (x) => { let d = 0; for (const c of x.replace(/<[^>]*>/g, '')) { if (c === '(') d++; else if (c === ')') d--; } return d; };
+  return h.replace(MQ_RE, (m) => {
+    if (!(/[=≤≥≠≈÷×+]|&lt;|&gt;|class="fr"|class="rt"/.test(m) && m.length > 2)) return m;
+    let t = m; let pre = ''; let post = '';
+    for (let g = 0; g < 4 && bal(t) < 0 && /^[ \u00a0]*\)/.test(t); g++) { const k = t.match(/^[ \u00a0]*\)/)[0]; pre += k; t = t.slice(k.length); }
+    for (let g = 0; g < 4 && bal(t) > 0 && /\([ \u00a0]*$/.test(t); g++) { const k = t.match(/\([ \u00a0]*$/)[0]; post = k + post; t = t.slice(0, -k.length); }
+    return pre + (t.length > 2 ? `<span class="mqx">${t}</span>` : t) + post;
+  });
 }
 function mHTML(s) {
   let h = esc(mfix(s));
