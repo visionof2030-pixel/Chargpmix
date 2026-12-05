@@ -1038,6 +1038,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
           <button data-v="ministry" class="on"><b>قالب الوزارة</b><small>اختيار من متعدد، افعل كما هو مطلوب، مطابقة وصور</small></button>
           <button data-v="pA" hidden><b>نموذج ١ (ابتدائي)</b><small>توصيل، تعبير بكلمات مساعدة، ترتيب وأضداد، صور وجمل</small></button>
           <button data-v="pB" hidden><b>نموذج ٢ (ابتدائي)</b><small>توصيل، إكمال فقرة، صور وجمل ونص قصير، تعريفات</small></button>
+          <button data-v="pW" hidden><b>أوراق عمل (أول وثاني ابتدائي)</b><small>ورقة لكل وحدة: مهارات متنوعة وجدول تقييم لكل مهارة</small></button>
           <button data-v="pC" hidden><b>نموذج الثالث والرابع</b><small>ورقة واحدة: توصيل ٨، كتابة ٧، قراءة ٥، قواعد ٧، مفردات ٨، إملاء ٥</small></button>
           <button data-v="auto"><b>قالب التصحيح الآلي</b><small>جداول A/B/C وصح وخطأ تُصحَّح آلياً</small></button>
           <button data-v="autoL"><b>قالب التصحيح الآلي — كليشة كبيرة</b><small>الأسئلة نفسها، برأس عربي كبير وجدول درجات لكل سؤال وتعليمات للطالب</small></button>
@@ -1941,15 +1942,15 @@ function diffUI() { const d = document.querySelector('#diff .on')?.dataset.v || 
 function tmplUI() {
   const prim = isPrimG($('grade').value); const tb = $('tmpl');
   const g34 = isG34($('grade').value);
-  tb.querySelector('[data-v=ministry]').hidden = prim; tb.querySelector('[data-v=pA]').hidden = !prim; tb.querySelector('[data-v=pB]').hidden = !prim; tb.querySelector('[data-v=pC]').hidden = !g34; tb.querySelector('[data-v=autoL]').hidden = prim;
-  if (g34 && tb.dataset.g34 !== $('grade').value) { tb.dataset.g34 = $('grade').value; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === 'pC')); } else if (!g34) delete tb.dataset.g34;
+  tb.querySelector('[data-v=ministry]').hidden = prim; const wsg = isWSG($('grade').value); tb.querySelector('[data-v=pA]').hidden = !prim || wsg; tb.querySelector('[data-v=pB]').hidden = !prim || wsg; tb.querySelector('[data-v=pC]').hidden = !g34 || wsg; tb.querySelector('[data-v=pW]').hidden = !wsg; { const au = tb.querySelector('[data-v=auto]'); if (au) au.style.display = wsg ? 'none' : ''; } tb.querySelector('[data-v=autoL]').hidden = prim;
+  if (g34 && tb.dataset.g34 !== $('grade').value) { tb.dataset.g34 = $('grade').value; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === (wsg ? 'pW' : 'pC'))); } else if (!g34) delete tb.dataset.g34;
   const cur = tb.querySelector('.on');
-  if (!cur || cur.hidden) { const want = g34 ? 'pC' : prim ? 'pA' : 'ministry'; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === want)); }
+  if (!cur || cur.hidden) { const want = wsg ? 'pW' : g34 ? 'pC' : prim ? 'pA' : 'ministry'; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === want)); }
   if (prefs().subject !== 'math') $('school').placeholder = prim ? '... Primary School' : '... Intermediate School';
   const auto = prefs().tmpl === 'auto';
   $('gcountBox').hidden = !auto; $('cmodeBox').hidden = auto;
   if (prefs().subject === 'math') { $('gcountBox').hidden = true; $('cmodeBox').hidden = true; }
-  if (isPEnT(prefs().tmpl)) { $('cmodeBox').hidden = true; $('tmplHint').textContent = prefs().tmpl === 'pC' ? 'نموذج الصفين الثالث والرابع (ورقة واحدة): أسئلة عامة ٨ (توصيل ٨ أسئلة بإجاباتها) · كتابة موجّهة ٧ (فقرة بكلمات مساعدة ٥ + ترتيب جملتين ٢) · قراءة جمل قصيرة ٥ (جملة الصورة ٢ + إكمال من صندوق ٣) · قواعد ٧ · مفردات ٨ (كلمات تحت الصور) · إملاء ٥. في الكليشة: شعار الوزارة وإدارة التعليم والمدرسة والزمن والعام الدراسي.' : prefs().tmpl === 'pA' ? 'نموذج ١: أسئلة عامة ٧ (توصيل) · تعبير موجّه ٧ (فقرة بكلمات مساعدة + ترتيب كلمات + أضداد) · قراءة جمل قصيرة ٧ (جمل وصور + إكمال من صندوق) · قواعد ٧ (اختيار من ثلاثة) · مفردات ٧ (كلمات تحت الصور) · إملاء ٥ (حروف ناقصة). مع صفحة غلاف وجدول الدرجات.' : 'نموذج ٢: أسئلة عامة ٧ (توصيل) · تعبير موجّه ٧ (إكمال فقرة من صندوق) · قراءة جمل قصيرة ٧ (جمل وصور + نص قصير وسؤالان) · قواعد ٧ (اختيار من ثلاثة) · مفردات ٧ (صور + تعريفات) · إملاء ٥ (اختيار الحرف الناقص، ½ لكل كلمة). مع صفحة غلاف وجدول الدرجات.'; return; }
+  if (isPEnT(prefs().tmpl)) { $('cmodeBox').hidden = true; $('tmplHint').textContent = prefs().tmpl === 'pW' ? 'للصفين الأول والثاني لا توجد اختبارات في الإنجليزي بل أوراق عمل: تُنشأ ورقة لكل وحدة مختارة، وفيها مهارات متنوعة (إجابة أسئلة، قراءة جمل، حروف، نسخ، تتبّع، ألوان، أصوات…) ولكل مهارة جدول تقييم. تتنوع الأسئلة في كل مرة، ويمكنك حذف مهارة أو إضافتها أو إعادة توليدها.' : prefs().tmpl === 'pC' ? 'نموذج الصفين الثالث والرابع (ورقة واحدة): أسئلة عامة ٨ (توصيل ٨ أسئلة بإجاباتها) · كتابة موجّهة ٧ (فقرة بكلمات مساعدة ٥ + ترتيب جملتين ٢) · قراءة جمل قصيرة ٥ (جملة الصورة ٢ + إكمال من صندوق ٣) · قواعد ٧ · مفردات ٨ (كلمات تحت الصور) · إملاء ٥. في الكليشة: شعار الوزارة وإدارة التعليم والمدرسة والزمن والعام الدراسي.' : prefs().tmpl === 'pA' ? 'نموذج ١: أسئلة عامة ٧ (توصيل) · تعبير موجّه ٧ (فقرة بكلمات مساعدة + ترتيب كلمات + أضداد) · قراءة جمل قصيرة ٧ (جمل وصور + إكمال من صندوق) · قواعد ٧ (اختيار من ثلاثة) · مفردات ٧ (كلمات تحت الصور) · إملاء ٥ (حروف ناقصة). مع صفحة غلاف وجدول الدرجات.' : 'نموذج ٢: أسئلة عامة ٧ (توصيل) · تعبير موجّه ٧ (إكمال فقرة من صندوق) · قراءة جمل قصيرة ٧ (جمل وصور + نص قصير وسؤالان) · قواعد ٧ (اختيار من ثلاثة) · مفردات ٧ (صور + تعريفات) · إملاء ٥ (اختيار الحرف الناقص، ½ لكل كلمة). مع صفحة غلاف وجدول الدرجات.'; return; }
   $('tmplHint').textContent = auto
     ? 'وفق نموذجك: قواعد 9 (a/b/c) · إملاء 5 (الحرف الناقص) · مفردات 9 (صور وكلمات) · قراءة 9 (صح وخطأ) · كتابة 8 (فقرة بثماني كلمات). كل الأسئلة تُصحَّح آلياً عدا الكتابة.' + (prefs().bigHead ? ' والرأس كليشة عربية كبيرة: بيانات الاختبار وجدول درجات لكل سؤال وتعليمات للطالب.' : '')
     : 'نموذج الوزارة المعتاد: تعبير 8 · قراءة 9 · قواعد 9 (اختيار + افعل كما هو مطلوب) · مفردات 9 · إملاء 5.';
@@ -2228,7 +2229,12 @@ async function generate() {
   if (prefs().subject === 'sc') return scGenerate();
   const units = selectedUnits();
   if (!units.length) { toast('اختر وحدة واحدة على الأقل'); return; }
-  const p = prefs(); savePrefs(); if (perOf(p)) { p.tmpl = 'per'; p.bigHead = false; }
+  const p = prefs(); savePrefs();
+  if (isWSG(p.grade)) { // أول وثاني ابتدائي: أوراق عمل لا اختبارات
+    p.tmpl = 'pW'; p.period = ''; p.bigHead = false; const ex = wsNew(p, units);
+    FORMS = [ex]; CUR = 0; EXAM = ex; saveDraft(); renderEditor(); formsUI(); showStep(2); histPush(ex); return;
+  }
+  if (perOf(p)) { p.tmpl = 'per'; p.bigHead = false; }
   const pe = isPEnT(p.tmpl);
   const bp = pe ? buildBlueprintPE(units, p) : buildBlueprint(units, p);
   const ex = { v: 1, meta: { ...p, units: units.map((u) => u.u), form: 'A' }, grammar: [], vocab: [], spelling: [], reading: null, composition: null, bp };
@@ -2252,6 +2258,7 @@ async function generateForm(letter, auto, gi = 0) {
   const p = { ...A.meta, form: letter };
   const units = C[p.grade].units.filter((u) => p.units.includes(u.u));
   const lc = (x) => String(x || '').toLowerCase();
+  if (p.tmpl === 'pW') { const ex = wsNew(p, units); FORMS = [...others, ex]; sortForms(); setForm(FORMS.indexOf(ex)); if (!auto) histPush(ex); return; }
   const pe = isPEnT(p.tmpl);
   const exclude = others.flatMap((F) => [...F.vocab.map((x) => lc(x.word || x.target)), ...F.vocab.map((x) => lc(x.target)), ...F.spelling.map((x) => lc(x.word)), ...(pe ? peItems(F).map((x) => lc(x.word || x.target)) : [])]).filter(Boolean);
   const bp = pe ? buildBlueprintPE(units, p, exclude) : buildBlueprint(units, p, exclude);
@@ -3427,7 +3434,7 @@ function gzDocx() {
 //               قواعد (اختيار من ثلاثة) · مفردات (كلمات تحت الصور) · إملاء (حروف ناقصة من صندوق)
 // نموذج ٢ (pB): أسئلة عامة · إكمال فقرة من صندوق · قراءة جمل وصور + نص قصير وسؤالان · قواعد · مفردات (صور + تعريفات) ·
 //               إملاء (اختيار الحرف الناقص من حرفين، ½ لكل فقرة)
-const isPEnT = (t) => t === 'pA' || t === 'pB' || t === 'pC';
+const isPEnT = (t) => t === 'pA' || t === 'pB' || t === 'pC' || t === 'pW';
 const isG34 = (g) => g === 'wc1' || g === 'wc2' || g === 'wc3' || g === 'tg1'; // الأول والثاني والثالث (We Can!) والرابع (Top Goal 1) الابتدائي
 const isPEnF = (f) => !!f && !isMathF(f) && isPEnT(f.meta && f.meta.tmpl);
 const isPEn = () => (EXAM ? isPEnF(EXAM) : prefs().subject !== 'math' && isPEnT(prefs().tmpl));
@@ -3438,7 +3445,7 @@ const PE_SECS = ['pread', 'pcomp', 'pgram', 'pvoc', 'pspell'];
 const PE_ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 const PE_QS = ['General Questions', 'Guided Composition', 'Reading Short Sentences', 'Grammar', 'Vocabulary', 'Orthography'];
 const PE_MK = [7, 7, 7, 7, 7, 5];
-const peItems = (f) => [...(f.vocab || []), ...(f.spelling || []), ...((f.prim && f.prim.ps) || []), ...((f.prim && f.prim.pf) || [])];
+const peItems = (f) => [...wsImgsOf(f), ...(f.vocab || []), ...(f.spelling || []), ...((f.prim && f.prim.ps) || []), ...((f.prim && f.prim.pf) || [])];
 
 // كلمات الصور: الأولوية لما له صورة في المكتبة، ثم المحسوس، ثم بقية الكلمات
 function pePickWords(units, n, used, filt) {
@@ -3612,6 +3619,7 @@ function pePicTile(sec, i, path, it, extra) {
       <div class="row">${it.img ? `<button class="btn sec sm" data-pic="${path}">تغيير</button><button class="btn sec sm" data-delpic="${path}">حذف</button>` : `<button class="btn sm" data-pic="${path}">رفع صورة</button>`}${rbtn(sec, i)}</div></div></div>`;
 }
 function peEditor() {
+  if (EXAM.meta.tmpl === 'pW') return wsEditor();
   const E = EXAM; const PC = E.meta.tmpl === 'pC'; const A = E.meta.tmpl === 'pA' || PC; const MK = PC ? [8, 7, 5, 7, 8, 5] : PE_MK; const P = E.prim || { qa: [], ps: [], pf: [], opp: [], text: null };
   peOrders(E);
   const none = '<div class="muted">لم يُولَّد — اضغط «↻ القسم».</div>';
@@ -3716,6 +3724,7 @@ const peSH = (i, mark) => `<div class="pe-sh"><span>${PE_ROMAN[i]}. <u>${PE_QS[i
 const peST = (t) => `<div class="pe-st">${t}</div>`;
 const peImg = (it) => (it && it.img ? `<img src="${it.img}" alt="">` : '<span class="pe-noimg"></span>');
 function primEnBody(ka) {
+  if (EXAM.meta.tmpl === 'pW') return wsBody(ka);
   if (EXAM.meta.tmpl === 'pC') return primEnBodyC(ka);
   const E = EXAM; const m = E.meta; const A = m.tmpl === 'pA'; const P = E.prim || { qa: [], ps: [], pf: [], opp: [], text: null }; const O = peOrders(E);
   const K = (t) => (ka ? `<span class="ka">${t}</span>` : '');
@@ -3962,6 +3971,328 @@ function peDocxC(D, ka) {
   return kids;
 }
 
+// ===================== أوراق العمل — أول وثاني ابتدائي (We Can! 1 و 2) =====================
+// لا يوجد اختبار في الإنجليزي للصفين الأول والثاني: أوراق عمل تركّز على مهارة (أو أكثر) في كل وحدة، ولكل مهارة جدول تقييم
+// (متفوق / متقدم / متمكن / غير مجتاز). تُبنى من بيانات الوحدة والصور المحفوظة بلا ذكاء اصطناعي، فهي فورية وتتنوّع عند إعادة التوليد.
+const isWSG = (g) => g === 'wc1' || g === 'wc2';
+const isWSF = (f) => !!f && !isMathF(f) && f.meta && f.meta.tmpl === 'pW';
+const WS_SK = {
+  qa: ['Ask and respond to basic questions', 'الإجابة على أسئلة أساسية ومحادثات قصيرة'],
+  tick: ['Read and comprehend simple sentences', 'قراءة وفهم الجمل البسيطة'],
+  picnum: ['Recognise words and match them with pictures', 'التعرف على الكلمات ومطابقتها بالصور'],
+  letters: ['Write upper/lower case letters', 'كتابة الحروف الكبيرة والصغيرة'],
+  copy: ['Copy words, numbers and simple short sentences', 'نسخ كلمات وأرقام وجمل قصيرة بسيطة'],
+  trace: ['Trace words and sentences from left to right', 'تتبّع الكلمات والجمل والكتابة من اليسار إلى اليمين'],
+  colors: ['Identify main colors', 'تحديد الألوان الرئيسية'],
+  sounds: ['Recognise and match sounds to letters', 'التعرف على الأصوات ومطابقتها مع الحروف'],
+  listen: ['Listen and follow simple commands', 'الاستماع وتنفيذ أوامر بسيطة'],
+  numwords: ['Recognise numbers and number words', 'التعرف على الأرقام وكلماتها'],
+  ordinal: ['Recognise ordinal numbers', 'التعرف على الأعداد الترتيبية'],
+  shapes: ['Identify basic shapes', 'تحديد الأشكال الأساسية'],
+  fill: ['Complete sentences with the correct word', 'إكمال الجمل بالكلمة المناسبة'],
+  opp: ['Match opposite words', 'مطابقة الكلمات المتضادة'],
+};
+const WS_COLORS = { red: '#e53935', orange: '#fb8c00', yellow: '#fdd835', green: '#43a047', blue: '#1e88e5', purple: '#8e24aa', pink: '#f48fb1', white: '#ffffff', black: '#111111', brown: '#795548' };
+const WS_NUMW = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const WS_ORD = [['1st', 'first'], ['2nd', 'second'], ['3rd', 'third'], ['4th', 'fourth'], ['5th', 'fifth']];
+const WS_SHAPES = ['square', 'triangle', 'rectangle', 'circle', 'diamond', 'star'];
+const WS_SHAPE_SVG = {
+  square: '<rect x="10" y="10" width="40" height="40"/>', triangle: '<polygon points="30,8 54,52 6,52"/>', rectangle: '<rect x="4" y="16" width="52" height="28"/>',
+  circle: '<circle cx="30" cy="30" r="22"/>', diamond: '<polygon points="30,5 55,30 30,55 5,30"/>', star: '<polygon points="30,5 37,22 55,23 41,35 46,53 30,43 14,53 19,35 5,23 23,22"/>',
+};
+// إعداد كل وحدة: المهارات المطلوبة ومحتواها. الكلمات المصوّرة تُرشَّح تلقائياً بحسب وجود صورة في المكتبة.
+const WS_CFG = {
+  wc1: {
+    1: [
+      { k: 'qa', pairs: [["What's your name?", 'My name is Ali.', 'I am 13.'], ['Hello!', 'Hi.', 'I am 13.'], ['How are you?', "I'm fine, thank you.", 'I am 13.'], ['Good-bye!', 'See you again.', 'My name is Ali.']] },
+      { k: 'letters', pool: 'ABCDEFGHIJ' },
+      { k: 'copy', items: ['Hello', 'Good-bye', 'Thank you'] },
+      { k: 'colors', words: ['red', 'yellow', 'green', 'blue', 'black', 'white', 'orange', 'pink'] },
+      { k: 'trace', lines: ["What's your name?", 'My name is Ali.', 'How are you?', "I'm fine, thank you."] },
+    ],
+    2: [
+      { k: 'listen', lines: ['Close your eyes!', 'Raise your hands!', 'Clap your hands!', 'Open your eyes!'] },
+      { k: 'tick', tpl: 'Touch your {w}.', words: ['head', 'eyes', 'ears', 'mouth', 'nose'] },
+      { k: 'picnum', words: ['head', 'eyes', 'ears', 'mouth', 'nose'] },
+      { k: 'letters', pool: 'abcdefghijklmnop' },
+      { k: 'trace', lines: ['Touch your nose.', 'Clap your hands.', 'Stand up, please.'] },
+    ],
+    3: [
+      { k: 'picnum', words: ['Grandpa', 'Grandma', 'Dad', 'Mom', 'brother', 'sister'] },
+      { k: 'qa', pairs: [['This is my brother.', 'Nice to meet you.', 'I am fine.'], ['Nice to meet you.', 'Nice to meet you, too.', 'Good-bye.'], ['This is my sister.', 'Nice to meet you.', 'It is red.']] },
+      { k: 'sounds', words: ['apple', 'bear', 'cow', 'duck', 'egg'], pool: 'ABCDE' },
+      { k: 'letters', pool: 'ABCDE' },
+      { k: 'trace', lines: ['This is my mom.', 'Nice to meet you.'] },
+    ],
+    4: [
+      { k: 'numwords' },
+      { k: 'qa', pairs: [['How old are you?', "I'm nine years old.", "I'm fine."], ['How old are you?', "I'm seven years old.", 'It is a star.'], ["What's this shape?", "It's a circle.", "I'm ten."]] },
+      { k: 'shapes' },
+      { k: 'sounds', words: ['fish', 'goat', 'hat', 'ink', 'jet'], pool: 'FGHIJ' },
+      { k: 'trace', lines: ["I'm nine years old.", "It's a star."] },
+    ],
+    5: [
+      { k: 'tick', tpl: "It's a {w}.", words: ['pencil', 'notebook', 'eraser', 'apple'] },
+      { k: 'qa', pairs: [["What's this?", "It's a pencil.", "I'm fine."], ["What's that?", "It's a notebook.", 'Nice to meet you.'], ['What color is it?', "It's red.", "I'm nine."]] },
+      { k: 'colors', words: ['purple', 'green', 'blue', 'orange', 'brown', 'pink'] },
+      { k: 'picnum', words: ['pencil', 'notebook', 'eraser', 'apple', 'bear', 'fish'] },
+      { k: 'sounds', words: ['apple', 'bear', 'duck', 'fish', 'goat', 'hat', 'ink', 'jet'], pool: 'ABCDEFGHIJ' },
+    ],
+  },
+  wc2: {
+    1: [
+      { k: 'tick', tpl: "I'm {w}.", words: ['hungry', 'thirsty', 'hot', 'cold', 'sleepy', 'scared'] },
+      { k: 'qa', pairs: [["What's the matter?", "I'm hungry.", "It's a clock."], ['How are you?', "I'm great, thanks.", "It's a cap."], ['Nice to meet you.', 'Nice to meet you, too.', "I'm hot."]] },
+      { k: 'ordinal' },
+      { k: 'sounds', words: ['cap', 'clap', 'lock', 'tape', 'iron', 'ink'], pool: 'CLTIP' },
+      { k: 'trace', lines: ["I'm hungry.", "I'm sleepy.", 'How are you?'] },
+    ],
+    2: [
+      { k: 'picnum', words: [['T-shirt', 'T-shirt'], 'cap', 'jeans', 'skirt', 'hat', 'shoes'] },
+      { k: 'tick', tpl: "I'm wearing {w}.", words: [['cap', 'a cap'], ['jeans', 'jeans'], ['skirt', 'a skirt'], ['hat', 'a hat'], ['shoes', 'shoes'], ['dress', 'a dress']] },
+      { k: 'qa', pairs: [['Whose hat is this?', "It's mine.", "I'm hungry."], ['Who is wearing green today?', 'I am.', "It's a hat."], ['Whose cap is that?', "Maybe it's Noura's.", 'I am nine.']] },
+      { k: 'colors', words: ['green', 'blue', 'black', 'white', 'red', 'yellow'] },
+      { k: 'sounds', words: ['parrot', 'panda', 'bear', 'bed', 'plane', 'plate'], pool: 'PBGLC' },
+      { k: 'trace', lines: ["I'm wearing a cap.", 'Who is wearing green?'] },
+    ],
+    3: [
+      { k: 'picnum', words: ['watching TV', 'eating snacks', 'doing my homework', 'playing football', 'playing computer games', 'doing karate'] },
+      { k: 'tick', tpl: "I'm {w}.", words: ['watching TV', 'eating snacks', 'doing my homework', 'playing football', 'playing computer games', 'doing karate'] },
+      { k: 'qa', pairs: [['What are you doing?', "I'm watching TV.", "I'm hot."], ['Can I speak to Joe?', 'Speaking.', "It's a phone."], ['Hello.', 'Hi! What are you doing?', 'Good-bye.']] },
+      { k: 'sounds', words: ['tiger', 'door', 'duck', 'phone', 'elephant', 'ring', 'wing'], pool: 'TDPEN' },
+      { k: 'copy', items: ['Speaking', 'Hello', 'watching TV'] },
+    ],
+    4: [
+      { k: 'opp', pairs: [['big', 'small'], ['short', 'long'], ['quiet', 'noisy'], ['weak', 'strong']] },
+      { k: 'picnum', words: ['spring', 'summer', 'fall', 'winter', 'snow', 'mountains'] },
+      { k: 'tick', tpl: "It's {w}.", words: [['snake', 'a snake'], ['campfire', 'a campfire'], ['gorilla', 'a gorilla'], ['crab', 'a crab'], ['goat', 'a goat']] },
+      { k: 'sounds', words: ['goat', 'gorilla', 'crab', 'grass', 'snake', 'snow'], pool: 'CGSNK' },
+      { k: 'trace', lines: ["It's beautiful.", "It's big."] },
+    ],
+    5: [
+      { k: 'fill', box: ['playing', 'cycling', 'helping', 'walking'], sents: [["We're ____ football.", 'playing'], ["They're ____ to school.", 'walking'], ["He's ____ his brother.", 'helping'], ["I'm ____ a bike.", 'cycling']] },
+      { k: 'opp', pairs: [['hot', 'cold'], ['sweet', 'sour'], ['big', 'small'], ['noisy', 'quiet']] },
+      { k: 'qa', pairs: [['Good morning!', 'Good morning.', 'Goodnight.'], ['Are you walking?', "No, we're cycling.", "It's mine."], ['Do you want one?', 'Yes, please.', "I'm sleepy."]] },
+      { k: 'tick', tpl: "It's {w}.", words: ['hot', 'cold'] },
+      { k: 'copy', items: ['Good morning', 'Good evening', 'Goodnight'] },
+    ],
+  },
+};
+const wsWordOf = (x) => (Array.isArray(x) ? x[0] : x); const wsPhrase = (x) => (Array.isArray(x) ? x[1] : x);
+const wsPicOk = (x) => !!libImg(wsWordOf(x));
+const wsPick = (list, n) => shuffle(list).slice(0, n);
+function wsMake(cfg) {
+  const k = cfg.k; const o = { k };
+  if (k === 'qa') {
+    o.items = wsPick(cfg.pairs, 3).map(([q, ok, bad]) => ({ q, ok, bad, first: Math.random() < 0.5 }));
+    if (!o.items.some((x) => x.first)) o.items[0].first = true; if (o.items.every((x) => x.first) && o.items.length > 1) o.items[o.items.length - 1].first = false;
+  } else if (k === 'tick') {
+    const ws = wsPick(cfg.words.filter(wsPicOk), Math.min(4, cfg.words.filter(wsPicOk).length)); const n = ws.length;
+    const flags = shuffle(Array.from({ length: n }, (_, i) => i % 2 === 0)); // نصفها مطابق للصورة
+    o.items = ws.map((w, i) => {
+      const other = ws[(i + 1) % n]; const same = flags[i] || n < 2;
+      return { sent: cfg.tpl.replace('{w}', wsPhrase(w)), img: libImg(wsWordOf(same ? w : other)), ok: same };
+    });
+  } else if (k === 'picnum') {
+    const ws = wsPick(cfg.words.filter(wsPicOk), 4); const n = ws.length; let perm;
+    for (let t = 0; t < 30; t++) { perm = shuffle(Array.from({ length: n }, (_, i) => i)); if (perm.every((x, i) => x !== i)) break; }
+    o.items = ws.map((w, i) => ({ word: wsPhrase(w), img: libImg(wsWordOf(ws[perm[i]])), num: perm[i] + 1 }));
+  } else if (k === 'letters') {
+    const pool = wsPick([...new Set(cfg.pool.split('').map((c) => c.toLowerCase()))], 4).sort();
+    o.items = pool.map((c, i) => { const up = i % 2 === 0; return { shown: up ? c.toUpperCase() : c, ans: up ? c : c.toUpperCase(), left: i % 2 === 1 }; });
+  } else if (k === 'copy') o.items = cfg.items.slice(0, 3);
+  else if (k === 'trace') o.lines = cfg.lines.slice(0, 4);
+  else if (k === 'listen') o.lines = cfg.lines.slice();
+  else if (k === 'colors') {
+    const ws = wsPick(cfg.words.filter((w) => WS_COLORS[w]), 5); o.items = ws.map((w) => { const bad = wsPick(Object.keys(WS_COLORS).filter((x) => x !== w), 1)[0]; return { c: w, first: Math.random() < 0.5, bad }; });
+  } else if (k === 'sounds') {
+    const ws = wsPick(cfg.words.filter(wsPicOk), 3); const letters = cfg.pool.toUpperCase().split('');
+    o.items = ws.map((w) => { const L = w[0].toUpperCase(); const opts = shuffle([L, ...wsPick(letters.filter((x) => x !== L), 2)]); return { img: libImg(w), word: w, opts, ans: opts.indexOf(L) }; });
+  } else if (k === 'numwords') {
+    const ns = wsPick([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5); o.items = ns.map((n) => { const bad = wsPick([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter((x) => x !== n), 1)[0]; return { n, bad, first: Math.random() < 0.5 }; });
+  } else if (k === 'ordinal') {
+    const ns = wsPick([0, 1, 2, 3, 4], 4); o.items = ns.map((i) => { const bad = wsPick([0, 1, 2, 3, 4].filter((x) => x !== i), 1)[0]; return { i, bad, first: Math.random() < 0.5 }; });
+  } else if (k === 'shapes') {
+    const ws = wsPick(WS_SHAPES, 4); o.items = ws.map((s) => { const bad = wsPick(WS_SHAPES.filter((x) => x !== s), 1)[0]; return { s, bad, first: Math.random() < 0.5 }; });
+  } else if (k === 'fill') {
+    const ss = wsPick(cfg.sents, 4); o.box = shuffle(ss.map((x) => x[1])); o.items = ss.map(([s, a]) => ({ s, a }));
+  } else if (k === 'opp') {
+    const ps = wsPick(cfg.pairs, 4); let perm;
+    for (let t = 0; t < 30; t++) { perm = shuffle(Array.from({ length: ps.length }, (_, i) => i)); if (perm.every((x, i) => x !== i) || ps.length < 2) break; }
+    o.right = perm.map((pi, j) => ({ t: ps[pi][1], letter: 'abcd'[j] })); // العمود الأيمن: الأضداد مخلوطة بأحرف a–d
+    o.items = ps.map((p, i) => ({ w: p[0], ans: 'abcd'[perm.indexOf(i)] }));
+  }
+  return o;
+}
+function wsUnit(book, u) {
+  const cfgs = (WS_CFG[book] || {})[u.u] || [];
+  return { u: u.u, title: u.title, blocks: cfgs.map((c, i) => ({ ...wsMake(c), ci: i })) };
+}
+function wsNew(p, units) {
+  return { v: 1, meta: { ...p, tmpl: 'pW', units: units.map((u) => u.u), form: p.form || 'A' }, grammar: [], vocab: [], spelling: [], reading: null, composition: null, ws: { units: units.map((u) => wsUnit(p.grade, u)) } };
+}
+const wsImgsOf = (f) => (f && f.ws ? f.ws.units.flatMap((u) => u.blocks.flatMap((b) => [...(b.items || []).map((x) => ({ img: x.img }))])) : []);
+const wsBlkCfg = (book, u, b) => ((WS_CFG[book] || {})[u] || [])[b.ci];
+
+// ---------- العرض (HTML) ----------
+const WS_RUB = [['غير مجتاز', '#e53935', '#fff'], ['متمكن', '#ffe0a3', '#000'], ['متقدم', '#bcd9f5', '#000'], ['متفوق', '#66bb6a', '#000']];
+function wsRubric() {
+  return `<div class="ws-rub"><div class="ws-rl">التقييم</div><table><tr>${WS_RUB.map((r) => `<th style="background:${r[1]};color:${r[2]}">${r[0]}</th>`).join('')}</tr><tr>${WS_RUB.map(() => '<td></td>').join('')}</tr></table></div>`;
+}
+function wsSkillHead(k) { return `<div class="ws-sh"><div class="ws-skl"><span class="ws-sb">المهارة</span><div class="ws-sx">${WS_SK[k][0]}.</div></div>${wsRubric()}</div>`; }
+const WS_K = (t) => `<span class="ka">${t}</span>`;
+function wsBlockHTML(b, ka) {
+  const K = (t) => (ka ? WS_K(t) : '');
+  let h = '<div class="ws-blk keep">' + wsSkillHead(b.k);
+  if (b.k === 'qa') {
+    h += '<table class="ws-tb">' + b.items.map((it, i) => { const A = it.first ? it.ok : it.bad; const B = it.first ? it.bad : it.ok; const ca = it.first; return `<tr><td colspan="2" class="ws-q">${i + 1} – ${esc(it.q)}</td></tr><tr><td class="ws-o${ka && ca ? ' ws-ring' : ''}">A. ${esc(A)}</td><td class="ws-o${ka && !ca ? ' ws-ring' : ''}">B. ${esc(B)}</td></tr>`; }).join('') + '</table><div class="ws-n">Circle the correct answer.</div>';
+  } else if (b.k === 'tick') {
+    h += '<table class="ws-tb ws-tk">' + b.items.map((it, i) => `<tr><td class="ws-s">${i + 1}. ${esc(it.sent)}</td><td class="ws-im">${it.img ? `<img src="${it.img}" alt="">` : ''}</td><td class="ws-ck">${ka && it.ok ? WS_K('✓') : '✓'}</td><td class="ws-ck">${ka && !it.ok ? WS_K('✗') : '✗'}</td></tr>`).join('') + '</table><div class="ws-n">Read the sentence and look at the picture. Circle ✓ if it matches, ✗ if it does not.</div>';
+  } else if (b.k === 'picnum') {
+    h += `<table class="ws-tb ws-pn"><tr><th>Word (الكلمة)</th><th>Number (الرقم)</th><th>Picture (الصورة)</th></tr>${b.items.map((it, i) => `<tr><td class="ws-s">${i + 1}- ${esc(it.word)}</td><td class="ws-nm2">${K(it.num)}</td><td class="ws-im">${it.img ? `<img src="${it.img}" alt="">` : ''}</td></tr>`).join('')}</table><div class="ws-n">Write the correct number in front of the suitable picture.</div>`;
+  } else if (b.k === 'letters') {
+    h += '<div class="ws-lt">' + b.items.map((it) => { const bx = `<span class="ws-lb">${K(esc(it.ans))}</span>`; const sh = `<span class="ws-ls">${esc(it.shown)}</span>`; return `<div class="ws-lp">${it.left ? bx + sh : sh + bx}</div>`; }).join('') + '</div><div class="ws-n">Write the missing upper/lower case letter.</div><div class="ws-rw">Rewrite the letters</div><div class="ws-ln"></div><div class="ws-ln"></div>';
+  } else if (b.k === 'copy') {
+    h += b.items.map((t) => `<div class="ws-cp"><div class="ws-cw">${esc(t)}</div><div class="ws-ln"></div><div class="ws-ln"></div></div>`).join('') + '<div class="ws-n">Copy.</div>';
+  } else if (b.k === 'trace') {
+    h += b.lines.map((t) => `<div class="ws-tr"><span>${esc(t)}</span></div>`).join('') + '<div class="ws-n">Trace the sentences, then write them on the lines.</div><div class="ws-ln"></div>';
+  } else if (b.k === 'listen') {
+    h += `<div class="ws-lis">Listen to the teacher and do the actions:</div><ol class="ws-li">${b.lines.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>`;
+  } else if (b.k === 'colors') {
+    h += '<table class="ws-tb ws-cl"><tr>' + b.items.map((it) => `<td><div class="ws-sw" style="background:${WS_COLORS[it.c]}"></div></td>`).join('') + '</tr><tr>' + b.items.map((it) => { const a = it.first ? it.c : it.bad; const bb = it.first ? it.bad : it.c; return `<td class="ws-cw2"><span class="${ka && it.first ? 'ws-ring' : ''}">${esc(a)}</span><br><span class="${ka && !it.first ? 'ws-ring' : ''}">${esc(bb)}</span></td>`; }).join('') + '</tr></table><div class="ws-n">Circle the correct color word.</div>';
+  } else if (b.k === 'sounds') {
+    h += '<div class="ws-n" style="margin-top:6px">Listen to the word and match with letters:</div><table class="ws-tb ws-sn">' + b.items.map((it, i) => `<tr><td class="ws-no">${i + 1} –</td><td class="ws-im">${it.img ? `<img src="${it.img}" alt="">` : ''}</td>${it.opts.map((L, j) => `<td class="ws-lt2${ka && j === it.ans ? ' ws-ring' : ''}">${esc(L)}</td>`).join('')}</tr>`).join('') + '</table>';
+  } else if (b.k === 'numwords') {
+    h += '<table class="ws-tb ws-cl"><tr>' + b.items.map((it) => `<td class="ws-big">${it.n}</td>`).join('') + '</tr><tr>' + b.items.map((it) => { const a = it.first ? WS_NUMW[it.n] : WS_NUMW[it.bad]; const bb = it.first ? WS_NUMW[it.bad] : WS_NUMW[it.n]; return `<td class="ws-cw2"><span class="${ka && it.first ? 'ws-ring' : ''}">${a}</span><br><span class="${ka && !it.first ? 'ws-ring' : ''}">${bb}</span></td>`; }).join('') + '</tr></table><div class="ws-n">Circle the correct number word.</div>';
+  } else if (b.k === 'ordinal') {
+    h += '<table class="ws-tb ws-cl"><tr>' + b.items.map((it) => `<td class="ws-big">${WS_ORD[it.i][0]}</td>`).join('') + '</tr><tr>' + b.items.map((it) => { const a = it.first ? WS_ORD[it.i][1] : WS_ORD[it.bad][1]; const bb = it.first ? WS_ORD[it.bad][1] : WS_ORD[it.i][1]; return `<td class="ws-cw2"><span class="${ka && it.first ? 'ws-ring' : ''}">${a}</span><br><span class="${ka && !it.first ? 'ws-ring' : ''}">${bb}</span></td>`; }).join('') + '</tr></table><div class="ws-n">Circle the correct word.</div>';
+  } else if (b.k === 'shapes') {
+    h += '<table class="ws-tb ws-cl"><tr>' + b.items.map((it) => `<td><svg viewBox="0 0 60 60" width="60" height="60" fill="#cfe3f7" stroke="#222" stroke-width="2.5">${WS_SHAPE_SVG[it.s]}</svg></td>`).join('') + '</tr><tr>' + b.items.map((it) => { const a = it.first ? it.s : it.bad; const bb = it.first ? it.bad : it.s; return `<td class="ws-cw2"><span class="${ka && it.first ? 'ws-ring' : ''}">${a}</span><br><span class="${ka && !it.first ? 'ws-ring' : ''}">${bb}</span></td>`; }).join('') + '</tr></table><div class="ws-n">Circle the name of the shape.</div>';
+  } else if (b.k === 'fill') {
+    h += `<div class="ws-box">${b.box.map(esc).join(' &nbsp;·&nbsp; ')}</div>` + b.items.map((it, i) => `<div class="ws-fs">${i + 1}. ${esc(it.s).replace('____', ka ? WS_K(esc(it.a)) : '<span class="ws-bl"></span>')}</div>`).join('') + '<div class="ws-n">Complete each sentence with a word from the box.</div>';
+  } else if (b.k === 'opp') {
+    h += '<table class="ws-tb ws-op"><tr><th>Word</th><th>Write the letter</th><th></th><th>Opposite</th></tr>' + b.items.map((it, i) => `<tr><td class="ws-s">${i + 1}. ${esc(it.w)}</td><td class="ws-nm2">${K(it.ans)}</td><td class="ws-no"></td><td class="ws-s">${b.right[i].letter}. ${esc(b.right[i].t)}</td></tr>`).join('') + '</table><div class="ws-n">Match each word with its opposite. Write the letter.</div>';
+  }
+  return h + '</div>';
+}
+function wsBody(ka) {
+  const E = EXAM; const m = E.meta; const g = peGrade(m); const gl = m.grade === 'wc2' ? '2<sup>nd</sup>' : '1<sup>st</sup>';
+  let h = ka ? keyBanner() : '';
+  (E.ws.units || []).forEach((un, ui) => {
+    h += `<div class="ws-page${ui || ka ? ' pbreak' : ''}">`;
+    h += `<div class="ws-top"><div class="ws-pen">✎</div><div class="ws-tt"><div class="ws-w">Worksheet</div><div class="ws-g">for ${gl} grade</div></div><div class="ws-pen">✎</div></div>`;
+    h += `<div class="ws-un"><b>Unit ${un.u}</b><span>${esc(un.title)}</span></div>`;
+    h += `<div class="ws-nmrow">Name <span class="ws-u" style="width:46%"></span> Class <span class="ws-u" style="width:22%"></span></div>`;
+    if (un.blocks.length) {
+      h += `<table class="ws-skt"><tr><th>Skill (المهارة)</th><th>ترجمتها</th></tr>${un.blocks.map((b) => `<tr><td class="en">${WS_SK[b.k][0]}</td><td dir="rtl">${WS_SK[b.k][1]}</td></tr>`).join('')}</table>`;
+    }
+    h += un.blocks.map((b) => wsBlockHTML(b, ka)).join('');
+    h += `<div class="ws-gl">Good luck${m.teacher ? ` &nbsp;&nbsp;&nbsp; T. ${esc(m.teacher)}` : ''}</div></div>`;
+  });
+  return h;
+}
+const WS_CSS = `
+.ws-page{font-family:'Comic Sans MS','Segoe UI',Arial,sans-serif;color:#000}
+.ws-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}.ws-pen{font-size:34px;color:#4a6fb5;width:60px;text-align:center}
+.ws-tt{text-align:center;line-height:1.15}.ws-w{font-size:30px;font-weight:700;color:#1e66c0}.ws-g{font-size:24px;font-weight:700;color:#d62828}.ws-g sup{font-size:14px;color:#2e8b2e}
+.ws-un{display:flex;gap:26px;align-items:baseline;font-size:24px;font-weight:700;color:#1e66c0;margin:2px 0 6px}.ws-un b{color:#000}
+.ws-nmrow{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;font-weight:700;font-size:15px;margin-bottom:8px}.ws-u{display:inline-block;border-bottom:1.5px dotted #000;height:14px;margin-left:6px}
+.ws-skt{width:100%;border-collapse:collapse;margin:4px 0 8px;font-size:12.5px}.ws-skt th{background:#4a86c8;color:#fff;padding:4px 8px}.ws-skt td{border:1px solid #fff;padding:4px 8px;background:#eaf1fb}
+.ws-blk{margin:10px 0 0;padding-top:8px;border-top:1.5px dashed #999;break-inside:avoid;page-break-inside:avoid}
+.ws-sh{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px}
+.ws-skl{flex:1}.ws-sb{display:inline-block;background:#3e8e41;color:#fff;font-weight:700;font-size:12px;padding:3px 12px;border-radius:5px;direction:rtl}
+.ws-sx{border:1.5px solid #3e8e41;background:#f3faf3;font-size:12px;padding:5px 8px;margin-top:3px;font-family:Arial,sans-serif}
+.ws-rub{width:230px;flex:none}.ws-rl{display:inline-block;background:#ffe74a;font-weight:700;font-size:12px;padding:1px 12px;border:1px solid #cdb800;direction:rtl}
+.ws-rub table{width:100%;border-collapse:collapse;margin-top:2px;table-layout:fixed}.ws-rub th{font-size:9.5px;border:1px solid #888;padding:2px 1px;direction:rtl}.ws-rub td{border:1px solid #888;height:15px}
+.ws-tb{width:100%;border-collapse:collapse;margin-top:6px}.ws-tb td,.ws-tb th{border:1.5px solid #222;padding:5px 8px;vertical-align:middle}
+.ws-q{font-weight:700;font-size:16px}.ws-o{font-size:15px;width:50%}.ws-ring,.ws-ring.ka{outline:2px solid #d62828;outline-offset:1px;border-radius:12px}
+.ws-n{font-size:11.5px;color:#444;margin:3px 0 0;font-family:Arial,sans-serif;font-style:italic}
+.ws-s{font-size:17px;font-weight:700}.ws-im{width:92px;text-align:center}.ws-im img{max-height:64px;max-width:84px;object-fit:contain;display:block;margin:0 auto}
+.ws-ck{width:40px;text-align:center;font-size:20px}.ws-pn th{background:#eef2f7;font-size:12px}.ws-nm2{width:90px;text-align:center;font-size:18px;font-weight:700}
+.ws-lt{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0 2px}.ws-lp{display:flex}.ws-ls,.ws-lb{display:inline-flex;align-items:center;justify-content:center;width:62px;height:46px;border:1.5px solid #222;font-size:26px;font-weight:700}
+.ws-rw{color:#d62828;font-weight:700;font-size:12px;margin-top:6px;text-align:center}.ws-ln{border-bottom:1.5px dotted #666;height:22px;margin-top:4px}
+.ws-cw{font-size:22px;font-weight:700;margin-top:6px}.ws-tr{font-size:30px;font-weight:700;line-height:44px;margin-top:2px;border-bottom:1.5px dashed #999;white-space:nowrap;overflow:hidden}
+.ws-tr span{color:#fff;-webkit-text-stroke:1.4px #222;text-stroke:1.4px #222;letter-spacing:1px;font-family:Arial Rounded MT Bold,Arial,sans-serif}
+.ws-lis{font-weight:700;font-size:15px;color:#d62828;margin:6px 0 2px}.ws-li{font-size:17px;font-weight:700;margin:2px 0 0 22px;padding:0;line-height:1.5}
+.ws-cl td{text-align:center;padding:4px}.ws-sw{height:42px;border:1px solid #333}.ws-cw2{font-size:15px;font-weight:700;line-height:1.7}.ws-cw2 span{display:inline-block;padding:0 7px}
+.ws-big{font-size:34px;font-weight:700;padding:4px}.ws-sn .ws-no{width:36px;border-right:none;font-weight:700}.ws-lt2{width:70px;text-align:center;font-size:20px;font-weight:700}
+.ws-box{display:inline-block;border:1.5px solid #222;border-radius:6px;padding:5px 12px;font-size:16px;font-weight:700;margin:6px 0 4px;background:#fffbe6}.ws-fs{font-size:17px;font-weight:700;line-height:1.9}
+.ws-bl{display:inline-block;width:110px;border-bottom:1.5px solid #222}.ws-op .ws-no{width:20px}
+.ws-gl{margin-top:16px;font-weight:700;font-size:15px}
+.ws-page .ka{color:#d62828;font-weight:700}
+`;
+document.head.insertAdjacentHTML('beforeend', '<style>' + WS_CSS + '</style>');
+
+// ---------- المحرّر ----------
+function wsEditor() {
+  const E = EXAM; const m = E.meta;
+  $('secNav').innerHTML = (E.ws.units || []).map((u) => `<button data-go="ws${u.u}">الوحدة ${ARD(u.u)}</button>`).join('');
+  let h = `<div class="card"><h2><span>أوراق العمل — ${esc(peGrade(m).ar)}</span></h2><div class="hint">لا اختبار في الإنجليزي لهذين الصفين، لذا تُنشأ ورقة عمل لكل وحدة بمهارات متنوعة وجدول تقييم لكل مهارة (متفوق · متقدم · متمكن · غير مجتاز). احذف المهارات التي لم تُدرَّس، أو أعد توليد مهارة بمحتوى جديد من نفس الوحدة، أو أضف مهارة.</div></div>`;
+  (E.ws.units || []).forEach((un, ui) => {
+    const book = m.grade; const have = new Set(un.blocks.map((b) => b.ci));
+    const avail = ((WS_CFG[book] || {})[un.u] || []).map((c, i) => [c, i]).filter(([, i]) => !have.has(i));
+    h += `<div class="card" id="sec-ws${un.u}"><h2><span>الوحدة ${ARD(un.u)} — <span class="en" dir="ltr">${esc(un.title)}</span></span><span class="row" style="gap:6px"><button class="btn sec sm" data-wsu="${ui}">↻ كل المهارات</button></span></h2>`;
+    un.blocks.forEach((b, bi) => {
+      h += `<div class="it"><div class="it-h" style="justify-content:space-between"><span><b class="en" dir="ltr">${esc(WS_SK[b.k][0])}</b><br><small class="muted">${esc(WS_SK[b.k][1])}</small></span><span class="row" style="gap:6px"><button class="btn sec sm" data-wsr="${ui}.${bi}">↻</button><button class="btn sec sm" data-wsd="${ui}.${bi}">حذف</button></span></div></div>`;
+    });
+    if (avail.length) h += `<div class="row" style="margin-top:6px;flex-wrap:wrap;gap:6px">${avail.map(([c, i]) => `<button class="btn sec sm" data-wsa="${ui}.${i}">＋ ${esc(WS_SK[c.k][1])}</button>`).join('')}</div>`;
+    h += '</div>';
+  });
+  $('edBody').innerHTML = h;
+  const done = () => { saveDraft(); wsEditor(); };
+  $('edBody').querySelectorAll('[data-wsu]').forEach((x) => { x.onclick = () => { const ui = +x.dataset.wsu; const un = E.ws.units[ui]; const u = C[m.grade].units.find((q) => q.u === un.u); E.ws.units[ui] = wsUnit(m.grade, u); done(); }; });
+  $('edBody').querySelectorAll('[data-wsr]').forEach((x) => { x.onclick = () => { const [ui, bi] = x.dataset.wsr.split('.').map(Number); const b = E.ws.units[ui].blocks[bi]; const c = wsBlkCfg(m.grade, E.ws.units[ui].u, b); if (c) E.ws.units[ui].blocks[bi] = { ...wsMake(c), ci: b.ci }; done(); }; });
+  $('edBody').querySelectorAll('[data-wsd]').forEach((x) => { x.onclick = () => { const [ui, bi] = x.dataset.wsd.split('.').map(Number); E.ws.units[ui].blocks.splice(bi, 1); done(); }; });
+  $('edBody').querySelectorAll('[data-wsa]').forEach((x) => { x.onclick = () => { const [ui, ci] = x.dataset.wsa.split('.').map(Number); const un = E.ws.units[ui]; const c = ((WS_CFG[m.grade] || {})[un.u] || [])[ci]; if (c) { un.blocks.push({ ...wsMake(c), ci }); un.blocks.sort((a, b) => a.ci - b.ci); } done(); }; });
+}
+
+// ---------- Word ----------
+function wsDocx(D, ka) {
+  const K0 = docxKit(D, 22); const { T, P, fixedW } = K0; const E = EXAM; const m = E.meta; const W = 10300;
+  const sb = K0.sb; const allB = { top: sb, bottom: sb, left: sb, right: sb };
+  const CTR = D.AlignmentType.CENTER; const RED = 'D62828';
+  const cell = (children, o = {}) => new D.TableCell({ children: Array.isArray(children) ? children : [children], columnSpan: o.span, width: o.w ? { size: o.w, type: D.WidthType.DXA } : undefined, shading: o.fill ? { type: D.ShadingType.CLEAR, fill: o.fill, color: 'auto' } : undefined, verticalAlign: D.VerticalAlign.CENTER, borders: o.nb ? undefined : allB });
+  const row = (cells) => new D.TableRow({ cantSplit: true, children: cells });
+  const tbl = (cols, rows) => new D.Table({ ...fixedW(cols), rows });
+  const img = (src, w, h) => (src ? docxImg(D, src, w, h) : P(' ', { after: 0 }));
+  const ans = (t) => T(t, { red: true });
+  const kids = []; const A = (...x) => kids.push(...x);
+  if (ka) A(P([ans('Answer Key — نموذج الإجابة')], { align: CTR, after: 100 }));
+  (E.ws.units || []).forEach((un, ui) => {
+    if (ui) A(new D.Paragraph({ children: [new D.PageBreak()] }));
+    A(P([T('Worksheet', { size: 40, bold: true, color: '1E66C0' })], { align: CTR, after: 0 }), P([T(`for ${m.grade === 'wc2' ? '2nd' : '1st'} grade`, { size: 30, bold: true, color: RED })], { align: CTR, after: 40 }));
+    A(P([T(`Unit ${un.u}   `, { size: 32, bold: true }), T(un.title, { size: 32, bold: true, color: '1E66C0' })], { after: 60 }));
+    A(P('Name: ......................................................     Class: ..................', { after: 100 }));
+    if (un.blocks.length) A(tbl([5200, 5100], [row([cell(P([T('Skill (المهارة)', { bold: true })], { after: 0 }), { fill: 'BFD6F0', w: 5200 }), cell(P([T('ترجمتها', { bold: true, rtl: true })], { after: 0, align: CTR }), { fill: 'BFD6F0', w: 5100 })]), ...un.blocks.map((b) => row([cell(P(WS_SK[b.k][0], { after: 0 })), cell(P([T(WS_SK[b.k][1], { rtl: true })], { after: 0, rtl: true, align: D.AlignmentType.RIGHT }))]))]));
+    un.blocks.forEach((b) => {
+      A(P(' ', { after: 40 }));
+      A(tbl([5600, 4700], [row([cell(P([T('المهارة: ', { bold: true, rtl: true, color: '2E7D32' }), T(WS_SK[b.k][0], { size: 20 })], { after: 0 })), cell(P([T('التقييم:  متفوق ☐   متقدم ☐   متمكن ☐   غير مجتاز ☐', { size: 18, rtl: true })], { after: 0, rtl: true }))])]));
+      const N = (t) => A(P([T(t, { italics: true, size: 18 })], { after: 40 }));
+      if (b.k === 'qa') { b.items.forEach((it, i) => { const a1 = it.first ? it.ok : it.bad; const b1 = it.first ? it.bad : it.ok; A(P([T(`${i + 1} – ${it.q}`, { bold: true })], { after: 20, keep: true }), P([T(`A. ${a1}`), ...(ka && it.first ? [ans('  ◯')] : []), T('        '), T(`B. ${b1}`), ...(ka && !it.first ? [ans('  ◯')] : [])], { after: 60 })); }); N('Circle the correct answer.'); }
+      else if (b.k === 'tick') { A(tbl([5200, 2200, 1450, 1450], b.items.map((it, i) => row([cell(P([T(`${i + 1}. ${it.sent}`, { bold: true })], { after: 0 })), cell([img(it.img, 70, 55)]), cell(P([ka && it.ok ? ans('✓') : T('✓')], { align: CTR, after: 0 })), cell(P([ka && !it.ok ? ans('✗') : T('✗')], { align: CTR, after: 0 }))])))); N('Circle ✓ if the sentence matches the picture, ✗ if it does not.'); }
+      else if (b.k === 'picnum') { A(tbl([4100, 2000, 4200], [row([cell(P([T('Word (الكلمة)', { bold: true })], { after: 0 })), cell(P([T('Number (الرقم)', { bold: true })], { after: 0, align: CTR })), cell(P([T('Picture (الصورة)', { bold: true })], { after: 0, align: CTR }))]), ...b.items.map((it, i) => row([cell(P([T(`${i + 1}- ${it.word}`, { bold: true })], { after: 0 })), cell(P([ka ? ans(String(it.num)) : T(' ')], { align: CTR, after: 0 })), cell([img(it.img, 70, 55)])]))])); N('Write the correct number in front of the suitable picture.'); }
+      else if (b.k === 'letters') { A(tbl([2500, 2500, 2500, 2800], [row(b.items.map((it) => cell(P([T(it.left ? (ka ? '' : '  ') : it.shown, { size: 36, bold: true }), ka ? ans(it.left ? it.ans + ' ' : it.ans) : T(''), T(it.left ? it.shown : '', { size: 36, bold: true })], { align: CTR, after: 0 }))))])); N('Write the missing upper/lower case letter.'); A(P('..........................................................................................................', { after: 40 })); }
+      else if (b.k === 'copy') { b.items.forEach((t) => A(P([T(t, { size: 36, bold: true })], { after: 20 }), P('..........................................................................................', { after: 20 }), P('..........................................................................................', { after: 40 }))); N('Copy.'); }
+      else if (b.k === 'trace') { b.lines.forEach((t) => A(P([T(t, { size: 40, bold: true, color: 'BBBBBB' })], { after: 60 }))); N('Trace the sentences, then write them on the line.'); A(P('..........................................................................................................', { after: 40 })); }
+      else if (b.k === 'listen') { A(P([T('Listen to the teacher and do the actions:', { bold: true, color: RED })], { after: 40 })); b.lines.forEach((t, i) => A(P([T(`${i + 1}- ${t}`, { size: 28, bold: true })], { after: 20 }))); }
+      else if (b.k === 'colors' || b.k === 'numwords' || b.k === 'ordinal' || b.k === 'shapes') {
+        const top = (it) => (b.k === 'colors' ? { t: it.c } : b.k === 'numwords' ? { t: String(it.n) } : b.k === 'ordinal' ? { t: WS_ORD[it.i][0] } : { t: it.s });
+        const ok = (it) => (b.k === 'colors' ? it.c : b.k === 'numwords' ? WS_NUMW[it.n] : b.k === 'ordinal' ? WS_ORD[it.i][1] : it.s);
+        const bad = (it) => (b.k === 'colors' ? it.bad : b.k === 'numwords' ? WS_NUMW[it.bad] : b.k === 'ordinal' ? WS_ORD[it.bad][1] : it.bad);
+        const cw = Math.floor(W / b.items.length);
+        A(tbl(b.items.map(() => cw), [row(b.items.map((it) => cell(P([T(b.k === 'colors' ? '████' : b.k === 'shapes' ? '' : top(it).t, { size: 32, bold: true, color: b.k === 'colors' ? WS_COLORS[it.c].slice(1).toUpperCase() : undefined })], { align: CTR, after: 0 })))), row(b.items.map((it) => { const a1 = it.first ? ok(it) : bad(it); const b1 = it.first ? bad(it) : ok(it); return cell([P([ka && it.first ? ans(a1) : T(a1)], { align: CTR, after: 0 }), P([ka && !it.first ? ans(b1) : T(b1)], { align: CTR, after: 0 })]); }))]));
+        N(b.k === 'shapes' ? 'Circle the correct name of the shape (shape names shown for each box).' : 'Circle the correct word.');
+        if (b.k === 'shapes') A(P([T('Shapes: ' + b.items.map((it) => it.s).join(' – '), { size: 18 })], { after: 40 }));
+      }
+      else if (b.k === 'sounds') { A(tbl([700, 2200, 2400, 2400, 2600], b.items.map((it, i) => row([cell(P([T(`${i + 1} –`)], { after: 0 })), cell([img(it.img, 70, 55)]), ...it.opts.map((L, j) => cell(P([ka && j === it.ans ? ans(L) : T(L, { size: 30, bold: true })], { align: CTR, after: 0 })))])))); N('Listen to the word and match with letters.'); }
+      else if (b.k === 'fill') { A(P([T(b.box.join('   ·   '), { bold: true })], { after: 40 })); b.items.forEach((it, i) => A(P([T(`${i + 1}. ` + it.s.replace('____', ka ? '' : '__________'), { size: 26, bold: true }), ...(ka ? [ans(` (${it.a})`)] : [])], { after: 40 }))); N('Complete each sentence with a word from the box.'); }
+      else if (b.k === 'opp') { A(tbl([4000, 2300, 4000], b.items.map((it, i) => row([cell(P([T(`${i + 1}. ${it.w}`, { bold: true })], { after: 0 })), cell(P([ka ? ans(it.ans) : T(' ')], { align: CTR, after: 0 })), cell(P([T(`${b.right[i].letter}. ${b.right[i].t}`, { bold: true })], { after: 0 }))])))); N('Match each word with its opposite. Write the letter.'); }
+    });
+    A(P([T('Good luck' + (m.teacher ? '      T. ' + m.teacher : ''), { bold: true })], { before: 200 }));
+  });
+  return kids;
+}
+
 const PE_CSS = `
 .sheet .pe-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .sheet .pe-ar{direction:rtl;text-align:right;font-size:11pt;line-height:1.5;order:3}
@@ -4009,6 +4340,7 @@ const PE_CSS = `
 
 // ---------- Word ----------
 function peDocx(D, ka) {
+  if (EXAM.meta.tmpl === 'pW') return wsDocx(D, ka);
   if (EXAM.meta.tmpl === 'pC') return peDocxC(D, ka);
   const K0 = docxKit(D, 22); const { T, P, fixedW, noB, fracCell } = K0;
   const E = EXAM; const m = E.meta; const A = m.tmpl === 'pA'; const Pr = E.prim || { qa: [], ps: [], pf: [], opp: [], text: null }; const O = peOrders(E);
@@ -5505,6 +5837,9 @@ function renderChapters() {
   if (!s) { box.innerHTML = '<div class="muted">لا يتوفر جدول مواصفات لهذا الصف والفصل بعد.</div>'; $('mCount').textContent = ''; return; }
   box.innerHTML = s.chapters.map((c) => `<label title="${esc(c.title)}"><input type="checkbox" checked value="${c.n}"><span class="un">الفصل ${ARD(c.n)}</span><bdi>${esc(c.title)}</bdi><small class="muted">${ARD(c.periods)} حصة · ${ARD(c.lessons.length)} دروس</small></label>`).join('');
   perApply('mchs', s.chapters.map((c) => c.periods));
+  // الفترة الثانية في نماذج المعلمين: الثاني المتوسط (التناسب والتشابه + النسبة المئوية)، الثالث المتوسط (الدوال الخطية + المتباينات) — الفصل الأول
+  { const per = perOf(p); const fix = { 'm2-1': [3, 4], 'm3-1': [3, 4] }[mspecKey(p)];
+    if (per && fix) document.querySelectorAll('#mchs input').forEach((x) => { const on = fix.includes(+x.value); x.checked = per === '2' ? on : !on && +x.value <= 2; }); }
   mchsUI();
 }
 function mchsUI() {
