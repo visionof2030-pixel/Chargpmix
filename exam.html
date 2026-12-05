@@ -1084,7 +1084,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
           </div>
           <div id="acnt" hidden style="grid-column:1/-1"><div class="lbl2">توزيع الدرجات على المهارات <small class="muted" id="acTitle"></small></div>
             <div id="acRows"></div>
-            <div class="muted" style="font-size:12.5px;margin-top:6px">درجة لكل فقرة؛ المجموع ثابت. اجعل المهارة صفراً لحذفها (فهم المقروء يبقى فقرة واحدة على الأقل).</div>
+            <div class="muted" style="font-size:12.5px;margin-top:6px">اختر درجة الفقرة (½ أو ١ أو ٢) لكل مهارة؛ المجموع ثابت. اجعل المهارة صفراً لحذفها (فهم المقروء يبقى فقرة واحدة على الأقل).</div>
             <div id="acSum" class="mcsum"></div>
             <button type="button" class="btn sec" id="acPv" style="margin-top:8px"><i class="fas fa-file-lines"></i> معاينة شكل الورقة</button>
           </div>
@@ -1716,7 +1716,7 @@ function prefs() {
     diff: document.querySelector('#diff .on')?.dataset.v || 'medium', cmode: document.querySelector('#cmode .on')?.dataset.v || 'guided',
     tmpl: ((v) => (v === 'autoL' ? 'auto' : v))(document.querySelector('#tmpl .on')?.dataset.v || 'ministry'), bigHead: document.querySelector('#tmpl .on')?.dataset.v === 'autoL', gcount: +(document.querySelector('#gcount .on')?.dataset.v || 9),
     forms: ['A', ...['B', 'C', 'D'].filter((l) => $('f' + l)?.checked)], twoForms: !!$('fB')?.checked, gender: document.querySelector('#gender .on')?.dataset.v || 'm', gman: !!($('gender') && $('gender').dataset.man === '1'),
-    period: document.querySelector('#ptype .on')?.dataset.v || '', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), acm: ACS[acKeyDom()] ? { ...ACS[acKeyDom()] } : null, eg: ECS.g, es: ECS.s, ev: ECS.v, er: ECS.r, ew: ECS.w ? 1 : 0, ewt: { ...ECS.wt }, mmc: MCcur().mc, mtf: MCcur().tf, mess: MCcur().es, mwt: { ...MCWcur() }, smc: SCcur().mc, swt: { ...SCWcur() }, stf2: SCcur().tf, ses: SCcur().es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sdiag: !$('sdiag') || $('sdiag').checked, spic: !$('spic') || $('spic').checked, model: document.querySelector('#amodel .on')?.dataset.v || 'A',
+    period: document.querySelector('#ptype .on')?.dataset.v || '', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), acm: ACS[acKeyDom()] ? { ...ACS[acKeyDom()] } : null, acw: ACW[acKeyDom()] ? { ...ACW[acKeyDom()] } : null, eg: ECS.g, es: ECS.s, ev: ECS.v, er: ECS.r, ew: ECS.w ? 1 : 0, ewt: { ...ECS.wt }, mmc: MCcur().mc, mtf: MCcur().tf, mess: MCcur().es, mwt: { ...MCWcur() }, smc: SCcur().mc, swt: { ...SCWcur() }, stf2: SCcur().tf, ses: SCcur().es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sdiag: !$('sdiag') || $('sdiag').checked, spic: !$('spic') || $('spic').checked, model: document.querySelector('#amodel .on')?.dataset.v || 'A',
   };
 }
 function termUnits(g, t) { const b = C[g]; const r = b.terms[t] || b.terms[1]; const [a, z] = r; return b.units.filter((u) => u.u >= a && u.u <= z); }
@@ -2037,7 +2037,8 @@ function acntUI() {
   const p = prefs(); const on = acOn(p) && !!aspec0({ ...p, acm: null }); box.hidden = !on; if (!on) return;
   const c = acCur(); if (!c) { box.hidden = true; return; }
   $('acTitle').textContent = `(المجموع ${ARD(c.tot)} درجة)`;
-  $('acRows').innerHTML = Object.keys(c.base.comps).map((k) => `<div class="mcrow"><span>${esc(AR_COMP[k])}</span><span class="mcst"><button type="button" data-k="${k}" data-d="-1">−</button><b>${ARD(c.m[k])}</b><button type="button" data-k="${k}" data-d="1">+</button></span></div>`).join('');
+  $('acRows').innerHTML = Object.keys(c.base.comps).map((k) => `<div class="mcrow"><span>${esc(AR_COMP[k])}</span><span class="mcst"><button type="button" data-k="${k}" data-d="-1">−</button><b>${ARD(c.m[k])}</b><button type="button" data-k="${k}" data-d="1">+</button>${k === 'hand' ? '' : `<select data-wt="${k}" title="درجة الفقرة" style="margin-inline-start:8px"><option value="0.5">½</option><option value="1">١</option><option value="2">٢</option></select>`}</span></div>`).join('');
+  { const W0 = acwCur(); $('acRows').querySelectorAll('[data-wt]').forEach((w) => { w.value = String(W0[w.dataset.wt] || 1); }); }
   const sum = acSum(c.m); const d = Math.abs(c.tot - sum); const el = $('acSum'); const ok = sum === c.tot;
   el.className = 'mcsum ' + (ok ? 'ok' : 'no');
   el.textContent = ok ? `المجموع ${ARD(sum)} / ${ARD(c.tot)} ✓` : sum < c.tot ? `المجموع ${ARD(sum)} / ${ARD(c.tot)} — أضف ${ARD(d)} ${d === 1 ? 'درجة' : 'درجات'}` : `المجموع ${ARD(sum)} / ${ARD(c.tot)} — زاد ${ARD(d)} ${d === 1 ? 'درجة' : 'درجات'}، احذف بعض الفقرات`;
@@ -2045,6 +2046,7 @@ function acntUI() {
 function acntInit() {
   const box = $('acnt'); if (!box) return;
   box.addEventListener('click', (e) => { const b = e.target.closest('.mcst button'); if (!b) return; const c = acCur(); if (!c) return; const k = b.dataset.k; c.m[k] = Math.max(k === 'read' ? 1 : 0, Math.min(c.tot, c.m[k] + (+b.dataset.d))); savePrefs(); });
+  box.addEventListener('change', (e) => { const w = e.target.closest('[data-wt]'); if (!w) return; acwCur()[w.dataset.wt] = +w.value; savePrefs(); });
   $('acPv').onclick = acPreviewModal; setTimeout(acntUI, 0);
   for (const id of ['subjSel', 'amodel', 'ptype']) $(id)?.addEventListener('click', () => setTimeout(acntUI, 0));
   for (const id of ['subjSel', 'agrade', 'term']) $(id)?.addEventListener('change', () => setTimeout(acntUI, 0));
@@ -2151,6 +2153,7 @@ function initUI() {
   $('diff').innerHTML = LEVELS.map(([v, n], i) => `<button data-v="${v}"${v === 'medium' ? ' class="on"' : ''}><span class="bars">${[0, 1, 2, 3, 4, 5].map((j) => `<i class="${j <= i ? 'f' : ''}" style="height:${4 + j * 2}px"></i>`).join('')}</span>${n}</button>`).join('');
   if (sp.mmc != null) { const md = mcModeOf(sp.subject, sp.mgrade, perOf(sp), sp.mtmpl); const c = MCS[md]; if (c && sp.mmc >= 1 && sp.mtf >= 0 && Object.prototype.hasOwnProperty.call(MC_ES[md], sp.mess)) { c.mc = +sp.mmc; c.tf = +sp.mtf; c.es = +sp.mess; if (sp.mwt && MCW[md]) { for (const k of ['mc', 'tf']) if ([0.5, 1, 2].includes(+sp.mwt[k])) MCW[md][k] = +sp.mwt[k]; } } }
   mcntInit(); scntInit(); ecntInit(); acntInit();
+  if (sp.acw && sp.agrade) { try { ACW[`${sp.agrade}-${sp.term}-${sp.period || 'f'}`] = { ...sp.acw }; } catch {} }
   if (sp.acm && sp.agrade) { try { ACS[`${sp.agrade}-${sp.term}-${sp.period || 'f'}`] = { ...sp.acm }; } catch {} }
   if (sp.eg != null && sp.ew != null) { for (const k of ['g', 's', 'v', 'r']) { const v = +sp['e' + k]; if (v >= 0 && v <= EC_MAX[k]) ECS[k] = v; } ECS.w = sp.ew ? 1 : 0; if (sp.ewt) for (const k of ['g', 's', 'v', 'r']) if ([0.5, 1, 2].includes(+sp.ewt[k])) ECS.wt[k] = +sp.ewt[k]; }
   if (sp.smc != null) { const md = scModeOf(sp.subject, sp.sgrade, perOf(sp), sp.stmpl); const c = SCS[md]; if (c && sp.smc >= 0 && sp.stf2 >= 0 && Object.prototype.hasOwnProperty.call(SC_ES[md], sp.ses)) { c.mc = +sp.smc; c.tf = +sp.stf2; c.es = +sp.ses; if (sp.swt && SCW[md]) { for (const k of ['mc', 'tf']) if ([0.5, 1, 2].includes(+sp.swt[k])) SCW[md][k] = +sp.swt[k]; } } }
@@ -4871,7 +4874,9 @@ const aspec0 = (p) => {
   return (AR_PER_CACHE[k] = { ...b, comps });
 };
 // عدّادات لغتي: يعدّل المعلم درجات المكوّنات (درجة لكل فقرة) والمجموع ثابت؛ النماذج تبني أسئلتها من هذه الدرجات
-const ACS = {};
+const ACS = {}; const ACW = {}; // ACW: درجة الفقرة (½ أو ١ أو ٢) لكل مهارة
+const acwCur = () => { const k = acKeyDom(); return (ACW[k] = ACW[k] || {}); };
+const arWI = (total, w, mk) => (w === 0.5 ? Array.from({ length: total * 2 }, () => mk(0.5)) : w === 2 ? [...Array.from({ length: Math.floor(total / 2) }, () => mk(2)), ...(total % 2 ? [mk(1)] : [])] : Array.from({ length: total }, () => mk(1)));
 const acKeyDom = () => `${$('agrade') ? $('agrade').value : ''}-${$('term') ? $('term').value : ''}-${document.querySelector('#ptype .on')?.dataset.v || 'f'}`;
 const acOn = (p) => !!p && p.subject === 'ar' && !/^p/.test(p.agrade || '') && ['A', 'T'].includes(arModelOf(p));
 const aspecOf = (p) => { const b = aspec0(p); if (!b || !p.acm || !acOn(p)) return b; const comps = {}; for (const c of Object.keys(b.comps)) comps[c] = { ...b.comps[c], mk: c in p.acm ? +p.acm[c] : b.comps[c].mk }; return { ...b, comps }; };
@@ -4999,10 +5004,11 @@ function arPlan(p) {
   const spec = aspecOf(p); if (!spec) return null;
   const pick = arPicker(spec); const S = (comp, kind, mk = 1, nopts) => ({ ...pick(comp, kind === 'tf' || kind === 'mcq' ? null : (lv) => lv !== 'k'), kind, mk, nopts });
   const M = (c) => (spec.comps[c] ? spec.comps[c].mk : 0); const Q = [];
-  const readPart = (n, nopts) => ({ kind: 'read', head: 'اقرأ النص الآتي ثم أجب عن الأسئلة التي تليه:', nopts, items: Array.from({ length: n }, () => S('read', 'mcq', 1, nopts)) });
+  const AW = (c) => { const v = +((p.acw || {})[c]); return [0.5, 2].includes(v) && acOn(p) ? v : 1; };
+  const readPart = (n, nopts) => ({ kind: 'read', head: 'اقرأ النص الآتي ثم أجب عن الأسئلة التي تليه:', nopts, items: arWI(n, acOn(p) ? AW('read') : 1, (mk) => S('read', 'mcq', mk, nopts)) });
   const model = arModelOf(p);
   const handParts = (mk) => (mk >= 3 ? [{ kind: 'tf', head: 'ضع علامة ( ✓ ) أمام العبارة الصحيحة وعلامة ( ✗ ) أمام العبارة الخاطئة:', items: Array.from({ length: mk - 2 }, () => S('hand', 'tf')) }, { kind: 'hand', head: `اكتب العبارة الآتية بخط ${/^[gp]/.test(p.agrade) ? 'النسخ' : 'الرقعة'}:`, items: [S('hand', 'hand', 2)] }] : [{ kind: 'hand', head: `اكتب العبارة الآتية بخط ${/^[gp]/.test(p.agrade) ? 'النسخ' : 'الرقعة'}:`, items: [S('hand', 'hand', mk)] }]);
-  const compParts = (c, nopts) => { const m = M(c); if (!m) return []; if (c === 'hand') return handParts(m); if (c === 'read') return [readPart(m, nopts)]; const nDo = c === 'style' ? (m >= 5 ? 1 : 0) : m >= 7 ? 2 : m >= 3 ? 1 : 0; const parts = [{ kind: 'mcq', head: 'اختر الإجابة الصحيحة:', nopts, items: Array.from({ length: m - nDo }, () => S(c, 'mcq', 1, nopts)) }]; if (nDo) parts.push({ kind: 'do', head: 'أجب حسب المطلوب بين القوسين:', items: Array.from({ length: nDo }, () => S(c, 'do')) }); return parts; };
+  const compParts = (c, nopts) => { const m = M(c); if (!m) return []; if (c === 'hand') return handParts(m); if (c === 'read') return [readPart(m, nopts)]; const nDo = c === 'style' ? (m >= 5 ? 1 : 0) : m >= 7 ? 2 : m >= 3 ? 1 : 0; const parts = [{ kind: 'mcq', head: 'اختر الإجابة الصحيحة:', nopts, items: arWI(m - nDo, AW(c), (mk) => S(c, 'mcq', mk, nopts)) }]; if (nDo) parts.push({ kind: 'do', head: 'أجب حسب المطلوب بين القوسين:', items: Array.from({ length: nDo }, () => S(c, 'do')) }); return parts; };
   if (model === 'T') { // ثلاثة أسئلة (نماذج الرابع–السادس)
     const groups = [['read', 'style'], ['spell', 'cls'], ['gram', 'hand']];
     groups.forEach((g) => { const parts = g.flatMap((c) => compParts(c, 3).map((pt, i) => ({ ...pt, head: i ? pt.head : `${AR_COMP[c]}: ${pt.head}` }))); const mk = g.reduce((a, c) => a + M(c), 0); if (mk) Q.push({ skill: g.filter((c) => M(c)).map((c) => AR_COMP[c]).join(' · '), mk, parts }); });
