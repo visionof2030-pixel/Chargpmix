@@ -732,7 +732,7 @@ ul.pts li.no{color:var(--warn)}
 .pvp{margin:0 auto 6px;position:relative;overflow:hidden;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 .pvp .pg{position:absolute;top:0;left:0;width:210mm;height:297mm;transform-origin:0 0;background:#fff;overflow:hidden}
 .pvp .pgin{position:absolute;overflow:hidden}
-.pvp .pgfr{position:absolute;inset:0;border:1.6px solid #000;pointer-events:none;z-index:2}.pvp .pgfr.dbl{border:3px double #000}
+.pvp .pgft{position:absolute;bottom:3mm;left:0;right:0;text-align:center;font:8.5px Arial,sans-serif;color:#8a8a8a;direction:rtl;z-index:3}.pvp .pgfr{position:absolute;inset:0;border:1.6px solid #000;pointer-events:none;z-index:2}.pvp .pgfr.dbl{border:3px double #000}
 .pvp .pgin > .sheet{position:absolute;top:0;left:0;margin:0}
 .pvn{text-align:center;color:#ece8dd;font-size:12.5px;font-weight:600;margin:0 0 18px}
 .pvmeasure{position:absolute;left:-10000px;top:0;visibility:hidden}
@@ -1173,6 +1173,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
   <div id="fbDone" hidden style="text-align:center;padding:26px 8px"><i class="fas fa-circle-check" style="font-size:40px;color:var(--acc)"></i><h3 style="margin:10px 0 4px">شكراً لك</h3><p class="muted" style="margin:0 0 16px">وصلنا تقييمك وسنأخذه بالاعتبار في التطوير.</p><button class="btn" type="button" id="fbDoneClose">إغلاق</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
+<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة</div>
 
 <script>
 'use strict';
@@ -2868,8 +2869,9 @@ function docxKit(D, base) {
   });
   return { F, FULLW, T, P, fixedW, nb, sb, noB, shade, TC, Rows, fracCell };
 }
+function docxFoot(D) { return new D.Footer({ children: [new D.Paragraph({ alignment: D.AlignmentType.CENTER, bidirectional: true, children: [new D.TextRun({ text: FOOT_TXT, size: 15, color: '8A8A8A', font: 'Arial', rightToLeft: true })] })] }); }
 function docxSave(D, kids, margins, name) {
-  const doc = new D.Document({ sections: [{ properties: { page: { margin: margins } }, children: kids }] });
+  const doc = new D.Document({ sections: [{ properties: { page: { margin: { ...margins, footer: 200 } } }, footers: { default: docxFoot(D) }, children: kids }] });
   return D.Packer.toBlob(doc).then((blob) => {
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -3184,6 +3186,8 @@ async function exportDOCX() {
 // فلا تتغير أحجام الخطوط ولا يعاد ترتيب النصوص على الجوال.
 // المعاينة بالصفحات الفعلية: نفس عرض ملف PDF وهوامشه وطريقة تقسيمه (paginate)، ثم تُعرض كل صفحة A4 وحدها
 // وتُصغَّر كصورة لتناسب الشاشة — فما يظهر هنا هو ما سيخرج في الملف صفحةً صفحة.
+const FOOT_TXT = 'أُعدّ باستخدام «مِحَكّ» — ifahadenglish.github.io';
+function footPNG() { const c = document.createElement('canvas'); c.width = 900; c.height = 40; const x = c.getContext('2d'); x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#8a8a8a'; x.font = '22px Arial, sans-serif'; x.fillText(FOOT_TXT, 450, 21); return c.toDataURL('image/png'); }
 const A4W = 210 * 96 / 25.4; const A4H = 297 * 96 / 25.4;
 function pvGeom() {
   const m = isMath() ? [10, 11, 10, 11] : isAuto() ? [6, 7, 6, 7] : [8, 8, 8, 8]; const mm = 96 / 25.4;
@@ -3215,7 +3219,7 @@ async function renderPreview0() {
   paginate(meas, g.pageH);
   // هامش صغير: عبارة الختام أسفل الصفحة لا تفتح صفحة فارغة
   const n = Math.max(1, Math.ceil((meas.scrollHeight - 24) / g.pageH)); if (coverOn()) covFixPages(meas, n); const inner = meas.innerHTML; meas.remove();
-  body.innerHTML = Array.from({ length: n }, (_, i) => `<div class="pvp"><div class="pg"><div class="pgin" style="top:${g.m[0]}mm;left:${g.m[3]}mm;width:${g.iw}px;height:${g.pageH}px"><div style="position:absolute;top:${-i * g.pageH}px;left:0;width:${g.iw}px">${inner}</div>${isMath() && !(i === 0 && coverOn()) ? `<div class="pgfr${isPrim() ? ' dbl' : ''}"></div>` : ''}</div></div></div><div class="pvn">صفحة ${i + 1} من ${n}</div>`).join('');
+  body.innerHTML = Array.from({ length: n }, (_, i) => `<div class="pvp"><div class="pg"><div class="pgin" style="top:${g.m[0]}mm;left:${g.m[3]}mm;width:${g.iw}px;height:${g.pageH}px"><div style="position:absolute;top:${-i * g.pageH}px;left:0;width:${g.iw}px">${inner}</div>${isMath() && !(i === 0 && coverOn()) ? `<div class="pgfr${isPrim() ? ' dbl' : ''}"></div>` : ''}</div><div class="pgft">${FOOT_TXT}</div></div></div><div class="pvn">صفحة ${i + 1} من ${n}</div>`).join('');
   $('pvCount').textContent = n === 1 ? 'صفحة واحدة' : n === 2 ? 'صفحتان' : n <= 10 ? `${n} صفحات` : `${n} صفحة`;
   fitPreview();
 }
@@ -3343,6 +3347,7 @@ async function exportPDF() {
       // المكتبة لا تقصّ صورة كل صفحة عند هوامشها، فيظهر أول سطر من الصفحة التالية في الهامش السفلي: نغطي الهامشين بالأبيض
       const mg = isAuto() ? [6, 7, 6, 7] : [8, 8, 8, 8]; const pw = pdf.internal.pageSize.getWidth(); const ph = pdf.internal.pageSize.getHeight();
       for (let i = 1; i <= pdf.internal.getNumberOfPages(); i++) { pdf.setPage(i); pdf.setFillColor(255, 255, 255); pdf.rect(0, 0, pw, mg[0] - 0.2, 'F'); pdf.rect(0, ph - mg[2] + 0.2, pw, mg[2], 'F'); }
+      { const fh = Math.min(3.2, mg[2] - 1.6); const fi = footPNG(); for (let i = 1; i <= pdf.internal.getNumberOfPages(); i++) { pdf.setPage(i); pdf.addImage(fi, 'PNG', (pw - fh * 22.5) / 2, ph - mg[2] + 0.9, fh * 22.5, fh); } }
     }).save();
     toast('تم تنزيل ملف PDF.');
   } catch { toast('تعذّر إنشاء ملف PDF.', 5000); }
@@ -6480,6 +6485,7 @@ async function mathPrint() {
         cx.fillStyle = '#fff'; cx.fillRect(0, 0, PW, PH);
         const ox = Math.round(g.m[3] * mm * SC); const oy = Math.round(g.m[0] * mm * SC); const w = Math.round(g.iw * SC); const h = Math.round(g.pageH * SC);
         cx.drawImage(strip, 0, 0, strip.width, strip.height, ox, oy, w, h);
+        cx.save(); cx.direction = 'rtl'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#8a8a8a'; cx.font = `${3.1 * mm * SC}px Arial, sans-serif`; cx.fillText(FOOT_TXT, PW / 2, PH - 4.6 * mm * SC); cx.restore();
         cx.strokeStyle = '#000';
         if (i === 0 && !pt.ka && coverOn()) { /* الكليشة بلا إطار */ }
         else if (isPrimF(pt.f)) { cx.lineWidth = 1 * SC; cx.strokeRect(ox + 0.5 * SC, oy + 0.5 * SC, w - SC, h - SC); cx.strokeRect(ox + 2.5 * SC, oy + 2.5 * SC, w - 5 * SC, h - 5 * SC); }
@@ -6663,7 +6669,7 @@ async function mathExportDOCX() {
     await Promise.all(svgs.map(gPNG));
     exportParts().forEach((pt, i) => { if (i) kids.push(new D.Paragraph({ children: [new D.PageBreak()] })); kids = kids.concat(withForm(pt.f, () => mathDocx(D, pt.ka))); });
     const bd = { style: D.BorderStyle.SINGLE, size: 12, color: '000000', space: 18 };
-    const doc = new D.Document({ styles: { default: { document: { run: { font: 'Arial', rightToLeft: true } } } }, sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 560, bottom: 560, left: 600, right: 600 }, borders: { pageBorders: { display: 'allPages', offsetFrom: 'page' }, pageBorderTop: bd, pageBorderBottom: bd, pageBorderLeft: bd, pageBorderRight: bd } } }, children: kids }] });
+    const doc = new D.Document({ styles: { default: { document: { run: { font: 'Arial', rightToLeft: true } } } }, sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 560, bottom: 560, left: 600, right: 600, footer: 180 }, borders: { pageBorders: { display: 'allPages', offsetFrom: 'page' }, pageBorderTop: bd, pageBorderBottom: bd, pageBorderLeft: bd, pageBorderRight: bd } } }, footers: { default: docxFoot(D) }, children: kids }] });
     const blob = await D.Packer.toBlob(doc);
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = mathFileBase() + '.docx'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     toast('تم تنزيل ملف Word.');
