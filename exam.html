@@ -1073,6 +1073,15 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
         </div>
         <div class="grid" style="margin-top:16px">
           <div id="gcountBox" hidden><div class="lbl2">عدد فقرات القواعد</div><div class="seg" id="gcount"><button data-v="9" class="on">9 فقرات (درجة لكل فقرة)</button><button data-v="18">18 فقرة (½ لكل فقرة)</button></div></div>
+          <div id="ecnt" hidden style="grid-column:1/-1"><div class="lbl2">توزيع الأسئلة <small class="muted">(المجموع ٤٠ درجة · درجة لكل فقرة)</small></div>
+            <div class="mcrow"><span>Grammar <small class="muted">القواعد</small></span><span class="mcst"><button type="button" data-k="g" data-d="-1">−</button><b id="ecV_g">9</b><button type="button" data-k="g" data-d="1">+</button></span></div>
+            <div class="mcrow"><span>Orthography <small class="muted">الإملاء</small></span><span class="mcst"><button type="button" data-k="s" data-d="-1">−</button><b id="ecV_s">5</b><button type="button" data-k="s" data-d="1">+</button></span></div>
+            <div class="mcrow"><span>Vocabulary <small class="muted">المفردات بالصور (حتى ٩)</small></span><span class="mcst"><button type="button" data-k="v" data-d="-1">−</button><b id="ecV_v">9</b><button type="button" data-k="v" data-d="1">+</button></span></div>
+            <div class="mcrow"><span>Reading <small class="muted">صح وخطأ (حتى ٩)</small></span><span class="mcst"><button type="button" data-k="r" data-d="-1">−</button><b id="ecV_r">9</b><button type="button" data-k="r" data-d="1">+</button></span></div>
+            <div class="mcrow"><span>Writing <small class="muted">التعبير (٨ درجات)</small></span><select id="ecW"><option value="1">مع التعبير</option><option value="0">بدون تعبير</option></select></div>
+            <div id="ecSum" class="mcsum"></div>
+            <button type="button" class="btn sec" id="ecPv" style="margin-top:8px"><i class="fas fa-file-lines"></i> معاينة شكل الورقة</button>
+          </div>
           <div id="cmodeBox"><div class="lbl2">نوع سؤال التعبير</div><div class="seg" id="cmode"><button data-v="guided" class="on">أسئلة موجّهة</button><button data-v="wordbox">إكمال من صندوق كلمات</button></div></div>
         </div>
       </div>
@@ -1658,6 +1667,10 @@ function showStep(n) {
 // ===================== الإعدادات =====================
 // توزيع أسئلة اختبار رياضيات المتوسط (الفترة ٢٠ درجة · النهائي ٤٠ درجة): عدد فقرات الاختيار والصح والخطأ ودرجات المقالي
 const MCS = { per: { mc: 10, tf: 5, es: 5 }, std: { mc: 20, tf: 10, es: 10 }, pper: { mc: 8, tf: 2, es: 0 }, pstd: { mc: 15, tf: 3, es: 0 } };
+const ECS = { g: 9, s: 5, v: 9, r: 9, w: 1 }; const EC_MAX = { g: 20, s: 15, v: 9, r: 9 }; const EC_TOT = 40;
+const ecOn = (p) => !!p && p.subject === 'en' && p.tmpl === 'auto' && !perOf(p);
+const isEcnt = (p) => ecOn(p) && p.eg != null && p.ew != null;
+const ecSum = (c) => (c || ECS).g + (c || ECS).s + (c || ECS).v + (c || ECS).r + ((c || ECS).w ? 8 : 0);
 const MC_FIXP = { pper: 6, pstd: 18 }; // الابتدائي: الجمع والطرح الرأسي + المسألة اللفظية ثابتان، و«أكمل» يأخذ الباقي (درجتان لكل فقرة)
 const MC_ES = { pper: { 0: [] }, pstd: { 0: [] }, per: { 5: [3, 2], 3: [3], 2: [2], 0: [] }, std: { 10: [3, 3, 2, 2], 8: [3, 3, 2], 6: [3, 3], 5: [3, 2], 3: [3], 0: [] } };
 const MC_TOT = { per: 20, std: 40, pper: 20, pstd: 40 };
@@ -1683,7 +1696,7 @@ function prefs() {
     diff: document.querySelector('#diff .on')?.dataset.v || 'medium', cmode: document.querySelector('#cmode .on')?.dataset.v || 'guided',
     tmpl: ((v) => (v === 'autoL' ? 'auto' : v))(document.querySelector('#tmpl .on')?.dataset.v || 'ministry'), bigHead: document.querySelector('#tmpl .on')?.dataset.v === 'autoL', gcount: +(document.querySelector('#gcount .on')?.dataset.v || 9),
     forms: ['A', ...['B', 'C', 'D'].filter((l) => $('f' + l)?.checked)], twoForms: !!$('fB')?.checked, gender: document.querySelector('#gender .on')?.dataset.v || 'm', gman: !!($('gender') && $('gender').dataset.man === '1'),
-    period: document.querySelector('#ptype .on')?.dataset.v || '', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), mmc: MCcur().mc, mtf: MCcur().tf, mess: MCcur().es, smc: SCcur().mc, stf2: SCcur().tf, ses: SCcur().es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sdiag: !$('sdiag') || $('sdiag').checked, spic: !$('spic') || $('spic').checked, model: document.querySelector('#amodel .on')?.dataset.v || 'A',
+    period: document.querySelector('#ptype .on')?.dataset.v || '', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), eg: ECS.g, es: ECS.s, ev: ECS.v, er: ECS.r, ew: ECS.w ? 1 : 0, mmc: MCcur().mc, mtf: MCcur().tf, mess: MCcur().es, smc: SCcur().mc, stf2: SCcur().tf, ses: SCcur().es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sdiag: !$('sdiag') || $('sdiag').checked, spic: !$('spic') || $('spic').checked, model: document.querySelector('#amodel .on')?.dataset.v || 'A',
   };
 }
 function termUnits(g, t) { const b = C[g]; const r = b.terms[t] || b.terms[1]; const [a, z] = r; return b.units.filter((u) => u.u >= a && u.u <= z); }
@@ -1949,6 +1962,42 @@ function scPreviewModal() {
   const sh = ov.querySelector('#scPvSh'); ov.querySelector('#scPvBox').style.height = Math.round(sh.offsetHeight * sc) + 'px';
   ov.querySelector('#scPvX').onclick = () => ov.remove();
 }
+
+// ----- عدّادات الإنجليزي (قالب التصحيح الآلي) -----
+function ecntUI() {
+  const box = $('ecnt'); if (!box) return;
+  const on = ecOn(prefs()); box.hidden = !on; if (!on) return;
+  for (const k of ['g', 's', 'v', 'r']) $('ecV_' + k).textContent = ARD(ECS[k]);
+  $('ecW').value = String(ECS.w);
+  const sum = ecSum(); const d = Math.abs(EC_TOT - sum); const el = $('ecSum'); const ok = sum === EC_TOT;
+  el.className = 'mcsum ' + (ok ? 'ok' : 'no');
+  el.textContent = ok ? `المجموع ${ARD(sum)} / ${ARD(EC_TOT)} ✓` : sum < EC_TOT ? `المجموع ${ARD(sum)} / ${ARD(EC_TOT)} — أضف ${ARD(d)} ${d === 1 ? 'درجة' : 'درجات'}` : `المجموع ${ARD(sum)} / ${ARD(EC_TOT)} — زاد ${ARD(d)} ${d === 1 ? 'درجة' : 'درجات'}، احذف بعض الفقرات`;
+}
+function ecntInit() {
+  const box = $('ecnt'); if (!box) return;
+  box.addEventListener('click', (e) => { const b = e.target.closest('.mcst button'); if (!b) return; const k = b.dataset.k; ECS[k] = Math.max(0, Math.min(EC_MAX[k], ECS[k] + (+b.dataset.d))); savePrefs(); });
+  $('ecW').onchange = () => { ECS.w = +$('ecW').value; savePrefs(); };
+  $('ecPv').onclick = ecPreviewModal; setTimeout(ecntUI, 0);
+  for (const id of ['subjSel', 'tmpl', 'ptype']) $(id)?.addEventListener('click', () => setTimeout(ecntUI, 0));
+  for (const id of ['subjSel', 'grade']) $(id)?.addEventListener('change', () => setTimeout(ecntUI, 0));
+}
+const ecOk = (p) => !isEcnt(p) || ((+p.eg) + (+p.es) + (+p.ev) + (+p.er) + (p.ew ? 8 : 0) === EC_TOT);
+function ecPreviewModal() {
+  const p = prefs(); const ph = '…………………………………………';
+  const mcq = (n) => Array.from({ length: n }, () => ({ kind: 'mcq', stem: 'Question text appears here ' + ph.slice(0, 6), options: ['option one', 'option two', 'option three'], ans: 0 }));
+  const ex = { v: 1, meta: { ...p, tmpl: 'auto', form: 'A', units: [] }, grammar: mcq(ECS.g), vocab: Array.from({ length: ECS.v }, (_, i) => ({ kind: 'picture', word: 'word' + (i + 1), img: '' })),
+    spelling: Array.from({ length: ECS.s }, () => ({ sentence: 'sample sentence', ot: 'gap', gw: 'w_rd', choices: ['a', 'b', 'c'], ans: 0 })),
+    reading: ECS.r ? { title: 'Reading passage', passage: 'The passage appears here after generation. ' + ph + '\n' + ph, mcq: [], tf: Array.from({ length: ECS.r }, () => ({ s: 'Statement text appears here ' + ph.slice(0, 6), ans: true })) } : null,
+    composition: ECS.w ? { mode: 'words', title: '', words: ['word1', 'word2', 'word3', 'word4', 'word5', 'word6', 'word7', 'word8'], model: '' } : null, bp: { custom: true }, matchOrder: [] };
+  let html = ''; try { html = withForm(ex, () => { ensureOrders(); return autoBody(false); }); } catch (e) { console.error(e); toast('تعذّر عرض معاينة الشكل.'); return; }
+  const g = pvGeom(); const ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(20,25,20,.75);overflow:auto;padding:12px;direction:rtl';
+  const sc = Math.min(1, (Math.min(window.innerWidth, 820) - 40) / g.iw); const sum = ecSum();
+  ov.innerHTML = `<div style="max-width:860px;margin:0 auto"><div style="display:flex;justify-content:space-between;align-items:center;color:#fff;margin-bottom:8px"><b>معاينة شكل الورقة${sum === EC_TOT ? '' : ' — المجموع ' + ARD(sum) + ' من ' + ARD(EC_TOT)}</b><button type="button" class="btn" id="ecPvX">إغلاق</button></div><div id="ecPvBox" style="width:${Math.round(g.iw * sc)}px;margin:0 auto;background:#fff;box-shadow:0 4px 30px rgba(0,0,0,.4);overflow:hidden;position:relative"><div class="sheet exp auto" dir="ltr" id="ecPvSh" style="width:${g.iw}px;transform:scale(${sc});transform-origin:top left;position:absolute;left:0;top:0;background:#fff">${html}</div></div><div style="color:#ddd;font-size:12px;margin-top:8px;text-align:center">عيّنة لشكل الورقة: النصوص مؤقتة، والأسئلة الحقيقية تُولَّد بعد الضغط على «إعداد الاختبار».</div></div>`;
+  document.body.appendChild(ov);
+  const sh = ov.querySelector('#ecPvSh'); ov.querySelector('#ecPvBox').style.height = Math.round(sh.offsetHeight * sc) + 'px';
+  ov.querySelector('#ecPvX').onclick = () => ov.remove();
+}
 function covInit() {
   { const st = document.createElement('style'); st.textContent = COV_CSS; document.head.appendChild(st); }
   covUI();
@@ -2040,7 +2089,8 @@ function initUI() {
   genderAuto();
   $('diff').innerHTML = LEVELS.map(([v, n], i) => `<button data-v="${v}"${v === 'medium' ? ' class="on"' : ''}><span class="bars">${[0, 1, 2, 3, 4, 5].map((j) => `<i class="${j <= i ? 'f' : ''}" style="height:${4 + j * 2}px"></i>`).join('')}</span>${n}</button>`).join('');
   if (sp.mmc != null) { const md = mcModeOf(sp.subject, sp.mgrade, perOf(sp), sp.mtmpl); const c = MCS[md]; if (c && sp.mmc >= 1 && sp.mtf >= 0 && Object.prototype.hasOwnProperty.call(MC_ES[md], sp.mess)) { c.mc = +sp.mmc; c.tf = +sp.mtf; c.es = +sp.mess; } }
-  mcntInit(); scntInit();
+  mcntInit(); scntInit(); ecntInit();
+  if (sp.eg != null && sp.ew != null) { for (const k of ['g', 's', 'v', 'r']) { const v = +sp['e' + k]; if (v >= 0 && v <= EC_MAX[k]) ECS[k] = v; } ECS.w = sp.ew ? 1 : 0; }
   if (sp.smc != null) { const md = scModeOf(sp.subject, sp.sgrade, perOf(sp), sp.stmpl); const c = SCS[md]; if (c && sp.smc >= 0 && sp.stf2 >= 0 && Object.prototype.hasOwnProperty.call(SC_ES[md], sp.ses)) { c.mc = +sp.smc; c.tf = +sp.stf2; c.es = +sp.ses; } }
   for (const id of ['diff', 'cmode', 'tmpl', 'gcount', 'mgraphs', 'mtmpl']) {
     const v = id === 'tmpl' && sp.bigHead && sp.tmpl === 'auto' ? 'autoL' : sp[id] != null ? String(sp[id]) : '';
@@ -2075,7 +2125,7 @@ function initUI() {
   $('altBtn').onclick = (e) => { e.stopPropagation(); formMenu(); };
   $('formTabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setForm(+b.dataset.i); });
 }
-function savePrefs() { lsSet(PREF_KEY, prefs()); diffUI(); try { mcntUI(); scntUI(); } catch (e) { console.error(e); } }
+function savePrefs() { lsSet(PREF_KEY, prefs()); diffUI(); try { mcntUI(); scntUI(); ecntUI(); } catch (e) { console.error(e); } }
 const DIFF_HINT = { veasy: 'جمل قصيرة جداً وكلمات مألوفة ومشتتات واضحة، ونص قراءة نحو ٧٠ كلمة.', easy: 'جمل قصيرة ومشتتات واضحة، ونص قراءة نحو ٩٠ كلمة.', medium: 'مستوى نهاية الفصل المعتاد، ونص قراءة نحو ١٢٠ كلمة.', mhard: 'جمل أطول ومشتتات قريبة وسؤال استنتاج، ونص نحو ١٤٠ كلمة.', hard: 'جمل مركّبة ومشتتات قريبة جداً واستنتاج ومعنى من السياق، ونص نحو ١٦٠ كلمة.', vhard: 'أصعب ما يسمح به المنهج: مشتتات من عائلة الكلمة نفسها واستنتاج وفكرة رئيسة، ونص نحو ١٨٠ كلمة.' };
 function diffUI() { const d = document.querySelector('#diff .on')?.dataset.v || 'medium'; if ($('simpleWrap')) $('simpleWrap').hidden = d !== 'veasy'; if ($('patBox')) { const on = d === 'veasy' && !!$('simpleMode').checked; $('patBox').hidden = !on; $('patBox').style.display = on ? 'flex' : 'none'; $('patCustom').hidden = $('patMcq').value !== 'custom'; } const h = $('diffNote') || Object.assign(document.createElement('div'), { id: 'diffNote', className: 'hint' }); h.textContent = DIFF_HINT[d] + ' والأسئلة كلها من المنهج في كل المستويات.'; $('diff').after(h); }
 function tmplUI() {
@@ -2087,7 +2137,7 @@ function tmplUI() {
   if (!cur || cur.hidden) { const want = wsg ? 'pW' : g34 ? 'pC' : prim ? 'pA' : 'ministry'; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === want)); }
   if (prefs().subject !== 'math') $('school').placeholder = prim ? '... Primary School' : '... Intermediate School';
   const auto = prefs().tmpl === 'auto';
-  $('gcountBox').hidden = !auto; $('cmodeBox').hidden = auto;
+  $('gcountBox').hidden = true; $('cmodeBox').hidden = auto;
   if (prefs().subject === 'math') { $('gcountBox').hidden = true; $('cmodeBox').hidden = true; }
   if (isPEnT(prefs().tmpl)) { $('cmodeBox').hidden = true; $('tmplHint').textContent = prefs().tmpl === 'pW' ? 'للصفين الأول والثاني لا توجد اختبارات في الإنجليزي بل أوراق عمل: تُنشأ ورقة لكل وحدة مختارة، وفيها مهارات متنوعة (إجابة أسئلة، قراءة جمل، حروف، نسخ، تتبّع، ألوان، أصوات…) ولكل مهارة جدول تقييم. تتنوع الأسئلة في كل مرة، ويمكنك حذف مهارة أو إضافتها أو إعادة توليدها.' : prefs().tmpl === 'pC' ? 'نموذج الصفين الثالث والرابع (ورقة واحدة): أسئلة عامة ٨ (توصيل ٨ أسئلة بإجاباتها) · كتابة موجّهة ٧ (فقرة بكلمات مساعدة ٥ + ترتيب جملتين ٢) · قراءة جمل قصيرة ٥ (جملة الصورة ٢ + إكمال من صندوق ٣) · قواعد ٧ · مفردات ٨ (كلمات تحت الصور) · إملاء ٥. في الكليشة: شعار الوزارة وإدارة التعليم والمدرسة والزمن والعام الدراسي.' : prefs().tmpl === 'pA' ? 'نموذج ١: أسئلة عامة ٧ (توصيل) · تعبير موجّه ٧ (فقرة بكلمات مساعدة + ترتيب كلمات + أضداد) · قراءة جمل قصيرة ٧ (جمل وصور + إكمال من صندوق) · قواعد ٧ (اختيار من ثلاثة) · مفردات ٧ (كلمات تحت الصور) · إملاء ٥ (حروف ناقصة). مع صفحة غلاف وجدول الدرجات.' : 'نموذج ٢: أسئلة عامة ٧ (توصيل) · تعبير موجّه ٧ (إكمال فقرة من صندوق) · قراءة جمل قصيرة ٧ (جمل وصور + نص قصير وسؤالان) · قواعد ٧ (اختيار من ثلاثة) · مفردات ٧ (صور + تعريفات) · إملاء ٥ (اختيار الحرف الناقص، ½ لكل كلمة). مع صفحة غلاف وجدول الدرجات.'; return; }
   $('tmplHint').textContent = auto
@@ -2162,7 +2212,8 @@ function roundRobin(units, listOf, n, used) {
 function buildBlueprint(units, p, exclude) {
   p = p || (EXAM ? EXAM.meta : prefs());
   const auto = p.tmpl === 'auto'; const per = p.tmpl === 'per';
-  const g = roundRobin(units, (u) => u.grammar, per ? 5 : auto ? (p.gcount === 18 ? 18 : 9) : 14);
+  const cust = isEcnt(p);
+  const g = roundRobin(units, (u) => u.grammar, per ? 5 : cust ? +p.eg : auto ? (p.gcount === 18 ? 18 : 9) : 14);
   const doIdx = auto || per ? new Set() : new Set([1, 5, 9, 12]);
   const grammar = g.map((s, i) => ({ ...s, kind: doIdx.has(i) ? 'do' : 'mcq' }));
   const used = new Set(exclude || []); // في النموذج البديل: كلمات النموذج أ مستبعدة
@@ -2170,8 +2221,8 @@ function buildBlueprint(units, p, exclude) {
   const recentW = recentWords(p.grade);
   const rr = (us, listOf, n) => { const u2 = new Set([...used, ...recentW]); const a = roundRobin(us, listOf, n, u2); a.forEach((x) => used.add(x.target.toLowerCase())); if (a.length < n) { const b = roundRobin(us, listOf, n - a.length, used); return a.concat(b); } return a; };
   const single = (u) => u.vocab.filter((w) => /^[a-z]{4,}$/i.test(w));
-  const spelling = rr(units, single, per ? 5 : auto ? 5 : 10).map((s) => ({ ...s, kind: 'spell' }));
-  const kinds = per ? Array(5).fill('mcq') : auto ? Array(9).fill('picture') : [...Array(4).fill('mcq'), ...Array(4).fill('match'), ...Array(6).fill('picture'), ...Array(4).fill('odd')];
+  const spelling = rr(units, single, per ? 5 : cust ? +p.es : auto ? 5 : 10).map((s) => ({ ...s, kind: 'spell' }));
+  const kinds = per ? Array(5).fill('mcq') : auto ? Array(cust ? +p.ev : 9).fill('picture') : [...Array(4).fill('mcq'), ...Array(4).fill('match'), ...Array(6).fill('picture'), ...Array(4).fill('odd')];
   const nPic = kinds.filter((k) => k === 'picture').length;
   // الأولوية لكلمات لها صورة في المكتبة، ثم بقية الكلمات المحسوسة
   let pw = rr(units, (u) => u.vocab.filter((w) => libImg(w)), nPic);
@@ -2188,8 +2239,8 @@ function buildBlueprint(units, p, exclude) {
   const ru = order[0]; const cu = order[1] || order[0];
   return {
     grammar: [...grammar.filter((x) => x.kind === 'mcq'), ...grammar.filter((x) => x.kind === 'do')], vocab, spelling,
-    reading: { kind: 'reading', unit: ru.u, unitTitle: ru.title, target: ru.reading, words: shuffle(ru.vocab) },
-    composition: per ? null : { kind: 'composition', unit: cu.u, unitTitle: cu.title, target: cu.writing, words: shuffle(cu.vocab) },
+    reading: cust && !+p.er ? null : { kind: 'reading', unit: ru.u, unitTitle: ru.title, target: ru.reading, words: shuffle(ru.vocab) }, custom: cust,
+    composition: per || (cust && !p.ew) ? null : { kind: 'composition', unit: cu.u, unitTitle: cu.title, target: cu.writing, words: shuffle(cu.vocab) },
   };
 }
 
@@ -2320,7 +2371,7 @@ function normReading(d, spec) {
   const tm = GEN_META ? GEN_META.tmpl : (EXAM ? EXAM.meta.tmpl : prefs().tmpl); const per = tm === 'per';
   const mcq = (d?.mcq || []).slice(0, per ? 3 : 5).map((q) => normMCQ({ ...q, stem: q.q }, {}));
   const auto = tm === 'auto';
-  const tf = (d?.tf || []).slice(0, per ? 2 : auto ? 9 : 4).map((t) => ({ s: norm(t.s), ans: t.answer === true || String(t.answer).toLowerCase() === 'true' }));
+  const tf = (d?.tf || []).slice(0, per ? 2 : auto ? ((GEN_META || (EXAM && EXAM.meta) || {}).er != null && ecOn(GEN_META || EXAM.meta) ? +(GEN_META || EXAM.meta).er : 9) : 4).map((t) => ({ s: norm(t.s), ans: t.answer === true || String(t.answer).toLowerCase() === 'true' }));
   // قطعة عادية بفقرات (لا أسطر مرقّمة)
   let paras;
   if (Array.isArray(d?.paragraphs)) paras = d.paragraphs.map(norm).filter(Boolean);
@@ -2354,6 +2405,7 @@ async function runSections(ex, bp, units, avoid, onProg) {
     spelling: () => callSection('spelling', bp.spelling, av('spelling'), p).then((r) => { const l = bp.spelling.map((s, i) => normSpell((r.items || [])[i], s)); ex.spelling = p.tmpl === 'auto' ? orthoMix(l, p, units.flatMap((u) => u.vocab)) : l; }),
   };
   if (!bp.composition) { delete jobs.composition; st.composition = 'ok'; }
+  for (const [k, ok] of [['reading', bp.reading], ['grammar', bp.grammar.length], ['vocab', bp.vocab.length], ['spelling', bp.spelling.length]]) if (!ok) { delete jobs[k]; st[k] = 'ok'; }
   const errors = [];
   await Promise.all(Object.entries(jobs).map(async ([k, fn]) => {
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -2375,7 +2427,8 @@ async function generate() {
   if (prefs().subject === 'sc') return scGenerate();
   const units = selectedUnits();
   if (!units.length) { toast('اختر وحدة واحدة على الأقل'); return; }
-  const p = prefs(); savePrefs();
+  const p = prefs(); if (!ecOk(p)) { toast('مجموع الدرجات ' + ARD(ecSum()) + ' وليس ' + ARD(EC_TOT) + ': عدّل أعداد الفقرات أولاً.', 5000); return; }
+  savePrefs();
   if (isWSG(p.grade)) { // أول وثاني ابتدائي: أوراق عمل لا اختبارات
     p.tmpl = 'pW'; p.period = ''; p.bigHead = false; const ex = wsNew(p, units);
     FORMS = [ex]; CUR = 0; EXAM = ex; saveDraft(); renderEditor(); formsUI(); showStep(2); histPush(ex); return;
@@ -2868,6 +2921,7 @@ function autoParts() {
   const V = EXAM.vocab; const pics = V.filter((x) => x.kind === 'picture');
   return { gm: EXAM.grammar.filter((x) => x.kind === 'mcq'), vm: V.filter((x) => x.kind === 'mcq'), pics, r: EXAM.reading, c: EXAM.composition, sp: EXAM.spelling };
 }
+const autoMk = () => { const { gm, vm, pics, r } = autoParts(); const cu = EXAM.bp && EXAM.bp.custom; return cu ? { g: gm.length, s: EXAM.spelling.length, v: vm.length + pics.length, r: r ? r.tf.length + r.mcq.length : 0, w: 8 } : { g: 9, s: 5, v: 9, r: 9, w: 8 }; };
 function autoMarks() { const g = EXAM.grammar.length; return { gEach: g > 9 ? '½' : '1' }; }
 function autoKeyRows() {
   const { gm, vm, pics, r, sp } = autoParts(); const rows = [];
@@ -2895,7 +2949,7 @@ function bigInfo(m) {
     dir: dirPhrase(dirCity(m.directorate), 'math') || 'إدارة التعليم في ....................', school: m.school || 'مدرسة ....................',
     grade: AR_GRADE_EN[m.grade] || '', time, date: `/ / ${ARD(y)}هـ`,
     title: `أسئلة اختبار الفصل الدراسي ${+m.term === 2 ? 'الثاني' : 'الأول'} (${roundAr(m)}${isAltM(m) ? ' — البديل' : ''}) لعام ${/^14\d\d$/.test(y) ? ARD(`${+y - 1}/${y}`) : ARD(y)}هـ`,
-    qs: ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس'], np: ((n) => (n ? ARD(n) : ''))(bigPages()),
+    qs: ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس'].slice(0, (EXAM && EXAM.bp && EXAM.bp.custom ? [EXAM.grammar.length, EXAM.spelling.length, EXAM.vocab.length, EXAM.reading, EXAM.composition].filter(Boolean).length : 0) || 5), np: ((n) => (n ? ARD(n) : ''))(bigPages()),
   };
 }
 // عدد صفحات الأسئلة (بلا نموذج الإجابة): تُرتَّب الورقة في عنصر مخفي بمقاس الصفحة نفسه ثم تُعدّ صفحاتها
@@ -2926,7 +2980,7 @@ function autoBigHeadHTML(m) {
     ${[...I.qs, 'المجموع'].map((q) => `<tr><th>${A(q)}</th><td></td><td></td><td></td><td></td></tr>`).join('')}</table></div>`;
 }
 function autoBody(ka) {
-  const m = EXAM.meta;
+  const m = EXAM.meta; const MK = autoMk(); let qn = 0; const QN = (x = '.') => (++qn) + x;
   const { gm, vm, pics, r, c, sp } = autoParts();
   const A = (t) => (ka ? `<span class="ka">${t}</span>` : t);
   const cell = (ok, html, cls = '') => `<td class="${cls}${ok && ka ? ' kc' : ''}">${ok && ka ? A(html) : html}</td>`;
@@ -2944,16 +2998,16 @@ function autoBody(ka) {
   if (coverAny()) h = ka ? keyBanner() : coverHTML();
   let n = 0;
   if (gm.length) {
-    h += `<div class="keep">${head('Grammar', '1.', AUTO_TXT.g, 9)}${mcq(++n, esc(gm[0].stem), gm[0])}</div>`;
+    h += `<div class="keep">${head('Grammar', QN(), AUTO_TXT.g, MK.g)}${mcq(++n, esc(gm[0].stem), gm[0])}</div>`;
     gm.slice(1).forEach((q) => { h += mcq(++n, esc(q.stem), q); });
   }
   if (sp.length) {
     const sq = (q) => mcq(++n, esc(orthoStem(q)), { options: q.choices, ans: q.ans });
-    h += `<div class="keep">${head('Orthography', '2.', AUTO_TXT.g, 5)}${sq(sp[0])}</div>`;
+    h += `<div class="keep">${head('Orthography', QN(), AUTO_TXT.g, MK.s)}${sq(sp[0])}</div>`;
     sp.slice(1).forEach((q) => { h += sq(q); });
   }
   if (vm.length || pics.length) {
-    h += `<div class="keep">${head('Vocabulary', '3.', AUTO_TXT.v, 9)}`;
+    h += `<div class="keep">${head('Vocabulary', QN(), AUTO_TXT.v, MK.v)}`;
     if (vm.length) { h += mcq(1, esc(vm[0].stem), vm[0]); h += '</div>'; vm.slice(1).forEach((q, i) => { h += mcq(i + 2, esc(q.stem), q); }); h += '<div class="keep">'; }
     if (pics.length) {
       h += `<table class="xv"><colgroup><col style="width:6%"><col style="width:17%"><col style="width:10%"><col style="width:16%"><col style="width:6%"><col style="width:8%"><col></colgroup><tr><th colspan="4">Pictures</th><th class="g"></th><th colspan="2">Words</th></tr>`;
@@ -2965,14 +3019,14 @@ function autoBody(ka) {
     h += '</div>';
   }
   if (r) {
-    h += `<div class="keep">${head('Reading', '4.', AUTO_TXT.r, 9)}<div class="xp">${passageParas(r).map((p) => `<p>${esc(p)}</p>`).join('')}</div>`;
+    h += `<div class="keep">${head('Reading', QN(), AUTO_TXT.r, MK.r)}<div class="xp">${passageParas(r).map((p) => `<p>${esc(p)}</p>`).join('')}</div>`;
     if (r.mcq.length) { h += '</div>'; r.mcq.forEach((q, i) => { h += mcq(i + 1, esc(q.stem), q); }); h += '<div class="keep">'; }
     const bx = (ok, t) => cell(ok, `<i>${ok && ka ? '✓' : ''}</i>${t}`, 'c');
     if (r.tf.length) h += `<table class="xr"><colgroup><col><col style="width:13%"><col style="width:13%"></colgroup>${r.tf.map((t, i) => `<tr><td>${i + 1}. ${esc(t.s)}</td>${bx(t.ans, 'True')}${bx(!t.ans, 'False')}</tr>`).join('')}</table>`;
     h += '</div>';
   }
   if (c) {
-    h += `<div class="keep"><hr class="xhr">${head('Writing', '5-', AUTO_TXT.w, 8)}<div class="xwl">(${(c.words || []).map(esc).join(' – ')})</div>`;
+    h += `<div class="keep"><hr class="xhr">${head('Writing', QN('-'), AUTO_TXT.w, MK.w)}<div class="xwl">(${(c.words || []).map(esc).join(' – ')})</div>`;
     h += ka ? `<div class="kmodel">${A(esc(c.model || ''))}</div><div class="k">${A('Marking: vocabulary &amp; language accuracy (3) · punctuation (1) · coherence &amp; sequence of ideas (2) · relevance to the topic (2).')}</div>` : '<div class="xdl"></div>'.repeat(5);
     h += '</div>';
   }
@@ -3175,7 +3229,7 @@ function autoBigHeadDocx(D, kids, m) {
 }
 function autoDocx(D, ka) {
   const K = docxKit(D, 20); const { T, P, TC, fixedW, noB, fracCell } = K;
-  const m = EXAM.meta; const CTR = D.AlignmentType.CENTER;
+  const m = EXAM.meta; const CTR = D.AlignmentType.CENTER; const MK = autoMk(); let qn = 0; const QN = (x = '.') => (++qn) + x;
   const { gm, vm, pics, r, c, sp } = autoParts();
   const red = (t, o = {}) => T(t, { ...o, red: true });
   const kids = [];
@@ -3237,10 +3291,10 @@ function autoDocx(D, ka) {
   }
   if (coverAny() && !ka) { kids.length = 0; coverDocx(D, kids); }
   let n = 0;
-  if (gm.length) { head('Grammar', '1.', AUTO_TXT.g, 9); gm.forEach((q) => kids.push(mcqT(++n, q.stem, q))); }
-  if (sp.length) { head('Orthography', '2.', AUTO_TXT.g, 5); sp.forEach((q) => kids.push(mcqT(++n, orthoStem(q), { options: q.choices, ans: q.ans }))); }
+  if (gm.length) { head('Grammar', QN(), AUTO_TXT.g, MK.g); gm.forEach((q) => kids.push(mcqT(++n, q.stem, q))); }
+  if (sp.length) { head('Orthography', QN(), AUTO_TXT.g, MK.s); sp.forEach((q) => kids.push(mcqT(++n, orthoStem(q), { options: q.choices, ans: q.ans }))); }
   if (vm.length || pics.length) {
-    if (!pics.length) head('Vocabulary', '3.', AUTO_TXT.v, 9);
+    if (!pics.length) head('Vocabulary', QN(), AUTO_TXT.v, MK.v);
     vm.forEach((q, i) => kids.push(mcqT(i + 1, q.stem, q)));
     if (pics.length) {
       sep();
@@ -3249,7 +3303,7 @@ function autoDocx(D, ka) {
       const tx = (t, o = {}) => [P([T(t, o)], { after: 0, keep: true, align: o.align })];
       const th = (t, span) => cellX(tx(t, { bold: true }), { span, borders: { top: nb, left: nb, right: nb, bottom: hb } });
       kids.push(new D.Table({ ...fixedW([620, 1750, 1000, 1650, 600, 820, 3100, 760]), borders: noB, rows: [
-        headRow('Vocabulary', '3.', AUTO_TXT.v, 9, 7),
+        headRow('Vocabulary', QN(), AUTO_TXT.v, MK.v, 7),
         new D.TableRow({ cantSplit: true, children: [th('Pictures', 4), cellX(tx(''), { borders: NB }), th('Words', 2), cellX(tx(''), { borders: NB })] }),
         ...pics.map((it, k) => new D.TableRow({ cantSplit: true, height: { value: 1180, rule: D.HeightRule.ATLEAST }, children: [
           cellX(tx(`${k + 1}.`, { bold: true }), { borders: RB }),
@@ -3268,7 +3322,7 @@ function autoDocx(D, ka) {
     const RB = { top: nb, left: nb, right: nb, bottom: lg };
     const tfc = (ok, tx, last) => cellX([P([ka && ok ? red('☑ ') : T('☐ ', { color: '555555' }), ka && ok ? red(tx) : T(tx, { bold: true, size: 19 })], { after: 0, keep: !last })], { fill: ka && ok ? 'FDE8E8' : undefined, borders: RB });
     const pas = cellX(passageParas(r).map((p) => new D.Paragraph({ alignment: D.AlignmentType.JUSTIFIED, keepNext: true, keepLines: true, spacing: { after: 80 }, children: [new D.TextRun({ text: p, font: 'Cambria', size: 23 })] })), { span: 3, borders: NB });
-    const rows = [headRow('Reading', '4.', AUTO_TXT.r, 9, 3), new D.TableRow({ cantSplit: true, children: [pas, cellX([P('', { after: 0, keep: true })], { borders: NB })] })];
+    const rows = [headRow('Reading', QN(), AUTO_TXT.r, MK.r, 3), new D.TableRow({ cantSplit: true, children: [pas, cellX([P('', { after: 0, keep: true })], { borders: NB })] })];
     r.tf.forEach((tt, i) => { const last = i === r.tf.length - 1; rows.push(new D.TableRow({ cantSplit: true, height: { value: 540, rule: D.HeightRule.ATLEAST }, children: [
       cellX([new D.Paragraph({ keepNext: !last, keepLines: true, spacing: { after: 0 }, children: [T(`${i + 1}. ${tt.s}`)] })], { borders: RB }),
       tfc(tt.ans, 'True', last), tfc(!tt.ans, 'False', last), cellX([P('', { after: 0 })], { borders: NB }),
@@ -3279,7 +3333,7 @@ function autoDocx(D, ka) {
   }
   if (c) {
     kids.push(new D.Paragraph({ keepNext: true, spacing: { before: 240, after: 0 }, border: { bottom: { style: D.BorderStyle.SINGLE, size: 8, color: '9A9A9A' } }, children: [T('', { size: 4 })] }));
-    head('Writing', '5-', AUTO_TXT.w, 8);
+    head('Writing', QN('-'), AUTO_TXT.w, MK.w);
     kids.push(new D.Paragraph({ keepNext: true, keepLines: true, spacing: { after: 80 }, children: [new D.TextRun({ text: `(${(c.words || []).join(' – ')})`, font: 'Cambria', size: 23 })] }));
     if (ka) { kids.push(P([red(c.model || '')], { keep: true })); kids.push(P([T('Marking: vocabulary & language accuracy (3) · punctuation (1) · coherence & sequence of ideas (2) · relevance to the topic (2).', { red: true, size: 18 })])); }
     else { // خمسة أسطر منقطة (صفوف جدول حتى لا يدمجها Word في حد واحد)
