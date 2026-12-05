@@ -1025,8 +1025,8 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
         <div class="hint" id="mathHint" hidden style="margin-top:0">قالب الرياضيات: السؤال الأول اختيار من متعدد (٢٠ درجة) · الثاني صح وخطأ (١٠ درجات) · الثالث أسئلة مقالية (١٠ درجات: ٣ + ٣ + ٢ + ٢). كل فقرة مرتبطة بدرس وهدف ومستوى من جدول المواصفات، وكل إجابة تُراجَع مرة ثانية، ونموذج الإجابة يتضمن المرجعية.
           <div style="margin-top:10px"><div class="lbl2">الأسئلة البيانية (رسم في السؤال أو في الخيارات)</div><div class="seg" id="mgraphs"><button data-v="0">بدون</button><button data-v="2">٢</button><button data-v="3" class="on">٣</button><button data-v="4">٤</button></div><div class="muted" style="margin-top:4px;font-size:12px">تُختار من دروس أهدافها تمثيل بياني، والأداة ترسمها وتحسب إجابتها بنفسها.</div></div>
           <div id="mcnt" hidden style="margin-top:14px"><div class="lbl2">توزيع الأسئلة <small class="muted" id="mcTitle">(المجموع ٢٠ درجة)</small></div>
-            <div class="mcrow"><span>اختيار من متعدد <small class="muted">(درجة لكل فقرة)</small></span><span class="mcst"><button type="button" data-k="mc" data-d="-1">−</button><b id="mcV_mc">10</b><button type="button" data-k="mc" data-d="1">+</button></span></div>
-            <div class="mcrow"><span>صح وخطأ <small class="muted">(درجة لكل فقرة)</small></span><span class="mcst"><button type="button" data-k="tf" data-d="-1">−</button><b id="mcV_tf">5</b><button type="button" data-k="tf" data-d="1">+</button></span></div>
+            <div class="mcrow"><span>اختيار من متعدد <small class="muted">(درجة الفقرة)</small></span><span class="mcst"><button type="button" data-k="mc" data-d="-1">−</button><b id="mcV_mc">10</b><button type="button" data-k="mc" data-d="1">+</button><select data-wt="mc" title="درجة الفقرة" style="margin-inline-start:8px"><option value="0.5">½</option><option value="1" selected>١</option><option value="2">٢</option></select></span></div>
+            <div class="mcrow"><span>صح وخطأ <small class="muted">(درجة الفقرة)</small></span><span class="mcst"><button type="button" data-k="tf" data-d="-1">−</button><b id="mcV_tf">5</b><button type="button" data-k="tf" data-d="1">+</button><select data-wt="tf" title="درجة الفقرة" style="margin-inline-start:8px"><option value="0.5">½</option><option value="1" selected>١</option><option value="2">٢</option></select></span></div>
             <div class="mcrow" id="mcEsRow"><span>السؤال المقالي <small class="muted">(درجاته)</small></span><select id="mcEs"><option value="5">٥ درجات (٣ + ٢)</option><option value="3">٣ درجات</option><option value="2">درجتان</option><option value="0">بدون مقالي</option></select></div>
             <div class="muted" id="mcFix" hidden style="font-size:12.5px;margin-top:6px"></div>
             <div id="mcSum" class="mcsum"></div>
@@ -1678,6 +1678,16 @@ const ECS = { g: 9, s: 5, v: 9, r: 9, w: 1, wt: { g: 1, s: 1, v: 1, r: 1 } }; co
 const ecOn = (p) => !!p && p.subject === 'en' && p.tmpl === 'auto' && !perOf(p);
 const isEcnt = (p) => ecOn(p) && p.eg != null && p.ew != null;
 const ecSum = (c) => { c = c || ECS; const t = c.wt || ECS.wt; return c.g * t.g + c.s * t.s + c.v * t.v + c.r * t.r + (c.w ? 8 : 0); };
+const MCW = { per: { mc: 1, tf: 1 }, std: { mc: 1, tf: 1 }, pper: { mc: 1, tf: 1 }, pstd: { mc: 1, tf: 1 } }; // درجة الفقرة: ½ أو ١ أو ٢
+const MCWcur = () => MCW[mcMode()] || MCW.per;
+const mcWof = (p) => { const w = (p && p.mwt) || MCW[mcModeOf(p.subject, p.mgrade, perOf(p), p.mtmpl)] || {}; return { mc: [0.5, 1, 2].includes(+w.mc) ? +w.mc : 1, tf: [0.5, 1, 2].includes(+w.tf) ? +w.tf : 1 }; };
+const fmtN = (n) => ARD(String(Math.round(n * 100) / 100)).replace('.', '٫');
+// توسيع وحدات الدرجة إلى فقرات بوزنها: ½ = وحدة واحدة لفقرتين، ٢ = وحدتان لفقرة (من الفصل نفسه ما أمكن)
+const wfy = (list, w) => {
+  if (w === 0.5) return list.flatMap((t) => [{ ...t, mk: 0.5 }, { ...t, mk: 0.5 }]);
+  if (w === 2) { const L = [...list].sort((a, b) => a.ci - b.ci); const out = []; for (let i = 0; i + 1 < L.length; i += 2) out.push({ ...L[i], mk: 2 }); if (L.length % 2) out.push({ ...L[L.length - 1], mk: 1 }); return out; }
+  return list;
+};
 const MC_FIXP = { pper: 6, pstd: 18 }; // الابتدائي: الجمع والطرح الرأسي + المسألة اللفظية ثابتان، و«أكمل» يأخذ الباقي (درجتان لكل فقرة)
 const MC_ES = { pper: { 0: [] }, pstd: { 0: [] }, per: { 5: [3, 2], 3: [3], 2: [2], 0: [] }, std: { 10: [3, 3, 2, 2], 8: [3, 3, 2], 6: [3, 3], 5: [3, 2], 3: [3], 0: [] } };
 const MC_TOT = { per: 20, std: 40, pper: 20, pstd: 40 };
@@ -1685,7 +1695,7 @@ const mcModeOf = (subj, grade, per, tm) => (subj === 'math' && /^p\d/.test(grade
 const mcMode = () => mcModeOf(document.querySelector('#subj .on')?.dataset.v, $('mgrade') ? $('mgrade').value : '', document.querySelector('#ptype .on')?.dataset.v, document.querySelector('#mtmpl .on')?.dataset.v);
 const MCcur = () => MCS[mcMode()] || MCS.per;
 const isMcnt = (p) => !!p && !!mcModeOf(p.subject, p.mgrade, perOf(p), p.mtmpl) && p.mtf != null && p.mess != null;
-const mcSum = () => { const c = MCcur(); return c.mc + c.tf + c.es + (MC_FIXP[mcMode()] || 0); };
+const mcSum = () => { const c = MCcur(); const w = MCWcur(); return c.mc * w.mc + c.tf * w.tf + c.es + (MC_FIXP[mcMode()] || 0); };
 const mcKey = (p) => mcModeOf(p.subject, p.mgrade, perOf(p), p.mtmpl);
 // عدّادات العلوم: الفتري (٢٠) والنهائي «المتوسط — التصحيح الآلي» (٤٠): اختيار وصح وخطأ ومقالي، والبقية ثابتة (رسم/توصيل/مصطلحات)
 const SCS = { per: { mc: 6, tf: 4, es: 6 }, pprim: { mc: 7, tf: 4, es: 0 }, auto: { mc: 15, tf: 10, es: 5 } };
@@ -1703,7 +1713,7 @@ function prefs() {
     diff: document.querySelector('#diff .on')?.dataset.v || 'medium', cmode: document.querySelector('#cmode .on')?.dataset.v || 'guided',
     tmpl: ((v) => (v === 'autoL' ? 'auto' : v))(document.querySelector('#tmpl .on')?.dataset.v || 'ministry'), bigHead: document.querySelector('#tmpl .on')?.dataset.v === 'autoL', gcount: +(document.querySelector('#gcount .on')?.dataset.v || 9),
     forms: ['A', ...['B', 'C', 'D'].filter((l) => $('f' + l)?.checked)], twoForms: !!$('fB')?.checked, gender: document.querySelector('#gender .on')?.dataset.v || 'm', gman: !!($('gender') && $('gender').dataset.man === '1'),
-    period: document.querySelector('#ptype .on')?.dataset.v || '', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), acm: ACS[acKeyDom()] ? { ...ACS[acKeyDom()] } : null, eg: ECS.g, es: ECS.s, ev: ECS.v, er: ECS.r, ew: ECS.w ? 1 : 0, ewt: { ...ECS.wt }, mmc: MCcur().mc, mtf: MCcur().tf, mess: MCcur().es, smc: SCcur().mc, stf2: SCcur().tf, ses: SCcur().es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sdiag: !$('sdiag') || $('sdiag').checked, spic: !$('spic') || $('spic').checked, model: document.querySelector('#amodel .on')?.dataset.v || 'A',
+    period: document.querySelector('#ptype .on')?.dataset.v || '', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), acm: ACS[acKeyDom()] ? { ...ACS[acKeyDom()] } : null, eg: ECS.g, es: ECS.s, ev: ECS.v, er: ECS.r, ew: ECS.w ? 1 : 0, ewt: { ...ECS.wt }, mmc: MCcur().mc, mtf: MCcur().tf, mess: MCcur().es, mwt: { ...MCWcur() }, smc: SCcur().mc, stf2: SCcur().tf, ses: SCcur().es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sdiag: !$('sdiag') || $('sdiag').checked, spic: !$('spic') || $('spic').checked, model: document.querySelector('#amodel .on')?.dataset.v || 'A',
   };
 }
 function termUnits(g, t) { const b = C[g]; const r = b.terms[t] || b.terms[1]; const [a, z] = r; return b.units.filter((u) => u.u >= a && u.u <= z); }
@@ -1882,30 +1892,31 @@ function mcntUI() {
   $('mcTitle').textContent = `(المجموع ${ARD(T)} درجة)`;
   const sel = $('mcEs'); const sig = esOpts.join(',');
   if (sel.dataset.sig !== sig) { sel.dataset.sig = sig; sel.innerHTML = esOpts.map((v) => `<option value="${v}">${v === 0 ? 'بدون مقالي' : v === 2 ? 'درجتان' : ARD(v) + ' درجات (' + MC_ES[md][v].map(ARD).join(' + ') + ')'}</option>`).join(''); }
-  $('mcV_mc').textContent = ARD(C.mc); $('mcV_tf').textContent = ARD(C.tf); sel.value = String(C.es);
-  if (PF != null) { const rem = T - C.mc - C.tf - PF; const el0 = $('mcSum'); const ok0 = rem >= 0 && rem % 2 === 0; el0.className = 'mcsum ' + (ok0 ? 'ok' : 'no'); el0.textContent = ok0 ? `المجموع ${ARD(T)} / ${ARD(T)} ✓ — قسم «أكمل»: ${rem / 2 === 0 ? 'بدون فقرات' : rem / 2 === 1 ? 'فقرة واحدة' : rem / 2 === 2 ? 'فقرتان' : ARD(rem / 2) + ' فقرات'} (${ARD(rem)} درجات)` : rem < 0 ? `زاد ${ARD(-rem)} درجات عن ${ARD(T)}، احذف بعض الفقرات` : `يتبقى ${ARD(rem)} درجات لقسم «أكمل» وهي فردية، زد أو انقص فقرة واحدة`; return; }
-  const sum = C.mc + C.tf + C.es; const el = $('mcSum'); const ok = sum === T; const d = Math.abs(T - sum);
+  $('mcV_mc').textContent = ARD(C.mc); $('mcV_tf').textContent = ARD(C.tf); sel.value = String(C.es); const W = MCWcur(); for (const k of ['mc', 'tf']) { const ws = box.querySelector(`[data-wt="${k}"]`); if (ws) ws.value = String(W[k]); }
+  if (PF != null) { const rem = T - C.mc * W.mc - C.tf * W.tf - PF; const el0 = $('mcSum'); const ok0 = rem >= 0 && rem % 2 === 0; el0.className = 'mcsum ' + (ok0 ? 'ok' : 'no'); el0.textContent = ok0 ? `المجموع ${ARD(T)} / ${ARD(T)} ✓ — قسم «أكمل»: ${rem / 2 === 0 ? 'بدون فقرات' : rem / 2 === 1 ? 'فقرة واحدة' : rem / 2 === 2 ? 'فقرتان' : ARD(rem / 2) + ' فقرات'} (${ARD(rem)} درجات)` : rem < 0 ? `زاد ${ARD(-rem)} درجات عن ${ARD(T)}، احذف بعض الفقرات` : `يتبقى ${ARD(rem)} درجات لقسم «أكمل» وهي فردية، زد أو انقص فقرة واحدة`; return; }
+  const sum = C.mc * W.mc + C.tf * W.tf + C.es; const el = $('mcSum'); const odd = (C.mc * W.mc) % 1 || (C.tf * W.tf) % 1; const ok = sum === T && !odd; const d = Math.abs(T - sum);
   el.className = 'mcsum ' + (ok ? 'ok' : 'no');
-  el.textContent = ok ? `المجموع ${ARD(sum)} / ${ARD(T)} ✓` : sum < T ? `المجموع ${ARD(sum)} / ${ARD(T)} — أضف ${ARD(d)} ${d === 1 ? 'درجة' : 'درجات'} (فقرات اختيار أو صح وخطأ، لكل فقرة درجة)` : `المجموع ${ARD(sum)} / ${ARD(T)} — زاد ${ARD(d)} ${d === 1 ? 'درجة' : 'درجات'}، احذف بعض الفقرات`;
+  el.textContent = odd ? 'عدد الفقرات بدرجة ½ يجب أن يكون زوجياً حتى يكون مجموع درجات القسم صحيحاً.' : ok ? `المجموع ${fmtN(sum)} / ${ARD(T)} ✓` : sum < T ? `المجموع ${fmtN(sum)} / ${ARD(T)} — أضف ${fmtN(d)} ${d === 1 ? 'درجة' : 'درجات'} (فقرات اختيار أو صح وخطأ)` : `المجموع ${fmtN(sum)} / ${ARD(T)} — زاد ${fmtN(d)} ${d === 1 ? 'درجة' : 'درجات'}، احذف بعض الفقرات`;
 }
 function mcntInit() {
   const box = $('mcnt'); if (!box) return;
-  box.addEventListener('click', (e) => { const b = e.target.closest('.mcst button'); if (!b) return; const C = MCcur(); const k = b.dataset.k; C[k] = Math.max(k === 'mc' ? 1 : 0, Math.min(MC_TOT[mcMode()], C[k] + (+b.dataset.d))); savePrefs(); });
+  box.addEventListener('click', (e) => { const b = e.target.closest('.mcst button'); if (!b) return; const C = MCcur(); const k = b.dataset.k; const w = MCWcur()[k]; const st = w === 0.5 ? 2 : 1; C[k] = Math.max(k === 'mc' ? st : 0, Math.min(Math.round(MC_TOT[mcMode()] / w), C[k] + (+b.dataset.d) * st)); savePrefs(); });
+  box.addEventListener('change', (e) => { const ws = e.target.closest('[data-wt]'); if (!ws) return; const C = MCcur(); const k = ws.dataset.wt; MCWcur()[k] = +ws.value; if (+ws.value === 0.5 && C[k] % 2) C[k] += 1; savePrefs(); });
   $('mcEs').onchange = () => { MCcur().es = +$('mcEs').value; savePrefs(); };
   $('mcPv').onclick = mcPreviewModal; setTimeout(mcntUI, 0);
   for (const id of ['subjSel', 'mgrade', 'ptype', 'mtmpl']) $(id)?.addEventListener('click', () => setTimeout(mcntUI, 0));
   for (const id of ['subjSel', 'mgrade']) $(id)?.addEventListener('change', () => setTimeout(mcntUI, 0));
 }
-const mcOk = (p) => { if (!isMcnt(p)) return true; const k = mcKey(p); const r = MC_TOT[k] - (+p.mmc) - (+p.mtf) - (+p.mess) - (MC_FIXP[k] || 0); return MC_FIXP[k] != null ? r >= 0 && r % 2 === 0 : r === 0; };
+const mcOk = (p) => { if (!isMcnt(p)) return true; const k = mcKey(p); const w = mcWof(p); const a = (+p.mmc) * w.mc; const b = (+p.mtf) * w.tf; if (a % 1 || b % 1) return false; const r = MC_TOT[k] - a - b - (+p.mess) - (MC_FIXP[k] || 0); return MC_FIXP[k] != null ? r >= 0 && r % 2 === 0 : r === 0; };
 function mcPreviewModal() {
   const p = prefs(); const chs = selectedChapters(); const md = mcMode(); const C = MCcur(); const T = MC_TOT[md];
   const ph = '…………………………………………';
-  const ess = MC_ES[md][C.es] || []; const PF = MC_FIXP[md];
+  const ess = MC_ES[md][C.es] || []; const PF = MC_FIXP[md]; const W = MCWcur();
   const ex = { v: 1, subj: 'math', meta: { ...p, tmpl: 'math', chs: chs.map((c) => c.n), form: 'A' }, mcq: [], tf: [], essay: [], mt: [], bp: { custom: true } };
-  for (let i = 0; i < C.mc; i++) ex.mcq.push({ kind: 'mcq', q: 'نص السؤال يظهر هنا ' + ph, options: ['الخيار الأول', 'الخيار الثاني', 'الخيار الثالث', 'الخيار الرابع'], ans: 0, mk: 1 });
-  for (let i = 0; i < C.tf; i++) ex.tf.push({ kind: 'tf', s: 'نص العبارة يظهر هنا ' + ph, ans: true, mk: 1 });
+  for (let i = 0; i < C.mc; i++) ex.mcq.push({ kind: 'mcq', q: 'نص السؤال يظهر هنا ' + ph, options: ['الخيار الأول', 'الخيار الثاني', 'الخيار الثالث', 'الخيار الرابع'], ans: 0, mk: W.mc });
+  for (let i = 0; i < C.tf; i++) ex.tf.push({ kind: 'tf', s: 'نص العبارة يظهر هنا ' + ph, ans: true, mk: W.tf });
   ess.forEach((mk) => ex.essay.push({ kind: 'essay', q: 'نص السؤال المقالي يظهر هنا ' + ph, ex: [], steps: [], mk }));
-  if (PF != null) { const nA = md === 'pper' ? 1 : 4; const rem = Math.max(0, T - C.mc - C.tf - PF); for (let i = 0; i < Math.floor(rem / 2); i++) ex.essay.push({ kind: 'fill', q: 'أكمل ... ' + ph.slice(0, 8), answer: '', mk: 2 }); for (const op of ['+', '-']) for (let i = 0; i < nA; i++) ex.essay.push({ kind: 'calc', op, a: op === '+' ? 25 : 48, b: op === '+' ? 13 : 16, answer: op === '+' ? 38 : 32, mk: md === 'pper' ? 2 : 2 }); ex.essay.push({ kind: 'word', q: 'مسألة لفظية تظهر هنا ' + ph, op: '+', a: 10, b: 5, answer: 15, mk: 2 }); }
+  if (PF != null) { const nA = md === 'pper' ? 1 : 4; const rem = Math.max(0, T - C.mc * W.mc - C.tf * W.tf - PF); for (let i = 0; i < Math.floor(rem / 2); i++) ex.essay.push({ kind: 'fill', q: 'أكمل ... ' + ph.slice(0, 8), answer: '', mk: 2 }); for (const op of ['+', '-']) for (let i = 0; i < nA; i++) ex.essay.push({ kind: 'calc', op, a: op === '+' ? 25 : 48, b: op === '+' ? 13 : 16, answer: op === '+' ? 38 : 32, mk: md === 'pper' ? 2 : 2 }); ex.essay.push({ kind: 'word', q: 'مسألة لفظية تظهر هنا ' + ph, op: '+', a: 10, b: 5, answer: 15, mk: 2 }); }
   let html = ''; try { html = withForm(ex, () => (PF != null ? mathBodyP(false) : mathBody(false))); } catch (e) { console.error(e); toast('تعذّر عرض معاينة الشكل.'); return; }
   const sum = PF != null && mcOk(p) ? T : mcSum();
   return skelModal(sum === T ? '' : ' — المجموع ' + ARD(sum) + ' من ' + ARD(T), html, `<div class="msheet${PF != null ? ' prim' : ''}">`, PF != null ? 'dbl' : 'one');
@@ -2134,7 +2145,7 @@ function initUI() {
   for (const k of ['teacher', 'school']) $(k).addEventListener('input', () => { genderAuto(); savePrefs(); });
   genderAuto();
   $('diff').innerHTML = LEVELS.map(([v, n], i) => `<button data-v="${v}"${v === 'medium' ? ' class="on"' : ''}><span class="bars">${[0, 1, 2, 3, 4, 5].map((j) => `<i class="${j <= i ? 'f' : ''}" style="height:${4 + j * 2}px"></i>`).join('')}</span>${n}</button>`).join('');
-  if (sp.mmc != null) { const md = mcModeOf(sp.subject, sp.mgrade, perOf(sp), sp.mtmpl); const c = MCS[md]; if (c && sp.mmc >= 1 && sp.mtf >= 0 && Object.prototype.hasOwnProperty.call(MC_ES[md], sp.mess)) { c.mc = +sp.mmc; c.tf = +sp.mtf; c.es = +sp.mess; } }
+  if (sp.mmc != null) { const md = mcModeOf(sp.subject, sp.mgrade, perOf(sp), sp.mtmpl); const c = MCS[md]; if (c && sp.mmc >= 1 && sp.mtf >= 0 && Object.prototype.hasOwnProperty.call(MC_ES[md], sp.mess)) { c.mc = +sp.mmc; c.tf = +sp.mtf; c.es = +sp.mess; if (sp.mwt && MCW[md]) { for (const k of ['mc', 'tf']) if ([0.5, 1, 2].includes(+sp.mwt[k])) MCW[md][k] = +sp.mwt[k]; } } }
   mcntInit(); scntInit(); ecntInit(); acntInit();
   if (sp.acm && sp.agrade) { try { ACS[`${sp.agrade}-${sp.term}-${sp.period || 'f'}`] = { ...sp.acm }; } catch {} }
   if (sp.eg != null && sp.ew != null) { for (const k of ['g', 's', 'v', 'r']) { const v = +sp['e' + k]; if (v >= 0 && v <= EC_MAX[k]) ECS[k] = v; } ECS.w = sp.ew ? 1 : 0; if (sp.ewt) for (const k of ['g', 's', 'v', 'r']) if ([0.5, 1, 2].includes(+sp.ewt[k])) ECS.wt[k] = +sp.ewt[k]; }
@@ -6191,7 +6202,7 @@ function mathCells(chs, total = 40) {
 }
 function mathBlueprint(chs, p) {
   if (isPrimP(p)) return mathBlueprintP(chs, p);
-  const cells = mathCells(chs, perTot(p)); let cfg = MT_CFG[mtOf(p)]; const custom = isMcnt(p); if (custom) cfg = { ...cfg, tf: +p.mtf, ess: (MC_ES[mtOf(p)] || {})[+p.mess] || cfg.ess };
+  const cells = mathCells(chs, perTot(p)); let cfg = MT_CFG[mtOf(p)]; const custom = isMcnt(p); const W = custom ? mcWof(p) : { mc: 1, tf: 1 }; if (custom) cfg = { ...cfg, tf: Math.round(+p.mtf * W.tf), ess: (MC_ES[mtOf(p)] || {})[+p.mess] || cfg.ess };
   // الأسئلة المقالية (الأساسي ١٠ درجات: ٣ + ٣ + ٢ + ٢ · التصحيح الآلي: مسألة بدرجتين) من خلايا التطبيق ثم الاستدلال، كل فقرة من فصل مختلف ما أمكن
   const ess = []; const usedCh = new Set();
   for (const m0 of cfg.ess) {
@@ -6220,7 +6231,7 @@ function mathBlueprint(chs, p) {
       for (let ci = 0; ci < chs.length && mt.length < cfg.mt; ci++) { const t = toks.find((x) => !x.used && x.ci === ci && x.lv === lv); if (t) { t.used = true; mt.push(t); added = true; } }
     }
   }
-  const mcq = toks.filter((t) => !t.used);
+  const mcq = wfy(toks.filter((t) => !t.used), W.mc);
   // الأهداف: لكل فصل ومستوى قائمة بالتناوب على الدروس (شمول الدروس قبل التكرار)
   const queues = {};
   const queue = (ci, lv) => {
@@ -6259,7 +6270,7 @@ function mathBlueprint(chs, p) {
   }
   return {
     cells: cells.map((x) => ({ ch: chs[x.ci].n, lv: x.lv, req: x.req, act: x.act })),
-    mcq: M, tf: tf.map(mk('tf')).sort(byPos), essay: ess.map(mk('essay')).sort(byPos), mt: mt.map(mk('match')).sort(byPos), custom,
+    mcq: M, tf: wfy(tf, W.tf).map(mk('tf')).sort(byPos), essay: ess.map(mk('essay')).sort(byPos), mt: mt.map(mk('match')).sort(byPos), custom,
   };
 }
 
@@ -6705,7 +6716,7 @@ function mathHeaderHTML(m, ka) {
   <table class="mh mn"><tr><td style="width:12%">الاسم :</td><td style="width:50%"></td><td style="width:14%">رقم الجلوس :</td><td></td></tr></table>`}`;
 }
 const mQH = (t, mk) => `<div class="mqh"><span>${t}</span><span class="mmk"><span></span><span>${mk}</span></span></div>`;
-const mDeg = (n) => `${ARD(n)} ${n === 1 ? 'درجة' : n === 2 ? 'درجتان' : n <= 10 ? 'درجات' : 'درجة'}`;
+const mDeg = (n) => `${ARD(n).replace('.', '٫')} ${n === 1 ? 'درجة' : n === 2 ? 'درجتان' : n <= 10 ? 'درجات' : 'درجة'}`;
 function numberLineSVG(sol) {
   const a = -6; const b = 6; const u = 36; const W = (b - a) * u + 40; const X = (x) => 20 + (x - a) * u;
   let g = `<line x1="4" y1="22" x2="${W - 4}" y2="22" stroke="#000" stroke-width="1.3"/><path d="M4 22 l8 -4 v8z M${W - 4} 22 l-8 -4 v8z"/>`;
@@ -7363,11 +7374,13 @@ function mathBlueprintP(chs, p) {
   const wf = [...addCh, ...subCh]; let w = take((t) => wf.includes(t.ci), 2); if (w.length < 2) { w.forEach((t) => { t.used = false; }); w = take(() => true, 2); }
   const word = w.length === 2 ? [{ kind: 'word', ci: w[0].ci, lv: w.find((t) => t.lv === 'س') ? 'س' : w[0].lv, mk: 2 }] : [];
   // صح وخطأ (٣) من المعرفة، ثم الاختيار من متعدد (١٥)، والباقي «أكمل» بدرجتين
-  const custom = isMcnt(p); const nTf = custom ? +p.mtf : PM ? 2 : 3; const nMc = custom ? +p.mmc : PM ? 8 : 15; const tf = take((t) => t.lv === 'م', nTf); if (tf.length < nTf) tf.push(...take(() => true, nTf - tf.length));
-  const mcq = []; const byCh = {}; toks.filter((t) => !t.used).forEach((t) => { (byCh[t.ci] = byCh[t.ci] || []).push(t); });
+  const custom = isMcnt(p); const W = custom ? mcWof(p) : { mc: 1, tf: 1 }; const nTf = custom ? Math.round(+p.mtf * W.tf) : PM ? 2 : 3; const nMc = custom ? Math.round(+p.mmc * W.mc) : PM ? 8 : 15; let tf = take((t) => t.lv === 'م', nTf); if (tf.length < nTf) tf.push(...take(() => true, nTf - tf.length));
+  tf = wfy(tf, W.tf);
+  let mcq = []; const byCh = {}; toks.filter((t) => !t.used).forEach((t) => { (byCh[t.ci] = byCh[t.ci] || []).push(t); });
   while (mcq.length < nMc) { let added = false; for (const ci of Object.keys(byCh)) { if (mcq.length >= nMc) break; const t = byCh[ci].find((x) => !x.used); if (t) { t.used = true; mcq.push(t); added = true; } } if (!added) break; }
   const rest = toks.filter((t) => !t.used); const fill = [];
   while (rest.length >= 2) { const a = rest.shift(); let j = rest.findIndex((t) => t.ci === a.ci); if (j < 0) j = 0; const b = rest.splice(j, 1)[0]; fill.push({ kind: 'fill', ci: a.ci, lv: a.lv === 'م' ? b.lv : a.lv, mk: 2 }); }
+  mcq = wfy(mcq, W.mc);
   if (rest.length) mcq.push(rest[0]); // لا يحدث عادة
   // الأهداف: بالتناوب على الدروس
   const queues = {};
