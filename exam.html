@@ -1039,8 +1039,8 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
           <label class="switch" style="margin-top:6px"><input type="checkbox" id="sdiag" checked><span class="tg"></span><span>سؤال «اكتب البيانات على الرسم» بدل المصطلحات (إن توفر رسم لأحد الفصول المختارة)</span></label>
           <label class="switch" style="margin-top:6px"><input type="checkbox" id="spic" checked><span class="tg"></span><span>صور في بعض أسئلة الاختيار من متعدد</span></label>
           <div id="scnt" hidden style="margin-top:14px"><div class="lbl2">توزيع الأسئلة <small class="muted" id="scTitle"></small></div>
-            <div class="mcrow"><span>اختيار من متعدد <small class="muted">(درجة لكل فقرة)</small></span><span class="mcst"><button type="button" data-k="mc" data-d="-1">−</button><b id="scV_mc">6</b><button type="button" data-k="mc" data-d="1">+</button></span></div>
-            <div class="mcrow"><span>صح وخطأ <small class="muted">(درجة لكل فقرة)</small></span><span class="mcst"><button type="button" data-k="tf" data-d="-1">−</button><b id="scV_tf">4</b><button type="button" data-k="tf" data-d="1">+</button></span></div>
+            <div class="mcrow"><span>اختيار من متعدد <small class="muted">(درجة الفقرة)</small></span><span class="mcst"><button type="button" data-k="mc" data-d="-1">−</button><b id="scV_mc">6</b><button type="button" data-k="mc" data-d="1">+</button><select data-wt="mc" title="درجة الفقرة" style="margin-inline-start:8px"><option value="0.5">½</option><option value="1" selected>١</option><option value="2">٢</option></select></span></div>
+            <div class="mcrow"><span>صح وخطأ <small class="muted">(درجة الفقرة)</small></span><span class="mcst"><button type="button" data-k="tf" data-d="-1">−</button><b id="scV_tf">4</b><button type="button" data-k="tf" data-d="1">+</button><select data-wt="tf" title="درجة الفقرة" style="margin-inline-start:8px"><option value="0.5">½</option><option value="1" selected>١</option><option value="2">٢</option></select></span></div>
             <div class="mcrow" id="scEsRow"><span>الأسئلة المقالية <small class="muted">(درجاتها)</small></span><select id="scEs"></select></div>
             <div class="muted" id="scFix" style="font-size:12.5px;margin-top:6px"></div>
             <div id="scSum" class="mcsum"></div>
@@ -1700,6 +1700,9 @@ const mcKey = (p) => mcModeOf(p.subject, p.mgrade, perOf(p), p.mtmpl);
 // عدّادات العلوم: الفتري (٢٠) والنهائي «المتوسط — التصحيح الآلي» (٤٠): اختيار وصح وخطأ ومقالي، والبقية ثابتة (رسم/توصيل/مصطلحات)
 const SCS = { per: { mc: 6, tf: 4, es: 6 }, pprim: { mc: 7, tf: 4, es: 0 }, auto: { mc: 15, tf: 10, es: 5 } };
 const SC_ES = { per: { 6: [['compare', 2], ['explain', 2], ['define', 1], ['calc', 1]], 4: [['compare', 2], ['explain', 2]], 3: [['compare', 2], ['define', 1]], 2: [['explain', 2]], 0: [] }, pprim: { 0: [] }, auto: { 5: [['compare', 2], ['calc', 1], ['explain', 1], ['define', 1]], 3: [['compare', 2], ['define', 1]], 2: [['compare', 2]], 0: [] } };
+const SCW = { per: { mc: 1, tf: 1 }, pprim: { mc: 1, tf: 1 }, auto: { mc: 1, tf: 1 } };
+const SCWcur = () => SCW[scMode()] || SCW.per;
+const scWof = (p) => { const w = (p && p.swt) || SCW[scModeOf(p.subject, p.sgrade, perOf(p), p.stmpl)] || {}; return { mc: [0.5, 1, 2].includes(+w.mc) ? +w.mc : 1, tf: [0.5, 1, 2].includes(+w.tf) ? +w.tf : 1 }; };
 const SC_FIX = { per: 4, pprim: 9, auto: 10 }; const SC_TOT = { per: 20, pprim: 20, auto: 40 };
 const SC_PREF = { compare: ['ت', 'س'], explain: ['س', 'ت'], define: ['م', 'ت'], calc: ['ت', 'س'] };
 const scModeOf = (subj, g, per, tm) => (subj === 'sc' ? (/^[gp]/.test(g || '') ? (per ? 'pprim' : '') : per ? 'per' : (tm || 'auto') === 'auto' ? 'auto' : '') : '');
@@ -1713,7 +1716,7 @@ function prefs() {
     diff: document.querySelector('#diff .on')?.dataset.v || 'medium', cmode: document.querySelector('#cmode .on')?.dataset.v || 'guided',
     tmpl: ((v) => (v === 'autoL' ? 'auto' : v))(document.querySelector('#tmpl .on')?.dataset.v || 'ministry'), bigHead: document.querySelector('#tmpl .on')?.dataset.v === 'autoL', gcount: +(document.querySelector('#gcount .on')?.dataset.v || 9),
     forms: ['A', ...['B', 'C', 'D'].filter((l) => $('f' + l)?.checked)], twoForms: !!$('fB')?.checked, gender: document.querySelector('#gender .on')?.dataset.v || 'm', gman: !!($('gender') && $('gender').dataset.man === '1'),
-    period: document.querySelector('#ptype .on')?.dataset.v || '', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), acm: ACS[acKeyDom()] ? { ...ACS[acKeyDom()] } : null, eg: ECS.g, es: ECS.s, ev: ECS.v, er: ECS.r, ew: ECS.w ? 1 : 0, ewt: { ...ECS.wt }, mmc: MCcur().mc, mtf: MCcur().tf, mess: MCcur().es, mwt: { ...MCWcur() }, smc: SCcur().mc, stf2: SCcur().tf, ses: SCcur().es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sdiag: !$('sdiag') || $('sdiag').checked, spic: !$('spic') || $('spic').checked, model: document.querySelector('#amodel .on')?.dataset.v || 'A',
+    period: document.querySelector('#ptype .on')?.dataset.v || '', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), acm: ACS[acKeyDom()] ? { ...ACS[acKeyDom()] } : null, eg: ECS.g, es: ECS.s, ev: ECS.v, er: ECS.r, ew: ECS.w ? 1 : 0, ewt: { ...ECS.wt }, mmc: MCcur().mc, mtf: MCcur().tf, mess: MCcur().es, mwt: { ...MCWcur() }, smc: SCcur().mc, swt: { ...SCWcur() }, stf2: SCcur().tf, ses: SCcur().es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sdiag: !$('sdiag') || $('sdiag').checked, spic: !$('spic') || $('spic').checked, model: document.querySelector('#amodel .on')?.dataset.v || 'A',
   };
 }
 function termUnits(g, t) { const b = C[g]; const r = b.terms[t] || b.terms[1]; const [a, z] = r; return b.units.filter((u) => u.u >= a && u.u <= z); }
@@ -1957,21 +1960,22 @@ function scntUI() {
   $('scEsRow').hidden = esOpts.length < 2;
   const sel = $('scEs'); const sig = esOpts.join(',');
   if (sel.dataset.sig !== sig) { sel.dataset.sig = sig; sel.innerHTML = esOpts.map((v) => `<option value="${v}">${v === 0 ? 'بدون مقالي' : v === 2 ? 'درجتان' : ARD(v) + ' درجات (' + SC_ES[md][v].map((x) => ARD(x[1])).join(' + ') + ')'}</option>`).join(''); }
-  $('scV_mc').textContent = ARD(C.mc); $('scV_tf').textContent = ARD(C.tf); sel.value = String(C.es);
+  $('scV_mc').textContent = ARD(C.mc); $('scV_tf').textContent = ARD(C.tf); sel.value = String(C.es); const W = SCWcur(); for (const k of ['mc', 'tf']) { const ws = box.querySelector(`[data-wt="${k}"]`); if (ws) ws.value = String(W[k]); }
   $('scFix').textContent = `جزء ثابت في النموذج: ${ARD(F)} درجات (${md === 'pprim' ? 'توصيل ٤ ومصطلحات ٥' : md === 'per' ? 'رسم علمي أو توصيل' : 'توصيل ٥ ورسم أو مصطلحات ٥'}).`;
-  const sum = C.mc + C.tf + C.es + F; const el = $('scSum'); const ok = sum === T; const d = Math.abs(T - sum);
+  const sum = C.mc * W.mc + C.tf * W.tf + C.es + F; const el = $('scSum'); const odd = (C.mc * W.mc) % 1 || (C.tf * W.tf) % 1; const ok = sum === T && !odd; const d = Math.abs(T - sum);
   el.className = 'mcsum ' + (ok ? 'ok' : 'no');
-  el.textContent = ok ? `المجموع ${ARD(sum)} / ${ARD(T)} ✓` : sum < T ? `المجموع ${ARD(sum)} / ${ARD(T)} — أضف ${ARD(d)} ${d === 1 ? 'درجة' : 'درجات'} (فقرات اختيار أو صح وخطأ، لكل فقرة درجة)` : `المجموع ${ARD(sum)} / ${ARD(T)} — زاد ${ARD(d)} ${d === 1 ? 'درجة' : 'درجات'}، احذف بعض الفقرات`;
+  el.textContent = odd ? 'عدد الفقرات بدرجة ½ يجب أن يكون زوجياً حتى يكون مجموع درجات القسم صحيحاً.' : ok ? `المجموع ${fmtN(sum)} / ${ARD(T)} ✓` : sum < T ? `المجموع ${fmtN(sum)} / ${ARD(T)} — أضف ${fmtN(d)} ${d === 1 ? 'درجة' : 'درجات'} (فقرات اختيار أو صح وخطأ)` : `المجموع ${fmtN(sum)} / ${ARD(T)} — زاد ${fmtN(d)} ${d === 1 ? 'درجة' : 'درجات'}، احذف بعض الفقرات`;
 }
 function scntInit() {
   const box = $('scnt'); if (!box) return;
-  box.addEventListener('click', (e) => { const b = e.target.closest('.mcst button'); if (!b) return; const C = SCcur(); const k = b.dataset.k; C[k] = Math.max(0, Math.min(SC_TOT[scMode()], C[k] + (+b.dataset.d))); savePrefs(); });
+  box.addEventListener('click', (e) => { const b = e.target.closest('.mcst button'); if (!b) return; const C = SCcur(); const k = b.dataset.k; const w = SCWcur()[k]; const st = w === 0.5 ? 2 : 1; C[k] = Math.max(0, Math.min(Math.round(SC_TOT[scMode()] / w), C[k] + (+b.dataset.d) * st)); savePrefs(); });
+  box.addEventListener('change', (e) => { const ws = e.target.closest('[data-wt]'); if (!ws) return; const C = SCcur(); const k = ws.dataset.wt; SCWcur()[k] = +ws.value; if (+ws.value === 0.5 && C[k] % 2) C[k] += 1; savePrefs(); });
   $('scEs').onchange = () => { SCcur().es = +$('scEs').value; savePrefs(); };
   $('scPv').onclick = scPreviewModal; setTimeout(scntUI, 0);
   for (const id of ['subjSel', 'sgrade', 'ptype', 'stmpl']) $(id)?.addEventListener('click', () => setTimeout(scntUI, 0));
   for (const id of ['subjSel', 'sgrade']) $(id)?.addEventListener('change', () => setTimeout(scntUI, 0));
 }
-const scOk = (p) => { if (!isScCnt(p)) return true; const md = scModeOf(p.subject, p.sgrade, perOf(p), p.stmpl); return (+p.smc) + (+p.stf2) + (+p.ses) + SC_FIX[md] === SC_TOT[md]; };
+const scOk = (p) => { if (!isScCnt(p)) return true; const md = scModeOf(p.subject, p.sgrade, perOf(p), p.stmpl); const w = scWof(p); const a = (+p.smc) * w.mc; const b = (+p.stf2) * w.tf; return !(a % 1) && !(b % 1) && a + b + (+p.ses) + SC_FIX[md] === SC_TOT[md]; };
 function scPreviewModal() {
   const p = prefs(); const md = scMode(); const C = SCcur(); const T = SC_TOT[md];
   const ph = '…………………………………………';
@@ -1991,7 +1995,7 @@ function scPreviewModal() {
   Q.forEach((q) => { q.mk = q.parts.reduce((a, pt) => a + pt.items.reduce((b, x) => b + x.mk, 0), 0); });
   const ex = { v: 1, subj: 'sc', meta: { ...p, tmpl: 'sc', chs: [], form: 'A' }, sc: { Q }, bp: { cells: [] }, mcq: [], tf: [], essay: [] };
   let html = ''; try { html = withForm(ex, () => scBody(false)); } catch (e) { console.error(e); toast('تعذّر عرض معاينة الشكل.'); return; }
-  const sum = C.mc + C.tf + C.es + SC_FIX[md];
+  const W = SCWcur(); const sum = C.mc * W.mc + C.tf * W.tf + C.es + SC_FIX[md];
   return skelModal(sum === T ? '' : ' — المجموع ' + ARD(sum) + ' من ' + ARD(T), html, '<div class="msheet">', 'one');
 }
 
@@ -2149,7 +2153,7 @@ function initUI() {
   mcntInit(); scntInit(); ecntInit(); acntInit();
   if (sp.acm && sp.agrade) { try { ACS[`${sp.agrade}-${sp.term}-${sp.period || 'f'}`] = { ...sp.acm }; } catch {} }
   if (sp.eg != null && sp.ew != null) { for (const k of ['g', 's', 'v', 'r']) { const v = +sp['e' + k]; if (v >= 0 && v <= EC_MAX[k]) ECS[k] = v; } ECS.w = sp.ew ? 1 : 0; if (sp.ewt) for (const k of ['g', 's', 'v', 'r']) if ([0.5, 1, 2].includes(+sp.ewt[k])) ECS.wt[k] = +sp.ewt[k]; }
-  if (sp.smc != null) { const md = scModeOf(sp.subject, sp.sgrade, perOf(sp), sp.stmpl); const c = SCS[md]; if (c && sp.smc >= 0 && sp.stf2 >= 0 && Object.prototype.hasOwnProperty.call(SC_ES[md], sp.ses)) { c.mc = +sp.smc; c.tf = +sp.stf2; c.es = +sp.ses; } }
+  if (sp.smc != null) { const md = scModeOf(sp.subject, sp.sgrade, perOf(sp), sp.stmpl); const c = SCS[md]; if (c && sp.smc >= 0 && sp.stf2 >= 0 && Object.prototype.hasOwnProperty.call(SC_ES[md], sp.ses)) { c.mc = +sp.smc; c.tf = +sp.stf2; c.es = +sp.ses; if (sp.swt && SCW[md]) { for (const k of ['mc', 'tf']) if ([0.5, 1, 2].includes(+sp.swt[k])) SCW[md][k] = +sp.swt[k]; } } }
   for (const id of ['diff', 'cmode', 'tmpl', 'gcount', 'mgraphs', 'mtmpl']) {
     const v = id === 'tmpl' && sp.bigHead && sp.tmpl === 'auto' ? 'autoL' : sp[id] != null ? String(sp[id]) : '';
     if (v) document.querySelectorAll('#' + id + ' button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
@@ -5570,7 +5574,7 @@ const scDiagsOf = (p, ch, li) => scLessonPics(p, ch, li).d.filter((d) => SC_PIC.
 const scDiagChs = (p, chs) => (chs || []).map((c, ci) => (c.lessons.some((_, li) => scDiagsOf(p, c.n, li).length) ? ci : -1)).filter((ci) => ci >= 0);
 function scLayout0(p, chs) {
   const t = scTmplOf(p); const prim = t === 'prim';
-  const CM = isScCnt(p) ? { mc: +p.smc, tf: +p.stf2, es: ((SC_ES[scModeOf(p.subject, p.sgrade, perOf(p), p.stmpl)] || {})[+p.ses] || []).map(([f, mk]) => ({ kind: 'essay', form: f, mk, pref: SC_PREF[f] })) } : null;
+  const CM = isScCnt(p) ? { wmc: scWof(p).mc, wtf: scWof(p).tf, mc: +p.smc, tf: +p.stf2, es: ((SC_ES[scModeOf(p.subject, p.sgrade, perOf(p), p.stmpl)] || {})[+p.ses] || []).map(([f, mk]) => ({ kind: 'essay', form: f, mk, pref: SC_PREF[f] })) } : null;
   const DIAG = p.sdiag !== false && scDiagChs(p, chs).length ? { kind: 'diag', head: 'اكتب البيانات المشار إليها بالأرقام على الرسم:', items: [{ kind: 'diag', mk: 5, n: 5, pref: ['م'] }] } : null;
   const R = (n, kind, mk, pref, extra = {}) => Array.from({ length: n }, () => ({ kind, mk, pref, ...extra }));
   const shade = t === 'auto' || t === 'ac' ? ' ثم ظلّل الإجابة في ورقة الإجابة' : '';
@@ -5580,16 +5584,16 @@ function scLayout0(p, chs) {
   const TERM = { kind: 'term', head: 'أكمل الفراغات الآتية بالمصطلح العلمي المناسب من الصندوق:' };
   const ES = { kind: 'essay', head: 'أجب عن الأسئلة الآتية:' };
   if (t === 'per' && scPrimG(p.sgrade)) return [ // الفتري الابتدائي: اختيار ٧ · صح وخطأ ٤ · توصيل ٤ · مصطلحات ٥ = ٢٠
-    { skill: 'اختر الإجابة الصحيحة', parts: [{ ...MCQ, nopts: 3, items: R(CM ? CM.mc : 7, 'mcq', 1, ['م', 'ت', 'س']) }] },
-    { skill: 'صح أم خطأ', parts: [{ ...TF, items: R(CM ? CM.tf : 4, 'tf', 1, ['م', 'ت']) }] },
+    { skill: 'اختر الإجابة الصحيحة', parts: [{ ...MCQ, nopts: 3, items: R(CM ? CM.mc : 7, 'mcq', CM ? CM.wmc : 1, ['م', 'ت', 'س']) }] },
+    { skill: 'صح أم خطأ', parts: [{ ...TF, items: R(CM ? CM.tf : 4, 'tf', CM ? CM.wtf : 1, ['م', 'ت']) }] },
     { skill: 'التوصيل', parts: [{ ...MT, items: R(4, 'match', 1, ['م', 'ت']) }] },
     { skill: 'المصطلحات', parts: [{ ...TERM, items: R(5, 'term', 1, ['م', 'ت']) }] },
   ];
   if (t === 'per') { // الفتري: اختيار ٦ · صح وخطأ ٤ · رسم أو توصيل ٤ · مقالي ٦ = ٢٠
     const DG = DIAG ? { ...DIAG, items: [{ kind: 'diag', mk: 4, n: 4, pref: ['م'] }] } : null;
     return [
-      { skill: 'اختر الإجابة الصحيحة', parts: [{ ...MCQ, nopts: 4, items: R(CM ? CM.mc : 6, 'mcq', 1, ['م', 'ت', 'س']) }] },
-      { skill: 'صح أم خطأ', parts: [{ ...TF, items: R(CM ? CM.tf : 4, 'tf', 1, ['م', 'ت']) }] },
+      { skill: 'اختر الإجابة الصحيحة', parts: [{ ...MCQ, nopts: 4, items: R(CM ? CM.mc : 6, 'mcq', CM ? CM.wmc : 1, ['م', 'ت', 'س']) }] },
+      { skill: 'صح أم خطأ', parts: [{ ...TF, items: R(CM ? CM.tf : 4, 'tf', CM ? CM.wtf : 1, ['م', 'ت']) }] },
       { skill: DG ? 'الرسم العلمي' : 'التوصيل', parts: [DG || { ...MT, items: R(4, 'match', 1, ['م', 'ت']) }] },
       { skill: 'أجب عن الأسئلة', parts: [{ ...ES, items: CM ? CM.es : [{ kind: 'essay', form: 'compare', mk: 2, pref: ['ت', 'س'] }, { kind: 'essay', form: 'explain', mk: 2, pref: ['س', 'ت'] }, { kind: 'essay', form: 'define', mk: 1, pref: ['م', 'ت'] }, { kind: 'essay', form: 'calc', mk: 1, pref: ['ت', 'س'] }] }] },
     ];
@@ -5615,8 +5619,8 @@ function scLayout0(p, chs) {
     ];
   }
   return [ // المتوسط — التصحيح الآلي
-    { skill: 'اختر الإجابة الصحيحة', parts: [{ ...MCQ, nopts: 4, items: R(CM ? CM.mc : 15, 'mcq', 1, ['م', 'ت', 'س']) }] },
-    { skill: 'صح أم خطأ', parts: [{ ...TF, items: R(CM ? CM.tf : 10, 'tf', 1, ['م', 'ت']) }] },
+    { skill: 'اختر الإجابة الصحيحة', parts: [{ ...MCQ, nopts: 4, items: R(CM ? CM.mc : 15, 'mcq', CM ? CM.wmc : 1, ['م', 'ت', 'س']) }] },
+    { skill: 'صح أم خطأ', parts: [{ ...TF, items: R(CM ? CM.tf : 10, 'tf', CM ? CM.wtf : 1, ['م', 'ت']) }] },
     { skill: DIAG ? 'التوصيل · الرسم العلمي' : 'التوصيل · المصطلحات العلمية', parts: [{ ...MT, items: R(5, 'match', 1, ['م', 'ت']) }, DIAG || { ...TERM, items: R(5, 'term', 1, ['م', 'ت']) }] },
     { skill: 'أجب عن الأسئلة', parts: [{ ...ES, items: CM ? CM.es : [{ kind: 'essay', form: 'compare', mk: 2, pref: ['ت', 'س'] }, { kind: 'essay', form: 'calc', mk: 1, pref: ['ت', 'س'] }, { kind: 'essay', form: 'explain', mk: 1, pref: ['س', 'ت'] }, { kind: 'essay', form: 'define', mk: 1, pref: ['م', 'ت'] }] }] },
   ];
