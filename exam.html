@@ -2117,9 +2117,8 @@ function buildBlueprint(units, p, exclude) {
 
 // ===================== التوليد =====================
 // طلب التوليد: إن فشل (رد غير صالح أو انقطاع) نعيده فوراً — كل محاولة يبدأها الخادم بمفتاح مختلف
-// حدّ للطلبات المتزامنة: إرسال عشرات الطلبات دفعة واحدة يتجاوز حدّ الدقيقة عند مزوّد الذكاء الاصطناعي (429) فتفشل كلها
-const GEN_Q = { n: 0, w: [], max: 8 };
-function genSlot() { return new Promise((res) => { const go = () => { GEN_Q.n++; res(() => { GEN_Q.n--; const nx = GEN_Q.w.shift(); if (nx) nx(); }); }; GEN_Q.n < GEN_Q.max ? go() : GEN_Q.w.push(go); }); }
+// لا حدّ على عدد الطلبات المتزامنة (المرحلة التجريبية): كل الطلبات تُرسل معاً كما كانت
+const genSlot = async () => () => {};
 async function genInvoke(body, tries = 4) {
   { const P = prefs(); if (body && body.ctx && P.simple && P.pat && P.pat.tf) body.ctx.tfAlt = true; }
   let last = null;
