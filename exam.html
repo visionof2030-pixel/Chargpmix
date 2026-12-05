@@ -1073,11 +1073,11 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
         </div>
         <div class="grid" style="margin-top:16px">
           <div id="gcountBox" hidden><div class="lbl2">عدد فقرات القواعد</div><div class="seg" id="gcount"><button data-v="9" class="on">9 فقرات (درجة لكل فقرة)</button><button data-v="18">18 فقرة (½ لكل فقرة)</button></div></div>
-          <div id="ecnt" hidden style="grid-column:1/-1"><div class="lbl2">توزيع الأسئلة <small class="muted">(المجموع ٤٠ درجة · درجة لكل فقرة)</small></div>
-            <div class="mcrow"><span>Grammar <small class="muted">القواعد</small></span><span class="mcst"><button type="button" data-k="g" data-d="-1">−</button><b id="ecV_g">9</b><button type="button" data-k="g" data-d="1">+</button></span></div>
-            <div class="mcrow"><span>Orthography <small class="muted">الإملاء</small></span><span class="mcst"><button type="button" data-k="s" data-d="-1">−</button><b id="ecV_s">5</b><button type="button" data-k="s" data-d="1">+</button></span></div>
-            <div class="mcrow"><span>Vocabulary <small class="muted">المفردات بالصور (حتى ٩)</small></span><span class="mcst"><button type="button" data-k="v" data-d="-1">−</button><b id="ecV_v">9</b><button type="button" data-k="v" data-d="1">+</button></span></div>
-            <div class="mcrow"><span>Reading <small class="muted">صح وخطأ (حتى ٩)</small></span><span class="mcst"><button type="button" data-k="r" data-d="-1">−</button><b id="ecV_r">9</b><button type="button" data-k="r" data-d="1">+</button></span></div>
+          <div id="ecnt" hidden style="grid-column:1/-1"><div class="lbl2">توزيع الأسئلة <small class="muted">(المجموع ٤٠ درجة · اختر درجة الفقرة: ½ أو ١ أو ٢)</small></div>
+            <div class="mcrow"><span>Grammar <small class="muted">القواعد</small></span><span class="mcst"><button type="button" data-k="g" data-d="-1">−</button><b id="ecV_g">9</b><button type="button" data-k="g" data-d="1">+</button><select data-wt="g" title="درجة الفقرة" style="margin-inline-start:8px"><option value="0.5">½</option><option value="1">١</option><option value="2">٢</option></select></span></div>
+            <div class="mcrow"><span>Orthography <small class="muted">الإملاء</small></span><span class="mcst"><button type="button" data-k="s" data-d="-1">−</button><b id="ecV_s">5</b><button type="button" data-k="s" data-d="1">+</button><select data-wt="s" title="درجة الفقرة" style="margin-inline-start:8px"><option value="0.5">½</option><option value="1">١</option><option value="2">٢</option></select></span></div>
+            <div class="mcrow"><span>Vocabulary <small class="muted">المفردات بالصور (حتى ٩)</small></span><span class="mcst"><button type="button" data-k="v" data-d="-1">−</button><b id="ecV_v">9</b><button type="button" data-k="v" data-d="1">+</button><select data-wt="v" title="درجة الفقرة" style="margin-inline-start:8px"><option value="0.5">½</option><option value="1">١</option><option value="2">٢</option></select></span></div>
+            <div class="mcrow"><span>Reading <small class="muted">صح وخطأ (حتى ٩)</small></span><span class="mcst"><button type="button" data-k="r" data-d="-1">−</button><b id="ecV_r">9</b><button type="button" data-k="r" data-d="1">+</button><select data-wt="r" title="درجة الفقرة" style="margin-inline-start:8px"><option value="0.5">½</option><option value="1">١</option><option value="2">٢</option></select></span></div>
             <div class="mcrow"><span>Writing <small class="muted">التعبير (٨ درجات)</small></span><select id="ecW"><option value="1">مع التعبير</option><option value="0">بدون تعبير</option></select></div>
             <div id="ecSum" class="mcsum"></div>
             <button type="button" class="btn sec" id="ecPv" style="margin-top:8px"><i class="fas fa-file-lines"></i> معاينة شكل الورقة</button>
@@ -1674,10 +1674,10 @@ function showStep(n) {
 // ===================== الإعدادات =====================
 // توزيع أسئلة اختبار رياضيات المتوسط (الفترة ٢٠ درجة · النهائي ٤٠ درجة): عدد فقرات الاختيار والصح والخطأ ودرجات المقالي
 const MCS = { per: { mc: 10, tf: 5, es: 5 }, std: { mc: 20, tf: 10, es: 10 }, pper: { mc: 8, tf: 2, es: 0 }, pstd: { mc: 15, tf: 3, es: 0 } };
-const ECS = { g: 9, s: 5, v: 9, r: 9, w: 1 }; const EC_MAX = { g: 20, s: 15, v: 9, r: 9 }; const EC_TOT = 40;
+const ECS = { g: 9, s: 5, v: 9, r: 9, w: 1, wt: { g: 1, s: 1, v: 1, r: 1 } }; const EC_MAX = { g: 20, s: 15, v: 9, r: 9 }; const EC_TOT = 40;
 const ecOn = (p) => !!p && p.subject === 'en' && p.tmpl === 'auto' && !perOf(p);
 const isEcnt = (p) => ecOn(p) && p.eg != null && p.ew != null;
-const ecSum = (c) => (c || ECS).g + (c || ECS).s + (c || ECS).v + (c || ECS).r + ((c || ECS).w ? 8 : 0);
+const ecSum = (c) => { c = c || ECS; const t = c.wt || ECS.wt; return c.g * t.g + c.s * t.s + c.v * t.v + c.r * t.r + (c.w ? 8 : 0); };
 const MC_FIXP = { pper: 6, pstd: 18 }; // الابتدائي: الجمع والطرح الرأسي + المسألة اللفظية ثابتان، و«أكمل» يأخذ الباقي (درجتان لكل فقرة)
 const MC_ES = { pper: { 0: [] }, pstd: { 0: [] }, per: { 5: [3, 2], 3: [3], 2: [2], 0: [] }, std: { 10: [3, 3, 2, 2], 8: [3, 3, 2], 6: [3, 3], 5: [3, 2], 3: [3], 0: [] } };
 const MC_TOT = { per: 20, std: 40, pper: 20, pstd: 40 };
@@ -1703,7 +1703,7 @@ function prefs() {
     diff: document.querySelector('#diff .on')?.dataset.v || 'medium', cmode: document.querySelector('#cmode .on')?.dataset.v || 'guided',
     tmpl: ((v) => (v === 'autoL' ? 'auto' : v))(document.querySelector('#tmpl .on')?.dataset.v || 'ministry'), bigHead: document.querySelector('#tmpl .on')?.dataset.v === 'autoL', gcount: +(document.querySelector('#gcount .on')?.dataset.v || 9),
     forms: ['A', ...['B', 'C', 'D'].filter((l) => $('f' + l)?.checked)], twoForms: !!$('fB')?.checked, gender: document.querySelector('#gender .on')?.dataset.v || 'm', gman: !!($('gender') && $('gender').dataset.man === '1'),
-    period: document.querySelector('#ptype .on')?.dataset.v || '', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), acm: ACS[acKeyDom()] ? { ...ACS[acKeyDom()] } : null, eg: ECS.g, es: ECS.s, ev: ECS.v, er: ECS.r, ew: ECS.w ? 1 : 0, mmc: MCcur().mc, mtf: MCcur().tf, mess: MCcur().es, smc: SCcur().mc, stf2: SCcur().tf, ses: SCcur().es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sdiag: !$('sdiag') || $('sdiag').checked, spic: !$('spic') || $('spic').checked, model: document.querySelector('#amodel .on')?.dataset.v || 'A',
+    period: document.querySelector('#ptype .on')?.dataset.v || '', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), acm: ACS[acKeyDom()] ? { ...ACS[acKeyDom()] } : null, eg: ECS.g, es: ECS.s, ev: ECS.v, er: ECS.r, ew: ECS.w ? 1 : 0, ewt: { ...ECS.wt }, mmc: MCcur().mc, mtf: MCcur().tf, mess: MCcur().es, smc: SCcur().mc, stf2: SCcur().tf, ses: SCcur().es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sdiag: !$('sdiag') || $('sdiag').checked, spic: !$('spic') || $('spic').checked, model: document.querySelector('#amodel .on')?.dataset.v || 'A',
   };
 }
 function termUnits(g, t) { const b = C[g]; const r = b.terms[t] || b.terms[1]; const [a, z] = r; return b.units.filter((u) => u.u >= a && u.u <= z); }
@@ -1988,7 +1988,7 @@ function scPreviewModal() {
 function ecntUI() {
   const box = $('ecnt'); if (!box) return;
   const on = ecOn(prefs()); box.hidden = !on; if (!on) return;
-  for (const k of ['g', 's', 'v', 'r']) $('ecV_' + k).textContent = ARD(ECS[k]);
+  for (const k of ['g', 's', 'v', 'r']) { $('ecV_' + k).textContent = ARD(ECS[k]); const w = box.querySelector(`[data-wt="${k}"]`); if (w) w.value = String(ECS.wt[k]); }
   $('ecW').value = String(ECS.w);
   const sum = ecSum(); const d = Math.abs(EC_TOT - sum); const el = $('ecSum'); const ok = sum === EC_TOT;
   el.className = 'mcsum ' + (ok ? 'ok' : 'no');
@@ -1998,18 +1998,19 @@ function ecntInit() {
   const box = $('ecnt'); if (!box) return;
   box.addEventListener('click', (e) => { const b = e.target.closest('.mcst button'); if (!b) return; const k = b.dataset.k; ECS[k] = Math.max(0, Math.min(EC_MAX[k], ECS[k] + (+b.dataset.d))); savePrefs(); });
   $('ecW').onchange = () => { ECS.w = +$('ecW').value; savePrefs(); };
+  box.addEventListener('change', (e) => { const w = e.target.closest('[data-wt]'); if (!w) return; ECS.wt[w.dataset.wt] = +w.value; savePrefs(); });
   $('ecPv').onclick = ecPreviewModal; setTimeout(ecntUI, 0);
   for (const id of ['subjSel', 'tmpl', 'ptype']) $(id)?.addEventListener('click', () => setTimeout(ecntUI, 0));
   for (const id of ['subjSel', 'grade']) $(id)?.addEventListener('change', () => setTimeout(ecntUI, 0));
 }
-const ecOk = (p) => !isEcnt(p) || ((+p.eg) + (+p.es) + (+p.ev) + (+p.er) + (p.ew ? 8 : 0) === EC_TOT);
+const ecOk = (p) => !isEcnt(p) || ecSum({ g: +p.eg, s: +p.es, v: +p.ev, r: +p.er, w: p.ew, wt: p.ewt || ECS.wt }) === EC_TOT;
 function ecPreviewModal() {
   const p = prefs(); const ph = '…………………………………………';
   const mcq = (n) => Array.from({ length: n }, () => ({ kind: 'mcq', stem: 'Question text appears here ' + ph.slice(0, 6), options: ['option one', 'option two', 'option three'], ans: 0 }));
   const ex = { v: 1, meta: { ...p, tmpl: 'auto', form: 'A', units: [] }, grammar: mcq(ECS.g), vocab: Array.from({ length: ECS.v }, (_, i) => ({ kind: 'picture', word: 'word' + (i + 1), img: '' })),
     spelling: Array.from({ length: ECS.s }, () => ({ sentence: 'sample sentence', ot: 'gap', gw: 'w_rd', choices: ['a', 'b', 'c'], ans: 0 })),
     reading: ECS.r ? { title: 'Reading passage', passage: 'The passage appears here after generation. ' + ph + '\n' + ph, mcq: [], tf: Array.from({ length: ECS.r }, () => ({ s: 'Statement text appears here ' + ph.slice(0, 6), ans: true })) } : null,
-    composition: ECS.w ? { mode: 'words', title: '', words: ['word1', 'word2', 'word3', 'word4', 'word5', 'word6', 'word7', 'word8'], model: '' } : null, bp: { custom: true }, matchOrder: [] };
+    composition: ECS.w ? { mode: 'words', title: '', words: ['word1', 'word2', 'word3', 'word4', 'word5', 'word6', 'word7', 'word8'], model: '' } : null, bp: { custom: true, wt: { ...ECS.wt } }, matchOrder: [] };
   let html = ''; try { html = withForm(ex, () => { ensureOrders(); return autoBody(false); }); } catch (e) { console.error(e); toast('تعذّر عرض معاينة الشكل.'); return; }
   const sum = ecSum();
   return skelModal(sum === EC_TOT ? '' : ' — المجموع ' + ARD(sum) + ' من ' + ARD(EC_TOT), html, '<div class="sheet exp auto" dir="ltr">', '');
@@ -2136,7 +2137,7 @@ function initUI() {
   if (sp.mmc != null) { const md = mcModeOf(sp.subject, sp.mgrade, perOf(sp), sp.mtmpl); const c = MCS[md]; if (c && sp.mmc >= 1 && sp.mtf >= 0 && Object.prototype.hasOwnProperty.call(MC_ES[md], sp.mess)) { c.mc = +sp.mmc; c.tf = +sp.mtf; c.es = +sp.mess; } }
   mcntInit(); scntInit(); ecntInit(); acntInit();
   if (sp.acm && sp.agrade) { try { ACS[`${sp.agrade}-${sp.term}-${sp.period || 'f'}`] = { ...sp.acm }; } catch {} }
-  if (sp.eg != null && sp.ew != null) { for (const k of ['g', 's', 'v', 'r']) { const v = +sp['e' + k]; if (v >= 0 && v <= EC_MAX[k]) ECS[k] = v; } ECS.w = sp.ew ? 1 : 0; }
+  if (sp.eg != null && sp.ew != null) { for (const k of ['g', 's', 'v', 'r']) { const v = +sp['e' + k]; if (v >= 0 && v <= EC_MAX[k]) ECS[k] = v; } ECS.w = sp.ew ? 1 : 0; if (sp.ewt) for (const k of ['g', 's', 'v', 'r']) if ([0.5, 1, 2].includes(+sp.ewt[k])) ECS.wt[k] = +sp.ewt[k]; }
   if (sp.smc != null) { const md = scModeOf(sp.subject, sp.sgrade, perOf(sp), sp.stmpl); const c = SCS[md]; if (c && sp.smc >= 0 && sp.stf2 >= 0 && Object.prototype.hasOwnProperty.call(SC_ES[md], sp.ses)) { c.mc = +sp.smc; c.tf = +sp.stf2; c.es = +sp.ses; } }
   for (const id of ['diff', 'cmode', 'tmpl', 'gcount', 'mgraphs', 'mtmpl']) {
     const v = id === 'tmpl' && sp.bigHead && sp.tmpl === 'auto' ? 'autoL' : sp[id] != null ? String(sp[id]) : '';
@@ -2286,7 +2287,7 @@ function buildBlueprint(units, p, exclude) {
   const ru = order[0]; const cu = order[1] || order[0];
   return {
     grammar: [...grammar.filter((x) => x.kind === 'mcq'), ...grammar.filter((x) => x.kind === 'do')], vocab, spelling,
-    reading: cust && !+p.er ? null : { kind: 'reading', unit: ru.u, unitTitle: ru.title, target: ru.reading, words: shuffle(ru.vocab) }, custom: cust,
+    reading: cust && !+p.er ? null : { kind: 'reading', unit: ru.u, unitTitle: ru.title, target: ru.reading, words: shuffle(ru.vocab) }, custom: cust, wt: cust ? { ...(p.ewt || { g: 1, s: 1, v: 1, r: 1 }) } : null,
     composition: per || (cust && !p.ew) ? null : { kind: 'composition', unit: cu.u, unitTitle: cu.title, target: cu.writing, words: shuffle(cu.vocab) },
   };
 }
@@ -2968,7 +2969,7 @@ function autoParts() {
   const V = EXAM.vocab; const pics = V.filter((x) => x.kind === 'picture');
   return { gm: EXAM.grammar.filter((x) => x.kind === 'mcq'), vm: V.filter((x) => x.kind === 'mcq'), pics, r: EXAM.reading, c: EXAM.composition, sp: EXAM.spelling };
 }
-const autoMk = () => { const { gm, vm, pics, r } = autoParts(); const cu = EXAM.bp && EXAM.bp.custom; return cu ? { g: gm.length, s: EXAM.spelling.length, v: vm.length + pics.length, r: r ? r.tf.length + r.mcq.length : 0, w: 8 } : { g: 9, s: 5, v: 9, r: 9, w: 8 }; };
+const autoMk = () => { const { gm, vm, pics, r } = autoParts(); const cu = EXAM.bp && EXAM.bp.custom; const wt = (EXAM.bp && EXAM.bp.wt) || { g: 1, s: 1, v: 1, r: 1 }; return cu ? { g: gm.length * wt.g, s: EXAM.spelling.length * wt.s, v: (vm.length + pics.length) * wt.v, r: (r ? r.tf.length + r.mcq.length : 0) * wt.r, w: 8 } : { g: 9, s: 5, v: 9, r: 9, w: 8 }; };
 function autoMarks() { const g = EXAM.grammar.length; return { gEach: g > 9 ? '½' : '1' }; }
 function autoKeyRows() {
   const { gm, vm, pics, r, sp } = autoParts(); const rows = [];
