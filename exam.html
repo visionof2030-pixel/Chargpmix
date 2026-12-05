@@ -429,6 +429,7 @@ window.EXAM_CURRICULUM = {
 </script>
 <style>
 /* ===== واجهة «مِحَكّ» — طابع دفتر المعلم: ورق دافئ، حبر أخضر، علامة تصحيح بالقلم الأحمر ===== */
+.mcrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}.mcst{display:inline-flex;align-items:center;gap:8px}.mcst button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line2);background:var(--card);font-size:18px;font-weight:700;cursor:pointer}.mcst b{min-width:26px;text-align:center;font-size:16px}.mcsum{margin-top:8px;font-weight:700;padding:7px 10px;border-radius:10px;font-size:13.5px}.mcsum.ok{background:var(--accs);color:var(--acc)}.mcsum.no{background:var(--pens);color:var(--pen)}#mcEs{min-width:160px}
 :root{--bg:#f5f1e8;--card:#fffdf8;--card2:#faf6ee;--ink:#22302a;--mut:#6f6a5e;--acc:#24624b;--acc-h:#1b4d3b;--accs:#e6eee6;--accs2:#d2e0d4;--gold:#a7782a;--gold-h:#86601f;--golds:#f6ecd6;--goldl:#e6d3a8;--pen:#b8322a;--pens:#f8e3df;--line:#e6dfcf;--line2:#d8cfbb;--warn:#9a5b0b;--warns:#fbf0da;--bad:#a8291f;--bads:#f8e1dd;--chip:#efe9dc;--ring:0 0 0 3px rgba(36,98,75,.15);--sh:0 1px 0 rgba(60,45,20,.05),0 2px 10px rgba(60,45,20,.04);--font:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;--head:'Noto Naskh Arabic','IBM Plex Sans Arabic',serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none !important}
@@ -1023,6 +1024,13 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
         <div class="ch"><span class="n">٤</span><div><b>شكل الاختبار</b><small>القالب ومستوى الصعوبة ونوع سؤال التعبير.</small></div></div>
         <div class="hint" id="mathHint" hidden style="margin-top:0">قالب الرياضيات: السؤال الأول اختيار من متعدد (٢٠ درجة) · الثاني صح وخطأ (١٠ درجات) · الثالث أسئلة مقالية (١٠ درجات: ٣ + ٣ + ٢ + ٢). كل فقرة مرتبطة بدرس وهدف ومستوى من جدول المواصفات، وكل إجابة تُراجَع مرة ثانية، ونموذج الإجابة يتضمن المرجعية.
           <div style="margin-top:10px"><div class="lbl2">الأسئلة البيانية (رسم في السؤال أو في الخيارات)</div><div class="seg" id="mgraphs"><button data-v="0">بدون</button><button data-v="2">٢</button><button data-v="3" class="on">٣</button><button data-v="4">٤</button></div><div class="muted" style="margin-top:4px;font-size:12px">تُختار من دروس أهدافها تمثيل بياني، والأداة ترسمها وتحسب إجابتها بنفسها.</div></div>
+          <div id="mcnt" hidden style="margin-top:14px"><div class="lbl2">توزيع أسئلة الفترة <small class="muted">(المجموع ٢٠ درجة)</small></div>
+            <div class="mcrow"><span>اختيار من متعدد <small class="muted">(درجة لكل فقرة)</small></span><span class="mcst"><button type="button" data-k="mc" data-d="-1">−</button><b id="mcV_mc">10</b><button type="button" data-k="mc" data-d="1">+</button></span></div>
+            <div class="mcrow"><span>صح وخطأ <small class="muted">(درجة لكل فقرة)</small></span><span class="mcst"><button type="button" data-k="tf" data-d="-1">−</button><b id="mcV_tf">5</b><button type="button" data-k="tf" data-d="1">+</button></span></div>
+            <div class="mcrow"><span>السؤال المقالي <small class="muted">(درجاته)</small></span><select id="mcEs"><option value="5">٥ درجات (٣ + ٢)</option><option value="3">٣ درجات</option><option value="2">درجتان</option><option value="0">بدون مقالي</option></select></div>
+            <div id="mcSum" class="mcsum"></div>
+            <button type="button" class="btn sec" id="mcPv" style="margin-top:8px"><i class="fas fa-file-lines"></i> معاينة شكل الورقة</button>
+          </div>
           <div id="mtmplWrap" style="margin-top:12px"><div class="lbl2">قالب الأسئلة</div><div class="seg big" id="mtmpl"><button data-v="std" class="on"><b>القالب الأساسي</b><small>اختيار ٢٠ · صح وخطأ ١٠ · مقالي ١٠ (٣ + ٣ + ٢ + ٢)</small></button><button data-v="a1"><b>قالب التصحيح الآلي (١)</b><small>اختيار من متعدد ٢٥ · صح وخطأ ١٣ · مسألة بدرجتين</small></button><button data-v="c3"><b>نموذج ٣ صفحات (A3)</b><small>اختيار ٢٠ · صح وخطأ ١٠ · مقالي ١٠ — بتقسيم A3، وتُدرج الكليشة في الصفحة الأولى</small></button><button data-v="c2"><b>نموذج صفحتين</b><small>اختيار ١٠ · صح وخطأ ٧ · مقالي ٢٣ (٤+٤+٤+٣+٤+٤) — ورقتان مضغوطتان</small></button><button data-v="a2"><b>قالب التصحيح الآلي (٢)</b><small>اختيار ٢٥ · توصيل ٥ · صح وخطأ ٨ · مسألة بدرجتين</small></button></div></div></div>
         <div id="scWrap" hidden><div class="lbl2">قالب الأسئلة</div>
           <div class="seg big" id="stmpl"><button data-v="auto" class="on"><b>المتوسط — التصحيح الآلي</b><small>اختيار ١٥ (يُظلَّل) · صح وخطأ ١٠ · توصيل ٥ ومصطلحات ٥ · قارن وعلّل ومسألة ٥</small></button><button data-v="ac"><b>نموذج التصحيح الآلي</b><small>اختيار ٢٠ · صح وخطأ ١٠ · مزاوجة ٦ · مقالي ٤ — بورقة إجابة تُظلَّل، وبتنسيق مضغوط</small></button><button data-v="guide"><b>وفق دليل الوزارة (٤ × ١٠)</b><small>اختيار ١٠ · توصيل ومصطلحات ١٠ · فسّر وقارن وعرّف ١٠ · مسألة وتجربة وتصنيف وترتيب ١٠</small></button><button data-v="prim" hidden><b>القالب الابتدائي (٣ أسئلة)</b><small>اختيار ١٥ · صح وخطأ ١٠ وتوصيل ٥ · مصطلحات ٦ وتصنيف ٤</small></button></div>
@@ -1639,6 +1647,10 @@ function showStep(n) {
 }
 
 // ===================== الإعدادات =====================
+// توزيع اختبار الفترة (رياضيات المتوسط): عدد فقرات الاختيار والصح والخطأ ودرجات المقالي، والمجموع ٢٠
+const MC = { mc: 10, tf: 5, es: 5 };
+const isMcnt = (p) => !!p && p.subject === 'math' && !!perOf(p) && /^m\d/.test(p.mgrade || '') && p.mtf != null && p.mess != null;
+const mcSum = () => MC.mc + MC.tf + MC.es;
 function prefs() {
   return {
     grade: $('grade').value, term: $('term').value, dirCity: dirCity($('directorate').value), directorate: dirPhrase(dirCity($('directorate').value), document.querySelector('#subj .on')?.dataset.v || 'en'), school: $('school').value.trim(), teacher: $('teacher').value.trim(),
@@ -1646,7 +1658,7 @@ function prefs() {
     diff: document.querySelector('#diff .on')?.dataset.v || 'medium', cmode: document.querySelector('#cmode .on')?.dataset.v || 'guided',
     tmpl: ((v) => (v === 'autoL' ? 'auto' : v))(document.querySelector('#tmpl .on')?.dataset.v || 'ministry'), bigHead: document.querySelector('#tmpl .on')?.dataset.v === 'autoL', gcount: +(document.querySelector('#gcount .on')?.dataset.v || 9),
     forms: ['A', ...['B', 'C', 'D'].filter((l) => $('f' + l)?.checked)], twoForms: !!$('fB')?.checked, gender: document.querySelector('#gender .on')?.dataset.v || 'm', gman: !!($('gender') && $('gender').dataset.man === '1'),
-    period: document.querySelector('#ptype .on')?.dataset.v || '', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sdiag: !$('sdiag') || $('sdiag').checked, spic: !$('spic') || $('spic').checked, model: document.querySelector('#amodel .on')?.dataset.v || 'A',
+    period: document.querySelector('#ptype .on')?.dataset.v || '', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), mmc: MC.mc, mtf: MC.tf, mess: MC.es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sdiag: !$('sdiag') || $('sdiag').checked, spic: !$('spic') || $('spic').checked, model: document.querySelector('#amodel .on')?.dataset.v || 'A',
   };
 }
 function termUnits(g, t) { const b = C[g]; const r = b.terms[t] || b.terms[1]; const [a, z] = r; return b.units.filter((u) => u.u >= a && u.u <= z); }
@@ -1814,6 +1826,41 @@ function covPreviewModal() {
   ov.innerHTML = `<div style="max-width:860px;margin:0 auto"><div style="display:flex;justify-content:space-between;align-items:center;color:#fff;margin-bottom:8px"><b>معاينة الكليشة ${CV.sel === 'b1' ? '١' : CV.sel === 'b2' ? '٢' : ''}</b><button type="button" class="btn" id="covPvX">إغلاق</button></div><div style="width:${Math.round(g.iw * sc)}px;height:${Math.round(g.pageH * sc)}px;margin:0 auto;background:#fff;box-shadow:0 4px 30px rgba(0,0,0,.4);overflow:hidden;position:relative"><div class="msheet" style="width:${g.iw}px;transform:scale(${sc});transform-origin:top right;position:absolute;right:0;top:0">${coverHTML()}</div></div><div style="color:#ddd;font-size:12px;text-align:center;margin-top:8px">هكذا تظهر الصفحة الأولى، وتُحدَّث بياناتها تلقائياً مع كل اختبار.</div></div>`;
   document.body.appendChild(ov); ov.querySelector('#covPvX').onclick = () => ov.remove();
 }
+
+// ----- توزيع اختبار الفترة وعدّاداته ومعاينة شكل الورقة -----
+function mcntUI() {
+  const p = prefs(); const on = p.subject === 'math' && !!perOf(p) && /^m\d/.test(p.mgrade || ''); const box = $('mcnt'); if (!box) return;
+  box.hidden = !on; if (!on) return;
+  $('mcV_mc').textContent = ARD(MC.mc); $('mcV_tf').textContent = ARD(MC.tf); $('mcEs').value = String(MC.es);
+  const sum = mcSum(); const el = $('mcSum'); const ok = sum === 20;
+  el.className = 'mcsum ' + (ok ? 'ok' : 'no');
+  el.textContent = ok ? `المجموع ${ARD(sum)} / ٢٠ ✓` : sum < 20 ? `المجموع ${ARD(sum)} / ٢٠ — أضف ${ARD(20 - sum)} ${20 - sum === 1 ? 'درجة' : 'درجات'} (فقرات اختيار أو صح وخطأ، لكل فقرة درجة)` : `المجموع ${ARD(sum)} / ٢٠ — زاد ${ARD(sum - 20)} ${sum - 20 === 1 ? 'درجة' : 'درجات'}، احذف بعض الفقرات`;
+}
+function mcntInit() {
+  const box = $('mcnt'); if (!box) return;
+  box.addEventListener('click', (e) => { const b = e.target.closest('.mcst button'); if (!b) return; const k = b.dataset.k; MC[k] = Math.max(k === 'mc' ? 1 : 0, Math.min(20, MC[k] + (+b.dataset.d))); savePrefs(); });
+  $('mcEs').onchange = () => { MC.es = +$('mcEs').value; savePrefs(); };
+  $('mcPv').onclick = mcPreviewModal; setTimeout(mcntUI, 0);
+}
+const mcOk = (p) => !isMcnt(p) || (+p.mmc) + (+p.mtf) + (+p.mess) === 20;
+function mcPreviewModal() {
+  const p = prefs(); const chs = selectedChapters();
+  const ph = '…………………………………………';
+  const ess = ({ 0: [], 2: [2], 3: [3], 5: [3, 2] })[MC.es] || [];
+  const ex = { v: 1, subj: 'math', meta: { ...p, tmpl: 'math', chs: chs.map((c) => c.n), form: 'A' }, mcq: [], tf: [], essay: [], mt: [], bp: { custom: true } };
+  for (let i = 0; i < MC.mc; i++) ex.mcq.push({ kind: 'mcq', q: 'نص السؤال يظهر هنا ' + ph, options: ['الخيار الأول', 'الخيار الثاني', 'الخيار الثالث', 'الخيار الرابع'], ans: 0, mk: 1 });
+  for (let i = 0; i < MC.tf; i++) ex.tf.push({ kind: 'tf', s: 'نص العبارة يظهر هنا ' + ph, ans: true, mk: 1 });
+  ess.forEach((mk) => ex.essay.push({ kind: 'essay', q: 'نص السؤال المقالي يظهر هنا ' + ph, ex: [], steps: [], mk }));
+  let html = ''; try { html = withForm(ex, () => mathBody(false)); } catch (e) { console.error(e); toast('تعذّر عرض معاينة الشكل.'); return; }
+  const g = pvGeom(); const ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(20,25,20,.75);overflow:auto;padding:12px;direction:rtl';
+  const sc = Math.min(1, (Math.min(window.innerWidth, 820) - 40) / g.iw);
+  const sum = mcSum();
+  ov.innerHTML = `<div style="max-width:860px;margin:0 auto"><div style="display:flex;justify-content:space-between;align-items:center;color:#fff;margin-bottom:8px"><b>معاينة شكل الورقة${sum === 20 ? '' : ' — المجموع ' + ARD(sum) + ' من ٢٠'}</b><button type="button" class="btn" id="mcPvX">إغلاق</button></div><div id="mcPvBox" style="width:${Math.round(g.iw * sc)}px;margin:0 auto;background:#fff;box-shadow:0 4px 30px rgba(0,0,0,.4);overflow:hidden;position:relative"><div class="msheet" id="mcPvSh" style="width:${g.iw}px;transform:scale(${sc});transform-origin:top right;position:absolute;right:0;top:0;background:#fff;padding:0">${html}</div></div><div style="color:#ddd;font-size:12px;margin-top:8px;text-align:center">عيّنة لشكل الورقة: النصوص مؤقتة، والأسئلة الحقيقية تُولَّد بعد الضغط على «إعداد الاختبار».</div></div>`;
+  document.body.appendChild(ov);
+  const sh = ov.querySelector('#mcPvSh'); ov.querySelector('#mcPvBox').style.height = Math.round(sh.offsetHeight * sc) + 'px';
+  ov.querySelector('#mcPvX').onclick = () => ov.remove();
+}
 function covInit() {
   { const st = document.createElement('style'); st.textContent = COV_CSS; document.head.appendChild(st); }
   covUI();
@@ -1904,6 +1951,8 @@ function initUI() {
   for (const k of ['teacher', 'school']) $(k).addEventListener('input', () => { genderAuto(); savePrefs(); });
   genderAuto();
   $('diff').innerHTML = LEVELS.map(([v, n], i) => `<button data-v="${v}"${v === 'medium' ? ' class="on"' : ''}><span class="bars">${[0, 1, 2, 3, 4, 5].map((j) => `<i class="${j <= i ? 'f' : ''}" style="height:${4 + j * 2}px"></i>`).join('')}</span>${n}</button>`).join('');
+  if (sp.mmc != null) { MC.mc = +sp.mmc || 10; MC.tf = +sp.mtf; MC.es = +sp.mess; if (![0, 2, 3, 5].includes(MC.es)) MC.es = 5; if (!(MC.tf >= 0)) MC.tf = 5; }
+  mcntInit();
   for (const id of ['diff', 'cmode', 'tmpl', 'gcount', 'mgraphs', 'mtmpl']) {
     const v = id === 'tmpl' && sp.bigHead && sp.tmpl === 'auto' ? 'autoL' : sp[id] != null ? String(sp[id]) : '';
     if (v) document.querySelectorAll('#' + id + ' button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
@@ -1937,7 +1986,7 @@ function initUI() {
   $('altBtn').onclick = (e) => { e.stopPropagation(); formMenu(); };
   $('formTabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setForm(+b.dataset.i); });
 }
-function savePrefs() { lsSet(PREF_KEY, prefs()); diffUI(); }
+function savePrefs() { lsSet(PREF_KEY, prefs()); diffUI(); try { mcntUI(); } catch (e) { console.error(e); } }
 const DIFF_HINT = { veasy: 'جمل قصيرة جداً وكلمات مألوفة ومشتتات واضحة، ونص قراءة نحو ٧٠ كلمة.', easy: 'جمل قصيرة ومشتتات واضحة، ونص قراءة نحو ٩٠ كلمة.', medium: 'مستوى نهاية الفصل المعتاد، ونص قراءة نحو ١٢٠ كلمة.', mhard: 'جمل أطول ومشتتات قريبة وسؤال استنتاج، ونص نحو ١٤٠ كلمة.', hard: 'جمل مركّبة ومشتتات قريبة جداً واستنتاج ومعنى من السياق، ونص نحو ١٦٠ كلمة.', vhard: 'أصعب ما يسمح به المنهج: مشتتات من عائلة الكلمة نفسها واستنتاج وفكرة رئيسة، ونص نحو ١٨٠ كلمة.' };
 function diffUI() { const d = document.querySelector('#diff .on')?.dataset.v || 'medium'; if ($('simpleWrap')) $('simpleWrap').hidden = d !== 'veasy'; if ($('patBox')) { const on = d === 'veasy' && !!$('simpleMode').checked; $('patBox').hidden = !on; $('patBox').style.display = on ? 'flex' : 'none'; $('patCustom').hidden = $('patMcq').value !== 'custom'; } const h = $('diffNote') || Object.assign(document.createElement('div'), { id: 'diffNote', className: 'hint' }); h.textContent = DIFF_HINT[d] + ' والأسئلة كلها من المنهج في كل المستويات.'; $('diff').after(h); }
 function tmplUI() {
@@ -5793,7 +5842,7 @@ const isAutoM = (m) => !!MT_CFG[mtOf(m)].auto;
 const mSecsOf = (p) => (MT_CFG[mtOf(p)].mt ? ['mcq', 'mt', 'tf', 'essay', 'review'] : MSECS);
 const MT_LET = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح'];
 const AR_ORDS = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'];
-const mSecOrder = (f) => ['mcq', ...((f.mt || []).length ? ['mt'] : []), 'tf', 'essay'];
+const mSecOrder = (f) => [...((f.mcq || []).length || !(f.tf || []).length && !(f.essay || []).length ? ['mcq'] : []), ...((f.mt || []).length ? ['mt'] : []), ...((f.tf || []).length || !(f.essay || []).length ? ['tf'] : []), ...((f.essay || []).length || !(f.tf || []).length ? ['essay'] : [])];
 const mQName = (f, sec) => 'السؤال ' + AR_ORDS[mSecOrder(f).indexOf(sec)];
 const mQNo = (f, sec) => 'س' + ARD(mSecOrder(f).indexOf(sec) + 1);
 // ترتيب العمود (ب) في التوصيل: ثابت للاختبار (المعاينة وWord ونموذج الإجابة)
@@ -5877,7 +5926,7 @@ function mathCells(chs, total = 40) {
 }
 function mathBlueprint(chs, p) {
   if (isPrimP(p)) return mathBlueprintP(chs, p);
-  const cells = mathCells(chs, perTot(p)); const cfg = MT_CFG[mtOf(p)];
+  const cells = mathCells(chs, perTot(p)); let cfg = MT_CFG[mtOf(p)]; const custom = isMcnt(p); if (custom) cfg = { ...cfg, tf: +p.mtf, ess: ({ 0: [], 2: [2], 3: [3], 5: [3, 2] })[+p.mess] || cfg.ess };
   // الأسئلة المقالية (الأساسي ١٠ درجات: ٣ + ٣ + ٢ + ٢ · التصحيح الآلي: مسألة بدرجتين) من خلايا التطبيق ثم الاستدلال، كل فقرة من فصل مختلف ما أمكن
   const ess = []; const usedCh = new Set();
   for (const m0 of cfg.ess) {
@@ -5945,7 +5994,7 @@ function mathBlueprint(chs, p) {
   }
   return {
     cells: cells.map((x) => ({ ch: chs[x.ci].n, lv: x.lv, req: x.req, act: x.act })),
-    mcq: M, tf: tf.map(mk('tf')).sort(byPos), essay: ess.map(mk('essay')).sort(byPos), mt: mt.map(mk('match')).sort(byPos),
+    mcq: M, tf: tf.map(mk('tf')).sort(byPos), essay: ess.map(mk('essay')).sort(byPos), mt: mt.map(mk('match')).sort(byPos), custom,
   };
 }
 
@@ -6204,6 +6253,7 @@ async function mathGenerate() {
   const p = prefs(); const chs = selectedChapters();
   if (!mspecOf(p)) { toast('لا يتوفر جدول مواصفات لهذا الصف والفصل'); return; }
   if (!chs.length) { toast('اختر فصلاً واحداً على الأقل'); return; }
+  if (!mcOk(p)) { toast('مجموع الدرجات ' + ARD(mcSum()) + ' وليس ٢٠: عدّل أعداد الفقرات أولاً.', 5000); return; }
   savePrefs();
   await divLoad('m:' + mspecKey(p), ((lsGet(MHIST_KEY) || {})[mspecKey(p)] || []));
   const bp = mathBlueprint(chs, p);
@@ -6301,7 +6351,7 @@ function mathEditor() {
       <div class="seg tfseg" data-mtf="${i}"><button data-v="1"${it.ans ? ' class="on"' : ''}>✓ صح</button><button data-v="0"${!it.ans ? ' class="on"' : ''}>✗ خطأ</button></div></div>
       ${it.ans ? '' : `<label class="f" style="margin-top:6px">التصويب (يظهر في نموذج الإجابة)${ar(`tf.${i}.fix`, it.fix)}</label>`}</div>`;
   });
-  h += secCard('tf', mQName(EXAM, 'tf') + ' — صح أم خطأ', ARD(EXAM.tf.length), s2 || '<div class="muted">لم يُولَّد — اضغط «↻ القسم».</div>');
+  if (EXAM.tf.length || !EXAM.bp || !EXAM.bp.custom) h += secCard('tf', mQName(EXAM, 'tf') + ' — صح أم خطأ', ARD(EXAM.tf.length), s2 || '<div class="muted">لم يُولَّد — اضغط «↻ القسم».</div>');
   let s3 = '';
   EXAM.essay.forEach((it, i) => {
     if (it.kind === 'fill') { s3 += `<div class="it${it.warn ? ' warn' : ''}" data-sec="essay" data-i="${i}"><div class="it-h">${tg(it)}${rbtn('essay', i)}</div><label class="f">أكمل (الفراغ = ..........)${ar(`essay.${i}.q`, it.q)}${pvw(it.q)}</label><label class="f" style="margin-top:6px">الإجابة${ar(`essay.${i}.answer`, it.answer)}</label></div>`; return; }
@@ -6314,7 +6364,7 @@ function mathEditor() {
       ${it.steps.map((x, j) => `<div class="row" style="gap:6px;margin-top:4px"><div style="flex:1">${ar(`essay.${i}.steps.${j}.t`, x.t)}</div><input type="number" step="0.5" min="0" style="width:74px" data-num="essay.${i}.steps.${j}.mk" value="${x.mk}"></div>`).join('')}
       <label class="switch" style="margin-top:8px"><input type="checkbox" data-nl="${i}"${it.nl ? ' checked' : ''}><span class="tg"></span><span>إضافة خط أعداد للتمثيل</span></label></div>`;
   });
-  h += secCard('essay', isPrimF(EXAM) ? 'أكمل · الجمع والطرح · المسألة اللفظية' : mQName(EXAM, 'essay') + ' — أسئلة مقالية', ARD(EXAM.essay.reduce((a, x) => a + x.mk, 0)), s3 || '<div class="muted">لم يُولَّد — اضغط «↻ القسم».</div>');
+  if (EXAM.essay.length || !EXAM.bp || !EXAM.bp.custom) h += secCard('essay', isPrimF(EXAM) ? 'أكمل · الجمع والطرح · المسألة اللفظية' : mQName(EXAM, 'essay') + ' — أسئلة مقالية', ARD(EXAM.essay.reduce((a, x) => a + x.mk, 0)), s3 || '<div class="muted">لم يُولَّد — اضغط «↻ القسم».</div>');
   $('edBody').innerHTML = h;
   mathCoverage();
 }
@@ -6408,8 +6458,10 @@ function mathBody(ka) {
   }
   const tfW = mtOf(m) === 'a2'; const tfP = tfW || isC23(m);
   if (mtOf(m) === 'c3') h += '<div class="keypage pgb"></div>';
+  if (EXAM.tf.length) {
   h += mQH(tfW ? `${mQName(EXAM, 'tf')} / ضع كلمة ( صح ) أو ( خطأ ) أمام كل عبارة مما يلي${shade} :` : `${mQName(EXAM, 'tf')} / ضع علامة ( ✓ ) أمام العبارة الصحيحة وعلامة ( ✗ ) أمام العبارة الخاطئة${shade} :`, mDeg(sumMk(EXAM.tf)));
   h += `<table class="mtf">${EXAM.tf.map((t, i) => `<tr><td class="n">${ARD(i + 1)}-</td><td>${mHTML(t.s)}${ka && !t.ans && t.fix ? ` <span class="mka">( الصواب: ${mHTML(t.fix)} )</span>` : ''}</td><td class="a${ka ? ' mka' : ''}"${tfW ? ' style="width:86px;font-size:12pt"' : ''}>${ka ? (tfW ? (t.ans ? 'صح' : 'خطأ') : (t.ans ? '✓' : '✗')) : tfP ? '(&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)' : ''}</td></tr>`).join('')}</table>`;
+  }
   if (mtOf(m) === 'c2') {
     h += '<div class="keypage pgb"></div>';
     const base = mSecOrder(EXAM).indexOf('essay');
@@ -6427,6 +6479,7 @@ function mathBody(ka) {
     if (ka) h += mathReference();
     return h + cl;
   }
+  if (EXAM.essay.length) {
   h += mQH(`${mQName(EXAM, 'essay')} / أجب عمّا يلي :`, mDeg(sumMk(EXAM.essay)));
   if (mtOf(m) === 'c3') h += '<div class="mgrid">';
   EXAM.essay.forEach((e, i) => {
@@ -6437,6 +6490,7 @@ function mathBody(ka) {
     h += '</div>';
   });
   if (mtOf(m) === 'c3') h += '</div>';
+  }
   h += '<div class="mend">انتهت الأسئلة &nbsp;&nbsp; مع تمنياتي لكم بالتوفيق والنجاح' + (m.teacher && hasAr(m.teacher) ? `<br>المعلم: ${esc(m.teacher)}` : '') + '</div>';
   if (ka) h += mathReference();
   return h + cl;
@@ -6612,12 +6666,15 @@ function mathDocx(D, ka) {
       Cc(P([T(MT_LET[i], { b: true })], { align: CEN, after: 0 })), Cc(P(runs(EXAM.mt[pm[i]].b), { after: 0 })),
     ], { h: 500 }))]));
   }
+  if (EXAM.tf.length) {
   qhead(tfW ? `${mQName(EXAM, 'tf')} / ضع كلمة ( صح ) أو ( خطأ ) أمام كل عبارة مما يلي${shade} :` : `${mQName(EXAM, 'tf')} / ضع علامة ( ✓ ) أمام العبارة الصحيحة وعلامة ( ✗ ) أمام العبارة الخاطئة${shade} :`, mDeg(sum(EXAM.tf)));
   k.push(Tb([700, 8800, 1200], EXAM.tf.map((t, i) => R([
     Cc(P([T(`${ARD(i + 1)}-`, { b: true })], { align: CEN, after: 0 })),
     Cc(P([...runs(t.s), ...(ka && !t.ans && t.fix ? [T('  ( الصواب: ', { red: true, size: 20 }), ...runs(t.fix, { red: true, size: 20 }), T(' )', { red: true, size: 20 })] : [])], { after: 0 })),
     Cc(P([T(ka ? (tfW ? (t.ans ? 'صح' : 'خطأ') : (t.ans ? '✓' : '✗')) : tfW ? '(            )' : '', { b: true, red: ka, size: tfW ? 22 : 28 })], { align: CEN, after: 0 })),
   ], { h: 540 }))));
+  }
+  if (EXAM.essay.length) {
   qhead(`${mQName(EXAM, 'essay')} / أجب عمّا يلي :`, mDeg(sum(EXAM.essay)));
   const line = { bottom: { style: D.BorderStyle.SINGLE, size: 6, color: '000000', space: 1 } };
   EXAM.essay.forEach((e, n) => {
@@ -6628,6 +6685,7 @@ function mathDocx(D, ka) {
     if (e.nl) { const im = mNumberLineImg(); k.push(new D.Paragraph({ alignment: CEN, spacing: { before: 80, after: 80 }, children: [new D.ImageRun({ data: im.data, transformation: { width: 470, height: 52 } })] })); }
     if (n < EXAM.essay.length - 1) k.push(P('', { after: 60, border: line }));
   });
+  }
   { const tch = m.teacher && hasAr(m.teacher) ? m.teacher : '';
     k.push(new D.Paragraph({ alignment: CEN, bidirectional: true, children: [T('انتهت الأسئلة      مع تمنياتي لكم بالتوفيق والنجاح', { b: true }), ...(tch ? [new D.TextRun({ text: 'المعلم: ' + tch, bold: true, rightToLeft: true, break: 1 })] : [])],
       frame: { type: 'alignment', width: 9000, height: tch ? 700 : 400, anchor: { horizontal: D.FrameAnchorType.MARGIN, vertical: D.FrameAnchorType.MARGIN }, alignment: { x: D.HorizontalPositionAlign.CENTER, y: D.VerticalPositionAlign.BOTTOM } } })); }
