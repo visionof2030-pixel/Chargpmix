@@ -38,6 +38,16 @@ body{font-family:Cairo,'DejaVu Sans',sans-serif;font-weight:700;color:#fff}
 #footer b{color:#f7d56a;font-weight:900}
 #dust{position:absolute;inset:0;z-index:6;pointer-events:none}
 .dt{position:absolute;border-radius:50%;background:radial-gradient(#ffe9a0,rgba(255,220,120,0))}
+
+#bgs{position:absolute;inset:0;z-index:1}
+.gw{position:absolute;inset:0;opacity:0}
+.pbg{position:absolute;inset:-60px;background-size:cover;background-position:center;filter:blur(26px) brightness(.55) saturate(1.2)}
+.pframe{position:absolute;left:0;width:1280px;overflow:hidden;border-top:4px solid #f2b630;border-bottom:4px solid #f2b630;box-shadow:0 18px 50px rgba(0,0,0,.6);background:#000}
+.pimg{position:absolute;left:0;top:0;transform-origin:0 0;background-size:100% 100%}
+.ping{position:absolute;border:5px solid #ffd45a;border-radius:16px;background:rgba(255,214,90,.16);box-shadow:0 0 28px 6px rgba(255,208,80,.85),inset 0 0 18px rgba(255,220,120,.6);opacity:0}
+.tag{position:absolute;left:0;width:1280px;text-align:center;top:34px;font-size:40px;font-weight:900}
+.tag span{display:inline-block;padding:4px 34px;border-radius:50px;background:rgba(5,45,26,.88);border:3px solid #f2b630;color:#f7d56a;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.plate2{position:absolute;left:140px;width:1000px;top:510px;text-align:center;background:rgba(4,40,22,.9);border:4px solid #f2b630;border-radius:26px;box-shadow:0 12px 34px rgba(0,0,0,.5);padding:6px 24px}
 </style>
 </head>
 <body>
@@ -45,56 +55,31 @@ body{font-family:Cairo,'DejaVu Sans',sans-serif;font-weight:700;color:#fff}
  <div id="world">
  <div id="bgs"></div><div id="rays"></div><div id="shade"></div><div id="dust"></div><div id="streaks"></div><div id="coins"></div>
 
- <!-- 0: intro -->
  <div class="scene" id="sc_intro" style="background:radial-gradient(circle at 50% 45%,rgba(8,70,38,.62),rgba(2,22,12,.92))">
   <div class="abs a" data-t="0" data-k="pop" data-d="0.9" data-sfx="boom" style="left:0;width:1280px;top:190px;text-align:center;font-size:156px;font-weight:900;line-height:1.1;text-shadow:0 9px 0 rgba(0,0,0,.5),0 0 60px rgba(255,200,80,.6)">معًا <span style="color:#f2b630">ضد</span> الفساد</div>
   <div class="abs a" data-t="0.9" data-k="up" data-sfx="tick" style="left:0;width:1280px;top:415px;text-align:center;font-size:44px;color:#f7d56a;text-shadow:0 3px 10px #000">اليوم الدولي لمكافحة الفساد • ٩ ديسمبر</div>
  </div>
 
- <!-- 1: money -->
- <div class="scene" id="sc_m1">
-  <div class="chip a" data-kw="m1:تضيع" data-k="pop" style="right:30px;top:150px;width:380px"><span class="emoji">🤲</span>أمانة تُضيَّع</div>
-  <div class="chip a" data-kw="m1:تنتهك" data-k="pop" style="right:30px;top:268px;width:380px"><span class="emoji">⚖️</span>حقوق تُنتهك</div>
-  <div class="chip a" data-kw="m1:تهدم" data-sfx="crack" data-k="pop" style="right:30px;top:386px;width:380px"><span class="emoji">💔</span>ثقة تُهدم</div>
- </div>
+ <div class="scene" id="sc_m1"><div class="tag a" data-t="0.1" data-k="up" data-sfx="tick"><span>الفساد.. أكبر من سرقة مال</span></div></div>
 
- <!-- quran plates -->
- <div class="scene" id="sc_q1"><div class="plate a" data-kw="q1:ولا" data-off="-0.2" data-k="pop" data-d="0.8" style="left:120px;width:1040px;top:60px"><div class="lbl">قال الله تعالى</div><div class="kar" data-kar="q1:ولا:0" style="font-size:58px;line-height:1.55;margin-top:4px">وَلَا تَأْكُلُوا أَمْوَالَكُم بَيْنَكُم بِالْبَاطِلِ</div><div class="src">سورة البقرة • الآية ١٨٨</div></div></div>
- <div class="scene" id="sc_q2"><div class="plate a" data-kw="q2:لعن" data-off="-0.2" data-k="pop" data-d="0.8" style="left:120px;width:1040px;top:60px"><div class="lbl">قال النبي ﷺ</div><div class="kar" data-kar="q2:لعن:0" style="font-size:64px;line-height:1.5;margin-top:4px">«لَعَنَ اللَّهُ الرَّاشِيَ وَالْمُرْتَشِيَ»</div><div class="src">رواه أبو داود والترمذي بنحوه</div></div></div>
- <div class="scene" id="sc_q3"><div class="plate a" data-kw="q3:غشنا" data-off="-0.2" data-k="pop" data-d="0.8" style="left:120px;width:1040px;top:60px"><div class="lbl">قال رسول الله ﷺ</div><div class="kar" data-kar="q3:غشنا:-1" style="font-size:70px;line-height:1.5;margin-top:4px">«مَنْ غَشَّنَا فَلَيْسَ مِنَّا»</div><div class="src">رواه مسلم</div></div></div>
+ <div class="scene" id="sc_q1"><div class="tag a" data-t="0.1" data-k="up" data-sfx="tick"><span>قال الله تعالى</span></div>
+  <div class="plate2 a" data-kw="q1:ولا" data-off="-0.2" data-k="pop" data-d="0.7"><div class="kar" data-kar="q1:ولا:0" style="font-size:46px;line-height:1.6">وَلَا تَأْكُلُوا أَمْوَالَكُمْ بَيْنَكُمْ بِالْبَاطِلِ</div></div></div>
+ <div class="scene" id="sc_q2"><div class="tag a" data-t="0.1" data-k="up" data-sfx="tick"><span>قال النبي ﷺ</span></div>
+  <div class="plate2 a" data-kw="q2:لعن" data-off="-0.2" data-k="pop" data-d="0.7"><div class="kar" data-kar="q2:لعن:0" style="font-size:52px;line-height:1.55">«لَعَنَ اللَّهُ الرَّاشِيَ وَالْمُرْتَشِيَ»</div></div></div>
+ <div class="scene" id="sc_q3"><div class="tag a" data-t="0.1" data-k="up" data-sfx="tick"><span>قال رسول الله ﷺ</span></div>
+  <div class="plate2 a" data-kw="q3:غشنا" data-off="-0.2" data-k="pop" data-d="0.7"><div class="kar" data-kar="q3:غشنا:-1" style="font-size:56px;line-height:1.5">«مَنْ غَشَّنَا فَلَيْسَ مِنَّا»</div></div></div>
 
- <!-- shield -->
- <div class="scene" id="sc_sh">
-  <div class="abs a" data-t="0.1" data-k="up" style="left:30px;width:540px;top:70px;text-align:center;font-size:44px;color:#f7d56a;text-shadow:0 3px 8px #000">الفساد لا يضرّ شخصًا واحدًا</div>
-  <div class="chip a" data-kw="sh:يضعف" data-sfx="crack" data-k="pop" style="left:50px;top:160px;width:500px"><span class="emoji">🏚️</span>يُضعف المجتمع</div>
-  <div class="chip a" data-kw="sh:يهدم" data-sfx="crack" data-k="pop" style="left:50px;top:280px;width:500px"><span class="emoji">💔</span>يهدم الثقة</div>
-  <div class="chip a" data-kw="sh:يعطل" data-sfx="crack" data-k="pop" style="left:50px;top:400px;width:500px"><span class="emoji">⛔</span>يعطّل التقدم</div>
- </div>
+ <div class="scene" id="sc_sh"><div class="tag a" data-t="0.1" data-k="up" data-sfx="tick"><span>مخاطر الفساد</span></div></div>
+ <div class="scene" id="sc_q4"><div class="tag a" data-t="0.1" data-k="up" data-sfx="tick"><span>وقال تعالى</span></div>
+  <div class="plate2 a" data-kw="q4:ولا" data-off="-0.2" data-k="pop" data-d="0.7"><div class="kar" data-kar="q4:ولا:0" style="font-size:46px;line-height:1.6">وَلَا تُفْسِدُوا فِي الْأَرْضِ بَعْدَ إِصْلَاحِهَا</div></div></div>
 
- <div class="scene" id="sc_q4"><div class="plate a" data-kw="q4:ولا" data-off="-0.2" data-k="pop" data-d="0.8" style="left:120px;width:1040px;top:60px"><div class="lbl">وقال تعالى</div><div class="kar" data-kar="q4:ولا:0" style="font-size:58px;line-height:1.55;margin-top:4px">وَلَا تُفْسِدُوا فِي الْأَرْضِ بَعْدَ إِصْلَاحِهَا</div><div class="src">سورة الأعراف • الآية ٥٦</div></div></div>
-
- <!-- flag -->
- <div class="scene" id="sc_f1">
-  <div class="chip a" data-kw="f1:ضمير" data-k="pop" style="right:50px;top:468px;width:380px"><span class="emoji">💚</span>ضمير حيّ</div>
-  <div class="chip a" data-kw="f1:امانة" data-k="pop" style="left:450px;top:468px;width:380px"><span class="emoji">🤝</span>أمانة صادقة</div>
-  <div class="chip a" data-kw="f1:رفض" data-k="pop" style="left:50px;top:468px;width:380px"><span class="emoji">🚫</span>رفض ما يخالف الحق</div>
- </div>
- <div class="scene" id="sc_f2">
-  <div class="chip a" data-kw="f2:امناء" data-k="pop" style="left:240px;top:440px;width:800px;justify-content:center"><span class="emoji">✅</span>أمناء في أقوالنا وأعمالنا</div>
-  <div class="chip a" data-kw="f2:محافظين" data-k="pop" style="left:140px;top:530px;width:1000px;justify-content:center"><span class="emoji">🛡️</span>نحافظ على حقوقنا وممتلكات وطننا</div>
- </div>
+ <div class="scene" id="sc_f1"><div class="tag a" data-t="0.1" data-k="up" data-sfx="tick"><span>كيف نواجه الفساد؟</span></div></div>
+ <div class="scene" id="sc_f2"><div class="tag a" data-t="0.1" data-k="up" data-sfx="tick"><span>كونوا أمناء</span></div></div>
  <div class="scene" id="sc_f3">
-  <div class="plate a" data-t="0.1" data-k="pop" style="left:230px;width:820px;top:190px;height:330px;padding-top:22px">
-   <div style="font-size:92px;font-weight:900;line-height:1.1">أنا <span class="gold">جسار</span></div>
-   <div style="font-size:36px;margin-top:6px;color:#e9f6ec">وأقولها بكل فخر</div>
-  </div>
-  <div class="abs a" data-kw="f3:لا" data-sfx="boom" data-k="pop" data-d="0.7" style="left:230px;width:820px;top:386px;text-align:center;font-size:76px;font-weight:900;line-height:1.2"><span style="color:#ff6b5e">لا</span> للفساد.. <span style="color:#6be08f">نعم</span> للنزاهة</div>
+  <div class="abs a" data-t="0.1" data-k="pop" data-sfx="plate" style="left:0;width:1280px;top:452px;text-align:center;font-size:54px;font-weight:900;text-shadow:0 4px 14px #000">أنا <span class="gold">جسار</span> • وأقولها بكل فخر</div>
+  <div class="abs a" data-kw="f3:لا" data-sfx="boom" data-k="pop" data-d="0.7" style="left:0;width:1280px;top:518px;text-align:center;font-size:74px;font-weight:900;line-height:1.2;text-shadow:0 5px 18px #000"><span style="color:#ff6b5e">لا</span> للفساد.. <span style="color:#6be08f">نعم</span> للنزاهة</div>
  </div>
  <div class="scene" id="sc_f4">
-  <div class="plate a" data-kw="f4:بالنزاهة" data-off="-0.1" data-k="pop" style="left:200px;width:880px;top:200px;height:300px;padding-top:30px">
-   <div style="font-size:78px;font-weight:900;line-height:1.2">بالنزاهة <span class="gold">نرتقي</span></div>
-   <div class="a" data-kw="f4:وبالامانة" data-sfx="tick" data-k="up" style="font-size:56px;font-weight:900;margin-top:14px;line-height:1.3">وبالأمانة نبني وطنًا <span class="gold">مزدهرًا</span></div>
-  </div>
   <div class="abs a" data-kw="f4:@end" data-off="0.55" data-sfx="chime" data-k="fade" data-d="0.6" style="inset:0;z-index:70;background:radial-gradient(circle at 50% 40%,rgba(17,110,60,.96),rgba(5,45,26,.98) 80%);text-align:center">
    <div style="position:absolute;left:60px;top:50px;width:1160px;height:620px;border:6px solid #f2b630;border-radius:36px"></div>
    <div style="margin-top:96px;font-size:34px;color:#e9f6ec">المملكة العربية السعودية • وزارة التعليم • إدارة التعليم بمكة المكرمة</div>
@@ -111,7 +96,6 @@ body{font-family:Cairo,'DejaVu Sans',sans-serif;font-weight:700;color:#fff}
  <div id="fadeb"></div>
  <div id="footer"><div>إعداد الطالب: <b>جسار فهد نغيمش الخالدي</b></div><div>مدرسة قتادة بن النعمان ويعقوب البصري الابتدائية</div></div>
 </div>
-
 <script src="timeline.js"></script>
 <script>
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
@@ -124,12 +108,40 @@ const norm=s=>s.replace(/[ً-ٰٟ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g
 function wordIdx(id,kw){const b=B(id);const k=norm(kw);let i=b.w.findIndex(x=>norm(x[0])===k);if(i<0)i=b.w.findIndex(x=>norm(x[0]).includes(k));return i;}
 function wordStart(id,kw){const b=B(id);if(kw==='@end')return b.w[b.w.length-1][2];const i=wordIdx(id,kw);return i>=0?b.w[i][1]:b.w[0][1]+0.4;}
 
-/* ---------- background groups ---------- */
-const GROUPS=[{img:'money',a:'intro',b:'m1',dx:-1},{img:'quran',a:'q1',b:'q3',dx:1},{img:'shield',a:'sh',b:'sh',dx:-1},{img:'quran',a:'q4',b:'q4',dx:1},{img:'flag',a:'f1',b:'f4',dx:1}];
-GROUPS.forEach((g,i)=>{g.s0=B(g.a).start;g.s1=B(g.b).start+B(g.b).dur;const d=document.createElement('div');d.className='bg';d.style.backgroundImage=`url(img/${g.img}.jpg)`;d.style.zIndex=i;$('bgs').appendChild(d);g.el=d;});
+/* ---------- background groups: the 7 panels of the storyboard ---------- */
+const GROUPS=[
+ {key:'intro',a:'intro',b:'intro',kind:'bg',img:'money.jpg'},
+ {key:'p1',a:'m1',b:'m1',kind:'panel',img:'p1.jpg',nw:834,nh:248,fh:380,ax:417,ay:124,pings:[
+   {beat:'m1',kw:'تضيع',box:[30,132,135,66],sfx:'pop'},{beat:'m1',kw:'تنتهك',box:[160,158,145,70],sfx:'pop'},{beat:'m1',kw:'تهدم',box:[298,146,118,56],sfx:'crack'}]},
+ {key:'p2',a:'q1',b:'q1',kind:'panel',img:'p2.jpg',nw:833,nh:248,fh:380,ax:416,ay:124,rays:1,pings:[]},
+ {key:'p3',a:'q2',b:'q2',kind:'panel',img:'p3.jpg',nw:834,nh:211,fh:324,ax:417,ay:105,pings:[]},
+ {key:'p4',a:'q3',b:'q3',kind:'panel',img:'p4.jpg',nw:833,nh:211,fh:324,ax:416,ay:105,pings:[]},
+ {key:'p5',a:'sh',b:'q4',kind:'panel',img:'p5.jpg',nw:834,nh:224,fh:344,ax:417,ay:112,pings:[
+   {beat:'sh',kw:'يضعف',box:[20,72,215,48],sfx:'crack'},{beat:'sh',kw:'يهدم',box:[30,142,215,52],sfx:'crack'},{beat:'sh',kw:'يعطل',box:[50,6,200,54],sfx:'crack'}]},
+ {key:'p6',a:'f1',b:'f2',kind:'panel',img:'p6.jpg',nw:833,nh:224,fh:344,ax:416,ay:112,pings:[
+   {beat:'f1',kw:'ضمير',box:[512,88,238,44],sfx:'pop'},{beat:'f1',kw:'امانة',box:[524,47,230,44],sfx:'pop'},{beat:'f1',kw:'رفض',box:[536,5,222,44],sfx:'pop'},
+   {beat:'f2',kw:'امناء',box:[524,47,230,44],sfx:'pop'},{beat:'f2',kw:'محافظين',box:[480,170,262,48],sfx:'pop'}]},
+ {key:'p7',a:'f3',b:'f4',kind:'panel',img:'p7.jpg',nw:1672,nh:246,fh:300,ax:830,ay:123,panx:90,pings:[]}];
+GROUPS.forEach((g,i)=>{g.s0=B(g.a).start;g.s1=B(g.b).start+B(g.b).dur;
+  const w=document.createElement('div');w.className='gw';w.style.zIndex=i;$('bgs').appendChild(w);g.el=w;
+  if(g.kind==='bg'){w.className+=' bg';w.style.opacity=0;w.style.backgroundImage=`url(img/${g.img})`;w.style.backgroundSize='cover';w.style.backgroundPosition='center';w.style.inset='-30px';}
+  else{const bg=document.createElement('div');bg.className='pbg';bg.style.backgroundImage=`url(img/${g.img})`;w.appendChild(bg);
+    const fr=document.createElement('div');fr.className='pframe';fr.style.height=g.fh+'px';fr.style.top=(295-g.fh/2)+'px';w.appendChild(fr);g.fr=fr;
+    const im=document.createElement('div');im.className='pimg';im.style.width=g.nw+'px';im.style.height=g.nh+'px';im.style.backgroundImage=`url(img/${g.img})`;fr.appendChild(im);g.im=im;
+    g.s=Math.max(1280/g.nw,g.fh/g.nh);
+    (g.pings||[]).forEach(p=>{const d=document.createElement('div');d.className='ping';d.style.left=p.box[0]+'px';d.style.top=p.box[1]+'px';d.style.width=p.box[2]+'px';d.style.height=p.box[3]+'px';im.appendChild(d);p.el=d;
+      p.t=B(p.beat).start+LEAD+wordStartRaw(p.beat,p.kw)-0.05;});}
+});
+function wordStartRaw(id,kw){const b=B(id);const i=wordIdx(id,kw);return i>=0?b.w[i][1]:b.w[0][1]+0.4;}
 function bgs(t){GROUPS.forEach(g=>{const vis=t>=g.s0&&t<g.s1+0.8;g.el.style.display=vis?'block':'none';if(!vis)return;
-  g.el.style.opacity=clamp((t-g.s0)/0.8);const p=clamp((t-g.s0)/(g.s1-g.s0));
-  g.el.style.transform=`scale(${1.0+0.10*p}) translate(${g.dx*(-16+32*p)}px,${-12*p}px) rotate(${g.dx*(-.6+1.2*p)}deg)`;});}
+  g.el.style.opacity=clamp((t-g.s0)/0.7);const p=clamp((t-g.s0)/(g.s1-g.s0));
+  if(g.kind==='bg'){g.el.style.transform=`scale(${1.0+0.12*p})`;return;}
+  const s=g.s*(1+0.09*p);let ax=g.ax+(g.panx||0)*(p-0.5),ay=g.ay;
+  let x=640-ax*s,y=g.fh/2-ay*s;x=Math.min(0,Math.max(1280-g.nw*s,x));y=Math.min(0,Math.max(g.fh-g.nh*s,y));
+  g.im.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(4)})`;
+  g.fr.style.transform=`translateY(${((1-eo(clamp((t-g.s0)/0.6)))*30).toFixed(1)}px)`;
+  g.pings.forEach(pg=>{const dt=t-pg.t;const o=dt<0||dt>2.0?0:Math.min(1,dt/0.12,(2.0-dt)/0.5);
+    pg.el.style.opacity=o.toFixed(2);pg.el.style.transform=`scale(${(1+0.05*Math.sin(dt*9)).toFixed(3)})`;});});}
 const groupOf=t=>GROUPS.find(g=>t>=g.s0&&t<g.s1);
 
 /* ---------- scenes ---------- */
@@ -160,7 +172,7 @@ const CAPS={
  q1:[['لقد نهانا الله عن أكل أموال الناس بالباطل،',null,'فقال'],['فقال سبحانه:','فقال','ولا']],
  q2:[['وحذّر النبي ﷺ من الرشوة تحذيرًا شديدًا،',null,'فقال'],['فقال:','فقال','لعن']],
  q3:[['ولم يترك الإسلام باب الغش مفتوحًا،',null,'فقال'],['فقال رسول الله ﷺ:','فقال','غشنا']],
- q4:[['وقد قال الله تعالى:',null,'ولا']],f1:[['إن مكافحة الفساد تبدأ من…',null,'ضمير']]};
+ q4:[['وقد قال الله تعالى:',null,'ولا']],f1:[['إن مكافحة الفساد تبدأ من…',null,'ضمير']],f2:[['فلنكن أمناء في أقوالنا وأعمالنا،',null,'محافظين'],['محافظين على حقوقنا وممتلكات وطننا','محافظين',null]]};
 function capAt(t,b){const list=CAPS[b.id]||[];let txt='',op=0;
   list.forEach(([text,from,to])=>{const t0=b.start+LEAD+(from?wordStart(b.id,from)-0.02:b.w[0][1]-0.05);
     const t1=b.start+LEAD+(to?wordStart(b.id,to)-0.05:b.w[b.w.length-1][2]+0.3);
@@ -183,9 +195,9 @@ function confetti(t0,t){[...conf.children].forEach((d,i)=>{if(t<t0){d.style.disp
 function getEvents(){const ev=[];
   SC.forEach((sc,idx)=>{ if(idx>0){const sameGroup=GROUPS.some(g=>sc.s0>g.s0+0.01&&sc.s0<g.s1-0.01);ev.push({t:sc.s0,type:sameGroup?'whoosh':'whoosh2'});}
     $(sc.id).querySelectorAll('.a').forEach(el=>{if(el.dataset.t===undefined)return;
-      const type=el.dataset.sfx||(el.classList.contains('chip')?'pop':el.classList.contains('plate')?'plate':'tick');
+      const type=el.dataset.sfx||(el.classList.contains('chip')?'pop':(el.classList.contains('plate')||el.classList.contains('plate2'))?'plate':'tick');
       ev.push({t:+(sc.s0+LEAD+(+el.dataset.t)).toFixed(3),type});});});
-  document.querySelectorAll('.wd').length;return ev.sort((a,b)=>a.t-b.t);}
+  GROUPS.forEach(g=>(g.pings||[]).forEach(p=>ev.push({t:+p.t.toFixed(3),type:p.sfx})));return ev.sort((a,b)=>a.t-b.t);}
 window.getEvents=getEvents;
 let EV=[];
 function fx(t){let amp=0,fl=0;EV.forEach(e=>{const dt=t-e.t;if(dt<0||dt>1.2)return;
@@ -199,10 +211,10 @@ function fx(t){let amp=0,fl=0;EV.forEach(e=>{const dt=t-e.t;if(dt<0||dt>1.2)retu
 function setTime(t){
   bgs(t);dustAt(t);
   const g=groupOf(t);
-  $('rays').style.opacity=g&&g.img==='quran'?(.55*clamp((t-g.s0)/1.0)).toFixed(2):0;
+  $('rays').style.opacity=g&&g.rays?(.55*clamp((t-g.s0)/1.0)).toFixed(2):0;
   $('rays').style.transform=`rotate(${Math.sin(t*.25)*7}deg)`;
-  streaksAt(t,g&&g.img==='flag'?1:0);
-  coinsAt(t,g&&g.img==='money'?1:0);
+  streaksAt(t,g&&g.key==='p7'?1:0);
+  coinsAt(t,g&&g.key==='intro'?1:0);
   let cur=TL[TL.length-1];
   SC.forEach((sc,idx)=>{const el=$(sc.id);const vis=t>=sc.s0&&t<sc.s1;el.style.display=vis?'block':'none';
     if(!vis)return;cur=sc.beat;anim(el,t-sc.s0);
@@ -218,7 +230,7 @@ function setTime(t){
   $('fadeb').style.opacity=clamp((t-(TOTAL-1.0))/0.9).toFixed(2);
 }
 window.setTime=setTime;
-document.fonts.ready.then(()=>{const imgs=GROUPS.map(g=>new Promise(r=>{const i=new Image();i.onload=r;i.onerror=r;i.src=`img/${g.img}.jpg`}));Promise.all(imgs).then(()=>{EV=getEvents();window.READY=true;setTime(0)})});
+document.fonts.ready.then(()=>{const imgs=GROUPS.map(g=>new Promise(r=>{const i=new Image();i.onload=r;i.onerror=r;i.src=`img/${g.img}`}));Promise.all(imgs).then(()=>{EV=getEvents();window.READY=true;setTime(0)})});
 </script>
 </body>
 </html>

@@ -75,11 +75,9 @@ for e in EV:
 
 # ---- narration ----
 nar = np.zeros(N)
-for b in TL:
-    if b["id"] == "intro": continue
-    raw = subprocess.check_output(["ffmpeg", "-loglevel", "error", "-i", f"audio/{b['id']}.mp3", "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"])
-    x = np.frombuffer(raw, dtype=np.float32).astype(np.float64); x = x / (np.sqrt((x**2).mean()) + 1e-9) * 0.11   # equal loudness
-    i = int((b["start"] + LEAD) * SR); nar[i:i+len(x)] += x[:N - i]
+raw = subprocess.check_output(["ffmpeg", "-loglevel", "error", "-i", "user/narration.mp3", "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"])
+x = np.frombuffer(raw, dtype=np.float32).astype(np.float64); x = x / (np.sqrt((x**2).mean()) + 1e-9) * 0.11
+i = int(TL[0]["dur"] * SR); nar[i:i+len(x)] += x[:N - i]
 # ---- ambient music bed, ducked under narration ----
 t = np.arange(N) / SR; pad = np.zeros(N)
 chords = [[110, 164.8, 220, 261.6, 329.6], [87.3, 130.8, 174.6, 220, 261.6], [130.8, 196, 261.6, 329.6, 392], [98, 146.8, 196, 246.9, 293.7]]
