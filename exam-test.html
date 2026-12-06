@@ -853,6 +853,8 @@ table.xr td.kc{background:#fde8e8 !important}
 .xhr{border:0;border-top:1.2px solid #9a9a9a;margin:16px 0 4px}
 .xwl{font-family:Cambria,Georgia,serif;font-size:11.5pt;line-height:1.45;margin:2px 0 6px}
 .xdl{height:25px;border-bottom:1px dotted #666}
+.xwt{font-weight:700;text-align:center;margin:2px 0 4px}
+.xwp{font-family:Cambria,Georgia,serif;font-size:11.5pt;line-height:2;margin:2px 0 6px}
 .sheet .endsig.xsig{width:46%;margin:22px 0 0;border:1.5px solid #9bbb59;padding:6px;text-align:center;font:italic 700 11pt/1.5 'Lucida Handwriting','Segoe Script','Brush Script MT',cursive}
 /* بيانات الطالب بالعربية */
 .sname[dir=rtl]{direction:rtl;display:flex;gap:22px;text-align:right;font-family:Arial,Tahoma,sans-serif}
@@ -2269,11 +2271,12 @@ function tmplUI() {
   if (!cur || cur.hidden) { const want = wsg ? 'pW' : g34 ? 'pC' : prim ? 'pA' : 'ministry'; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === want)); }
   if (prefs().subject !== 'math') $('school').placeholder = prim ? '... Primary School' : '... Intermediate School';
   const auto = prefs().tmpl === 'auto';
-  $('gcountBox').hidden = true; $('cmodeBox').hidden = auto;
+  $('gcountBox').hidden = true; $('cmodeBox').hidden = false;
+  { const g1 = document.querySelector('#cmode [data-v=guided]'); if (g1) g1.textContent = auto ? 'فقرة بكلمات مساعدة' : 'أسئلة موجّهة'; }
   if (prefs().subject === 'math') { $('gcountBox').hidden = true; $('cmodeBox').hidden = true; }
   if (isPEnT(prefs().tmpl)) { $('cmodeBox').hidden = true; $('tmplHint').textContent = prefs().tmpl === 'pW' ? 'للصفين الأول والثاني لا توجد اختبارات في الإنجليزي بل أوراق عمل: تُنشأ ورقة لكل وحدة مختارة، وفيها مهارات متنوعة (إجابة أسئلة، قراءة جمل، حروف، نسخ، تتبّع، ألوان، أصوات…) ولكل مهارة جدول تقييم. تتنوع الأسئلة في كل مرة، ويمكنك حذف مهارة أو إضافتها أو إعادة توليدها.' : prefs().tmpl === 'pC' ? 'نموذج الصفين الثالث والرابع (ورقة واحدة): أسئلة عامة ٨ (توصيل ٨ أسئلة بإجاباتها) · كتابة موجّهة ٧ (فقرة بكلمات مساعدة ٥ + ترتيب جملتين ٢) · قراءة جمل قصيرة ٥ (جملة الصورة ٢ + إكمال من صندوق ٣) · قواعد ٧ · مفردات ٨ (كلمات تحت الصور) · إملاء ٥. في الكليشة: شعار الوزارة وإدارة التعليم والمدرسة والزمن والعام الدراسي.' : prefs().tmpl === 'pA' ? 'نموذج ١: أسئلة عامة ٧ (توصيل) · تعبير موجّه ٧ (فقرة بكلمات مساعدة + ترتيب كلمات + أضداد) · قراءة جمل قصيرة ٧ (جمل وصور + إكمال من صندوق) · قواعد ٧ (اختيار من ثلاثة) · مفردات ٧ (كلمات تحت الصور) · إملاء ٥ (حروف ناقصة). مع صفحة غلاف وجدول الدرجات.' : 'نموذج ٢: أسئلة عامة ٧ (توصيل) · تعبير موجّه ٧ (إكمال فقرة من صندوق) · قراءة جمل قصيرة ٧ (جمل وصور + نص قصير وسؤالان) · قواعد ٧ (اختيار من ثلاثة) · مفردات ٧ (صور + تعريفات) · إملاء ٥ (اختيار الحرف الناقص، ½ لكل كلمة). مع صفحة غلاف وجدول الدرجات.'; return; }
   $('tmplHint').textContent = auto
-    ? 'وفق نموذجك: قواعد 9 (a/b/c) · إملاء 5 (الحرف الناقص) · مفردات 9 (صور وكلمات) · قراءة 9 (صح وخطأ) · كتابة 8 (فقرة بثماني كلمات). كل الأسئلة تُصحَّح آلياً عدا الكتابة.' + (prefs().bigHead ? ' والرأس كليشة عربية كبيرة: بيانات الاختبار وجدول درجات لكل سؤال وتعليمات للطالب.' : '')
+    ? 'وفق نموذجك: قواعد 9 (a/b/c) · إملاء 5 (الحرف الناقص) · مفردات 9 (صور وكلمات) · قراءة 9 (صح وخطأ) · كتابة 8 (فقرة بثماني كلمات). كل الأسئلة تُصحَّح آلياً عدا الكتابة (وتصبح آلية أيضاً إن اخترتَ «إكمال من صندوق كلمات» لسؤال التعبير).' + (prefs().bigHead ? ' والرأس كليشة عربية كبيرة: بيانات الاختبار وجدول درجات لكل سؤال وتعليمات للطالب.' : '')
     : 'نموذج الوزارة المعتاد: تعبير 8 · قراءة 9 · قواعد 9 (اختيار + افعل كما هو مطلوب) · مفردات 9 · إملاء 5.';
 }
 const isAuto = () => (EXAM ? EXAM.meta.tmpl : prefs().tmpl) === 'auto';
@@ -2526,11 +2529,11 @@ const readingWords = (d) => READ_WORDS[d] || 120;
 async function runSections(ex, bp, units, avoid, onProg) {
   const p = ex.meta; const grammarCtx = units.flatMap((u) => u.grammar).join('; ');
   GEN_META = p;
-  const cmode = p.tmpl === 'auto' ? 'words' : p.cmode;
+  const cmode = p.tmpl === 'auto' ? (p.cmode === 'wordbox' ? 'wordbox' : 'words') : p.cmode;
   const av = (k) => (avoid && avoid[k] && avoid[k].length ? { avoid: avoid[k] } : {});
   const st = { composition: '', reading: '', grammar: '', vocab: '', spelling: '' }; onProg && onProg(st);
   const jobs = {
-    composition: () => callSection('composition', [bp.composition], { mode: cmode, nwords: p.tmpl === 'auto' ? 8 : 0, ...av('composition') }, p).then((r) => { ex.composition = normComposition(r.data, bp.composition); }),
+    composition: () => callSection('composition', [bp.composition], { mode: cmode, nwords: p.tmpl === 'auto' ? 8 : 0, nblanks: 8, ...av('composition') }, p).then((r) => { ex.composition = normComposition(r.data, bp.composition); }),
     reading: () => callSection('reading', [bp.reading], { words: p.tmpl === 'per' ? Math.min(90, readingWords(p.diff)) : readingWords(p.diff), grammar: grammarCtx, tf9: p.tmpl === 'auto', ...av('reading') }, p).then((r) => { ex.reading = normReading(r.data, bp.reading); }),
     grammar: () => callSection('grammar', bp.grammar, av('grammar'), p).then((r) => checkGrammar(bp.grammar.map((s, i) => normGrammar((r.items || [])[i], s)), p, () => { st.grammar = 'rev'; onProg && onProg(st); })).then((l) => { ex.grammar = l; }),
     vocab: () => callSection('vocab', bp.vocab, av('vocab'), p).then((r) => checkVocab(bp.vocab.map((s, i) => normVocab((r.items || [])[i], s)), p)).then((l) => { ex.vocab = l; }),
@@ -2623,7 +2626,7 @@ async function regen(section, idx) {
     if (section === 'reading' || section === 'composition') {
       const cur = EXAM[section];
       const spec = cur ? { kind: section, unit: cur.unit, unitTitle: cur.unitTitle, target: cur.target, words: cur.words } : (EXAM.bp || buildBlueprint(units, p))[section];
-      const r = await callSection(section, [spec], section === 'reading' ? { words: readingWords(p.diff), grammar: units.flatMap((u) => u.grammar).join('; '), tf9: p.tmpl === 'auto' } : { mode: p.tmpl === 'auto' ? 'words' : p.cmode, nwords: p.tmpl === 'auto' ? 8 : 0 }, p);
+      const r = await callSection(section, [spec], section === 'reading' ? { words: readingWords(p.diff), grammar: units.flatMap((u) => u.grammar).join('; '), tf9: p.tmpl === 'auto' } : { mode: p.tmpl === 'auto' ? (p.cmode === 'wordbox' ? 'wordbox' : 'words') : p.cmode, nwords: p.tmpl === 'auto' ? 8 : 0, nblanks: 8 }, p);
       EXAM[section] = section === 'reading' ? normReading(r.data, spec) : normComposition(r.data, spec);
     } else if (idx == null) {
       const src = EXAM[section] && EXAM[section].length ? EXAM[section] : (EXAM.bp || buildBlueprint(units, p))[section];
@@ -3072,6 +3075,7 @@ const AUTO_TXT = {
   v: 'Look at the pictures and match each one with the correct word.',
   r: 'Read the passage, then choose T for True and F for False.',
   w: 'Write a coherent paragraph of 3-5 sentences using 8 words from the following list:',
+  wb: 'Complete the paragraph with a suitable word from the box below.',
 };
 // الكليشة الكبيرة: رأس عربي (الوزارة والإدارة والمدرسة · الشعار · بيانات الاختبار) وجدول درجات لكل سؤال وتعليمات
 const AR_GRADE_EN = { sg1: 'الأول المتوسط', sg2: 'الثاني المتوسط', sg3: 'الثالث المتوسط' };
@@ -3159,7 +3163,11 @@ function autoBody(ka) {
     if (r.tf.length) h += `<table class="xr"><colgroup><col><col style="width:13%"><col style="width:13%"></colgroup>${r.tf.map((t, i) => `<tr><td>${i + 1}. ${esc(t.s)}</td>${bx(t.ans, 'True')}${bx(!t.ans, 'False')}</tr>`).join('')}</table>`;
     h += '</div>';
   }
-  if (c) {
+  if (c && c.mode === 'wordbox') {
+    const bo = c.boxOrder && c.boxOrder.length === c.answers.length ? c.boxOrder : c.answers.map((_, i) => i); let k = 0;
+    const para = esc(c.paragraph || '').replace(/_{2,}/g, () => (ka ? `<u>${A(esc(c.answers[k++] || ''))}</u>` : '__________'));
+    h += `<div class="keep"><hr class="xhr">${head('Writing', QN('-'), AUTO_TXT.wb, MK.w)}<div class="xwt">${esc(c.title || '')}</div><div class="box">${bo.map((i) => esc(c.answers[i])).join(' &nbsp;–&nbsp; ')}</div><div class="xwp">${para}</div></div>`;
+  } else if (c) {
     h += `<div class="keep"><hr class="xhr">${head('Writing', QN('-'), AUTO_TXT.w, MK.w)}<div class="xwl">(${(c.words || []).map(esc).join(' – ')})</div>`;
     h += ka ? `<div class="kmodel">${A(esc(c.model || ''))}</div><div class="k">${A('Marking: vocabulary &amp; language accuracy (3) · punctuation (1) · coherence &amp; sequence of ideas (2) · relevance to the topic (2).')}</div>` : '<div class="xdl"></div>'.repeat(5);
     h += '</div>';
@@ -3559,7 +3567,16 @@ function autoDocx(D, ka) {
     // اختبارات قديمة فيها أسئلة اختيار للقراءة
     r.mcq.forEach((q, i) => kids.push(mcqT(i + 1, q.stem, q)));
   }
-  if (c) {
+  if (c && c.mode === 'wordbox') {
+    kids.push(new D.Paragraph({ keepNext: true, spacing: { before: 240, after: 0 }, border: { bottom: { style: D.BorderStyle.SINGLE, size: 8, color: '9A9A9A' } }, children: [T('', { size: 4 })] }));
+    head('Writing', QN('-'), AUTO_TXT.wb, MK.w);
+    const bo = c.boxOrder && c.boxOrder.length === c.answers.length ? c.boxOrder : c.answers.map((_, i) => i);
+    kids.push(new D.Paragraph({ keepNext: true, alignment: CTR, spacing: { after: 60 }, children: [T(c.title || '', { bold: true })] }));
+    kids.push(new D.Table({ ...fixedW([W]), rows: [new D.TableRow({ cantSplit: true, children: [cellX([new D.Paragraph({ alignment: CTR, keepNext: true, spacing: { before: 40, after: 40 }, children: [T(bo.map((i) => c.answers[i]).join('  –  '), { bold: true })] })], { borders: allB })] })] }));
+    const parts = String(c.paragraph || '').split(/_{2,}/); const runs = [];
+    parts.forEach((pt, i) => { runs.push(T(pt)); if (i < parts.length - 1) runs.push(ka ? red(c.answers[i] || '') : T('__________')); });
+    kids.push(new D.Paragraph({ spacing: { before: 100, after: 80, line: 400 }, children: runs }));
+  } else if (c) {
     kids.push(new D.Paragraph({ keepNext: true, spacing: { before: 240, after: 0 }, border: { bottom: { style: D.BorderStyle.SINGLE, size: 8, color: '9A9A9A' } }, children: [T('', { size: 4 })] }));
     head('Writing', QN('-'), AUTO_TXT.w, MK.w);
     kids.push(new D.Paragraph({ keepNext: true, keepLines: true, spacing: { after: 80 }, children: [new D.TextRun({ text: `(${(c.words || []).join(' – ')})`, font: 'Cambria', size: 23 })] }));
@@ -6329,7 +6346,7 @@ function subjUI() {
   $('gradeF').hidden = rtl; $('mgradeF').hidden = !m; $('agradeF').hidden = !a; $('sgradeF').hidden = !sc;
   $('unitsWrap').hidden = rtl; $('mchsWrap').hidden = !(m || sc); $('scWrap').hidden = !sc;
   if (sc) { const pg = scPrimG($('sgrade').value); const tb = $('stmpl'); tb.querySelector('[data-v=prim]').hidden = !pg; tb.querySelector('[data-v=auto]').hidden = pg; tb.querySelector('[data-v=ac]').hidden = pg; tb.querySelector('[data-v=guide]').hidden = pg; const want = pg ? 'prim' : (tb.querySelector('.on:not([hidden])') || {}).dataset?.v || 'auto'; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === want)); $('stfBox').hidden = want !== 'guide'; renderChapters(); }
-  $('tmplWrap').hidden = rtl; $('gcountBox').hidden = rtl || prefs().tmpl !== 'auto'; $('cmodeBox').hidden = rtl || prefs().tmpl === 'auto';
+  $('tmplWrap').hidden = rtl; $('gcountBox').hidden = rtl || prefs().tmpl !== 'auto'; $('cmodeBox').hidden = rtl;
   $('mathHint').hidden = !m; $('arWrap').hidden = !a; $('alsWrap').hidden = !a; if (a) renderArLessons();
   if (m) renderChapters(); else if (!a && !sc) tmplUI();
   if (a) { const pg = arPrimG($('agrade').value); const mb = $('amodel'); mb.querySelector('[data-v=B]').hidden = pg; mb.querySelector('[data-v=C]').hidden = pg; mb.querySelector('[data-v=T]').hidden = !pg; const tb2 = mb.querySelector('[data-v=T]'); tb2.querySelector('b').textContent = /^p/.test($('agrade').value) ? 'النموذج الثاني' : 'النموذج الثاني — ثلاثة أسئلة'; tb2.querySelector('small').textContent = { p1: 'سؤالان (٢٠ + ٢٠): حروف وصور ومقاطع، ثم الضمائر وأسماء الإشارة والنسخ والإملاء', p2: 'سؤالان (٢٠ + ٢٠): النص والاستخراج والمقاطع، ثم الخط والأساليب والتصنيف والترتيب والإملاء', p3: 'خمسة أسئلة: الفهم ١١ · التراكيب ١٢ · التعبير الكتابي ٥ · الإملاء ٧ · الخط ٥' }[$('agrade').value] || 'فهم المقروء والأسلوب · الظاهرة الإملائية والصنف · الوظيفة النحوية والرسم الكتابي (كنماذج الرابع–السادس)'; const on = mb.querySelector('.on'); if (!on || on.hidden) mb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === 'A')); }
