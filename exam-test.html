@@ -2193,7 +2193,7 @@ function initUI() {
   $('diff').innerHTML = LEVELS.map(([v, n], i) => `<button data-v="${v}"${v === 'medium' ? ' class="on"' : ''}><span class="bars">${[0, 1, 2, 3, 4, 5].map((j) => `<i class="${j <= i ? 'f' : ''}" style="height:${4 + j * 2}px"></i>`).join('')}</span>${n}</button>`).join('');
   if (sp.mmc != null) { const md = mcModeOf(sp.subject, sp.mgrade, perOf(sp), sp.mtmpl); const c = MCS[md]; if (c && sp.mmc >= 1 && sp.mtf >= 0 && Object.prototype.hasOwnProperty.call(MC_ES[md], sp.mess)) { c.mc = +sp.mmc; c.tf = +sp.mtf; c.es = +sp.mess; if (sp.mwt && MCW[md]) { for (const k of ['mc', 'tf']) if ([0.5, 1, 2].includes(+sp.mwt[k])) MCW[md][k] = +sp.mwt[k]; } } }
   mcntInit(); scntInit(); ecntInit(); acntInit(); arLsInit();
-  { const sync = (v) => { try { localStorage.setItem(BW_K, v ? '1' : '0'); } catch {} $('bwOpt').checked = v; $('pvBW').checked = v; };
+  { const sync = (v) => { try { localStorage.setItem(BW_K, v ? '1' : '0'); } catch {} $('bwOpt').checked = v; $('pvBW').checked = v; try { MIMG.clear(); GPNG.clear(); SCPNG.clear(); } catch {} };
     sync(bwOn()); $('bwOpt').onchange = () => sync($('bwOpt').checked); $('pvBW').onchange = () => { sync($('pvBW').checked); renderPreview(); }; }
   if (sp.acw && sp.agrade) { try { ACW[`${sp.agrade}-${sp.term}-${sp.period || 'f'}`] = { ...sp.acw }; } catch {} }
   if (sp.acm && sp.agrade) { try { ACS[`${sp.agrade}-${sp.term}-${sp.period || 'f'}`] = { ...sp.acm }; } catch {} }
@@ -3168,15 +3168,24 @@ async function bwGray(url) {
   });
   BWC.set(url, out); return out;
 }
+function bwCv(cv) { // تحويل لوحة رسم إلى رمادي (متزامن) عند تفعيل الخيار
+  if (!bwOn()) return cv;
+  try { const cx = cv.getContext('2d'); const d = cx.getImageData(0, 0, cv.width, cv.height); const a = d.data;
+    for (let i = 0; i < a.length; i += 4) { let v = 0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2]; v = (v - 128) * 1.25 + 128 + 6; v = v < 0 ? 0 : v > 255 ? 255 : v; a[i] = a[i + 1] = a[i + 2] = v; }
+    cx.putImageData(d, 0, 0); } catch {}
+  return cv;
+}
+const BW_CSS = '<style>svg,img{filter:grayscale(1) contrast(1.2)}</style>';
 async function bwS(h) { // يحوّل كل صور data: داخل نص HTML
   if (!bwOn() || !h) return h;
+  h = BW_CSS + h;
   const urls = [...new Set(String(h).match(BW_RE) || [])]; for (const u of urls) await bwGray(u);
   return String(h).replace(BW_RE, (m) => BWC.get(m) || m);
 }
 async function bwPrep() { // لـ Word: نجهّز نسخ الصور الرمادية مسبقاً ثم يختار b64u8 النسخة الرمادية
   if (!bwOn() || !EXAM) return;
   try {
-    const strs = [JSON.stringify(EXAM)];
+    const strs = [JSON.stringify(EXAM)]; try { if (COV_DX && COV_DX.u) strs.push(COV_DX.u); } catch {}
     try { if (isMathF(EXAM)) exportParts().forEach((pt) => strs.push(withForm(pt.f, () => mathBody(pt.ka)))); else strs.push(exportHTML()); } catch {}
     for (const t of strs) { const urls = [...new Set(String(t).match(BW_RE) || [])]; for (const u of urls) await bwGray(u); }
   } catch (e) { console.error(e); }
@@ -7453,7 +7462,7 @@ function scDiagPNG(svg) {
   if (!svg || SCPNG.has(svg)) return Promise.resolve(SCPNG.get(svg));
   return new Promise((res) => {
     const m = svg.match(/width="([\d.]+)" height="([\d.]+)"/); const w = +m[1]; const h = +m[2];
-    const im = new Image(); im.onload = () => { const s = 2; const cv = document.createElement('canvas'); cv.width = w * s; cv.height = h * s; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height); const r = { data: b64u8(cv.toDataURL('image/jpeg', 0.9)), w, h }; SCPNG.set(svg, r); res(r); };
+    const im = new Image(); im.onload = () => { const s = 2; const cv = document.createElement('canvas'); cv.width = w * s; cv.height = h * s; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height); const r = { data: b64u8(bwCv(cv).toDataURL('image/jpeg', 0.9)), w, h }; SCPNG.set(svg, r); res(r); };
     im.onerror = () => res(null);
     im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   });
@@ -7462,7 +7471,7 @@ function gPNG(svg) {
   if (GPNG.has(svg)) return Promise.resolve(GPNG.get(svg));
   return new Promise((res) => {
     const m = svg.match(/width="([\d.]+)" height="([\d.]+)"/); const w = +m[1]; const h = +m[2];
-    const im = new Image(); im.onload = () => { const s = 4; const cv = document.createElement('canvas'); cv.width = w * s; cv.height = h * s; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height); const r = { data: b64u8(cv.toDataURL('image/png')), w, h }; GPNG.set(svg, r); res(r); };
+    const im = new Image(); im.onload = () => { const s = 4; const cv = document.createElement('canvas'); cv.width = w * s; cv.height = h * s; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height); const r = { data: b64u8(bwCv(cv).toDataURL('image/png')), w, h }; GPNG.set(svg, r); res(r); };
     im.onerror = () => res(null);
     im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   });
