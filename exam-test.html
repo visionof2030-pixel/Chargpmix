@@ -1135,6 +1135,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
         <div class="tb-row dlpick"><span>يشمل التنزيل:</span>
           <span id="pickForms"></span>
           <label><input type="checkbox" id="withKey"> نموذج الإجابة</label>
+          <label title="تحويل الصور إلى تدرج رمادي بتباين أعلى ليسهل طباعتها بالأبيض والأسود"><input type="checkbox" id="bwOpt"> صور بالأبيض والأسود (للطباعة)</label>
         </div>
         <div class="secnav" id="secNav">
           <button data-go="composition">التعبير</button><button data-go="reading">القراءة</button><button data-go="grammar">القواعد</button><button data-go="vocab">المفردات</button><button data-go="spelling">الإملاء</button><button data-go="coverage">تقرير الشمول</button>
@@ -1185,6 +1186,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
   <div class="pv-bar">
     <h3><span id="pvTitle">معاينة الملف</span><span class="pc-n" id="pvCount"></span></h3>
     <label><input type="checkbox" id="pvKey"> نموذج الإجابة</label>
+    <label title="تحويل الصور إلى تدرج رمادي بتباين أعلى ليسهل طباعتها بالأبيض والأسود"><input type="checkbox" id="pvBW"> صور بالأبيض والأسود</label>
     <label>الصفحات <select id="pvPages"><option value="0">تلقائي</option><option value="1">١</option><option value="2">٢</option><option value="3">٣</option><option value="4">٤</option></select></label>
     <button class="btn" id="pvPdf"><i class="fas fa-file-pdf"></i> PDF</button>
     <button class="btn sec" id="pvDoc"><i class="fas fa-file-word"></i> Word</button>
@@ -2184,6 +2186,8 @@ function initUI() {
   $('diff').innerHTML = LEVELS.map(([v, n], i) => `<button data-v="${v}"${v === 'medium' ? ' class="on"' : ''}><span class="bars">${[0, 1, 2, 3, 4, 5].map((j) => `<i class="${j <= i ? 'f' : ''}" style="height:${4 + j * 2}px"></i>`).join('')}</span>${n}</button>`).join('');
   if (sp.mmc != null) { const md = mcModeOf(sp.subject, sp.mgrade, perOf(sp), sp.mtmpl); const c = MCS[md]; if (c && sp.mmc >= 1 && sp.mtf >= 0 && Object.prototype.hasOwnProperty.call(MC_ES[md], sp.mess)) { c.mc = +sp.mmc; c.tf = +sp.mtf; c.es = +sp.mess; if (sp.mwt && MCW[md]) { for (const k of ['mc', 'tf']) if ([0.5, 1, 2].includes(+sp.mwt[k])) MCW[md][k] = +sp.mwt[k]; } } }
   mcntInit(); scntInit(); ecntInit(); acntInit(); arLsInit();
+  { const sync = (v) => { try { localStorage.setItem(BW_K, v ? '1' : '0'); } catch {} $('bwOpt').checked = v; $('pvBW').checked = v; };
+    sync(bwOn()); $('bwOpt').onchange = () => sync($('bwOpt').checked); $('pvBW').onchange = () => { sync($('pvBW').checked); renderPreview(); }; }
   if (sp.acw && sp.agrade) { try { ACW[`${sp.agrade}-${sp.term}-${sp.period || 'f'}`] = { ...sp.acw }; } catch {} }
   if (sp.acm && sp.agrade) { try { ACS[`${sp.agrade}-${sp.term}-${sp.period || 'f'}`] = { ...sp.acm }; } catch {} }
   if (sp.eg != null && sp.ew != null) { for (const k of ['g', 's', 'v', 'r']) { const v = +sp['e' + k]; if (v >= 0 && v <= EC_MAX[k]) ECS[k] = v; } ECS.w = sp.ew ? 1 : 0; if (sp.ewt) for (const k of ['g', 's', 'v', 'r']) if ([0.5, 1, 2].includes(+sp.ewt[k])) ECS.wt[k] = +sp.ewt[k]; }
@@ -3138,7 +3142,39 @@ function autoBody(ka) {
 
 
 // ===================== Word =====================
-function b64u8(dataUrl) { const bin = atob(dataUrl.split(',')[1]); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; }
+// ----- صور بالأبيض والأسود للطباعة: تدرج رمادي مع رفع التباين (يشمل المعاينة وPDF وWord) -----
+const BW_K = 'enjaz_bw'; const BWC = new Map();
+const bwOn = () => { try { return localStorage.getItem(BW_K) === '1'; } catch { return false; } };
+const BW_RE = /data:image\/(?:jpeg|jpg|png);base64,[A-Za-z0-9+\/=]+/g;
+async function bwGray(url) {
+  if (BWC.has(url)) return BWC.get(url);
+  const out = await new Promise((res) => {
+    const im = new Image(); im.onload = () => {
+      try {
+        const w = im.naturalWidth; const h = im.naturalHeight; if (!w || !h) return res(url);
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(im, 0, 0);
+        const d = cx.getImageData(0, 0, w, h); const a = d.data;
+        for (let i = 0; i < a.length; i += 4) { let v = 0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2]; v = (v - 128) * 1.25 + 128 + 6; v = v < 0 ? 0 : v > 255 ? 255 : v; a[i] = a[i + 1] = a[i + 2] = v; }
+        cx.putImageData(d, 0, 0); res(cv.toDataURL('image/jpeg', 0.92));
+      } catch { res(url); }
+    }; im.onerror = () => res(url); im.src = url;
+  });
+  BWC.set(url, out); return out;
+}
+async function bwS(h) { // يحوّل كل صور data: داخل نص HTML
+  if (!bwOn() || !h) return h;
+  const urls = [...new Set(String(h).match(BW_RE) || [])]; for (const u of urls) await bwGray(u);
+  return String(h).replace(BW_RE, (m) => BWC.get(m) || m);
+}
+async function bwPrep() { // لـ Word: نجهّز نسخ الصور الرمادية مسبقاً ثم يختار b64u8 النسخة الرمادية
+  if (!bwOn() || !EXAM) return;
+  try {
+    const strs = [JSON.stringify(EXAM)];
+    try { if (isMathF(EXAM)) exportParts().forEach((pt) => strs.push(withForm(pt.f, () => mathBody(pt.ka)))); else strs.push(exportHTML()); } catch {}
+    for (const t of strs) { const urls = [...new Set(String(t).match(BW_RE) || [])]; for (const u of urls) await bwGray(u); }
+  } catch (e) { console.error(e); }
+}
+function b64u8(dataUrl) { if (bwOn() && BWC.has(dataUrl)) dataUrl = BWC.get(dataUrl); const bin = atob(dataUrl.split(',')[1]); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; }
 // أدوات مشتركة: keep=true يربط الفقرة بما بعدها (keepNext) ويمنع انقسامها، فتبقى الفقرة مع خياراتها والعنوان مع ما تحته.
 function docxKit(D, base) {
   const F = 'Arial';
@@ -3465,7 +3501,7 @@ async function exportDOCX() {
   busyBtns(true);
   try {
     if (!window.docx) await loadScript('https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js');
-    const D = gzDocx(await dxLevel()); const auto = isAuto();
+    const D = gzDocx(await dxLevel()); const auto = isAuto(); await bwPrep();
     await preloadDims([LOGO, ...exportForms().flatMap((f) => peItems(f).map((x) => x.img))]);
     const pe = isPEnF(EXAM);
     const build = pe ? peDocx : auto ? autoDocx : ministryDocx;
@@ -3535,8 +3571,8 @@ async function renderPreview(again) {
 async function renderPreview0() {
   const seq = ++PV_SEQ; const body = $('pvBody'); const g = pvGeom();
   body.innerHTML = '<div class="pvn" style="margin-top:30px">جارٍ ترتيب الصفحات…</div>'; $('pvCount').textContent = '';
-  const html = isMath() ? `<div class="msheet${isPrim() ? ' prim' : ''}">${paperHTML($('pvKey').checked).replace(/class="pbreak keypage"/g, 'class="keypage"')}</div>` : `<div class="sheet exp${isAuto() ? ' auto' : ''}" dir="ltr">${arabicToImages(paperHTML($('pvKey').checked)).replace(/class="pbreak keypage"/g, 'class="keypage" style="break-before:auto;page-break-before:auto"')}</div>`;
-  const N = PGN;
+  let html = isMath() ? `<div class="msheet${isPrim() ? ' prim' : ''}">${paperHTML($('pvKey').checked).replace(/class="pbreak keypage"/g, 'class="keypage"')}</div>` : `<div class="sheet exp${isAuto() ? ' auto' : ''}" dir="ltr">${arabicToImages(paperHTML($('pvKey').checked)).replace(/class="pbreak keypage"/g, 'class="keypage" style="break-before:auto;page-break-before:auto"')}</div>`;
+  const N = PGN; html = await bwS(html);
   const fit = await pgFit(g, N, async (gz) => {
     const meas = document.createElement('div'); meas.className = 'pvmeasure'; meas.style.width = gz.iw + 'px'; meas.innerHTML = html; pgCmp(meas, gz); document.body.appendChild(meas);
     // لا ننتظر الصور أكثر من ٣ ثوانٍ (بعض متصفحات الجوال لا تُبلغ عن تحميل صور العنصر المخفي فتعلق المعاينة)
@@ -3656,7 +3692,8 @@ async function exportPDF() {
   try {
     if (!window.html2pdf) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');
     // فاصل صفحة نموذج الإجابة نضبطه بأنفسنا (مكتبة PDF تضيف صفحة فارغة إذا وقع الفاصل على حد الصفحة تماماً)
-    const html = `<div class="sheet exp${isAuto() ? ' auto' : ''}" dir="ltr">${arabicToImages(exportHTML()).replace(/class="pbreak keypage"/g, 'class="keypage" style="break-before:auto;page-break-before:auto"')}</div>`;
+    let html = `<div class="sheet exp${isAuto() ? ' auto' : ''}" dir="ltr">${arabicToImages(exportHTML()).replace(/class="pbreak keypage"/g, 'class="keypage" style="break-before:auto;page-break-before:auto"')}</div>`;
+    html = await bwS(html);
     const gp = await pgPick(html, PGN);
     const worker = window.html2pdf().set({
       margin: isAuto() ? [6, 7, 6, 7] : [8, 8, 8, 8], filename: fileBase() + '.pdf',
@@ -6894,7 +6931,7 @@ async function mathPrint() {
     let pdf = null; const PW = Math.round(210 * mm * SC); const PH = Math.round(297 * mm * SC);
     for (let pi = 0; pi < parts.length; pi++) {
       const pt = parts[pi];
-      wrap.innerHTML = `<div class="pmeas" style="width:${g.iw}px;background:#fff"><div class="msheet${isPrimF(pt.f) ? ' prim' : ''}">${withForm(pt.f, () => gz(mathBody(pt.ka))).replace(/class="pbreak keypage"/g, 'class="keypage"')}</div></div>`;
+      wrap.innerHTML = await bwS(`<div class="pmeas" style="width:${g.iw}px;background:#fff"><div class="msheet${isPrimF(pt.f) ? ' prim' : ''}">${withForm(pt.f, () => gz(mathBody(pt.ka))).replace(/class="pbreak keypage"/g, 'class="keypage"')}</div></div>`);
       await wait(); const m = wrap.firstElementChild; const gq = await pgPick(m.innerHTML, PGN); pgCmp(m, gq); m.style.width = gq.iw + 'px'; await pgImgs(m); negFix(m); paginate(m, gq.pageH);
       const n = Math.max(1, Math.ceil((m.scrollHeight - 24) / gq.pageH));
       if (coverOn()) covFixPages(m, n);
@@ -7085,7 +7122,7 @@ async function mathExportDOCX() {
   busyBtns(true);
   try {
     if (!window.docx) await loadScript('https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js');
-    const D = gzDocx(await dxLevel()); let kids = [];
+    const D = gzDocx(await dxLevel()); let kids = []; await bwPrep();
     // الرسوم صورٌ في Word: نجهزها أولاً (بنفس مقاسات الورقة)
     const svgs = []; exportForms().forEach((f) => f.mcq.forEach((q) => { if (q.g) svgs.push(gSVG(q.g, { w: gW(q.g) })); (q.og || []).forEach((g) => svgs.push(gSVG(g, { w: gWo(g) }))); }));
     await Promise.all(exportForms().filter(isScF).flatMap((f) => scItems(f).filter((x) => x.kind === 'diag' && x.pic)).map((x) => scDiagPNG(scDiagSVG(x))));
