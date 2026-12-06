@@ -3938,14 +3938,28 @@ async function exportPDF() {
         await pgImgs(c); paginate(c, pageH); needPages = Math.ceil((c.scrollHeight - 8) / pageH);
       }
       if (coverOn()) covFixPages(c, needPages);
-    }).toPdf().get('pdf').then((pdf) => {
-      // حذف أي صفحات فارغة زائدة في النهاية (عدد الصفحات الحقيقي من ارتفاع المحتوى)
-      while (needPages > 0 && pdf.internal.getNumberOfPages() > needPages) pdf.deletePage(pdf.internal.getNumberOfPages());
-      // المكتبة لا تقصّ صورة كل صفحة عند هوامشها، فيظهر أول سطر من الصفحة التالية في الهامش السفلي: نغطي الهامشين بالأبيض
-      const mg = isAuto() ? [6, 7, 6, 7] : [8, 8, 8, 8]; const pw = pdf.internal.pageSize.getWidth(); const ph = pdf.internal.pageSize.getHeight();
-      for (let i = 1; i <= pdf.internal.getNumberOfPages(); i++) { pdf.setPage(i); pdf.setFillColor(255, 255, 255); pdf.rect(0, 0, pw, mg[0] - 0.2, 'F'); pdf.rect(0, ph - mg[2] + 0.2, pw, mg[2], 'F'); }
-      { const fh = Math.min(3.2, mg[2] - 1.6); const fi = footPNG(); for (let i = 1; i <= pdf.internal.getNumberOfPages(); i++) { pdf.setPage(i); pdf.addImage(fi, 'PNG', (pw - fh * 22.5) / 2, ph - mg[2] + 0.9, fh * 22.5, fh); } }
-    }).save();
+      // كل صفحة تُرسم في لوحة صغيرة مستقلة وتُحرَّر فوراً: لوحة واحدة كبيرة لكل الصفحات تتجاوز حدّ ذاكرة آيفون فتخرج الصفحات بيضاء
+      if (!window.html2canvas) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+      const SC = 2; const mg = isAuto() ? [6, 7, 6, 7] : [8, 8, 8, 8]; const mm = 96 / 25.4;
+      const Wv = gp.iw; const pageH = Math.floor(2 * Wv * ratio) / 2;
+      const PW = Math.round(210 * mm * SC), PH = Math.round(297 * mm * SC);
+      const ox = Math.round(mg[3] * mm * SC), oy = Math.round(mg[0] * mm * SC);
+      const w = Math.round((210 - mg[1] - mg[3]) * mm * SC), h = Math.round((297 - mg[0] - mg[2]) * mm * SC);
+      const fi = footPNG(); const fh = Math.min(3.2, mg[2] - 1.6);
+      let pdf = null;
+      for (let i = 0; i < needPages; i++) {
+        const strip = await window.html2canvas(c, { scale: SC, useCORS: true, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0, x: 0, y: i * pageH, width: Wv, height: pageH, windowWidth: Math.max(window.innerWidth, Wv + 40), windowHeight: Math.ceil(pageH * (needPages + 2)) });
+        const pg = document.createElement('canvas'); pg.width = PW; pg.height = PH; const cx = pg.getContext('2d');
+        cx.fillStyle = '#fff'; cx.fillRect(0, 0, PW, PH); cx.drawImage(strip, 0, 0, strip.width, strip.height, ox, oy, w, h);
+        strip.width = strip.height = 0;
+        const img = pg.toDataURL('image/jpeg', 0.95); pg.width = pg.height = 0;
+        if (!pdf) { pdf = await window.html2pdf().set({ margin: 0, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from('<div style="width:10px;height:10px"></div>', 'string').toPdf().get('pdf'); while (pdf.internal.getNumberOfPages() > 1) pdf.deletePage(pdf.internal.getNumberOfPages()); }
+        else pdf.addPage('a4', 'portrait');
+        pdf.addImage(img, 'JPEG', 0, 0, 210, 297);
+        if (fi) pdf.addImage(fi, 'PNG', (210 - fh * 22.5) / 2, 297 - mg[2] + 0.9, fh * 22.5, fh);
+      }
+      pdf.save(fileBase() + '.pdf');
+    });
     toast('تم تنزيل ملف PDF.');
   } catch { toast('تعذّر إنشاء ملف PDF.', 5000); }
   finally { busyBtns(false); }
@@ -7246,7 +7260,7 @@ async function mathPrint() {
         if (i === 0 && !pt.ka && coverOn()) { /* الكليشة بلا إطار */ }
         else if (isPrimF(pt.f)) { cx.lineWidth = 1 * SC; cx.strokeRect(ox + 0.5 * SC, oy + 0.5 * SC, w - SC, h - SC); cx.strokeRect(ox + 2.5 * SC, oy + 2.5 * SC, w - 5 * SC, h - 5 * SC); }
         else { cx.lineWidth = 1.6 * SC; cx.strokeRect(ox + 0.8 * SC, oy + 0.8 * SC, w - 1.6 * SC, h - 1.6 * SC); }
-        const img = pg.toDataURL('image/jpeg', 0.95);
+        const img = pg.toDataURL('image/jpeg', 0.95); pg.width = pg.height = 0; strip.width = strip.height = 0; // تحرير الذاكرة (آيفون)
         if (!pdf) { pdf = await window.html2pdf().set({ margin: 0, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from('<div style="width:10px;height:10px"></div>', 'string').toPdf().get('pdf'); while (pdf.internal.getNumberOfPages() > 1) pdf.deletePage(pdf.internal.getNumberOfPages()); }
         else pdf.addPage('a4', 'portrait');
         pdf.addImage(img, 'JPEG', 0, 0, 210, 297);
