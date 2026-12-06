@@ -3638,7 +3638,7 @@ async function exportDOCX() {
 // فلا تتغير أحجام الخطوط ولا يعاد ترتيب النصوص على الجوال.
 // المعاينة بالصفحات الفعلية: نفس عرض ملف PDF وهوامشه وطريقة تقسيمه (paginate)، ثم تُعرض كل صفحة A4 وحدها
 // وتُصغَّر كصورة لتناسب الشاشة — فما يظهر هنا هو ما سيخرج في الملف صفحةً صفحة.
-const FOOT_TXT = 'أُعدّ باستخدام «مِحَكّ» — ifahadenglish.github.io';
+const FOOT_TXT = ''; // الختم محذوف من أسفل الأوراق
 function footPNG() { const c = document.createElement('canvas'); c.width = 900; c.height = 40; const x = c.getContext('2d'); x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#8a8a8a'; x.font = '22px Arial, sans-serif'; x.fillText(FOOT_TXT, 450, 21); return c.toDataURL('image/png'); }
 const A4W = 210 * 96 / 25.4; const A4H = 297 * 96 / 25.4;
 // ----- تحديد عدد الصفحات: ترتيب الورقة على صفحة أعرض قليلاً (سطور وخطوط ومسافات أصغر) حتى يتسع المحتوى -----
