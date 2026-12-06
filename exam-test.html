@@ -600,6 +600,8 @@ table.cov{width:100%;border-collapse:collapse;font-size:12.5px}table.cov td,tabl
   .pv-bar{padding:8px 10px;gap:6px}
   .pv-bar .btn{padding:7px 10px;font-size:13px}
   .pv-bar h3{flex-basis:100%;order:-1}
+  .pv-opts,.pv-act{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%;align-items:center}
+  .pv-act .btn{flex:1 1 auto;justify-content:center;white-space:nowrap}
   .intro h1{font-size:23px}
   .card{padding:15px}
 }
@@ -738,6 +740,7 @@ ul.pts li.no{color:var(--warn)}
 .pv.open{display:flex}
 .pv-bar{background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pv-bar h3{margin:0;font-size:17px;flex:1;min-width:120px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pv-opts,.pv-act{display:contents}
 .lnsub{font-size:.92em;opacity:.85}.lnsub input:disabled+*{opacity:.5}
 .pv-bar h3 .pc-n.bad{color:#b3261e;background:#fdecea;border-color:#f0aaa3}
 .pv-bar h3 .pc-n{font:600 12.5px/1.6 var(--font);color:var(--acc);background:var(--accs);border:1px solid var(--accs2);border-radius:999px;padding:1px 10px}
@@ -1147,7 +1150,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
           <span id="pickForms"></span>
           <label><input type="checkbox" id="withKey"> نموذج الإجابة</label>
           <label title="تحويل الصور إلى تدرج رمادي بتباين أعلى ليسهل طباعتها بالأبيض والأسود"><input type="checkbox" id="bwOpt"> صور بالأبيض والأسود (للطباعة)</label>
-          <label class="lnsub" title="خيار ثانوي: يحوّل الصور إلى خطوط سوداء بسيطة بدل التدرّج الرمادي (يوفّر الحبر)"><input type="checkbox" id="lnOpt"> بخطوط بسيطة بدل التدرّج</label>
+          <label class="lnsub" id="lnOptw" hidden title="خيار ثانوي: يحوّل الصور إلى خطوط سوداء بسيطة بدل التدرّج الرمادي (يوفّر الحبر)"><input type="checkbox" id="lnOpt"> بخطوط بسيطة بدل التدرّج</label>
         </div>
         <div class="secnav" id="secNav">
           <button data-go="composition">التعبير</button><button data-go="reading">القراءة</button><button data-go="grammar">القواعد</button><button data-go="vocab">المفردات</button><button data-go="spelling">الإملاء</button><button data-go="coverage">تقرير الشمول</button>
@@ -1197,14 +1200,18 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
 <div class="pv" id="pv">
   <div class="pv-bar">
     <h3><span id="pvTitle">معاينة الملف</span><span class="pc-n" id="pvCount"></span></h3>
+    <div class="pv-opts">
     <label><input type="checkbox" id="pvKey"> نموذج الإجابة</label>
     <label title="تحويل الصور إلى تدرج رمادي بتباين أعلى ليسهل طباعتها بالأبيض والأسود"><input type="checkbox" id="pvBW"> صور بالأبيض والأسود</label>
-    <label class="lnsub" title="خيار ثانوي: خطوط سوداء بسيطة بدل التدرّج الرمادي"><input type="checkbox" id="pvLN"> بخطوط بسيطة</label>
+    <label class="lnsub" id="pvLNw" hidden title="خيار ثانوي: خطوط سوداء بسيطة بدل التدرّج الرمادي"><input type="checkbox" id="pvLN"> بخطوط بسيطة</label>
     <label>الصفحات <select id="pvPages"><option value="0">تلقائي</option><option value="1">١</option><option value="2">٢</option><option value="3">٣</option><option value="4">٤</option></select></label>
+    </div>
+    <div class="pv-act">
     <button class="btn" id="pvPdf"><i class="fas fa-file-pdf"></i> PDF</button>
     <button class="btn sec" id="pvDoc"><i class="fas fa-file-word"></i> Word</button>
     <button class="btn sec" id="pvCopy"><i class="fas fa-copy"></i> نسخ</button>
     <button class="btn sec" id="pvClose"><i class="fas fa-arrow-right"></i> رجوع للتحرير</button>
+    </div>
   </div>
   <div class="pv-body" id="pvBody"></div>
 </div>
@@ -2206,7 +2213,7 @@ function initUI() {
   if (sp.mmc != null) { const md = mcModeOf(sp.subject, sp.mgrade, perOf(sp), sp.mtmpl); const c = MCS[md]; if (c && sp.mmc >= 1 && sp.mtf >= 0 && Object.prototype.hasOwnProperty.call(MC_ES[md], sp.mess)) { c.mc = +sp.mmc; c.tf = +sp.mtf; c.es = +sp.mess; if (sp.mwt && MCW[md]) { for (const k of ['mc', 'tf']) if ([0.5, 1, 2].includes(+sp.mwt[k])) MCW[md][k] = +sp.mwt[k]; } } }
   mcntInit(); scntInit(); ecntInit(); acntInit(); arLsInit();
   { const sync = (v) => { try { localStorage.setItem(BW_K, v ? '1' : '0'); } catch {} $('bwOpt').checked = v; $('pvBW').checked = v; if (!v) { try { localStorage.setItem(LN_K, '0'); } catch {} } lnUI(); try { MIMG.clear(); GPNG.clear(); SCPNG.clear(); BWC.clear(); } catch {} };
-    const lnUI = () => { const l = lnOn(); $('lnOpt').checked = l; $('pvLN').checked = l; $('lnOpt').disabled = $('pvLN').disabled = !bwOn(); };
+    const lnUI = () => { const l = lnOn(); $('lnOpt').checked = l; $('pvLN').checked = l; $('lnOptw').hidden = $('pvLNw').hidden = !bwOn(); };
     const syncLn = (v) => { try { localStorage.setItem(LN_K, v ? '1' : '0'); } catch {} if (v && !bwOn()) sync(true); else { lnUI(); try { MIMG.clear(); GPNG.clear(); SCPNG.clear(); BWC.clear(); } catch {} } };
     sync(bwOn()); $('bwOpt').onchange = () => sync($('bwOpt').checked); $('pvBW').onchange = () => { sync($('pvBW').checked); renderPreview(); };
     $('lnOpt').onchange = () => syncLn($('lnOpt').checked); $('pvLN').onchange = () => { syncLn($('pvLN').checked); renderPreview(); }; }
@@ -3215,7 +3222,7 @@ async function bwGray(url) {
   const out = await new Promise((res) => {
     const im = new Image(); im.onload = () => {
       try {
-        if (lnOn()) return res(laRun(im, { maxW: Math.min(900, im.naturalWidth), detail: 0.4, thick: 1 }).toDataURL('image/png'));
+        if (lnOn() && url !== LOGO && !(typeof COV_DX !== 'undefined' && COV_DX && url === COV_DX.u)) return res(laRun(im, { maxW: Math.min(900, im.naturalWidth), detail: 0.4, thick: 1 }).toDataURL('image/png'));
         const w = im.naturalWidth; const h = im.naturalHeight; if (!w || !h) return res(url);
         const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(im, 0, 0);
         const d = cx.getImageData(0, 0, w, h); const a = d.data;
