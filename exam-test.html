@@ -3181,7 +3181,7 @@ async function bwSvg(svg) { // رسم SVG مضمَّن ← صورة رمادية
   const st = (svg.match(/^<svg[^>]*?\sstyle="([^"]*)"/) || [])[1] || '';
   let src = svg; if (!/xmlns=/.test(src.slice(0, 200))) src = src.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
   const url = await new Promise((res) => { const im = new Image(); im.onload = () => { try { const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h * 2; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height); res(bwCv(cv).toDataURL('image/png')); } catch { res(null); } }; im.onerror = () => res(null); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src); });
-  return url ? `<img src="${url}" width="${w}" height="${h}" style="width:${w}px;height:${h}px;${st}">` : svg;
+  return url ? `<img class="bwsvg" src="${url}" width="${w}" height="${h}" style="${st}">` : svg;
 }
 async function bwS(h) { // يحوّل كل صور data: داخل نص HTML
   if (!bwOn() || !h) return h;
@@ -8051,7 +8051,7 @@ const MATH_SHEET_CSS = `
 .msheet .mmk{border:1.3px solid #000;display:flex;font-weight:700;flex-shrink:0}.msheet .mmk span{padding:2px 10px}.msheet .mmk span:first-child{border-left:1.3px solid #000;min-width:56px}
 .msheet table.mq{margin-bottom:-1.2px;break-inside:avoid;page-break-inside:avoid}
 .msheet table.mq td.st{font-weight:700;padding:5px 8px}.msheet table.mq td.st .qpic{float:left;height:78px;width:78px;object-fit:contain;margin:0 8px 0 0}
-.msheet .sdg{text-align:center;margin:4px 0}.msheet .sdg svg{width:100%;max-width:150mm;height:auto}
+.msheet .sdg{text-align:center;margin:4px 0}.msheet .sdg svg,.msheet .sdg img.bwsvg{width:100%;max-width:150mm;height:auto}
 .msheet table.dlb{width:100%;margin:4px 0 8px}.msheet table.dlb td{border:0;width:50%;padding:6px 8px;font-size:13pt;font-weight:700}.msheet table.dlb .dl{display:inline-block;width:70%;border-bottom:1.2px dotted #000;height:18px}
 .msheet table.mq td.o{width:25%;padding:4px 8px}.msheet table.mq td.o b{margin-left:5px}
 .msheet table.mq td.ok{background:#fde2e2;color:#c00000;font-weight:700}
