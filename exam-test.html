@@ -625,6 +625,8 @@ table.cov{width:100%;border-collapse:collapse;font-size:12.5px}table.cov td,tabl
 .iconbtn{border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:8px;width:30px;height:28px;cursor:pointer;flex:none;font-size:14px}
 .iconbtn:hover{border-color:var(--acc);color:var(--acc)}
 @keyframes rgp{to{width:94%}}
+#rgTop{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:99999;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 16px 12px;box-shadow:0 4px 18px rgba(0,0,0,.18);font:700 13px/1.5 var(--font);color:var(--acc);min-width:230px;text-align:center;overflow:hidden}
+#rgTop i{position:absolute;left:0;bottom:0;height:5px;width:0;background:var(--acc);animation:rgp 40s cubic-bezier(.12,.7,.25,1) forwards}
 .busy{opacity:.45;pointer-events:none}
 .it.busy,.pc.busy,.card.busy{opacity:1;position:relative;overflow:hidden}
 .it.busy>*,.pc.busy>*,.card.busy>*{opacity:.35}
@@ -736,6 +738,7 @@ ul.pts li.no{color:var(--warn)}
 .pv.open{display:flex}
 .pv-bar{background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pv-bar h3{margin:0;font-size:17px;flex:1;min-width:120px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pv-bar h3 .pc-n.bad{color:#b3261e;background:#fdecea;border-color:#f0aaa3}
 .pv-bar h3 .pc-n{font:600 12.5px/1.6 var(--font);color:var(--acc);background:var(--accs);border:1px solid var(--accs2);border-radius:999px;padding:1px 10px}
 .pv-bar label{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mut);border:1px solid var(--line2);border-radius:999px;padding:3px 11px;cursor:pointer}
 .pv-bar label:has(input:checked){border-color:#c00000;color:#c00000;background:#fdeaea}
@@ -2599,7 +2602,7 @@ async function regen(section, idx) {
   if (isPEnF(EXAM)) return peRegen(section, idx);
   const p = EXAM.meta; const units = C[p.grade].units.filter((u) => p.units.includes(u.u));
   const host = idx != null ? document.querySelector(`.it[data-sec="${section}"][data-i="${idx}"], .pc[data-i="${idx}"]`) : $('sec-' + section);
-  host?.classList.add('busy');
+  rgBusy(host);
   try {
     const f = section === 'grammar' ? normGrammar : section === 'vocab' ? normVocab : normSpell;
     if (section === 'reading' || section === 'composition') {
@@ -3601,7 +3604,7 @@ async function renderPreview(again) {
 }
 async function renderPreview0() {
   const seq = ++PV_SEQ; const body = $('pvBody'); const g = pvGeom();
-  body.innerHTML = '<div class="pvn" style="margin-top:30px">جارٍ ترتيب الصفحات…</div>'; $('pvCount').textContent = '';
+  body.innerHTML = '<div class="pvn" style="margin-top:30px">جارٍ ترتيب الصفحات…</div>'; $('pvCount').textContent = ''; $('pvCount').classList.remove('bad');
   let html = isMath() ? `<div class="msheet${isPrim() ? ' prim' : ''}">${paperHTML($('pvKey').checked).replace(/class="pbreak keypage"/g, 'class="keypage"')}</div>` : `<div class="sheet exp${isAuto() ? ' auto' : ''}" dir="ltr">${arabicToImages(paperHTML($('pvKey').checked)).replace(/class="pbreak keypage"/g, 'class="keypage" style="break-before:auto;page-break-before:auto"')}</div>`;
   const N = PGN; html = await bwS(html);
   const fit = await pgFit(g, N, async (gz) => {
@@ -3619,7 +3622,7 @@ async function renderPreview0() {
   if (!fit) return;
   const { n, inner, gz } = fit;
   body.innerHTML = pgPagesHTML(inner, n, g, gz, (i) => (isMath() && !(i === 0 && coverOn()) ? `<div class="pgfr${isPrim() ? ' dbl' : ''}"></div>` : ''));
-  $('pvCount').textContent = (n === 1 ? 'صفحة واحدة' : n === 2 ? 'صفحتان' : n <= 10 ? `${n} صفحات` : `${n} صفحة`) + pgNote(fit, N);
+  $('pvCount').classList.toggle('bad', !!(N && fit && !fit.ok)); $('pvCount').textContent = (n === 1 ? 'صفحة واحدة' : n === 2 ? 'صفحتان' : n <= 10 ? `${n} صفحات` : `${n} صفحة`) + pgNote(fit, N);
   fitPreview();
 }
 function openPreview() {
@@ -3995,7 +3998,7 @@ async function runPE(ex, bp, units, avoid, onProg) {
 async function peRegen(section, idx) {
   const p = EXAM.meta; const A = p.tmpl === 'pA' || p.tmpl === 'pC'; const units = C[p.grade].units.filter((u) => p.units.includes(u.u));
   const host = idx != null ? document.querySelector(`.it[data-sec="${section}"][data-i="${idx}"], .pc[data-sec="${section}"][data-i="${idx}"]`) : $('sec-' + section);
-  host?.classList.add('busy');
+  rgBusy(host);
   const spec = ({ kind, unit, unitTitle, target, words }) => ({ kind, unit, unitTitle, target, words });
   const keepImg = (n, o) => (o && o.img && !o.lib ? { ...n, img: o.img, lib: false } : n);
   try {
@@ -5291,7 +5294,7 @@ async function arRegen(section, idx) {
   // section = 'q{qi}p{pi}' ، idx = رقم الفقرة داخل الجزء (أو null للجزء كله)
   const m = /^q(\d+)p(\d+)$/.exec(section); if (!m) return;
   const pt = EXAM.ar.Q[+m[1]].parts[+m[2]]; const p = EXAM.meta;
-  const host = idx != null ? document.querySelector(`.it[data-sec="${section}"][data-i="${idx}"]`) : $('sec-' + section); host?.classList.add('busy');
+  const host = idx != null ? document.querySelector(`.it[data-sec="${section}"][data-i="${idx}"]`) : $('sec-' + section); rgBusy(host);
   try {
     if (pt.items[0] && pt.items[0].local) { pt.items = pt.items.map((x) => ({ ...x, ...p1Local(x.kind, x.n) })); }
     else if (pt.kind === 'read') {
@@ -5982,7 +5985,7 @@ async function scRegen(section, idx) {
   const m = /^q(\d+)p(\d+)$/.exec(section); if (!m) return;
   const pt = EXAM.sc.Q[+m[1]].parts[+m[2]]; const p = EXAM.meta;
   if (pt.kind === 'diag') { const s = scSpecOf(p); const chs = s.chapters.filter((c) => p.chs.includes(c.n)); pt.items.forEach((it) => { it.ci = chs.findIndex((c) => c.n === it.ch); scDiagPick(it, p, chs, it.pic); }); saveDraft(); renderEditor(); return; }
-  const host = idx != null ? document.querySelector(`.it[data-sec="${section}"][data-i="${idx}"]`) : $('sec-' + section); host?.classList.add('busy');
+  const host = idx != null ? document.querySelector(`.it[data-sec="${section}"][data-i="${idx}"]`) : $('sec-' + section); rgBusy(host);
   try {
     const which = idx == null ? pt.items.map((_, i) => i) : [idx];
     divAssign(which.map((i) => pt.items[i]), 'sc', p, true);
@@ -6735,7 +6738,7 @@ async function mathRegen(section, idx) {
   if (isArF(EXAM)) return arRegen(section, idx);
   if (isScF(EXAM)) return scRegen(section, idx);
   const p = EXAM.meta; const host = idx != null ? document.querySelector(`.it[data-sec="${section}"][data-i="${idx}"]`) : $('sec-' + section);
-  host?.classList.add('busy');
+  rgBusy(host);
   try {
     const list = EXAM[section]; let ids = idx != null ? [idx] : list.map((_, i) => i);
     if (section === 'essay' && isPrimP(p)) { // الجمع والطرح الرأسي: أعداد جديدة من الأداة
@@ -6755,6 +6758,12 @@ async function mathRegen(section, idx) {
   } catch (e) { toast(e.message); host?.classList.remove('busy'); }
 }
 
+function rgBusy(host) {
+  if (host) host.classList.add('busy');
+  if (document.getElementById('rgTop')) return;
+  const d = document.createElement('div'); d.id = 'rgTop'; d.innerHTML = 'جارٍ تغيير السؤال… قد يستغرق بضع ثوانٍ<i></i>'; document.body.appendChild(d);
+  const t = setInterval(() => { if (!document.querySelector('.busy')) { clearInterval(t); d.remove(); } }, 300);
+}
 // ===== حذف سؤال / إضافة سؤال + تنبيه المجموع (الرياضيات والعلوم ولغتي) =====
 function qListOf(sec) {
   if (EXAM && !isMathF(EXAM) && !isPEnF(EXAM) && ['grammar', 'vocab', 'spelling'].includes(sec) && Array.isArray(EXAM[sec])) return { arr: EXAM[sec], pt: null, eng: true };
