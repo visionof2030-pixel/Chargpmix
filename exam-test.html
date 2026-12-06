@@ -11,6 +11,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script async src="pics-en2.js"></script>
 <script async src="pics-sc2.js"></script>
+<script async src="pics-sc-bw.js"></script>
 <script>
 // منهج Super Goal (المرحلة المتوسطة) — مُستخلص من كتب الطالب، يُستخدم لتوزيع أسئلة الاختبار وضمان شمولها.
 // لكل وحدة: العنوان، القواعد (grammar + Form, Meaning and Function)، المفردات الأساسية، موضوع القراءة، مهمة الكتابة.
@@ -3228,6 +3229,7 @@ function laRun(im, opt) {
 }
 
 
+let _scls = null; const SC_L_SET = () => _scls && _scls.n === Object.keys(window.SC_PIC_L || {}).length ? _scls.s : (_scls = { n: Object.keys(window.SC_PIC_L || {}).length, s: new Set(Object.values(window.SC_PIC_L || {})) }).s; // صور الخطوط الجاهزة لا تُحوَّل ثانية
 const bwOn = () => { try { return localStorage.getItem(BW_K) === '1'; } catch { return false; } };
 const BW_RE = /data:image\/(?:jpeg|jpg|png);base64,[A-Za-z0-9+\/=]+/g;
 async function bwGray(url) {
@@ -3235,6 +3237,7 @@ async function bwGray(url) {
   const out = await new Promise((res) => {
     const im = new Image(); im.onload = () => {
       try {
+        if (lnOn() && window.SC_PIC_L && SC_L_SET().has(url)) return res(url);
         if (lnOn() && url !== LOGO && !(typeof COV_DX !== 'undefined' && COV_DX && url === COV_DX.u)) return res(laRun(im, { maxW: Math.min(900, im.naturalWidth), detail: 0.4, thick: 1 }).toDataURL('image/png'));
         const w = im.naturalWidth; const h = im.naturalHeight; if (!w || !h) return res(url);
         const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(im, 0, 0);
@@ -5749,7 +5752,7 @@ const scSpecOf = (p) => SC_SPECS[scKey(p)] || null;
 const scPrimG = (g) => /^[gp]/.test(g || '');
 const scTmplOf = (p) => (perOf(p) ? 'per' : scPrimG(p.sgrade) ? 'prim' : p.stmpl === 'guide' ? 'guide' : p.stmpl === 'ac' ? 'ac' : 'auto');
 // صور العلوم: الأصلية داخل الملف + نمط مائي ثانٍ في pics-sc2.js (يُحمَّل بعد الصفحة)؛ يُثبَّت اختيار كل سؤال عند أول عرض
-const scImg = (it) => { const o = SC_PIC.img[it.pic]; const w = (window.SC_PIC2 || {})[it.pic]; if (!w) return o; if (it.pv == null) it.pv = Math.random() < 0.5 ? 'w' : 'o'; return it.pv === 'w' ? w : o; };
+const scImg = (it) => { if (lnOn()) { const l = (window.SC_PIC_L || {})[it.pic]; if (l) return l; } const o = SC_PIC.img[it.pic]; const w = (window.SC_PIC2 || {})[it.pic]; if (!w) return o; if (it.pv == null) it.pv = Math.random() < 0.5 ? 'w' : 'o'; return it.pv === 'w' ? w : o; };
 const SC_TMPL = { prim: 'القالب الابتدائي (٣ أسئلة)', auto: 'المتوسط — التصحيح الآلي (٤ أسئلة)', ac: 'نموذج التصحيح الآلي', guide: 'وفق دليل الوزارة (٤ × ١٠)', per: 'اختبار فتري (٢٠ درجة)' };
 const SSECS = ['sobj', 'sess', 'sreview'];
 Object.assign(SEC_META, {
