@@ -2632,12 +2632,12 @@ async function regen(section, idx) {
 const inp = (path, val, ph = '', cls = 'en') => `<input type="text" class="${cls}" data-p="${path}" value="${esc(val)}" placeholder="${esc(ph)}">`;
 const area = (path, val, rows = 3) => `<textarea class="en" rows="${rows}" data-p="${path}">${esc(val)}</textarea>`;
 const tagOf = (it) => it && it.unit ? `<span class="tag" title="${esc(it.target)}"><b>U${it.unit}</b> · ${esc(it.target)}${it.why ? `<em class="why">${esc(it.why)}</em>` : ''}</span>` : '<span></span>';
-const rbtn = (sec, i) => `<button class="iconbtn" data-regen="${sec}"${i != null ? ` data-i="${i}"` : ''} title="إعادة توليد">↻</button>`;
+const rbtn = (sec, i) => `<button class="iconbtn" data-regen="${sec}"${i != null ? ` data-i="${i}"` : ''} title="إعادة توليد (استبدال السؤال بآخر)">↻</button>${i != null && qCanEdit(sec) ? `<button class="iconbtn" data-qdel="${sec}" data-i="${i}" title="حذف السؤال"><i class="fas fa-trash"></i></button>` : ''}`;
 function optsHTML(path, it, uid) {
   return `<div class="opts">${it.options.map((o, j) => `<label class="opt${it.ans === j ? ' ok' : ''}"><input type="radio" name="${uid}" data-ans="${path}" value="${j}"${it.ans === j ? ' checked' : ''} title="الإجابة الصحيحة"><input type="text" data-p="${path}.options.${j}" value="${esc(o)}"></label>`).join('')}</div>`;
 }
 function secCard(id, title, mark, inner) {
-  return `<div class="card" id="sec-${id}"><h2><span>${title}</span><span class="row" style="gap:6px"><span class="mk">${mark} درجات</span><button class="btn sec sm" data-regen="${id}">↻ القسم</button></span></h2>${inner}</div>`;
+  return `<div class="card" id="sec-${id}"><h2><span>${title}</span><span class="row" style="gap:6px"><span class="mk">${mark} درجات</span>${qCanEdit(id) ? `<button class="btn sec sm" data-qadd="${id}">＋ سؤال</button>` : ''}<button class="btn sec sm" data-regen="${id}">↻ القسم</button></span></h2>${inner}</div>`;
 }
 const UP_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.8"/><path d="M21 15l-5-5L5 21"/></svg>';
 
@@ -2685,9 +2685,9 @@ const patAll = (force) => FORMS.forEach((f) => patApply(f, force));
 function renderEditor() {
   if (!EXAM) return;
   patApply(EXAM);
-  if (isArF(EXAM)) return arEditor();
-  if (isScF(EXAM)) return scEditor();
-  if (isMathF(EXAM)) { $('secNav').innerHTML = '<button data-go="mcq">الاختيار من متعدد</button>' + ((EXAM.mt || []).length ? '<button data-go="mt">التوصيل</button>' : '') + '<button data-go="tf">صح وخطأ</button><button data-go="essay">المقالي</button><button data-go="coverage">جدول المواصفات</button>'; mathEditor(); return; }
+  if (isArF(EXAM)) { arEditor(); qTotBanner(); return; }
+  if (isScF(EXAM)) { scEditor(); qTotBanner(); return; }
+  if (isMathF(EXAM)) { $('secNav').innerHTML = '<button data-go="mcq">الاختيار من متعدد</button>' + ((EXAM.mt || []).length ? '<button data-go="mt">التوصيل</button>' : '') + '<button data-go="tf">صح وخطأ</button><button data-go="essay">المقالي</button><button data-go="coverage">جدول المواصفات</button>'; mathEditor(); qTotBanner(); return; }
   if (isPEnF(EXAM)) return peEditor();
   if (ENG_NAV && $('secNav').innerHTML !== ENG_NAV) $('secNav').innerHTML = ENG_NAV;
   let h = '';
@@ -2822,6 +2822,8 @@ document.addEventListener('change', (e) => {
   }
 });
 document.addEventListener('click', (e) => {
+  const qd = e.target.closest('[data-qdel]'); if (qd) { qDel(qd.dataset.qdel, +qd.dataset.i); return; }
+  const qa = e.target.closest('[data-qadd]'); if (qa) { qAdd(qa.dataset.qadd); return; }
   const rg = e.target.closest('[data-regen]');
   if (rg) { regen(rg.dataset.regen, rg.dataset.i != null ? +rg.dataset.i : null); return; }
   const tf = e.target.closest('[data-tf] button');
@@ -6745,6 +6747,44 @@ async function mathRegen(section, idx) {
     if (section === 'mt' && idx == null) { EXAM.mperm = null; mMatchPerm(EXAM); }
     patApply(EXAM, true); saveDraft(); renderEditor();
   } catch (e) { toast(e.message); host?.classList.remove('busy'); }
+}
+
+// ===== حذف سؤال / إضافة سؤال + تنبيه المجموع (الرياضيات والعلوم ولغتي) =====
+function qListOf(sec) {
+  if (!EXAM || !isMathF(EXAM)) return null;
+  if (isArF(EXAM) || isScF(EXAM)) { const m = /^q(\d+)p(\d+)$/.exec(sec); if (!m) return null; const pt = (isArF(EXAM) ? EXAM.ar : EXAM.sc).Q[+m[1]]?.parts[+m[2]]; return pt && pt.kind !== 'diag' ? { arr: pt.items, pt } : null; }
+  return Array.isArray(EXAM[sec]) ? { arr: EXAM[sec], pt: null } : null;
+}
+const qCanEdit = (sec) => { try { return !!qListOf(sec); } catch { return false; } };
+const qAllItems = (f) => (isArF(f) || isScF(f)) ? (isArF(f) ? f.ar : f.sc).Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)) : [...f.mcq, ...(f.mt || []), ...f.tf, ...f.essay];
+const qSum = (f) => Math.round(qAllItems(f).reduce((a, x) => a + (+x.mk || 0), 0) * 100) / 100;
+const qFmt = (n) => ARD(String(n).replace('.', '٫'));
+function qTotBanner() {
+  if (!EXAM || !isMathF(EXAM)) return;
+  const cur = qSum(EXAM); if (EXAM.tot0 == null) EXAM.tot0 = cur;
+  const old = document.getElementById('qTot'); if (old) old.remove();
+  const d0 = Math.round((cur - EXAM.tot0) * 100) / 100; if (!d0) return;
+  const d = document.createElement('div'); d.id = 'qTot'; d.className = 'mcsum no'; d.style.cssText = 'margin-bottom:10px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap';
+  d.innerHTML = `<span><i class="fas fa-triangle-exclamation"></i> مجموع الدرجات الآن ${qFmt(cur)} بدل ${qFmt(EXAM.tot0)} (${d0 > 0 ? 'زاد' : 'نقص'} ${qFmt(Math.abs(d0))}). يمكنك المتابعة، لكن تأكد أن ذلك مقصود.</span><button class="btn sec sm" id="qTotOk" type="button">اعتبر هذا المجموع صحيحًا</button>`;
+  $('edBody').prepend(d); $('qTotOk').onclick = () => { EXAM.tot0 = cur; saveDraft(); d.remove(); };
+}
+function qFix(sec, L) {
+  if (L.pt) { if (L.pt.kind === 'match') L.pt.perm = scPerm(L.arr.length); if (L.pt.kind === 'term') L.pt.bank = shuffle(L.arr.map((x) => x.answer).filter(Boolean)); }
+  else if (sec === 'mt') { EXAM.mperm = null; mMatchPerm(EXAM); }
+}
+function qDel(sec, i) {
+  const L = qListOf(sec); if (!L || !L.arr[i]) return;
+  if (L.arr.length < 2) { toast('لا يمكن حذف آخر سؤال في القسم — استبدله بزر ↻ أو أضف سؤالًا أولًا.', 4500); return; }
+  if (!confirm('حذف هذا السؤال؟ سيتغيّر مجموع الدرجات.')) return;
+  L.arr.splice(i, 1); qFix(sec, L); patApply(EXAM, true); saveDraft(); renderEditor();
+}
+async function qAdd(sec) {
+  const L = qListOf(sec); if (!L || !L.arr.length) return;
+  const c = JSON.parse(JSON.stringify(L.arr[L.arr.length - 1])); c.warn = false; c.why = ''; delete c.pic; delete c.picName; delete c.gok;
+  const before = JSON.stringify(c); L.arr.push(c); qFix(sec, L);
+  await regen(sec, L.arr.length - 1);
+  const L2 = qListOf(sec);
+  if (L2 && L2.arr.length && JSON.stringify(L2.arr[L2.arr.length - 1]) === before) { L2.arr.pop(); qFix(sec, L2); saveDraft(); renderEditor(); toast('تعذّر توليد السؤال الجديد، لم يُضَف.', 4500); }
 }
 
 // ----- التحرير -----
