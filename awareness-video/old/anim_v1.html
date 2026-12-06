@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:Cairo;font-weight:500;src:url(fonts/cairo-arabic-500-normal.woff2)}
+@font-face{font-family:Cairo;font-weight:700;src:url(fonts/cairo-arabic-700-normal.woff2)}
+@font-face{font-family:Cairo;font-weight:900;src:url(fonts/cairo-arabic-900-normal.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1280px;height:720px;overflow:hidden;background:#000}
+body{font-family:Cairo,'DejaVu Sans',sans-serif;font-weight:700}
+#stage{position:relative;width:1280px;height:720px;overflow:hidden;direction:rtl}
+.scene{position:absolute;inset:0;display:none}
+.abs{position:absolute}
+.a{opacity:0}
+.c{left:0;width:1280px;text-align:center}
+.gold{color:#f2b630}
+.green{color:#0f6b3a}
+.pill{display:inline-block;padding:6px 38px;border-radius:60px;background:linear-gradient(#fff3c4,#f2c24a);color:#0a4a28;box-shadow:0 6px 0 #b98a12,0 10px 24px rgba(0,0,0,.25)}
+.card{background:#fff;border-radius:28px;box-shadow:0 10px 0 #e0c97a,0 18px 30px rgba(0,0,0,.18);text-align:center}
+.emoji{font-family:'Noto Color Emoji',sans-serif;font-weight:400}
+#caption{position:absolute;left:0;width:1280px;top:588px;text-align:center;z-index:50;opacity:0}
+#caption span{display:inline-block;background:rgba(255,255,255,.95);color:#0a4a28;font-size:36px;font-weight:900;padding:6px 36px;border-radius:50px;box-shadow:0 5px 18px rgba(0,0,0,.25);border:3px solid #f2b630}
+#footer{position:absolute;left:0;bottom:0;width:1280px;height:56px;background:linear-gradient(90deg,#0a4a28,#0f6b3a);z-index:60;color:#fff;font-size:21px;display:flex;align-items:center;justify-content:space-between;padding:0 34px;border-top:4px solid #f2b630}
+#footer b{color:#f7d56a;font-weight:900}
+#conf{position:absolute;inset:0;z-index:40;pointer-events:none}
+.cf{position:absolute;width:12px;height:18px;border-radius:2px}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- ============ INTRO ============ -->
+<div class="scene" id="sc_intro" style="background:radial-gradient(circle at 50% 35%,#1b8a4e,#0a4a28 75%)">
+  <div class="abs c a" data-t="0" data-k="fade" style="top:22px;font-size:22px;color:#e9f6ec;line-height:1.5">المملكة العربية السعودية • وزارة التعليم • إدارة التعليم بمكة المكرمة</div>
+  <div class="abs c a" data-t="0.1" data-k="fade" style="top:78px;font-size:26px;color:#f7d56a">مدرسة قتادة بن النعمان ويعقوب البصري الابتدائية</div>
+  <svg class="abs a" data-t="0.2" data-k="pop" data-d="0.8" style="left:80px;top:170px" width="260" height="260" viewBox="-130 -130 260 260">
+    <circle r="110" fill="#fff"/>
+    <text class="emoji" y="38" font-size="110" text-anchor="middle">🤝</text>
+    <circle r="110" fill="none" stroke="#d62d2d" stroke-width="22"/>
+    <line x1="-78" y1="-78" x2="78" y2="78" stroke="#d62d2d" stroke-width="22" stroke-linecap="round"/>
+  </svg>
+  <div class="abs a" data-t="0.3" data-k="pop" data-d="0.8" style="left:330px;width:880px;top:190px;text-align:center;white-space:nowrap;font-size:108px;font-weight:900;color:#fff;line-height:1.1;text-shadow:0 8px 0 rgba(0,0,0,.25)">معًا <span class="gold">ضد</span> الفساد</div>
+  <div class="abs a" data-t="2.4" data-k="up" style="left:330px;width:880px;top:340px;text-align:center;font-size:44px"><span class="pill">نزاهتنا مسؤوليتنا.. وأمانتنا أساس تقدمنا</span></div>
+  <div class="abs c a" data-t="6.0" data-k="up" style="top:470px;font-size:52px;color:#fff;font-weight:900">بمناسبة اليوم الدولي لمكافحة الفساد</div>
+  <div class="abs c a" data-t="10.2" data-k="pop" style="top:555px;font-size:54px"><span class="pill"><span class="emoji" style="font-size:44px">📅</span> ٩ ديسمبر</span></div>
+</div>
+
+<!-- ============ SMALL THINGS ============ -->
+<div class="scene" id="sc_small" style="background:linear-gradient(#fff9e6,#f3ead0)">
+  <div class="abs c a" data-t="0" data-k="up" style="top:40px;font-size:30px;color:#9a7a1d">هل تعلم؟</div>
+  <div class="abs c a" data-t="0.2" data-k="pop" style="top:80px;font-size:74px;color:#0a4a28;font-weight:900">الفساد يبدأ بتصرفات <span style="color:#c0392b">صغيرة</span></div>
+  <div class="abs card a" data-t="3.3" data-k="pop" style="left:830px;top:240px;width:340px;height:320px"><div class="emoji" style="font-size:120px;margin-top:22px">📝</div><div style="font-size:42px;color:#0a4a28;margin-top:6px">الغش في الاختبار</div></div>
+  <div class="abs card a" data-t="5.5" data-k="pop" style="left:470px;top:240px;width:340px;height:320px"><div class="emoji" style="font-size:120px;margin-top:22px">🎒</div><div style="font-size:42px;color:#0a4a28;margin-top:6px">أخذ ما ليس لنا</div></div>
+  <div class="abs card a" data-t="7.4" data-k="pop" style="left:110px;top:240px;width:340px;height:320px"><div class="emoji" style="font-size:120px;margin-top:22px">🤐</div><div style="font-size:42px;color:#0a4a28;margin-top:6px">السكوت عن الخطأ</div></div>
+  <svg class="abs a" data-t="4.1" data-k="pop" data-d=".3" style="left:1100px;top:215px" width="90" height="90" viewBox="-45 -45 90 90"><circle r="40" fill="#d62d2d"/><path d="M-18 -18L18 18M18 -18L-18 18" stroke="#fff" stroke-width="10" stroke-linecap="round"/></svg>
+  <svg class="abs a" data-t="6.2" data-k="pop" data-d=".3" style="left:740px;top:215px" width="90" height="90" viewBox="-45 -45 90 90"><circle r="40" fill="#d62d2d"/><path d="M-18 -18L18 18M18 -18L-18 18" stroke="#fff" stroke-width="10" stroke-linecap="round"/></svg>
+  <svg class="abs a" data-t="8.1" data-k="pop" data-d=".3" style="left:380px;top:215px" width="90" height="90" viewBox="-45 -45 90 90"><circle r="40" fill="#d62d2d"/><path d="M-18 -18L18 18M18 -18L-18 18" stroke="#fff" stroke-width="10" stroke-linecap="round"/></svg>
+</div>
+
+<!-- ============ STORY ============ -->
+<div class="scene" id="sc_story">
+  <svg width="1280" height="720" viewBox="0 0 1280 720" style="position:absolute;inset:0">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fdcff"/><stop offset="1" stop-color="#f4fbff"/></linearGradient>
+      <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86cf86"/><stop offset="1" stop-color="#4c9b57"/></linearGradient>
+    </defs>
+    <rect width="1280" height="720" fill="url(#sky)"/>
+    <g id="sun"></g>
+    <g id="clouds"></g>
+    <!-- school -->
+    <g>
+      <rect x="40" y="330" width="380" height="170" fill="#fff4d6" stroke="#d9c58a" stroke-width="3"/>
+      <rect x="40" y="310" width="380" height="28" fill="#0f6b3a"/>
+      <polygon points="150,310 230,250 310,310" fill="#0a4a28"/>
+      <rect x="205" y="420" width="50" height="80" fill="#0f6b3a"/>
+      <g fill="#9fdcff" stroke="#0a4a28" stroke-width="3"><rect x="70" y="360" width="60" height="50"/><rect x="150" y="360" width="60" height="50"/><rect x="250" y="360" width="60" height="50"/><rect x="330" y="360" width="60" height="50"/></g>
+      <line x1="230" y1="250" x2="230" y2="195" stroke="#555" stroke-width="4"/><rect x="230" y="195" width="46" height="28" fill="#0f6b3a"/>
+    </g>
+    <rect y="480" width="1280" height="190" fill="url(#grass)"/>
+    <rect y="500" width="1280" height="64" fill="#e9d7a6" opacity=".8"/>
+    <!-- trees -->
+    <g><rect x="1150" y="380" width="22" height="110" fill="#7a5230"/><circle cx="1161" cy="360" r="62" fill="#3f9a4f"/><circle cx="1120" cy="395" r="42" fill="#4fae5d"/><circle cx="1205" cy="395" r="42" fill="#4fae5d"/></g>
+    <g id="dyn"></g>
+  </svg>
+</div>
+
+<!-- ============ VALUES 1 ============ -->
+<div class="scene" id="sc_v1" style="background:linear-gradient(#fff8e0,#ffe9a8)">
+  <svg width="1280" height="720" viewBox="0 0 1280 720" style="position:absolute;inset:0"><g id="rise"></g></svg>
+  <div class="abs c a" data-t="0.1" data-k="pop" style="top:70px;font-size:84px;font-weight:900;color:#0a4a28">بالنزاهة <span style="color:#c98a00">ترتقي</span></div>
+  <div class="abs c a" data-t="1.6" data-k="up" style="top:185px;font-size:66px;font-weight:900;color:#0f6b3a">وبالأمانة نبني وطنًا <span style="color:#c98a00">مزدهرًا</span></div>
+</div>
+
+<!-- ============ VALUES 2 ============ -->
+<div class="scene" id="sc_v2" style="background:radial-gradient(circle at 50% 40%,#fffdf2,#f0e2b0)">
+  <div class="abs c a" data-t="0" data-k="up" style="top:48px;font-size:62px;color:#0a4a28;font-weight:900">قيمٌ نحافظ عليها <span style="color:#c98a00">كل يوم</span></div>
+  <div class="abs a" data-t="0.1" data-k="pop" style="left:870px;top:210px;width:300px;text-align:center"><div style="width:230px;height:230px;border-radius:50%;margin:0 auto;background:linear-gradient(#1b8a4e,#0a4a28);border:8px solid #f2b630;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 28px rgba(0,0,0,.25)"><span class="emoji" style="font-size:120px">⚖️</span></div><div style="font-size:60px;color:#0a4a28;font-weight:900;margin-top:16px">النزاهة</div></div>
+  <div class="abs a" data-t="1.0" data-k="pop" style="left:490px;top:210px;width:300px;text-align:center"><div style="width:230px;height:230px;border-radius:50%;margin:0 auto;background:linear-gradient(#1b8a4e,#0a4a28);border:8px solid #f2b630;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 28px rgba(0,0,0,.25)"><span class="emoji" style="font-size:120px">🤝</span></div><div style="font-size:60px;color:#0a4a28;font-weight:900;margin-top:16px">الأمانة</div></div>
+  <div class="abs a" data-t="1.9" data-k="pop" style="left:110px;top:210px;width:300px;text-align:center"><div style="width:230px;height:230px;border-radius:50%;margin:0 auto;background:linear-gradient(#1b8a4e,#0a4a28);border:8px solid #f2b630;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 28px rgba(0,0,0,.25)"><span class="emoji" style="font-size:120px">🔍</span></div><div style="font-size:60px;color:#0a4a28;font-weight:900;margin-top:16px">الشفافية</div></div>
+  <div class="abs c a" data-t="3.1" data-k="up" style="top:535px;font-size:40px;color:#7a5d10">🌱 نزاهة.. أمانة.. شفافية 🌱</div>
+</div>
+
+<!-- ============ JOIN ============ -->
+<div class="scene" id="sc_join" style="background:linear-gradient(#f4fbf5,#d9efdc)">
+  <div class="abs c a" data-t="0" data-k="up" style="top:38px;font-size:30px;color:#4b7a58">ويمكنك المشاركة بـ</div>
+  <div class="abs c a" data-t="0.1" data-k="pop" style="top:78px;font-size:76px;font-weight:900;color:#0a4a28">كيف <span style="color:#c98a00">تشارك</span> ؟</div>
+  <div class="abs card a jc" data-t="1.6" data-k="pop" style="left:975px;top:230px;width:210px;height:300px"><div class="emoji" style="font-size:96px;margin-top:24px">🎨</div><div style="font-size:33px;color:#0a4a28;line-height:1.3;margin-top:14px;padding:0 10px">تصاميم وملصقات توعوية</div></div>
+  <div class="abs card a jc" data-t="5.0" data-k="pop" style="left:745px;top:230px;width:210px;height:300px"><div class="emoji" style="font-size:96px;margin-top:24px">🎬</div><div style="font-size:33px;color:#0a4a28;line-height:1.3;margin-top:14px;padding:0 10px">مقاطع مرئية هادفة</div></div>
+  <div class="abs card a jc" data-t="8.5" data-k="pop" style="left:515px;top:230px;width:210px;height:300px"><div class="emoji" style="font-size:96px;margin-top:24px">🎙️</div><div style="font-size:33px;color:#0a4a28;line-height:1.3;margin-top:14px;padding:0 10px">الإذاعة المدرسية</div></div>
+  <div class="abs card a jc" data-t="11.6" data-k="pop" style="left:285px;top:230px;width:210px;height:300px"><div class="emoji" style="font-size:96px;margin-top:24px">✍️</div><div style="font-size:33px;color:#0a4a28;line-height:1.3;margin-top:14px;padding:0 10px">عبارات توعوية عن النزاهة</div></div>
+  <div class="abs card a jc" data-t="14.6" data-k="pop" style="left:55px;top:230px;width:210px;height:300px"><div class="emoji" style="font-size:96px;margin-top:24px">🌱</div><div style="font-size:33px;color:#0a4a28;line-height:1.3;margin-top:14px;padding:0 10px">المحافظة على الممتلكات العامة</div></div>
+</div>
+
+<!-- ============ CTA ============ -->
+<div class="scene" id="sc_cta" style="background:radial-gradient(circle at 50% 40%,#1b8a4e,#0a4a28 80%)">
+  <div class="abs c a" data-t="0.1" data-k="pop" style="top:90px;font-size:50px;color:#f7d56a">كُن شريكًا</div>
+  <div class="abs c a" data-t="0.5" data-k="up" style="top:170px;font-size:78px;color:#fff;font-weight:900;line-height:1.25">في بناء مجتمعٍ<br>خالٍ من الفساد</div>
+  <div class="abs c a" data-t="3.4" data-k="pop" data-d="0.8" style="top:430px;font-size:124px;font-weight:900;color:#fff;text-shadow:0 8px 0 rgba(0,0,0,.3)">معًا <span class="gold">ضد</span> الفساد</div>
+</div>
+
+<!-- ============ CREDITS ============ -->
+<div class="scene" id="sc_credits" style="background:radial-gradient(circle at 50% 40%,#1b8a4e,#07391f 85%)">
+  <div class="abs" style="left:60px;top:50px;width:1160px;height:620px;border:6px solid #f2b630;border-radius:36px;opacity:.9"></div>
+  <div class="abs c a" data-t="0" data-k="fade" style="top:78px;font-size:26px;color:#e9f6ec">المملكة العربية السعودية • وزارة التعليم • إدارة التعليم بمكة المكرمة</div>
+  <div class="abs c a" data-t="0.1" data-k="pop" style="top:140px;font-size:46px;color:#f7d56a">⭐ إعداد الطالب ⭐</div>
+  <div class="abs c a" data-t="0.8" data-k="pop" data-d="0.8" style="top:235px;font-size:80px;font-weight:900;color:#fff;text-shadow:0 7px 0 rgba(0,0,0,.3)">جسار فهد نغيمش الخالدي</div>
+  <div class="abs c a" data-t="5.3" data-k="up" style="top:430px;font-size:34px;color:#e9f6ec">برعاية</div>
+  <div class="abs c a" data-t="5.5" data-k="up" style="top:485px;font-size:42px;color:#f7d56a;font-weight:900">مدرسة قتادة بن النعمان ويعقوب البصري الابتدائية</div>
+  <div class="abs c a" data-t="7.2" data-k="fade" style="top:570px;font-size:36px;color:#fff">اليوم الدولي لمكافحة الفساد • ٩ ديسمبر</div>
+</div>
+
+<div id="caption"><span></span></div>
+<div id="footer"><div>إعداد الطالب: <b>جسار فهد نغيمش الخالدي</b></div><div>مدرسة قتادة بن النعمان ويعقوب البصري الابتدائية</div></div>
+<div id="conf"></div>
+</div>
+
+<script src="timeline.js"></script>
+<script>
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const eo=p=>1-Math.pow(1-p,3);
+const eb=p=>{const c1=1.9,c3=c1+1;return 1+c3*Math.pow(p-1,3)+c1*Math.pow(p-1,2)};
+const eio=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+const st=id=>TL.find(b=>b.id===id).start+LEAD;   // when narration of this beat begins
+const $=s=>document.getElementById(s);
+const rnd=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+
+/* generic element animations */
+function anim(root,lt){
+  root.querySelectorAll('.a').forEach(el=>{
+    const d=+el.dataset.t||0, du=+el.dataset.d||0.55, k=el.dataset.k||'up';
+    const p=clamp((lt-LEAD-d)/du);
+    el.style.opacity=Math.min(1,p*2.2);
+    el.style.scale='1';el.style.translate='0 0';
+    if(k==='pop')el.style.scale=String(0.15+0.85*eb(p));
+    else if(k==='up')el.style.translate=`0 ${(1-eo(p))*46}px`;
+    else if(k==='l')el.style.translate=`${-(1-eo(p))*140}px 0`;
+    else if(k==='r')el.style.translate=`${(1-eo(p))*140}px 0`;
+  });
+}
+
+/* ---------- person ---------- */
+function person(o){
+  const {x,y,s=1,thobe='#fff',stroke='#cfcfcf',gh='#fff',ghs='#d9d9d9',skin='#e6b283',aL=8,aR=-8,smile=.4,
+         jump=0,beard=false,glasses=false,cap=false,sash=false,op=1}=o;
+  const arm=(sx,a)=>`<g transform="translate(${sx},-145) rotate(${a})"><rect x="-10" y="-9" width="20" height="84" rx="10" fill="${thobe}" stroke="${stroke}" stroke-width="2"/><circle cx="0" cy="78" r="11.5" fill="${skin}"/></g>`;
+  let h='';
+  h+=`<ellipse cx="${x}" cy="${y+4}" rx="${58*s}" ry="${11*s}" fill="#000" opacity=".16"/>`;
+  h+=`<g transform="translate(${x},${y-jump}) scale(${s})" opacity="${op}">`;
+  h+=arm(-40,aL)+arm(40,aR);
+  h+=`<path d="M-50 0 L-42 -150 Q0 -172 42 -150 L50 0 Z" fill="${thobe}" stroke="${stroke}" stroke-width="2.5"/>`;
+  if(sash)h+=`<path d="M-38 -152 L42 -50" stroke="#0f6b3a" stroke-width="15" stroke-linecap="round" opacity=".92"/>`;
+  h+=`<rect x="-9" y="-176" width="18" height="26" fill="${skin}"/><path d="M-12 -162 L0 -142 L12 -162Z" fill="${skin}"/>`;
+  if(!cap){
+    h+=`<path d="M-45 -188 Q-47 -248 0 -250 Q47 -248 45 -188 L54 -148 Q0 -166 -54 -148 Z" fill="${gh}" stroke="${ghs}" stroke-width="2.5"/>`;
+  }
+  h+=`<ellipse cx="0" cy="-190" rx="28" ry="32" fill="${skin}"/>`;
+  if(cap){h+=`<path d="M-30 -208 Q0 -262 30 -208 Q0 -222 -30 -208Z" fill="${gh}" stroke="${ghs}" stroke-width="2.5"/>`;}
+  else h+=`<ellipse cx="0" cy="-229" rx="41" ry="9" fill="none" stroke="#222" stroke-width="6"/>`;
+  if(beard)h+=`<path d="M-28 -192 Q-28 -148 0 -146 Q28 -148 28 -192 Q22 -170 0 -167 Q-22 -170 -28 -192Z" fill="#2b2b2b"/>`;
+  h+=`<circle cx="-12" cy="-194" r="3.6" fill="#222"/><circle cx="12" cy="-194" r="3.6" fill="#222"/>`;
+  h+=`<circle cx="-18" cy="-181" r="5.5" fill="#ff8a8a" opacity=".4"/><circle cx="18" cy="-181" r="5.5" fill="#ff8a8a" opacity=".4"/>`;
+  if(glasses)h+=`<g fill="none" stroke="#222" stroke-width="3"><circle cx="-12" cy="-194" r="10"/><circle cx="12" cy="-194" r="10"/><path d="M-2 -194H2"/></g>`;
+  const my=beard?-176:-178;
+  if(smile>.65)h+=`<path d="M-13 ${my} Q0 ${my+24} 13 ${my} Z" fill="#8a2b2b"/>`;
+  else h+=`<path d="M-12 ${my} Q0 ${my+smile*30} 12 ${my}" fill="none" stroke="${beard?'#fff':'#6b3b1a'}" stroke-width="3.5" stroke-linecap="round"/>`;
+  h+=`</g>`;
+  return h;
+}
+function handPos(x,y,s,side,a){ // hand world position
+  const sx=side*40, L=78, r=a*Math.PI/180;
+  return [x+s*(sx-L*Math.sin(r)), y+s*(-145+L*Math.cos(r))];
+}
+function wallet(x,y,r=0,glow=0){
+  return `<g transform="translate(${x},${y}) rotate(${r})">${glow>0?`<circle r="40" fill="#fff2a6" opacity="${.55*glow}"/>`:''}
+  <rect x="-25" y="-17" width="50" height="34" rx="7" fill="#8b5a2b" stroke="#5c3a18" stroke-width="3"/>
+  <rect x="-25" y="-17" width="50" height="13" rx="7" fill="#a8703a"/><circle cx="13" cy="3" r="4.5" fill="#f1c40f"/></g>`;
+}
+function star(x,y,r,c,rot){let p='';for(let i=0;i<10;i++){const rr=i%2?r*.45:r,a=Math.PI*i/5-Math.PI/2+rot;p+=(i?'L':'M')+(x+rr*Math.cos(a)).toFixed(1)+' '+(y+rr*Math.sin(a)).toFixed(1)}return `<path d="${p}Z" fill="${c}"/>`}
+
+/* ---------- story ---------- */
+function storyAt(t){
+  const S1=st('s1'),S2=st('s2'),S3=st('s3'),S4=st('s4'),gy=545;
+  let h='';
+  // positions
+  const wk1=clamp((t-S1-0.1)/3.1), wk3=clamp((t-S3)/2.5);
+  let jx=-100+(450+100)*eio(wk1); if(t>=S3)jx=450+(800-450)*eio(wk3);
+  const walking=(wk1>0&&wk1<1)||(t>=S3&&wk3<1&&wk3>0);
+  const sw=walking?Math.sin(t*10):0;
+  let jaL=8+sw*22, jaR=-8-sw*22;
+  const pick=eo(clamp((t-S3)/0.5));
+  if(t>=S3)jaR=-8+(-48+8)*pick-(wk3<1?sw*6:0);
+  if(t>=S4)jaR=-48+(-70+48)*eo(clamp((t-S4)/0.4));
+  const jbob=walking?-Math.abs(sw)*9:0;
+  const jsm=t<S4+1.7?0.45:0.95;
+  // teacher
+  const tx=1040, taL=t>=S4?8+(70-8)*eo(clamp((t-S4)/0.4)):8, tsm=t<S4+1.7?.5:.95;
+  const tOp=clamp((t-S1+0.2)/0.6);
+  // owner
+  let ox=-110; const ow=clamp((t-S3-0.2)/3.0); ox=-110+(610+110)*eio(ow);
+  const owalk=ow>0&&ow<1, osw=owalk?Math.sin(t*10):0;
+  const oaR=t>=S4+0.5?-8+(-68+8)*eo(clamp((t-S4-0.5)/0.4)):-8-osw*22;
+  const oaL=8+osw*22;
+  const celeb=clamp((t-S4-1.9)/1.8);
+  const ojump=(t>S4+1.9&&celeb<1)?Math.abs(Math.sin((t-S4-1.9)*7))*34:(t>S4+1.9?Math.abs(Math.sin((t-S4-1.9)*7))*34:0);
+  const osm=t<S4+1.9?.35:1;
+  const jy=gy+jbob, oy=gy-(owalk?Math.abs(osw)*7:0);
+
+  // wallet on ground until picked
+  const gW=[560,gy-12];
+  let wp=null, wr=0, wglow=0;
+  if(t>=S1+2.6&&t<S3){ wp=gW; wglow=.6+.4*Math.sin(t*5); }
+  const jh=handPos(jx,jy,.95,1,jaR), th=handPos(tx,gy,1.1,-1,taL), oh=handPos(ox,oy-ojump,.85,1,oaR);
+  if(t>=S3&&t<S4){ const k=pick; wp=[gW[0]+(jh[0]-gW[0])*k, gW[1]+(jh[1]-gW[1])*k]; wglow=0; }
+  if(t>=S4){
+    const a=clamp((t-S4)/0.6), b=clamp((t-S4-0.8)/1.1);
+    if(b<=0){ const j2=handPos(jx,gy,.95,1,jaR); wp=[j2[0]+(th[0]-j2[0])*eio(a), j2[1]+(th[1]-j2[1])*eio(a)]; }
+    else if(b<1){ const e=eio(b); wp=[th[0]+(oh[0]-th[0])*e, th[1]+(oh[1]-th[1])*e-Math.sin(Math.PI*e)*150]; wr=e*360; wglow=1; }
+    else wp=oh;
+  }
+  // draw order: school bg already; teacher, jassar, owner
+  h+=person({x:tx,y:gy,s:1.1,thobe:'#f1ece0',stroke:'#cbbf9f',gh:'#c9353f',ghs:'#992630',skin:'#d9a273',aL:taL,aR:-8,smile:tsm,beard:true,glasses:true,op:tOp});
+  h+=person({x:ox,y:oy,s:.85,thobe:'#fff',cap:true,gh:'#fff',skin:'#eab88a',aL:oaL,aR:oaR,smile:osm,jump:ojump});
+  h+=person({x:jx,y:jy,s:.95,thobe:'#fff',gh:'#fff',skin:'#e6b283',aL:jaL,aR:jaR,smile:jsm,sash:true});
+  if(wp)h+=wallet(wp[0],wp[1],wr,wglow);
+  // name arrow above Jassar
+  if(t>=S1&&t<S1+3.2){const o=clamp((t-S1)/0.4);h+=`<g opacity="${o}" transform="translate(${jx},${gy-300})"><rect x="-62" y="-24" width="124" height="42" rx="21" fill="#0f6b3a"/><text x="0" y="7" text-anchor="middle" font-size="26" fill="#fff" font-weight="900" font-family="Cairo">جسار</text></g>`;}
+  // "!" when found
+  if(t>S1+3.3&&t<S2+0.2){const k=eb(clamp((t-S1-3.3)/0.3));h+=`<g transform="translate(${jx+10},${gy-290}) scale(${k})"><circle r="30" fill="#e74c3c"/><text y="14" text-anchor="middle" font-size="44" fill="#fff" font-weight="900" font-family="Cairo">!</text></g>`;}
+  // thought bubble
+  if(t>=S2+0.2&&t<S3+0.4){
+    const k=eb(clamp((t-S2-0.2)/0.4)); const lt=t-S2;
+    const good=lt>3.5;
+    h+=`<g opacity="${t>S3?1-clamp((t-S3)/0.4):1}"><circle cx="${jx+22}" cy="${gy-262}" r="9" fill="#fff" stroke="#ccc" stroke-width="2"/><circle cx="${jx+40}" cy="${gy-290}" r="14" fill="#fff" stroke="#ccc" stroke-width="2"/>
+    <g transform="translate(${jx+70},${gy-370}) scale(${k})"><ellipse rx="170" ry="68" fill="#fff" stroke="${good?'#27ae60':'#ccc'}" stroke-width="${good?6:3}"/>
+    ${good?`<text y="16" text-anchor="middle" font-size="52" fill="#0f6b3a" font-weight="900" font-family="Cairo">الأمانة ✔</text>`
+          :`<text x="-70" y="22" text-anchor="middle" font-size="64" font-family="Noto Color Emoji">💰</text><text x="45" y="22" text-anchor="middle" font-size="64" font-family="Noto Color Emoji">🤔</text>`}</g></g>`;
+  }
+  // thanks bubble
+  if(t>S4+2.0){const k=eb(clamp((t-S4-2.0)/0.4));
+    h+=`<g transform="translate(${ox+40},${gy-345}) scale(${k})"><rect x="-175" y="-45" width="350" height="86" rx="43" fill="#fff" stroke="#0f6b3a" stroke-width="5"/><path d="M-30 40 L-20 72 L10 40Z" fill="#fff" stroke="#0f6b3a" stroke-width="5"/><rect x="-32" y="35" width="44" height="10" fill="#fff"/>
+    <text y="16" text-anchor="middle" font-size="46" fill="#0f6b3a" font-weight="900" font-family="Cairo">شكرًا يا جسار! 😊</text></g>`;}
+  // stars burst when owner receives
+  const bt=t-S4-1.9;
+  if(bt>0&&bt<1.6){for(let i=0;i<12;i++){const a=i/12*Math.PI*2+.3,d=eo(clamp(bt/1.3))*(90+rnd(i)*70);h+=star(oh[0]+Math.cos(a)*d,oh[1]+Math.sin(a)*d,16+rnd(i+9)*10,['#f1c40f','#e67e22','#2ecc71','#3498db'][i%4],bt*3+i)}}
+  // floating stars for the "good" decision
+  return h;
+}
+
+/* ---------- values 1 skyline ---------- */
+function riseAt(lt){
+  let h=`<circle cx="640" cy="${620-eo(clamp(lt/3))*180}" r="130" fill="#ffd34d" opacity=".75"/>`;
+  const bs=[[170,110,150],[290,90,210],[400,120,260],[530,100,180],[650,130,320],[790,100,230],[900,120,190],[1030,100,250],[1140,90,140]];
+  bs.forEach((b,i)=>{const p=eo(clamp((lt-0.4-i*0.28)/0.8));const hh=b[2]*p;
+    h+=`<rect x="${b[0]-b[1]/2}" y="${664-hh}" width="${b[1]}" height="${hh}" fill="${i%2?'#0f6b3a':'#1b8a4e'}"/>`;
+    if(hh>60){for(let r=0;r<Math.floor(hh/38);r++)for(let c=0;c<3;c++)h+=`<rect x="${b[0]-b[1]/2+10+c*(b[1]-20)/3}" y="${664-hh+14+r*38}" width="${(b[1]-20)/3-8}" height="20" fill="#fff6c9" opacity=".85"/>`;}
+  });
+  const top=clamp((lt-3.4)/0.5);
+  if(top>0)h+=star(650,664-320-36,34*eb(top),'#f1c40f',0);
+  return h;
+}
+
+/* ---------- scenes ---------- */
+const SC=[
+ {id:'sc_intro',from:0,to:0},
+ {id:'sc_small',from:1,to:1,cap:'الفساد يبدأ بتصرفات صغيرة'},
+ {id:'sc_story',from:2,to:5},
+ {id:'sc_v1',from:6,to:6},
+ {id:'sc_v2',from:7,to:7},
+ {id:'sc_cta',from:8,to:8},
+ {id:'sc_credits',from:9,to:9,nofooter:true},
+];
+const CAPS={s1:'وفي يوم من الأيام، وجد جسار محفظة في ساحة المدرسة',s2:'كان فيها مبلغ من المال.. فقرر أن يكون أمينًا',s3:'فحملها وسلّمها إلى معلمه',s4:'وعاد المال إلى صاحبه، فابتسم الجميع'};
+const JOIN=[1.6,5.0,8.5,11.6,14.6];
+
+/* confetti */
+const conf=$('conf');for(let i=0;i<70;i++){const d=document.createElement('div');d.className='cf';d.style.background=['#f1c40f','#e74c3c','#2ecc71','#3498db','#9b59b6','#ff9f43'][i%6];conf.appendChild(d)}
+function confetti(t0,t,on){
+  [...conf.children].forEach((d,i)=>{
+    if(!on||t<t0){d.style.display='none';return}
+    const lt=t-t0-rnd(i)*1.5, sp=140+rnd(i+3)*140;
+    if(lt<0){d.style.display='none';return}
+    d.style.display='block';
+    d.style.left=(rnd(i+7)*1280+Math.sin(lt*3+i)*30)+'px';
+    d.style.top=((-30+lt*sp)%780)+'px';
+    d.style.transform=`rotate(${lt*220+i*40}deg)`;
+  });
+}
+
+const sun=$('sun'),clouds=$('clouds');
+function setTime(t){
+  const bi=Math.max(0,TL.findIndex(b=>t>=b.start&&t<b.start+b.dur));
+  let activeFooter=true, capText='';
+  SC.forEach((sc,idx)=>{
+    const el=$(sc.id),s0=TL[sc.from].start,s1=TL[sc.to].start+TL[sc.to].dur;
+    const vis=t>=s0&&t<s1+(idx<SC.length-1?0.45:0);
+    el.style.display=vis?'block':'none';
+    if(!vis)return;
+    el.style.zIndex=idx;
+    el.style.opacity=clamp((t-s0)/0.45);
+    const lt=t-s0;
+    anim(el,lt);
+    if(sc.id==='sc_story'){
+      $('dyn').innerHTML=storyAt(t);
+      sun.innerHTML=`<g transform="translate(1130 110) rotate(${t*8})">${[...Array(12)].map((_,i)=>`<rect x="-6" y="-92" width="12" height="30" rx="6" fill="#ffd34d" transform="rotate(${i*30})"/>`).join('')}</g><circle cx="1130" cy="110" r="52" fill="#ffd34d"/>`;
+      clouds.innerHTML=[[0,90,1],[500,150,.8],[800,70,1.1]].map(([x,y,s],i)=>`<g transform="translate(${((x+t*14+i*300)%1500)-120},${y}) scale(${s})" fill="#fff" opacity=".95"><ellipse rx="60" ry="24"/><ellipse cx="-30" cy="-12" rx="34" ry="24"/><ellipse cx="22" cy="-18" rx="38" ry="28"/></g>`).join('');
+      confetti(st('s4')+1.9,t,true);
+    }
+    if(sc.id==='sc_v1')$('rise').innerHTML=riseAt(lt);
+    if(sc.id==='sc_join'){
+      el.querySelectorAll('.jc').forEach((c,i)=>{const p=clamp((lt-LEAD-JOIN[i])/0.55);const nxt=JOIN[i+1]??99;
+        const act=(lt-LEAD)>=JOIN[i]&&(lt-LEAD)<nxt?1:0;const pul=act?1+0.06*Math.sin((lt-LEAD-JOIN[i])*5):1;
+        c.style.scale=String((0.15+0.85*eb(p))*pul);c.style.outline=act?'8px solid #f2b630':'0 solid transparent';});
+    }
+    if(sc.id==='sc_cta'||sc.id==='sc_credits')confetti(sc.id==='sc_cta'?TL[8].start+3.4:TL[9].start+1.2,t,true);
+    else if(sc.id!=='sc_story')confetti(0,t,false);
+    if(sc.nofooter)activeFooter=false;
+  });
+  // caption
+  const cur=TL[bi].id; let cap=CAPS[cur]||(cur==='small'?'الفساد يبدأ بتصرفات صغيرة':'');
+  const cb=$('caption');const bl=t-TL[bi].start;
+  cb.firstChild.textContent=cap;cb.style.opacity=cap&&bl>0.2&&bl<TL[bi].dur-0.2?1:0;
+  if(cur==='small')cb.style.opacity=0; // title already on screen
+  $('footer').style.display=activeFooter?'flex':'none';
+}
+window.setTime=setTime;
+document.fonts.ready.then(()=>{window.READY=true;setTime(0)});
+</script>
+</body>
+</html>

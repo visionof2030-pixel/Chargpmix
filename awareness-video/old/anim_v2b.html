@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:Cairo;font-weight:500;src:url(fonts/cairo-arabic-500-normal.woff2)}
+@font-face{font-family:Cairo;font-weight:700;src:url(fonts/cairo-arabic-700-normal.woff2)}
+@font-face{font-family:Cairo;font-weight:900;src:url(fonts/cairo-arabic-900-normal.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1280px;height:720px;overflow:hidden;background:#000}
+body{font-family:Cairo,'DejaVu Sans',sans-serif;font-weight:700}
+#stage{position:relative;width:1280px;height:720px;overflow:hidden;direction:rtl}
+.scene{position:absolute;inset:0;display:none}
+.abs{position:absolute}
+.a{opacity:0}
+.c{left:0;width:1280px;text-align:center}
+.gold{color:#f2b630}
+.green{color:#0f6b3a}
+.pill{display:inline-block;padding:6px 38px;border-radius:60px;background:linear-gradient(#fff3c4,#f2c24a);color:#0a4a28;box-shadow:0 6px 0 #b98a12,0 10px 24px rgba(0,0,0,.25)}
+.card{background:#fff;border-radius:28px;box-shadow:0 10px 0 #e0c97a,0 18px 30px rgba(0,0,0,.18);text-align:center}
+.emoji{font-family:'Noto Color Emoji',sans-serif;font-weight:400}
+#caption{position:absolute;left:0;width:1280px;top:588px;text-align:center;z-index:50;opacity:0}
+#caption span{display:inline-block;background:rgba(255,255,255,.95);color:#0a4a28;font-size:36px;font-weight:900;padding:6px 36px;border-radius:50px;box-shadow:0 5px 18px rgba(0,0,0,.25);border:3px solid #f2b630}
+#footer{position:absolute;left:0;bottom:0;width:1280px;height:56px;background:linear-gradient(90deg,#0a4a28,#0f6b3a);z-index:60;color:#fff;font-size:21px;display:flex;align-items:center;justify-content:space-between;padding:0 34px;border-top:4px solid #f2b630}
+#footer b{color:#f7d56a;font-weight:900}
+#conf{position:absolute;inset:0;z-index:40;pointer-events:none}
+.cf{position:absolute;width:12px;height:18px;border-radius:2px}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- ============ INTRO ============ -->
+<div class="scene" id="sc_intro" style="background:radial-gradient(circle at 50% 35%,#1b8a4e,#0a4a28 75%)">
+  <div class="abs c a" data-t="0" data-k="fade" style="top:22px;font-size:22px;color:#e9f6ec;line-height:1.5">المملكة العربية السعودية • وزارة التعليم • إدارة التعليم بمكة المكرمة</div>
+  <div class="abs c a" data-t="0.1" data-k="fade" style="top:78px;font-size:26px;color:#f7d56a">مدرسة قتادة بن النعمان ويعقوب البصري الابتدائية</div>
+  <svg class="abs a" data-t="0.2" data-k="pop" data-d="0.8" style="left:80px;top:170px" width="260" height="260" viewBox="-130 -130 260 260">
+    <circle r="110" fill="#fff"/>
+    <text class="emoji" y="38" font-size="110" text-anchor="middle">🤝</text>
+    <circle r="110" fill="none" stroke="#d62d2d" stroke-width="22"/>
+    <line x1="-78" y1="-78" x2="78" y2="78" stroke="#d62d2d" stroke-width="22" stroke-linecap="round"/>
+  </svg>
+  <div class="abs a" data-t="0.3" data-k="pop" data-d="0.8" style="left:330px;width:880px;top:190px;text-align:center;white-space:nowrap;font-size:108px;font-weight:900;color:#fff;line-height:1.1;text-shadow:0 8px 0 rgba(0,0,0,.25)">معًا <span class="gold">ضد</span> الفساد</div>
+  <div class="abs a" data-t="2.4" data-k="up" style="left:330px;width:880px;top:340px;text-align:center;font-size:44px"><span class="pill">نزاهتنا مسؤوليتنا.. وأمانتنا أساس تقدمنا</span></div>
+  <div class="abs c a" data-t="6.0" data-k="up" style="top:470px;font-size:52px;color:#fff;font-weight:900">بمناسبة اليوم الدولي لمكافحة الفساد</div>
+  <div class="abs c a" data-t="10.2" data-k="pop" style="top:555px;font-size:54px"><span class="pill"><span class="emoji" style="font-size:44px">📅</span> ٩ ديسمبر</span></div>
+</div>
+
+<div class="scene" id="sc_what" style="background:linear-gradient(#fff9e6,#f3ead0)">
+<div class="abs c a" data-t="0" data-k="up" style="top:34px;font-size:32px;color:#9a7a1d">تعالوا نتعرّف على</div>
+<div class="abs c a" data-t="0.1" data-k="pop" style="top:72px;font-size:80px;color:#0a4a28;font-weight:900">ما هو <span style="color:#c0392b">الفساد</span> ؟</div>
+<div class="abs c a" data-t="0.8" data-k="up" style="top:195px;font-size:50px"><span class="pill">أخذُ ما ليس لنا بغير حق</span></div>
+<div class="abs card a" data-t="4.5" data-k="pop" style="left:940px;top:330px;width:270px;height:250px"><div class="emoji" style="font-size:90px;margin-top:20px">💵</div><div style="font-size:38px;color:#0a4a28;margin-top:6px">الرشوة</div></div>
+<div class="abs card a" data-t="5.5" data-k="pop" style="left:650px;top:330px;width:270px;height:250px"><div class="emoji" style="font-size:90px;margin-top:20px">📝</div><div style="font-size:38px;color:#0a4a28;margin-top:6px">الغش</div></div>
+<div class="abs card a" data-t="6.4" data-k="pop" style="left:360px;top:330px;width:270px;height:250px"><div class="emoji" style="font-size:90px;margin-top:20px">🤝</div><div style="font-size:38px;color:#0a4a28;margin-top:6px">الواسطة</div></div>
+<div class="abs card a" data-t="7.2" data-k="pop" style="left:70px;top:330px;width:270px;height:250px"><div class="emoji" style="font-size:90px;margin-top:20px">🏛️</div><div style="font-size:33px;color:#0a4a28;margin-top:10px;line-height:1.3;padding:0 8px">الاعتداء على المال العام</div></div>
+</div>
+<div class="scene" id="sc_ayah" style="background:radial-gradient(circle at 50% 40%,#1b8a4e,#07391f 85%)"><div class="abs" style="left:50px;top:40px;width:1180px;height:580px;border:5px solid #f2b630;border-radius:34px;opacity:.9"></div><div class="abs" style="left:64px;top:54px;width:1152px;height:552px;border:2px solid #f2b630;border-radius:26px;opacity:.5"></div>
+<div class="abs c a" data-t="0.1" data-k="up" style="top:100px;font-size:52px;color:#f7d56a">قال الله تعالى</div>
+<div class="abs a" data-t="1.5" data-k="pop" data-d="0.9" style="left:100px;width:1080px;top:225px;text-align:center;font-size:64px;line-height:1.7;color:#fff;font-weight:700">﴿ وَلَا تَأْكُلُوا أَمْوَالَكُمْ بَيْنَكُمْ بِالْبَاطِلِ ﴾</div>
+<div class="abs c a" data-t="3.9" data-k="up" style="top:470px;font-size:36px;color:#f7d56a">سورة البقرة • الآية ١٨٨</div>
+<div class="abs c a" data-t="4.3" data-k="fade" style="top:530px;font-size:30px;color:#e9f6ec">أي: لا يأخذ بعضكم مال بعض بغير حق</div></div>
+<div class="scene" id="sc_h1" style="background:radial-gradient(circle at 50% 40%,#1b8a4e,#07391f 85%)"><div class="abs" style="left:50px;top:40px;width:1180px;height:580px;border:5px solid #f2b630;border-radius:34px;opacity:.9"></div><div class="abs" style="left:64px;top:54px;width:1152px;height:552px;border:2px solid #f2b630;border-radius:26px;opacity:.5"></div>
+<div class="abs c a" data-t="0.1" data-k="up" style="top:100px;font-size:52px;color:#f7d56a">قال رسول الله ﷺ</div>
+<div class="abs a" data-t="0.5" data-k="pop" data-d="0.9" style="left:100px;width:1080px;top:200px;text-align:center;font-size:76px;line-height:1.6;color:#fff">«لَعَنَ اللَّهُ الرَّاشِيَ وَالْمُرْتَشِيَ»</div>
+<div class="abs a" data-t="2.4" data-k="pop" style="left:690px;top:430px;width:420px;text-align:center"><span class="pill" style="font-size:34px;padding:4px 26px">الراشي: من يدفع الرشوة</span></div>
+<div class="abs a" data-t="3.4" data-k="pop" style="left:170px;top:430px;width:420px;text-align:center"><span class="pill" style="font-size:34px;padding:4px 26px">المرتشي: من يأخذها</span></div>
+<div class="abs c a" data-t="4.2" data-k="fade" style="top:530px;font-size:30px;color:#e9f6ec">رواه أبو داود والترمذي</div></div>
+<div class="scene" id="sc_h2" style="background:radial-gradient(circle at 50% 40%,#1b8a4e,#07391f 85%)"><div class="abs" style="left:50px;top:40px;width:1180px;height:580px;border:5px solid #f2b630;border-radius:34px;opacity:.9"></div><div class="abs" style="left:64px;top:54px;width:1152px;height:552px;border:2px solid #f2b630;border-radius:26px;opacity:.5"></div>
+<div class="abs c a" data-t="0.1" data-k="up" style="top:100px;font-size:52px;color:#f7d56a">وقال ﷺ</div>
+<div class="abs a" data-t="0.5" data-k="pop" data-d="0.9" style="left:100px;width:1080px;top:220px;text-align:center;font-size:92px;line-height:1.6;color:#fff">«مَنْ غَشَّنَا فَلَيْسَ مِنَّا»</div>
+<div class="abs c a" data-t="2.6" data-k="up" style="top:470px;font-size:36px;color:#f7d56a">رواه مسلم</div></div>
+<div class="scene" id="sc_bld" style="background:linear-gradient(#cfeaff,#fff8e8)">
+<svg width="1280" height="720" viewBox="0 0 1280 720" style="position:absolute;inset:0"><rect y="600" width="1280" height="120" fill="#6aa86a"/><g id="bsvg"></g></svg>
+<div class="abs a rt" data-ref="r0" data-off="0.1" data-k="pop" style="left:640px;width:590px;top:250px;text-align:center;font-size:76px;line-height:1.3;font-weight:900;color:#0a4a28">ما هي مخاطر <span style="color:#c0392b">الفساد</span> ؟</div>
+<div class="abs card a rc" data-ref="r1" data-off="0.2" data-k="pop" style="left:640px;top:100px;width:590px;height:122px;display:flex;align-items:center;gap:18px;padding:0 22px;text-align:right"><span style="flex:none;width:46px;height:46px;border-radius:50%;background:#c0392b;color:#fff;font-size:30px;line-height:46px;text-align:center">١</span><span class="emoji" style="font-size:66px">⚖️</span><div style="font-size:37px;color:#0a4a28;line-height:1.25">ضياع الحقوق<br><span style="font-size:29px;color:#b3261e">وظلم الناس</span></div></div>
+<div class="abs card a rc" data-ref="r2" data-off="0.2" data-k="pop" style="left:640px;top:236px;width:590px;height:122px;display:flex;align-items:center;gap:18px;padding:0 22px;text-align:right"><span style="flex:none;width:46px;height:46px;border-radius:50%;background:#c0392b;color:#fff;font-size:30px;line-height:46px;text-align:center">٢</span><span class="emoji" style="font-size:66px">💸</span><div style="font-size:37px;color:#0a4a28;line-height:1.25">هدر المال العام<br><span style="font-size:29px;color:#b3261e">توقف المشاريع والمدارس</span></div></div>
+<div class="abs card a rc" data-ref="r3" data-off="0.2" data-k="pop" style="left:640px;top:372px;width:590px;height:122px;display:flex;align-items:center;gap:18px;padding:0 22px;text-align:right"><span style="flex:none;width:46px;height:46px;border-radius:50%;background:#c0392b;color:#fff;font-size:30px;line-height:46px;text-align:center">٣</span><span class="emoji" style="font-size:66px">💔</span><div style="font-size:37px;color:#0a4a28;line-height:1.25">فقدان الثقة بين الناس<br><span style="font-size:29px;color:#b3261e">وانتشار الغش والظلم</span></div></div>
+<div class="abs card a rc" data-ref="r4" data-off="0.2" data-k="pop" style="left:640px;top:508px;width:590px;height:122px;display:flex;align-items:center;gap:18px;padding:0 22px;text-align:right"><span style="flex:none;width:46px;height:46px;border-radius:50%;background:#c0392b;color:#fff;font-size:30px;line-height:46px;text-align:center">٤</span><span class="emoji" style="font-size:66px">📉</span><div style="font-size:37px;color:#0a4a28;line-height:1.25">ضعف الوطن<br><span style="font-size:29px;color:#b3261e">وتأخر تقدمه وزوال البركة</span></div></div>
+<div class="abs a" data-ref="sol" data-off="0.2" data-k="pop" style="left:640px;width:590px;top:100px;text-align:center;font-size:40px;white-space:nowrap"><span class="pill">🛡️ النزاهة تحمي الوطن</span></div>
+<div class="abs a" data-ref="sol" data-off="3.0" data-k="pop" data-d="0.8" style="left:640px;top:215px;width:590px;height:340px;border-radius:30px;background:linear-gradient(#1b8a4e,#0a4a28);border:6px solid #f2b630;box-shadow:0 14px 30px rgba(0,0,0,.3);text-align:center;padding:26px 28px"><div style="font-size:34px;color:#f7d56a">قال رسول الله ﷺ</div><div style="font-size:50px;line-height:1.55;color:#fff;margin-top:12px">«كُلُّكُمْ رَاعٍ وَكُلُّكُمْ مَسْؤُولٌ عَنْ رَعِيَّتِهِ»</div><div style="font-size:28px;color:#f7d56a;margin-top:12px">متفق عليه</div></div>
+</div>
+<div class="scene" id="sc_act" style="background:linear-gradient(#f4fbf5,#d9efdc)">
+<div class="abs c a" data-t="0" data-k="up" style="top:50px;font-size:32px;color:#4b7a58">ماذا نفعل؟</div>
+<div class="abs c a" data-t="0.1" data-k="pop" style="top:90px;font-size:76px;font-weight:900;color:#0a4a28">كن <span style="color:#c98a00">نزيهًا</span></div>
+<div class="abs card a" data-t="0.1" data-k="pop" style="left:870px;top:240px;width:330px;height:320px"><div class="emoji" style="font-size:110px;margin-top:26px">✅</div><div style="font-size:48px;color:#0a4a28;margin-top:12px">كن أمينًا</div></div>
+<div class="abs card a" data-t="1.4" data-k="pop" style="left:475px;top:240px;width:330px;height:320px"><div class="emoji" style="font-size:110px;margin-top:26px">🚫</div><div style="font-size:42px;color:#0a4a28;margin-top:12px;line-height:1.3">ارفض الغش<br>والرشوة</div></div>
+<div class="abs card a" data-t="3.3" data-k="pop" style="left:80px;top:240px;width:330px;height:320px"><div class="emoji" style="font-size:110px;margin-top:26px">📣</div><div style="font-size:48px;color:#0a4a28;margin-top:12px">بلّغ عن الفساد</div></div>
+</div>
+<!-- ============ CTA ============ -->
+<div class="scene" id="sc_cta" style="background:radial-gradient(circle at 50% 40%,#1b8a4e,#0a4a28 80%)">
+  <div class="abs c a" data-t="0.1" data-k="pop" style="top:90px;font-size:50px;color:#f7d56a">كُن شريكًا</div>
+  <div class="abs c a" data-t="0.5" data-k="up" style="top:170px;font-size:78px;color:#fff;font-weight:900;line-height:1.25">في بناء مجتمعٍ<br>خالٍ من الفساد</div>
+  <div class="abs c a" data-t="3.4" data-k="pop" data-d="0.8" style="top:430px;font-size:124px;font-weight:900;color:#fff;text-shadow:0 8px 0 rgba(0,0,0,.3)">معًا <span class="gold">ضد</span> الفساد</div>
+</div>
+
+<!-- ============ CREDITS ============ -->
+<div class="scene" id="sc_credits" style="background:radial-gradient(circle at 50% 40%,#1b8a4e,#07391f 85%)">
+  <div class="abs" style="left:60px;top:50px;width:1160px;height:620px;border:6px solid #f2b630;border-radius:36px;opacity:.9"></div>
+  <div class="abs c a" data-t="0" data-k="fade" style="top:78px;font-size:26px;color:#e9f6ec">المملكة العربية السعودية • وزارة التعليم • إدارة التعليم بمكة المكرمة</div>
+  <div class="abs c a" data-t="0.1" data-k="pop" style="top:140px;font-size:46px;color:#f7d56a">⭐ إعداد الطالب ⭐</div>
+  <div class="abs c a" data-t="0.8" data-k="pop" data-d="0.8" style="top:235px;font-size:80px;font-weight:900;color:#fff;text-shadow:0 7px 0 rgba(0,0,0,.3)">جسار فهد نغيمش الخالدي</div>
+  <div class="abs c a" data-t="5.3" data-k="up" style="top:430px;font-size:34px;color:#e9f6ec">برعاية</div>
+  <div class="abs c a" data-t="5.5" data-k="up" style="top:485px;font-size:42px;color:#f7d56a;font-weight:900">مدرسة قتادة بن النعمان ويعقوب البصري الابتدائية</div>
+  <div class="abs c a" data-t="7.2" data-k="fade" style="top:570px;font-size:36px;color:#fff">اليوم الدولي لمكافحة الفساد • ٩ ديسمبر</div>
+</div>
+
+<div id="footer"><div>إعداد الطالب: <b>جسار فهد نغيمش الخالدي</b></div><div>مدرسة قتادة بن النعمان ويعقوب البصري الابتدائية</div></div>
+<div id="conf"></div>
+</div>
+
+
+<script src="timeline.js"></script>
+<script>
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const eo=p=>1-Math.pow(1-p,3);
+const eb=p=>{const c1=1.9,c3=c1+1;return 1+c3*Math.pow(p-1,3)+c1*Math.pow(p-1,2)};
+const eio=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+const $=s=>document.getElementById(s);
+const rnd=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const B=id=>TL.find(b=>b.id===id), st=id=>B(id).start+LEAD;
+function anim(root,lt){
+  root.querySelectorAll('.a').forEach(el=>{
+    const d=+el.dataset.t||0, du=+el.dataset.d||0.55, k=el.dataset.k||'up';
+    const p=clamp((lt-LEAD-d)/du);
+    el.style.opacity=Math.min(1,p*2.2);
+    el.style.scale='1';el.style.translate='0 0';
+    if(k==='pop')el.style.scale=String(0.15+0.85*eb(p));
+    else if(k==='up')el.style.translate=`0 ${(1-eo(p))*46}px`;
+  });
+}
+const SC=[
+ {id:'sc_intro',a:'intro',b:'intro'},{id:'sc_what',a:'what',b:'what'},{id:'sc_ayah',a:'ayah',b:'ayah'},
+ {id:'sc_h1',a:'h1',b:'h1'},{id:'sc_h2',a:'h2',b:'h2'},{id:'sc_bld',a:'r0',b:'sol'},
+ {id:'sc_act',a:'act',b:'act'},{id:'sc_cta',a:'cta',b:'cta'},{id:'sc_credits',a:'credits',b:'credits',nofooter:true}];
+SC.forEach(s=>{s.s0=B(s.a).start;s.s1=B(s.b).start+B(s.b).dur;});
+document.querySelectorAll('[data-ref]').forEach(el=>{
+  const sc=SC.find(s=>s.id===el.closest('.scene').id);
+  el.dataset.t=(B(el.dataset.ref).start-sc.s0)+(+el.dataset.off||0);
+});
+
+/* ---- the building ("الوطن") ---- */
+function mixc(a,b,k){const f=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));const A=f(a),C=f(b);return '#'+A.map((v,i)=>Math.round(v+(C[i]-v)*k).toString(16).padStart(2,'0')).join('')}
+function damageAt(t){
+  const r=['r1','r2','r3','r4'].map(id=>st(id)+0.4);
+  let D=0;
+  const lv=[.25,.5,.75,1];
+  r.forEach((s,i)=>{if(t>s){const p=i?lv[i-1]:0;D=Math.max(D,p+(lv[i]-p)*eio(clamp((t-s)/1.8)));}});
+  const sl=st('sol')+0.6; if(t>sl)D=1-eio(clamp((t-sl)/4.2));
+  return D;
+}
+function building(D,t){
+  const x0=110,y0=600,W=400,cols=4,rows=5,bw=W/cols,bh=76;
+  const fixed=t>st('sol')+4.8;
+  let h=`<g transform="rotate(${(D*3.2).toFixed(2)} ${x0+W/2} ${y0})">`;
+  if(fixed)h+=`<ellipse cx="${x0+W/2}" cy="${y0-190}" rx="270" ry="250" fill="#ffe680" opacity="${.35*clamp((t-st('sol')-4.8)/0.8)}"/>`;
+  const roofFall=clamp((D-.62)/.08);
+  h+=`<g transform="translate(0 ${roofFall*roofFall*320}) rotate(${roofFall*-25} ${x0+W/2} ${y0-rows*bh})" opacity="${1-roofFall}"><path d="M${x0-24} ${y0-rows*bh} L${x0+W/2} ${y0-rows*bh-90} L${x0+W+24} ${y0-rows*bh}Z" fill="${mixc('#0f6b3a','#5b4a3a',D)}"/><rect x="${x0+W/2-70}" y="${y0-rows*bh-58}" width="140" height="36" rx="10" fill="#fff"/><text x="${x0+W/2}" y="${y0-rows*bh-30}" text-anchor="middle" font-size="28" font-weight="900" font-family="Cairo" fill="#0f6b3a">الوطن</text></g>`;
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    const i=r*cols+c, thr=0.05+(r/rows)*0.45+rnd(i+3)*0.7, f=clamp((D-thr)/.07);
+    const bx=x0+c*bw,by=y0-(rows-r)*bh;
+    h+=`<g transform="translate(0 ${f*f*330}) rotate(${(f*(rnd(i+9)-.5)*70).toFixed(1)} ${bx+bw/2} ${by+bh/2})" opacity="${(1-f).toFixed(2)}"><rect x="${bx+1}" y="${by+1}" width="${bw-2}" height="${bh-2}" fill="${mixc('#fff1cc','#8a775a',Math.min(1,D*.9))}" stroke="#c9b27a" stroke-width="2"/><rect x="${bx+22}" y="${by+16}" width="${bw-44}" height="${bh-34}" rx="4" fill="${mixc('#9fdcff','#4b4033',D)}" stroke="#7b6a3c" stroke-width="2"/></g>`;
+  }
+  // cracks
+  const cr=[[[0.30,0.0],[0.26,.2],[0.33,.4],[0.27,.62],[0.31,.85]],[[0.72,.05],[0.76,.25],[0.70,.45],[0.77,.7],[0.72,.95]],[[0.52,.2],[0.47,.4],[0.55,.6],[0.5,.8],[0.53,1.0]]];
+  cr.forEach((pts,k)=>{const vis=clamp(D*1.6-k*0.25-0.05); if(vis<=0)return;
+    const d=pts.map((p,i)=>(i?'L':'M')+(x0+p[0]*W).toFixed(1)+' '+(y0-rows*bh+p[1]*rows*bh).toFixed(1)).join('');
+    h+=`<path d="${d}" fill="none" stroke="#2b1a10" stroke-width="6" stroke-linecap="round" stroke-dasharray="600" stroke-dashoffset="${600*(1-vis)}" opacity="${Math.min(1,D*3)}"/>`;});
+  h+='</g>';
+  // ground slab
+  h+=`<rect x="${x0-40}" y="${y0}" width="${W+80}" height="16" rx="6" fill="#5a4a2a"/>`;
+  // flying coins when money is wasted
+  const c0=st('r2')+0.6;
+  if(t>c0&&t<c0+3.2)for(let i=0;i<9;i++){const q=clamp((t-c0-rnd(i)*1.2)/1.8);if(q<=0||q>=1)continue;
+    h+=`<text x="${x0+60+rnd(i+1)*280+Math.sin(q*6+i)*30}" y="${y0-150-q*330}" font-size="46" font-family="Noto Color Emoji" opacity="${1-q}" text-anchor="middle">💰</text>`;}
+  // sparkles once repaired
+  if(fixed){const q=t-st('sol')-4.8;for(let i=0;i<10;i++){const a=i/10*Math.PI*2,rr=210+((q*40+i*30)%60);const x=x0+W/2+Math.cos(a)*rr*1.1,y=y0-190+Math.sin(a)*rr*.9;
+    h+=`<text x="${x}" y="${y}" font-size="${26+rnd(i)*16}" font-family="Noto Color Emoji" opacity="${.5+.5*Math.sin(q*4+i)}" text-anchor="middle">✨</text>`;}
+    h+=`<g transform="translate(${x0+W/2},${y0-rows*bh-135})"><rect x="-90" y="-26" width="180" height="48" rx="14" fill="#0f6b3a"/><text y="9" text-anchor="middle" font-size="32" font-weight="900" font-family="Cairo" fill="#fff">النزاهة ✔</text></g>`;}
+  return h;
+}
+
+/* confetti */
+const conf=$('conf');for(let i=0;i<70;i++){const d=document.createElement('div');d.className='cf';d.style.background=['#f1c40f','#e74c3c','#2ecc71','#3498db','#9b59b6','#ff9f43'][i%6];conf.appendChild(d)}
+function confetti(t0,t,on){[...conf.children].forEach((d,i)=>{
+  if(!on||t<t0){d.style.display='none';return}
+  const lt=t-t0-rnd(i)*1.5,sp=140+rnd(i+3)*140;if(lt<0){d.style.display='none';return}
+  d.style.display='block';d.style.left=(rnd(i+7)*1280+Math.sin(lt*3+i)*30)+'px';d.style.top=((-30+lt*sp)%780)+'px';d.style.transform=`rotate(${lt*220+i*40}deg)`;});}
+
+function setTime(t){
+  let footer=true,conf_on=false,ct0=0;
+  SC.forEach((sc,idx)=>{
+    const el=$(sc.id);
+    const vis=t>=sc.s0&&t<sc.s1+(idx<SC.length-1?0.45:0);
+    el.style.display=vis?'block':'none';
+    if(!vis)return;
+    el.style.zIndex=idx; el.style.opacity=clamp((t-sc.s0)/0.45);
+    anim(el,t-sc.s0);
+    if(sc.id==='sc_bld'){
+      $('bsvg').innerHTML=building(damageAt(t),t);
+      const a=clamp((t-(st('r1')-0.1))/0.3), b=clamp((t-(st('sol')-0.2))/0.4);
+      el.querySelectorAll('.rt').forEach(e=>e.style.opacity=+e.style.opacity*(1-a));
+      el.querySelectorAll('.rc').forEach(e=>e.style.opacity=+e.style.opacity*(1-b));
+    }
+    if(sc.id==='sc_cta'){conf_on=true;ct0=st('cta')+3.4}
+    if(sc.id==='sc_credits'){conf_on=true;ct0=st('credits')+1.2;footer=false}
+  });
+  confetti(ct0,t,conf_on);
+  $('footer').style.display=footer?'flex':'none';
+}
+window.setTime=setTime;
+document.fonts.ready.then(()=>{window.READY=true;setTime(0)});
+</script>
+</body>
+</html>
