@@ -3268,6 +3268,7 @@ async function bwSvg(svg) { // رسم SVG مضمَّن ← صورة رمادية
   const st = (svg.match(/^<svg[^>]*?\sstyle="([^"]*)"/) || [])[1] || '';
   let src = await bwInSvg(svg); if (!/xmlns=/.test(src.slice(0, 200))) src = src.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
   const url = await new Promise((res) => { const im = new Image(); im.onload = () => { try { const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h * 2; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height); res(cv.toDataURL('image/png')); } catch { res(null); } }; im.onerror = () => res(null); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src); });
+  if (url && lnOn() && [...SC_DG_SET()].some((u) => svg.includes(u))) BWC.set(url, url); // رسم مرقَّم: الناتج لا يُحوَّل خطياً ثانية (يمحو الأرقام)
   return url ? `<img class="bwsvg" src="${url}" width="${w}" height="${h}" style="${st}">` : svg;
 }
 async function bwS(h) { // يحوّل كل صور data: داخل نص HTML
