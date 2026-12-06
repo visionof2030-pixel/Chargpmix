@@ -3175,10 +3175,17 @@ function bwCv(cv) { // تحويل لوحة رسم إلى رمادي (متزام�
     cx.putImageData(d, 0, 0); } catch {}
   return cv;
 }
-const BW_CSS = '<style>svg,img{filter:grayscale(1) contrast(1.2)}</style>';
+async function bwSvg(svg) { // رسم SVG مضمَّن ← صورة رمادية (بدل مرشّح CSS الذي لا تدعمه مكتبة PDF)
+  const m = svg.match(/<svg[^>]*?\swidth="([\d.]+)(?:px)?"[^>]*?\sheight="([\d.]+)(?:px)?"/); if (!m) return svg;
+  const w = +m[1], h = +m[2]; if (!w || !h) return svg;
+  const st = (svg.match(/^<svg[^>]*?\sstyle="([^"]*)"/) || [])[1] || '';
+  let src = svg; if (!/xmlns=/.test(src.slice(0, 200))) src = src.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+  const url = await new Promise((res) => { const im = new Image(); im.onload = () => { try { const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h * 2; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height); res(bwCv(cv).toDataURL('image/png')); } catch { res(null); } }; im.onerror = () => res(null); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src); });
+  return url ? `<img src="${url}" width="${w}" height="${h}" style="width:${w}px;height:${h}px;${st}">` : svg;
+}
 async function bwS(h) { // يحوّل كل صور data: داخل نص HTML
   if (!bwOn() || !h) return h;
-  h = BW_CSS + h;
+  h = String(h); { const sv = [...new Set(h.match(/<svg[\s\S]*?<\/svg>/g) || [])]; for (const x of sv) h = h.split(x).join(await bwSvg(x)); }
   const urls = [...new Set(String(h).match(BW_RE) || [])]; for (const u of urls) await bwGray(u);
   return String(h).replace(BW_RE, (m) => BWC.get(m) || m);
 }
