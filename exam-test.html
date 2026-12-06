@@ -738,6 +738,7 @@ ul.pts li.no{color:var(--warn)}
 .pv.open{display:flex}
 .pv-bar{background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pv-bar h3{margin:0;font-size:17px;flex:1;min-width:120px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lnsub{font-size:.92em;opacity:.85}.lnsub input:disabled+*{opacity:.5}
 .pv-bar h3 .pc-n.bad{color:#b3261e;background:#fdecea;border-color:#f0aaa3}
 .pv-bar h3 .pc-n{font:600 12.5px/1.6 var(--font);color:var(--acc);background:var(--accs);border:1px solid var(--accs2);border-radius:999px;padding:1px 10px}
 .pv-bar label{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mut);border:1px solid var(--line2);border-radius:999px;padding:3px 11px;cursor:pointer}
@@ -1146,6 +1147,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
           <span id="pickForms"></span>
           <label><input type="checkbox" id="withKey"> نموذج الإجابة</label>
           <label title="تحويل الصور إلى تدرج رمادي بتباين أعلى ليسهل طباعتها بالأبيض والأسود"><input type="checkbox" id="bwOpt"> صور بالأبيض والأسود (للطباعة)</label>
+          <label class="lnsub" title="خيار ثانوي: يحوّل الصور إلى خطوط سوداء بسيطة بدل التدرّج الرمادي (يوفّر الحبر)"><input type="checkbox" id="lnOpt"> بخطوط بسيطة بدل التدرّج</label>
         </div>
         <div class="secnav" id="secNav">
           <button data-go="composition">التعبير</button><button data-go="reading">القراءة</button><button data-go="grammar">القواعد</button><button data-go="vocab">المفردات</button><button data-go="spelling">الإملاء</button><button data-go="coverage">تقرير الشمول</button>
@@ -1197,6 +1199,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
     <h3><span id="pvTitle">معاينة الملف</span><span class="pc-n" id="pvCount"></span></h3>
     <label><input type="checkbox" id="pvKey"> نموذج الإجابة</label>
     <label title="تحويل الصور إلى تدرج رمادي بتباين أعلى ليسهل طباعتها بالأبيض والأسود"><input type="checkbox" id="pvBW"> صور بالأبيض والأسود</label>
+    <label class="lnsub" title="خيار ثانوي: خطوط سوداء بسيطة بدل التدرّج الرمادي"><input type="checkbox" id="pvLN"> بخطوط بسيطة</label>
     <label>الصفحات <select id="pvPages"><option value="0">تلقائي</option><option value="1">١</option><option value="2">٢</option><option value="3">٣</option><option value="4">٤</option></select></label>
     <button class="btn" id="pvPdf"><i class="fas fa-file-pdf"></i> PDF</button>
     <button class="btn sec" id="pvDoc"><i class="fas fa-file-word"></i> Word</button>
@@ -2202,8 +2205,11 @@ function initUI() {
   $('diff').innerHTML = LEVELS.map(([v, n], i) => `<button data-v="${v}"${v === 'medium' ? ' class="on"' : ''}><span class="bars">${[0, 1, 2, 3, 4, 5].map((j) => `<i class="${j <= i ? 'f' : ''}" style="height:${4 + j * 2}px"></i>`).join('')}</span>${n}</button>`).join('');
   if (sp.mmc != null) { const md = mcModeOf(sp.subject, sp.mgrade, perOf(sp), sp.mtmpl); const c = MCS[md]; if (c && sp.mmc >= 1 && sp.mtf >= 0 && Object.prototype.hasOwnProperty.call(MC_ES[md], sp.mess)) { c.mc = +sp.mmc; c.tf = +sp.mtf; c.es = +sp.mess; if (sp.mwt && MCW[md]) { for (const k of ['mc', 'tf']) if ([0.5, 1, 2].includes(+sp.mwt[k])) MCW[md][k] = +sp.mwt[k]; } } }
   mcntInit(); scntInit(); ecntInit(); acntInit(); arLsInit();
-  { const sync = (v) => { try { localStorage.setItem(BW_K, v ? '1' : '0'); } catch {} $('bwOpt').checked = v; $('pvBW').checked = v; try { MIMG.clear(); GPNG.clear(); SCPNG.clear(); } catch {} };
-    sync(bwOn()); $('bwOpt').onchange = () => sync($('bwOpt').checked); $('pvBW').onchange = () => { sync($('pvBW').checked); renderPreview(); }; }
+  { const sync = (v) => { try { localStorage.setItem(BW_K, v ? '1' : '0'); } catch {} $('bwOpt').checked = v; $('pvBW').checked = v; if (!v) { try { localStorage.setItem(LN_K, '0'); } catch {} } lnUI(); try { MIMG.clear(); GPNG.clear(); SCPNG.clear(); BWC.clear(); } catch {} };
+    const lnUI = () => { const l = lnOn(); $('lnOpt').checked = l; $('pvLN').checked = l; $('lnOpt').disabled = $('pvLN').disabled = !bwOn(); };
+    const syncLn = (v) => { try { localStorage.setItem(LN_K, v ? '1' : '0'); } catch {} if (v && !bwOn()) sync(true); else { lnUI(); try { MIMG.clear(); GPNG.clear(); SCPNG.clear(); BWC.clear(); } catch {} } };
+    sync(bwOn()); $('bwOpt').onchange = () => sync($('bwOpt').checked); $('pvBW').onchange = () => { sync($('pvBW').checked); renderPreview(); };
+    $('lnOpt').onchange = () => syncLn($('lnOpt').checked); $('pvLN').onchange = () => { syncLn($('pvLN').checked); renderPreview(); }; }
   if (sp.acw && sp.agrade) { try { ACW[`${sp.agrade}-${sp.term}-${sp.period || 'f'}`] = { ...sp.acw }; } catch {} }
   if (sp.acm && sp.agrade) { try { ACS[`${sp.agrade}-${sp.term}-${sp.period || 'f'}`] = { ...sp.acm }; } catch {} }
   if (sp.eg != null && sp.ew != null) { for (const k of ['g', 's', 'v', 'r']) { const v = +sp['e' + k]; if (v >= 0 && v <= EC_MAX[k]) ECS[k] = v; } ECS.w = sp.ew ? 1 : 0; if (sp.ewt) for (const k of ['g', 's', 'v', 'r']) if ([0.5, 1, 2].includes(+sp.ewt[k])) ECS.wt[k] = +sp.ewt[k]; }
@@ -3161,7 +3167,47 @@ function autoBody(ka) {
 
 // ===================== Word =====================
 // ----- صور بالأبيض والأسود للطباعة: تدرج رمادي مع رفع التباين (يشمل المعاينة وPDF وWord) -----
-const BW_K = 'enjaz_bw'; const BWC = new Map();
+const BW_K = 'enjaz_bw'; const LN_K = 'enjaz_ln'; const BWC = new Map();
+const lnOn = () => { try { return bwOn() && localStorage.getItem(LN_K) === '1'; } catch { return false; } };
+// تحويل صورة إلى رسم خطي بسيط: تنعيم ← حواف (سوبل على القنوات) ← عتبتان مع ربط ← حذف البقع الصغيرة ← تثخين
+function laRun(im, opt) {
+  opt = Object.assign({ maxW: 640, detail: 0.5, thick: 1 }, opt || {});
+  const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height; const sc = Math.min(1, opt.maxW / iw); const w = Math.max(8, Math.round(iw * sc)); const h = Math.max(8, Math.round(ih * sc));
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(im, 0, 0, w, h);
+  const src = cx.getImageData(0, 0, w, h).data; const n = w * h;
+  // قنوات R,G,B,L مُنعَّمة بتمويه صندوقي مرتين (≈ غاوسي)
+  const ch = [0, 1, 2].map((c) => { const a = new Float32Array(n); for (let i = 0; i < n; i++) a[i] = src[i * 4 + c]; return a; });
+  const blur = (a, r) => { const t = new Float32Array(n), o = new Float32Array(n); const k = 2 * r + 1;
+    for (let y = 0; y < h; y++) { let s = 0; for (let x = -r; x <= r; x++) s += a[y * w + Math.min(w - 1, Math.max(0, x))]; for (let x = 0; x < w; x++) { t[y * w + x] = s / k; s += a[y * w + Math.min(w - 1, x + r + 1)] - a[y * w + Math.max(0, x - r)]; } }
+    for (let x = 0; x < w; x++) { let s = 0; for (let y = -r; y <= r; y++) s += t[Math.min(h - 1, Math.max(0, y)) * w + x]; for (let y = 0; y < h; y++) { o[y * w + x] = s / k; s += t[Math.min(h - 1, y + r + 1) * w + x] - t[Math.max(0, y - r) * w + x]; } } return o; };
+  const sm = ch.map((a) => blur(blur(a, 1), 1));
+  const mag = new Float32Array(n); const GX = new Float32Array(n), GY = new Float32Array(n);
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { let m = 0; const i = y * w + x;
+    for (let c = 0; c < 3; c++) { const a = sm[c]; const gx = -a[i - w - 1] + a[i - w + 1] - 2 * a[i - 1] + 2 * a[i + 1] - a[i + w - 1] + a[i + w + 1]; const gy = -a[i - w - 1] - 2 * a[i - w] - a[i - w + 1] + a[i + w - 1] + 2 * a[i + w] + a[i + w + 1]; const g = Math.hypot(gx, gy); if (g > m) { m = g; GX[i] = gx; GY[i] = gy; } }
+    mag[i] = m; }
+  // إبقاء قمم الحواف فقط (خط رفيع نظيف)
+  const nm = new Float32Array(n);
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; const m = mag[i]; if (!m) continue; const ax = Math.abs(GX[i]), ay = Math.abs(GY[i]); let a, b;
+    if (ay <= ax * 0.4142) { a = mag[i - 1]; b = mag[i + 1]; } else if (ay >= ax * 2.4142) { a = mag[i - w]; b = mag[i + w]; } else if (GX[i] * GY[i] > 0) { a = mag[i - w - 1]; b = mag[i + w + 1]; } else { a = mag[i - w + 1]; b = mag[i + w - 1]; }
+    if (m >= a && m >= b) nm[i] = m; }
+  mag.set(nm);
+  // تطبيع بالمئين ٩٨
+  const nz = Float32Array.from(mag).filter((v) => v > 0).sort(); const p98 = nz[Math.floor(nz.length * 0.95)] || 1;
+  const hi = p98 * (0.55 - 0.35 * opt.detail), lo = hi * 0.4; // detail أعلى ← عتبة أقل ← تفاصيل أكثر
+  const st = new Uint8Array(n); const stack = [];
+  for (let i = 0; i < n; i++) if (mag[i] >= hi) { st[i] = 2; stack.push(i); }
+  while (stack.length) { const i = stack.pop(); const x = i % w, y = (i / w) | 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue; const j = yy * w + xx; if (!st[j] && mag[j] >= lo) { st[j] = 2; stack.push(j); } } }
+  // حذف المكوّنات الصغيرة (بقع)
+  const minSz = Math.round(n * (0.0009 - 0.0006 * opt.detail)); const lab = new Int32Array(n); let L = 0; const keep = new Uint8Array(n);
+  for (let s0 = 0; s0 < n; s0++) { if (st[s0] !== 2 || lab[s0]) continue; L++; const comp = [s0]; lab[s0] = L; for (let k = 0; k < comp.length; k++) { const i = comp[k]; const x = i % w, y = (i / w) | 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue; const j = yy * w + xx; if (st[j] === 2 && !lab[j]) { lab[j] = L; comp.push(j); } } } if (comp.length >= minSz) for (const i of comp) keep[i] = 1; }
+  // تثخين
+  let cur = keep; for (let t = 0; t < opt.thick; t++) { const nx = new Uint8Array(n); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (cur[i]) { nx[i] = 1; continue; } if ((x > 0 && cur[i - 1]) || (x < w - 1 && cur[i + 1]) || (y > 0 && cur[i - w]) || (y < h - 1 && cur[i + w])) nx[i] = 1; } cur = nx; }
+  const out = document.createElement('canvas'); out.width = w; out.height = h; const ox = out.getContext('2d'); const od = ox.createImageData(w, h);
+  for (let i = 0; i < n; i++) { const v = cur[i] ? 0 : 255; od.data[i * 4] = od.data[i * 4 + 1] = od.data[i * 4 + 2] = v; od.data[i * 4 + 3] = 255; }
+  ox.putImageData(od, 0, 0); return out;
+}
+
+
 const bwOn = () => { try { return localStorage.getItem(BW_K) === '1'; } catch { return false; } };
 const BW_RE = /data:image\/(?:jpeg|jpg|png);base64,[A-Za-z0-9+\/=]+/g;
 async function bwGray(url) {
@@ -3169,6 +3215,7 @@ async function bwGray(url) {
   const out = await new Promise((res) => {
     const im = new Image(); im.onload = () => {
       try {
+        if (lnOn()) return res(laRun(im, { maxW: Math.min(900, im.naturalWidth), detail: 0.4, thick: 1 }).toDataURL('image/png'));
         const w = im.naturalWidth; const h = im.naturalHeight; if (!w || !h) return res(url);
         const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(im, 0, 0);
         const d = cx.getImageData(0, 0, w, h); const a = d.data;
@@ -3186,12 +3233,17 @@ function bwCv(cv) { // تحويل لوحة رسم إلى رمادي (متزام�
     cx.putImageData(d, 0, 0); } catch {}
   return cv;
 }
+async function bwInSvg(svg) { // الصورة المضمَّنة داخل SVG تُحوَّل (رمادي أو خطوط) قبل الرسم
+  if (!bwOn()) return svg;
+  const urls = [...new Set(String(svg).match(BW_RE) || [])]; for (const u of urls) await bwGray(u);
+  return String(svg).replace(BW_RE, (m) => BWC.get(m) || m);
+}
 async function bwSvg(svg) { // رسم SVG مضمَّن ← صورة رمادية (بدل مرشّح CSS الذي لا تدعمه مكتبة PDF)
   const m = svg.match(/<svg[^>]*?\swidth="([\d.]+)(?:px)?"[^>]*?\sheight="([\d.]+)(?:px)?"/); if (!m) return svg;
   const w = +m[1], h = +m[2]; if (!w || !h) return svg;
   const st = (svg.match(/^<svg[^>]*?\sstyle="([^"]*)"/) || [])[1] || '';
-  let src = svg; if (!/xmlns=/.test(src.slice(0, 200))) src = src.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
-  const url = await new Promise((res) => { const im = new Image(); im.onload = () => { try { const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h * 2; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height); res(bwCv(cv).toDataURL('image/png')); } catch { res(null); } }; im.onerror = () => res(null); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src); });
+  let src = await bwInSvg(svg); if (!/xmlns=/.test(src.slice(0, 200))) src = src.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+  const url = await new Promise((res) => { const im = new Image(); im.onload = () => { try { const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h * 2; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height); res(cv.toDataURL('image/png')); } catch { res(null); } }; im.onerror = () => res(null); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src); });
   return url ? `<img class="bwsvg" src="${url}" width="${w}" height="${h}" style="${st}">` : svg;
 }
 async function bwS(h) { // يحوّل كل صور data: داخل نص HTML
@@ -7548,12 +7600,12 @@ const GPNG = new Map();
 const SCPNG = new Map();
 function scDiagPNG(svg) {
   if (!svg || SCPNG.has(svg)) return Promise.resolve(SCPNG.get(svg));
-  return new Promise((res) => {
+  return bwInSvg(svg).then((sv) => new Promise((res) => {
     const m = svg.match(/width="([\d.]+)" height="([\d.]+)"/); const w = +m[1]; const h = +m[2];
-    const im = new Image(); im.onload = () => { const s = 2; const cv = document.createElement('canvas'); cv.width = w * s; cv.height = h * s; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height); const r = { data: b64u8(bwCv(cv).toDataURL('image/jpeg', 0.9)), w, h }; SCPNG.set(svg, r); res(r); };
+    const im = new Image(); im.onload = () => { const s = 2; const cv = document.createElement('canvas'); cv.width = w * s; cv.height = h * s; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height); const r = { data: b64u8(cv.toDataURL('image/jpeg', 0.9)), w, h }; SCPNG.set(svg, r); res(r); };
     im.onerror = () => res(null);
-    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-  });
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sv);
+  }));
 }
 function gPNG(svg) {
   if (GPNG.has(svg)) return Promise.resolve(GPNG.get(svg));
