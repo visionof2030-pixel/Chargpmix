@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script async src="pics-en2.js"></script>
+<script async src="pics-sc2.js"></script>
 <script>
 // منهج Super Goal (المرحلة المتوسطة) — مُستخلص من كتب الطالب، يُستخدم لتوزيع أسئلة الاختبار وضمان شمولها.
 // لكل وحدة: العنوان، القواعد (grammar + Form, Meaning and Function)، المفردات الأساسية، موضوع القراءة، مهمة الكتابة.
@@ -5459,7 +5460,7 @@ function arMcqTable(items, n0, ka) {
     const n = it.options.length; const long = it.options.some((o) => String(o).length > (n === 3 ? 26 : 20));
     const cells = it.options.map((_, j) => arOptCell(it, j, ka));
     const rows = long && n === 4 ? `<tr>${cells[0]}${cells[1]}</tr><tr>${cells[2]}${cells[3]}</tr>` : `<tr>${cells.join('')}</tr>`;
-    const pic = it.pic && typeof SC_PIC !== 'undefined' && SC_PIC.img[it.pic] ? `<img class="qpic" src="${SC_PIC.img[it.pic]}" alt="">` : '';
+    const pic = it.pic && typeof SC_PIC !== 'undefined' && SC_PIC.img[it.pic] ? `<img class="qpic" src="${scImg(it)}" alt="">` : '';
     return `<table class="mq"><tr><td class="st" colspan="${long && n === 4 ? 2 : n}">${pic}${ARD(n0 + i + 1)}- ${esc(it.stem)}</td></tr>${rows}</table>`;
   }).join('');
 }
@@ -5747,6 +5748,8 @@ const scKey = (p) => `${p.sgrade}-${p.term}`;
 const scSpecOf = (p) => SC_SPECS[scKey(p)] || null;
 const scPrimG = (g) => /^[gp]/.test(g || '');
 const scTmplOf = (p) => (perOf(p) ? 'per' : scPrimG(p.sgrade) ? 'prim' : p.stmpl === 'guide' ? 'guide' : p.stmpl === 'ac' ? 'ac' : 'auto');
+// صور العلوم: الأصلية داخل الملف + نمط مائي ثانٍ في pics-sc2.js (يُحمَّل بعد الصفحة)؛ يُثبَّت اختيار كل سؤال عند أول عرض
+const scImg = (it) => { const o = SC_PIC.img[it.pic]; const w = (window.SC_PIC2 || {})[it.pic]; if (!w) return o; if (it.pv == null) it.pv = Math.random() < 0.5 ? 'w' : 'o'; return it.pv === 'w' ? w : o; };
 const SC_TMPL = { prim: 'القالب الابتدائي (٣ أسئلة)', auto: 'المتوسط — التصحيح الآلي (٤ أسئلة)', ac: 'نموذج التصحيح الآلي', guide: 'وفق دليل الوزارة (٤ × ١٠)', per: 'اختبار فتري (٢٠ درجة)' };
 const SSECS = ['sobj', 'sess', 'sreview'];
 Object.assign(SEC_META, {
@@ -6094,7 +6097,7 @@ function scEditor() {
     const sec = `q${qi}p${pi}`; const base = `sc.Q.${qi}.parts.${pi}`; let s = '';
     pt.items.forEach((it, i) => {
       const P = `${base}.items.${i}`; let b = '';
-      if (it.kind === 'mcq') b = `${it.pic && SC_PIC.img[it.pic] ? `<img src="${SC_PIC.img[it.pic]}" alt="" title="${esc(it.picName || '')}" style="float:left;max-height:84px;max-width:44%;margin:0 8px 0 0;border:1px solid var(--line);border-radius:6px">` : ''}${ar(P + '.stem', it.stem)}${opts(P, it, sec + 'm' + i)}`;
+      if (it.kind === 'mcq') b = `${it.pic && SC_PIC.img[it.pic] ? `<img src="${scImg(it)}" alt="" title="${esc(it.picName || '')}" style="float:left;max-height:84px;max-width:44%;margin:0 8px 0 0;border:1px solid var(--line);border-radius:6px">` : ''}${ar(P + '.stem', it.stem)}${opts(P, it, sec + 'm' + i)}`;
       else if (it.kind === 'tf') b = `${ar(P + '.s', it.s)}<div class="seg tfseg" data-stf="${P}"><button data-v="1"${it.ans ? ' class="on"' : ''}>✓ صح</button><button data-v="0"${!it.ans ? ' class="on"' : ''}>✗ خطأ</button></div>${it.ans ? '' : `<label class="f" style="margin-top:6px">التصويب (في نموذج الإجابة)${ar(P + '.fix', it.fix)}</label>`}`;
       else if (it.kind === 'match') b = `<div class="row" style="gap:8px"><label class="f" style="flex:1">العمود (أ)${ar(P + '.a', it.a)}</label><label class="f" style="flex:1">ما يناسبه في العمود (ب)${ar(P + '.b', it.b)}</label></div>`;
       else if (it.kind === 'term') b = `<label class="f">الجملة (الفراغ = ..........)${ar(P + '.s', it.s)}</label><label class="f" style="margin-top:4px">المصطلح${ar(P + '.answer', it.answer)}</label>`;
@@ -6259,7 +6262,7 @@ function scDocx(D, ka) {
     q.parts.forEach((pt, pi) => {
       const mk = pt.items.reduce((a, x) => a + x.mk, 0);
       if (!one) k.push(P([T(`${SC_LET[pi]}) ${pt.head}`, { b: true }), T(`  ( ${mDeg(mk)} )`, { size: 22 })], { keep: true, after: 60 }));
-      if (pt.kind === 'mcq') pt.items.forEach((it, i) => { const n = it.options.length; const cw = Math.floor(W / n); const pim = it.pic && SC_PIC.img[it.pic]; k.push(Tb(Array(n).fill(cw), [R([C(P([T(`${ARD(i + 1)}- ${it.stem}`, { b: true })], { after: 0, keep: true }), { span: pim ? n - 1 : n }), ...(pim ? [C(new D.Paragraph({ alignment: CEN, keepNext: true, children: [docxImgRun(D, pim, 76, 76)] }))] : [])]), R(it.options.map((o, j) => C(P([T(`${MLET[j]}) `, { b: true }), T(o, { red: ka && it.ans === j, b: ka && it.ans === j })], { after: 0 }), { fill: ka && it.ans === j ? 'FDE8E8' : undefined })))])); });
+      if (pt.kind === 'mcq') pt.items.forEach((it, i) => { const n = it.options.length; const cw = Math.floor(W / n); const pim = it.pic && SC_PIC.img[it.pic] && scImg(it); k.push(Tb(Array(n).fill(cw), [R([C(P([T(`${ARD(i + 1)}- ${it.stem}`, { b: true })], { after: 0, keep: true }), { span: pim ? n - 1 : n }), ...(pim ? [C(new D.Paragraph({ alignment: CEN, keepNext: true, children: [docxImgRun(D, pim, 76, 76)] }))] : [])]), R(it.options.map((o, j) => C(P([T(`${MLET[j]}) `, { b: true }), T(o, { red: ka && it.ans === j, b: ka && it.ans === j })], { after: 0 }), { fill: ka && it.ans === j ? 'FDE8E8' : undefined })))])); });
       else if (pt.kind === 'tf' && scAcOf(m)) k.push(Tb([800, 8400, 1500], [R(['الرقم', 'العبارة', 'ص / خ'].map((x) => B(x, { fill: 'E7E6E6', size: 22 }))), ...pt.items.map((t, i) => R([B(ARD(i + 1)), C(P([T(t.s), ...(ka && !t.ans && t.fix ? [T(`  ( الصواب: ${t.fix} )`, { red: true })] : [])], { after: 0 })), cell(ka ? (t.ans ? 'ص' : 'خ') : '', { red: true, b: true })], { h: 420 }))]));
       else if (pt.kind === 'tf') k.push(Tb([700, 8600, 1400], pt.items.map((t, i) => R([B(`${ARD(i + 1)}-`), C(P([T(t.s), ...(ka && !t.ans && t.fix ? [T(`  ( الصواب: ${t.fix} )`, { red: true, size: 24 })] : [])], { after: 0 })), C(P([T(ka ? (t.ans ? '✓' : '✗') : '(        )', { red: ka, b: true })], { align: CEN, after: 0 }))], { h: 400 }))));
       else if (pt.kind === 'match' && scAcOf(m)) { const pm = pt.perm && pt.perm.length === pt.items.length ? pt.perm : pt.items.map((_, i) => i); k.push(Tb([800, 4200, 900, 3200, 1600], [R(['الرقم', 'عمود ( أ )', 'الحرف', 'عمود ( ب )', 'الإجابة'].map((x) => B(x, { fill: 'E7E6E6', size: 22 }))), ...pt.items.map((x, i) => R([B(ARD(i + 1)), C(P([T(x.a)], { after: 0 })), B(SC_LET[i]), C(P([T((pt.items[pm[i]] || {}).b || '')], { after: 0 })), cell(ka ? SC_LET[pm.indexOf(i)] : '', { red: true, b: true })], { h: 420 }))])); }
