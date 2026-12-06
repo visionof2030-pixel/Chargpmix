@@ -505,6 +505,10 @@ table.cov{width:100%;border-collapse:collapse;font-size:12.5px}table.cov td,tabl
 .units label{display:flex;align-items:center;gap:10px;border:1px solid var(--line2);border-radius:10px;padding:8px 10px;cursor:pointer;background:var(--card);transition:.15s;user-select:none;min-width:0}
 .units label:has(input:checked){border-color:var(--acc);background:var(--accs)}
 .units input{accent-color:var(--acc);width:17px;height:17px;margin:0;flex:none}
+.lsb-t{margin-inline-start:auto;border:1px solid var(--line2);border-radius:8px;background:var(--card);padding:2px 8px;font:inherit;font-size:12px;color:var(--mut);cursor:pointer}
+.algt{font-size:13px;font-weight:700;color:var(--mut);margin:10px 0 4px}.lsp{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;padding:4px 2px 8px}.lsp[hidden]{display:none}
+.lsx{border:1px solid var(--line2);border-radius:8px;padding:4px 9px;font:inherit;font-size:12.5px;background:var(--card);color:var(--mut);cursor:pointer;max-width:100%}.lsx.on{border-color:var(--acc);background:var(--accs);color:var(--acc);font-weight:600}.lsx.all{border-style:dashed}
+.units .lsx bdi{display:inline;flex:none;direction:ltr;unicode-bidi:isolate;text-align:left;font-size:12.5px}
 .units .un{flex:none;font-size:12px;font-weight:700;color:var(--mut);white-space:nowrap}
 .units label:has(input:checked) .un{color:var(--acc)}
 .units bdi{display:block;flex:1;min-width:0;direction:ltr;text-align:left;font-size:13.5px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;unicode-bidi:isolate}
@@ -596,6 +600,8 @@ table.cov{width:100%;border-collapse:collapse;font-size:12.5px}table.cov td,tabl
   .pv-bar{padding:8px 10px;gap:6px}
   .pv-bar .btn{padding:7px 10px;font-size:13px}
   .pv-bar h3{flex-basis:100%;order:-1}
+  .pv-opts,.pv-act{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%;align-items:center}
+  .pv-act .btn{flex:1 1 auto;justify-content:center;white-space:nowrap}
   .intro h1{font-size:23px}
   .card{padding:15px}
 }
@@ -620,7 +626,15 @@ table.cov{width:100%;border-collapse:collapse;font-size:12.5px}table.cov td,tabl
 .tf .seg button{padding:3px 12px}
 .iconbtn{border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:8px;width:30px;height:28px;cursor:pointer;flex:none;font-size:14px}
 .iconbtn:hover{border-color:var(--acc);color:var(--acc)}
+@keyframes rgp{to{width:94%}}
+#rgTop{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:99999;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 16px 12px;box-shadow:0 4px 18px rgba(0,0,0,.18);font:700 13px/1.5 var(--font);color:var(--acc);min-width:230px;text-align:center;overflow:hidden}
+#rgTop i{position:absolute;left:0;bottom:0;height:5px;width:0;background:var(--acc);animation:rgp 40s cubic-bezier(.12,.7,.25,1) forwards}
 .busy{opacity:.45;pointer-events:none}
+.it.busy,.pc.busy,.card.busy{opacity:1;position:relative;overflow:hidden}
+.it.busy>*,.pc.busy>*,.card.busy>*{opacity:.35}
+.it.busy::after,.pc.busy::after,.card.busy::after{content:'';position:absolute;left:0;bottom:0;height:6px;width:0;background:var(--acc);border-radius:0 4px 4px 0;animation:rgp 40s cubic-bezier(.12,.7,.25,1) forwards}
+.it.busy::before,.pc.busy::before,.card.busy::before{content:'جارٍ تغيير السؤال… (قد يستغرق بضع ثوانٍ)';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:3;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--acc);white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.card.busy::before{content:'جارٍ تغيير أسئلة القسم… (قد يستغرق بضع ثوانٍ)'}
 /* بطاقات الصور */
 .pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .pc{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;display:flex;flex-direction:column}
@@ -726,6 +740,9 @@ ul.pts li.no{color:var(--warn)}
 .pv.open{display:flex}
 .pv-bar{background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pv-bar h3{margin:0;font-size:17px;flex:1;min-width:120px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pv-opts,.pv-act{display:contents}
+.lnsub{font-size:.92em;opacity:.85}.lnsub input:disabled+*{opacity:.5}
+.pv-bar h3 .pc-n.bad{color:#b3261e;background:#fdecea;border-color:#f0aaa3}
 .pv-bar h3 .pc-n{font:600 12.5px/1.6 var(--font);color:var(--acc);background:var(--accs);border:1px solid var(--accs2);border-radius:999px;padding:1px 10px}
 .pv-bar label{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mut);border:1px solid var(--line2);border-radius:999px;padding:3px 11px;cursor:pointer}
 .pv-bar label:has(input:checked){border-color:#c00000;color:#c00000;background:#fdeaea}
@@ -1014,6 +1031,11 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
           <div class="units" id="mchs"></div>
           <div class="hint">تُوزَّع الدرجات الأربعون على الفصول المحددة بنسبة حصصها، ثم على مستويات المعرفة والتطبيق والاستدلال بنسبة أهدافها — كما في جدول المواصفات.</div>
         </div>
+        <div id="alsWrap" hidden style="margin-top:16px">
+          <div class="lbl2"><span>الدروس المشمولة <span id="alCount" class="muted"></span></span><button type="button" class="linkbtn" id="alAll">تحديد الكل</button></div>
+          <div id="alBox"></div>
+          <div class="hint">يُسحب نص القراءة وأسئلة المهارات من الدروس المحددة فقط. الدرس غير المحدد لا تُبنى عليه أسئلة.</div>
+        </div>
         <div style="margin-top:16px" id="unitsWrap">
           <div class="lbl2"><span>الوحدات المشمولة <span id="uCount" class="muted"></span></span><button type="button" class="linkbtn" id="uAll">تحديد الكل</button></div>
           <div class="units" id="units"></div>
@@ -1042,6 +1064,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
             <div class="mcrow"><span>اختيار من متعدد <small class="muted">(درجة الفقرة)</small></span><span class="mcst"><button type="button" data-k="mc" data-d="-1">−</button><b id="scV_mc">6</b><button type="button" data-k="mc" data-d="1">+</button><select data-wt="mc" title="درجة الفقرة" style="margin-inline-start:8px"><option value="0.5">½</option><option value="1" selected>١</option><option value="2">٢</option></select></span></div>
             <div class="mcrow"><span>صح وخطأ <small class="muted">(درجة الفقرة)</small></span><span class="mcst"><button type="button" data-k="tf" data-d="-1">−</button><b id="scV_tf">4</b><button type="button" data-k="tf" data-d="1">+</button><select data-wt="tf" title="درجة الفقرة" style="margin-inline-start:8px"><option value="0.5">½</option><option value="1" selected>١</option><option value="2">٢</option></select></span></div>
             <div class="mcrow" id="scEsRow"><span>الأسئلة المقالية <small class="muted">(درجاتها)</small></span><select id="scEs"></select></div>
+            <div id="scEsTypes" hidden style="margin-top:6px"></div>
             <div class="muted" id="scFix" style="font-size:12.5px;margin-top:6px"></div>
             <div id="scSum" class="mcsum"></div>
             <button type="button" class="btn sec" id="scPv" style="margin-top:8px"><i class="fas fa-file-lines"></i> معاينة شكل الورقة</button>
@@ -1126,6 +1149,8 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
         <div class="tb-row dlpick"><span>يشمل التنزيل:</span>
           <span id="pickForms"></span>
           <label><input type="checkbox" id="withKey"> نموذج الإجابة</label>
+          <label title="تحويل الصور إلى تدرج رمادي بتباين أعلى ليسهل طباعتها بالأبيض والأسود"><input type="checkbox" id="bwOpt"> صور بالأبيض والأسود (للطباعة)</label>
+          <label class="lnsub" id="lnOptw" hidden title="خيار ثانوي: يحوّل الصور إلى خطوط سوداء بسيطة بدل التدرّج الرمادي (يوفّر الحبر)"><input type="checkbox" id="lnOpt"> بخطوط بسيطة بدل التدرّج</label>
         </div>
         <div class="secnav" id="secNav">
           <button data-go="composition">التعبير</button><button data-go="reading">القراءة</button><button data-go="grammar">القواعد</button><button data-go="vocab">المفردات</button><button data-go="spelling">الإملاء</button><button data-go="coverage">تقرير الشمول</button>
@@ -1175,12 +1200,18 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
 <div class="pv" id="pv">
   <div class="pv-bar">
     <h3><span id="pvTitle">معاينة الملف</span><span class="pc-n" id="pvCount"></span></h3>
+    <div class="pv-opts">
     <label><input type="checkbox" id="pvKey"> نموذج الإجابة</label>
+    <label title="تحويل الصور إلى تدرج رمادي بتباين أعلى ليسهل طباعتها بالأبيض والأسود"><input type="checkbox" id="pvBW"> صور بالأبيض والأسود</label>
+    <label class="lnsub" id="pvLNw" hidden title="خيار ثانوي: خطوط سوداء بسيطة بدل التدرّج الرمادي"><input type="checkbox" id="pvLN"> بخطوط بسيطة</label>
     <label>الصفحات <select id="pvPages"><option value="0">تلقائي</option><option value="1">١</option><option value="2">٢</option><option value="3">٣</option><option value="4">٤</option></select></label>
+    </div>
+    <div class="pv-act">
     <button class="btn" id="pvPdf"><i class="fas fa-file-pdf"></i> PDF</button>
     <button class="btn sec" id="pvDoc"><i class="fas fa-file-word"></i> Word</button>
     <button class="btn sec" id="pvCopy"><i class="fas fa-copy"></i> نسخ</button>
     <button class="btn sec" id="pvClose"><i class="fas fa-arrow-right"></i> رجوع للتحرير</button>
+    </div>
   </div>
   <div class="pv-body" id="pvBody"></div>
 </div>
@@ -1315,7 +1346,7 @@ function authUI() {
   });
 }
 sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN' && $('app').hidden) gate(); if (ev === 'SIGNED_OUT') { $('app').hidden = true; $('signOut').hidden = true; $('fbOpen').hidden = true; authUI(); } });
-document.addEventListener('click', async (e) => { if (e.target.closest('#signOut')) { lsFlag(OUT_KEY, true); lsFlag(VIA_KEY, false); await sb.auth.signOut({ scope: 'local' }); } });
+document.addEventListener('click', async (e) => { if (e.target.closest('#signOut')) { lsFlag(OUT_KEY, true); lsFlag(VIA_KEY, false); try { localStorage.removeItem(DRAFT_KEY); } catch {} await sb.auth.signOut({ scope: 'local' }); } });
 
 // ===== رأيك: تقييم المستخدم لمحك =====
 const FB_STARS = ['ease_of_use', 'question_quality', 'spec_alignment', 'layout_print', 'answer_key', 'speed'];
@@ -1704,7 +1735,9 @@ const SCW = { per: { mc: 1, tf: 1 }, pprim: { mc: 1, tf: 1 }, auto: { mc: 1, tf:
 const SCWcur = () => SCW[scMode()] || SCW.per;
 const scWof = (p) => { const w = (p && p.swt) || SCW[scModeOf(p.subject, p.sgrade, perOf(p), p.stmpl)] || {}; return { mc: [0.5, 1, 2].includes(+w.mc) ? +w.mc : 1, tf: [0.5, 1, 2].includes(+w.tf) ? +w.tf : 1 }; };
 const SC_FIX = { per: 4, pprim: 9, auto: 10 }; const SC_TOT = { per: 20, pprim: 20, auto: 40 };
-const SC_PREF = { compare: ['ت', 'س'], explain: ['س', 'ت'], define: ['م', 'ت'], calc: ['ت', 'س'] };
+const SC_PREF = { compare: ['ت', 'س'], explain: ['س', 'ت'], define: ['م', 'ت'], calc: ['ت', 'س'], analyze: ['س', 'ت'], discuss: ['س', 'ت'] };
+const SCET = { per: [], auto: [] }; // نوع كل فقرة مقالية يحدده المعلم (يتجاوز الافتراضي)
+const scEtOf = (p) => { const md = scModeOf(p.subject, p.sgrade, perOf(p), p.stmpl); return Array.isArray(p.sset) && p.sset.length ? p.sset : (SCET[md] || []); };
 const scModeOf = (subj, g, per, tm) => (subj === 'sc' ? (/^[gp]/.test(g || '') ? (per ? 'pprim' : '') : per ? 'per' : (tm || 'auto') === 'auto' ? 'auto' : '') : '');
 const scMode = () => scModeOf(document.querySelector('#subj .on')?.dataset.v, $('sgrade') ? $('sgrade').value : '', document.querySelector('#ptype .on')?.dataset.v, document.querySelector('#stmpl .on')?.dataset.v);
 const SCcur = () => SCS[scMode()] || SCS.per;
@@ -1716,7 +1749,7 @@ function prefs() {
     diff: document.querySelector('#diff .on')?.dataset.v || 'medium', cmode: document.querySelector('#cmode .on')?.dataset.v || 'guided',
     tmpl: ((v) => (v === 'autoL' ? 'auto' : v))(document.querySelector('#tmpl .on')?.dataset.v || 'ministry'), bigHead: document.querySelector('#tmpl .on')?.dataset.v === 'autoL', gcount: +(document.querySelector('#gcount .on')?.dataset.v || 9),
     forms: ['A', ...['B', 'C', 'D'].filter((l) => $('f' + l)?.checked)], twoForms: !!$('fB')?.checked, gender: document.querySelector('#gender .on')?.dataset.v || 'm', gman: !!($('gender') && $('gender').dataset.man === '1'),
-    period: document.querySelector('#ptype .on')?.dataset.v || '', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), acm: ACS[acKeyDom()] ? { ...ACS[acKeyDom()] } : null, acw: ACW[acKeyDom()] ? { ...ACW[acKeyDom()] } : null, eg: ECS.g, es: ECS.s, ev: ECS.v, er: ECS.r, ew: ECS.w ? 1 : 0, ewt: { ...ECS.wt }, mmc: MCcur().mc, mtf: MCcur().tf, mess: MCcur().es, mwt: { ...MCWcur() }, smc: SCcur().mc, swt: { ...SCWcur() }, stf2: SCcur().tf, ses: SCcur().es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sdiag: !$('sdiag') || $('sdiag').checked, spic: !$('spic') || $('spic').checked, model: document.querySelector('#amodel .on')?.dataset.v || 'A',
+    period: document.querySelector('#ptype .on')?.dataset.v || '', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), acm: ACS[acKeyDom()] ? { ...ACS[acKeyDom()] } : null, acw: ACW[acKeyDom()] ? { ...ACW[acKeyDom()] } : null, eg: ECS.g, es: ECS.s, ev: ECS.v, er: ECS.r, ew: ECS.w ? 1 : 0, ewt: { ...ECS.wt }, alsk: arSkipNow(), mmc: MCcur().mc, mtf: MCcur().tf, mess: MCcur().es, mwt: { ...MCWcur() }, smc: SCcur().mc, swt: { ...SCWcur() }, sset: [...(SCET[scMode()] || [])], stf2: SCcur().tf, ses: SCcur().es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sdiag: !$('sdiag') || $('sdiag').checked, spic: !$('spic') || $('spic').checked, model: document.querySelector('#amodel .on')?.dataset.v || 'A',
   };
 }
 function termUnits(g, t) { const b = C[g]; const r = b.terms[t] || b.terms[1]; const [a, z] = r; return b.units.filter((u) => u.u >= a && u.u <= z); }
@@ -1726,20 +1759,28 @@ function renderUnits() {
   const p = prefs(); const box = $('units'); box.innerHTML = '';
   for (const u of termUnits(p.grade, p.term).slice().sort((a, b) => a.u - b.u)) {
     const l = document.createElement('label');
-    l.innerHTML = `<input type="checkbox" checked value="${u.u}"><span class="un">الوحدة ${u.u}</span><bdi dir="ltr">${esc(u.title)}</bdi>`; l.title = u.title;
+    const sk = (lsSkip(`en|${p.grade}|${p.term}`)[u.u]) || [];
+    l.innerHTML = `<input type="checkbox" checked value="${u.u}"><span class="un">الوحدة ${u.u}</span><bdi dir="ltr">${esc(u.title)}</bdi><button type="button" class="lsb-t" data-u="${u.u}">القواعد <span class="lsn"></span> ▾</button>`; l.title = u.title;
     box.appendChild(l);
+    const pn = document.createElement('div'); pn.className = 'lsp'; pn.hidden = true; pn.dataset.u = u.u;
+    pn.innerHTML = `<button type="button" class="lsx all" data-u="${u.u}">كل النقاط</button>` + u.grammar.map((g, gi) => `<button type="button" class="lsx${sk.includes(gi) ? '' : ' on'}" data-u="${u.u}" data-gi="${gi}"><bdi>${esc(g)}</bdi></button>`).join('');
+    box.appendChild(pn);
   }
   perApply('units', termUnits(p.grade, p.term).slice().sort((a, b) => a.u - b.u).map(() => 1));
-  unitsUI();
+  unitsUI(); enLsCount();
 }
 function unitsUI() {
   const all = [...document.querySelectorAll('#units input')]; const on = all.filter((x) => x.checked).length;
   $('uCount').textContent = `(${on} من ${all.length})`;
   $('uAll').textContent = on === all.length ? 'إلغاء الكل' : 'تحديد الكل';
 }
+function enLsCount() {
+  document.querySelectorAll('#units .lsp').forEach((pn) => { const all = pn.querySelectorAll('.lsx[data-gi]'); const on = pn.querySelectorAll('.lsx.on[data-gi]'); const t = document.querySelector(`#units .lsb-t[data-u="${pn.dataset.u}"] .lsn`); if (t) t.textContent = on.length === all.length ? '(الكل)' : `(${ARD(on.length)} من ${ARD(all.length)})`; });
+}
 function selectedUnits() {
-  const p = prefs(); const ids = [...document.querySelectorAll('#units input:checked')].map((i) => +i.value);
-  return C[p.grade].units.filter((u) => ids.includes(u.u));
+  const p = prefs(); const ids = [...document.querySelectorAll('#units input:checked')].map((i) => +i.value); const sk = lsSkip(`en|${p.grade}|${p.term}`);
+  // نقاط القواعد غير المختارة تُستبعد (نقطة واحدة على الأقل تبقى دائماً)
+  return C[p.grade].units.filter((u) => ids.includes(u.u)).map((u) => { const off = sk[u.u] || []; if (!off.length) return u; const g = u.grammar.filter((_, gi) => !off.includes(gi)); return g.length ? { ...u, grammar: g } : u; });
 }
 // ===================== الكليشة (صفحة غلاف) =====================
 const COV_K = 'enjaz_cover_v1'; const COV_SEL_K = 'enjaz_cover_sel_v2';
@@ -1960,6 +2001,9 @@ function scntUI() {
   $('scEsRow').hidden = esOpts.length < 2;
   const sel = $('scEs'); const sig = esOpts.join(',');
   if (sel.dataset.sig !== sig) { sel.dataset.sig = sig; sel.innerHTML = esOpts.map((v) => `<option value="${v}">${v === 0 ? 'بدون مقالي' : v === 2 ? 'درجتان' : ARD(v) + ' درجات (' + SC_ES[md][v].map((x) => ARD(x[1])).join(' + ') + ')'}</option>`).join(''); }
+  { const slots = SC_ES[md][C.es] || []; const bx = $('scEsTypes'); const cur = SCET[md] || (SCET[md] = []); bx.hidden = !slots.length;
+    const OPT = [['compare', 'قارن'], ['explain', 'علّل / فسّر'], ['define', 'عرّف'], ['calc', 'مسألة'], ['analyze', 'حلّل'], ['discuss', 'ناقش']];
+    bx.innerHTML = slots.length ? `<div class="muted" style="font-size:12.5px;margin-bottom:4px">نوع كل فقرة مقالية (يمكنك تغييره):</div>` + slots.map(([f, mk], i) => `<div class="mcrow"><span>الفقرة ${ARD(i + 1)} <small class="muted">(${ARD(mk)} ${mk === 1 ? 'درجة' : 'درجات'})</small></span><select data-et="${i}">${OPT.map(([v, t]) => `<option value="${v}"${(SC_PREF[cur[i]] ? cur[i] : f) === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`).join('') : ''; }
   $('scV_mc').textContent = ARD(C.mc); $('scV_tf').textContent = ARD(C.tf); sel.value = String(C.es); const W = SCWcur(); for (const k of ['mc', 'tf']) { const ws = box.querySelector(`[data-wt="${k}"]`); if (ws) ws.value = String(W[k]); }
   $('scFix').textContent = `جزء ثابت في النموذج: ${ARD(F)} درجات (${md === 'pprim' ? 'توصيل ٤ ومصطلحات ٥' : md === 'per' ? 'رسم علمي أو توصيل' : 'توصيل ٥ ورسم أو مصطلحات ٥'}).`;
   const sum = C.mc * W.mc + C.tf * W.tf + C.es + F; const el = $('scSum'); const odd = (C.mc * W.mc) % 1 || (C.tf * W.tf) % 1; const ok = sum === T && !odd; const d = Math.abs(T - sum);
@@ -1970,7 +2014,8 @@ function scntInit() {
   const box = $('scnt'); if (!box) return;
   box.addEventListener('click', (e) => { const b = e.target.closest('.mcst button'); if (!b) return; const C = SCcur(); const k = b.dataset.k; const w = SCWcur()[k]; const st = w === 0.5 ? 2 : 1; C[k] = Math.max(0, Math.min(Math.round(SC_TOT[scMode()] / w), C[k] + (+b.dataset.d) * st)); savePrefs(); });
   box.addEventListener('change', (e) => { const ws = e.target.closest('[data-wt]'); if (!ws) return; const C = SCcur(); const k = ws.dataset.wt; SCWcur()[k] = +ws.value; if (+ws.value === 0.5 && C[k] % 2) C[k] += 1; savePrefs(); });
-  $('scEs').onchange = () => { SCcur().es = +$('scEs').value; savePrefs(); };
+  $('scEs').onchange = () => { SCcur().es = +$('scEs').value; SCET[scMode()] = []; savePrefs(); };
+  $('scEsTypes').addEventListener('change', (e) => { const sl = e.target.closest('[data-et]'); if (!sl) return; const md = scMode(); const slots = SC_ES[md][SCcur().es] || []; const cur = SCET[md] || (SCET[md] = []); slots.forEach(([f], i) => { if (!SC_PREF[cur[i]]) cur[i] = f; }); cur[+sl.dataset.et] = sl.value; savePrefs(); });
   $('scPv').onclick = scPreviewModal; setTimeout(scntUI, 0);
   for (const id of ['subjSel', 'sgrade', 'ptype', 'stmpl']) $(id)?.addEventListener('click', () => setTimeout(scntUI, 0));
   for (const id of ['subjSel', 'sgrade']) $(id)?.addEventListener('change', () => setTimeout(scntUI, 0));
@@ -2142,7 +2187,21 @@ function initUI() {
   $('stmpl').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('stmpl').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); savePrefs(); subjUI(); });
   if (sp.model) document.querySelectorAll('#amodel button').forEach((b) => b.classList.toggle('on', b.dataset.v === sp.model));
   $('amodel').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('amodel').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); if (b.dataset.v === 'C' && !coverOn()) { CV.sel = 'b2'; saveCV(); covUI(); } savePrefs(); });
+  $('units').addEventListener('click', (e) => {
+    const t = e.target.closest('.lsb-t'); if (t) { e.preventDefault(); const pn = document.querySelector(`#units .lsp[data-u="${t.dataset.u}"]`); if (pn) pn.hidden = !pn.hidden; return; }
+    const b = e.target.closest('.lsx'); if (!b) return; const pn = b.closest('.lsp'); const p = prefs();
+    if (b.classList.contains('all')) pn.querySelectorAll('.lsx[data-gi]').forEach((x) => x.classList.add('on'));
+    else { const left = pn.querySelectorAll('.lsx.on[data-gi]').length; if (b.classList.contains('on') && left <= 1) { toast('اترك نقطة قواعد واحدة على الأقل في الوحدة.'); return; } b.classList.toggle('on'); }
+    lsSave(pn.dataset.u, [...pn.querySelectorAll('.lsx[data-gi]:not(.on)')].map((x) => +x.dataset.gi), `en|${p.grade}|${p.term}`); enLsCount();
+  });
   $('mchs').addEventListener('change', mchsUI);
+  $('mchs').addEventListener('click', (e) => {
+    const t = e.target.closest('.lsb-t'); if (t) { e.preventDefault(); const pn = document.querySelector(`#mchs .lsp[data-ch="${t.dataset.ch}"]`); if (pn) pn.hidden = !pn.hidden; return; }
+    const b = e.target.closest('.lsx'); if (!b) return; const ch = b.dataset.ch; const pn = b.closest('.lsp');
+    if (b.classList.contains('all')) pn.querySelectorAll('.lsx[data-li]').forEach((x) => x.classList.add('on')); else b.classList.toggle('on');
+    const off = [...pn.querySelectorAll('.lsx[data-li]:not(.on)')].map((x) => +x.dataset.li); lsSave(ch, off); lsCount();
+    const inp = document.querySelector(`#mchs input[value="${ch}"]`); if (inp && off.length >= pn.querySelectorAll('.lsx[data-li]').length) { toast('اخترتَ عدم تضمين أي درس من هذا الفصل، فسيُستبعد.'); }
+  });
   $('mAll').onclick = () => { const all = [...document.querySelectorAll('#mchs input')]; const v = !all.every((x) => x.checked); all.forEach((x) => { x.checked = v; }); mchsUI(); };
   { const st = document.createElement('style'); st.textContent = MATH_SHEET_CSS; document.head.appendChild(st); }
   { const fs = Array.isArray(sp.forms) ? sp.forms : sp.twoForms ? ['A', 'B'] : ['A']; ['B', 'C', 'D'].forEach((l) => { $('f' + l).checked = fs.includes(l); $('f' + l).onchange = savePrefs; }); }
@@ -2152,11 +2211,16 @@ function initUI() {
   genderAuto();
   $('diff').innerHTML = LEVELS.map(([v, n], i) => `<button data-v="${v}"${v === 'medium' ? ' class="on"' : ''}><span class="bars">${[0, 1, 2, 3, 4, 5].map((j) => `<i class="${j <= i ? 'f' : ''}" style="height:${4 + j * 2}px"></i>`).join('')}</span>${n}</button>`).join('');
   if (sp.mmc != null) { const md = mcModeOf(sp.subject, sp.mgrade, perOf(sp), sp.mtmpl); const c = MCS[md]; if (c && sp.mmc >= 1 && sp.mtf >= 0 && Object.prototype.hasOwnProperty.call(MC_ES[md], sp.mess)) { c.mc = +sp.mmc; c.tf = +sp.mtf; c.es = +sp.mess; if (sp.mwt && MCW[md]) { for (const k of ['mc', 'tf']) if ([0.5, 1, 2].includes(+sp.mwt[k])) MCW[md][k] = +sp.mwt[k]; } } }
-  mcntInit(); scntInit(); ecntInit(); acntInit();
+  mcntInit(); scntInit(); ecntInit(); acntInit(); arLsInit();
+  { const sync = (v) => { try { localStorage.setItem(BW_K, v ? '1' : '0'); } catch {} $('bwOpt').checked = v; $('pvBW').checked = v; if (!v) { try { localStorage.setItem(LN_K, '0'); } catch {} } lnUI(); try { MIMG.clear(); GPNG.clear(); SCPNG.clear(); BWC.clear(); } catch {} };
+    const lnUI = () => { const l = lnOn(); $('lnOpt').checked = l; $('pvLN').checked = l; $('lnOptw').hidden = $('pvLNw').hidden = !bwOn(); };
+    const syncLn = (v) => { try { localStorage.setItem(LN_K, v ? '1' : '0'); } catch {} if (v && !bwOn()) sync(true); else { lnUI(); try { MIMG.clear(); GPNG.clear(); SCPNG.clear(); BWC.clear(); } catch {} } };
+    sync(bwOn()); $('bwOpt').onchange = () => sync($('bwOpt').checked); $('pvBW').onchange = () => { sync($('pvBW').checked); renderPreview(); };
+    $('lnOpt').onchange = () => syncLn($('lnOpt').checked); $('pvLN').onchange = () => { syncLn($('pvLN').checked); renderPreview(); }; }
   if (sp.acw && sp.agrade) { try { ACW[`${sp.agrade}-${sp.term}-${sp.period || 'f'}`] = { ...sp.acw }; } catch {} }
   if (sp.acm && sp.agrade) { try { ACS[`${sp.agrade}-${sp.term}-${sp.period || 'f'}`] = { ...sp.acm }; } catch {} }
   if (sp.eg != null && sp.ew != null) { for (const k of ['g', 's', 'v', 'r']) { const v = +sp['e' + k]; if (v >= 0 && v <= EC_MAX[k]) ECS[k] = v; } ECS.w = sp.ew ? 1 : 0; if (sp.ewt) for (const k of ['g', 's', 'v', 'r']) if ([0.5, 1, 2].includes(+sp.ewt[k])) ECS.wt[k] = +sp.ewt[k]; }
-  if (sp.smc != null) { const md = scModeOf(sp.subject, sp.sgrade, perOf(sp), sp.stmpl); const c = SCS[md]; if (c && sp.smc >= 0 && sp.stf2 >= 0 && Object.prototype.hasOwnProperty.call(SC_ES[md], sp.ses)) { c.mc = +sp.smc; c.tf = +sp.stf2; c.es = +sp.ses; if (sp.swt && SCW[md]) { for (const k of ['mc', 'tf']) if ([0.5, 1, 2].includes(+sp.swt[k])) SCW[md][k] = +sp.swt[k]; } } }
+  if (sp.smc != null) { const md = scModeOf(sp.subject, sp.sgrade, perOf(sp), sp.stmpl); const c = SCS[md]; if (c && sp.smc >= 0 && sp.stf2 >= 0 && Object.prototype.hasOwnProperty.call(SC_ES[md], sp.ses)) { c.mc = +sp.smc; c.tf = +sp.stf2; c.es = +sp.ses; if (Array.isArray(sp.sset) && SCET[md]) SCET[md] = sp.sset.filter((x) => SC_PREF[x]).length === sp.sset.length ? [...sp.sset] : []; if (sp.swt && SCW[md]) { for (const k of ['mc', 'tf']) if ([0.5, 1, 2].includes(+sp.swt[k])) SCW[md][k] = +sp.swt[k]; } } }
   for (const id of ['diff', 'cmode', 'tmpl', 'gcount', 'mgraphs', 'mtmpl']) {
     const v = id === 'tmpl' && sp.bigHead && sp.tmpl === 'auto' ? 'autoL' : sp[id] != null ? String(sp[id]) : '';
     if (v) document.querySelectorAll('#' + id + ' button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
@@ -2551,7 +2615,7 @@ async function regen(section, idx) {
   if (isPEnF(EXAM)) return peRegen(section, idx);
   const p = EXAM.meta; const units = C[p.grade].units.filter((u) => p.units.includes(u.u));
   const host = idx != null ? document.querySelector(`.it[data-sec="${section}"][data-i="${idx}"], .pc[data-i="${idx}"]`) : $('sec-' + section);
-  host?.classList.add('busy');
+  rgBusy(host);
   try {
     const f = section === 'grammar' ? normGrammar : section === 'vocab' ? normVocab : normSpell;
     if (section === 'reading' || section === 'composition') {
@@ -2590,12 +2654,12 @@ async function regen(section, idx) {
 const inp = (path, val, ph = '', cls = 'en') => `<input type="text" class="${cls}" data-p="${path}" value="${esc(val)}" placeholder="${esc(ph)}">`;
 const area = (path, val, rows = 3) => `<textarea class="en" rows="${rows}" data-p="${path}">${esc(val)}</textarea>`;
 const tagOf = (it) => it && it.unit ? `<span class="tag" title="${esc(it.target)}"><b>U${it.unit}</b> · ${esc(it.target)}${it.why ? `<em class="why">${esc(it.why)}</em>` : ''}</span>` : '<span></span>';
-const rbtn = (sec, i) => `<button class="iconbtn" data-regen="${sec}"${i != null ? ` data-i="${i}"` : ''} title="إعادة توليد">↻</button>`;
+const rbtn = (sec, i) => `<button class="iconbtn" data-regen="${sec}"${i != null ? ` data-i="${i}"` : ''} title="إعادة توليد (استبدال السؤال بآخر)">↻</button>${i != null && qCanEdit(sec) ? `<button class="iconbtn" data-qdel="${sec}" data-i="${i}" title="حذف السؤال"><i class="fas fa-trash"></i></button>` : ''}`;
 function optsHTML(path, it, uid) {
   return `<div class="opts">${it.options.map((o, j) => `<label class="opt${it.ans === j ? ' ok' : ''}"><input type="radio" name="${uid}" data-ans="${path}" value="${j}"${it.ans === j ? ' checked' : ''} title="الإجابة الصحيحة"><input type="text" data-p="${path}.options.${j}" value="${esc(o)}"></label>`).join('')}</div>`;
 }
 function secCard(id, title, mark, inner) {
-  return `<div class="card" id="sec-${id}"><h2><span>${title}</span><span class="row" style="gap:6px"><span class="mk">${mark} درجات</span><button class="btn sec sm" data-regen="${id}">↻ القسم</button></span></h2>${inner}</div>`;
+  return `<div class="card" id="sec-${id}"><h2><span>${title}</span><span class="row" style="gap:6px"><span class="mk">${mark} درجات</span>${qCanEdit(id) ? `<button class="btn sec sm" data-qadd="${id}">＋ سؤال</button>` : ''}<button class="btn sec sm" data-regen="${id}">↻ القسم</button></span></h2>${inner}</div>`;
 }
 const UP_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.8"/><path d="M21 15l-5-5L5 21"/></svg>';
 
@@ -2643,9 +2707,9 @@ const patAll = (force) => FORMS.forEach((f) => patApply(f, force));
 function renderEditor() {
   if (!EXAM) return;
   patApply(EXAM);
-  if (isArF(EXAM)) return arEditor();
-  if (isScF(EXAM)) return scEditor();
-  if (isMathF(EXAM)) { $('secNav').innerHTML = '<button data-go="mcq">الاختيار من متعدد</button>' + ((EXAM.mt || []).length ? '<button data-go="mt">التوصيل</button>' : '') + '<button data-go="tf">صح وخطأ</button><button data-go="essay">المقالي</button><button data-go="coverage">جدول المواصفات</button>'; mathEditor(); return; }
+  if (isArF(EXAM)) { arEditor(); qTotBanner(); return; }
+  if (isScF(EXAM)) { scEditor(); qTotBanner(); return; }
+  if (isMathF(EXAM)) { $('secNav').innerHTML = '<button data-go="mcq">الاختيار من متعدد</button>' + ((EXAM.mt || []).length ? '<button data-go="mt">التوصيل</button>' : '') + '<button data-go="tf">صح وخطأ</button><button data-go="essay">المقالي</button><button data-go="coverage">جدول المواصفات</button>'; mathEditor(); qTotBanner(); return; }
   if (isPEnF(EXAM)) return peEditor();
   if (ENG_NAV && $('secNav').innerHTML !== ENG_NAV) $('secNav').innerHTML = ENG_NAV;
   let h = '';
@@ -2679,7 +2743,7 @@ function renderEditor() {
   let gi = '';
   if (!EXAM.grammar.length) gi = '<div class="muted">لم يُولَّد — اضغط «↻ القسم».</div>';
   else {
-    gi += `<div class="sub">${isAuto() ? `اختيار من متعدد (${EXAM.grammar.length === 18 ? '½' : 'درجة'} لكل فقرة)` : 'أ) اختيار من متعدد (½ لكل فقرة)'}</div>`;
+    gi += `<div class="sub">${isAuto() ? `اختيار من متعدد (${((EXAM.cnt0 && EXAM.cnt0.grammar) || EXAM.grammar.length) === 18 ? '½' : 'درجة'} لكل فقرة)` : 'أ) اختيار من متعدد (½ لكل فقرة)'}</div>`;
     EXAM.grammar.forEach((it, i) => { if (it.kind === 'mcq') gi += `<div class="it${it.warn ? ' warn' : ''}" data-sec="grammar" data-i="${i}"><div class="it-h">${tagOf(it)}${rbtn('grammar', i)}</div>${inp(`grammar.${i}.stem`, it.stem)}${optsHTML(`grammar.${i}`, it, 'g' + i)}</div>`; });
     if (EXAM.grammar.some((x) => x.kind === 'do')) gi += '<div class="sub">ب) افعل كما هو مطلوب (درجة لكل فقرة)</div>';
     EXAM.grammar.forEach((it, i) => { if (it.kind === 'do') gi += `<div class="it${it.warn ? ' warn' : ''}" data-sec="grammar" data-i="${i}"><div class="it-h">${tagOf(it)}${rbtn('grammar', i)}</div><div class="two"><div>${inp(`grammar.${i}.sentence`, it.sentence, 'Sentence')}</div><div>${inp(`grammar.${i}.instruction`, it.instruction, 'Instruction')}</div></div><div style="margin-top:6px"><span class="muted">الإجابة:</span> ${inp(`grammar.${i}.answer`, it.answer)}</div></div>`; });
@@ -2719,7 +2783,7 @@ function renderEditor() {
   h += secCard('spelling', 'السؤال الخامس — الإملاء', 5, si);
 
   $('edBody').innerHTML = h;
-  renderCoverage();
+  renderCoverage(); qTotBanner();
 }
 
 // ===================== تقرير الشمول =====================
@@ -2780,6 +2844,8 @@ document.addEventListener('change', (e) => {
   }
 });
 document.addEventListener('click', (e) => {
+  const qd = e.target.closest('[data-qdel]'); if (qd) { qDel(qd.dataset.qdel, +qd.dataset.i); return; }
+  const qa = e.target.closest('[data-qadd]'); if (qa) { qAdd(qa.dataset.qadd); return; }
   const rg = e.target.closest('[data-regen]');
   if (rg) { regen(rg.dataset.regen, rg.dataset.i != null ? +rg.dataset.i : null); return; }
   const tf = e.target.closest('[data-tf] button');
@@ -3107,7 +3173,101 @@ function autoBody(ka) {
 
 
 // ===================== Word =====================
-function b64u8(dataUrl) { const bin = atob(dataUrl.split(',')[1]); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; }
+// ----- صور بالأبيض والأسود للطباعة: تدرج رمادي مع رفع التباين (يشمل المعاينة وPDF وWord) -----
+const BW_K = 'enjaz_bw'; const LN_K = 'enjaz_ln'; const BWC = new Map();
+const lnOn = () => { try { return bwOn() && localStorage.getItem(LN_K) === '1'; } catch { return false; } };
+// تحويل صورة إلى رسم خطي بسيط: تنعيم ← حواف (سوبل على القنوات) ← عتبتان مع ربط ← حذف البقع الصغيرة ← تثخين
+function laRun(im, opt) {
+  opt = Object.assign({ maxW: 640, detail: 0.5, thick: 1 }, opt || {});
+  const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height; const sc = Math.min(1, opt.maxW / iw); const w = Math.max(8, Math.round(iw * sc)); const h = Math.max(8, Math.round(ih * sc));
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(im, 0, 0, w, h);
+  const src = cx.getImageData(0, 0, w, h).data; const n = w * h;
+  // قنوات R,G,B,L مُنعَّمة بتمويه صندوقي مرتين (≈ غاوسي)
+  const ch = [0, 1, 2].map((c) => { const a = new Float32Array(n); for (let i = 0; i < n; i++) a[i] = src[i * 4 + c]; return a; });
+  const blur = (a, r) => { const t = new Float32Array(n), o = new Float32Array(n); const k = 2 * r + 1;
+    for (let y = 0; y < h; y++) { let s = 0; for (let x = -r; x <= r; x++) s += a[y * w + Math.min(w - 1, Math.max(0, x))]; for (let x = 0; x < w; x++) { t[y * w + x] = s / k; s += a[y * w + Math.min(w - 1, x + r + 1)] - a[y * w + Math.max(0, x - r)]; } }
+    for (let x = 0; x < w; x++) { let s = 0; for (let y = -r; y <= r; y++) s += t[Math.min(h - 1, Math.max(0, y)) * w + x]; for (let y = 0; y < h; y++) { o[y * w + x] = s / k; s += t[Math.min(h - 1, y + r + 1) * w + x] - t[Math.max(0, y - r) * w + x]; } } return o; };
+  const sm = ch.map((a) => blur(blur(a, 1), 1));
+  const mag = new Float32Array(n); const GX = new Float32Array(n), GY = new Float32Array(n);
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { let m = 0; const i = y * w + x;
+    for (let c = 0; c < 3; c++) { const a = sm[c]; const gx = -a[i - w - 1] + a[i - w + 1] - 2 * a[i - 1] + 2 * a[i + 1] - a[i + w - 1] + a[i + w + 1]; const gy = -a[i - w - 1] - 2 * a[i - w] - a[i - w + 1] + a[i + w - 1] + 2 * a[i + w] + a[i + w + 1]; const g = Math.hypot(gx, gy); if (g > m) { m = g; GX[i] = gx; GY[i] = gy; } }
+    mag[i] = m; }
+  // إبقاء قمم الحواف فقط (خط رفيع نظيف)
+  const nm = new Float32Array(n);
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; const m = mag[i]; if (!m) continue; const ax = Math.abs(GX[i]), ay = Math.abs(GY[i]); let a, b;
+    if (ay <= ax * 0.4142) { a = mag[i - 1]; b = mag[i + 1]; } else if (ay >= ax * 2.4142) { a = mag[i - w]; b = mag[i + w]; } else if (GX[i] * GY[i] > 0) { a = mag[i - w - 1]; b = mag[i + w + 1]; } else { a = mag[i - w + 1]; b = mag[i + w - 1]; }
+    if (m >= a && m >= b) nm[i] = m; }
+  mag.set(nm);
+  // تطبيع بالمئين ٩٨
+  const nz = Float32Array.from(mag).filter((v) => v > 0).sort(); const p98 = nz[Math.floor(nz.length * 0.95)] || 1;
+  const hi = p98 * (0.55 - 0.35 * opt.detail), lo = hi * 0.4; // detail أعلى ← عتبة أقل ← تفاصيل أكثر
+  const st = new Uint8Array(n); const stack = [];
+  for (let i = 0; i < n; i++) if (mag[i] >= hi) { st[i] = 2; stack.push(i); }
+  while (stack.length) { const i = stack.pop(); const x = i % w, y = (i / w) | 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue; const j = yy * w + xx; if (!st[j] && mag[j] >= lo) { st[j] = 2; stack.push(j); } } }
+  // حذف المكوّنات الصغيرة (بقع)
+  const minSz = Math.round(n * (0.0009 - 0.0006 * opt.detail)); const lab = new Int32Array(n); let L = 0; const keep = new Uint8Array(n);
+  for (let s0 = 0; s0 < n; s0++) { if (st[s0] !== 2 || lab[s0]) continue; L++; const comp = [s0]; lab[s0] = L; for (let k = 0; k < comp.length; k++) { const i = comp[k]; const x = i % w, y = (i / w) | 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue; const j = yy * w + xx; if (st[j] === 2 && !lab[j]) { lab[j] = L; comp.push(j); } } } if (comp.length >= minSz) for (const i of comp) keep[i] = 1; }
+  // تثخين
+  let cur = keep; for (let t = 0; t < opt.thick; t++) { const nx = new Uint8Array(n); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (cur[i]) { nx[i] = 1; continue; } if ((x > 0 && cur[i - 1]) || (x < w - 1 && cur[i + 1]) || (y > 0 && cur[i - w]) || (y < h - 1 && cur[i + w])) nx[i] = 1; } cur = nx; }
+  const out = document.createElement('canvas'); out.width = w; out.height = h; const ox = out.getContext('2d'); const od = ox.createImageData(w, h);
+  for (let i = 0; i < n; i++) { const v = cur[i] ? 0 : 255; od.data[i * 4] = od.data[i * 4 + 1] = od.data[i * 4 + 2] = v; od.data[i * 4 + 3] = 255; }
+  ox.putImageData(od, 0, 0); return out;
+}
+
+
+const bwOn = () => { try { return localStorage.getItem(BW_K) === '1'; } catch { return false; } };
+const BW_RE = /data:image\/(?:jpeg|jpg|png);base64,[A-Za-z0-9+\/=]+/g;
+async function bwGray(url) {
+  if (BWC.has(url)) return BWC.get(url);
+  const out = await new Promise((res) => {
+    const im = new Image(); im.onload = () => {
+      try {
+        if (lnOn() && url !== LOGO && !(typeof COV_DX !== 'undefined' && COV_DX && url === COV_DX.u)) return res(laRun(im, { maxW: Math.min(900, im.naturalWidth), detail: 0.4, thick: 1 }).toDataURL('image/png'));
+        const w = im.naturalWidth; const h = im.naturalHeight; if (!w || !h) return res(url);
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(im, 0, 0);
+        const d = cx.getImageData(0, 0, w, h); const a = d.data;
+        for (let i = 0; i < a.length; i += 4) { let v = 0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2]; v = (v - 128) * 1.25 + 128 + 6; v = v < 0 ? 0 : v > 255 ? 255 : v; a[i] = a[i + 1] = a[i + 2] = v; }
+        cx.putImageData(d, 0, 0); res(cv.toDataURL('image/jpeg', 0.92));
+      } catch { res(url); }
+    }; im.onerror = () => res(url); im.src = url;
+  });
+  BWC.set(url, out); return out;
+}
+function bwCv(cv) { // تحويل لوحة رسم إلى رمادي (متزامن) عند تفعيل الخيار
+  if (!bwOn()) return cv;
+  try { const cx = cv.getContext('2d'); const d = cx.getImageData(0, 0, cv.width, cv.height); const a = d.data;
+    for (let i = 0; i < a.length; i += 4) { let v = 0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2]; v = (v - 128) * 1.25 + 128 + 6; v = v < 0 ? 0 : v > 255 ? 255 : v; a[i] = a[i + 1] = a[i + 2] = v; }
+    cx.putImageData(d, 0, 0); } catch {}
+  return cv;
+}
+async function bwInSvg(svg) { // الصورة المضمَّنة داخل SVG تُحوَّل (رمادي أو خطوط) قبل الرسم
+  if (!bwOn()) return svg;
+  const urls = [...new Set(String(svg).match(BW_RE) || [])]; for (const u of urls) await bwGray(u);
+  return String(svg).replace(BW_RE, (m) => BWC.get(m) || m);
+}
+async function bwSvg(svg) { // رسم SVG مضمَّن ← صورة رمادية (بدل مرشّح CSS الذي لا تدعمه مكتبة PDF)
+  const m = svg.match(/<svg[^>]*?\swidth="([\d.]+)(?:px)?"[^>]*?\sheight="([\d.]+)(?:px)?"/); if (!m) return svg;
+  const w = +m[1], h = +m[2]; if (!w || !h) return svg;
+  const st = (svg.match(/^<svg[^>]*?\sstyle="([^"]*)"/) || [])[1] || '';
+  let src = await bwInSvg(svg); if (!/xmlns=/.test(src.slice(0, 200))) src = src.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+  const url = await new Promise((res) => { const im = new Image(); im.onload = () => { try { const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h * 2; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height); res(cv.toDataURL('image/png')); } catch { res(null); } }; im.onerror = () => res(null); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src); });
+  return url ? `<img class="bwsvg" src="${url}" width="${w}" height="${h}" style="${st}">` : svg;
+}
+async function bwS(h) { // يحوّل كل صور data: داخل نص HTML
+  if (!bwOn() || !h) return h;
+  h = String(h); { const sv = [...new Set(h.match(/<svg[\s\S]*?<\/svg>/g) || [])]; for (const x of sv) h = h.split(x).join(await bwSvg(x)); }
+  const urls = [...new Set(String(h).match(BW_RE) || [])]; for (const u of urls) await bwGray(u);
+  return String(h).replace(BW_RE, (m) => BWC.get(m) || m);
+}
+async function bwPrep() { // لـ Word: نجهّز نسخ الصور الرمادية مسبقاً ثم يختار b64u8 النسخة الرمادية
+  if (!bwOn() || !EXAM) return;
+  try {
+    const strs = [JSON.stringify(EXAM)]; try { if (COV_DX && COV_DX.u) strs.push(COV_DX.u); } catch {}
+    try { if (isMathF(EXAM)) exportParts().forEach((pt) => strs.push(withForm(pt.f, () => mathBody(pt.ka)))); else strs.push(exportHTML()); } catch {}
+    for (const t of strs) { const urls = [...new Set(String(t).match(BW_RE) || [])]; for (const u of urls) await bwGray(u); }
+  } catch (e) { console.error(e); }
+}
+function b64u8(dataUrl) { if (bwOn() && BWC.has(dataUrl)) dataUrl = BWC.get(dataUrl); const bin = atob(dataUrl.split(',')[1]); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; }
 // أدوات مشتركة: keep=true يربط الفقرة بما بعدها (keepNext) ويمنع انقسامها، فتبقى الفقرة مع خياراتها والعنوان مع ما تحته.
 function docxKit(D, base) {
   const F = 'Arial';
@@ -3434,7 +3594,7 @@ async function exportDOCX() {
   busyBtns(true);
   try {
     if (!window.docx) await loadScript('https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js');
-    const D = gzDocx(await dxLevel()); const auto = isAuto();
+    const D = gzDocx(await dxLevel()); const auto = isAuto(); await bwPrep();
     await preloadDims([LOGO, ...exportForms().flatMap((f) => peItems(f).map((x) => x.img))]);
     const pe = isPEnF(EXAM);
     const build = pe ? peDocx : auto ? autoDocx : ministryDocx;
@@ -3503,9 +3663,9 @@ async function renderPreview(again) {
 }
 async function renderPreview0() {
   const seq = ++PV_SEQ; const body = $('pvBody'); const g = pvGeom();
-  body.innerHTML = '<div class="pvn" style="margin-top:30px">جارٍ ترتيب الصفحات…</div>'; $('pvCount').textContent = '';
-  const html = isMath() ? `<div class="msheet${isPrim() ? ' prim' : ''}">${paperHTML($('pvKey').checked).replace(/class="pbreak keypage"/g, 'class="keypage"')}</div>` : `<div class="sheet exp${isAuto() ? ' auto' : ''}" dir="ltr">${arabicToImages(paperHTML($('pvKey').checked)).replace(/class="pbreak keypage"/g, 'class="keypage" style="break-before:auto;page-break-before:auto"')}</div>`;
-  const N = PGN;
+  body.innerHTML = '<div class="pvn" style="margin-top:30px">جارٍ ترتيب الصفحات…</div>'; $('pvCount').textContent = ''; $('pvCount').classList.remove('bad');
+  let html = isMath() ? `<div class="msheet${isPrim() ? ' prim' : ''}">${paperHTML($('pvKey').checked).replace(/class="pbreak keypage"/g, 'class="keypage"')}</div>` : `<div class="sheet exp${isAuto() ? ' auto' : ''}" dir="ltr">${arabicToImages(paperHTML($('pvKey').checked)).replace(/class="pbreak keypage"/g, 'class="keypage" style="break-before:auto;page-break-before:auto"')}</div>`;
+  const N = PGN; html = await bwS(html);
   const fit = await pgFit(g, N, async (gz) => {
     const meas = document.createElement('div'); meas.className = 'pvmeasure'; meas.style.width = gz.iw + 'px'; meas.innerHTML = html; pgCmp(meas, gz); document.body.appendChild(meas);
     // لا ننتظر الصور أكثر من ٣ ثوانٍ (بعض متصفحات الجوال لا تُبلغ عن تحميل صور العنصر المخفي فتعلق المعاينة)
@@ -3521,7 +3681,7 @@ async function renderPreview0() {
   if (!fit) return;
   const { n, inner, gz } = fit;
   body.innerHTML = pgPagesHTML(inner, n, g, gz, (i) => (isMath() && !(i === 0 && coverOn()) ? `<div class="pgfr${isPrim() ? ' dbl' : ''}"></div>` : ''));
-  $('pvCount').textContent = (n === 1 ? 'صفحة واحدة' : n === 2 ? 'صفحتان' : n <= 10 ? `${n} صفحات` : `${n} صفحة`) + pgNote(fit, N);
+  $('pvCount').classList.toggle('bad', !!(N && fit && !fit.ok)); $('pvCount').textContent = (n === 1 ? 'صفحة واحدة' : n === 2 ? 'صفحتان' : n <= 10 ? `${n} صفحات` : `${n} صفحة`) + pgNote(fit, N);
   fitPreview();
 }
 function openPreview() {
@@ -3625,7 +3785,8 @@ async function exportPDF() {
   try {
     if (!window.html2pdf) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');
     // فاصل صفحة نموذج الإجابة نضبطه بأنفسنا (مكتبة PDF تضيف صفحة فارغة إذا وقع الفاصل على حد الصفحة تماماً)
-    const html = `<div class="sheet exp${isAuto() ? ' auto' : ''}" dir="ltr">${arabicToImages(exportHTML()).replace(/class="pbreak keypage"/g, 'class="keypage" style="break-before:auto;page-break-before:auto"')}</div>`;
+    let html = `<div class="sheet exp${isAuto() ? ' auto' : ''}" dir="ltr">${arabicToImages(exportHTML()).replace(/class="pbreak keypage"/g, 'class="keypage" style="break-before:auto;page-break-before:auto"')}</div>`;
+    html = await bwS(html);
     const gp = await pgPick(html, PGN);
     const worker = window.html2pdf().set({
       margin: isAuto() ? [6, 7, 6, 7] : [8, 8, 8, 8], filename: fileBase() + '.pdf',
@@ -3896,7 +4057,7 @@ async function runPE(ex, bp, units, avoid, onProg) {
 async function peRegen(section, idx) {
   const p = EXAM.meta; const A = p.tmpl === 'pA' || p.tmpl === 'pC'; const units = C[p.grade].units.filter((u) => p.units.includes(u.u));
   const host = idx != null ? document.querySelector(`.it[data-sec="${section}"][data-i="${idx}"], .pc[data-sec="${section}"][data-i="${idx}"]`) : $('sec-' + section);
-  host?.classList.add('busy');
+  rgBusy(host);
   const spec = ({ kind, unit, unitTitle, target, words }) => ({ kind, unit, unitTitle, target, words });
   const keepImg = (n, o) => (o && o.img && !o.lib ? { ...n, img: o.img, lib: false } : n);
   try {
@@ -4879,7 +5040,8 @@ const acwCur = () => { const k = acKeyDom(); return (ACW[k] = ACW[k] || {}); };
 const arWI = (total, w, mk) => (w === 0.5 ? Array.from({ length: total * 2 }, () => mk(0.5)) : w === 2 ? [...Array.from({ length: Math.floor(total / 2) }, () => mk(2)), ...(total % 2 ? [mk(1)] : [])] : Array.from({ length: total }, () => mk(1)));
 const acKeyDom = () => `${$('agrade') ? $('agrade').value : ''}-${$('term') ? $('term').value : ''}-${document.querySelector('#ptype .on')?.dataset.v || 'f'}`;
 const acOn = (p) => !!p && p.subject === 'ar' && !/^p/.test(p.agrade || '') && ['A', 'T'].includes(arModelOf(p));
-const aspecOf = (p) => { const b = aspec0(p); if (!b || !p.acm || !acOn(p)) return b; const comps = {}; for (const c of Object.keys(b.comps)) comps[c] = { ...b.comps[c], mk: c in p.acm ? +p.acm[c] : b.comps[c].mk }; return { ...b, comps }; };
+const aspecOf = (p) => { const b = aspecOf0(p); const sk = p && p.alsk; if (!b || !sk || !Object.keys(sk).length) return b; const comps = {}; for (const c of Object.keys(b.comps)) { const off = sk[c] || []; const ls = b.comps[c].lessons || []; const keep = ls.filter((_, i) => !off.includes(i)); comps[c] = off.length && keep.length ? { ...b.comps[c], lessons: keep } : b.comps[c]; } return { ...b, comps }; };
+const aspecOf0 = (p) => { const b = aspec0(p); if (!b || !p.acm || !acOn(p)) return b; const comps = {}; for (const c of Object.keys(b.comps)) comps[c] = { ...b.comps[c], mk: c in p.acm ? +p.acm[c] : b.comps[c].mk }; return { ...b, comps }; };
 const acSum = (m) => Object.values(m).reduce((a, x) => a + (+x), 0);
 const acCur = () => { const p = prefs(); const b = aspec0({ ...p, acm: null }); if (!b) return null; const k = acKeyDom(); if (!ACS[k]) ACS[k] = Object.fromEntries(Object.keys(b.comps).map((c) => [c, b.comps[c].mk])); return { m: ACS[k], base: b, tot: perTot(p) }; };
 const arSubjName = (g) => (/^m/.test(g) ? 'لغتي الخالدة' : /^g/.test(g) ? 'لغتي الجميلة' : 'لغتي');
@@ -5066,7 +5228,7 @@ function arNorm(raw, spec) {
   if (spec.kind === 'dict') return { ...base, text: arT(r.text), warn: !r.text };
   return base;
 }
-const arBookOf = (p) => AR_BOOK[aspecKey(p)] || null;
+const arBookOf = (p) => { const b = AR_BOOK[aspecKey(p)] || null; const off = ((p && p.alsk) || {}).book || []; if (!b || !off.length) return b; const k = b.filter((_, i) => !off.includes(i)); return k.length ? k : b; };
 function arBookPick(p, avoidT) { const b = arBookOf(p); if (!b) return null; const av = (avoidT || []).map((x) => String(x || '')); const fresh = b.filter((l) => !av.some((a) => a.includes(l.n))); const pool = fresh.length ? fresh : b; return pool[Math.floor(Math.random() * pool.length)]; }
 function arCurr(p) { const b = arBookOf(p); if (!b) return ''; const u = (k) => [...new Set(b.flatMap((l) => l[k]))].join('؛ '); return 'الظواهر اللغوية المدروسة: ' + u('ph') + '. الأساليب والتراكيب المدروسة: ' + u('st') + '.'; }
 function arBookDict(p) { const b = arBookOf(p); if (!b) return null; const s = b.flatMap((l) => l.dict); if (!s.length) return null; const a = shuffle(s.slice()); return a.slice(0, 2).join(' '); }
@@ -5191,7 +5353,7 @@ async function arRegen(section, idx) {
   // section = 'q{qi}p{pi}' ، idx = رقم الفقرة داخل الجزء (أو null للجزء كله)
   const m = /^q(\d+)p(\d+)$/.exec(section); if (!m) return;
   const pt = EXAM.ar.Q[+m[1]].parts[+m[2]]; const p = EXAM.meta;
-  const host = idx != null ? document.querySelector(`.it[data-sec="${section}"][data-i="${idx}"]`) : $('sec-' + section); host?.classList.add('busy');
+  const host = idx != null ? document.querySelector(`.it[data-sec="${section}"][data-i="${idx}"]`) : $('sec-' + section); rgBusy(host);
   try {
     if (pt.items[0] && pt.items[0].local) { pt.items = pt.items.map((x) => ({ ...x, ...p1Local(x.kind, x.n) })); }
     else if (pt.kind === 'read') {
@@ -5566,7 +5728,9 @@ Object.assign(SEC_META, {
   sess: ['الأسئلة المقالية والتطبيقية', 'فسّر · قارن · مسائل · صنّف · رتّب', 'fa-pen-to-square'],
   sreview: ['مراجعة الإجابات', 'حلّ كل فقرة مرة ثانية والتحقق منها', 'fa-magnifying-glass'],
 });
-const SC_FORMN = { explain: 'علّل', compare: 'قارن', calc: 'مسألة', define: 'عرّف', example: 'أمثلة', experiment: 'تجربة' };
+const SC_FORMN = { explain: 'علّل', compare: 'قارن', calc: 'مسألة', define: 'عرّف', example: 'أمثلة', experiment: 'تجربة', analyze: 'حلّل', discuss: 'ناقش' };
+// صيغتا «حلّل» و«ناقش»: تُرسَلان للموجّه في حقل «الزاوية المطلوبة» (يدعمه الموجّه الحالي) فلا يلزم تعديل الدالة
+const SC_FORM_HINT = { analyze: '«حلّل»: موقف أو نتائج أو جدول قصير من الدرس، يُحلَّل بتحديد العناصر والعلاقة بينها ثم الاستنتاج', discuss: '«ناقش»: فكرة أو قضية علمية من الدرس بذكر وجهين أو سببين (فوائد ومخاطر أو سبب وأثر) مع تعليل' };
 const SC_LET = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح'];
 
 // ----- المخطط: الأسئلة وأجزاؤها حسب القالب -----
@@ -5580,7 +5744,7 @@ const scDiagsOf = (p, ch, li) => scLessonPics(p, ch, li).d.filter((d) => SC_PIC.
 const scDiagChs = (p, chs) => (chs || []).map((c, ci) => (c.lessons.some((_, li) => scDiagsOf(p, c.n, li).length) ? ci : -1)).filter((ci) => ci >= 0);
 function scLayout0(p, chs) {
   const t = scTmplOf(p); const prim = t === 'prim';
-  const CM = isScCnt(p) ? { wmc: scWof(p).mc, wtf: scWof(p).tf, mc: +p.smc, tf: +p.stf2, es: ((SC_ES[scModeOf(p.subject, p.sgrade, perOf(p), p.stmpl)] || {})[+p.ses] || []).map(([f, mk]) => ({ kind: 'essay', form: f, mk, pref: SC_PREF[f] })) } : null;
+  const CM = isScCnt(p) ? { wmc: scWof(p).mc, wtf: scWof(p).tf, mc: +p.smc, tf: +p.stf2, es: ((SC_ES[scModeOf(p.subject, p.sgrade, perOf(p), p.stmpl)] || {})[+p.ses] || []).map(([f, mk], i) => { const f2 = (scEtOf(p) || [])[i]; const ff = SC_PREF[f2] ? f2 : f; return { kind: 'essay', form: ff, mk, pref: SC_PREF[ff] }; }) } : null;
   const DIAG = p.sdiag !== false && scDiagChs(p, chs).length ? { kind: 'diag', head: 'اكتب البيانات المشار إليها بالأرقام على الرسم:', items: [{ kind: 'diag', mk: 5, n: 5, pref: ['م'] }] } : null;
   const R = (n, kind, mk, pref, extra = {}) => Array.from({ length: n }, () => ({ kind, mk, pref, ...extra }));
   const shade = t === 'auto' || t === 'ac' ? ' ثم ظلّل الإجابة في ورقة الإجابة' : '';
@@ -5694,7 +5858,7 @@ function scPlacePics(Q, p, chs) {
   }
 }
 const scItems = (f) => (f.sc ? f.sc.Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)) : []);
-const scSpecOut = (it) => ({ kind: it.kind, form: it.form || '', n: it.n || 0, ch: it.ch, chTitle: it.chTitle, lesson: it.lesson, obj: it.obj, lv: it.lv, mk: it.mk, ref: it.ref || '', pic: it.picName || '', angle: it.angle || '' });
+const scSpecOut = (it) => ({ kind: it.kind, form: it.form || '', n: it.n || 0, ch: it.ch, chTitle: it.chTitle, lesson: it.lesson, obj: it.obj, lv: it.lv, mk: it.mk, ref: it.ref || '', pic: it.picName || '', angle: (it.kind === 'essay' && SC_FORM_HINT[it.form]) || it.angle || '' });
 
 // ----- التوليد -----
 async function scCall(section, items, ctx, p) {
@@ -5880,7 +6044,7 @@ async function scRegen(section, idx) {
   const m = /^q(\d+)p(\d+)$/.exec(section); if (!m) return;
   const pt = EXAM.sc.Q[+m[1]].parts[+m[2]]; const p = EXAM.meta;
   if (pt.kind === 'diag') { const s = scSpecOf(p); const chs = s.chapters.filter((c) => p.chs.includes(c.n)); pt.items.forEach((it) => { it.ci = chs.findIndex((c) => c.n === it.ch); scDiagPick(it, p, chs, it.pic); }); saveDraft(); renderEditor(); return; }
-  const host = idx != null ? document.querySelector(`.it[data-sec="${section}"][data-i="${idx}"]`) : $('sec-' + section); host?.classList.add('busy');
+  const host = idx != null ? document.querySelector(`.it[data-sec="${section}"][data-i="${idx}"]`) : $('sec-' + section); rgBusy(host);
   try {
     const which = idx == null ? pt.items.map((_, i) => i) : [idx];
     divAssign(which.map((i) => pt.items[i]), 'sc', p, true);
@@ -5988,7 +6152,7 @@ function scPartHTML(pt, ka) {
       let b = `<div class="ado"><div>${ARD(i + 1)}- ${esc(it.q)} <small>( ${mDeg(it.mk)} )</small></div>`;
       if (it.form === 'compare') b += scCompareHTML(it, ka);
       else if (ka) b += `<div class="mka">${esc(it.answer)}${it.steps && it.steps.length > 1 ? `<br><small>${it.steps.map((x) => `${esc(x.t)} ← ${ARD(x.mk).replace('.', '٫')}`).join(' ؛ ')}</small>` : ''}</div>`;
-      else b += scLines(it.form === 'calc' || it.form === 'experiment' ? 3 : it.mk >= 2 ? 2 : 1);
+      else b += scLines(['calc', 'experiment', 'analyze', 'discuss'].includes(it.form) ? 3 : it.mk >= 2 ? 2 : 1);
       return b + '</div>';
     }).join('');
     case 'classify': { const it = pt.items[0]; if (!it || !it.cats) return '';
@@ -6079,7 +6243,7 @@ function scDocx(D, ka) {
         k.push(P([T(`${ARD(i + 1)}- ${it.q}`), T(`  ( ${mDeg(it.mk)} )`, { size: 22 })], { keep: true, after: 40 }));
         if (it.form === 'compare') { const cols = it.table ? it.table.cols : ['', '']; const rows = it.table ? it.table.rows : [{ aspect: '' }, { aspect: '' }]; k.push(Tb([2700, 4000, 4000], [R(['وجه المقارنة', cols[0], cols[1]].map((x) => B(x, { fill: 'EEEEEE', size: 22 }))), ...rows.map((r) => R([B(r.aspect, { size: 22 }), cell(ka ? r.a : '', { red: true }), cell(ka ? r.b : '', { red: true })], { h: 520 }))])); gap(60); }
         else if (ka) k.push(P([T(it.answer, { red: true, b: true })], { after: 100 }));
-        else for (let j = 0; j < (it.form === 'calc' || it.form === 'experiment' ? 3 : it.mk >= 2 ? 2 : 1); j++) k.push(dots());
+        else for (let j = 0; j < (['calc', 'experiment', 'analyze', 'discuss'].includes(it.form) ? 3 : it.mk >= 2 ? 2 : 1); j++) k.push(dots());
       });
       else if (pt.kind === 'classify') { const it = pt.items[0]; if (it && it.cats) { k.push(P([T(shuffle(it.words.map((x) => x.w)).join('   –   '), { b: true })], { align: CEN, after: 60 })); const cw = Math.floor(W / it.cats.length); k.push(Tb(Array(it.cats.length).fill(cw), [R(it.cats.map((c) => B(c, { fill: 'EEEEEE', size: 22 }))), R(it.cats.map((c) => cell(ka ? it.words.filter((x) => x.cat === c).map((x) => x.w).join('، ') : '', { red: true })), { h: 800 })])); } }
       else if (pt.kind === 'diag') { const it = pt.items[0]; const im = it && SCPNG.get(scDiagSVG(it)); if (im) { k.push(new D.Paragraph({ alignment: CEN, keepNext: true, keepLines: true, children: [new D.ImageRun({ data: im.data, transformation: { width: 560, height: Math.round(560 * im.h / im.w) } })] })); k.push(Tb([W / 2, W / 2], scDiagRows(it).map((r) => R([0, 1].map((x) => { const j = r[x]; return C(P(j == null ? '' : [T(`${ARD(j + 1)}- `, { b: true }), T(ka ? it.names[j] : '..............................', { red: ka, b: ka })], { after: 0 }), { borders: NONE }); }), { h: 460 })))); } }
@@ -6159,7 +6323,7 @@ function subjUI() {
   $('unitsWrap').hidden = rtl; $('mchsWrap').hidden = !(m || sc); $('scWrap').hidden = !sc;
   if (sc) { const pg = scPrimG($('sgrade').value); const tb = $('stmpl'); tb.querySelector('[data-v=prim]').hidden = !pg; tb.querySelector('[data-v=auto]').hidden = pg; tb.querySelector('[data-v=ac]').hidden = pg; tb.querySelector('[data-v=guide]').hidden = pg; const want = pg ? 'prim' : (tb.querySelector('.on:not([hidden])') || {}).dataset?.v || 'auto'; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === want)); $('stfBox').hidden = want !== 'guide'; renderChapters(); }
   $('tmplWrap').hidden = rtl; $('gcountBox').hidden = rtl || prefs().tmpl !== 'auto'; $('cmodeBox').hidden = rtl || prefs().tmpl === 'auto';
-  $('mathHint').hidden = !m; $('arWrap').hidden = !a;
+  $('mathHint').hidden = !m; $('arWrap').hidden = !a; $('alsWrap').hidden = !a; if (a) renderArLessons();
   if (m) renderChapters(); else if (!a && !sc) tmplUI();
   if (a) { const pg = arPrimG($('agrade').value); const mb = $('amodel'); mb.querySelector('[data-v=B]').hidden = pg; mb.querySelector('[data-v=C]').hidden = pg; mb.querySelector('[data-v=T]').hidden = !pg; const tb2 = mb.querySelector('[data-v=T]'); tb2.querySelector('b').textContent = /^p/.test($('agrade').value) ? 'النموذج الثاني' : 'النموذج الثاني — ثلاثة أسئلة'; tb2.querySelector('small').textContent = { p1: 'سؤالان (٢٠ + ٢٠): حروف وصور ومقاطع، ثم الضمائر وأسماء الإشارة والنسخ والإملاء', p2: 'سؤالان (٢٠ + ٢٠): النص والاستخراج والمقاطع، ثم الخط والأساليب والتصنيف والترتيب والإملاء', p3: 'خمسة أسئلة: الفهم ١١ · التراكيب ١٢ · التعبير الكتابي ٥ · الإملاء ٧ · الخط ٥' }[$('agrade').value] || 'فهم المقروء والأسلوب · الظاهرة الإملائية والصنف · الوظيفة النحوية والرسم الكتابي (كنماذج الرابع–السادس)'; const on = mb.querySelector('.on'); if (!on || on.hidden) mb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === 'A')); }
   if (a) { const s2 = aspecOf(prefs()); $('arHint').dataset.na = s2 ? '' : '1'; if (!s2) toast('لا يتوفر جدول مواصفات لهذا الصف والفصل بعد'); }
@@ -6171,6 +6335,26 @@ function subjUI() {
   $('school').placeholder = rtl ? 'مدرسة …' : (C[$('grade').value] && C[$('grade').value].primary ? '... Primary School' : '... Intermediate School');
   $('teacher').placeholder = rtl ? 'اسم المعلم' : "Teacher's name";
 }
+// ----- دروس لغتي: مهارات الأول–الثالث المتوسط (حسب المكوّن) ونصوص الكتاب للابتدائي -----
+function renderArLessons() {
+  const box = $('alBox'); if (!box) return; const p = prefs(); const key = aspecKey(p); const sig = key + '|' + arLsKey();
+  const spec = AR_SPECS[key]; const book = AR_BOOK[key]; const sk = lsSkip(arLsKey());
+  const groups = []; if (spec) Object.keys(spec.comps).forEach((c) => { if (spec.comps[c].lessons.length > 1 && c !== 'hand') groups.push([c, AR_COMP[c], spec.comps[c].lessons.map((L) => L.n)]); });
+  if (book) groups.push(['book', 'نصوص الكتاب', book.map((L) => L.n)]);
+  $('alsWrap').hidden = !groups.length;
+  box.innerHTML = groups.map(([g, t, names]) => `<div class="algt">${esc(t)}</div><div class="lsp" data-g="${g}">${names.map((n, i) => `<button type="button" class="lsx${(sk[g] || []).includes(i) ? '' : ' on'}" data-g="${g}" data-li="${i}"><bdi>${esc(n)}</bdi></button>`).join('')}</div>`).join('');
+  arLsCount();
+}
+function arLsCount() { const all = document.querySelectorAll('#alBox .lsx'); const on = document.querySelectorAll('#alBox .lsx.on'); const c = $('alCount'); if (c) c.textContent = all.length ? `(${ARD(on.length)} من ${ARD(all.length)})` : ''; const a = $('alAll'); if (a) a.textContent = on.length === all.length ? 'إلغاء الكل' : 'تحديد الكل'; }
+function arLsInit() {
+  $('alBox').addEventListener('click', (e) => {
+    const b = e.target.closest('.lsx'); if (!b) return; const g = b.dataset.g; const pn = b.closest('.lsp');
+    if (b.classList.contains('on') && pn.querySelectorAll('.lsx.on').length <= 1) { toast('اترك درساً واحداً على الأقل في كل مجموعة.'); return; }
+    b.classList.toggle('on'); lsSave(g, [...pn.querySelectorAll('.lsx:not(.on)')].map((x) => +x.dataset.li), arLsKey()); arLsCount(); savePrefs();
+  });
+  $('alAll').onclick = () => { const all = document.querySelectorAll('#alBox .lsx'); const allOn = [...all].every((x) => x.classList.contains('on')); document.querySelectorAll('#alBox .lsp').forEach((pn) => { const items = [...pn.querySelectorAll('.lsx')]; items.forEach((x, i) => x.classList.toggle('on', allOn ? i === 0 : true)); lsSave(pn.dataset.g, [...pn.querySelectorAll('.lsx:not(.on)')].map((x) => +x.dataset.li), arLsKey()); }); arLsCount(); savePrefs(); };
+  for (const id of ['agrade', 'term']) $(id)?.addEventListener('change', () => setTimeout(() => { if (prefs().subject === 'ar') renderArLessons(); }, 0));
+}
 function renderChapters() {
   const p = prefs(); const s = p.subject === 'sc' ? scSpecOf(p) : mspecOf(p); const box = $('mchs');
   const mh = $('mathHint'); if (!mh.dataset.orig) mh.dataset.orig = mh.innerHTML;
@@ -6178,7 +6362,9 @@ function renderChapters() {
   else if (mh.dataset.orig && mh.firstChild.nodeValue !== mh.dataset.orig.split('<div')[0]) mh.firstChild.nodeValue = mh.dataset.orig.split('<div')[0];
   mtHint();
   if (!s) { box.innerHTML = '<div class="muted">لا يتوفر جدول مواصفات لهذا الصف والفصل بعد.</div>'; $('mCount').textContent = ''; return; }
-  box.innerHTML = s.chapters.map((c) => `<label title="${esc(c.title)}"><input type="checkbox" checked value="${c.n}"><span class="un">الفصل ${ARD(c.n)}</span><bdi>${esc(c.title)}</bdi><small class="muted">${ARD(c.periods)} حصة · ${ARD(c.lessons.length)} دروس</small></label>`).join('');
+  LSK_KEY = `${s.grade}|${p.term}`; const sk = lsSkip();
+  box.innerHTML = s.chapters.map((c) => `<label title="${esc(c.title)}"><input type="checkbox" checked value="${c.n}"><span class="un">الفصل ${ARD(c.n)}</span><bdi>${esc(c.title)}</bdi><small class="muted">${ARD(c.periods)} حصة · ${ARD(c.lessons.length)} دروس</small><button type="button" class="lsb-t" data-ch="${c.n}">الدروس <span class="lsn"></span> ▾</button></label><div class="lsp" data-ch="${c.n}" hidden><button type="button" class="lsx all" data-ch="${c.n}">كل الدروس</button>${c.lessons.map((L, li) => `<button type="button" class="lsx${(sk[c.n] || []).includes(li) ? '' : ' on'}" data-ch="${c.n}" data-li="${li}"><bdi>${esc(L.name)}</bdi></button>`).join('')}</div>`).join('');
+  lsCount();
   perApply('mchs', s.chapters.map((c) => c.periods));
   // الفترة الثانية في نماذج المعلمين: الثاني المتوسط (التناسب والتشابه + النسبة المئوية)، الثالث المتوسط (الدوال الخطية + المتباينات) — الفصل الأول
   { const per = perOf(p); const fix = { 'm2-1': [3, 4], 'm3-1': [3, 4] }[mspecKey(p)];
@@ -6190,10 +6376,19 @@ function mchsUI() {
   $('mCount').textContent = all.length ? `(${ARD(on)} من ${ARD(all.length)})` : '';
   $('mAll').textContent = on === all.length ? 'إلغاء الكل' : 'تحديد الكل';
 }
+// ----- اختيار دروس محددة داخل الفصل: الدرس غير المختار يُفرَّغ من الأهداف فلا تُسحب منه أسئلة (ترقيم الدروس يبقى كما هو) -----
+let LSK_KEY = '';
+const lsSkip = (key) => ((lsGet('enjaz_lsk') || {})[key || LSK_KEY]) || {};
+function lsSave(ch, list, key) { key = key || LSK_KEY; const all = lsGet('enjaz_lsk') || {}; const cur = all[key] || {}; if (list.length) cur[ch] = list; else delete cur[ch]; all[key] = cur; lsSet('enjaz_lsk', all); }
+const arLsKey = () => `ar|${$('agrade') ? $('agrade').value : ''}-${$('term') ? $('term').value : ''}`;
+function arSkipNow() { try { return lsSkip(arLsKey()); } catch { return {}; } }
+function lsCount() {
+  document.querySelectorAll('#mchs .lsp').forEach((pn) => { const all = pn.querySelectorAll('.lsx[data-li]'); const on = pn.querySelectorAll('.lsx.on[data-li]'); const t = document.querySelector(`#mchs .lsb-t[data-ch="${pn.dataset.ch}"] .lsn`); if (t) t.textContent = on.length === all.length ? '(الكل)' : `(${ARD(on.length)} من ${ARD(all.length)})`; });
+}
 function selectedChapters() {
   const s = prefs().subject === 'sc' ? scSpecOf(prefs()) : mspecOf(prefs()); if (!s) return [];
-  const ids = [...document.querySelectorAll('#mchs input:checked')].map((i) => +i.value);
-  return s.chapters.filter((c) => ids.includes(c.n));
+  const ids = [...document.querySelectorAll('#mchs input:checked')].map((i) => +i.value); const sk = lsSkip();
+  return s.chapters.filter((c) => ids.includes(c.n)).map((c) => { const off = sk[c.n] || []; if (!off.length) return c; if (off.length >= c.lessons.length) return null; return { ...c, lessons: c.lessons.map((L, li) => (off.includes(li) ? { ...L, k: [], a: [], r: [] } : L)) }; }).filter(Boolean);
 }
 
 // ----- المخطط: توزيع الدرجات على الفصول والمستويات ثم على الدروس والأهداف -----
@@ -6602,7 +6797,7 @@ async function mathRegen(section, idx) {
   if (isArF(EXAM)) return arRegen(section, idx);
   if (isScF(EXAM)) return scRegen(section, idx);
   const p = EXAM.meta; const host = idx != null ? document.querySelector(`.it[data-sec="${section}"][data-i="${idx}"]`) : $('sec-' + section);
-  host?.classList.add('busy');
+  rgBusy(host);
   try {
     const list = EXAM[section]; let ids = idx != null ? [idx] : list.map((_, i) => i);
     if (section === 'essay' && isPrimP(p)) { // الجمع والطرح الرأسي: أعداد جديدة من الأداة
@@ -6620,6 +6815,76 @@ async function mathRegen(section, idx) {
     if (section === 'mt' && idx == null) { EXAM.mperm = null; mMatchPerm(EXAM); }
     patApply(EXAM, true); saveDraft(); renderEditor();
   } catch (e) { toast(e.message); host?.classList.remove('busy'); }
+}
+
+function rgBusy(host) {
+  if (host) host.classList.add('busy');
+  if (document.getElementById('rgTop')) return;
+  const d = document.createElement('div'); d.id = 'rgTop'; d.innerHTML = 'جارٍ تغيير السؤال… قد يستغرق بضع ثوانٍ<i></i>'; document.body.appendChild(d);
+  const t = setInterval(() => { if (!document.querySelector('.busy')) { clearInterval(t); d.remove(); } }, 300);
+}
+// ===== حذف سؤال / إضافة سؤال + تنبيه المجموع (الرياضيات والعلوم ولغتي) =====
+function qListOf(sec) {
+  if (EXAM && !isMathF(EXAM) && !isPEnF(EXAM) && ['grammar', 'vocab', 'spelling'].includes(sec) && Array.isArray(EXAM[sec])) return { arr: EXAM[sec], pt: null, eng: true };
+  if (!EXAM || !isMathF(EXAM)) return null;
+  if (isArF(EXAM) || isScF(EXAM)) { const m = /^q(\d+)p(\d+)$/.exec(sec); if (!m) return null; const pt = (isArF(EXAM) ? EXAM.ar : EXAM.sc).Q[+m[1]]?.parts[+m[2]]; return pt && pt.kind !== 'diag' ? { arr: pt.items, pt } : null; }
+  return Array.isArray(EXAM[sec]) ? { arr: EXAM[sec], pt: null } : null;
+}
+const qCanEdit = (sec) => { try { return !!qListOf(sec); } catch { return false; } };
+const qAllItems = (f) => (isArF(f) || isScF(f)) ? (isArF(f) ? f.ar : f.sc).Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)) : [...f.mcq, ...(f.mt || []), ...f.tf, ...f.essay];
+const qSum = (f) => Math.round(qAllItems(f).reduce((a, x) => a + (+x.mk || 0), 0) * 100) / 100;
+const qFmt = (n) => ARD(String(n).replace('.', '٫'));
+const Q_KN = { mcq: 'اختيار من متعدد', do: 'افعل كما هو مطلوب', match: 'توصيل', picture: 'صورة وكلمة', odd: 'الكلمة المختلفة' };
+const Q_EN = { grammar: 'القواعد', vocab: 'المفردات', spelling: 'الإملاء' };
+function qKindPick(sec, kinds) {
+  return new Promise((res) => {
+    const o = document.getElementById('qKind'); if (o) o.remove();
+    const d = document.createElement('div'); d.id = 'qKind'; d.className = 'row'; d.style.cssText = 'gap:6px;margin:8px 0;flex-wrap:wrap;align-items:center';
+    d.innerHTML = '<span class="muted">نوع السؤال المُضاف:</span>' + kinds.map((k) => `<button class="btn sec sm" type="button" data-k="${k}">${Q_KN[k] || k}</button>`).join('') + '<button class="btn sec sm" type="button" data-k="">إلغاء</button>';
+    const h = document.querySelector('#sec-' + sec + ' h2'); if (!h) return res(null); h.after(d);
+    d.onclick = (e) => { const b = e.target.closest('[data-k]'); if (!b) return; d.remove(); res(b.dataset.k || null); };
+  });
+}
+function qTotBannerEn() {
+  const cnt = { grammar: EXAM.grammar.length, vocab: EXAM.vocab.length, spelling: EXAM.spelling.length };
+  if (!EXAM.cnt0) EXAM.cnt0 = cnt;
+  const old = document.getElementById('qTot'); if (old) old.remove();
+  const ch = Object.keys(Q_EN).filter((k) => cnt[k] !== EXAM.cnt0[k]); if (!ch.length) return;
+  const d = document.createElement('div'); d.id = 'qTot'; d.className = 'mcsum no'; d.style.cssText = 'margin-bottom:10px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap';
+  d.innerHTML = `<span><i class="fas fa-triangle-exclamation"></i> تغيّر عدد الأسئلة: ${ch.map((k) => `${Q_EN[k]} ${qFmt(cnt[k])} بدل ${qFmt(EXAM.cnt0[k])}`).join('، ')}. درجات الأقسام المطبوعة ثابتة، فقد لا يطابق مجموع الدرجات ما هو مطلوب. تأكد أن ذلك مقصود.</span><button class="btn sec sm" id="qTotOk" type="button">اعتبر هذا العدد صحيحًا</button>`;
+  $('edBody').prepend(d); $('qTotOk').onclick = () => { EXAM.cnt0 = cnt; saveDraft(); renderEditor(); };
+}
+function qTotBanner() {
+  if (EXAM && !isMathF(EXAM) && !isPEnF(EXAM) && EXAM.grammar) return qTotBannerEn();
+  if (!EXAM || !isMathF(EXAM)) return;
+  const cur = qSum(EXAM); if (EXAM.tot0 == null) EXAM.tot0 = cur;
+  const old = document.getElementById('qTot'); if (old) old.remove();
+  const d0 = Math.round((cur - EXAM.tot0) * 100) / 100; if (!d0) return;
+  const d = document.createElement('div'); d.id = 'qTot'; d.className = 'mcsum no'; d.style.cssText = 'margin-bottom:10px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap';
+  d.innerHTML = `<span><i class="fas fa-triangle-exclamation"></i> مجموع الدرجات الآن ${qFmt(cur)} بدل ${qFmt(EXAM.tot0)} (${d0 > 0 ? 'زاد' : 'نقص'} ${qFmt(Math.abs(d0))}). يمكنك المتابعة، لكن تأكد أن ذلك مقصود.</span><button class="btn sec sm" id="qTotOk" type="button">اعتبر هذا المجموع صحيحًا</button>`;
+  $('edBody').prepend(d); $('qTotOk').onclick = () => { EXAM.tot0 = cur; saveDraft(); d.remove(); };
+}
+function qFix(sec, L) {
+  if (L.pt) { if (L.pt.kind === 'match') L.pt.perm = scPerm(L.arr.length); if (L.pt.kind === 'term') L.pt.bank = shuffle(L.arr.map((x) => x.answer).filter(Boolean)); }
+  else if (sec === 'mt') { EXAM.mperm = null; mMatchPerm(EXAM); }
+}
+function qDel(sec, i) {
+  const L = qListOf(sec); if (!L || !L.arr[i]) return;
+  if (L.arr.length < 2) { toast('لا يمكن حذف آخر سؤال في القسم — استبدله بزر ↻ أو أضف سؤالًا أولًا.', 4500); return; }
+  if (!confirm('حذف هذا السؤال؟ سيتغيّر مجموع الدرجات.')) return;
+  L.arr.splice(i, 1); qFix(sec, L); patApply(EXAM, true); saveDraft(); renderEditor();
+}
+async function qAdd(sec) {
+  const L = qListOf(sec); if (!L || !L.arr.length) return;
+  let src = L.arr.length - 1;
+  if (L.eng && sec !== 'spelling') { const kinds = [...new Set(L.arr.map((x) => x.kind))]; if (kinds.length > 1) { const k = await qKindPick(sec, kinds); if (!k) return; src = L.arr.map((x) => x.kind).lastIndexOf(k); } }
+  const c = JSON.parse(JSON.stringify(L.arr[src])); c.warn = false; c.why = ''; delete c.pic; delete c.picName; delete c.gok;
+  if (c.kind === 'picture') { c.img = ''; c.lib = false; }
+  const before = JSON.stringify(c); const at = L.eng ? src + 1 : L.arr.length; L.arr.splice(at, 0, c); qFix(sec, L);
+  renderEditor(); // يظهر السؤال الجديد فوراً مع شريط التقدّم
+  await regen(sec, at);
+  const L2 = qListOf(sec);
+  if (L2 && L2.arr[at] && JSON.stringify(L2.arr[at]) === before) { L2.arr.splice(at, 1); qFix(sec, L2); saveDraft(); renderEditor(); toast('تعذّر توليد السؤال الجديد، لم يُضَف.', 4500); }
 }
 
 // ----- التحرير -----
@@ -6831,7 +7096,7 @@ async function mathPrint() {
     let pdf = null; const PW = Math.round(210 * mm * SC); const PH = Math.round(297 * mm * SC);
     for (let pi = 0; pi < parts.length; pi++) {
       const pt = parts[pi];
-      wrap.innerHTML = `<div class="pmeas" style="width:${g.iw}px;background:#fff"><div class="msheet${isPrimF(pt.f) ? ' prim' : ''}">${withForm(pt.f, () => gz(mathBody(pt.ka))).replace(/class="pbreak keypage"/g, 'class="keypage"')}</div></div>`;
+      wrap.innerHTML = await bwS(`<div class="pmeas" style="width:${g.iw}px;background:#fff"><div class="msheet${isPrimF(pt.f) ? ' prim' : ''}">${withForm(pt.f, () => gz(mathBody(pt.ka))).replace(/class="pbreak keypage"/g, 'class="keypage"')}</div></div>`);
       await wait(); const m = wrap.firstElementChild; const gq = await pgPick(m.innerHTML, PGN); pgCmp(m, gq); m.style.width = gq.iw + 'px'; await pgImgs(m); negFix(m); paginate(m, gq.pageH);
       const n = Math.max(1, Math.ceil((m.scrollHeight - 24) / gq.pageH));
       if (coverOn()) covFixPages(m, n);
@@ -7022,7 +7287,7 @@ async function mathExportDOCX() {
   busyBtns(true);
   try {
     if (!window.docx) await loadScript('https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js');
-    const D = gzDocx(await dxLevel()); let kids = [];
+    const D = gzDocx(await dxLevel()); let kids = []; await bwPrep();
     // الرسوم صورٌ في Word: نجهزها أولاً (بنفس مقاسات الورقة)
     const svgs = []; exportForms().forEach((f) => f.mcq.forEach((q) => { if (q.g) svgs.push(gSVG(q.g, { w: gW(q.g) })); (q.og || []).forEach((g) => svgs.push(gSVG(g, { w: gWo(g) }))); }));
     await Promise.all(exportForms().filter(isScF).flatMap((f) => scItems(f).filter((x) => x.kind === 'diag' && x.pic)).map((x) => scDiagPNG(scDiagSVG(x))));
@@ -7342,18 +7607,18 @@ const GPNG = new Map();
 const SCPNG = new Map();
 function scDiagPNG(svg) {
   if (!svg || SCPNG.has(svg)) return Promise.resolve(SCPNG.get(svg));
-  return new Promise((res) => {
+  return bwInSvg(svg).then((sv) => new Promise((res) => {
     const m = svg.match(/width="([\d.]+)" height="([\d.]+)"/); const w = +m[1]; const h = +m[2];
     const im = new Image(); im.onload = () => { const s = 2; const cv = document.createElement('canvas'); cv.width = w * s; cv.height = h * s; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height); const r = { data: b64u8(cv.toDataURL('image/jpeg', 0.9)), w, h }; SCPNG.set(svg, r); res(r); };
     im.onerror = () => res(null);
-    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-  });
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sv);
+  }));
 }
 function gPNG(svg) {
   if (GPNG.has(svg)) return Promise.resolve(GPNG.get(svg));
   return new Promise((res) => {
     const m = svg.match(/width="([\d.]+)" height="([\d.]+)"/); const w = +m[1]; const h = +m[2];
-    const im = new Image(); im.onload = () => { const s = 4; const cv = document.createElement('canvas'); cv.width = w * s; cv.height = h * s; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height); const r = { data: b64u8(cv.toDataURL('image/png')), w, h }; GPNG.set(svg, r); res(r); };
+    const im = new Image(); im.onload = () => { const s = 4; const cv = document.createElement('canvas'); cv.width = w * s; cv.height = h * s; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height); const r = { data: b64u8(bwCv(cv).toDataURL('image/png')), w, h }; GPNG.set(svg, r); res(r); };
     im.onerror = () => res(null);
     im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   });
@@ -7926,7 +8191,7 @@ const MATH_SHEET_CSS = `
 .msheet .mmk{border:1.3px solid #000;display:flex;font-weight:700;flex-shrink:0}.msheet .mmk span{padding:2px 10px}.msheet .mmk span:first-child{border-left:1.3px solid #000;min-width:56px}
 .msheet table.mq{margin-bottom:-1.2px;break-inside:avoid;page-break-inside:avoid}
 .msheet table.mq td.st{font-weight:700;padding:5px 8px}.msheet table.mq td.st .qpic{float:left;height:78px;width:78px;object-fit:contain;margin:0 8px 0 0}
-.msheet .sdg{text-align:center;margin:4px 0}.msheet .sdg svg{width:100%;max-width:150mm;height:auto}
+.msheet .sdg{text-align:center;margin:4px 0}.msheet .sdg svg,.msheet .sdg img.bwsvg{width:100%;max-width:150mm;height:auto}
 .msheet table.dlb{width:100%;margin:4px 0 8px}.msheet table.dlb td{border:0;width:50%;padding:6px 8px;font-size:13pt;font-weight:700}.msheet table.dlb .dl{display:inline-block;width:70%;border-bottom:1.2px dotted #000;height:18px}
 .msheet table.mq td.o{width:25%;padding:4px 8px}.msheet table.mq td.o b{margin-left:5px}
 .msheet table.mq td.ok{background:#fde2e2;color:#c00000;font-weight:700}
