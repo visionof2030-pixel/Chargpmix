@@ -741,7 +741,9 @@ ul.pts li.no{color:var(--warn)}
 .pv-bar{background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pv-bar h3{margin:0;font-size:17px;flex:1;min-width:120px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pv-opts,.pv-act{display:contents}
-.lnsub{font-size:.92em;opacity:.85}.lnsub input:disabled+*{opacity:.5}
+.bwgrp{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.pv-bar label.lnsub,.lnsub{border:0 !important;background:none !important;padding:0 12px !important;font-size:12.5px;font-weight:600;color:var(--mut);opacity:1;gap:6px}
+.pv-bar label.lnsub:has(input:checked),.lnsub:has(input:checked){color:#c00000 !important}.lnsub input:disabled+*{opacity:.5}
 .pv-bar h3 .pc-n.bad{color:#b3261e;background:#fdecea;border-color:#f0aaa3}
 .pv-bar h3 .pc-n{font:600 12.5px/1.6 var(--font);color:var(--acc);background:var(--accs);border:1px solid var(--accs2);border-radius:999px;padding:1px 10px}
 .pv-bar label{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mut);border:1px solid var(--line2);border-radius:999px;padding:3px 11px;cursor:pointer}
@@ -1149,8 +1151,8 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
         <div class="tb-row dlpick"><span>يشمل التنزيل:</span>
           <span id="pickForms"></span>
           <label><input type="checkbox" id="withKey"> نموذج الإجابة</label>
-          <label title="تحويل الصور إلى تدرج رمادي بتباين أعلى ليسهل طباعتها بالأبيض والأسود"><input type="checkbox" id="bwOpt"> صور بالأبيض والأسود (للطباعة)</label>
-          <label class="lnsub" id="lnOptw" hidden title="خيار ثانوي: يحوّل الصور إلى خطوط سوداء بسيطة بدل التدرّج الرمادي (يوفّر الحبر)"><input type="checkbox" id="lnOpt"> بخطوط بسيطة بدل التدرّج</label>
+          <span class="bwgrp"><label title="تحويل الصور إلى تدرج رمادي بتباين أعلى ليسهل طباعتها بالأبيض والأسود"><input type="checkbox" id="bwOpt"> صور بالأبيض والأسود (للطباعة)</label>
+          <label class="lnsub" id="lnOptw" hidden title="خيار ثانوي: يحوّل الصور إلى خطوط سوداء بسيطة بدل التدرّج الرمادي (يوفّر الحبر)"><input type="checkbox" id="lnOpt"> بخطوط بسيطة بدل التدرّج</label></span>
         </div>
         <div class="secnav" id="secNav">
           <button data-go="composition">التعبير</button><button data-go="reading">القراءة</button><button data-go="grammar">القواعد</button><button data-go="vocab">المفردات</button><button data-go="spelling">الإملاء</button><button data-go="coverage">تقرير الشمول</button>
@@ -1202,8 +1204,8 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
     <h3><span id="pvTitle">معاينة الملف</span><span class="pc-n" id="pvCount"></span></h3>
     <div class="pv-opts">
     <label><input type="checkbox" id="pvKey"> نموذج الإجابة</label>
-    <label title="تحويل الصور إلى تدرج رمادي بتباين أعلى ليسهل طباعتها بالأبيض والأسود"><input type="checkbox" id="pvBW"> صور بالأبيض والأسود</label>
-    <label class="lnsub" id="pvLNw" hidden title="خيار ثانوي: خطوط سوداء بسيطة بدل التدرّج الرمادي"><input type="checkbox" id="pvLN"> بخطوط بسيطة</label>
+    <div class="bwgrp"><label title="تحويل الصور إلى تدرج رمادي بتباين أعلى ليسهل طباعتها بالأبيض والأسود"><input type="checkbox" id="pvBW"> صور بالأبيض والأسود</label>
+    <label class="lnsub" id="pvLNw" hidden title="خيار ثانوي: خطوط سوداء بسيطة بدل التدرّج الرمادي"><input type="checkbox" id="pvLN"> بخطوط بسيطة</label></div>
     <label>الصفحات <select id="pvPages"><option value="0">تلقائي</option><option value="1">١</option><option value="2">٢</option><option value="3">٣</option><option value="4">٤</option></select></label>
     </div>
     <div class="pv-act">
