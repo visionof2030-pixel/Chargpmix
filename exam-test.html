@@ -624,7 +624,13 @@ table.cov{width:100%;border-collapse:collapse;font-size:12.5px}table.cov td,tabl
 .tf .seg button{padding:3px 12px}
 .iconbtn{border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:8px;width:30px;height:28px;cursor:pointer;flex:none;font-size:14px}
 .iconbtn:hover{border-color:var(--acc);color:var(--acc)}
+@keyframes rgp{to{width:94%}}
 .busy{opacity:.45;pointer-events:none}
+.it.busy,.pc.busy,.card.busy{opacity:1;position:relative;overflow:hidden}
+.it.busy>*,.pc.busy>*,.card.busy>*{opacity:.35}
+.it.busy::after,.pc.busy::after,.card.busy::after{content:'';position:absolute;left:0;bottom:0;height:6px;width:0;background:var(--acc);border-radius:0 4px 4px 0;animation:rgp 40s cubic-bezier(.12,.7,.25,1) forwards}
+.it.busy::before,.pc.busy::before,.card.busy::before{content:'جارٍ تغيير السؤال… (قد يستغرق بضع ثوانٍ)';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:3;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--acc);white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.card.busy::before{content:'جارٍ تغيير أسئلة القسم… (قد يستغرق بضع ثوانٍ)'}
 /* بطاقات الصور */
 .pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .pc{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;display:flex;flex-direction:column}
@@ -2721,7 +2727,7 @@ function renderEditor() {
   let gi = '';
   if (!EXAM.grammar.length) gi = '<div class="muted">لم يُولَّد — اضغط «↻ القسم».</div>';
   else {
-    gi += `<div class="sub">${isAuto() ? `اختيار من متعدد (${EXAM.grammar.length === 18 ? '½' : 'درجة'} لكل فقرة)` : 'أ) اختيار من متعدد (½ لكل فقرة)'}</div>`;
+    gi += `<div class="sub">${isAuto() ? `اختيار من متعدد (${((EXAM.cnt0 && EXAM.cnt0.grammar) || EXAM.grammar.length) === 18 ? '½' : 'درجة'} لكل فقرة)` : 'أ) اختيار من متعدد (½ لكل فقرة)'}</div>`;
     EXAM.grammar.forEach((it, i) => { if (it.kind === 'mcq') gi += `<div class="it${it.warn ? ' warn' : ''}" data-sec="grammar" data-i="${i}"><div class="it-h">${tagOf(it)}${rbtn('grammar', i)}</div>${inp(`grammar.${i}.stem`, it.stem)}${optsHTML(`grammar.${i}`, it, 'g' + i)}</div>`; });
     if (EXAM.grammar.some((x) => x.kind === 'do')) gi += '<div class="sub">ب) افعل كما هو مطلوب (درجة لكل فقرة)</div>';
     EXAM.grammar.forEach((it, i) => { if (it.kind === 'do') gi += `<div class="it${it.warn ? ' warn' : ''}" data-sec="grammar" data-i="${i}"><div class="it-h">${tagOf(it)}${rbtn('grammar', i)}</div><div class="two"><div>${inp(`grammar.${i}.sentence`, it.sentence, 'Sentence')}</div><div>${inp(`grammar.${i}.instruction`, it.instruction, 'Instruction')}</div></div><div style="margin-top:6px"><span class="muted">الإجابة:</span> ${inp(`grammar.${i}.answer`, it.answer)}</div></div>`; });
@@ -2761,7 +2767,7 @@ function renderEditor() {
   h += secCard('spelling', 'السؤال الخامس — الإملاء', 5, si);
 
   $('edBody').innerHTML = h;
-  renderCoverage();
+  renderCoverage(); qTotBanner();
 }
 
 // ===================== تقرير الشمول =====================
@@ -6751,6 +6757,7 @@ async function mathRegen(section, idx) {
 
 // ===== حذف سؤال / إضافة سؤال + تنبيه المجموع (الرياضيات والعلوم ولغتي) =====
 function qListOf(sec) {
+  if (EXAM && !isMathF(EXAM) && !isPEnF(EXAM) && ['grammar', 'vocab', 'spelling'].includes(sec) && Array.isArray(EXAM[sec])) return { arr: EXAM[sec], pt: null, eng: true };
   if (!EXAM || !isMathF(EXAM)) return null;
   if (isArF(EXAM) || isScF(EXAM)) { const m = /^q(\d+)p(\d+)$/.exec(sec); if (!m) return null; const pt = (isArF(EXAM) ? EXAM.ar : EXAM.sc).Q[+m[1]]?.parts[+m[2]]; return pt && pt.kind !== 'diag' ? { arr: pt.items, pt } : null; }
   return Array.isArray(EXAM[sec]) ? { arr: EXAM[sec], pt: null } : null;
@@ -6759,7 +6766,28 @@ const qCanEdit = (sec) => { try { return !!qListOf(sec); } catch { return false;
 const qAllItems = (f) => (isArF(f) || isScF(f)) ? (isArF(f) ? f.ar : f.sc).Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)) : [...f.mcq, ...(f.mt || []), ...f.tf, ...f.essay];
 const qSum = (f) => Math.round(qAllItems(f).reduce((a, x) => a + (+x.mk || 0), 0) * 100) / 100;
 const qFmt = (n) => ARD(String(n).replace('.', '٫'));
+const Q_KN = { mcq: 'اختيار من متعدد', do: 'افعل كما هو مطلوب', match: 'توصيل', picture: 'صورة وكلمة', odd: 'الكلمة المختلفة' };
+const Q_EN = { grammar: 'القواعد', vocab: 'المفردات', spelling: 'الإملاء' };
+function qKindPick(sec, kinds) {
+  return new Promise((res) => {
+    const o = document.getElementById('qKind'); if (o) o.remove();
+    const d = document.createElement('div'); d.id = 'qKind'; d.className = 'row'; d.style.cssText = 'gap:6px;margin:8px 0;flex-wrap:wrap;align-items:center';
+    d.innerHTML = '<span class="muted">نوع السؤال المُضاف:</span>' + kinds.map((k) => `<button class="btn sec sm" type="button" data-k="${k}">${Q_KN[k] || k}</button>`).join('') + '<button class="btn sec sm" type="button" data-k="">إلغاء</button>';
+    const h = document.querySelector('#sec-' + sec + ' h2'); if (!h) return res(null); h.after(d);
+    d.onclick = (e) => { const b = e.target.closest('[data-k]'); if (!b) return; d.remove(); res(b.dataset.k || null); };
+  });
+}
+function qTotBannerEn() {
+  const cnt = { grammar: EXAM.grammar.length, vocab: EXAM.vocab.length, spelling: EXAM.spelling.length };
+  if (!EXAM.cnt0) EXAM.cnt0 = cnt;
+  const old = document.getElementById('qTot'); if (old) old.remove();
+  const ch = Object.keys(Q_EN).filter((k) => cnt[k] !== EXAM.cnt0[k]); if (!ch.length) return;
+  const d = document.createElement('div'); d.id = 'qTot'; d.className = 'mcsum no'; d.style.cssText = 'margin-bottom:10px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap';
+  d.innerHTML = `<span><i class="fas fa-triangle-exclamation"></i> تغيّر عدد الأسئلة: ${ch.map((k) => `${Q_EN[k]} ${qFmt(cnt[k])} بدل ${qFmt(EXAM.cnt0[k])}`).join('، ')}. درجات الأقسام المطبوعة ثابتة، فقد لا يطابق مجموع الدرجات ما هو مطلوب. تأكد أن ذلك مقصود.</span><button class="btn sec sm" id="qTotOk" type="button">اعتبر هذا العدد صحيحًا</button>`;
+  $('edBody').prepend(d); $('qTotOk').onclick = () => { EXAM.cnt0 = cnt; saveDraft(); renderEditor(); };
+}
 function qTotBanner() {
+  if (EXAM && !isMathF(EXAM) && !isPEnF(EXAM) && EXAM.grammar) return qTotBannerEn();
   if (!EXAM || !isMathF(EXAM)) return;
   const cur = qSum(EXAM); if (EXAM.tot0 == null) EXAM.tot0 = cur;
   const old = document.getElementById('qTot'); if (old) old.remove();
@@ -6780,11 +6808,15 @@ function qDel(sec, i) {
 }
 async function qAdd(sec) {
   const L = qListOf(sec); if (!L || !L.arr.length) return;
-  const c = JSON.parse(JSON.stringify(L.arr[L.arr.length - 1])); c.warn = false; c.why = ''; delete c.pic; delete c.picName; delete c.gok;
-  const before = JSON.stringify(c); L.arr.push(c); qFix(sec, L);
-  await regen(sec, L.arr.length - 1);
+  let src = L.arr.length - 1;
+  if (L.eng && sec !== 'spelling') { const kinds = [...new Set(L.arr.map((x) => x.kind))]; if (kinds.length > 1) { const k = await qKindPick(sec, kinds); if (!k) return; src = L.arr.map((x) => x.kind).lastIndexOf(k); } }
+  const c = JSON.parse(JSON.stringify(L.arr[src])); c.warn = false; c.why = ''; delete c.pic; delete c.picName; delete c.gok;
+  if (c.kind === 'picture') { c.img = ''; c.lib = false; }
+  const before = JSON.stringify(c); const at = L.eng ? src + 1 : L.arr.length; L.arr.splice(at, 0, c); qFix(sec, L);
+  renderEditor(); // يظهر السؤال الجديد فوراً مع شريط التقدّم
+  await regen(sec, at);
   const L2 = qListOf(sec);
-  if (L2 && L2.arr.length && JSON.stringify(L2.arr[L2.arr.length - 1]) === before) { L2.arr.pop(); qFix(sec, L2); saveDraft(); renderEditor(); toast('تعذّر توليد السؤال الجديد، لم يُضَف.', 4500); }
+  if (L2 && L2.arr[at] && JSON.stringify(L2.arr[at]) === before) { L2.arr.splice(at, 1); qFix(sec, L2); saveDraft(); renderEditor(); toast('تعذّر توليد السؤال الجديد، لم يُضَف.', 4500); }
 }
 
 // ----- التحرير -----
