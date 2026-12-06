@@ -506,7 +506,7 @@ table.cov{width:100%;border-collapse:collapse;font-size:12.5px}table.cov td,tabl
 .units label:has(input:checked){border-color:var(--acc);background:var(--accs)}
 .units input{accent-color:var(--acc);width:17px;height:17px;margin:0;flex:none}
 .lsb-t{margin-inline-start:auto;border:1px solid var(--line2);border-radius:8px;background:var(--card);padding:2px 8px;font:inherit;font-size:12px;color:var(--mut);cursor:pointer}
-.lsp{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;padding:4px 2px 8px}.lsp[hidden]{display:none}
+.algt{font-size:13px;font-weight:700;color:var(--mut);margin:10px 0 4px}.lsp{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;padding:4px 2px 8px}.lsp[hidden]{display:none}
 .lsx{border:1px solid var(--line2);border-radius:8px;padding:4px 9px;font:inherit;font-size:12.5px;background:var(--card);color:var(--mut);cursor:pointer;max-width:100%}.lsx.on{border-color:var(--acc);background:var(--accs);color:var(--acc);font-weight:600}.lsx.all{border-style:dashed}
 .units .lsx bdi{display:inline;flex:none;direction:ltr;unicode-bidi:isolate;text-align:left;font-size:12.5px}
 .units .un{flex:none;font-size:12px;font-weight:700;color:var(--mut);white-space:nowrap}
@@ -1017,6 +1017,11 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
           <div class="lbl2"><span>فصول المقرر المشمولة <span id="mCount" class="muted"></span></span><button type="button" class="linkbtn" id="mAll">تحديد الكل</button></div>
           <div class="units" id="mchs"></div>
           <div class="hint">تُوزَّع الدرجات الأربعون على الفصول المحددة بنسبة حصصها، ثم على مستويات المعرفة والتطبيق والاستدلال بنسبة أهدافها — كما في جدول المواصفات.</div>
+        </div>
+        <div id="alsWrap" hidden style="margin-top:16px">
+          <div class="lbl2"><span>الدروس المشمولة <span id="alCount" class="muted"></span></span><button type="button" class="linkbtn" id="alAll">تحديد الكل</button></div>
+          <div id="alBox"></div>
+          <div class="hint">يُسحب نص القراءة وأسئلة المهارات من الدروس المحددة فقط. الدرس غير المحدد لا تُبنى عليه أسئلة.</div>
         </div>
         <div style="margin-top:16px" id="unitsWrap">
           <div class="lbl2"><span>الوحدات المشمولة <span id="uCount" class="muted"></span></span><button type="button" class="linkbtn" id="uAll">تحديد الكل</button></div>
@@ -1720,7 +1725,7 @@ function prefs() {
     diff: document.querySelector('#diff .on')?.dataset.v || 'medium', cmode: document.querySelector('#cmode .on')?.dataset.v || 'guided',
     tmpl: ((v) => (v === 'autoL' ? 'auto' : v))(document.querySelector('#tmpl .on')?.dataset.v || 'ministry'), bigHead: document.querySelector('#tmpl .on')?.dataset.v === 'autoL', gcount: +(document.querySelector('#gcount .on')?.dataset.v || 9),
     forms: ['A', ...['B', 'C', 'D'].filter((l) => $('f' + l)?.checked)], twoForms: !!$('fB')?.checked, gender: document.querySelector('#gender .on')?.dataset.v || 'm', gman: !!($('gender') && $('gender').dataset.man === '1'),
-    period: document.querySelector('#ptype .on')?.dataset.v || '', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), acm: ACS[acKeyDom()] ? { ...ACS[acKeyDom()] } : null, acw: ACW[acKeyDom()] ? { ...ACW[acKeyDom()] } : null, eg: ECS.g, es: ECS.s, ev: ECS.v, er: ECS.r, ew: ECS.w ? 1 : 0, ewt: { ...ECS.wt }, mmc: MCcur().mc, mtf: MCcur().tf, mess: MCcur().es, mwt: { ...MCWcur() }, smc: SCcur().mc, swt: { ...SCWcur() }, stf2: SCcur().tf, ses: SCcur().es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sdiag: !$('sdiag') || $('sdiag').checked, spic: !$('spic') || $('spic').checked, model: document.querySelector('#amodel .on')?.dataset.v || 'A',
+    period: document.querySelector('#ptype .on')?.dataset.v || '', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), acm: ACS[acKeyDom()] ? { ...ACS[acKeyDom()] } : null, acw: ACW[acKeyDom()] ? { ...ACW[acKeyDom()] } : null, eg: ECS.g, es: ECS.s, ev: ECS.v, er: ECS.r, ew: ECS.w ? 1 : 0, ewt: { ...ECS.wt }, alsk: arSkipNow(), mmc: MCcur().mc, mtf: MCcur().tf, mess: MCcur().es, mwt: { ...MCWcur() }, smc: SCcur().mc, swt: { ...SCWcur() }, stf2: SCcur().tf, ses: SCcur().es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sdiag: !$('sdiag') || $('sdiag').checked, spic: !$('spic') || $('spic').checked, model: document.querySelector('#amodel .on')?.dataset.v || 'A',
   };
 }
 function termUnits(g, t) { const b = C[g]; const r = b.terms[t] || b.terms[1]; const [a, z] = r; return b.units.filter((u) => u.u >= a && u.u <= z); }
@@ -1730,20 +1735,28 @@ function renderUnits() {
   const p = prefs(); const box = $('units'); box.innerHTML = '';
   for (const u of termUnits(p.grade, p.term).slice().sort((a, b) => a.u - b.u)) {
     const l = document.createElement('label');
-    l.innerHTML = `<input type="checkbox" checked value="${u.u}"><span class="un">الوحدة ${u.u}</span><bdi dir="ltr">${esc(u.title)}</bdi>`; l.title = u.title;
+    const sk = (lsSkip(`en|${p.grade}|${p.term}`)[u.u]) || [];
+    l.innerHTML = `<input type="checkbox" checked value="${u.u}"><span class="un">الوحدة ${u.u}</span><bdi dir="ltr">${esc(u.title)}</bdi><button type="button" class="lsb-t" data-u="${u.u}">القواعد <span class="lsn"></span> ▾</button>`; l.title = u.title;
     box.appendChild(l);
+    const pn = document.createElement('div'); pn.className = 'lsp'; pn.hidden = true; pn.dataset.u = u.u;
+    pn.innerHTML = `<button type="button" class="lsx all" data-u="${u.u}">كل النقاط</button>` + u.grammar.map((g, gi) => `<button type="button" class="lsx${sk.includes(gi) ? '' : ' on'}" data-u="${u.u}" data-gi="${gi}"><bdi>${esc(g)}</bdi></button>`).join('');
+    box.appendChild(pn);
   }
   perApply('units', termUnits(p.grade, p.term).slice().sort((a, b) => a.u - b.u).map(() => 1));
-  unitsUI();
+  unitsUI(); enLsCount();
 }
 function unitsUI() {
   const all = [...document.querySelectorAll('#units input')]; const on = all.filter((x) => x.checked).length;
   $('uCount').textContent = `(${on} من ${all.length})`;
   $('uAll').textContent = on === all.length ? 'إلغاء الكل' : 'تحديد الكل';
 }
+function enLsCount() {
+  document.querySelectorAll('#units .lsp').forEach((pn) => { const all = pn.querySelectorAll('.lsx[data-gi]'); const on = pn.querySelectorAll('.lsx.on[data-gi]'); const t = document.querySelector(`#units .lsb-t[data-u="${pn.dataset.u}"] .lsn`); if (t) t.textContent = on.length === all.length ? '(الكل)' : `(${ARD(on.length)} من ${ARD(all.length)})`; });
+}
 function selectedUnits() {
-  const p = prefs(); const ids = [...document.querySelectorAll('#units input:checked')].map((i) => +i.value);
-  return C[p.grade].units.filter((u) => ids.includes(u.u));
+  const p = prefs(); const ids = [...document.querySelectorAll('#units input:checked')].map((i) => +i.value); const sk = lsSkip(`en|${p.grade}|${p.term}`);
+  // نقاط القواعد غير المختارة تُستبعد (نقطة واحدة على الأقل تبقى دائماً)
+  return C[p.grade].units.filter((u) => ids.includes(u.u)).map((u) => { const off = sk[u.u] || []; if (!off.length) return u; const g = u.grammar.filter((_, gi) => !off.includes(gi)); return g.length ? { ...u, grammar: g } : u; });
 }
 // ===================== الكليشة (صفحة غلاف) =====================
 const COV_K = 'enjaz_cover_v1'; const COV_SEL_K = 'enjaz_cover_sel_v2';
@@ -2146,6 +2159,13 @@ function initUI() {
   $('stmpl').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('stmpl').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); savePrefs(); subjUI(); });
   if (sp.model) document.querySelectorAll('#amodel button').forEach((b) => b.classList.toggle('on', b.dataset.v === sp.model));
   $('amodel').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('amodel').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); if (b.dataset.v === 'C' && !coverOn()) { CV.sel = 'b2'; saveCV(); covUI(); } savePrefs(); });
+  $('units').addEventListener('click', (e) => {
+    const t = e.target.closest('.lsb-t'); if (t) { e.preventDefault(); const pn = document.querySelector(`#units .lsp[data-u="${t.dataset.u}"]`); if (pn) pn.hidden = !pn.hidden; return; }
+    const b = e.target.closest('.lsx'); if (!b) return; const pn = b.closest('.lsp'); const p = prefs();
+    if (b.classList.contains('all')) pn.querySelectorAll('.lsx[data-gi]').forEach((x) => x.classList.add('on'));
+    else { const left = pn.querySelectorAll('.lsx.on[data-gi]').length; if (b.classList.contains('on') && left <= 1) { toast('اترك نقطة قواعد واحدة على الأقل في الوحدة.'); return; } b.classList.toggle('on'); }
+    lsSave(pn.dataset.u, [...pn.querySelectorAll('.lsx[data-gi]:not(.on)')].map((x) => +x.dataset.gi), `en|${p.grade}|${p.term}`); enLsCount();
+  });
   $('mchs').addEventListener('change', mchsUI);
   $('mchs').addEventListener('click', (e) => {
     const t = e.target.closest('.lsb-t'); if (t) { e.preventDefault(); const pn = document.querySelector(`#mchs .lsp[data-ch="${t.dataset.ch}"]`); if (pn) pn.hidden = !pn.hidden; return; }
@@ -2163,7 +2183,7 @@ function initUI() {
   genderAuto();
   $('diff').innerHTML = LEVELS.map(([v, n], i) => `<button data-v="${v}"${v === 'medium' ? ' class="on"' : ''}><span class="bars">${[0, 1, 2, 3, 4, 5].map((j) => `<i class="${j <= i ? 'f' : ''}" style="height:${4 + j * 2}px"></i>`).join('')}</span>${n}</button>`).join('');
   if (sp.mmc != null) { const md = mcModeOf(sp.subject, sp.mgrade, perOf(sp), sp.mtmpl); const c = MCS[md]; if (c && sp.mmc >= 1 && sp.mtf >= 0 && Object.prototype.hasOwnProperty.call(MC_ES[md], sp.mess)) { c.mc = +sp.mmc; c.tf = +sp.mtf; c.es = +sp.mess; if (sp.mwt && MCW[md]) { for (const k of ['mc', 'tf']) if ([0.5, 1, 2].includes(+sp.mwt[k])) MCW[md][k] = +sp.mwt[k]; } } }
-  mcntInit(); scntInit(); ecntInit(); acntInit();
+  mcntInit(); scntInit(); ecntInit(); acntInit(); arLsInit();
   if (sp.acw && sp.agrade) { try { ACW[`${sp.agrade}-${sp.term}-${sp.period || 'f'}`] = { ...sp.acw }; } catch {} }
   if (sp.acm && sp.agrade) { try { ACS[`${sp.agrade}-${sp.term}-${sp.period || 'f'}`] = { ...sp.acm }; } catch {} }
   if (sp.eg != null && sp.ew != null) { for (const k of ['g', 's', 'v', 'r']) { const v = +sp['e' + k]; if (v >= 0 && v <= EC_MAX[k]) ECS[k] = v; } ECS.w = sp.ew ? 1 : 0; if (sp.ewt) for (const k of ['g', 's', 'v', 'r']) if ([0.5, 1, 2].includes(+sp.ewt[k])) ECS.wt[k] = +sp.ewt[k]; }
@@ -4890,7 +4910,8 @@ const acwCur = () => { const k = acKeyDom(); return (ACW[k] = ACW[k] || {}); };
 const arWI = (total, w, mk) => (w === 0.5 ? Array.from({ length: total * 2 }, () => mk(0.5)) : w === 2 ? [...Array.from({ length: Math.floor(total / 2) }, () => mk(2)), ...(total % 2 ? [mk(1)] : [])] : Array.from({ length: total }, () => mk(1)));
 const acKeyDom = () => `${$('agrade') ? $('agrade').value : ''}-${$('term') ? $('term').value : ''}-${document.querySelector('#ptype .on')?.dataset.v || 'f'}`;
 const acOn = (p) => !!p && p.subject === 'ar' && !/^p/.test(p.agrade || '') && ['A', 'T'].includes(arModelOf(p));
-const aspecOf = (p) => { const b = aspec0(p); if (!b || !p.acm || !acOn(p)) return b; const comps = {}; for (const c of Object.keys(b.comps)) comps[c] = { ...b.comps[c], mk: c in p.acm ? +p.acm[c] : b.comps[c].mk }; return { ...b, comps }; };
+const aspecOf = (p) => { const b = aspecOf0(p); const sk = p && p.alsk; if (!b || !sk || !Object.keys(sk).length) return b; const comps = {}; for (const c of Object.keys(b.comps)) { const off = sk[c] || []; const ls = b.comps[c].lessons || []; const keep = ls.filter((_, i) => !off.includes(i)); comps[c] = off.length && keep.length ? { ...b.comps[c], lessons: keep } : b.comps[c]; } return { ...b, comps }; };
+const aspecOf0 = (p) => { const b = aspec0(p); if (!b || !p.acm || !acOn(p)) return b; const comps = {}; for (const c of Object.keys(b.comps)) comps[c] = { ...b.comps[c], mk: c in p.acm ? +p.acm[c] : b.comps[c].mk }; return { ...b, comps }; };
 const acSum = (m) => Object.values(m).reduce((a, x) => a + (+x), 0);
 const acCur = () => { const p = prefs(); const b = aspec0({ ...p, acm: null }); if (!b) return null; const k = acKeyDom(); if (!ACS[k]) ACS[k] = Object.fromEntries(Object.keys(b.comps).map((c) => [c, b.comps[c].mk])); return { m: ACS[k], base: b, tot: perTot(p) }; };
 const arSubjName = (g) => (/^m/.test(g) ? 'لغتي الخالدة' : /^g/.test(g) ? 'لغتي الجميلة' : 'لغتي');
@@ -5077,7 +5098,7 @@ function arNorm(raw, spec) {
   if (spec.kind === 'dict') return { ...base, text: arT(r.text), warn: !r.text };
   return base;
 }
-const arBookOf = (p) => AR_BOOK[aspecKey(p)] || null;
+const arBookOf = (p) => { const b = AR_BOOK[aspecKey(p)] || null; const off = ((p && p.alsk) || {}).book || []; if (!b || !off.length) return b; const k = b.filter((_, i) => !off.includes(i)); return k.length ? k : b; };
 function arBookPick(p, avoidT) { const b = arBookOf(p); if (!b) return null; const av = (avoidT || []).map((x) => String(x || '')); const fresh = b.filter((l) => !av.some((a) => a.includes(l.n))); const pool = fresh.length ? fresh : b; return pool[Math.floor(Math.random() * pool.length)]; }
 function arCurr(p) { const b = arBookOf(p); if (!b) return ''; const u = (k) => [...new Set(b.flatMap((l) => l[k]))].join('؛ '); return 'الظواهر اللغوية المدروسة: ' + u('ph') + '. الأساليب والتراكيب المدروسة: ' + u('st') + '.'; }
 function arBookDict(p) { const b = arBookOf(p); if (!b) return null; const s = b.flatMap((l) => l.dict); if (!s.length) return null; const a = shuffle(s.slice()); return a.slice(0, 2).join(' '); }
@@ -6170,7 +6191,7 @@ function subjUI() {
   $('unitsWrap').hidden = rtl; $('mchsWrap').hidden = !(m || sc); $('scWrap').hidden = !sc;
   if (sc) { const pg = scPrimG($('sgrade').value); const tb = $('stmpl'); tb.querySelector('[data-v=prim]').hidden = !pg; tb.querySelector('[data-v=auto]').hidden = pg; tb.querySelector('[data-v=ac]').hidden = pg; tb.querySelector('[data-v=guide]').hidden = pg; const want = pg ? 'prim' : (tb.querySelector('.on:not([hidden])') || {}).dataset?.v || 'auto'; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === want)); $('stfBox').hidden = want !== 'guide'; renderChapters(); }
   $('tmplWrap').hidden = rtl; $('gcountBox').hidden = rtl || prefs().tmpl !== 'auto'; $('cmodeBox').hidden = rtl || prefs().tmpl === 'auto';
-  $('mathHint').hidden = !m; $('arWrap').hidden = !a;
+  $('mathHint').hidden = !m; $('arWrap').hidden = !a; $('alsWrap').hidden = !a; if (a) renderArLessons();
   if (m) renderChapters(); else if (!a && !sc) tmplUI();
   if (a) { const pg = arPrimG($('agrade').value); const mb = $('amodel'); mb.querySelector('[data-v=B]').hidden = pg; mb.querySelector('[data-v=C]').hidden = pg; mb.querySelector('[data-v=T]').hidden = !pg; const tb2 = mb.querySelector('[data-v=T]'); tb2.querySelector('b').textContent = /^p/.test($('agrade').value) ? 'النموذج الثاني' : 'النموذج الثاني — ثلاثة أسئلة'; tb2.querySelector('small').textContent = { p1: 'سؤالان (٢٠ + ٢٠): حروف وصور ومقاطع، ثم الضمائر وأسماء الإشارة والنسخ والإملاء', p2: 'سؤالان (٢٠ + ٢٠): النص والاستخراج والمقاطع، ثم الخط والأساليب والتصنيف والترتيب والإملاء', p3: 'خمسة أسئلة: الفهم ١١ · التراكيب ١٢ · التعبير الكتابي ٥ · الإملاء ٧ · الخط ٥' }[$('agrade').value] || 'فهم المقروء والأسلوب · الظاهرة الإملائية والصنف · الوظيفة النحوية والرسم الكتابي (كنماذج الرابع–السادس)'; const on = mb.querySelector('.on'); if (!on || on.hidden) mb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === 'A')); }
   if (a) { const s2 = aspecOf(prefs()); $('arHint').dataset.na = s2 ? '' : '1'; if (!s2) toast('لا يتوفر جدول مواصفات لهذا الصف والفصل بعد'); }
@@ -6181,6 +6202,26 @@ function subjUI() {
   { const t = $('time'); if (rtl && /^1\.5 hours$/i.test(t.value.trim())) t.value = a || sc ? 'ساعتان' : 'ساعتان ونصف'; else if (!rtl && /^ساعتان/.test(t.value.trim())) t.value = '1.5 hours'; }
   $('school').placeholder = rtl ? 'مدرسة …' : (C[$('grade').value] && C[$('grade').value].primary ? '... Primary School' : '... Intermediate School');
   $('teacher').placeholder = rtl ? 'اسم المعلم' : "Teacher's name";
+}
+// ----- دروس لغتي: مهارات الأول–الثالث المتوسط (حسب المكوّن) ونصوص الكتاب للابتدائي -----
+function renderArLessons() {
+  const box = $('alBox'); if (!box) return; const p = prefs(); const key = aspecKey(p); const sig = key + '|' + arLsKey();
+  const spec = AR_SPECS[key]; const book = AR_BOOK[key]; const sk = lsSkip(arLsKey());
+  const groups = []; if (spec) Object.keys(spec.comps).forEach((c) => { if (spec.comps[c].lessons.length > 1 && c !== 'hand') groups.push([c, AR_COMP[c], spec.comps[c].lessons.map((L) => L.n)]); });
+  if (book) groups.push(['book', 'نصوص الكتاب', book.map((L) => L.n)]);
+  $('alsWrap').hidden = !groups.length;
+  box.innerHTML = groups.map(([g, t, names]) => `<div class="algt">${esc(t)}</div><div class="lsp" data-g="${g}">${names.map((n, i) => `<button type="button" class="lsx${(sk[g] || []).includes(i) ? '' : ' on'}" data-g="${g}" data-li="${i}"><bdi>${esc(n)}</bdi></button>`).join('')}</div>`).join('');
+  arLsCount();
+}
+function arLsCount() { const all = document.querySelectorAll('#alBox .lsx'); const on = document.querySelectorAll('#alBox .lsx.on'); const c = $('alCount'); if (c) c.textContent = all.length ? `(${ARD(on.length)} من ${ARD(all.length)})` : ''; const a = $('alAll'); if (a) a.textContent = on.length === all.length ? 'إلغاء الكل' : 'تحديد الكل'; }
+function arLsInit() {
+  $('alBox').addEventListener('click', (e) => {
+    const b = e.target.closest('.lsx'); if (!b) return; const g = b.dataset.g; const pn = b.closest('.lsp');
+    if (b.classList.contains('on') && pn.querySelectorAll('.lsx.on').length <= 1) { toast('اترك درساً واحداً على الأقل في كل مجموعة.'); return; }
+    b.classList.toggle('on'); lsSave(g, [...pn.querySelectorAll('.lsx:not(.on)')].map((x) => +x.dataset.li), arLsKey()); arLsCount(); savePrefs();
+  });
+  $('alAll').onclick = () => { const all = document.querySelectorAll('#alBox .lsx'); const allOn = [...all].every((x) => x.classList.contains('on')); document.querySelectorAll('#alBox .lsp').forEach((pn) => { const items = [...pn.querySelectorAll('.lsx')]; items.forEach((x, i) => x.classList.toggle('on', allOn ? i === 0 : true)); lsSave(pn.dataset.g, [...pn.querySelectorAll('.lsx:not(.on)')].map((x) => +x.dataset.li), arLsKey()); }); arLsCount(); savePrefs(); };
+  for (const id of ['agrade', 'term']) $(id)?.addEventListener('change', () => setTimeout(() => { if (prefs().subject === 'ar') renderArLessons(); }, 0));
 }
 function renderChapters() {
   const p = prefs(); const s = p.subject === 'sc' ? scSpecOf(p) : mspecOf(p); const box = $('mchs');
@@ -6205,8 +6246,10 @@ function mchsUI() {
 }
 // ----- اختيار دروس محددة داخل الفصل: الدرس غير المختار يُفرَّغ من الأهداف فلا تُسحب منه أسئلة (ترقيم الدروس يبقى كما هو) -----
 let LSK_KEY = '';
-const lsSkip = () => ((lsGet('enjaz_lsk') || {})[LSK_KEY]) || {};
-function lsSave(ch, list) { const all = lsGet('enjaz_lsk') || {}; const cur = all[LSK_KEY] || {}; if (list.length) cur[ch] = list; else delete cur[ch]; all[LSK_KEY] = cur; lsSet('enjaz_lsk', all); }
+const lsSkip = (key) => ((lsGet('enjaz_lsk') || {})[key || LSK_KEY]) || {};
+function lsSave(ch, list, key) { key = key || LSK_KEY; const all = lsGet('enjaz_lsk') || {}; const cur = all[key] || {}; if (list.length) cur[ch] = list; else delete cur[ch]; all[key] = cur; lsSet('enjaz_lsk', all); }
+const arLsKey = () => `ar|${$('agrade') ? $('agrade').value : ''}-${$('term') ? $('term').value : ''}`;
+function arSkipNow() { try { return lsSkip(arLsKey()); } catch { return {}; } }
 function lsCount() {
   document.querySelectorAll('#mchs .lsp').forEach((pn) => { const all = pn.querySelectorAll('.lsx[data-li]'); const on = pn.querySelectorAll('.lsx.on[data-li]'); const t = document.querySelector(`#mchs .lsb-t[data-ch="${pn.dataset.ch}"] .lsn`); if (t) t.textContent = on.length === all.length ? '(الكل)' : `(${ARD(on.length)} من ${ARD(all.length)})`; });
 }
