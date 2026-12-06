@@ -1051,6 +1051,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
             <div class="mcrow"><span>اختيار من متعدد <small class="muted">(درجة الفقرة)</small></span><span class="mcst"><button type="button" data-k="mc" data-d="-1">−</button><b id="scV_mc">6</b><button type="button" data-k="mc" data-d="1">+</button><select data-wt="mc" title="درجة الفقرة" style="margin-inline-start:8px"><option value="0.5">½</option><option value="1" selected>١</option><option value="2">٢</option></select></span></div>
             <div class="mcrow"><span>صح وخطأ <small class="muted">(درجة الفقرة)</small></span><span class="mcst"><button type="button" data-k="tf" data-d="-1">−</button><b id="scV_tf">4</b><button type="button" data-k="tf" data-d="1">+</button><select data-wt="tf" title="درجة الفقرة" style="margin-inline-start:8px"><option value="0.5">½</option><option value="1" selected>١</option><option value="2">٢</option></select></span></div>
             <div class="mcrow" id="scEsRow"><span>الأسئلة المقالية <small class="muted">(درجاتها)</small></span><select id="scEs"></select></div>
+            <div id="scEsTypes" hidden style="margin-top:6px"></div>
             <div class="muted" id="scFix" style="font-size:12.5px;margin-top:6px"></div>
             <div id="scSum" class="mcsum"></div>
             <button type="button" class="btn sec" id="scPv" style="margin-top:8px"><i class="fas fa-file-lines"></i> معاينة شكل الورقة</button>
@@ -1715,7 +1716,9 @@ const SCW = { per: { mc: 1, tf: 1 }, pprim: { mc: 1, tf: 1 }, auto: { mc: 1, tf:
 const SCWcur = () => SCW[scMode()] || SCW.per;
 const scWof = (p) => { const w = (p && p.swt) || SCW[scModeOf(p.subject, p.sgrade, perOf(p), p.stmpl)] || {}; return { mc: [0.5, 1, 2].includes(+w.mc) ? +w.mc : 1, tf: [0.5, 1, 2].includes(+w.tf) ? +w.tf : 1 }; };
 const SC_FIX = { per: 4, pprim: 9, auto: 10 }; const SC_TOT = { per: 20, pprim: 20, auto: 40 };
-const SC_PREF = { compare: ['ت', 'س'], explain: ['س', 'ت'], define: ['م', 'ت'], calc: ['ت', 'س'] };
+const SC_PREF = { compare: ['ت', 'س'], explain: ['س', 'ت'], define: ['م', 'ت'], calc: ['ت', 'س'], analyze: ['س', 'ت'], discuss: ['س', 'ت'] };
+const SCET = { per: [], auto: [] }; // نوع كل فقرة مقالية يحدده المعلم (يتجاوز الافتراضي)
+const scEtOf = (p) => { const md = scModeOf(p.subject, p.sgrade, perOf(p), p.stmpl); return Array.isArray(p.sset) && p.sset.length ? p.sset : (SCET[md] || []); };
 const scModeOf = (subj, g, per, tm) => (subj === 'sc' ? (/^[gp]/.test(g || '') ? (per ? 'pprim' : '') : per ? 'per' : (tm || 'auto') === 'auto' ? 'auto' : '') : '');
 const scMode = () => scModeOf(document.querySelector('#subj .on')?.dataset.v, $('sgrade') ? $('sgrade').value : '', document.querySelector('#ptype .on')?.dataset.v, document.querySelector('#stmpl .on')?.dataset.v);
 const SCcur = () => SCS[scMode()] || SCS.per;
@@ -1727,7 +1730,7 @@ function prefs() {
     diff: document.querySelector('#diff .on')?.dataset.v || 'medium', cmode: document.querySelector('#cmode .on')?.dataset.v || 'guided',
     tmpl: ((v) => (v === 'autoL' ? 'auto' : v))(document.querySelector('#tmpl .on')?.dataset.v || 'ministry'), bigHead: document.querySelector('#tmpl .on')?.dataset.v === 'autoL', gcount: +(document.querySelector('#gcount .on')?.dataset.v || 9),
     forms: ['A', ...['B', 'C', 'D'].filter((l) => $('f' + l)?.checked)], twoForms: !!$('fB')?.checked, gender: document.querySelector('#gender .on')?.dataset.v || 'm', gman: !!($('gender') && $('gender').dataset.man === '1'),
-    period: document.querySelector('#ptype .on')?.dataset.v || '', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), acm: ACS[acKeyDom()] ? { ...ACS[acKeyDom()] } : null, acw: ACW[acKeyDom()] ? { ...ACW[acKeyDom()] } : null, eg: ECS.g, es: ECS.s, ev: ECS.v, er: ECS.r, ew: ECS.w ? 1 : 0, ewt: { ...ECS.wt }, alsk: arSkipNow(), mmc: MCcur().mc, mtf: MCcur().tf, mess: MCcur().es, mwt: { ...MCWcur() }, smc: SCcur().mc, swt: { ...SCWcur() }, stf2: SCcur().tf, ses: SCcur().es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sdiag: !$('sdiag') || $('sdiag').checked, spic: !$('spic') || $('spic').checked, model: document.querySelector('#amodel .on')?.dataset.v || 'A',
+    period: document.querySelector('#ptype .on')?.dataset.v || '', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), acm: ACS[acKeyDom()] ? { ...ACS[acKeyDom()] } : null, acw: ACW[acKeyDom()] ? { ...ACW[acKeyDom()] } : null, eg: ECS.g, es: ECS.s, ev: ECS.v, er: ECS.r, ew: ECS.w ? 1 : 0, ewt: { ...ECS.wt }, alsk: arSkipNow(), mmc: MCcur().mc, mtf: MCcur().tf, mess: MCcur().es, mwt: { ...MCWcur() }, smc: SCcur().mc, swt: { ...SCWcur() }, sset: [...(SCET[scMode()] || [])], stf2: SCcur().tf, ses: SCcur().es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sdiag: !$('sdiag') || $('sdiag').checked, spic: !$('spic') || $('spic').checked, model: document.querySelector('#amodel .on')?.dataset.v || 'A',
   };
 }
 function termUnits(g, t) { const b = C[g]; const r = b.terms[t] || b.terms[1]; const [a, z] = r; return b.units.filter((u) => u.u >= a && u.u <= z); }
@@ -1979,6 +1982,9 @@ function scntUI() {
   $('scEsRow').hidden = esOpts.length < 2;
   const sel = $('scEs'); const sig = esOpts.join(',');
   if (sel.dataset.sig !== sig) { sel.dataset.sig = sig; sel.innerHTML = esOpts.map((v) => `<option value="${v}">${v === 0 ? 'بدون مقالي' : v === 2 ? 'درجتان' : ARD(v) + ' درجات (' + SC_ES[md][v].map((x) => ARD(x[1])).join(' + ') + ')'}</option>`).join(''); }
+  { const slots = SC_ES[md][C.es] || []; const bx = $('scEsTypes'); const cur = SCET[md] || (SCET[md] = []); bx.hidden = !slots.length;
+    const OPT = [['compare', 'قارن'], ['explain', 'علّل / فسّر'], ['define', 'عرّف'], ['calc', 'مسألة'], ['analyze', 'حلّل'], ['discuss', 'ناقش']];
+    bx.innerHTML = slots.length ? `<div class="muted" style="font-size:12.5px;margin-bottom:4px">نوع كل فقرة مقالية (يمكنك تغييره):</div>` + slots.map(([f, mk], i) => `<div class="mcrow"><span>الفقرة ${ARD(i + 1)} <small class="muted">(${ARD(mk)} ${mk === 1 ? 'درجة' : 'درجات'})</small></span><select data-et="${i}">${OPT.map(([v, t]) => `<option value="${v}"${(SC_PREF[cur[i]] ? cur[i] : f) === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`).join('') : ''; }
   $('scV_mc').textContent = ARD(C.mc); $('scV_tf').textContent = ARD(C.tf); sel.value = String(C.es); const W = SCWcur(); for (const k of ['mc', 'tf']) { const ws = box.querySelector(`[data-wt="${k}"]`); if (ws) ws.value = String(W[k]); }
   $('scFix').textContent = `جزء ثابت في النموذج: ${ARD(F)} درجات (${md === 'pprim' ? 'توصيل ٤ ومصطلحات ٥' : md === 'per' ? 'رسم علمي أو توصيل' : 'توصيل ٥ ورسم أو مصطلحات ٥'}).`;
   const sum = C.mc * W.mc + C.tf * W.tf + C.es + F; const el = $('scSum'); const odd = (C.mc * W.mc) % 1 || (C.tf * W.tf) % 1; const ok = sum === T && !odd; const d = Math.abs(T - sum);
@@ -1989,7 +1995,8 @@ function scntInit() {
   const box = $('scnt'); if (!box) return;
   box.addEventListener('click', (e) => { const b = e.target.closest('.mcst button'); if (!b) return; const C = SCcur(); const k = b.dataset.k; const w = SCWcur()[k]; const st = w === 0.5 ? 2 : 1; C[k] = Math.max(0, Math.min(Math.round(SC_TOT[scMode()] / w), C[k] + (+b.dataset.d) * st)); savePrefs(); });
   box.addEventListener('change', (e) => { const ws = e.target.closest('[data-wt]'); if (!ws) return; const C = SCcur(); const k = ws.dataset.wt; SCWcur()[k] = +ws.value; if (+ws.value === 0.5 && C[k] % 2) C[k] += 1; savePrefs(); });
-  $('scEs').onchange = () => { SCcur().es = +$('scEs').value; savePrefs(); };
+  $('scEs').onchange = () => { SCcur().es = +$('scEs').value; SCET[scMode()] = []; savePrefs(); };
+  $('scEsTypes').addEventListener('change', (e) => { const sl = e.target.closest('[data-et]'); if (!sl) return; const md = scMode(); const slots = SC_ES[md][SCcur().es] || []; const cur = SCET[md] || (SCET[md] = []); slots.forEach(([f], i) => { if (!SC_PREF[cur[i]]) cur[i] = f; }); cur[+sl.dataset.et] = sl.value; savePrefs(); });
   $('scPv').onclick = scPreviewModal; setTimeout(scntUI, 0);
   for (const id of ['subjSel', 'sgrade', 'ptype', 'stmpl']) $(id)?.addEventListener('click', () => setTimeout(scntUI, 0));
   for (const id of ['subjSel', 'sgrade']) $(id)?.addEventListener('change', () => setTimeout(scntUI, 0));
@@ -2191,7 +2198,7 @@ function initUI() {
   if (sp.acw && sp.agrade) { try { ACW[`${sp.agrade}-${sp.term}-${sp.period || 'f'}`] = { ...sp.acw }; } catch {} }
   if (sp.acm && sp.agrade) { try { ACS[`${sp.agrade}-${sp.term}-${sp.period || 'f'}`] = { ...sp.acm }; } catch {} }
   if (sp.eg != null && sp.ew != null) { for (const k of ['g', 's', 'v', 'r']) { const v = +sp['e' + k]; if (v >= 0 && v <= EC_MAX[k]) ECS[k] = v; } ECS.w = sp.ew ? 1 : 0; if (sp.ewt) for (const k of ['g', 's', 'v', 'r']) if ([0.5, 1, 2].includes(+sp.ewt[k])) ECS.wt[k] = +sp.ewt[k]; }
-  if (sp.smc != null) { const md = scModeOf(sp.subject, sp.sgrade, perOf(sp), sp.stmpl); const c = SCS[md]; if (c && sp.smc >= 0 && sp.stf2 >= 0 && Object.prototype.hasOwnProperty.call(SC_ES[md], sp.ses)) { c.mc = +sp.smc; c.tf = +sp.stf2; c.es = +sp.ses; if (sp.swt && SCW[md]) { for (const k of ['mc', 'tf']) if ([0.5, 1, 2].includes(+sp.swt[k])) SCW[md][k] = +sp.swt[k]; } } }
+  if (sp.smc != null) { const md = scModeOf(sp.subject, sp.sgrade, perOf(sp), sp.stmpl); const c = SCS[md]; if (c && sp.smc >= 0 && sp.stf2 >= 0 && Object.prototype.hasOwnProperty.call(SC_ES[md], sp.ses)) { c.mc = +sp.smc; c.tf = +sp.stf2; c.es = +sp.ses; if (Array.isArray(sp.sset) && SCET[md]) SCET[md] = sp.sset.filter((x) => SC_PREF[x]).length === sp.sset.length ? [...sp.sset] : []; if (sp.swt && SCW[md]) { for (const k of ['mc', 'tf']) if ([0.5, 1, 2].includes(+sp.swt[k])) SCW[md][k] = +sp.swt[k]; } } }
   for (const id of ['diff', 'cmode', 'tmpl', 'gcount', 'mgraphs', 'mtmpl']) {
     const v = id === 'tmpl' && sp.bigHead && sp.tmpl === 'auto' ? 'autoL' : sp[id] != null ? String(sp[id]) : '';
     if (v) document.querySelectorAll('#' + id + ' button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
@@ -5635,7 +5642,9 @@ Object.assign(SEC_META, {
   sess: ['الأسئلة المقالية والتطبيقية', 'فسّر · قارن · مسائل · صنّف · رتّب', 'fa-pen-to-square'],
   sreview: ['مراجعة الإجابات', 'حلّ كل فقرة مرة ثانية والتحقق منها', 'fa-magnifying-glass'],
 });
-const SC_FORMN = { explain: 'علّل', compare: 'قارن', calc: 'مسألة', define: 'عرّف', example: 'أمثلة', experiment: 'تجربة' };
+const SC_FORMN = { explain: 'علّل', compare: 'قارن', calc: 'مسألة', define: 'عرّف', example: 'أمثلة', experiment: 'تجربة', analyze: 'حلّل', discuss: 'ناقش' };
+// صيغتا «حلّل» و«ناقش»: تُرسَلان للموجّه في حقل «الزاوية المطلوبة» (يدعمه الموجّه الحالي) فلا يلزم تعديل الدالة
+const SC_FORM_HINT = { analyze: '«حلّل»: موقف أو نتائج أو جدول قصير من الدرس، يُحلَّل بتحديد العناصر والعلاقة بينها ثم الاستنتاج', discuss: '«ناقش»: فكرة أو قضية علمية من الدرس بذكر وجهين أو سببين (فوائد ومخاطر أو سبب وأثر) مع تعليل' };
 const SC_LET = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح'];
 
 // ----- المخطط: الأسئلة وأجزاؤها حسب القالب -----
@@ -5649,7 +5658,7 @@ const scDiagsOf = (p, ch, li) => scLessonPics(p, ch, li).d.filter((d) => SC_PIC.
 const scDiagChs = (p, chs) => (chs || []).map((c, ci) => (c.lessons.some((_, li) => scDiagsOf(p, c.n, li).length) ? ci : -1)).filter((ci) => ci >= 0);
 function scLayout0(p, chs) {
   const t = scTmplOf(p); const prim = t === 'prim';
-  const CM = isScCnt(p) ? { wmc: scWof(p).mc, wtf: scWof(p).tf, mc: +p.smc, tf: +p.stf2, es: ((SC_ES[scModeOf(p.subject, p.sgrade, perOf(p), p.stmpl)] || {})[+p.ses] || []).map(([f, mk]) => ({ kind: 'essay', form: f, mk, pref: SC_PREF[f] })) } : null;
+  const CM = isScCnt(p) ? { wmc: scWof(p).mc, wtf: scWof(p).tf, mc: +p.smc, tf: +p.stf2, es: ((SC_ES[scModeOf(p.subject, p.sgrade, perOf(p), p.stmpl)] || {})[+p.ses] || []).map(([f, mk], i) => { const f2 = (scEtOf(p) || [])[i]; const ff = SC_PREF[f2] ? f2 : f; return { kind: 'essay', form: ff, mk, pref: SC_PREF[ff] }; }) } : null;
   const DIAG = p.sdiag !== false && scDiagChs(p, chs).length ? { kind: 'diag', head: 'اكتب البيانات المشار إليها بالأرقام على الرسم:', items: [{ kind: 'diag', mk: 5, n: 5, pref: ['م'] }] } : null;
   const R = (n, kind, mk, pref, extra = {}) => Array.from({ length: n }, () => ({ kind, mk, pref, ...extra }));
   const shade = t === 'auto' || t === 'ac' ? ' ثم ظلّل الإجابة في ورقة الإجابة' : '';
@@ -5763,7 +5772,7 @@ function scPlacePics(Q, p, chs) {
   }
 }
 const scItems = (f) => (f.sc ? f.sc.Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)) : []);
-const scSpecOut = (it) => ({ kind: it.kind, form: it.form || '', n: it.n || 0, ch: it.ch, chTitle: it.chTitle, lesson: it.lesson, obj: it.obj, lv: it.lv, mk: it.mk, ref: it.ref || '', pic: it.picName || '', angle: it.angle || '' });
+const scSpecOut = (it) => ({ kind: it.kind, form: it.form || '', n: it.n || 0, ch: it.ch, chTitle: it.chTitle, lesson: it.lesson, obj: it.obj, lv: it.lv, mk: it.mk, ref: it.ref || '', pic: it.picName || '', angle: (it.kind === 'essay' && SC_FORM_HINT[it.form]) || it.angle || '' });
 
 // ----- التوليد -----
 async function scCall(section, items, ctx, p) {
@@ -6057,7 +6066,7 @@ function scPartHTML(pt, ka) {
       let b = `<div class="ado"><div>${ARD(i + 1)}- ${esc(it.q)} <small>( ${mDeg(it.mk)} )</small></div>`;
       if (it.form === 'compare') b += scCompareHTML(it, ka);
       else if (ka) b += `<div class="mka">${esc(it.answer)}${it.steps && it.steps.length > 1 ? `<br><small>${it.steps.map((x) => `${esc(x.t)} ← ${ARD(x.mk).replace('.', '٫')}`).join(' ؛ ')}</small>` : ''}</div>`;
-      else b += scLines(it.form === 'calc' || it.form === 'experiment' ? 3 : it.mk >= 2 ? 2 : 1);
+      else b += scLines(['calc', 'experiment', 'analyze', 'discuss'].includes(it.form) ? 3 : it.mk >= 2 ? 2 : 1);
       return b + '</div>';
     }).join('');
     case 'classify': { const it = pt.items[0]; if (!it || !it.cats) return '';
@@ -6148,7 +6157,7 @@ function scDocx(D, ka) {
         k.push(P([T(`${ARD(i + 1)}- ${it.q}`), T(`  ( ${mDeg(it.mk)} )`, { size: 22 })], { keep: true, after: 40 }));
         if (it.form === 'compare') { const cols = it.table ? it.table.cols : ['', '']; const rows = it.table ? it.table.rows : [{ aspect: '' }, { aspect: '' }]; k.push(Tb([2700, 4000, 4000], [R(['وجه المقارنة', cols[0], cols[1]].map((x) => B(x, { fill: 'EEEEEE', size: 22 }))), ...rows.map((r) => R([B(r.aspect, { size: 22 }), cell(ka ? r.a : '', { red: true }), cell(ka ? r.b : '', { red: true })], { h: 520 }))])); gap(60); }
         else if (ka) k.push(P([T(it.answer, { red: true, b: true })], { after: 100 }));
-        else for (let j = 0; j < (it.form === 'calc' || it.form === 'experiment' ? 3 : it.mk >= 2 ? 2 : 1); j++) k.push(dots());
+        else for (let j = 0; j < (['calc', 'experiment', 'analyze', 'discuss'].includes(it.form) ? 3 : it.mk >= 2 ? 2 : 1); j++) k.push(dots());
       });
       else if (pt.kind === 'classify') { const it = pt.items[0]; if (it && it.cats) { k.push(P([T(shuffle(it.words.map((x) => x.w)).join('   –   '), { b: true })], { align: CEN, after: 60 })); const cw = Math.floor(W / it.cats.length); k.push(Tb(Array(it.cats.length).fill(cw), [R(it.cats.map((c) => B(c, { fill: 'EEEEEE', size: 22 }))), R(it.cats.map((c) => cell(ka ? it.words.filter((x) => x.cat === c).map((x) => x.w).join('، ') : '', { red: true })), { h: 800 })])); } }
       else if (pt.kind === 'diag') { const it = pt.items[0]; const im = it && SCPNG.get(scDiagSVG(it)); if (im) { k.push(new D.Paragraph({ alignment: CEN, keepNext: true, keepLines: true, children: [new D.ImageRun({ data: im.data, transformation: { width: 560, height: Math.round(560 * im.h / im.w) } })] })); k.push(Tb([W / 2, W / 2], scDiagRows(it).map((r) => R([0, 1].map((x) => { const j = r[x]; return C(P(j == null ? '' : [T(`${ARD(j + 1)}- `, { b: true }), T(ka ? it.names[j] : '..............................', { red: ka, b: ka })], { after: 0 }), { borders: NONE }); }), { h: 460 })))); } }
