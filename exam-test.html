@@ -1327,7 +1327,7 @@ function authUI() {
   });
 }
 sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN' && $('app').hidden) gate(); if (ev === 'SIGNED_OUT') { $('app').hidden = true; $('signOut').hidden = true; $('fbOpen').hidden = true; authUI(); } });
-document.addEventListener('click', async (e) => { if (e.target.closest('#signOut')) { lsFlag(OUT_KEY, true); lsFlag(VIA_KEY, false); await sb.auth.signOut({ scope: 'local' }); } });
+document.addEventListener('click', async (e) => { if (e.target.closest('#signOut')) { lsFlag(OUT_KEY, true); lsFlag(VIA_KEY, false); try { localStorage.removeItem(DRAFT_KEY); } catch {} await sb.auth.signOut({ scope: 'local' }); } });
 
 // ===== رأيك: تقييم المستخدم لمحك =====
 const FB_STARS = ['ease_of_use', 'question_quality', 'spec_alignment', 'layout_print', 'answer_key', 'speed'];
