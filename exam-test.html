@@ -2476,9 +2476,9 @@ function buildBlueprint(units, p, exclude) {
 const genSlot = async () => () => {};
 async function genInvoke(body, tries = 4) {
   { const P = prefs(); if (body && body.ctx && P.simple && P.pat && P.pat.tf) body.ctx.tfAlt = true; }
-  let last = null; const noHedge = !!(body && body.noHedge); if (body) delete body.noHedge;
+  let last = null;
   for (let a = 0; a < tries; a++) {
-    if (a) await new Promise((r) => setTimeout(r, 1500 * a + Math.random() * 1500 + (a >= 2 ? 4000 * (a - 1) : 0))); // مهلة قبل الإعادة، وتطول بعد الفشل المتكرر (حصة المزوّد 429) بدل القصف المتواصل
+    if (a) await new Promise((r) => setTimeout(r, 1500 * a + Math.random() * 1500)); // مهلة قصيرة قبل الإعادة
     const rel = await genSlot(); let rr;
     try {
     // إن تأخّر الرد أكثر من ٢٠ ثانية (مفتاح بطيء) نرسل نسخة ثانية معاً ونأخذ أسرع رد ناجح؛ الجودة نفسها
@@ -2486,7 +2486,7 @@ async function genInvoke(body, tries = 4) {
     rr = await new Promise((res) => {
       let n = 1; let done = false; let lastR = null;
       const fin = (r) => { n--; if (done) return; if (!r.error && r.data && !r.data.failed) { done = true; clearTimeout(tm); res(r); } else { lastR = r; if (n <= 0) { done = true; clearTimeout(tm); res(lastR); } } };
-      const tm = noHedge ? 0 : setTimeout(() => { if (!done) { n++; call().then(fin, (e) => fin({ error: e, data: null })); } }, 20000);
+      const tm = setTimeout(() => { if (!done) { n++; call().then(fin, (e) => fin({ error: e, data: null })); } }, 20000);
       call().then(fin, (e) => fin({ error: e, data: null }));
     });
     } finally { rel(); }
@@ -5244,7 +5244,7 @@ const aspecOf0 = (p) => { const b = aspec0(p); if (!b || !p.acm || !acOn(p)) ret
 const acSum = (m) => Object.values(m).reduce((a, x) => a + (+x), 0);
 const acCur = () => { const p = prefs(); const b = aspec0({ ...p, acm: null }); if (!b) return null; const k = acKeyDom(); if (!ACS[k]) ACS[k] = Object.fromEntries(Object.keys(b.comps).map((c) => [c, b.comps[c].mk])); return { m: ACS[k], base: b, tot: perTot(p) }; };
 const arSubjName = (g) => (/^m/.test(g) ? 'لغتي الخالدة' : /^g/.test(g) ? 'لغتي الجميلة' : 'لغتي');
-const ASECS = ['aread', 'alang', 'aext']; // المراجعة تجري في الخلفية بعد ظهور الاختبار (arReviewBg)
+const ASECS = ['aread', 'alang', 'aext', 'areview'];
 Object.assign(SEC_META, {
   aread: ['النص وفهم المقروء', 'نص جديد وأسئلته', 'fa-book-open'],
   alang: ['الأسئلة اللغوية', 'الصنف والوظيفة والأسلوب والإملاء', 'fa-spell-check'],
@@ -5399,10 +5399,9 @@ const arItems = (f) => (f.ar ? f.ar.Q.flatMap((q) => q.parts.flatMap((pt) => pt.
 const arSpecOut = (it) => ({ kind: it.kind, comp: AR_COMP[it.comp], lesson: it.lesson, obj: it.obj, lv: it.lv, mk: it.mk, nopts: it.nopts || 0, angle: it.angle || '' });
 
 // ----- التوليد -----
-async function arCall(section, items, ctx, p, opt) {
+async function arCall(section, items, ctx, p) {
   const spec = aspecOf(p);
   const body = { section, grade: spec ? spec.grade : '', term: p.term === '2' ? 'الثاني' : 'الأول', difficulty: p.diff, items, ctx: { simple: !!p.simple, names: pick(['محمد', 'خالد', 'فهد', 'سعد', 'عبدالله', 'فيصل', 'تركي', 'ناصر', 'سلمان', 'يوسف', 'نورة', 'سارة', 'هند', 'ريم', 'لمى'], 4), scenes: divScenes('ar', 4), diff: p.diff, ...(ctx || {}) } };
-  if (opt && opt.noHedge) body.noHedge = true;
   return genInvoke(body);
 }
 const arT = (s) => String(s ?? '').replace(new RegExp('\u0645\u0648\u0642\u0639\\s*\u0645\u0646\u0647\u062c\u064a|\u0645\u0646\u0647\u062c\u064a\\.?\u0643\u0648\u0645|\u006d\u006e\u0068\u0061\u006a\u0069(\\.com)?', 'gi'), '').replace(/\s+/g, ' ').trim(); // لا أسماء مواقع في الورقة
@@ -5464,6 +5463,9 @@ async function arRun(ex, avoid, onProg) {
     if (!miss.length) break;
     try { const r = await arCall('arabic', miss.map(([pt, j]) => arPSpecOut(pt.items[j])), {}, p); miss.forEach(([pt, j], k) => { const n = arNorm((r.items || [])[k], pt.items[j]); if (!n.warn) pt.items[j] = n; }); } catch { break; }
   }
+  st.areview = 'rev'; onProg && onProg(st);
+  await arReview(ex, p);
+  st.areview = 'ok'; onProg && onProg(st);
   return errors;
 }
 const arReviewLine = (it) => (it.kind === 'mcq' ? `[اختيار من متعدد] ${it.stem} | الخيارات: ${it.options.map((o, j) => `${MLET[j]}) ${o}`).join(' ، ')} | الإجابة المعلَّمة: ${MLET[it.ans]}) ${it.options[it.ans]}`
@@ -5474,14 +5476,13 @@ async function arReview(ex, p) {
   const passage = ex.ar.Q.flatMap((q) => q.parts.filter((pt) => pt.kind === 'read'));
   passage.forEach((pt) => pt.items.forEach((it, j) => list.push([pt, j, pt])));
   const check = async (pairs) => {
-    // دفعات من ١٢ فقرة بنداءين متزامنين كحدّ أقصى وبلا نسخة مكررة: كثرة النداءات المتوازية تستنزف حصة المزوّد (429) فيبطؤ كل شيء
-    const chunks = []; for (let i = 0; i < pairs.length; i += 12) chunks.push(pairs.slice(i, i + 12));
-    const res = new Array(chunks.length); let next = 0;
-    const worker = async () => { while (next < chunks.length) { const ci = next++; const part = chunks[ci];
+    const out = [];
+    for (let i = 0; i < pairs.length; i += 12) {
+      const part = pairs.slice(i, i + 12);
       const ctxText = part.some((x) => x[2]) ? (passage[0] && [passage[0].title, ...(passage[0].paras || [])].join('\n')) : '';
-      try { const r = await arCall('arabic_review', part.map(([pt, j]) => arSpecOut(pt.items[j])), { review: part.map(([pt, j]) => arReviewLine(pt.items[j])), passage: ctxText }, p, { noHedge: true }); res[ci] = part.map((x, k) => [x, (r.items || [])[k] || { ok: true }]); } catch { res[ci] = part.map((x) => [x, { ok: true, skip: true }]); } } };
-    await Promise.all([worker(), worker()]);
-    return res.flat();
+      try { const r = await arCall('arabic_review', part.map(([pt, j]) => arSpecOut(pt.items[j])), { review: part.map(([pt, j]) => arReviewLine(pt.items[j])), passage: ctxText }, p); part.forEach((x, k) => out.push([x, (r.items || [])[k] || { ok: true }])); } catch { part.forEach((x) => out.push([x, { ok: true, skip: true }])); }
+    }
+    return out;
   };
   const apply = (res) => res.filter(([[pt, j], v]) => {
     if (v.ok) return false; const it = pt.items[j]; const fix = arT(v.fix);
@@ -5497,7 +5498,7 @@ async function arReview(ex, p) {
     return r1.map(([x, v]) => { if (v.ok) return [x, v]; const w = m.get(x) || { ok: true }; if (w.ok) return [x, { ok: true }]; const f1 = arT(v.fix); const f2 = arT(w.fix); return [x, { ok: false, why: w.why || v.why, fix: f1 && f2 ? (f1 === f2 ? f1 : '') : f1 || f2 }]; });
   };
   let bad = apply(await check2(list));
-  for (let round = 0; round < 2 && bad.length; round++) {
+  for (let round = 0; round < 3 && bad.length; round++) {
     const regen = bad.filter(([[pt]]) => pt.kind !== 'read');
     if (regen.length) {
       try {
@@ -5515,22 +5516,6 @@ function arHistPush(f) { if (!isArF(f)) return; divRecord(arItems(f).filter((x) 
 function arSub(p) { const s = aspecOf(p); return `لغتي · ${s ? s.grade : ''} · الفصل ${p.term === '2' ? 'الثاني' : 'الأول'} · ${AR_MODELS[arModelOf(p)] || ''}`; }
 function arNewExam(p, letter) { return { v: 1, subj: 'ar', meta: { ...p, tmpl: 'ar', form: letter }, ar: { Q: arPlan(p) }, mcq: [], tf: [], essay: [] }; }
 const arAvoid = (forms) => ({ read: forms.map((F) => (F.ar && F.ar.Q[0] && F.ar.Q[0].parts[0].title) || '').filter(Boolean), mcq: forms.flatMap((F) => arItems(F).filter((x) => x.kind === 'mcq').map((x) => x.stem)).slice(0, 40), tf: forms.flatMap((F) => arItems(F).filter((x) => x.kind === 'tf').map((x) => x.s)).slice(0, 30), do: forms.flatMap((F) => arItems(F).filter((x) => x.kind === 'do').map((x) => x.s)).slice(0, 30) });
-// مراجعة الإجابات تجري في الخلفية بعد ظهور الاختبار (بلا مهلة كلية): لا يتعطل التوليد إن تأخر المزوّد، وتُحدَّث الفقرات تلقائياً عند الانتهاء
-let AR_RV = 0;
-async function arReviewBg(ex) {
-  if (!ex || !ex.ar) return;
-  const chip = (t) => { let c = document.getElementById('arRvChip'); if (!t) { if (c) c.remove(); return; } if (!c) { c = document.createElement('div'); c.id = 'arRvChip'; c.style.cssText = 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:60;background:#1f4d3a;color:#fff;padding:8px 16px;border-radius:999px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:92vw;text-align:center'; document.body.appendChild(c); } c.textContent = t; };
-  AR_RV++; chip('جارٍ مراجعة الإجابات في الخلفية… يمكنك المتابعة، وستُحدَّث الفقرات تلقائياً.');
-  try { await arReview(ex, ex.meta); } catch (e) { console.error(e); }
-  AR_RV--; if (!AR_RV) chip('');
-  try {
-    saveDraft();
-    const flagged = arItems(ex).filter((x) => x.warn && x.why).length;
-    const busy = document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && $('edBody') && $('edBody').contains(document.activeElement);
-    if (EXAM === ex && !busy) renderEditor();
-    toast(flagged ? `اكتملت مراجعة الإجابات: ${ARD(flagged)} فقرة تحتاج مراجعتك (موسومة بتحذير).` : 'اكتملت مراجعة الإجابات ✓', 5000);
-  } catch (e) { console.error(e); }
-}
 async function arGenerate() {
   const p = prefs();
   if (!aspecOf(p)) { toast('لا يتوفر جدول مواصفات لهذا الصف والفصل بعد'); return; }
@@ -5548,7 +5533,6 @@ async function arGenerate() {
   FORMS.forEach(arHistPush);
   $('genBtn').disabled = false;
   gvFinish();
-  FORMS.forEach((f) => { arReviewBg(f); });
 }
 async function arGenerateForm(letter, auto, gi = 0) {
   const A = FORMS.find((f) => fLetter(f) === 'A') || FORMS[0]; if (!A) return;
@@ -5562,7 +5546,7 @@ async function arGenerateForm(letter, auto, gi = 0) {
   btn.disabled = false;
   FORMS = [...others, ex]; sortForms();
   setForm(auto ? 0 : FORMS.indexOf(ex));
-  if (!auto) { arHistPush(ex); gvFinish(); arReviewBg(ex); }
+  if (!auto) { arHistPush(ex); gvFinish(); }
 }
 async function arRegen(section, idx) {
   // section = 'q{qi}p{pi}' ، idx = رقم الفقرة داخل الجزء (أو null للجزء كله)
