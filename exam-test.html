@@ -3750,19 +3750,29 @@ let PGN = 0; try { PGN = +(localStorage.getItem('mihak_pgn') || 0) || 0; } catch
 const pgSet = (v) => { PGN = +v || 0; try { localStorage.setItem('mihak_pgn', String(PGN)); } catch {} };
 function pgGeom(g, z, cmp) { const iw = Math.round(g.iw / z); return { iw, pageH: Math.floor(2 * iw * (g.pageH / g.iw)) / 2, z: g.iw / iw, m: g.m, cmp: cmp || 0 }; }
 // make(gz) يرتّب الورقة بهذا المقاس ويعيد { n, ... }؛ نجرّب مقاسات أصغر تدريجياً حتى n ≤ N
+// N=0 («تلقائي»): نقيس الحجم الطبيعي، ثم نبحث عن أقل عدد صفحات ممكن بضغط لا يتجاوز ٩٢٪ (مسافات ثم خط)، وإلا نبقيه طبيعياً
+const PG_AUTO_MIN = 0.92;
 async function pgFit(g, N, make) {
   let r = null;
+  if (!N) {
+    const lv = PG_LV.filter(([z]) => z >= PG_AUTO_MIN); const gz0 = pgGeom(g, 1, 0); r = await make(gz0); if (!r) return null; r.gz = gz0; r.ok = true;
+    if (r.n <= 1) return r;
+    const last = lv[lv.length - 1]; const gzL = pgGeom(g, last[0], last[1]); const rl = await make(gzL); if (!rl) return null;
+    if (rl.n >= r.n) return r;
+    for (const [z, cmp] of lv.slice(1)) { const gz = pgGeom(g, z, cmp); const rr = (z === last[0] && cmp === last[1]) ? rl : await make(gz); if (!rr) return null; if (rr.n <= rl.n) { rr.gz = gz; rr.ok = true; rr.auto = 1; return rr; } }
+    return r;
+  }
   for (const [z, cmp] of (N ? PG_LV : [[1, 0]])) { const gz = pgGeom(g, z, cmp); r = await make(gz); if (!r) return null; r.gz = gz; if (!N || r.n <= N) { r.ok = true; return r; } }
   r.ok = false; return r;
 }
-const pgNote = (r, N) => (N && r && !r.ok ? ` — لا يتسع في ${N === 1 ? 'صفحة' : N === 2 ? 'صفحتين' : N + ' صفحات'} حتى بأصغر خط مقروء` : N && r && r.gz && r.gz.z < 1 ? ` — مضغوطة لتتسع (${Math.round(r.gz.z * 100)}٪)` : '');
+const pgNote = (r, N) => (!N && r && r.auto && r.gz ? (r.gz.z < 1 ? ` — ضُغطت الورقة تلقائياً لتقلّ الصفحات (${Math.round(r.gz.z * 100)}٪)` : ' — ضُغطت المسافات تلقائياً لتقلّ الصفحات') : N && r && !r.ok ? ` — لا يتسع في ${N === 1 ? 'صفحة' : N === 2 ? 'صفحتين' : N + ' صفحات'} حتى بأصغر خط مقروء` : N && r && r.gz && r.gz.z < 1 ? ` — مضغوطة لتتسع (${Math.round(r.gz.z * 100)}٪)` : '');
 // صفحات المعاينة: كل صفحة منفصلة بإطارها
 function pgPagesHTML(inner, n, g, gz, extra) {
   return Array.from({ length: n }, (_, i) => `<div class="pvp"><div class="pg"><div class="pgin" style="top:${g.m[0]}mm;left:${g.m[3]}mm;width:${g.iw}px;height:${g.pageH}px"><div style="position:absolute;left:0;top:0;width:${gz.iw}px;height:${gz.pageH}px;overflow:hidden;transform:scale(${gz.z});transform-origin:0 0"><div style="position:absolute;top:${-i * gz.pageH}px;left:0;width:${gz.iw}px">${inner}</div></div>${extra && extra(i) || ''}</div><div class="pgft">${FOOT_TXT}</div></div></div><div class="pvn">صفحة ${i + 1} من ${n}</div>`).join('');
 }
 // مستوى الضغط المناسب لعدد الصفحات المطلوب: نقيسه في عنصر القياس نفسه الذي تستخدمه المعاينة، فيتطابق PDF مع ما تراه
-async function pgPick(html, N) {
-  const g = pvGeom(); if (!N) return pgGeom(g, 1, 0);
+async function pgPick(html, N, nat) {
+  const g = pvGeom(); if (nat) return pgGeom(g, 1, 0);
   const r = await pgFit(g, N, async (gz) => {
     const meas = document.createElement('div'); meas.className = 'pvmeasure'; meas.style.width = gz.iw + 'px'; meas.innerHTML = html; pgCmp(meas, gz); document.body.appendChild(meas);
     try { await pgImgs(meas); try { negFix(meas); } catch {} paginate(meas, gz.pageH); return { n: Math.max(1, Math.ceil((meas.scrollHeight - 24) / gz.pageH)) }; } finally { meas.remove(); }
@@ -3793,7 +3803,7 @@ async function renderPreview0() {
   const seq = ++PV_SEQ; const body = $('pvBody'); const g = pvGeom();
   body.innerHTML = '<div class="pvn" style="margin-top:30px">جارٍ ترتيب الصفحات…</div>'; $('pvCount').textContent = ''; $('pvCount').classList.remove('bad');
   const mkHtml = (key) => isMath() ? `<div class="msheet${isPrim() ? ' prim' : ''}">${paperHTML(key).replace(/class="pbreak keypage"/g, 'class="keypage"')}</div>` : `<div class="sheet exp${isAuto() ? ' auto' : ''}" dir="ltr">${arabicToImages(paperHTML(key)).replace(/class="pbreak keypage"/g, 'class="keypage" style="break-before:auto;page-break-before:auto"')}</div>`;
-  const withKeyP = $('pvKey').checked; const N = PGN; const html = await bwS(mkHtml(withKeyP)); const htmlE = withKeyP && N ? await bwS(mkHtml(false)) : null;
+  const withKeyP = $('pvKey').checked; const N = PGN; const html = await bwS(mkHtml(withKeyP)); const htmlE = withKeyP ? await bwS(mkHtml(false)) : null;
   const measureOf = (H) => async (gz) => {
     const meas = document.createElement('div'); meas.className = 'pvmeasure'; meas.style.width = gz.iw + 'px'; meas.innerHTML = H; pgCmp(meas, gz); document.body.appendChild(meas);
     // لا ننتظر الصور أكثر من ٣ ثوانٍ (بعض متصفحات الجوال لا تُبلغ عن تحميل صور العنصر المخفي فتعلق المعاينة)
@@ -3920,7 +3930,7 @@ async function exportPDF() {
     // فاصل صفحة نموذج الإجابة نضبطه بأنفسنا (مكتبة PDF تضيف صفحة فارغة إذا وقع الفاصل على حد الصفحة تماماً)
     let html = `<div class="sheet exp${isAuto() ? ' auto' : ''}" dir="ltr">${arabicToImages(exportHTML()).replace(/class="pbreak keypage"/g, 'class="keypage" style="break-before:auto;page-break-before:auto"')}</div>`;
     html = await bwS(html);
-    let gp = await dxLevel(); if (!gp) gp = await pgPick(html, 0); // الحدّ يخص الأسئلة؛ الإجابات بحجمها الطبيعي
+    let gp = await dxLevel(); if (!gp) gp = await pgPick(html, 0, true); // الحدّ يخص الأسئلة؛ الإجابات بحجمها الطبيعي
     const worker = window.html2pdf().set({
       margin: isAuto() ? [6, 7, 6, 7] : [8, 8, 8, 8], filename: fileBase() + '.pdf',
       image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0 },
@@ -4041,7 +4051,6 @@ const gz = (t) => (isFemF(EXAM) && typeof t === 'string' ? GZ.reduce((x, [a, b])
 // Word: نسخة من مكتبة docx يمر فيها كل نص بالتأنيث عند الحاجة
 // lv: مستوى الضغط لتحديد عدد الصفحات (تقريبي في Word): نصغّر الخط والمسافات بنسبة المستوى
 async function dxLevel() {
-  if (!PGN) return null;
   try {
     const pt = exportParts()[0]; const h = withForm(pt.f, () => bodyOf(pt.ka));
     const html = isMathF(pt.f) ? `<div class="msheet${isPrimF(pt.f) ? ' prim' : ''}">${h}</div>` : `<div class="sheet exp${isAuto() ? ' auto' : ''}" dir="ltr">${arabicToImages(h)}</div>`;
@@ -7246,7 +7255,7 @@ async function mathPrint() {
     for (let pi = 0; pi < parts.length; pi++) {
       const pt = parts[pi];
       wrap.innerHTML = await bwS(`<div class="pmeas" style="width:${g.iw}px;background:#fff"><div class="msheet${isPrimF(pt.f) ? ' prim' : ''}">${withForm(pt.f, () => gz(mathBody(pt.ka))).replace(/class="pbreak keypage"/g, 'class="keypage"')}</div></div>`);
-      await wait(); const m = wrap.firstElementChild; const gq = await pgPick(m.innerHTML, pt.ka ? 0 : PGN); pgCmp(m, gq); m.style.width = gq.iw + 'px'; await pgImgs(m); negFix(m); paginate(m, gq.pageH);
+      await wait(); const m = wrap.firstElementChild; const gq = await pgPick(m.innerHTML, PGN, !!pt.ka); pgCmp(m, gq); m.style.width = gq.iw + 'px'; await pgImgs(m); negFix(m); paginate(m, gq.pageH);
       const n = Math.max(1, Math.ceil((m.scrollHeight - 24) / gq.pageH));
       if (coverOn()) covFixPages(m, n);
       for (let i = 0; i < n; i++) {
