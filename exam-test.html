@@ -6723,7 +6723,7 @@ function mfix(s) {
 }
 // إلى HTML: الكسر \frac{a}{b} عمودي، الأس ^، والسالب يُكتب يسار العدد كما في الكتاب، والطرح «−»
 // المعادلات والعمليات (٥٦ ÷ ٤ = ١٤ ، ص = ٢س + ٤) تُكتب من اليسار إلى اليمين كما في الكتاب، فلا تنقلب في الصفحة العربية
-const MQ_T = String.raw`(?:<span class="pw">.*?</sup></span>|<span class="fr">.*?</span></span>|<span class="ng">.*?<i class="sg">-</i></span>|<span class="rt">.*?<i class="rk">√</i></span>|<sup>[^<]*</sup>|[²³¹⁰⁴-⁹]|[٠-٩]+(?:٫[٠-٩]+)?|(?<![A-Za-zء-ي])[س-يa-zA-Z](?![A-Za-zء-ي])|[=≤≥≠≈÷×+−\-٪%()|:]|&lt;|&gt;)`;
+const MQ_T = String.raw`(?:<span class="mixn">.*?</span></span></span>|<span class="pw">.*?</sup></span>|<span class="fr">.*?</span></span>|<span class="ng">.*?<i class="sg">-</i></span>|<span class="rt">.*?<i class="rk">√</i></span>|<sup>[^<]*</sup>|[²³¹⁰⁴-⁹]|[٠-٩]+(?:٫[٠-٩]+)?|(?<![A-Za-zء-ي])[س-يa-zA-Z](?![A-Za-zء-ي])|[=≤≥≠≈÷×+−\-٪%()|:]|&lt;|&gt;)`;
 const MQ_RE = new RegExp(`${MQ_T}(?:[ \u00a0]*${MQ_T})*`, 'g');
 function mWrapLTR(h) {
   // الأقواس غير المتوازنة على طرفي المعادلة (مثل «٣٨ = ٤٩ − ١١ (السباحة فقط)») تبقى خارج الفقاعة اليسارية حتى لا ينفصل القوس عن قرينه
@@ -6740,6 +6740,8 @@ function mHTML(s) {
   let h = esc(mfix(s));
   const ngIn = (x) => x.replace(/^-([٠-٩٫]+|[س-يa-zA-Z])$/, '<b class="ngi">$1<i class="sg">-</i></b>');
   for (let i = 0; i < 3; i++) h = h.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, a, b) => `<span class="fr"><span>${ngIn(a)}</span><span>${ngIn(b)}</span></span>`);
+  // العدد الكسري (٣ ٥/٦): العدد الصحيح على يسار الكسر كما في الكتاب، ويُعزل في فقاعة LTR حتى لا تقلبه خوارزمية الاتجاه في الصفحة العربية
+  h = h.replace(/(^|[\s(=،{[|×÷+;:]|&lt;|&gt;|≤|≥)(-?)([٠-٩]+)[ \u00a0]*(<span class="fr"><span>[٠-٩]+<\/span><span>[٠-٩]+<\/span><\/span>)/g, (_, pre, sg, w, fr) => { const m = `<span class="mixn"><span class="mw">${w}</span>${fr}</span>`; return pre + (sg ? `<span class="ng ngf"><span class="nb">${m}</span><i class="sg">-</i></span>` : m); });
   h = h.replace(/√\s*(?:\{([^{}]*)\}|\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)|([٠-٩٫a-zA-Zء-ي]+))/g, (_, a, b, c) => `<span class="rt"><span>${a ?? b ?? c}</span><i class="rk">√</i></span>`);
   h = h.replace(/(^|[\s(=،{[|×÷+;:]|&lt;|&gt;|≤|≥)[-−](<span class="rt">.*?<i class="rk">√<\/i><\/span>)/g, '$1<span class="ng"><span class="nb">$2</span><i class="sg">-</i></span>');
   h = h.replace(/([٠-٩a-zA-Zس-ي])²/g, '$1^٢').replace(/([٠-٩a-zA-Zس-ي])³/g, '$1^٣');
@@ -7386,11 +7388,15 @@ function mathDocx(D, ka) {
   const T = (t, o = {}) => new D.TextRun({ text: typeof t === 'string' ? t.replace(/(^|[\s(=،{[|×÷+;:<>≤≥])-([٠-٩٫]+)/g, '$1\u202A-$2\u202C') : t, font: 'Arial', size: o.size || SZ, sizeComplexScript: o.size || SZ, bold: o.b, boldComplexScript: o.b, color: o.red ? RED : undefined, rightToLeft: true, superScript: o.sup });
   // نص رياضي ← أجزاء: الكسر صورة، الأس مرتفع، والسالب يسار العدد (LRE…PDF)
   const runs = (s, o = {}) => {
-    const out = []; const src = mfix(s); const re = /(-?)\\frac\{([^{}]*)\}\{([^{}]*)\}|\^\{([^{}]*)\}|\^([٠-٩a-zA-Zس-ي]+)|√\s*(?:\{([^{}]*)\}|\(([^()]*)\)|([٠-٩٫a-zA-Zء-ي]+))/g; let last = 0; let mm;
+    const out = []; const src = mfix(s); const re = /(-?)\\frac\{([^{}]*)\}\{([^{}]*)\}|\^\{([^{}]*)\}|\^([٠-٩a-zA-Zس-ي]+)|√\s*(?:\{([^{}]*)\}|\(([^()]*)\)|([٠-٩٫a-zA-Zء-ي]+))|(?<![٠-٩٫])(-?)([٠-٩]+)[ \u00a0]*\\frac\{([٠-٩]+)\}\{([٠-٩]+)\}/g; let last = 0; let mm;
     const txt = (x) => x.replace(/(^|[\s(=،{[|×÷+;:<>≤≥])-([٠-٩٫]+)/g, '$1‪-$2‬').replace(/ - /g, ' − ');
     while ((mm = re.exec(src))) {
       const pre = src.slice(last, mm.index); if (pre) out.push(T(txt(pre), o));
-      if (mm[2] != null || mm[3] != null) {
+      if (mm[10] != null) {
+        // عدد كسري: الصورة أولاً ثم العدد الصحيح فيظهر العدد على يسار الكسر في الفقرة العربية كما في الكتاب
+        const im = mFracImg(mm[11], mm[12], o.red); out.push(new D.ImageRun({ data: im.data, transformation: { width: Math.round(im.w * 0.85), height: Math.round(im.h * 0.85) } }));
+        out.push(T((mm[9] ? '\u202A-' : '') + mm[10] + (mm[9] ? '\u202C' : ''), o));
+      } else if (mm[2] != null || mm[3] != null) {
         if (mm[1]) out.push(T('‪-', o));
         const im = mFracImg(mm[2], mm[3], o.red); out.push(new D.ImageRun({ data: im.data, transformation: { width: Math.round(im.w * 0.85), height: Math.round(im.h * 0.85) } }));
         if (mm[1]) out.push(T('‬', o));
@@ -8454,6 +8460,8 @@ const MATH_SHEET_CSS = `
 .msheet .fr span:first-child,.mpv .fr span:first-child{border-bottom:1.3px solid currentColor;padding:0 3px}
 .mpv .ng{display:inline-flex;flex-direction:row;direction:ltr;unicode-bidi:isolate;align-items:baseline}.mpv .ng .sg{font-style:normal}.mpv .ng .nb{direction:ltr;unicode-bidi:isolate}
 .msheet .mqx,.mpv .mqx{unicode-bidi:isolate;direction:rtl}
+.mixn{display:inline-flex;align-items:center;gap:3px;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.mixn .mw{font-weight:inherit}
 .msheet .ngf,.mpv .ngf{align-items:center}
 .msheet .ngi,.mpv .ngi{font-weight:inherit;display:inline-flex;direction:ltr;unicode-bidi:isolate}.msheet .ngi .sg,.mpv .ngi .sg{font-style:normal}
 .msheet .rt .rk,.mpv .rt .rk{font-style:normal;display:inline-block;transform:scaleX(-1);margin-right:-1px;line-height:1.25}
