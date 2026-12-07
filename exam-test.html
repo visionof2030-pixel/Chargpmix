@@ -1229,7 +1229,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
 <div class="pv" id="pv">
   <div class="pv-bar">
     <div class="pv-top">
-      <a class="pv-home" id="pvHome" href="./?home" title="العودة إلى الصفحة الرئيسية"><i class="fas fa-house"></i><span>الرئيسية</span></a>
+      <a class="pv-home" id="pvHome" href="index.html?home" title="العودة إلى الصفحة الرئيسية"><i class="fas fa-house"></i><span>الرئيسية</span></a>
       <h3><span id="pvTitle">معاينة الملف</span><span class="pc-n" id="pvCount"></span></h3>
       <button class="btn sec pv-edit" id="pvClose"><i class="fas fa-pen-to-square"></i><span>رجوع للتحرير</span></button>
     </div>
@@ -2355,6 +2355,7 @@ function initUI() {
   $('newBtn').onclick = () => showStep(1);
   $('pvBtn').onclick = openPreview;
   $('pvClose').onclick = closePreview;
+  $('pvHome').onclick = (e) => { e.preventDefault(); NAVON = false; location.href = new URL('index.html?home', location.href).href; };
   $('pvCov').onchange = () => { const v = $('pvCov').value; if (v === 'up' && !coverGet()) { toast('ارفع كليشتك أولاً من خيارات «كليشة الغلاف» في صفحة الإعداد.', 4500); pvCovSync(); return; } CV.sel = v; saveCV(); covUI(); renderPreview(); };
   const gated = (fn) => async () => { if (!(await coverGate())) return; try { await coverPrep(); } catch (e) { console.error(e); } fn(); };
   $('pdfBtn').onclick = $('pvPdf').onclick = gated(exportPDF);
@@ -3896,6 +3897,10 @@ function fileBase() {
   return safeName(`اللغة الإنجليزية ${C[m.grade].grade || C[m.grade].name} الفصل ${m.term === '2' ? 'الثاني' : 'الأول'}${fs ? ' ' + fs : ''}${$('withKey').checked ? ' مع نموذج الإجابة' : ''}`);
 }
 const safeName = (t) => String(t).replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
+// مكتبة PDF تترك طبقة شفافة بحجم الشاشة (وحاوية ضخمة) فوق الصفحة بعد التصدير المخصّص: تحجب اللمس فتبدو الصفحة «متجمّدة»
+function pdfCleanup() { try { document.querySelectorAll('.html2pdf__overlay, .html2pdf__container').forEach((e) => e.remove()); } catch (e) {} }
+window.addEventListener('pageshow', () => { pdfCleanup(); try { busyBtns(false); } catch (e) {} });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { pdfCleanup(); try { busyBtns(false); } catch (e) {} } });
 function busyBtns(on) { for (const id of ['pdfBtn', 'docBtn', 'pvPdf', 'pvDoc', 'copyBtn', 'pvCopy']) $(id).disabled = on; }
 // نسخ الورقة إلى الحافظة (بتنسيقها وصورها) للصقها في Word أو Google Docs أو غيرهما
 async function copyExam() {
@@ -4023,7 +4028,7 @@ async function exportPDF() {
     });
     toast('تم تنزيل ملف PDF.');
   } catch { toast('تعذّر إنشاء ملف PDF.', 5000); }
-  finally { busyBtns(false); }
+  finally { busyBtns(false); pdfCleanup(); }
 }
 
 
