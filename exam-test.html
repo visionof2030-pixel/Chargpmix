@@ -2444,7 +2444,10 @@ function buildBlueprint(units, p, exclude) {
   const recentW = recentWords(p.grade);
   const rr = (us, listOf, n) => { const u2 = new Set([...used, ...recentW]); const a = roundRobin(us, listOf, n, u2); a.forEach((x) => used.add(x.target.toLowerCase())); if (a.length < n) { const b = roundRobin(us, listOf, n - a.length, used); return a.concat(b); } return a; };
   const single = (u) => u.vocab.filter((w) => /^[a-z]{4,}$/i.test(w));
-  const spelling = rr(units, single, per ? enPer(p).s : cust ? +p.es : auto ? 5 : 10).map((s) => ({ ...s, kind: 'spell' }));
+  const nSp = per ? enPer(p).s : cust ? +p.es : auto ? 5 : 10;
+  let spL = per && (p.grade === 'wc1' || p.grade === 'wc2') ? rr(units, (u) => single(u).filter((w) => libImg(w)), nSp) : []; // الصفان الأول والثاني: كلمات لها صور أولاً
+  if (spL.length < nSp) spL = spL.concat(rr(units, single, nSp - spL.length));
+  const spelling = spL.map((s) => ({ ...s, kind: 'spell' }));
   const kinds = per ? Array(enPer(p).v).fill(p.grade === 'wc1' || p.grade === 'wc2' ? 'picture' : 'mcq') : auto ? Array(cust ? +p.ev : 9).fill('picture') : [...Array(4).fill('mcq'), ...Array(4).fill('match'), ...Array(6).fill('picture'), ...Array(4).fill('odd')];
   const nPic = kinds.filter((k) => k === 'picture').length;
   // الأولوية لكلمات لها صورة في المكتبة، ثم بقية الكلمات المحسوسة
@@ -3123,7 +3126,8 @@ function ministryBody(ka) {
   if (PER && !EP.pres[2]) h = _h3;
 
   // Q5
-  const si = (it, i) => `<div class="pi">${i + 1}. ${esc(it.sentence)} &nbsp; (${it.choices.map((x, j) => opt(it, j, esc(x))).join(' – ')})</div>`;
+  const spPic = PER && (m.grade === 'wc1' || m.grade === 'wc2'); // الأول والثاني: صورة الكلمة بجانب السؤال
+  const si = (it, i) => { const t = `${i + 1}. ${esc(it.sentence)} &nbsp; (${it.choices.map((x, j) => opt(it, j, esc(x))).join(' – ')})`; const im = spPic ? libImg(it.word) : ''; return im ? `<div class="pi" style="display:flex;align-items:center;gap:12px;margin:5px 0"><span style="flex:1">${t}</span><span style="width:78px;height:62px;border:1px solid #333;display:flex;align-items:center;justify-content:center;flex:none"><img src="${im}" alt="" style="max-width:72px;max-height:56px"></span></div>` : `<div class="pi">${t}</div>`; };
   const _h4 = h;
   h += `<div class="q"><div class="keep">${qh(PER ? QI(3) : 5, 'Orthography', PER ? EP.mk[3] : 5)}`;
   if (EXAM.spelling.length) { h += `<div class="s-sub">Choose the missing letter:</div>${si(EXAM.spelling[0], 0)}</div>`; EXAM.spelling.slice(1).forEach((it, i) => { h += si(it, i + 1); }); }
@@ -3543,7 +3547,10 @@ function ministryDocx(D, ka) {
   kids.push(qh(PER ? QI(3) : 5, 'Orthography', PER ? EP.mk[3] : 5));
   if (EXAM.spelling.length) {
     kids.push(sub('Choose the missing letter:'));
-    EXAM.spelling.forEach((it, i) => kids.push(P([T(`${i + 1}. ${it.sentence}   (`), ...it.choices.flatMap((x, j) => [...(j ? [T(' – ')] : []), ka && it.ans === j ? red(x) : T(x)]), T(')')])));
+    const spPic = PER && (m.grade === 'wc1' || m.grade === 'wc2');
+    const sRuns = (it, i) => P([T(`${i + 1}. ${it.sentence}   (`), ...it.choices.flatMap((x, j) => [...(j ? [T(' – ')] : []), ka && it.ans === j ? red(x) : T(x)]), T(')')]);
+    if (spPic) { const pw = 1700; kids.push(new D.Table({ ...fixedW([FULLW - pw, pw]), rows: Rows(EXAM.spelling.map((it, i) => (keep) => { const im = libImg(it.word); return [new D.TableCell({ width: { size: FULLW - pw, type: D.WidthType.DXA }, verticalAlign: D.VerticalAlign.CENTER, children: [sRuns(it, i)] }), new D.TableCell({ width: { size: pw, type: D.WidthType.DXA }, children: [im ? docxImg(D, im, 80, 62) : P(' ', { keep })] })]; })) })); }
+    else EXAM.spelling.forEach((it, i) => kids.push(sRuns(it, i)));
   }
   if (PER && !EP.pres[3]) kids.length = _k4;
   if (!ka) kids.push(docxSig(D, m, 24));
