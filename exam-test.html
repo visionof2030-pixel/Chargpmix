@@ -3796,7 +3796,8 @@ const A4W = 210 * 96 / 25.4; const A4H = 297 * 96 / 25.4;
 // ----- تحديد عدد الصفحات: ترتيب الورقة على صفحة أعرض قليلاً (سطور وخطوط ومسافات أصغر) حتى يتسع المحتوى -----
 const PG_LV = [[1, 0], [1, 1], [0.96, 1], [0.92, 1], [0.88, 1], [0.84, 1], [0.8, 1]]; // [التصغير، ضغط المسافات]: نضغط المسافات أولاً ثم نصغّر الخط
 const pgImgs = async (el) => { const ims = [...el.querySelectorAll('img')]; await Promise.race([Promise.all(ims.map((im) => (im.decode ? im.decode().catch(() => 0) : im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; })))), new Promise((r) => setTimeout(r, 3000))]); await new Promise((r) => setTimeout(r, 30)); };
-const pgCmp = (el, gz) => { const x = el && el.firstElementChild; if (x) x.classList.toggle('cmpx', !!gz.cmp); };
+// الورقة بعرض ثابت (١٩٤mm): عند تصغير الخط لتقليل الصفحات يصير الحاوي أعرض منها فتلتصق بيمينه (اتجاه الصفحة RTL) وتظهر مائلة؛ نتركها تملأ الحاوي
+const pgCmp = (el, gz) => { const x = el && el.firstElementChild; if (x) { x.classList.toggle('cmpx', !!gz.cmp); if (x.classList.contains('sheet')) x.style.width = 'auto'; } };
 let PGN = 0; try { PGN = +(localStorage.getItem('mihak_pgn') || 0) || 0; } catch {}
 const pgSet = (v) => { PGN = +v || 0; try { localStorage.setItem('mihak_pgn', String(PGN)); } catch {} };
 function pgGeom(g, z, cmp) { const iw = Math.round(g.iw / z); return { iw, pageH: Math.floor(2 * iw * (g.pageH / g.iw)) / 2, z: g.iw / iw, m: g.m, cmp: cmp || 0 }; }
