@@ -993,14 +993,6 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
           <option disabled>التربية الفنية — قريباً</option>
           <option disabled>التربية البدنية — قريباً</option>
         </select></label>
-        <div class="f" style="margin-top:16px"><span>نوع الاختبار</span>
-          <div class="seg" id="ptype" style="margin-top:6px"><button type="button" data-v="" class="on">اختبار نهائي (الفصل الدراسي)</button><button type="button" data-v="1">فتري أول</button><button type="button" data-v="2">فتري ثاني</button></div>
-          <div id="pkindBox" hidden style="margin-top:10px"><span style="font-size:13px;font-weight:600">نوع الاختبار القصير</span><div class="seg" id="pkind" style="margin-top:6px"><button type="button" data-v="" class="on">اختبار</button><button type="button" data-v="w">ورقة عمل</button></div></div>
-          <div class="muted" id="ptypeHint" style="font-size:12.5px;margin-top:6px" hidden></div>
-          <div id="ptotBox" hidden style="margin-top:10px"><span style="font-size:13px;font-weight:600">درجة الاختبار الفتري</span>
-            <div class="seg" id="ptot" style="margin-top:6px"><button type="button" data-v="20" class="on">٢٠ درجة</button><button type="button" data-v="10">١٠ درجات</button></div>
-            <div id="phalfBox" hidden style="margin-top:8px"><div class="seg" id="phalf"><button type="button" data-v="q" class="on">أسئلة أقل (نصف العدد)</button><button type="button" data-v="m">الأسئلة نفسها بنصف درجة</button></div>
-            <div class="muted" id="phalfHint" style="font-size:12.5px;margin-top:6px"></div></div></div></div>
         <div class="subj" id="subj" hidden><button type="button" data-v="en" class="on">en</button><button type="button" data-v="math">math</button><button type="button" data-v="ar">ar</button><button type="button" data-v="sc">sc</button></div>
       </div>
 
@@ -1049,6 +1041,14 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
             <select id="term"><option value="1">الأول</option><option value="2">الثاني</option></select>
           </label>
         </div>
+        <div class="f" style="margin-top:16px"><span>نوع الاختبار</span>
+          <div class="seg" id="ptype" style="margin-top:6px"><button type="button" data-v="" class="on">اختبار نهائي (الفصل الدراسي)</button><button type="button" data-v="1">فتري أول</button><button type="button" data-v="2">فتري ثاني</button></div>
+          <div id="pkindBox" hidden style="margin-top:10px"><span style="font-size:13px;font-weight:600">ماذا تريد في الاختبار القصير؟</span><div class="seg" id="pkind" style="margin-top:6px"><button type="button" data-v="" class="on">اختبار قصير</button><button type="button" data-v="w">ورقة عمل</button></div></div>
+          <div class="muted" id="ptypeHint" style="font-size:12.5px;margin-top:6px" hidden></div>
+          <div id="ptotBox" hidden style="margin-top:10px"><span style="font-size:13px;font-weight:600">درجة الاختبار الفتري</span>
+            <div class="seg" id="ptot" style="margin-top:6px"><button type="button" data-v="20" class="on">٢٠ درجة</button><button type="button" data-v="10">١٠ درجات</button></div>
+            <div id="phalfBox" hidden style="margin-top:8px"><div class="seg" id="phalf"><button type="button" data-v="q" class="on">أسئلة أقل (نصف العدد)</button><button type="button" data-v="m">الأسئلة نفسها بنصف درجة</button></div>
+            <div class="muted" id="phalfHint" style="font-size:12.5px;margin-top:6px"></div></div></div></div>
         <div id="mchsWrap" hidden style="margin-top:16px">
           <div class="lbl2"><span>فصول المقرر المشمولة <span id="mCount" class="muted"></span></span><button type="button" class="linkbtn" id="mAll">تحديد الكل</button></div>
           <div class="units" id="mchs"></div>
