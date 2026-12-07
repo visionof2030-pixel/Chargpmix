@@ -2445,7 +2445,7 @@ function buildBlueprint(units, p, exclude) {
   const rr = (us, listOf, n) => { const u2 = new Set([...used, ...recentW]); const a = roundRobin(us, listOf, n, u2); a.forEach((x) => used.add(x.target.toLowerCase())); if (a.length < n) { const b = roundRobin(us, listOf, n - a.length, used); return a.concat(b); } return a; };
   const single = (u) => u.vocab.filter((w) => /^[a-z]{4,}$/i.test(w));
   const spelling = rr(units, single, per ? enPer(p).s : cust ? +p.es : auto ? 5 : 10).map((s) => ({ ...s, kind: 'spell' }));
-  const kinds = per ? Array(enPer(p).v).fill('mcq') : auto ? Array(cust ? +p.ev : 9).fill('picture') : [...Array(4).fill('mcq'), ...Array(4).fill('match'), ...Array(6).fill('picture'), ...Array(4).fill('odd')];
+  const kinds = per ? Array(enPer(p).v).fill(p.grade === 'wc1' || p.grade === 'wc2' ? 'picture' : 'mcq') : auto ? Array(cust ? +p.ev : 9).fill('picture') : [...Array(4).fill('mcq'), ...Array(4).fill('match'), ...Array(6).fill('picture'), ...Array(4).fill('odd')];
   const nPic = kinds.filter((k) => k === 'picture').length;
   // الأولوية لكلمات لها صورة في المكتبة، ثم بقية الكلمات المحسوسة
   let pw = rr(units, (u) => u.vocab.filter((w) => libImg(w)), nPic);
@@ -3098,7 +3098,8 @@ function ministryBody(ka) {
   h += `<div class="q"><div class="keep">${qh(QI(2), 'Vocabulary', EPK(2))}`;
   if (V.length) {
     const vm = V.filter((x) => x.kind === 'mcq'); const vi = (it, n) => `<div class="pi">${n + 1}. ${esc(it.stem)} &nbsp; (${it.options.map((o, j) => opt(it, j, esc(o))).join(' – ')})</div>`;
-    h += `<div class="s-sub">A- Choose the correct answer:</div>${vm[0] ? vi(vm[0], 0) : ''}</div>`;
+    const nm = !V.some((x) => x.kind === 'mcq'); // فتري الصفين الأول والثاني: صور فقط، فتصير الأحرف متسلسلة من A
+    h += vm[0] || !nm ? `<div class="s-sub">A- Choose the correct answer:</div>${vm[0] ? vi(vm[0], 0) : ''}</div>` : '</div>';
     vm.slice(1).forEach((it, n) => { h += vi(it, n + 1); });
     const mt = V.filter((x) => x.kind === 'match');
     if (mt.length) {
@@ -3108,7 +3109,7 @@ function ministryBody(ka) {
     }
     const pics = V.filter((x) => x.kind === 'picture');
     if (pics.length) {
-      h += `<div class="keep"><div class="s-sub">C- Write the correct word under each picture:</div><div class="box">${EXAM.picBox.map((k) => esc(pics[k].word)).join(' &nbsp;–&nbsp; ')}</div><div class="ppics">`;
+      h += `<div class="keep"><div class="s-sub">${nm ? 'A' : 'C'}- Write the correct word under each picture:</div><div class="box">${EXAM.picBox.map((k) => esc(pics[k].word)).join(' &nbsp;–&nbsp; ')}</div><div class="ppics">`;
       pics.forEach((it) => { h += `<div class="ppic"><div class="frame">${it.img ? `<img src="${it.img}" alt="">` : ''}</div>${ka ? `<div class="kline" style="text-align:center">${A(esc(it.word))}</div>` : '<div class="dots"></div>'}</div>`; });
       h += '</div></div>';
     }
@@ -3508,7 +3509,8 @@ function ministryDocx(D, ka) {
   kids.push(qh(QI(2), 'Vocabulary', EPK(2)));
   if (EXAM.vocab.length) {
     const V = EXAM.vocab;
-    kids.push(sub('A- Choose the correct answer:'));
+    const nm = !V.some((x) => x.kind === 'mcq');
+    if (!nm) kids.push(sub('A- Choose the correct answer:'));
     V.filter((x) => x.kind === 'mcq').forEach((it, n) => kids.push(P([T(`${n + 1}. ${it.stem}   (`), ...optRuns(it, ' – '), T(')')])));
     const mt = V.filter((x) => x.kind === 'match');
     if (mt.length) {
@@ -3520,7 +3522,7 @@ function ministryDocx(D, ka) {
     }
     const pics = V.filter((x) => x.kind === 'picture');
     if (pics.length) {
-      kids.push(sub('C- Write the correct word under each picture:'));
+      kids.push(sub((nm ? 'A' : 'C') + '- Write the correct word under each picture:'));
       kids.push(boxed([P(EXAM.picBox.map((k) => pics[k].word).join('  –  '), { align: CTR, after: 40, keep: true })]));
       const third = Math.floor(FULLW / 3);
       const picCell = (it, keep) => new D.TableCell({ width: { size: third, type: D.WidthType.DXA }, children: [
