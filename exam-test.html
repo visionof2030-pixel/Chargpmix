@@ -5475,15 +5475,12 @@ async function arReview(ex, p) {
   const list = []; ex.ar.Q.forEach((q) => q.parts.forEach((pt) => { if (['mcq', 'tf', 'do'].includes(pt.kind)) pt.items.forEach((it, j) => list.push([pt, j])); }));
   const passage = ex.ar.Q.flatMap((q) => q.parts.filter((pt) => pt.kind === 'read'));
   passage.forEach((pt) => pt.items.forEach((it, j) => list.push([pt, j, pt])));
-  // مهلة كلية للمراجعة: مزوّد الذكاء الاصطناعي يتأخر أحياناً (٢٥–٦٥ ث للنداء الواحد)، فلا ننتظر أكثر من ~١٠٠ ثانية ونقبل ما تمّت مراجعته
-  const T0 = Date.now(); const BUDGET = 100000; const left = () => BUDGET - (Date.now() - T0);
-  const withLeft = (pr) => Promise.race([pr, new Promise((_, rej) => setTimeout(() => rej(new Error('review-timeout')), Math.max(1000, left())))]);
+  // دفعات المراجعة تُرسَل معاً (بلا مهلة كلية: ننتظر المراجعة حتى تكتمل)
   const check = async (pairs) => {
     const chunks = []; for (let i = 0; i < pairs.length; i += 12) chunks.push(pairs.slice(i, i + 12));
     const res = await Promise.all(chunks.map(async (part) => {
-      if (left() <= 0) return part.map((x) => [x, { ok: true, skip: true }]);
       const ctxText = part.some((x) => x[2]) ? (passage[0] && [passage[0].title, ...(passage[0].paras || [])].join('\n')) : '';
-      try { const r = await withLeft(arCall('arabic_review', part.map(([pt, j]) => arSpecOut(pt.items[j])), { review: part.map(([pt, j]) => arReviewLine(pt.items[j])), passage: ctxText }, p)); return part.map((x, k) => [x, (r.items || [])[k] || { ok: true }]); } catch { return part.map((x) => [x, { ok: true, skip: true }]); }
+      try { const r = await arCall('arabic_review', part.map(([pt, j]) => arSpecOut(pt.items[j])), { review: part.map(([pt, j]) => arReviewLine(pt.items[j])), passage: ctxText }, p); return part.map((x, k) => [x, (r.items || [])[k] || { ok: true }]); } catch { return part.map((x) => [x, { ok: true, skip: true }]); }
     }));
     return res.flat();
   };
@@ -5501,11 +5498,11 @@ async function arReview(ex, p) {
     return r1.map(([x, v]) => { if (v.ok) return [x, v]; const w = m.get(x) || { ok: true }; if (w.ok) return [x, { ok: true }]; const f1 = arT(v.fix); const f2 = arT(w.fix); return [x, { ok: false, why: w.why || v.why, fix: f1 && f2 ? (f1 === f2 ? f1 : '') : f1 || f2 }]; });
   };
   let bad = apply(await check2(list));
-  for (let round = 0; round < 3 && bad.length && left() > 8000; round++) {
+  for (let round = 0; round < 3 && bad.length; round++) {
     const regen = bad.filter(([[pt]]) => pt.kind !== 'read');
     if (regen.length) {
       try {
-        const r = await withLeft(arCall('arabic', regen.map(([[pt, j]]) => arSpecOut(pt.items[j])), { avoid: regen.map(([[pt, j]]) => pt.items[j].stem || pt.items[j].s || '') }, p));
+        const r = await arCall('arabic', regen.map(([[pt, j]]) => arSpecOut(pt.items[j])), { avoid: regen.map(([[pt, j]]) => pt.items[j].stem || pt.items[j].s || '') }, p);
         regen.forEach(([[pt, j]], k) => { const n = arNorm((r.items || [])[k], pt.items[j]); if (!n.warn) pt.items[j] = n; });
       } catch { break; }
     }
