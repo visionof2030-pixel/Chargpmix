@@ -1105,6 +1105,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
           <div id="patBox" hidden style="margin-top:8px;display:none;gap:8px;flex-wrap:wrap;align-items:center">
             <select id="patMcq" style="flex:1;min-width:150px"><option value="">نمط الإجابات: عشوائي</option><option value="abcd">أ ب ج د (تكرار)</option><option value="a5c">أ أ أ أ أ ج (تكرار)</option><option value="custom">نمط يحدده المعلم</option></select>
             <input id="patCustom" placeholder="مثال: أ ب ب ج د" style="flex:1;min-width:130px" hidden>
+            <select id="patPic" style="flex:1;min-width:150px" title="ترتيب إجابات مطابقة الصور (المفردات)"><option value="">مطابقة الصور: عشوائي</option><option value="asc">مطابقة الصور: تصاعدي (١=A ٢=B … ٩=I)</option><option value="desc">مطابقة الصور: تنازلي (١=I ٢=H … ٩=A)</option></select>
             <label class="fchk" style="margin:0"><input type="checkbox" id="patTf"><span><b>تناوب صح وخطأ</b></span></label>
           </div>
         </div>
@@ -1799,7 +1800,7 @@ function distReset(which) {
 function prefs() {
   return {
     grade: $('grade').value, term: $('term').value, dirCity: dirCity($('directorate').value), directorate: dirPhrase(dirCity($('directorate').value), document.querySelector('#subj .on')?.dataset.v || 'en'), school: $('school').value.trim(), teacher: $('teacher').value.trim(),
-    year: $('year').value.trim(), time: $('time').value.trim(), simple: !!$('simpleMode')?.checked && (document.querySelector('#diff .on')?.dataset.v === 'veasy'), pat: { m: $('patMcq') ? $('patMcq').value : '', c: $('patCustom') ? $('patCustom').value : '', tf: !!$('patTf')?.checked },
+    year: $('year').value.trim(), time: $('time').value.trim(), simple: !!$('simpleMode')?.checked && (document.querySelector('#diff .on')?.dataset.v === 'veasy'), pat: { m: $('patMcq') ? $('patMcq').value : '', c: $('patCustom') ? $('patCustom').value : '', tf: !!$('patTf')?.checked, p: $('patPic') ? $('patPic').value : '' },
     diff: document.querySelector('#diff .on')?.dataset.v || 'medium', cmode: document.querySelector('#cmode .on')?.dataset.v || 'guided',
     tmpl: ((v) => (v === 'autoL' ? 'auto' : v))(document.querySelector('#tmpl .on')?.dataset.v || 'ministry'), bigHead: document.querySelector('#tmpl .on')?.dataset.v === 'autoL', gcount: +(document.querySelector('#gcount .on')?.dataset.v || 9),
     forms: ['A', ...['B', 'C', 'D'].filter((l) => $('f' + l)?.checked)], twoForms: !!$('fB')?.checked, gender: document.querySelector('#gender .on')?.dataset.v || 'm', gman: !!($('gender') && $('gender').dataset.man === '1'),
@@ -2250,8 +2251,8 @@ function initUI() {
   const sp = lsGet(PREF_KEY) || {};
   covInit();
   $('simpleMode').checked = !!sp.simple; $('simpleMode').onchange = savePrefs;
-  if (sp.pat) { $('patMcq').value = sp.pat.m || ''; $('patCustom').value = sp.pat.c || ''; $('patTf').checked = !!sp.pat.tf; }
-  ['patMcq', 'patCustom', 'patTf'].forEach((k) => { $(k).onchange = savePrefs; $(k).oninput = savePrefs; });
+  if (sp.pat) { $('patMcq').value = sp.pat.m || ''; $('patCustom').value = sp.pat.c || ''; $('patTf').checked = !!sp.pat.tf; $('patPic').value = sp.pat.p || ''; }
+  ['patMcq', 'patCustom', 'patTf', 'patPic'].forEach((k) => { $(k).onchange = savePrefs; $(k).oninput = savePrefs; });
   for (const k of ['grade', 'term', 'directorate', 'school', 'teacher', 'year', 'time', 'mgrade']) if (sp[k]) $(k).value = sp[k];
   if (sp.subject) document.querySelectorAll('#subj button').forEach((b) => b.classList.toggle('on', b.dataset.v === sp.subject));
   if (sp.ptot) document.querySelectorAll('#ptot button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(sp.ptot)));
@@ -2990,7 +2991,12 @@ function ensureOrders() {
   const mt = EXAM.vocab.filter((x) => x.kind === 'match');
   if (!EXAM.matchOrder || EXAM.matchOrder.length !== mt.length) EXAM.matchOrder = shuffle(mt.map((_, k) => k));
   const pics = EXAM.vocab.filter((x) => x.kind === 'picture');
-  if (!EXAM.picBox || EXAM.picBox.length !== pics.length) EXAM.picBox = shuffle(pics.map((_, k) => k));
+  // ترتيب مطابقة الصور: عشوائي، أو تصاعدي (١=A…)، أو تنازلي (١ تقابل آخر حرف … والأخيرة A) — ضمن وضع التبسيط
+  const pm = EXAM.meta && EXAM.meta.simple && EXAM.meta.pat ? EXAM.meta.pat.p || '' : '';
+  const ordd = pics.map((_, k) => k);
+  if (pm === 'asc' || pm === 'desc') { if (EXAM._picPm !== pm || !EXAM.picBox || EXAM.picBox.length !== pics.length) EXAM.picBox = pm === 'asc' ? ordd : ordd.reverse(); }
+  else if (EXAM._picPm === 'asc' || EXAM._picPm === 'desc' || !EXAM.picBox || EXAM.picBox.length !== pics.length) EXAM.picBox = shuffle(ordd);
+  EXAM._picPm = pm;
 }
 // ===================== الورقة =====================
 // paperBody(ka): ورقة الأسئلة؛ ka=true تعني نسخة نموذج الإجابة: الأسئلة كاملة والإجابات بالأحمر.
