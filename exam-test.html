@@ -2656,6 +2656,7 @@ async function generate() {
   savePrefs();
   if (isWSG(p.grade) && !perOf(p)) { // أول وثاني ابتدائي: أوراق عمل لا اختبارات
     p.tmpl = 'pW'; p.period = ''; p.bigHead = false; const ex = wsNew(p, units);
+    $('genBtn').disabled = true; toast('جارٍ توليد أسئلة أوراق العمل بالذكاء الاصطناعي…', 60000); const rs = await wsFillAI(ex, p); $('genBtn').disabled = false; if (rs.fail) toast(rs.fail === rs.n ? 'تعذّر التوليد بالذكاء الاصطناعي، فاستُخدمت الأسئلة الجاهزة.' : 'تعذّر توليد بعض الأسئلة فاستُخدمت أسئلة جاهزة مكانها.', 5000); else toast('تم توليد الأسئلة.');
     FORMS = [ex]; CUR = 0; EXAM = ex; saveDraft(); renderEditor(); formsUI(); showStep(2); histPush(ex); return;
   }
   if (perOf(p)) { p.tmpl = 'per'; p.bigHead = false; }
@@ -2682,7 +2683,7 @@ async function generateForm(letter, auto, gi = 0) {
   const p = { ...A.meta, form: letter };
   const units = C[p.grade].units.filter((u) => p.units.includes(u.u));
   const lc = (x) => String(x || '').toLowerCase();
-  if (p.tmpl === 'pW') { const ex = wsNew(p, units); FORMS = [...others, ex]; sortForms(); setForm(FORMS.indexOf(ex)); if (!auto) histPush(ex); return; }
+  if (p.tmpl === 'pW') { const ex = wsNew(p, units); await wsFillAI(ex, p); FORMS = [...others, ex]; sortForms(); setForm(FORMS.indexOf(ex)); if (!auto) histPush(ex); return; }
   const pe = isPEnT(p.tmpl);
   const exclude = others.flatMap((F) => [...F.vocab.map((x) => lc(x.word || x.target)), ...F.vocab.map((x) => lc(x.target)), ...F.spelling.map((x) => lc(x.word)), ...(pe ? peItems(F).map((x) => lc(x.word || x.target)) : [])]).filter(Boolean);
   const bp = pe ? buildBlueprintPE(units, p, exclude) : buildBlueprint(units, p, exclude);
@@ -4774,6 +4775,37 @@ function wsUnit(book, u) {
 function wsNew(p, units) {
   return { v: 1, meta: { ...p, tmpl: 'pW', units: units.map((u) => u.u), form: p.form || 'A' }, grammar: [], vocab: [], spelling: [], reading: null, composition: null, ws: { units: units.map((u) => wsUnit(p.grade, u)) } };
 }
+// توليد محتوى الأسئلة النصية بالذكاء الاصطناعي (توصيل سؤال بإجابة، أضداد، إكمال جمل)؛ وبقية المهارات المصورة تبقى من القوالب. عند أي فشل نبقي المحتوى الجاهز.
+const WS_AI_K = new Set(['qa', 'opp', 'fill']);
+async function wsAiCfg(c, un, p) {
+  if (!WS_AI_K.has(c.k)) return null;
+  const base = { unit: un.u, unitTitle: un.title };
+  const uw = () => shuffle(un.vocab || []).slice(0, 12);
+  let specs;
+  if (c.k === 'qa') { const ex = c.pairs.slice(0, 3).map((x) => '"' + x[0] + '"').join(', '); specs = [1, 2, 3, 4].map((i) => ({ ...base, kind: 'qa', target: 'a very simple question a young child can answer, in the style of ' + ex + ' (different question each time; answers clearly different)', words: uw() })); }
+  else if (c.k === 'opp') specs = [1, 2, 3, 4, 5].map((i) => ({ ...base, kind: 'opp', target: 'a very common adjective ' + (i === 1 ? 'from this list if possible: ' + c.pairs.map((x) => x[0]).join(', ') : '(different from the others)') + ' and its clear opposite', words: uw() }));
+  else specs = c.sents.map(([s0, a]) => ({ ...base, kind: 'picfill', target: a, words: uw() }));
+  GEN_META = p;
+  try {
+    const r = await callSection('prim', specs, {}, p); const it = r.items || [];
+    if (c.k === 'qa') {
+      const L = it.map((x) => ({ q: norm(x && x.q), a: norm(x && x.a) })).filter((x) => x.q && x.a); const seen = new Set(); const U = L.filter((x) => (seen.has(x.a.toLowerCase()) ? false : (seen.add(x.a.toLowerCase()), true)));
+      if (U.length < 3) return null; const pairs = U.slice(0, 4).map((x, i, arr) => [x.q, x.a, arr[(i + 1) % arr.length].a]); return { ...c, pairs };
+    }
+    if (c.k === 'opp') {
+      const seen = new Set(); const pairs = it.map((x) => [norm(x && x.word).toLowerCase(), norm(x && x.opposite).toLowerCase()]).filter((x) => x[0] && x[1] && x[0] !== x[1] && !seen.has(x[0]) && !seen.has(x[1]) && (seen.add(x[0]), seen.add(x[1]), true));
+      return pairs.length >= 4 ? { ...c, pairs } : null;
+    }
+    const sents = it.map((x, i) => { const t = String(c.sents[i][1]); let t0 = norm(x && x.s).replace(/_{2,}|\.{4,}|…+/g, '____'); if (!/____/.test(t0) || new RegExp('\\b' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(t0)) return null; return [t0, t]; }).filter(Boolean);
+    return sents.length >= 4 ? { ...c, sents, box: sents.map((x) => x[1]) } : null;
+  } catch (e) { return null; } finally { GEN_META = null; }
+}
+async function wsFillAI(ex, p, onNote) {
+  const jobs = []; let fail = 0;
+  ex.ws.units.forEach((un, ui) => { const u = C[p.grade].units.find((q) => q.u === un.u); if (!u) return; un.blocks.forEach((b, bi) => { const c = wsBlkCfg(p.grade, un.u, b); if (!c || !WS_AI_K.has(c.k)) return;
+    jobs.push((async () => { let cfg = null; for (let t = 0; t < 2 && !cfg; t++) cfg = await wsAiCfg(c, u, p); if (cfg) un.blocks[bi] = { ...wsMake(cfg), ci: b.ci, ai: 1 }; else fail++; })()); }); });
+  await Promise.all(jobs); return { n: jobs.length, fail };
+}
 const wsImgsOf = (f) => (f && f.ws ? f.ws.units.flatMap((u) => u.blocks.flatMap((b) => [...(b.items || []).map((x) => ({ img: x.img }))])) : []);
 const wsBlkCfg = (book, u, b) => ((WS_CFG[book] || {})[u] || [])[b.ci];
 
@@ -4883,8 +4915,8 @@ function wsEditor() {
   });
   $('edBody').innerHTML = h;
   const done = () => { saveDraft(); wsEditor(); };
-  $('edBody').querySelectorAll('[data-wsu]').forEach((x) => { x.onclick = () => { const ui = +x.dataset.wsu; const un = E.ws.units[ui]; const u = C[m.grade].units.find((q) => q.u === un.u); E.ws.units[ui] = wsUnit(m.grade, u); done(); }; });
-  $('edBody').querySelectorAll('[data-wsr]').forEach((x) => { x.onclick = () => { const [ui, bi] = x.dataset.wsr.split('.').map(Number); const b = E.ws.units[ui].blocks[bi]; const c = wsBlkCfg(m.grade, E.ws.units[ui].u, b); if (c) E.ws.units[ui].blocks[bi] = { ...wsMake(c), ci: b.ci }; done(); }; });
+  $('edBody').querySelectorAll('[data-wsu]').forEach((x) => { x.onclick = async () => { const ui = +x.dataset.wsu; const un = E.ws.units[ui]; const u = C[m.grade].units.find((q) => q.u === un.u); E.ws.units[ui] = wsUnit(m.grade, u); x.disabled = true; toast('جارٍ التوليد…', 30000); await wsFillAI({ ws: { units: [E.ws.units[ui]] } }, m); done(); }; });
+  $('edBody').querySelectorAll('[data-wsr]').forEach((x) => { x.onclick = async () => { const [ui, bi] = x.dataset.wsr.split('.').map(Number); const b = E.ws.units[ui].blocks[bi]; const c = wsBlkCfg(m.grade, E.ws.units[ui].u, b); if (c) { x.disabled = true; const u = C[m.grade].units.find((q) => q.u === E.ws.units[ui].u); const cfg = u && WS_AI_K.has(c.k) ? await wsAiCfg(c, u, m) : null; E.ws.units[ui].blocks[bi] = { ...wsMake(cfg || c), ci: b.ci }; } done(); }; });
   $('edBody').querySelectorAll('[data-wsd]').forEach((x) => { x.onclick = () => { const [ui, bi] = x.dataset.wsd.split('.').map(Number); E.ws.units[ui].blocks.splice(bi, 1); done(); }; });
   $('edBody').querySelectorAll('[data-wsa]').forEach((x) => { x.onclick = () => { const [ui, ci] = x.dataset.wsa.split('.').map(Number); const un = E.ws.units[ui]; const c = ((WS_CFG[m.grade] || {})[un.u] || [])[ci]; if (c) { un.blocks.push({ ...wsMake(c), ci }); un.blocks.sort((a, b) => a.ci - b.ci); } done(); }; });
 }
