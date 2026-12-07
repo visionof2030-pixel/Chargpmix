@@ -1538,14 +1538,15 @@ const perKUI = () => { const v = document.querySelector('#ptype .on')?.dataset.v
 const perSfx = (per) => (/q$/.test(per) ? '10' : /m$/.test(per) ? '10m' : '');
 const fmtMk = (n) => (Number.isInteger(n) ? String(n) : String(n).replace('.', '٫'));
 // الإنجليزي الفتري: درجات الأقسام الأربعة (قراءة · قواعد · مفردات · إملاء) وعدد فقرات كل قسم
-const EPD = (h) => (h === 'q' ? { rm: 2, rt: 1, g: 2, v: 3, s: 2, wr: 1, wg: 1, wv: 1, ws: 1 } : h === 'm' ? { rm: 3, rt: 2, g: 5, v: 5, s: 5, wr: 0.5, wg: 0.5, wv: 0.5, ws: 0.5 } : { rm: 3, rt: 2, g: 5, v: 5, s: 5, wr: 1, wg: 1, wv: 1, ws: 1 });
+const EPD = (h, g) => (g === 'wc1' || g === 'wc2' ? (h === 'q' ? { rm: 0, rt: 0, g: 3, v: 4, s: 3, wr: 1, wg: 1, wv: 1, ws: 1 } : h === 'm' ? { rm: 0, rt: 0, g: 6, v: 8, s: 6, wr: 0.5, wg: 0.5, wv: 0.5, ws: 0.5 } : { rm: 0, rt: 0, g: 6, v: 8, s: 6, wr: 1, wg: 1, wv: 1, ws: 1 }) : h === 'q' ? { rm: 2, rt: 1, g: 2, v: 3, s: 2, wr: 1, wg: 1, wv: 1, ws: 1 } : h === 'm' ? { rm: 3, rt: 2, g: 5, v: 5, s: 5, wr: 0.5, wg: 0.5, wv: 0.5, ws: 0.5 } : { rm: 3, rt: 2, g: 5, v: 5, s: 5, wr: 1, wg: 1, wv: 1, ws: 1 });
 // الإنجليزي الفتري: عدد فقرات كل قسم ودرجة الفقرة (يعدّلها المعلم) → درجات الأقسام الأربعة (قراءة · قواعد · مفردات · إملاء)؛ القسم الذي عدده صفر يُحذف
-const enPer = (m) => { const e = { ...EPD(perHalf(m)), ...((m && m.ep) || {}) }; const rm = Math.max(0, +e.rm || 0); const rt = rm ? Math.max(0, +e.rt || 0) : 0; const g = Math.max(0, +e.g || 0); const v = Math.max(0, +e.v || 0); const s0 = Math.max(0, +e.s || 0);
+const enPer = (m) => { const e = { ...EPD(perHalf(m), m && m.grade), ...((m && m.ep) || {}) }; const rm = Math.max(0, +e.rm || 0); const rt = rm ? Math.max(0, +e.rt || 0) : 0; const g = Math.max(0, +e.g || 0); const v = Math.max(0, +e.v || 0); const s0 = Math.max(0, +e.s || 0);
   const w = (x) => ([0.5, 1, 2].includes(+x) ? +x : 1); const mk = [(rm + rt) * w(e.wr), g * w(e.wg), v * w(e.wv), s0 * w(e.ws)];
   return { mk, mcq: rm, tf: rt, g, v, s: s0, pres: [rm > 0, g > 0, v > 0, s0 > 0], e: { rm, rt, g, v, s: s0, wr: w(e.wr), wg: w(e.wg), wv: w(e.wv), ws: w(e.ws) } }; };
 const enPerSum = (m) => enPer(m).mk.reduce((a, x) => a + x, 0);
 const EN_PK = (m) => enPer(m).mk.filter((x, i) => enPer(m).pres[i]).map(String);
-const EPS = {}; const EPcur = () => { const k = perKUI(); return (EPS[k] = EPS[k] || { ...EPD(k.replace(/^\d/, '') === 'q' ? 'q' : k.replace(/^\d/, '') === 'm' ? 'm' : '') }); };
+const EPS = {}; const epGr = () => { const e = document.getElementById('grade'); return e ? e.value : ''; }; const epK = () => perKUI() + (epGr() === 'wc1' || epGr() === 'wc2' ? 'w' : '');
+const EPcur = () => { const k = epK(); const h = k.replace(/^\d/, '').replace('w', ''); return (EPS[k] = EPS[k] || { ...EPD(h === 'q' ? 'q' : h === 'm' ? 'm' : '', epGr()) }); };
 const perName = (m) => (perOf(m) === '2' ? 'الفترة الثانية' : 'الفترة الأولى');
 const perEn = (m) => (perOf(m) === '2' ? 'Second Period Exam' : 'First Period Exam');
 const perTimeAr = (m) => (hasAr(m.time) && !/^\s*(ساعتان|ساعة ونصف)/.test(m.time) ? m.time : 'ساعة واحدة');
@@ -1790,7 +1791,7 @@ function distReset(which) {
     if (which === 'mc') { const md = mcMode(); resetObj(MCS[md], DEF.MCS[md]); resetObj(MCW[md], DEF.MCW[md]); }
     else if (which === 'sc') { const md = scMode(); resetObj(SCS[md], DEF.SCS[md]); resetObj(SCW[md], DEF.SCW[md]); if (SCET[md]) SCET[md] = []; delete SCFX[md]; }
     else if (which === 'ec') resetObj(ECS, DEF.ECS);
-    else if (which === 'ep') delete EPS[perKUI()];
+    else if (which === 'ep') delete EPS[epK()];
     else if (which === 'ac') { const k = acKeyDom(); delete ACS[k]; delete ACW[k]; }
     savePrefs(); mcntUI(); scntUI(); ecntUI(); epntUI(); acntUI(); toast('أُعيد التوزيع إلى الوضع الافتراضي.');
   } catch (e) { console.error(e); }
@@ -2306,7 +2307,7 @@ function initUI() {
     const syncLn = (v) => { try { localStorage.setItem(LN_K, v ? '1' : '0'); } catch {} if (v && !bwOn()) sync(true); else { lnUI(); try { MIMG.clear(); GPNG.clear(); SCPNG.clear(); BWC.clear(); } catch {} } };
     sync(bwOn()); $('bwOpt').onchange = () => sync($('bwOpt').checked); $('pvBW').onchange = () => { sync($('pvBW').checked); renderPreview(); };
     $('lnOpt').onchange = () => syncLn($('lnOpt').checked); $('pvLN').onchange = () => { syncLn($('pvLN').checked); renderPreview(); }; }
-  if (sp.ep && perOf(sp)) { EPS[perK(sp)] = { ...EPD(perHalf(sp)), ...sp.ep }; }
+  if (sp.ep && perOf(sp)) { EPS[perK(sp) + (sp.grade === 'wc1' || sp.grade === 'wc2' ? 'w' : '')] = { ...EPD(perHalf(sp), sp.grade), ...sp.ep }; }
   if (sp.acw && sp.agrade) { try { ACW[`${sp.agrade}-${sp.term}-${sp.period || 'f'}${perK(sp).replace(/^\d/, '')}`] = { ...sp.acw }; } catch {} }
   if (sp.acm && sp.agrade) { try { ACS[`${sp.agrade}-${sp.term}-${sp.period || 'f'}${perK(sp).replace(/^\d/, '')}`] = { ...sp.acm }; } catch {} }
   if (sp.eg != null && sp.ew != null) { for (const k of ['g', 's', 'v', 'r']) { const v = +sp['e' + k]; if (v >= 0 && v <= EC_MAX[k]) ECS[k] = v; } ECS.w = sp.ew ? 1 : 0; if (sp.ewt) for (const k of ['g', 's', 'v', 'r']) if ([0.5, 1, 2].includes(+sp.ewt[k])) ECS.wt[k] = +sp.ewt[k]; }
@@ -2653,7 +2654,7 @@ async function generate() {
   const p = prefs(); if (p.subject === 'en' && perOf(p) && Math.abs(enPerSum(p) - perTot(p)) > 1e-9) { toast('مجموع الدرجات ' + ARD(enPerSum(p)) + ' وليس ' + ARD(perTot(p)) + ': عدّل أعداد الفقرات أولاً.', 5000); return; }
   if (!ecOk(p)) { toast('مجموع الدرجات ' + ARD(ecSum()) + ' وليس ' + ARD(EC_TOT) + ': عدّل أعداد الفقرات أولاً.', 5000); return; }
   savePrefs();
-  if (isWSG(p.grade)) { // أول وثاني ابتدائي: أوراق عمل لا اختبارات
+  if (isWSG(p.grade) && !perOf(p)) { // أول وثاني ابتدائي: أوراق عمل لا اختبارات
     p.tmpl = 'pW'; p.period = ''; p.bigHead = false; const ex = wsNew(p, units);
     FORMS = [ex]; CUR = 0; EXAM = ex; saveDraft(); renderEditor(); formsUI(); showStep(2); histPush(ex); return;
   }
