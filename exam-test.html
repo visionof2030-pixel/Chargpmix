@@ -2609,7 +2609,19 @@ function normReading(d, spec) {
 }
 function normComposition(d, spec) {
   if (d?.mode === 'words') return { ...spec, mode: 'words', title: norm(d.title), words: (d.words || []).map(norm).filter(Boolean).slice(0, 10), model: norm(d.model) };
-  if (d?.mode === 'wordbox') return { ...spec, mode: 'wordbox', title: norm(d.title), instructions: norm(d.instructions) || 'Fill in the blanks with a suitable word from the box below', paragraph: norm(d.paragraph), answers: (d.answers || []).map(norm).slice(0, 8), boxOrder: null };
+  if (d?.mode === 'wordbox') {
+    let para = norm(d.paragraph); let ans = (d.answers || []).map(norm).slice(0, 8);
+    // إن أعاد النموذج الفقرة كاملة بلا فراغات: نحوّل كلمات الصندوق إلى فراغات بأنفسنا، وترتَّب الإجابات بحسب ظهورها في الفقرة
+    if (para && ans.length && !/_{2,}/.test(para)) {
+      const hits = []; const taken = [];
+      ans.forEach((w) => {
+        if (!w) return; const re = new RegExp('(?<![A-Za-z])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+') + '(?![A-Za-z])', 'ig'); let m;
+        while ((m = re.exec(para))) { const i = m.index, e = i + m[0].length; if (!taken.some(([x, y]) => i < y && e > x)) { taken.push([i, e]); hits.push({ i, e, w }); break; } }
+      });
+      if (hits.length >= 3) { hits.sort((x, y) => x.i - y.i); for (let k = hits.length - 1; k >= 0; k--) para = para.slice(0, hits[k].i) + '____' + para.slice(hits[k].e); ans = hits.map((h) => h.w); }
+    }
+    return { ...spec, mode: 'wordbox', title: norm(d.title), instructions: norm(d.instructions) || 'Fill in the blanks with a suitable word from the box below', paragraph: para, answers: ans, boxOrder: null };
+  }
   return { ...spec, mode: 'guided', title: norm(d?.title), instructions: norm(d?.instructions), questions: (d?.questions || []).map(norm).filter(Boolean).slice(0, 6), model: norm(d?.model) };
 }
 
