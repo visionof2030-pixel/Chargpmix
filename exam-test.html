@@ -995,6 +995,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
         </select></label>
         <div class="f" style="margin-top:16px"><span>نوع الاختبار</span>
           <div class="seg" id="ptype" style="margin-top:6px"><button type="button" data-v="" class="on">اختبار نهائي (الفصل الدراسي)</button><button type="button" data-v="1">فتري أول</button><button type="button" data-v="2">فتري ثاني</button></div>
+          <div id="pkindBox" hidden style="margin-top:10px"><span style="font-size:13px;font-weight:600">نوع الاختبار القصير</span><div class="seg" id="pkind" style="margin-top:6px"><button type="button" data-v="" class="on">اختبار</button><button type="button" data-v="w">ورقة عمل</button></div></div>
           <div class="muted" id="ptypeHint" style="font-size:12.5px;margin-top:6px" hidden></div>
           <div id="ptotBox" hidden style="margin-top:10px"><span style="font-size:13px;font-weight:600">درجة الاختبار الفتري</span>
             <div class="seg" id="ptot" style="margin-top:6px"><button type="button" data-v="20" class="on">٢٠ درجة</button><button type="button" data-v="10">١٠ درجات</button></div>
@@ -1536,6 +1537,8 @@ const SEC_META = {
   pgram: ['القواعد', 'Grammar · 7 درجات', 'fa-spell-check'],
   pvoc: ['المفردات', 'Vocabulary · 7 درجات', 'fa-language'],
   pspell: ['الإملاء', 'Orthography · 5 درجات', 'fa-keyboard'],
+  wsq: ['أسئلة المهارات', 'Worksheet · تُولَّد بالذكاء الاصطناعي', 'fa-wand-magic-sparkles'],
+  wsb: ['ترتيب ورقة العمل', 'الصور وجدول التقييم لكل مهارة', 'fa-table-list'],
 };
 // الاختبارات: A الدور الأول (أساسي) · B البديل للدور الأول · C الدور الثاني · D البديل للدور الثاني
 const FORM_LABEL = { A: 'اختبار الدور الأول', B: 'الاختبار البديل للدور الأول', C: 'اختبار الدور الثاني', D: 'الاختبار البديل للدور الثاني' };
@@ -1545,6 +1548,10 @@ const FORM_FILE = { A: 'Round1', B: 'Round1_Alt', C: 'Round2', D: 'Round2_Alt' }
 const fLetter = (f) => (f && f.meta && f.meta.form) || 'A';
 const roundAr = (m) => (/[CD]/.test((m && m.form) || 'A') ? 'الدور الثاني' : 'الدور الأول');
 // ----- الاختبار الفتري: ٢٠ درجة، يُحدّد المعلم وحداته (الافتراضي: نصف الوحدات الأول للفتري الأول والثاني للفتري الثاني) -----
+const isWSG = (g) => g === 'wc1' || g === 'wc2';
+// أول وثاني ابتدائي (إنجليزي): «اختبار قصير» له خياران: اختبار أو ورقة عمل
+const wsgOf = (m) => !!m && m.subject === 'en' && isWSG(m.grade);
+const wkOf = (m) => wsgOf(m) && (m.period === '1' || m.period === '2') && m.wk === 'w';
 const perOf = (m) => (m && (m.period === '1' || m.period === '2') ? m.period : '');
 const arPrimNo10 = (m) => !!m && m.subject === 'ar' && /^p/.test(m.agrade || ''); // العربي للصفوف الأولية: قوالب ثابتة، فالفتري ٢٠ فقط
 const perTot = (m) => (perOf(m) ? (m && +m.ptot === 10 && !arPrimNo10(m) ? 10 : 20) : 40);
@@ -1579,13 +1586,19 @@ function perStuHTML(m) {
   return `<table class="mh mn pn"><tr><td style="width:15%;white-space:nowrap">اسم الطالب :</td><td style="width:33%"></td>${prim ? '<td style="width:9%;white-space:nowrap">الفصل :</td><td style="width:9%"></td>' : '<td style="width:15%;white-space:nowrap">رقم الجلوس :</td><td style="width:9%"></td>'}<td class="pgc" style="width:19%;white-space:nowrap">الدرجة &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; من ${ARD(perTot(m))}</td></tr></table>`;
 }
 function perUI() {
+  { // أول وثاني ابتدائي: الفتري يصير «اختبار قصير» (بلا فتري ثاني) وله خيار اختبار/ورقة عمل
+    const pf0 = prefs(); const wsg = wsgOf(pf0); const b1 = document.querySelector('#ptype [data-v="1"]'); const b2 = document.querySelector('#ptype [data-v="2"]');
+    if (b1) b1.textContent = wsg ? 'اختبار قصير' : 'فتري أول'; if (b2) b2.hidden = wsg;
+    if (wsg && pf0.period === '2') { document.querySelectorAll('#ptype button').forEach((x) => x.classList.toggle('on', x.dataset.v === '1')); savePrefs(); }
+    $('pkindBox').hidden = !(wsg && perOf(prefs()));
+  }
   const per = perOf(prefs()); const h = $('ptypeHint'); if (!h) return;
-  { const pf = prefs(); const no10 = arPrimNo10(pf); $('ptotBox').hidden = !per || no10; $('phalfBox').hidden = !(per && perTot(pf) === 10); const sj = pf.subject;
+  { const pf = prefs(); const no10 = arPrimNo10(pf); const wkp = wkOf(pf); $('ptotBox').hidden = !per || no10 || wkp; $('phalfBox').hidden = !(per && perTot(pf) === 10) || wkp; const sj = pf.subject;
     const ex = { en: 'القراءة ٣ · القواعد ٢ · المفردات ٣ · الإملاء ٢', math: 'عدد الفقرات يُقسَّم على النصف وتبقى الدرجات صحيحة', sc: 'عدد الفقرات يُقسَّم على النصف وتبقى الدرجات صحيحة', ar: 'تبقى المهارات وتقل الفقرات' }[sj] || '';
     $('phalfHint').textContent = perHalf(pf) === 'm' ? 'الأسئلة نفسها كاملة، ودرجة كل فقرة نصف درجة (٠٫٥) فيصير المجموع ١٠.' : 'نصف عدد الأسئلة: ' + ex + '.'; }
   { const t = $('time'); const sj = prefs().subject; if (t && sj === 'en') { const v = t.value.trim(); if (per && /^1\.5 hours/i.test(v)) t.value = '45 minutes'; else if (!per && v === '45 minutes') t.value = '1.5 hours'; savePrefs(); const w = $('tmplWrap'); if (w) w.hidden = !!per; if (per) { $('gcountBox').hidden = true; $('cmodeBox').hidden = true; } else tmplUI(); } }
   { const t = $('time'); const sj = prefs().subject; if (t && sj !== 'en') { const v = t.value.trim(); if (per && /^(ساعتان|1\.5 hours)/.test(v)) t.value = 'ساعة واحدة'; else if (!per && v === 'ساعة واحدة') t.value = sj === 'math' ? 'ساعتان ونصف' : 'ساعتان'; savePrefs(); } }
-  h.hidden = !per; h.textContent = per ? `الاختبار الفتري من ${ARD(perTot(prefs()))} درجة، وحدّدنا لك ${per === '1' ? 'النصف الأول' : 'النصف الثاني'} من الوحدات اقتراحاً فقط — عدّلها حسب ما درّسته فعلاً.` : '';
+  h.hidden = !per; h.textContent = per && wkOf(prefs()) ? 'ورقة عمل تركّز على المهارة فقط: أسئلة بسيطة جداً تُولَّد بالذكاء الاصطناعي لكل وحدة مختارة، بلا جدول مواصفات ولا توزيع للمنهج، ولكل مهارة جدول تقييم.' : per ? `الاختبار القصير من ${ARD(perTot(prefs()))} درجة، وحدّدنا لك ${per === '1' ? 'النصف الأول' : 'النصف الثاني'} من الوحدات اقتراحاً فقط — عدّلها حسب ما درّسته فعلاً.` : '';
   const mh = document.querySelector('#mchsWrap .hint'); if (mh) { if (!mh.dataset.o) mh.dataset.o = mh.textContent; mh.textContent = per ? mh.dataset.o.replace('الأربعون', perTot(prefs()) === 10 ? 'العشرة' : 'العشرون') : mh.dataset.o; }
   { const am = $('amodel'); if (am) { am.style.display = per ? 'none' : ''; const l = am.previousElementSibling; if (l && l.classList.contains('lbl2')) l.style.display = per ? 'none' : ''; } }
   { const fc = $('formsCard'); if (fc) { fc.style.display = per ? 'none' : ''; if (per) ['fB', 'fC', 'fD'].forEach((id) => { if ($(id)) $(id).checked = false; }); } }
@@ -1604,10 +1617,11 @@ const GV_TIPS = [
   'الاختبار البديل يستخدم كلمات ونصوصاً وأسئلة مختلفة تماماً عن الأساسي.',
   'لا ينقسم أي سؤال بين صفحتين في PDF وWord، ويُنقل كاملاً للصفحة التالية.',
 ];
+const WS_TIPS = ['ورقة العمل تركّز على مهارة واحدة أو أكثر في كل وحدة، بأسئلة بسيطة جداً تناسب الصف الأول.', 'لكل مهارة جدول تقييم (غير مجتاز · متمكن · متقدم · متفوق) يعبّئه المعلم.', 'بعد الانتهاء يمكنك حذف مهارة أو إضافتها أو إعادة توليدها.', 'ورقة العمل لا تتقيّد بجدول المواصفات ولا بتوزيع المنهج.'];
 const GV = { groups: [], st: [], t0: [], start: 0, timer: null, tick: 0, tipI: 0 };
 function genSub(p, units) {
   const us = units.map((u) => u.u);
-  return `${C[p.grade].name} · الفصل ${p.term === '2' ? 'الثاني' : 'الأول'} · ${units.length} وحدات (${us[0]}–${us[us.length - 1]}) · ${p.tmpl === 'per' ? 'اختبار ' + perName(p) + ' (٢٠ درجة)' : p.tmpl === 'auto' ? 'قالب التصحيح الآلي' : p.tmpl === 'pA' ? 'نموذج ١ الابتدائي' : p.tmpl === 'pB' ? 'نموذج ٢ الابتدائي' : p.tmpl === 'pC' ? 'نموذج الثالث والرابع' : 'قالب الوزارة'}`;
+  return `${C[p.grade].name} · الفصل ${p.term === '2' ? 'الثاني' : 'الأول'} · ${units.length} وحدات (${us[0]}–${us[us.length - 1]}) · ${p.tmpl === 'per' ? 'اختبار ' + perName(p) + ' (٢٠ درجة)' : p.tmpl === 'auto' ? 'قالب التصحيح الآلي' : p.tmpl === 'pA' ? 'نموذج ١ الابتدائي' : p.tmpl === 'pB' ? 'نموذج ٢ الابتدائي' : p.tmpl === 'pC' ? 'نموذج الثالث والرابع' : p.tmpl === 'pW' ? 'ورقة عمل' : 'قالب الوزارة'}`;
 }
 function gvOpen(labels, sub, secs) {
   GV.secs = secs || SECS; GV.groups = labels; GV.st = labels.map(() => null); GV.t0 = labels.map(() => 0); GV.start = Date.now(); GV.tick = 0;
@@ -1615,7 +1629,7 @@ function gvOpen(labels, sub, secs) {
   $('gvTitle').textContent = labels.length > 1 ? 'نُعدّ الاختبارين' : 'نُعدّ ' + (labels[0] ? labels[0] : 'اختبارك');
   $('gvSub').textContent = sub || '';
   $('gvSteps').innerHTML = labels.map((lb, gi) => `<div class="gv-grp">${lb ? `<div class="gv-gt">${lb}</div>` : ''}<div class="gv-list">${GV.secs.map((k, n) => `<div class="gv-r wait" id="gvr-${gi}-${k}"><span class="si">${'١٢٣٤٥'[n]}</span><span class="nm"><b>${SM(k)[0]}</b><small>${SM(k)[1]}</small></span><span class="stt"><svg viewBox="0 0 28 24"><path d="M4 13 C 7 15, 9 17, 11 21 C 15 13, 20 7, 25 3"/></svg></span></div>`).join('')}</div></div>`).join('');
-  GV.tipI = Math.floor(Math.random() * GV_TIPS.length); gvTip();
+  GV.ws = GV.ws && labels.length === 1 && (secs || []).includes('wsq'); GV.tipI = Math.floor(Math.random() * (GV.ws ? WS_TIPS : GV_TIPS).length); gvTip();
   $('gv').hidden = false; document.body.style.overflow = 'hidden'; navSync();
   clearInterval(GV.timer); GV.timer = setInterval(gvTick, 250); gvTick();
 }
@@ -1644,7 +1658,7 @@ function gvFrac() {
   });
   return n ? Math.min(s / n, 0.99) : 0;
 }
-function gvTip() { const t = $('gvTip'); t.style.opacity = 0; setTimeout(() => { t.innerHTML = `<i class="fas fa-lightbulb"></i><span>${GV_TIPS[GV.tipI % GV_TIPS.length]}</span>`; t.style.opacity = 1; }, 250); GV.tipI++; }
+function gvTip() { const t = $('gvTip'); t.style.opacity = 0; setTimeout(() => { t.innerHTML = `<i class="fas fa-lightbulb"></i><span>${(GV.ws ? WS_TIPS : GV_TIPS)[GV.tipI % (GV.ws ? WS_TIPS : GV_TIPS).length]}</span>`; t.style.opacity = 1; }, 250); GV.tipI++; }
 function gvSetPct(f) {
   const pct = Math.round(f * 100);
   $('gvFill').style.width = pct + '%'; $('gvPct').textContent = pct + '%';
@@ -1669,26 +1683,27 @@ function gvFinish() {
   const fails = []; GV.st.forEach((st, gi) => { for (const k of GV.secs) if (st && st[k] === 'err') fails.push(SM(k)[0] + (GV.groups.length > 1 ? ` (${GV.groups[gi]})` : '')); });
   clearInterval(GV.timer); gvSetPct(1);
   $('gvState').textContent = 'اكتمل';
-  const empty = (f) => !f || (isScF(f) ? !scItems(f).some((x) => scText(x)) : isArF(f) ? !arItems(f).some((x) => x.stem || x.s || x.text) : isMathF(f) ? !f.mcq.length && !f.tf.length && !f.essay.length : !f.grammar.length && !f.vocab.length && !f.spelling.length && !f.reading && !f.composition);
+  const empty = (f) => !f || (isWSF(f) ? !(f.ws && f.ws.units.some((u) => u.blocks.length)) : isScF(f) ? !scItems(f).some((x) => scText(x)) : isArF(f) ? !arItems(f).some((x) => x.stem || x.s || x.text) : isMathF(f) ? !f.mcq.length && !f.tf.length && !f.essay.length : !f.grammar.length && !f.vocab.length && !f.spelling.length && !f.reading && !f.composition);
   const groupsForms = (GV.letters && GV.letters.length ? GV.letters : [fLetter(EXAM)]).map((l) => FORMS.find((f) => fLetter(f) === l)).filter(Boolean);
   const bad = groupsForms.every(empty);
   setTimeout(() => {
     $('gvRun').hidden = true; const d = $('gvDone'); d.hidden = false; d.classList.toggle('bad', bad);
     const m = (groupsForms[0] || EXAM).meta;
     if (bad) {
-      $('gvDoneT').textContent = 'تعذّر إعداد الاختبار';
+      $('gvDoneT').textContent = GV.ws ? 'تعذّر إعداد ورقة العمل' : 'تعذّر إعداد الاختبار';
       $('gvDoneSub').textContent = 'لم يكتمل الإعداد هذه المرة. قد تكون خدمة الذكاء الاصطناعي مزدحمة أو بلغت حدّ الاستخدام، أو الاتصال ضعيف. انتظر قليلاً ثم حاول مرة أخرى.';
       $('gvWarn').hidden = true;
       $('gvEdit').innerHTML = '<i class="fas fa-arrow-right"></i> العودة للإعداد';
     } else {
       $('gvEdit').innerHTML = '<i class="fas fa-pen-to-square"></i> مراجعة وتحرير';
-      $('gvDoneT').textContent = groupsForms.length > 2 ? `الاختبارات جاهزة (${groupsForms.length})` : groupsForms.length > 1 ? 'الاختباران جاهزان' : GV.groups[0] ? GV.groups[0] + ' جاهز' : 'اختبارك جاهز';
+      $('gvDoneT').textContent = isWSF(groupsForms[0]) ? 'ورقة العمل جاهزة' : groupsForms.length > 2 ? `الاختبارات جاهزة (${groupsForms.length})` : groupsForms.length > 1 ? 'الاختباران جاهزان' : GV.groups[0] ? GV.groups[0] + ' جاهز' : 'اختبارك جاهز';
       const f0 = groupsForms[0]; const mth = isMathF(f0); const arf = isArF(f0); const scf = isScF(f0);
       const units = scf ? scSpecOf(m).chapters.filter((c) => m.chs.includes(c.n)) : arf ? Object.keys((aspecOf(m) || { comps: {} }).comps) : mth ? MATH_SPECS[mspecKey(m)].chapters.filter((c) => m.chs.includes(c.n)) : C[m.grade].units.filter((u) => m.units.includes(u.u));
       $('gvDoneSub').textContent = (groupsForms.length > 1 ? groupsForms.map((f) => FORM_SHORT[fLetter(f)]).join(' + ') + ' · ' : '') + (scf ? scSub(m, units) : arf ? arSub(m) : mth ? mathSub(m, units) : genSub(m, units));
       const nWarn = mth ? groupsForms.reduce((a, f) => a + (isScF(f) ? scItems(f) : isArF(f) ? arItems(f) : [...f.mcq, ...f.tf, ...f.essay, ...(f.mt || [])]).filter((x) => x.warn).length, 0) : 0;
       void nWarn; // الفقرات النادرة التي لم تُحسم تبقى عليها علامة في صفحة التحرير فقط
-      $('gvStats').innerHTML = [[perTot(m), 'درجة'], [examItems(f0), 'فقرة'], [units.length, arf ? 'مكوّنات' : mth ? 'فصول' : 'وحدات'], ['✓', mth ? 'الإجابة والمرجعية' : 'نموذج الإجابة']]
+      const wsf = isWSF(f0);
+      $('gvStats').innerHTML = (wsf ? [[f0.ws.units.length, 'ورقة'], [f0.ws.units.reduce((a, u) => a + u.blocks.length, 0), 'مهارة'], ['✓', 'نموذج الإجابة']] : [[perTot(m), 'درجة'], [examItems(f0), 'فقرة'], [units.length, arf ? 'مكوّنات' : mth ? 'فصول' : 'وحدات'], ['✓', mth ? 'الإجابة والمرجعية' : 'نموذج الإجابة']])
         .map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
       $('gvWarn').hidden = !fails.length;
       if (fails.length) $('gvWarn').innerHTML = `<i class="fas fa-triangle-exclamation"></i> ${mth && !GV.st.some((st) => st && GV.secs.some((k) => st[k] === 'err')) ? '' : 'لم يُولَّد: '}${fails.map(esc).join('، ')}. ${mth ? 'راجعها أو أعد توليدها من زر «↻» في صفحة التحرير.' : 'أعد إعداده من زر «↻ القسم» في صفحة التحرير.'}`;
@@ -1819,7 +1834,7 @@ function prefs() {
     diff: document.querySelector('#diff .on')?.dataset.v || 'medium', cmode: document.querySelector('#cmode .on')?.dataset.v || 'guided',
     tmpl: ((v) => (v === 'autoL' ? 'auto' : v))(document.querySelector('#tmpl .on')?.dataset.v || 'ministry'), bigHead: document.querySelector('#tmpl .on')?.dataset.v === 'autoL', gcount: +(document.querySelector('#gcount .on')?.dataset.v || 9),
     forms: ['A', ...['B', 'C', 'D'].filter((l) => $('f' + l)?.checked)], twoForms: !!$('fB')?.checked, gender: document.querySelector('#gender .on')?.dataset.v || 'm', gman: !!($('gender') && $('gender').dataset.man === '1'),
-    period: document.querySelector('#ptype .on')?.dataset.v || '', ep: { ...EPcur() }, ptot: document.querySelector('#ptot .on')?.dataset.v === '10' ? 10 : 20, phalf: document.querySelector('#phalf .on')?.dataset.v === 'm' ? 'm' : 'q', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), acm: ACS[acKeyDom()] ? { ...ACS[acKeyDom()] } : null, acw: ACW[acKeyDom()] ? { ...ACW[acKeyDom()] } : null, eg: ECS.g, es: ECS.s, ev: ECS.v, er: ECS.r, ew: ECS.w ? 1 : 0, ewt: { ...ECS.wt }, alsk: arSkipNow(), mmc: MCcur().mc, mtf: MCcur().tf, mess: MCcur().es, mwt: { ...MCWcur() }, smc: SCcur().mc, swt: { ...SCWcur() }, sset: [...(SCET[scMode()] || [])], stf2: SCcur().tf, ses: SCcur().es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sfix: scFixSel(scMode()), sdiag: !$('sdiag') || $('sdiag').checked, spic: !$('spic') || $('spic').checked, model: document.querySelector('#amodel .on')?.dataset.v || 'A',
+    period: document.querySelector('#ptype .on')?.dataset.v || '', wk: document.querySelector('#pkind .on')?.dataset.v || '', ep: { ...EPcur() }, ptot: document.querySelector('#ptot .on')?.dataset.v === '10' ? 10 : 20, phalf: document.querySelector('#phalf .on')?.dataset.v === 'm' ? 'm' : 'q', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), acm: ACS[acKeyDom()] ? { ...ACS[acKeyDom()] } : null, acw: ACW[acKeyDom()] ? { ...ACW[acKeyDom()] } : null, eg: ECS.g, es: ECS.s, ev: ECS.v, er: ECS.r, ew: ECS.w ? 1 : 0, ewt: { ...ECS.wt }, alsk: arSkipNow(), mmc: MCcur().mc, mtf: MCcur().tf, mess: MCcur().es, mwt: { ...MCWcur() }, smc: SCcur().mc, swt: { ...SCWcur() }, sset: [...(SCET[scMode()] || [])], stf2: SCcur().tf, ses: SCcur().es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sfix: scFixSel(scMode()), sdiag: !$('sdiag') || $('sdiag').checked, spic: !$('spic') || $('spic').checked, model: document.querySelector('#amodel .on')?.dataset.v || 'A',
   };
 }
 function termUnits(g, t) { const b = C[g]; const r = b.terms[t] || b.terms[1]; const [a, z] = r; return b.units.filter((u) => u.u >= a && u.u <= z); }
@@ -2276,9 +2291,11 @@ function initUI() {
   if (sp.subject) document.querySelectorAll('#subj button').forEach((b) => b.classList.toggle('on', b.dataset.v === sp.subject));
   if (sp.ptot) document.querySelectorAll('#ptot button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(sp.ptot)));
   if (sp.phalf) document.querySelectorAll('#phalf button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(sp.phalf)));
+  if (sp.wk) document.querySelectorAll('#pkind button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(sp.wk)));
   if (sp.period) document.querySelectorAll('#ptype button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(sp.period)));
   for (const id of ['subjSel', 'agrade', 'mgrade', 'sgrade', 'grade']) $(id)?.addEventListener('change', () => setTimeout(perUI, 0));
   for (const id of ['ptot', 'phalf']) $(id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $(id).querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); savePrefs(); try { renderUnits(); renderChapters(); } catch {} subjUI(); perUI(); try { mcntUI(); scntUI(); ecntUI(); epntUI(); acntUI(); } catch {} });
+  $('pkind').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('pkind').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); savePrefs(); renderUnits(); renderChapters(); subjUI(); perUI(); });
   $('ptype').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('ptype').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); savePrefs(); renderUnits(); renderChapters(); subjUI(); perUI(); });
   $('subjSel').value = document.querySelector('#subj .on')?.dataset.v || 'en';
   $('subjSel').addEventListener('change', () => { document.querySelector(`#subj button[data-v="${$('subjSel').value}"]`)?.click(); });
@@ -2384,7 +2401,7 @@ function tmplUI() {
   $('gcountBox').hidden = true; $('cmodeBox').hidden = false;
   { const g1 = document.querySelector('#cmode [data-v=guided]'); if (g1) g1.textContent = auto ? 'فقرة بكلمات مساعدة' : 'أسئلة موجّهة'; }
   if (prefs().subject === 'math') { $('gcountBox').hidden = true; $('cmodeBox').hidden = true; }
-  if (isPEnT(prefs().tmpl)) { $('cmodeBox').hidden = true; $('tmplHint').textContent = prefs().tmpl === 'pW' ? 'للصفين الأول والثاني لا توجد اختبارات في الإنجليزي بل أوراق عمل: تُنشأ ورقة لكل وحدة مختارة، وفيها مهارات متنوعة (إجابة أسئلة، قراءة جمل، حروف، نسخ، تتبّع، ألوان، أصوات…) ولكل مهارة جدول تقييم. تتنوع الأسئلة في كل مرة، ويمكنك حذف مهارة أو إضافتها أو إعادة توليدها.' : prefs().tmpl === 'pC' ? 'نموذج الصفين الثالث والرابع (ورقة واحدة): أسئلة عامة ٨ (توصيل ٨ أسئلة بإجاباتها) · كتابة موجّهة ٧ (فقرة بكلمات مساعدة ٥ + ترتيب جملتين ٢) · قراءة جمل قصيرة ٥ (جملة الصورة ٢ + إكمال من صندوق ٣) · قواعد ٧ · مفردات ٨ (كلمات تحت الصور) · إملاء ٥. في الكليشة: شعار الوزارة وإدارة التعليم والمدرسة والزمن والعام الدراسي.' : prefs().tmpl === 'pA' ? 'نموذج ١: أسئلة عامة ٧ (توصيل) · تعبير موجّه ٧ (فقرة بكلمات مساعدة + ترتيب كلمات + أضداد) · قراءة جمل قصيرة ٧ (جمل وصور + إكمال من صندوق) · قواعد ٧ (اختيار من ثلاثة) · مفردات ٧ (كلمات تحت الصور) · إملاء ٥ (حروف ناقصة). مع صفحة غلاف وجدول الدرجات.' : 'نموذج ٢: أسئلة عامة ٧ (توصيل) · تعبير موجّه ٧ (إكمال فقرة من صندوق) · قراءة جمل قصيرة ٧ (جمل وصور + نص قصير وسؤالان) · قواعد ٧ (اختيار من ثلاثة) · مفردات ٧ (صور + تعريفات) · إملاء ٥ (اختيار الحرف الناقص، ½ لكل كلمة). مع صفحة غلاف وجدول الدرجات.'; return; }
+  if (isPEnT(prefs().tmpl)) { $('cmodeBox').hidden = true; $('tmplHint').textContent = prefs().tmpl === 'pW' ? 'ورقة عمل لكل وحدة مختارة، تركّز على المهارة فقط بأسئلة بسيطة جداً (إجابة أسئلة، حروف، نسخ، تتبّع، ألوان، أضداد، إكمال جمل…) تُولَّد بالذكاء الاصطناعي، بلا جدول مواصفات ولا توزيع للمنهج، ولكل مهارة جدول تقييم. تتنوع الأسئلة في كل مرة، ويمكنك حذف مهارة أو إضافتها أو إعادة توليدها.' : prefs().tmpl === 'pC' ? 'نموذج الصفين الثالث والرابع (ورقة واحدة): أسئلة عامة ٨ (توصيل ٨ أسئلة بإجاباتها) · كتابة موجّهة ٧ (فقرة بكلمات مساعدة ٥ + ترتيب جملتين ٢) · قراءة جمل قصيرة ٥ (جملة الصورة ٢ + إكمال من صندوق ٣) · قواعد ٧ · مفردات ٨ (كلمات تحت الصور) · إملاء ٥. في الكليشة: شعار الوزارة وإدارة التعليم والمدرسة والزمن والعام الدراسي.' : prefs().tmpl === 'pA' ? 'نموذج ١: أسئلة عامة ٧ (توصيل) · تعبير موجّه ٧ (فقرة بكلمات مساعدة + ترتيب كلمات + أضداد) · قراءة جمل قصيرة ٧ (جمل وصور + إكمال من صندوق) · قواعد ٧ (اختيار من ثلاثة) · مفردات ٧ (كلمات تحت الصور) · إملاء ٥ (حروف ناقصة). مع صفحة غلاف وجدول الدرجات.' : 'نموذج ٢: أسئلة عامة ٧ (توصيل) · تعبير موجّه ٧ (إكمال فقرة من صندوق) · قراءة جمل قصيرة ٧ (جمل وصور + نص قصير وسؤالان) · قواعد ٧ (اختيار من ثلاثة) · مفردات ٧ (صور + تعريفات) · إملاء ٥ (اختيار الحرف الناقص، ½ لكل كلمة). مع صفحة غلاف وجدول الدرجات.'; return; }
   $('tmplHint').textContent = auto
     ? 'وفق نموذجك: قواعد 9 (a/b/c) · إملاء 5 (الحرف الناقص) · مفردات 9 (صور وكلمات) · قراءة 9 (صح وخطأ) · كتابة 8 (فقرة بثماني كلمات). كل الأسئلة تُصحَّح آلياً عدا الكتابة (وتصبح آلية أيضاً إن اخترتَ «إكمال من صندوق كلمات» لسؤال التعبير).' + (prefs().bigHead ? ' والرأس كليشة عربية كبيرة: بيانات الاختبار وجدول درجات لكل سؤال وتعليمات للطالب.' : '')
     : 'نموذج الوزارة المعتاد: تعبير 8 · قراءة 9 · قواعد 9 (اختيار + افعل كما هو مطلوب) · مفردات 9 · إملاء 5.';
@@ -2688,13 +2705,19 @@ async function generate() {
   if (prefs().subject === 'sc') return scGenerate();
   const units = selectedUnits();
   if (!units.length) { toast('اختر وحدة واحدة على الأقل'); return; }
-  const p = prefs(); if (p.subject === 'en' && perOf(p) && Math.abs(enPerSum(p) - perTot(p)) > 1e-9) { toast('مجموع الدرجات ' + ARD(enPerSum(p)) + ' وليس ' + ARD(perTot(p)) + ': عدّل أعداد الفقرات أولاً.', 5000); return; }
+  const p = prefs(); if (p.subject === 'en' && perOf(p) && !wkOf(p) && Math.abs(enPerSum(p) - perTot(p)) > 1e-9) { toast('مجموع الدرجات ' + ARD(enPerSum(p)) + ' وليس ' + ARD(perTot(p)) + ': عدّل أعداد الفقرات أولاً.', 5000); return; }
   if (!ecOk(p)) { toast('مجموع الدرجات ' + ARD(ecSum()) + ' وليس ' + ARD(EC_TOT) + ': عدّل أعداد الفقرات أولاً.', 5000); return; }
   savePrefs();
-  if (isWSG(p.grade) && !perOf(p)) { // أول وثاني ابتدائي: أوراق عمل لا اختبارات
+  if (isWSG(p.grade) && (!perOf(p) || wkOf(p))) { // أول وثاني ابتدائي: أوراق عمل لا اختبارات
     p.tmpl = 'pW'; p.period = ''; p.bigHead = false; const ex = wsNew(p, units);
-    $('genBtn').disabled = true; toast('جارٍ توليد أسئلة أوراق العمل بالذكاء الاصطناعي…', 60000); const rs = await wsFillAI(ex, p); $('genBtn').disabled = false; if (rs.fail) toast(rs.fail === rs.n ? 'تعذّر التوليد بالذكاء الاصطناعي، فاستُخدمت الأسئلة الجاهزة.' : 'تعذّر توليد بعض الأسئلة فاستُخدمت أسئلة جاهزة مكانها.', 5000); else toast('تم توليد الأسئلة.');
-    FORMS = [ex]; CUR = 0; EXAM = ex; saveDraft(); renderEditor(); formsUI(); showStep(2); histPush(ex); return;
+    $('genBtn').disabled = true; GV.ws = true; GV.letters = ['A'];
+    gvOpen([null], `${C[p.grade].name} · الفصل ${p.term === '2' ? 'الثاني' : 'الأول'} · ${units.length} وحدات · ورقة عمل لكل وحدة تركّز على المهارة`, ['wsq', 'wsb']);
+    $('gvTitle').textContent = 'نُعدّ ورقة العمل';
+    gvProg(0, { wsq: 'run' });
+    const rs = await wsFillAI(ex, p); gvProg(0, { wsq: rs.n && rs.fail === rs.n ? 'err' : 'ok', wsb: 'run' });
+    await new Promise((r) => setTimeout(r, 300)); gvProg(0, { wsq: rs.n && rs.fail === rs.n ? 'err' : 'ok', wsb: 'ok' });
+    $('genBtn').disabled = false;
+    FORMS = [ex]; CUR = 0; EXAM = ex; saveDraft(); renderEditor(); formsUI(); showStep(2); histPush(ex); gvFinish(); return;
   }
   if (perOf(p)) { p.tmpl = 'per'; p.bigHead = false; }
   const pe = isPEnT(p.tmpl);
@@ -4672,7 +4695,6 @@ function peDocxC(D, ka) {
 // ===================== أوراق العمل — أول وثاني ابتدائي (We Can! 1 و 2) =====================
 // لا يوجد اختبار في الإنجليزي للصفين الأول والثاني: أوراق عمل تركّز على مهارة (أو أكثر) في كل وحدة، ولكل مهارة جدول تقييم
 // (متفوق / متقدم / متمكن / غير مجتاز). تُبنى من بيانات الوحدة والصور المحفوظة بلا ذكاء اصطناعي، فهي فورية وتتنوّع عند إعادة التوليد.
-const isWSG = (g) => g === 'wc1' || g === 'wc2';
 const isWSF = (f) => !!f && !isMathF(f) && f.meta && f.meta.tmpl === 'pW';
 const WS_SK = {
   qa: ['Ask and respond to basic questions', 'الإجابة على أسئلة أساسية ومحادثات قصيرة'],
@@ -4956,7 +4978,7 @@ document.head.insertAdjacentHTML('beforeend', '<style>' + WS_CSS + '</style>');
 function wsEditor() {
   const E = EXAM; const m = E.meta;
   $('secNav').innerHTML = (E.ws.units || []).map((u) => `<button data-go="ws${u.u}">الوحدة ${ARD(u.u)}</button>`).join('');
-  let h = `<div class="card"><h2><span>أوراق العمل — ${esc(peGrade(m).ar)}</span></h2><div class="hint">لا اختبار في الإنجليزي لهذين الصفين، لذا تُنشأ ورقة عمل لكل وحدة بمهارات متنوعة وجدول تقييم لكل مهارة (متفوق · متقدم · متمكن · غير مجتاز). احذف المهارات التي لم تُدرَّس، أو أعد توليد مهارة بمحتوى جديد من نفس الوحدة، أو أضف مهارة.</div></div>`;
+  let h = `<div class="card"><h2><span>أوراق العمل — ${esc(peGrade(m).ar)}</span></h2><div class="hint">تُنشأ ورقة عمل لكل وحدة تركّز على المهارة بأسئلة بسيطة جداً وجدول تقييم لكل مهارة وجدول تقييم لكل مهارة (متفوق · متقدم · متمكن · غير مجتاز). احذف المهارات التي لم تُدرَّس، أو أعد توليد مهارة بمحتوى جديد من نفس الوحدة، أو أضف مهارة.</div></div>`;
   (E.ws.units || []).forEach((un, ui) => {
     const book = m.grade; const have = new Set(un.blocks.map((b) => b.ci));
     const avail = ((WS_CFG[book] || {})[un.u] || []).map((c, i) => [c, i]).filter(([, i]) => !have.has(i));
