@@ -1041,7 +1041,19 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
             <select id="term"><option value="1">الأول</option><option value="2">الثاني</option></select>
           </label>
         </div>
-        <div class="f" style="margin-top:16px"><span>نوع الاختبار</span>
+        <div class="f" id="lwBox" hidden style="margin-top:16px"><span>المستند المطلوب</span>
+          <div class="seg" id="lw" style="margin-top:6px"><button type="button" data-v="" class="on">اختبار</button><button type="button" data-v="w">ورقة عمل (درس أو وحدة)</button></div>
+          <div id="lwOpts" hidden style="margin-top:10px">
+            <div class="muted" style="font-size:12.5px;margin-bottom:8px">ورقة عمل قصيرة بلا جدول مواصفات: اختر الوحدة (أو عدة وحدات) من الأسفل، وللدرس الواحد افتح قائمة «القواعد» داخل الوحدة وحدّد الدرس المطلوب فقط.</div>
+            <div class="grid">
+              <label class="f">أسئلة القواعد<select id="lwG"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>8</option><option>10</option></select></label>
+              <label class="f">أسئلة المفردات<select id="lwV"><option>0</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+              <label class="f">أسئلة الإملاء<select id="lwS"><option>0</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+            </div>
+            <div class="muted" id="lwTot" style="font-size:12.5px;margin-top:6px"></div>
+          </div>
+        </div>
+        <div class="f" id="ptypeWrap" style="margin-top:16px"><span>نوع الاختبار</span>
           <div class="seg" id="ptype" style="margin-top:6px"><button type="button" data-v="" class="on">اختبار نهائي (الفصل الدراسي)</button><button type="button" data-v="1">فتري أول</button><button type="button" data-v="2">فتري ثاني</button></div>
           <div id="pkindBox" hidden style="margin-top:10px"><span style="font-size:13px;font-weight:600">ماذا تريد في الاختبار القصير؟</span><div class="seg" id="pkind" style="margin-top:6px"><button type="button" data-v="" class="on">اختبار قصير</button><button type="button" data-v="w">ورقة عمل</button></div></div>
           <div class="muted" id="ptypeHint" style="font-size:12.5px;margin-top:6px" hidden></div>
@@ -1551,11 +1563,13 @@ const roundAr = (m) => (/[CD]/.test((m && m.form) || 'A') ? 'الدور الثا
 const isWSG = (g) => g === 'wc1' || g === 'wc2';
 // أول وثاني ابتدائي (إنجليزي): «اختبار قصير» له خياران: اختبار أو ورقة عمل
 const wsgOf = (m) => !!m && m.subject === 'en' && isWSG(m.grade);
+// ورقة عمل لدرس/وحدة (الإنجليزي للمتوسط): منفصلة تماماً عن مسار الاختبارات؛ تُبنى عند التوليد فقط على قالب الاختبار الفتري بلا قراءة ولا تعبير
+const lwOf = (m) => !!m && m.subject === 'en' && /^sg/.test(m.grade || '') && m.lw === 'w';
 const wkOf = (m) => wsgOf(m) && (m.period === '1' || m.period === '2') && m.wk === 'w';
 const perOf = (m) => (m && (m.period === '1' || m.period === '2') ? m.period : '');
 const arPrimNo10 = (m) => !!m && m.subject === 'ar' && /^p/.test(m.agrade || ''); // العربي للصفوف الأولية: قوالب ثابتة، فالفتري ٢٠ فقط
-const perTot = (m) => (perOf(m) ? (m && +m.ptot === 10 && !arPrimNo10(m) ? 10 : 20) : 40);
-const perHalf = (m) => (perOf(m) && m && perTot(m) === 10 ? (m.phalf === 'm' ? 'm' : 'q') : ''); // فتري ١٠ درجات: q = أسئلة أقل · m = نصف درجة لكل فقرة
+const perTot = (m) => (perOf(m) ? (lwOf(m) && m.ep ? Math.max(1, (+m.ep.g || 0) + (+m.ep.v || 0) + (+m.ep.s || 0)) : m && +m.ptot === 10 && !arPrimNo10(m) ? 10 : 20) : 40);
+const perHalf = (m) => (perOf(m) && m && !lwOf(m) && perTot(m) === 10 ? (m.phalf === 'm' ? 'm' : 'q') : ''); // فتري ١٠ درجات: q = أسئلة أقل · m = نصف درجة لكل فقرة
 const perK = (m) => (perOf(m) ? perOf(m) + (perHalf(m) === 'q' ? 'q' : perHalf(m) === 'm' ? 'm' : '') : ''); // فتري + لاحقة ١٠ درجات
 const perKUI = () => { const v = document.querySelector('#ptype .on')?.dataset.v || ''; if (!v) return ''; const t = document.querySelector('#ptot .on')?.dataset.v === '10'; return v + (t ? (document.querySelector('#phalf .on')?.dataset.v === 'm' ? 'm' : 'q') : ''); };
 const perSfx = (per) => (/q$/.test(per) ? '10' : /m$/.test(per) ? '10m' : '');
@@ -1571,7 +1585,8 @@ const EN_PK = (m) => enPer(m).mk.filter((x, i) => enPer(m).pres[i]).map(String);
 const EPS = {}; const epGr = () => { const e = document.getElementById('grade'); return e ? e.value : ''; }; const epK = () => perKUI() + (epGr() === 'wc1' || epGr() === 'wc2' ? 'w' : '');
 const EPcur = () => { const k = epK(); const h = k.replace(/^\d/, '').replace('w', ''); return (EPS[k] = EPS[k] || { ...EPD(h === 'q' ? 'q' : h === 'm' ? 'm' : '', epGr()) }); };
 const perName = (m) => (perOf(m) === '2' ? 'الفترة الثانية' : 'الفترة الأولى');
-const perEn = (m) => (perOf(m) === '2' ? 'Second Period Exam' : 'First Period Exam');
+const lwUnits = (m) => { const us = (m.units || []).slice().sort((a, b) => a - b); return us.length ? ' – Unit' + (us.length > 1 ? 's ' : ' ') + us.join(', ') : ''; };
+const perEn = (m) => (lwOf(m) ? 'Worksheet' + lwUnits(m) : perOf(m) === '2' ? 'Second Period Exam' : 'First Period Exam');
 const perTimeAr = (m) => (hasAr(m.time) && !/^\s*(ساعتان|ساعة ونصف)/.test(m.time) ? m.time : 'ساعة واحدة');
 // يحدد نصف الوحدات (حسب الحصص إن وُجدت) في قائمة مربعات الاختيار
 function perApply(boxId, w) {
@@ -1592,6 +1607,9 @@ function perUI() {
     if (wsg && pf0.period === '2') { document.querySelectorAll('#ptype button').forEach((x) => x.classList.toggle('on', x.dataset.v === '1')); savePrefs(); }
     $('pkindBox').hidden = !(wsg && perOf(prefs()));
   }
+  { const pl = prefs(); const can = pl.subject === 'en' && /^sg/.test(pl.grade || ''); const on = can && pl.lw === 'w'; $('lwBox').hidden = !can; $('lwOpts').hidden = !on; $('ptypeWrap').hidden = on;
+    if (on) { const t = (+pl.lwg || 0) + (+pl.lwv || 0) + (+pl.lws || 0); $('lwTot').textContent = `المجموع: ${ARD(t)} درجة (درجة لكل سؤال).`; }
+    if (on) { $('tmplWrap').hidden = true; $('gcountBox').hidden = true; $('cmodeBox').hidden = true; } }
   const per = perOf(prefs()); const h = $('ptypeHint'); if (!h) return;
   { const pf = prefs(); const no10 = arPrimNo10(pf); const wkp = wkOf(pf); $('ptotBox').hidden = !per || no10 || wkp; $('phalfBox').hidden = !(per && perTot(pf) === 10) || wkp; const sj = pf.subject;
     const ex = { en: 'القراءة ٣ · القواعد ٢ · المفردات ٣ · الإملاء ٢', math: 'عدد الفقرات يُقسَّم على النصف وتبقى الدرجات صحيحة', sc: 'عدد الفقرات يُقسَّم على النصف وتبقى الدرجات صحيحة', ar: 'تبقى المهارات وتقل الفقرات' }[sj] || '';
@@ -1621,7 +1639,7 @@ const WS_TIPS = ['ورقة العمل تركّز على مهارة واحدة أ
 const GV = { groups: [], st: [], t0: [], start: 0, timer: null, tick: 0, tipI: 0 };
 function genSub(p, units) {
   const us = units.map((u) => u.u);
-  return `${C[p.grade].name} · الفصل ${p.term === '2' ? 'الثاني' : 'الأول'} · ${units.length} وحدات (${us[0]}–${us[us.length - 1]}) · ${p.tmpl === 'per' ? 'اختبار ' + perName(p) + ' (٢٠ درجة)' : p.tmpl === 'auto' ? 'قالب التصحيح الآلي' : p.tmpl === 'pA' ? 'نموذج ١ الابتدائي' : p.tmpl === 'pB' ? 'نموذج ٢ الابتدائي' : p.tmpl === 'pC' ? 'نموذج الثالث والرابع' : p.tmpl === 'pW' ? 'ورقة عمل' : 'قالب الوزارة'}`;
+  return `${C[p.grade].name} · الفصل ${p.term === '2' ? 'الثاني' : 'الأول'} · ${units.length} وحدات (${us[0]}–${us[us.length - 1]}) · ${p.tmpl === 'per' ? (lwOf(p) ? 'ورقة عمل (' + ARD(perTot(p)) + ' درجة)' : 'اختبار ' + perName(p) + ' (٢٠ درجة)') : p.tmpl === 'auto' ? 'قالب التصحيح الآلي' : p.tmpl === 'pA' ? 'نموذج ١ الابتدائي' : p.tmpl === 'pB' ? 'نموذج ٢ الابتدائي' : p.tmpl === 'pC' ? 'نموذج الثالث والرابع' : p.tmpl === 'pW' ? 'ورقة عمل' : 'قالب الوزارة'}`;
 }
 function gvOpen(labels, sub, secs) {
   GV.secs = secs || SECS; GV.groups = labels; GV.st = labels.map(() => null); GV.t0 = labels.map(() => 0); GV.start = Date.now(); GV.tick = 0;
@@ -1834,7 +1852,7 @@ function prefs() {
     diff: document.querySelector('#diff .on')?.dataset.v || 'medium', cmode: document.querySelector('#cmode .on')?.dataset.v || 'guided',
     tmpl: ((v) => (v === 'autoL' ? 'auto' : v))(document.querySelector('#tmpl .on')?.dataset.v || 'ministry'), bigHead: document.querySelector('#tmpl .on')?.dataset.v === 'autoL', gcount: +(document.querySelector('#gcount .on')?.dataset.v || 9),
     forms: ['A', ...['B', 'C', 'D'].filter((l) => $('f' + l)?.checked)], twoForms: !!$('fB')?.checked, gender: document.querySelector('#gender .on')?.dataset.v || 'm', gman: !!($('gender') && $('gender').dataset.man === '1'),
-    period: document.querySelector('#ptype .on')?.dataset.v || '', wk: document.querySelector('#pkind .on')?.dataset.v || '', ep: { ...EPcur() }, ptot: document.querySelector('#ptot .on')?.dataset.v === '10' ? 10 : 20, phalf: document.querySelector('#phalf .on')?.dataset.v === 'm' ? 'm' : 'q', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), acm: ACS[acKeyDom()] ? { ...ACS[acKeyDom()] } : null, acw: ACW[acKeyDom()] ? { ...ACW[acKeyDom()] } : null, eg: ECS.g, es: ECS.s, ev: ECS.v, er: ECS.r, ew: ECS.w ? 1 : 0, ewt: { ...ECS.wt }, alsk: arSkipNow(), mmc: MCcur().mc, mtf: MCcur().tf, mess: MCcur().es, mwt: { ...MCWcur() }, smc: SCcur().mc, swt: { ...SCWcur() }, sset: [...(SCET[scMode()] || [])], stf2: SCcur().tf, ses: SCcur().es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sfix: scFixSel(scMode()), sdiag: !$('sdiag') || $('sdiag').checked, spic: !$('spic') || $('spic').checked, model: document.querySelector('#amodel .on')?.dataset.v || 'A',
+    period: document.querySelector('#ptype .on')?.dataset.v || '', wk: document.querySelector('#pkind .on')?.dataset.v || '', lw: document.querySelector('#lw .on')?.dataset.v || '', lwg: +($('lwG') || {}).value || 5, lwv: +($('lwV') || {}).value || 0, lws: +($('lwS') || {}).value || 0, ep: { ...EPcur() }, ptot: document.querySelector('#ptot .on')?.dataset.v === '10' ? 10 : 20, phalf: document.querySelector('#phalf .on')?.dataset.v === 'm' ? 'm' : 'q', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), acm: ACS[acKeyDom()] ? { ...ACS[acKeyDom()] } : null, acw: ACW[acKeyDom()] ? { ...ACW[acKeyDom()] } : null, eg: ECS.g, es: ECS.s, ev: ECS.v, er: ECS.r, ew: ECS.w ? 1 : 0, ewt: { ...ECS.wt }, alsk: arSkipNow(), mmc: MCcur().mc, mtf: MCcur().tf, mess: MCcur().es, mwt: { ...MCWcur() }, smc: SCcur().mc, swt: { ...SCWcur() }, sset: [...(SCET[scMode()] || [])], stf2: SCcur().tf, ses: SCcur().es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sfix: scFixSel(scMode()), sdiag: !$('sdiag') || $('sdiag').checked, spic: !$('spic') || $('spic').checked, model: document.querySelector('#amodel .on')?.dataset.v || 'A',
   };
 }
 function termUnits(g, t) { const b = C[g]; const r = b.terms[t] || b.terms[1]; const [a, z] = r; return b.units.filter((u) => u.u >= a && u.u <= z); }
@@ -2291,10 +2309,14 @@ function initUI() {
   if (sp.subject) document.querySelectorAll('#subj button').forEach((b) => b.classList.toggle('on', b.dataset.v === sp.subject));
   if (sp.ptot) document.querySelectorAll('#ptot button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(sp.ptot)));
   if (sp.phalf) document.querySelectorAll('#phalf button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(sp.phalf)));
+  if (sp.lw) document.querySelectorAll('#lw button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(sp.lw)));
+  if (sp.lwg) $('lwG').value = String(sp.lwg); if (sp.lwv != null) $('lwV').value = String(sp.lwv); if (sp.lws != null) $('lwS').value = String(sp.lws);
   if (sp.wk) document.querySelectorAll('#pkind button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(sp.wk)));
   if (sp.period) document.querySelectorAll('#ptype button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(sp.period)));
   for (const id of ['subjSel', 'agrade', 'mgrade', 'sgrade', 'grade']) $(id)?.addEventListener('change', () => setTimeout(perUI, 0));
   for (const id of ['ptot', 'phalf']) $(id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $(id).querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); savePrefs(); try { renderUnits(); renderChapters(); } catch {} subjUI(); perUI(); try { mcntUI(); scntUI(); ecntUI(); epntUI(); acntUI(); } catch {} });
+  $('lw').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('lw').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); if (b.dataset.v === 'w') document.querySelectorAll('#ptype button').forEach((x) => x.classList.toggle('on', x.dataset.v === '')); savePrefs(); try { renderUnits(); renderChapters(); } catch {} subjUI(); perUI(); });
+  for (const id of ['lwG', 'lwV', 'lwS']) $(id).addEventListener('change', () => { savePrefs(); perUI(); });
   $('pkind').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('pkind').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); savePrefs(); renderUnits(); renderChapters(); subjUI(); perUI(); });
   $('ptype').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('ptype').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); savePrefs(); renderUnits(); renderChapters(); subjUI(); perUI(); });
   $('subjSel').value = document.querySelector('#subj .on')?.dataset.v || 'en';
@@ -2406,6 +2428,7 @@ function tmplUI() {
   $('tmplHint').textContent = auto
     ? 'وفق نموذجك: قواعد 9 (a/b/c) · إملاء 5 (الحرف الناقص) · مفردات 9 (صور وكلمات) · قراءة 9 (صح وخطأ) · كتابة 8 (فقرة بثماني كلمات). كل الأسئلة تُصحَّح آلياً عدا الكتابة (وتصبح آلية أيضاً إن اخترتَ «إكمال من صندوق كلمات» لسؤال التعبير).' + (prefs().bigHead ? ' والرأس كليشة عربية كبيرة: بيانات الاختبار وجدول درجات لكل سؤال وتعليمات للطالب.' : '')
     : 'نموذج الوزارة المعتاد: تعبير 8 · قراءة 9 · قواعد 9 (اختيار + افعل كما هو مطلوب) · مفردات 9 · إملاء 5.';
+  if (lwOf(prefs())) { $('tmplWrap').hidden = true; $('gcountBox').hidden = true; $('cmodeBox').hidden = true; }
 }
 const isAuto = () => (EXAM ? EXAM.meta.tmpl : prefs().tmpl) === 'auto';
 let GEN_META = null; // أثناء التوليد: إعدادات الاختبار الجاري توليده (لا المعروض)
@@ -2719,6 +2742,11 @@ async function generate() {
     await new Promise((r) => setTimeout(r, 300)); gvProg(0, { wsq: rs.n && rs.fail === rs.n ? 'err' : 'ok', wsb: 'ok' });
     $('genBtn').disabled = false;
     FORMS = [ex]; CUR = 0; EXAM = ex; saveDraft(); renderEditor(); formsUI(); showStep(2); histPush(ex); gvFinish(); return;
+  }
+  if (lwOf(p)) { // ورقة عمل لدرس/وحدة: نبني إعدادات الفتري الخاصة بها دون المساس بمسار الاختبارات
+    p.period = '1'; p.tmpl = 'per'; p.bigHead = false; p.forms = ['A']; p.ep = { rm: 0, rt: 0, g: +p.lwg || 5, v: +p.lwv || 0, s: +p.lws || 0, wr: 1, wg: 1, wv: 1, ws: 1 }; p.ptot = 20; p.phalf = 'q';
+    if (!(p.ep.g + p.ep.v + p.ep.s)) { toast('اختر عدد أسئلة واحداً على الأقل'); return; }
+    if (!p.time || /^(1\.5 hours|45 minutes)/i.test(p.time)) p.time = '30 minutes';
   }
   if (perOf(p)) { p.tmpl = 'per'; p.bigHead = false; }
   const pe = isPEnT(p.tmpl);
