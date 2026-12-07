@@ -600,10 +600,15 @@ table.cov{width:100%;border-collapse:collapse;font-size:12.5px}table.cov td,tabl
   .units label{flex-wrap:wrap;row-gap:2px;align-content:flex-start}
   .units bdi{flex-basis:100%;font-size:13px}
   .lvls{grid-template-columns:repeat(3,1fr)}
-  .pv-bar{padding:8px 10px;gap:6px}
+  .pv-bar{padding:8px 10px;gap:7px}
   .pv-bar .btn{padding:7px 10px;font-size:13px}
-  .pv-bar h3{flex-basis:100%;order:-1}
-  .pv-opts,.pv-act{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%;align-items:center}
+  .pv-top{gap:6px}
+  .pv-top h3{font-size:15px;order:0}
+  .pv-home{padding:7px 11px;font-size:13px}
+  .pv-edit span{display:none}
+  .pv-sel select{max-width:112px}
+  .pv-edit{padding:8px 11px}
+  .pv-opts,.pv-act{gap:6px}
   .pv-act .btn{flex:1 1 auto;justify-content:center;white-space:nowrap}
   .intro h1{font-size:23px}
   .card{padding:15px}
@@ -741,9 +746,15 @@ ul.pts li.no{color:var(--warn)}
 /* المعاينة: صفحات A4 فعلية مثل ملف PDF */
 .pv{position:fixed;inset:0;z-index:60;background:#5b5850;display:none;flex-direction:column}
 .pv.open{display:flex}
-.pv-bar{background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.pv-bar h3{margin:0;font-size:17px;flex:1;min-width:120px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.pv-opts,.pv-act{display:contents}
+.pv-bar{background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;align-items:stretch;gap:9px}
+.pv-top{display:flex;align-items:center;gap:10px}
+.pv-home{display:inline-flex;align-items:center;gap:7px;flex:none;text-decoration:none;color:var(--acc);background:var(--accs);border:1px solid var(--accs2);border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:700;white-space:nowrap}
+.pv-home:hover{background:var(--accs2)}
+.pv-edit{flex:none;padding:7px 14px}
+.pv-bar .pv-opts{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.pv-sel{gap:8px !important}.pv-sel .pv-lb{display:inline-flex;align-items:center;gap:5px;color:var(--acc)}.pv-sel select{border:0 !important;background-color:transparent !important;font:inherit;font-weight:700;color:var(--ink);padding:2px 4px 2px 28px;cursor:pointer;max-width:150px}
+.pv-bar h3{margin:0;font-size:17px;flex:1;min-width:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pv-opts,.pv-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .bwgrp{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
 .pv-bar label.lnsub,.lnsub{border:0 !important;background:none !important;padding:0 12px !important;font-size:12.5px;font-weight:600;color:var(--mut);opacity:1;gap:6px}
 .pv-bar label.lnsub:has(input:checked),.lnsub:has(input:checked){color:#c00000 !important}.lnsub input:disabled+*{opacity:.5}
@@ -1217,18 +1228,22 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
 <!-- ===== المعاينة ===== -->
 <div class="pv" id="pv">
   <div class="pv-bar">
-    <h3><span id="pvTitle">معاينة الملف</span><span class="pc-n" id="pvCount"></span></h3>
+    <div class="pv-top">
+      <a class="pv-home" id="pvHome" href="./?home" title="العودة إلى الصفحة الرئيسية"><i class="fas fa-house"></i><span>الرئيسية</span></a>
+      <h3><span id="pvTitle">معاينة الملف</span><span class="pc-n" id="pvCount"></span></h3>
+      <button class="btn sec pv-edit" id="pvClose"><i class="fas fa-pen-to-square"></i><span>رجوع للتحرير</span></button>
+    </div>
     <div class="pv-opts">
+    <label class="pv-sel" title="تغيير كليشة الورقة"><span class="pv-lb"><i class="fas fa-id-card"></i> الكليشة</span><select id="pvCov"><option value="">الترويسة الأصلية</option><option value="none">بلا ترويسة</option><option value="b1">كليشة ١</option><option value="b2">كليشة ٢</option><option value="up">كليشتي (المرفوعة)</option></select></label>
     <label><input type="checkbox" id="pvKey"> نموذج الإجابة</label>
     <div class="bwgrp"><label title="تحويل الصور إلى تدرج رمادي بتباين أعلى ليسهل طباعتها بالأبيض والأسود"><input type="checkbox" id="pvBW"> صور بالأبيض والأسود</label>
     <label class="lnsub" id="pvLNw" hidden title="خيار ثانوي: خطوط سوداء بسيطة بدل التدرّج الرمادي"><input type="checkbox" id="pvLN"> بخطوط بسيطة</label></div>
-    <label>الصفحات <select id="pvPages"><option value="0">تلقائي</option><option value="1">١</option><option value="2">٢</option><option value="3">٣</option><option value="4">٤</option></select></label>
+    <label class="pv-sel"><span class="pv-lb"><i class="fas fa-file-lines"></i> الصفحات</span><select id="pvPages"><option value="0">تلقائي</option><option value="1">١</option><option value="2">٢</option><option value="3">٣</option><option value="4">٤</option></select></label>
     </div>
     <div class="pv-act">
     <button class="btn" id="pvPdf"><i class="fas fa-file-pdf"></i> PDF</button>
     <button class="btn sec" id="pvDoc"><i class="fas fa-file-word"></i> Word</button>
     <button class="btn sec" id="pvCopy"><i class="fas fa-copy"></i> نسخ</button>
-    <button class="btn sec" id="pvClose"><i class="fas fa-arrow-right"></i> رجوع للتحرير</button>
     </div>
   </div>
   <div class="pv-body" id="pvBody"></div>
@@ -1971,6 +1986,7 @@ function covUI() {
   const th = $('covThumb'); th.style.display = c ? '' : 'none'; if (c) th.src = c.img;
   $('covDel').style.display = c ? '' : 'none';
   $('covMsg').textContent = c ? 'الكليشة: ' + (c.name || '') : 'لم ترفع كليشة بعد.';
+  if (typeof pvCovSync === 'function') pvCovSync();
 }
 function covPreviewModal() {
   if (!coverOn()) return;
@@ -2336,6 +2352,7 @@ function initUI() {
   $('newBtn').onclick = () => showStep(1);
   $('pvBtn').onclick = openPreview;
   $('pvClose').onclick = closePreview;
+  $('pvCov').onchange = () => { const v = $('pvCov').value; if (v === 'up' && !coverGet()) { toast('ارفع كليشتك أولاً من خيارات «كليشة الغلاف» في صفحة الإعداد.', 4500); pvCovSync(); return; } CV.sel = v; saveCV(); covUI(); renderPreview(); };
   const gated = (fn) => async () => { if (!(await coverGate())) return; try { await coverPrep(); } catch (e) { console.error(e); } fn(); };
   $('pdfBtn').onclick = $('pvPdf').onclick = gated(exportPDF);
   $('docBtn').onclick = $('pvDoc').onclick = gated(exportDOCX);
@@ -3857,9 +3874,10 @@ async function renderPreview0() {
   $('pvCount').textContent = (fit.nExam != null ? `${pgT(fit.nExam)} للأسئلة + ${pgT(Math.max(1, n - fit.nExam))} للإجابات` : pgT(n)) + pgNote(fit, N);
   fitPreview();
 }
+function pvCovSync() { const e = $('pvCov'); if (e) e.value = CV.sel || ''; }
 function openPreview() {
   if (!EXAM) return;
-  $('pvKey').checked = $('withKey').checked; $('pvPages').value = String(PGN);
+  $('pvKey').checked = $('withKey').checked; $('pvPages').value = String(PGN); pvCovSync();
   $('pv').classList.add('open'); document.body.style.overflow = 'hidden'; navSync();
   setSteps(3);
   $('pvTitle').textContent = 'معاينة الملف' + (FORMS.length > 1 ? ' — ' + FORM_LABEL[fLetter(EXAM)] : '');
