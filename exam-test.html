@@ -2372,7 +2372,8 @@ function initUI() {
   $('newBtn').onclick = () => showStep(1);
   $('pvBtn').onclick = openPreview;
   $('pvClose').onclick = closePreview;
-  $('pvHome').onclick = (e) => { e.preventDefault(); NAVON = false; location.href = new URL('index.html?home', location.href).href; };
+  // «الرئيسية» = صفحة إعداد الاختبار (بداية محك نفسها) لا بوابة إنجليزي/إنجاز؛ المسوّدة تبقى محفوظة ويمكن متابعتها من زر «متابعة تحرير الاختبار الحالي»
+  $('pvHome').href = location.pathname; $('pvHome').onclick = (e) => { e.preventDefault(); closePreview(); showStep(1); };
   $('pvCov').onchange = () => { const v = $('pvCov').value; if (v === 'up' && !coverGet()) { toast('ارفع كليشتك أولاً من خيارات «كليشة الغلاف» في صفحة الإعداد.', 4500); pvCovSync(); return; } CV.sel = v; saveCV(); covUI(); renderPreview(); };
   const gated = (fn) => async () => { if (!(await coverGate())) return; try { await coverPrep(); } catch (e) { console.error(e); } fn(); };
   $('pdfBtn').onclick = $('pvPdf').onclick = gated(exportPDF);
@@ -2382,7 +2383,7 @@ function initUI() {
   $('pvKey').onchange = () => { $('withKey').checked = $('pvKey').checked; renderPreview(); };
   $('pvPages').onchange = () => { pgSet($('pvPages').value); renderPreview(); };
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('pv').classList.contains('open')) closePreview(); });
-  if (loadDraft(lsGet(DRAFT_KEY))) { renderEditor(); formsUI(); showStep(2); toast('تم استرجاع آخر اختبار عملت عليه.'); }
+  if (loadDraft(lsGet(DRAFT_KEY))) { renderEditor(); formsUI(); showStep(1); toast('آخر اختبار محفوظ — اضغط «متابعة تحرير الاختبار الحالي» لفتحه.', 4500); }
   $('altBtn').onclick = (e) => { e.stopPropagation(); formMenu(); };
   $('formTabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setForm(+b.dataset.i); });
 }
