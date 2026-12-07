@@ -5244,7 +5244,7 @@ const aspecOf0 = (p) => { const b = aspec0(p); if (!b || !p.acm || !acOn(p)) ret
 const acSum = (m) => Object.values(m).reduce((a, x) => a + (+x), 0);
 const acCur = () => { const p = prefs(); const b = aspec0({ ...p, acm: null }); if (!b) return null; const k = acKeyDom(); if (!ACS[k]) ACS[k] = Object.fromEntries(Object.keys(b.comps).map((c) => [c, b.comps[c].mk])); return { m: ACS[k], base: b, tot: perTot(p) }; };
 const arSubjName = (g) => (/^m/.test(g) ? 'لغتي الخالدة' : /^g/.test(g) ? 'لغتي الجميلة' : 'لغتي');
-const ASECS = ['aread', 'alang', 'aext', 'areview'];
+const ASECS = ['aread', 'alang', 'aext']; // المراجعة تجري في الخلفية بعد ظهور الاختبار (arReviewBg)
 Object.assign(SEC_META, {
   aread: ['النص وفهم المقروء', 'نص جديد وأسئلته', 'fa-book-open'],
   alang: ['الأسئلة اللغوية', 'الصنف والوظيفة والأسلوب والإملاء', 'fa-spell-check'],
@@ -5463,9 +5463,6 @@ async function arRun(ex, avoid, onProg) {
     if (!miss.length) break;
     try { const r = await arCall('arabic', miss.map(([pt, j]) => arPSpecOut(pt.items[j])), {}, p); miss.forEach(([pt, j], k) => { const n = arNorm((r.items || [])[k], pt.items[j]); if (!n.warn) pt.items[j] = n; }); } catch { break; }
   }
-  st.areview = 'rev'; onProg && onProg(st);
-  await arReview(ex, p);
-  st.areview = 'ok'; onProg && onProg(st);
   return errors;
 }
 const arReviewLine = (it) => (it.kind === 'mcq' ? `[اختيار من متعدد] ${it.stem} | الخيارات: ${it.options.map((o, j) => `${MLET[j]}) ${o}`).join(' ، ')} | الإجابة المعلَّمة: ${MLET[it.ans]}) ${it.options[it.ans]}`
@@ -5475,9 +5472,9 @@ async function arReview(ex, p) {
   const list = []; ex.ar.Q.forEach((q) => q.parts.forEach((pt) => { if (['mcq', 'tf', 'do'].includes(pt.kind)) pt.items.forEach((it, j) => list.push([pt, j])); }));
   const passage = ex.ar.Q.flatMap((q) => q.parts.filter((pt) => pt.kind === 'read'));
   passage.forEach((pt) => pt.items.forEach((it, j) => list.push([pt, j, pt])));
-  // دفعات المراجعة تُرسَل معاً (بلا مهلة كلية: ننتظر المراجعة حتى تكتمل)
   const check = async (pairs) => {
-    const chunks = []; for (let i = 0; i < pairs.length; i += 12) chunks.push(pairs.slice(i, i + 12));
+    // دفعات صغيرة (٦) تُرسَل معاً: النداء الكبير يتجاوز مهلة المزوّد (٢٥–٦٥ ث) فيتعطل ويُعاد
+    const chunks = []; for (let i = 0; i < pairs.length; i += 6) chunks.push(pairs.slice(i, i + 6));
     const res = await Promise.all(chunks.map(async (part) => {
       const ctxText = part.some((x) => x[2]) ? (passage[0] && [passage[0].title, ...(passage[0].paras || [])].join('\n')) : '';
       try { const r = await arCall('arabic_review', part.map(([pt, j]) => arSpecOut(pt.items[j])), { review: part.map(([pt, j]) => arReviewLine(pt.items[j])), passage: ctxText }, p); return part.map((x, k) => [x, (r.items || [])[k] || { ok: true }]); } catch { return part.map((x) => [x, { ok: true, skip: true }]); }
@@ -5516,6 +5513,22 @@ function arHistPush(f) { if (!isArF(f)) return; divRecord(arItems(f).filter((x) 
 function arSub(p) { const s = aspecOf(p); return `لغتي · ${s ? s.grade : ''} · الفصل ${p.term === '2' ? 'الثاني' : 'الأول'} · ${AR_MODELS[arModelOf(p)] || ''}`; }
 function arNewExam(p, letter) { return { v: 1, subj: 'ar', meta: { ...p, tmpl: 'ar', form: letter }, ar: { Q: arPlan(p) }, mcq: [], tf: [], essay: [] }; }
 const arAvoid = (forms) => ({ read: forms.map((F) => (F.ar && F.ar.Q[0] && F.ar.Q[0].parts[0].title) || '').filter(Boolean), mcq: forms.flatMap((F) => arItems(F).filter((x) => x.kind === 'mcq').map((x) => x.stem)).slice(0, 40), tf: forms.flatMap((F) => arItems(F).filter((x) => x.kind === 'tf').map((x) => x.s)).slice(0, 30), do: forms.flatMap((F) => arItems(F).filter((x) => x.kind === 'do').map((x) => x.s)).slice(0, 30) });
+// مراجعة الإجابات تجري في الخلفية بعد ظهور الاختبار (بلا مهلة كلية): لا يتعطل التوليد إن تأخر المزوّد، وتُحدَّث الفقرات تلقائياً عند الانتهاء
+let AR_RV = 0;
+async function arReviewBg(ex) {
+  if (!ex || !ex.ar) return;
+  const chip = (t) => { let c = document.getElementById('arRvChip'); if (!t) { if (c) c.remove(); return; } if (!c) { c = document.createElement('div'); c.id = 'arRvChip'; c.style.cssText = 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:60;background:#1f4d3a;color:#fff;padding:8px 16px;border-radius:999px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:92vw;text-align:center'; document.body.appendChild(c); } c.textContent = t; };
+  AR_RV++; chip('جارٍ مراجعة الإجابات في الخلفية… يمكنك المتابعة، وستُحدَّث الفقرات تلقائياً.');
+  try { await arReview(ex, ex.meta); } catch (e) { console.error(e); }
+  AR_RV--; if (!AR_RV) chip('');
+  try {
+    saveDraft();
+    const flagged = arItems(ex).filter((x) => x.warn && x.why).length;
+    const busy = document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && $('edBody') && $('edBody').contains(document.activeElement);
+    if (EXAM === ex && !busy) renderEditor();
+    toast(flagged ? `اكتملت مراجعة الإجابات: ${ARD(flagged)} فقرة تحتاج مراجعتك (موسومة بتحذير).` : 'اكتملت مراجعة الإجابات ✓', 5000);
+  } catch (e) { console.error(e); }
+}
 async function arGenerate() {
   const p = prefs();
   if (!aspecOf(p)) { toast('لا يتوفر جدول مواصفات لهذا الصف والفصل بعد'); return; }
@@ -5533,6 +5546,7 @@ async function arGenerate() {
   FORMS.forEach(arHistPush);
   $('genBtn').disabled = false;
   gvFinish();
+  FORMS.forEach((f) => { arReviewBg(f); });
 }
 async function arGenerateForm(letter, auto, gi = 0) {
   const A = FORMS.find((f) => fLetter(f) === 'A') || FORMS[0]; if (!A) return;
@@ -5546,7 +5560,7 @@ async function arGenerateForm(letter, auto, gi = 0) {
   btn.disabled = false;
   FORMS = [...others, ex]; sortForms();
   setForm(auto ? 0 : FORMS.indexOf(ex));
-  if (!auto) { arHistPush(ex); gvFinish(); }
+  if (!auto) { arHistPush(ex); gvFinish(); arReviewBg(ex); }
 }
 async function arRegen(section, idx) {
   // section = 'q{qi}p{pi}' ، idx = رقم الفقرة داخل الجزء (أو null للجزء كله)
