@@ -202,6 +202,9 @@ select.type-select{
         <button class="tab-btn" data-tab="mfbTab" onclick="switchTab('mfbTab')">
             <i class="fas fa-star"></i> آراء محك
         </button>
+        <button class="tab-btn" data-tab="useTab" onclick="switchTab('useTab')">
+            <i class="fas fa-chart-column"></i> استخدام محك
+        </button>
     </div>
 
     <!-- Accounts tab -->
@@ -370,6 +373,17 @@ select.type-select{
     </div>
     <div class="card"><div id="mfbList" style="display:grid;gap:12px;padding:12px"><div class="muted">جارِ التحميل...</div></div></div>
 </div>
+<div class="tab-panel" id="useTab">
+    <div class="stats-row">
+        <div class="stat-card"><div class="stat-value" id="useTotal">—</div><div class="stat-label">عدد التوليدات</div></div>
+        <div class="stat-card"><div class="stat-value" id="useUsers">—</div><div class="stat-label">عدد المستخدمين</div></div>
+        <div class="stat-card"><div class="stat-value" id="useOk">—</div><div class="stat-label">نسبة النجاح</div></div>
+    </div>
+    <div class="card" style="padding:12px;margin-bottom:12px"><b>حسب المادة والصف</b><div id="useGrade" style="margin-top:8px"></div></div>
+    <div class="card" style="padding:12px;margin-bottom:12px"><b>حسب نوع المستند</b><div id="useType" style="margin-top:8px"></div></div>
+    <div class="card" style="padding:12px;margin-bottom:12px"><b>أكثر المستخدمين</b><div id="useUser" style="margin-top:8px;overflow-x:auto"></div></div>
+    <div class="card" style="padding:12px"><b>آخر التوليدات</b><div id="useRecent" style="margin-top:8px;overflow-x:auto"></div></div>
+</div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -465,6 +479,7 @@ function enterPanel(){
     loadCodes();
     loadLog();
     loadMihakFb();
+    loadUsage();
 }
 
 function switchTab(id){
@@ -764,6 +779,25 @@ async function loadMihakFb(){
             ${r.technical_issue ? `<div style="margin-top:4px;color:#b42318"><b>مشكلة:</b> ${esc(r.technical_issue)}</div>` : ''}
         </div>`).join('');
     }catch(e){ box.innerHTML = `<div class="empty-state">${esc(e.message)}</div>`; }
+}
+
+
+// ---------- استخدام محك ----------
+const USE_SUBJ = { en:'الإنجليزي', math:'الرياضيات', ar:'لغتي', sc:'العلوم' };
+const USE_TYPE = { final:'اختبار نهائي', short:'اختبار قصير/فتري', worksheet:'ورقة عمل (أول/ثاني ابتدائي)', lesson_worksheet:'ورقة عمل لدرس/وحدة' };
+async function loadUsage(){
+    try{
+        const r = await rpc('admin_exam_stats', { p_limit: 200 }) || {};
+        const set = (id,v)=>{ document.getElementById(id).textContent = v; };
+        set('useTotal', r.total ?? 0); set('useUsers', r.users ?? 0);
+        set('useOk', r.total ? Math.round(r.ok*100/r.total)+'%' : '—');
+        const bars = (arr, lab) => { const mx = Math.max(1, ...(arr||[]).map(x=>x.n)); return (arr||[]).length ? (arr||[]).map(x=>`<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><span style="min-width:170px">${esc(lab(x.k))}</span><div style="background:var(--primary);height:12px;border-radius:6px;width:${Math.max(4, Math.round(x.n*100/mx))}%;max-width:55%"></div><b>${x.n}</b><span class="muted">(${x.u} مستخدم)</span></div>`).join('') : '<div class="muted">لا بيانات بعد — تبدأ بالتجمّع من الاختبارات القادمة.</div>'; };
+        document.getElementById('useGrade').innerHTML = bars(r.by_grade, k => { const [s,...g] = String(k).split(' · '); return (USE_SUBJ[s]||s) + ' · ' + g.join(' · '); });
+        document.getElementById('useType').innerHTML = bars(r.by_type, k => USE_TYPE[k] || k || '—');
+        const tbl = (head, rows) => `<table style="width:100%"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+        document.getElementById('useUser').innerHTML = (r.by_user||[]).length ? tbl(['الاسم','الإيميل','التوليدات','الناجحة','آخر استخدام'], (r.by_user||[]).map(u=>`<tr><td>${esc(u.name||'')}</td><td dir="ltr">${esc(u.email||'')}</td><td>${u.n}</td><td>${u.ok}</td><td>${fmtDate(u.last)}</td></tr>`)) : '<div class="muted">لا بيانات بعد.</div>';
+        document.getElementById('useRecent').innerHTML = (r.recent||[]).length ? tbl(['الوقت','المستخدم','المادة','الصف','النوع','الوحدات','النماذج','الفقرات','الحالة'], (r.recent||[]).map(x=>`<tr><td>${fmtDate(x.created_at)}</td><td>${esc(x.name||x.email||'')}<div class="muted" dir="ltr" style="font-size:11px">${esc(x.email||'')}</div></td><td>${esc(USE_SUBJ[x.subject]||x.subject||'')}</td><td>${esc(x.grade||'')}</td><td>${esc(USE_TYPE[x.doc_type]||x.doc_type||'')}</td><td>${esc(JSON.stringify(x.units||''))}</td><td>${x.forms||''}</td><td>${x.items||''}</td><td>${x.ok?'✓':'✗'}</td></tr>`)) : '<div class="muted">لا بيانات بعد.</div>';
+    }catch(e){ document.getElementById('useTotal').textContent = '—'; document.getElementById('useRecent').innerHTML = `<div class="empty-state">${esc(e.message)}</div>`; }
 }
 
 async function deleteLogRow(id){

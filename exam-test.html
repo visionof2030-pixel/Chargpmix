@@ -1706,6 +1706,7 @@ function gvFinish() {
   const bad = groupsForms.every(empty);
   setTimeout(() => {
     $('gvRun').hidden = true; const d = $('gvDone'); d.hidden = false; d.classList.toggle('bad', bad);
+    logGen(groupsForms[0] || EXAM, groupsForms.length, bad);
     const m = (groupsForms[0] || EXAM).meta;
     if (bad) {
       $('gvDoneT').textContent = GV.ws ? 'تعذّر إعداد ورقة العمل' : 'تعذّر إعداد الاختبار';
@@ -1728,6 +1729,17 @@ function gvFinish() {
     }
     $('gvKey').checked = $('withKey').checked;
   }, 450);
+}
+// سجل استخدام لصاحب المنصة (يُقرأ من صفحة المدير فقط): إعدادات التوليد دون نصوص الأسئلة
+function logGen(f0, nForms, bad) {
+  try {
+    const m = (f0 && f0.meta) || {}; const sj = m.subject || 'en';
+    const grade = sj === 'math' ? m.mgrade : sj === 'ar' ? m.agrade : sj === 'sc' ? m.sgrade : m.grade;
+    const type = isWSF(f0) ? 'worksheet' : lwOf(m) ? 'lesson_worksheet' : perOf(m) ? 'short' : 'final';
+    const units = m.units || m.chs || null;
+    const row = { subject: sj, grade: grade || null, term: String(m.term || ''), doc_type: type, template: String(m.tmpl || m.mtmpl || m.stmpl || m.amodel || ''), units: units && units.length ? units : null, forms: nForms || 1, items: bad ? 0 : examItems(f0), ok: !bad, ms: Math.max(0, Date.now() - GV.start), detail: { period: m.period || '', pages: PGN || 0 } };
+    sb.from('exam_gen_log').insert(row).then(() => {}, () => {});
+  } catch (e) {}
 }
 function gvClose() { $('gv').hidden = true; document.body.style.overflow = ''; navSync(); }
 function gvInit() {
