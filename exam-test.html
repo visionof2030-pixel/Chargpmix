@@ -3324,6 +3324,7 @@ function laRun(im, opt) {
 
 let _scls = null; const SC_L_SET = () => _scls && _scls.n === Object.keys(window.SC_PIC_L || {}).length ? _scls.s : (_scls = { n: Object.keys(window.SC_PIC_L || {}).length, s: new Set(Object.values(window.SC_PIC_L || {})) }).s; // صور الخطوط الجاهزة لا تُحوَّل ثانية
 let _scdg = null; const SC_DG_SET = () => _scdg || (_scdg = new Set(typeof SC_PIC !== 'undefined' ? Object.keys(SC_PIC.diag).map((k) => SC_PIC.img[k]).filter(Boolean) : [])); // الرسوم ذات الأرقام تبقى رمادية (التحويل الخطي يمحو تفاصيلها)
+let _cvs = null; const COV_SET = () => _cvs || (_cvs = new Set(typeof COV_IMG !== 'undefined' ? Object.values(COV_IMG).filter((v) => typeof v === 'string') : [])); // صور الكليشة (بسملة وشعارات) تبقى رمادية: التحويل الخطي يشوّه الخط والشعارات
 const bwOn = () => { try { return localStorage.getItem(BW_K) === '1'; } catch { return false; } };
 const BW_RE = /data:image\/(?:jpeg|jpg|png);base64,[A-Za-z0-9+\/=]+/g;
 async function bwGray(url) {
@@ -3332,7 +3333,7 @@ async function bwGray(url) {
     const im = new Image(); im.onload = () => {
       try {
         if (lnOn() && window.SC_PIC_L && SC_L_SET().has(url)) return res(url);
-        if (lnOn() && url !== LOGO && !SC_DG_SET().has(url) && !(typeof COV_DX !== 'undefined' && COV_DX && url === COV_DX.u)) return res(laRun(im, { maxW: Math.min(900, im.naturalWidth), detail: 0.4, thick: 1 }).toDataURL('image/png'));
+        if (lnOn() && url !== LOGO && !COV_SET().has(url) && !SC_DG_SET().has(url) && !(typeof COV_DX !== 'undefined' && COV_DX && url === COV_DX.u)) return res(laRun(im, { maxW: Math.min(900, im.naturalWidth), detail: 0.4, thick: 1 }).toDataURL('image/png'));
         const w = im.naturalWidth; const h = im.naturalHeight; if (!w || !h) return res(url);
         const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(im, 0, 0);
         const d = cx.getImageData(0, 0, w, h); const a = d.data;
