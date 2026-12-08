@@ -1169,7 +1169,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
       <div class="cta"><div class="cta-in">
         <button class="btn go" id="genBtn">إعداد الاختبار</button>
         <button class="btn sec" id="backEdit" hidden style="justify-content:center"><i class="fas fa-pen-to-square"></i> متابعة تحرير الاختبار الحالي</button>
-        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-08.2</div>
+        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-08.3</div>
       </div></div>
       <div class="prog" id="prog"></div>
     </section>
@@ -3533,7 +3533,7 @@ function docxFoot(D) { return new D.Footer({ children: [new D.Paragraph({ alignm
 function docxSave(D, kids, margins, name) {
   const doc = new D.Document({ sections: [{ properties: { page: { margin: { ...margins, footer: 200 } } }, footers: { default: docxFoot(D) }, children: kids }] });
   return D.Packer.toBlob(doc).then((blob) => {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = pdfLabel(name); document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   });
 }
@@ -3974,6 +3974,9 @@ function fileBase() {
   const m = EXAM.meta; const fs = FORMS.length > 1 || fLetter(EXAM) !== 'A' ? exportForms().map((f) => FORM_FILE[fLetter(f)]).join('_') : '';
   return safeName(`اللغة الإنجليزية ${C[m.grade].grade || C[m.grade].name} الفصل ${m.term === '2' ? 'الثاني' : 'الأول'}${fs ? ' ' + fs : ''}${$('withKey').checked ? ' مع نموذج الإجابة' : ''}`);
 }
+// اسم الملف وعنوانه داخل الـPDF: «اسم المعلم - اسم الاختبار» (يظهر عند المشاركة بدل رابط blob الطويل)
+const pdfLabel = (base) => { const t = safeName(((typeof EXAM !== 'undefined' && EXAM && EXAM.meta) || {}).teacher || ''); return t ? `${t} - ${base}` : base; };
+const pdfMeta = (pdf, label) => { try { pdf.setProperties({ title: label, author: safeName(((EXAM && EXAM.meta) || {}).teacher || '') || undefined, creator: 'Mihak' }); } catch (e) {} };
 const safeName = (t) => String(t).replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
 // مكتبة PDF تترك طبقة شفافة بحجم الشاشة (وحاوية ضخمة) فوق الصفحة بعد التصدير المخصّص: تحجب اللمس فتبدو الصفحة «متجمّدة»
 function pdfCleanup() { try { document.querySelectorAll('.html2pdf__overlay, .html2pdf__container').forEach((e) => e.remove()); } catch (e) {} }
@@ -4102,7 +4105,7 @@ async function exportPDF() {
         pdf.addImage(img, 'JPEG', 0, 0, 210, 297);
         if (fi) pdf.addImage(fi, 'PNG', (210 - fh * 22.5) / 2, 297 - mg[2] + 0.9, fh * 22.5, fh);
       }
-      pdf.save(fileBase() + '.pdf');
+      { const lb = pdfLabel(fileBase()); pdfMeta(pdf, lb); pdf.save(lb + '.pdf'); }
     });
     toast('تم تنزيل ملف PDF.');
   } catch { toast('تعذّر إنشاء ملف PDF.', 5000); }
@@ -7441,7 +7444,7 @@ async function mathPrint() {
         pdf.addImage(img, 'JPEG', 0, 0, 210, 297);
       }
     }
-    pdf.save(mathFileBase() + '.pdf');
+    { const lb = pdfLabel(mathFileBase()); pdfMeta(pdf, lb); pdf.save(lb + '.pdf'); }
     toast('تم تنزيل ملف PDF.');
   } catch (e) { console.error(e); toast('تعذّر إنشاء ملف PDF.', 5000); }
   finally { wrap.remove(); busyBtns(false); }
@@ -7624,7 +7627,7 @@ async function mathExportDOCX() {
     const bd = { style: D.BorderStyle.SINGLE, size: 12, color: '000000', space: 18 };
     const doc = new D.Document({ styles: { default: { document: { run: { font: 'Arial', rightToLeft: true } } } }, sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 560, bottom: 560, left: 600, right: 600, footer: 180 }, borders: { pageBorders: { display: 'allPages', offsetFrom: 'page' }, pageBorderTop: bd, pageBorderBottom: bd, pageBorderLeft: bd, pageBorderRight: bd } } }, footers: { default: docxFoot(D) }, children: kids }] });
     const blob = await D.Packer.toBlob(doc);
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = mathFileBase() + '.docx'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = pdfLabel(mathFileBase()) + '.docx'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     toast('تم تنزيل ملف Word.');
   } catch (e) { console.error(e); toast('تعذّر إنشاء ملف Word.'); }
   finally { busyBtns(false); }
