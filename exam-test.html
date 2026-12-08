@@ -1056,6 +1056,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
         <div class="f" id="ptypeWrap" style="margin-top:16px"><span>نوع الاختبار</span>
           <div class="seg" id="ptype" style="margin-top:6px"><button type="button" data-v="" class="on">اختبار نهائي (الفصل الدراسي)</button><button type="button" data-v="1">فتري أول</button><button type="button" data-v="2">فتري ثاني</button></div>
           <div id="pkindBox" hidden style="margin-top:10px"><span style="font-size:13px;font-weight:600">ماذا تريد في الاختبار القصير؟</span><div class="seg" id="pkind" style="margin-top:6px"><button type="button" data-v="" class="on">اختبار قصير</button><button type="button" data-v="w">ورقة عمل</button></div></div>
+          <div id="perPicsBox" hidden style="margin-top:10px"><label class="fchk"><input type="checkbox" id="perPics" checked><span><b>إضافة صور</b><small>أسئلة مفردات بالصور وصورة بجانب سؤال الإملاء. أزل العلامة لاختبار بلا صور.</small></span></label></div>
           <div class="muted" id="ptypeHint" style="font-size:12.5px;margin-top:6px" hidden></div>
           <div id="ptotBox" hidden style="margin-top:10px"><span style="font-size:13px;font-weight:600">درجة الاختبار الفتري</span>
             <div class="seg" id="ptot" style="margin-top:6px"><button type="button" data-v="20" class="on">٢٠ درجة</button><button type="button" data-v="10">١٠ درجات</button></div>
@@ -1606,6 +1607,7 @@ function perUI() {
     if (b1) b1.textContent = wsg ? 'اختبار قصير' : 'فتري أول'; if (b2) b2.hidden = wsg;
     if (wsg && pf0.period === '2') { document.querySelectorAll('#ptype button').forEach((x) => x.classList.toggle('on', x.dataset.v === '1')); savePrefs(); }
     $('pkindBox').hidden = !(wsg && perOf(prefs()));
+    $('perPicsBox').hidden = !(pf0.subject === 'en' && perOf(prefs()) && !wsg);
   }
   { const pl = prefs(); const can = pl.subject === 'en' && /^sg/.test(pl.grade || ''); const on = can && pl.lw === 'w'; $('lwBox').hidden = !can; $('lwOpts').hidden = !on; $('ptypeWrap').hidden = on;
     if (on) { const t = (+pl.lwg || 0) + (+pl.lwv || 0) + (+pl.lws || 0); $('lwTot').textContent = `المجموع: ${ARD(t)} درجة (درجة لكل سؤال).`; }
@@ -1864,7 +1866,7 @@ function prefs() {
     diff: document.querySelector('#diff .on')?.dataset.v || 'medium', cmode: document.querySelector('#cmode .on')?.dataset.v || 'guided',
     tmpl: ((v) => (v === 'autoL' ? 'auto' : v))(document.querySelector('#tmpl .on')?.dataset.v || 'ministry'), bigHead: document.querySelector('#tmpl .on')?.dataset.v === 'autoL', gcount: +(document.querySelector('#gcount .on')?.dataset.v || 9),
     forms: ['A', ...['B', 'C', 'D'].filter((l) => $('f' + l)?.checked)], twoForms: !!$('fB')?.checked, gender: document.querySelector('#gender .on')?.dataset.v || 'm', gman: !!($('gender') && $('gender').dataset.man === '1'),
-    period: document.querySelector('#ptype .on')?.dataset.v || '', wk: document.querySelector('#pkind .on')?.dataset.v || '', lw: document.querySelector('#lw .on')?.dataset.v || '', lwg: +($('lwG') || {}).value || 5, lwv: +($('lwV') || {}).value || 0, lws: +($('lwS') || {}).value || 0, ep: { ...EPcur() }, ptot: document.querySelector('#ptot .on')?.dataset.v === '10' ? 10 : 20, phalf: document.querySelector('#phalf .on')?.dataset.v === 'm' ? 'm' : 'q', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), acm: ACS[acKeyDom()] ? { ...ACS[acKeyDom()] } : null, acw: ACW[acKeyDom()] ? { ...ACW[acKeyDom()] } : null, eg: ECS.g, es: ECS.s, ev: ECS.v, er: ECS.r, ew: ECS.w ? 1 : 0, ewt: { ...ECS.wt }, alsk: arSkipNow(), mmc: MCcur().mc, mtf: MCcur().tf, mess: MCcur().es, mwt: { ...MCWcur() }, smc: SCcur().mc, swt: { ...SCWcur() }, sset: [...(SCET[scMode()] || [])], stf2: SCcur().tf, ses: SCcur().es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sfix: scFixSel(scMode()), sdiag: !$('sdiag') || $('sdiag').checked, spic: !$('spic') || $('spic').checked, model: document.querySelector('#amodel .on')?.dataset.v || 'A',
+    period: document.querySelector('#ptype .on')?.dataset.v || '', wk: document.querySelector('#pkind .on')?.dataset.v || '', lw: document.querySelector('#lw .on')?.dataset.v || '', pics: $('perPics') ? $('perPics').checked : true, lwg: +($('lwG') || {}).value || 5, lwv: +($('lwV') || {}).value || 0, lws: +($('lwS') || {}).value || 0, ep: { ...EPcur() }, ptot: document.querySelector('#ptot .on')?.dataset.v === '10' ? 10 : 20, phalf: document.querySelector('#phalf .on')?.dataset.v === 'm' ? 'm' : 'q', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), acm: ACS[acKeyDom()] ? { ...ACS[acKeyDom()] } : null, acw: ACW[acKeyDom()] ? { ...ACW[acKeyDom()] } : null, eg: ECS.g, es: ECS.s, ev: ECS.v, er: ECS.r, ew: ECS.w ? 1 : 0, ewt: { ...ECS.wt }, alsk: arSkipNow(), mmc: MCcur().mc, mtf: MCcur().tf, mess: MCcur().es, mwt: { ...MCWcur() }, smc: SCcur().mc, swt: { ...SCWcur() }, sset: [...(SCET[scMode()] || [])], stf2: SCcur().tf, ses: SCcur().es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sfix: scFixSel(scMode()), sdiag: !$('sdiag') || $('sdiag').checked, spic: !$('spic') || $('spic').checked, model: document.querySelector('#amodel .on')?.dataset.v || 'A',
   };
 }
 function termUnits(g, t) { const b = C[g]; const r = b.terms[t] || b.terms[1]; const [a, z] = r; return b.units.filter((u) => u.u >= a && u.u <= z); }
@@ -2321,6 +2323,7 @@ function initUI() {
   if (sp.subject) document.querySelectorAll('#subj button').forEach((b) => b.classList.toggle('on', b.dataset.v === sp.subject));
   if (sp.ptot) document.querySelectorAll('#ptot button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(sp.ptot)));
   if (sp.phalf) document.querySelectorAll('#phalf button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(sp.phalf)));
+  if (sp.pics === false && $('perPics')) $('perPics').checked = false;
   if (sp.lw) document.querySelectorAll('#lw button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(sp.lw)));
   if (sp.lwg) $('lwG').value = String(sp.lwg); if (sp.lwv != null) $('lwV').value = String(sp.lwv); if (sp.lws != null) $('lwS').value = String(sp.lws);
   if (sp.wk) document.querySelectorAll('#pkind button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(sp.wk)));
@@ -2328,6 +2331,7 @@ function initUI() {
   for (const id of ['subjSel', 'agrade', 'mgrade', 'sgrade', 'grade']) $(id)?.addEventListener('change', () => setTimeout(perUI, 0));
   for (const id of ['ptot', 'phalf']) $(id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $(id).querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); savePrefs(); try { renderUnits(); renderChapters(); } catch {} subjUI(); perUI(); try { mcntUI(); scntUI(); ecntUI(); epntUI(); acntUI(); } catch {} });
   $('lw').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('lw').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); if (b.dataset.v === 'w') document.querySelectorAll('#ptype button').forEach((x) => x.classList.toggle('on', x.dataset.v === '')); savePrefs(); try { renderUnits(); renderChapters(); } catch {} subjUI(); perUI(); });
+  $('perPics').addEventListener('change', savePrefs);
   for (const id of ['lwG', 'lwV', 'lwS']) $(id).addEventListener('change', () => { savePrefs(); perUI(); });
   $('pkind').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('pkind').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); savePrefs(); renderUnits(); renderChapters(); subjUI(); perUI(); });
   $('ptype').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('ptype').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); savePrefs(); renderUnits(); renderChapters(); subjUI(); perUI(); });
@@ -2520,16 +2524,22 @@ function buildBlueprint(units, p, exclude) {
   const rr = (us, listOf, n) => { const u2 = new Set([...used, ...recentW]); const a = roundRobin(us, listOf, n, u2); a.forEach((x) => used.add(x.target.toLowerCase())); if (a.length < n) { const b = roundRobin(us, listOf, n - a.length, used); return a.concat(b); } return a; };
   const single = (u) => u.vocab.filter((w) => /^[a-z]{4,}$/i.test(w));
   const nSp = per ? enPer(p).s : cust ? +p.es : auto ? 5 : 10;
-  let spL = per && (p.grade === 'wc1' || p.grade === 'wc2') ? rr(units, (u) => single(u).filter((w) => libImg(w)), nSp) : []; // الصفان الأول والثاني: كلمات لها صور أولاً
+  let spL = per && (p.grade === 'wc1' || p.grade === 'wc2' || p.pics === true) ? rr(units, (u) => single(u).filter((w) => libImg(w)), nSp) : []; // الصفان الأول والثاني: كلمات لها صور أولاً
   if (spL.length < nSp) spL = spL.concat(rr(units, single, nSp - spL.length));
   const spelling = spL.map((s) => ({ ...s, kind: 'spell' }));
-  const kinds = per ? Array(enPer(p).v).fill(p.grade === 'wc1' || p.grade === 'wc2' ? 'picture' : 'mcq') : auto ? Array(cust ? +p.ev : 9).fill('picture') : [...Array(4).fill('mcq'), ...Array(4).fill('match'), ...Array(6).fill('picture'), ...Array(4).fill('odd')];
-  const nPic = kinds.filter((k) => k === 'picture').length;
+  const wsgP = p.grade === 'wc1' || p.grade === 'wc2'; const perPic = per && !wsgP && p.pics === true; // الفتري للمتوسط: خيار «إضافة صور»
+  const kinds = per ? (perPic ? [...Array(Math.ceil(enPer(p).v / 2)).fill('picture'), ...Array(enPer(p).v - Math.ceil(enPer(p).v / 2)).fill('mcq')] : Array(enPer(p).v).fill(wsgP ? 'picture' : 'mcq')) : auto ? Array(cust ? +p.ev : 9).fill('picture') : [...Array(4).fill('mcq'), ...Array(4).fill('match'), ...Array(6).fill('picture'), ...Array(4).fill('odd')];
+  let nPic = kinds.filter((k) => k === 'picture').length;
   // الأولوية لكلمات لها صورة في المكتبة، ثم بقية الكلمات المحسوسة
   let pw = rr(units, (u) => u.vocab.filter((w) => libImg(w)), nPic);
   if (pw.length < nPic) pw = pw.concat(roundRobin(units, (u) => u.vocab.filter((w) => PICTURABLE.has(w.toLowerCase())), nPic - pw.length, used));
   if (pw.length < nPic) { // وحدات قليلة الكلمات المحسوسة: نكمل من كل وحدات الكتاب
     const all = C[p.grade].units; pw = pw.concat(roundRobin(all, (u) => u.vocab.filter((w) => PICTURABLE.has(w.toLowerCase())), nPic - pw.length, used));
+  }
+  if (perPic) { // كلمات لها صورة فعلية في المكتبة فقط؛ وما لا يتوفر له صورة يصير سؤال اختيار عادياً
+    pw = pw.filter((w) => libImg(w.target)); if (pw.length < nPic) pw = pw.concat(roundRobin(C[p.grade].units, (u) => u.vocab.filter((w) => libImg(w)), nPic - pw.length, used));
+    pw = pw.filter((w) => libImg(w.target)).slice(0, nPic);
+    for (let i = kinds.length - 1; i >= 0 && nPic > pw.length; i--) if (kinds[i] === 'picture') { kinds[i] = 'mcq'; nPic--; }
   }
   const vw = rr(units, (u) => u.vocab, kinds.length - nPic);
   let pi = 0, oi = 0;
@@ -2756,7 +2766,7 @@ async function generate() {
     FORMS = [ex]; CUR = 0; EXAM = ex; saveDraft(); renderEditor(); formsUI(); showStep(2); histPush(ex); gvFinish(); return;
   }
   if (lwOf(p)) { // ورقة عمل لدرس/وحدة: نبني إعدادات الفتري الخاصة بها دون المساس بمسار الاختبارات
-    p.period = '1'; p.tmpl = 'per'; p.bigHead = false; p.forms = ['A']; p.ep = { rm: 0, rt: 0, g: +p.lwg || 5, v: +p.lwv || 0, s: +p.lws || 0, wr: 1, wg: 1, wv: 1, ws: 1 }; p.ptot = 20; p.phalf = 'q';
+    p.period = '1'; p.tmpl = 'per'; p.bigHead = false; p.pics = false; p.forms = ['A']; p.ep = { rm: 0, rt: 0, g: +p.lwg || 5, v: +p.lwv || 0, s: +p.lws || 0, wr: 1, wg: 1, wv: 1, ws: 1 }; p.ptot = 20; p.phalf = 'q';
     if (!(p.ep.g + p.ep.v + p.ep.s)) { toast('اختر عدد أسئلة واحداً على الأقل'); return; }
     if (!p.time || /^(1\.5 hours|45 minutes)/i.test(p.time)) p.time = '30 minutes';
   }
@@ -3215,7 +3225,7 @@ function ministryBody(ka) {
     }
     const pics = V.filter((x) => x.kind === 'picture');
     if (pics.length) {
-      h += `<div class="keep"><div class="s-sub">${nm ? 'A' : 'C'}- Write the correct word under each picture:</div><div class="box">${EXAM.picBox.map((k) => esc(pics[k].word)).join(' &nbsp;–&nbsp; ')}</div><div class="ppics">`;
+      h += `<div class="keep"><div class="s-sub">${nm ? 'A' : mt.length ? 'C' : 'B'}- Write the correct word under each picture:</div><div class="box">${EXAM.picBox.map((k) => esc(pics[k].word)).join(' &nbsp;–&nbsp; ')}</div><div class="ppics">`;
       pics.forEach((it) => { h += `<div class="ppic"><div class="frame">${it.img ? `<img src="${it.img}" alt="">` : ''}</div>${ka ? `<div class="kline" style="text-align:center">${A(esc(it.word))}</div>` : '<div class="dots"></div>'}</div>`; });
       h += '</div></div>';
     }
@@ -3229,7 +3239,7 @@ function ministryBody(ka) {
   if (PER && !EP.pres[2]) h = _h3;
 
   // Q5
-  const spPic = PER && (m.grade === 'wc1' || m.grade === 'wc2'); // الأول والثاني: صورة الكلمة بجانب السؤال
+  const spPic = PER && (m.grade === 'wc1' || m.grade === 'wc2' || m.pics === true); // الأول والثاني (أو خيار الصور في الفتري): صورة الكلمة بجانب السؤال
   const si = (it, i) => { const t = `${i + 1}. ${esc(it.sentence)} &nbsp; (${it.choices.map((x, j) => opt(it, j, esc(x))).join(' – ')})`; const im = spPic ? libImg(it.word) : ''; return im ? `<div class="pi" style="display:flex;align-items:center;gap:12px;margin:5px 0"><span style="flex:1">${t}</span><span style="width:78px;height:62px;border:1px solid #333;display:flex;align-items:center;justify-content:center;flex:none"><img src="${im}" alt="" style="max-width:72px;max-height:56px"></span></div>` : `<div class="pi">${t}</div>`; };
   const _h4 = h;
   h += `<div class="q"><div class="keep">${qh(PER ? QI(3) : 5, 'Orthography', PER ? EP.mk[3] : 5)}`;
@@ -3650,7 +3660,7 @@ function ministryDocx(D, ka) {
   kids.push(qh(PER ? QI(3) : 5, 'Orthography', PER ? EP.mk[3] : 5));
   if (EXAM.spelling.length) {
     kids.push(sub('Choose the missing letter:'));
-    const spPic = PER && (m.grade === 'wc1' || m.grade === 'wc2');
+    const spPic = PER && (m.grade === 'wc1' || m.grade === 'wc2' || m.pics === true);
     const sRuns = (it, i) => P([T(`${i + 1}. ${it.sentence}   (`), ...it.choices.flatMap((x, j) => [...(j ? [T(' – ')] : []), ka && it.ans === j ? red(x) : T(x)]), T(')')]);
     if (spPic) { const pw = 1700; kids.push(new D.Table({ ...fixedW([FULLW - pw, pw]), rows: Rows(EXAM.spelling.map((it, i) => (keep) => { const im = libImg(it.word); return [new D.TableCell({ width: { size: FULLW - pw, type: D.WidthType.DXA }, verticalAlign: D.VerticalAlign.CENTER, children: [sRuns(it, i)] }), new D.TableCell({ width: { size: pw, type: D.WidthType.DXA }, children: [im ? docxImg(D, im, 80, 62) : P(' ', { keep })] })]; })) })); }
     else EXAM.spelling.forEach((it, i) => kids.push(sRuns(it, i)));
