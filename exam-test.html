@@ -1174,7 +1174,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
       <div class="cta"><div class="cta-in">
         <button class="btn go" id="genBtn">إعداد الاختبار</button>
         <button class="btn sec" id="backEdit" hidden style="justify-content:center"><i class="fas fa-pen-to-square"></i> متابعة تحرير الاختبار الحالي</button>
-        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-09.11</div>
+        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-09.12</div>
       </div></div>
       <div class="prog" id="prog"></div>
     </section>
@@ -3906,7 +3906,7 @@ const A4W = 210 * 96 / 25.4; const A4H = 297 * 96 / 25.4;
 const PG_LV = [[1, 0], [1, 1], [0.96, 1], [0.92, 1], [0.88, 1], [0.84, 1], [0.8, 1]]; // [التصغير، ضغط المسافات]: نضغط المسافات أولاً ثم نصغّر الخط
 const pgImgs = async (el) => { const ims = [...el.querySelectorAll('img')]; await Promise.race([Promise.all(ims.map((im) => (im.decode ? im.decode().catch(() => 0) : im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; })))), new Promise((r) => setTimeout(r, 3000))]); await new Promise((r) => setTimeout(r, 30)); };
 // الورقة بعرض ثابت (١٩٤mm): عند تصغير الخط لتقليل الصفحات يصير الحاوي أعرض منها فتلتصق بيمينه (اتجاه الصفحة RTL) وتظهر مائلة؛ نتركها تملأ الحاوي
-const pgCmp = (el, gz) => { const x = el && el.firstElementChild; if (x) { x.classList.toggle('cmpx', !!gz.cmp); if (x.classList.contains('sheet')) x.style.width = 'auto'; } if (el && el.querySelectorAll) el.querySelectorAll('.sheet').forEach((sh) => { sh.style.width = 'auto'; }); };
+const pgCmp = (el, gz) => { const x = el && el.firstElementChild; if (x) { x.classList.toggle('cmpx', !!gz.cmp); if (x.classList.contains('sheet')) x.style.width = 'auto'; } if (el && el.querySelectorAll) { el.querySelectorAll('.sheet').forEach((sh) => { sh.style.width = 'auto'; }); if (gz && gz.pageH) el.querySelectorAll('.covpg').forEach((c) => { c.style.height = gz.pageH + 'px'; }); } };
 let PGN = 0; try { PGN = +(localStorage.getItem('mihak_pgn') || 0) || 0; } catch {}
 const pgSet = (v) => { PGN = +v || 0; try { localStorage.setItem('mihak_pgn', String(PGN)); } catch {} };
 function pgGeom(g, z, cmp) { const iw = Math.round(g.iw / z); return { iw, pageH: Math.floor(2 * iw * (g.pageH / g.iw)) / 2, z: g.iw / iw, m: g.m, cmp: cmp || 0 }; }
@@ -6906,7 +6906,7 @@ function mWrapLTR(h) {
   });
 }
 function mHTML(s) {
-  let h = esc(mfix(s));
+  let h = esc(mfix(s)).replace(/[ \u00a0]*؟/g, '\u00a0\u2009؟'); // مسافة قبل علامة الاستفهام فلا تلتصق بالكلمة أو العدد أو الجذر
   const ngIn = (x) => x.replace(/^-([٠-٩٫]+|[س-يa-zA-Z])$/, '<b class="ngi">$1<i class="sg">-</i></b>');
   for (let i = 0; i < 3; i++) h = h.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, a, b) => `<span class="fr"><span>${ngIn(a)}</span><span>${ngIn(b)}</span></span>`);
   // العدد الكسري (٣ ٥/٦): العدد الصحيح على يسار الكسر كما في الكتاب، ويُعزل في فقاعة LTR حتى لا تقلبه خوارزمية الاتجاه في الصفحة العربية
