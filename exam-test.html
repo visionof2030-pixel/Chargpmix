@@ -1081,7 +1081,9 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
       <div class="card">
         <div class="ch"><span class="n">٤</span><div><b>شكل الاختبار</b><small>القالب ومستوى الصعوبة ونوع سؤال التعبير.</small></div></div>
         <div class="hint" id="mathHint" hidden style="margin-top:0">قالب الرياضيات: السؤال الأول اختيار من متعدد (٢٠ درجة) · الثاني صح وخطأ (١٠ درجات) · الثالث أسئلة مقالية (١٠ درجات: ٣ + ٣ + ٢ + ٢). كل فقرة مرتبطة بدرس وهدف ومستوى من جدول المواصفات، وكل إجابة تُراجَع مرة ثانية، ونموذج الإجابة يتضمن المرجعية.
-          <div style="margin-top:10px"><div class="lbl2">الأسئلة البيانية (رسم في السؤال أو في الخيارات)</div><div class="seg" id="mgraphs"><button data-v="0">بدون</button><button data-v="2">٢</button><button data-v="3" class="on">٣</button><button data-v="4">٤</button></div><div class="muted" style="margin-top:4px;font-size:12px">تُختار من دروس أهدافها تمثيل بياني، والأداة ترسمها وتحسب إجابتها بنفسها.</div></div>
+          <div style="margin-top:10px"><div class="lbl2">الأسئلة البيانية (رسم في السؤال أو في الخيارات)</div><div class="seg" id="mgraphs"><button data-v="0">بدون</button><button data-v="2">٢</button><button data-v="3" class="on">٣</button><button data-v="4">٤</button></div><div class="muted" style="margin-top:4px;font-size:12px">تُختار من دروس أهدافها تمثيل بياني، والأداة ترسمها وتحسب إجابتها بنفسها.</div>
+            <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13.5px;cursor:pointer"><input type="checkbox" id="mMax5"> <span>النظام الإحداثي لا يزيد عن ٥ (من −٥ إلى ٥)</span></label></div>
+          <div style="margin-top:10px"><label class="chk" style="display:flex;gap:8px;align-items:center;font-size:13.5px;cursor:pointer"><input type="checkbox" id="mNoMul" checked> <span>عدم كتابة علامة الضرب في المعامل المتغير (مثل ٣س بدل ٣ × س) — أزل العلامة ✅ لإظهارها</span></label></div>
           <div id="mcnt" hidden style="margin-top:14px"><div class="lbl2">توزيع الأسئلة <small class="muted" id="mcTitle">(المجموع ٢٠ درجة)</small></div>
             <div class="mcrow"><span>اختيار من متعدد <small class="muted">(درجة الفقرة)</small></span><span class="mcst"><button type="button" data-k="mc" data-d="-1">−</button><b id="mcV_mc">10</b><button type="button" data-k="mc" data-d="1">+</button><select data-wt="mc" title="درجة الفقرة" style="margin-inline-start:8px"><option value="0.5">½</option><option value="1" selected>١</option><option value="2">٢</option></select></span></div>
             <div class="mcrow"><span>صح وخطأ <small class="muted">(درجة الفقرة)</small></span><span class="mcst"><button type="button" data-k="tf" data-d="-1">−</button><b id="mcV_tf">5</b><button type="button" data-k="tf" data-d="1">+</button><select data-wt="tf" title="درجة الفقرة" style="margin-inline-start:8px"><option value="0.5">½</option><option value="1" selected>١</option><option value="2">٢</option></select></span></div>
@@ -1104,6 +1106,8 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
             <div id="scEsTypes" hidden style="margin-top:6px"></div>
             <div class="muted" id="scFix" style="font-size:12.5px;margin-top:6px"></div>
             <div id="scFixRow" class="mcrow" hidden><span>الجزء الثابت</span><select id="scFixSel"></select></div>
+            <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13.5px;cursor:pointer"><input type="checkbox" id="scNoCmp"> <span>حذف المقارنة (تُستبدل أسئلة «قارن» بسؤال «علّل»)</span></label>
+            <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:6px;font-size:13.5px;cursor:pointer"><input type="checkbox" id="scNoBlank"> <span>حذف الفراغات (تُحوَّل أسئلة «أكمل الفراغ بالمصطلح» إلى اختيار من متعدد بالدرجات نفسها)</span></label>
             <div id="scSum" class="mcsum"></div>
             <button type="button" class="btn sec" id="scReset" style="margin-top:8px"><i class="fas fa-rotate-left"></i> إعادة ضبط التوزيع</button>
             <button type="button" class="btn sec" id="scPv" style="margin-top:8px"><i class="fas fa-file-lines"></i> معاينة شكل الورقة</button>
@@ -1169,7 +1173,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
       <div class="cta"><div class="cta-in">
         <button class="btn go" id="genBtn">إعداد الاختبار</button>
         <button class="btn sec" id="backEdit" hidden style="justify-content:center"><i class="fas fa-pen-to-square"></i> متابعة تحرير الاختبار الحالي</button>
-        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-09.4</div>
+        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-09.5</div>
       </div></div>
       <div class="prog" id="prog"></div>
     </section>
@@ -1869,7 +1873,7 @@ function prefs() {
     diff: document.querySelector('#diff .on')?.dataset.v || 'medium', cmode: document.querySelector('#cmode .on')?.dataset.v || 'guided',
     tmpl: ((v) => (v === 'autoL' ? 'auto' : v))(document.querySelector('#tmpl .on')?.dataset.v || 'ministry'), bigHead: document.querySelector('#tmpl .on')?.dataset.v === 'autoL', gcount: +(document.querySelector('#gcount .on')?.dataset.v || 9),
     forms: ['A', ...['B', 'C', 'D'].filter((l) => $('f' + l)?.checked)], twoForms: !!$('fB')?.checked, gender: document.querySelector('#gender .on')?.dataset.v || 'm', gman: !!($('gender') && $('gender').dataset.man === '1'),
-    period: document.querySelector('#ptype .on')?.dataset.v || '', wk: document.querySelector('#pkind .on')?.dataset.v || '', lw: document.querySelector('#lw .on')?.dataset.v || '', pics: $('perPics') ? $('perPics').checked : true, lwg: +($('lwG') || {}).value || 5, lwv: +($('lwV') || {}).value || 0, lws: +($('lwS') || {}).value || 0, ep: { ...EPcur() }, ptot: document.querySelector('#ptot .on')?.dataset.v === '10' ? 10 : 20, phalf: document.querySelector('#phalf .on')?.dataset.v === 'm' ? 'm' : 'q', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), acm: ACS[acKeyDom()] ? { ...ACS[acKeyDom()] } : null, acw: ACW[acKeyDom()] ? { ...ACW[acKeyDom()] } : null, eg: ECS.g, es: ECS.s, ev: ECS.v, er: ECS.r, ew: ECS.w ? 1 : 0, ewt: { ...ECS.wt }, alsk: arSkipNow(), mmc: MCcur().mc, mtf: MCcur().tf, mess: MCcur().es, mwt: { ...MCWcur() }, smc: SCcur().mc, swt: { ...SCWcur() }, sset: [...(SCET[scMode()] || [])], stf2: SCcur().tf, ses: SCcur().es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sfix: scFixSel(scMode()), sdiag: scPerOn() ? $('perPics').checked : (!$('sdiag') || $('sdiag').checked), spic: scPerOn() ? $('perPics').checked : (!$('spic') || $('spic').checked), model: document.querySelector('#amodel .on')?.dataset.v || 'A',
+    period: document.querySelector('#ptype .on')?.dataset.v || '', wk: document.querySelector('#pkind .on')?.dataset.v || '', lw: document.querySelector('#lw .on')?.dataset.v || '', pics: $('perPics') ? $('perPics').checked : true, lwg: +($('lwG') || {}).value || 5, lwv: +($('lwV') || {}).value || 0, lws: +($('lwS') || {}).value || 0, ep: { ...EPcur() }, ptot: document.querySelector('#ptot .on')?.dataset.v === '10' ? 10 : 20, phalf: document.querySelector('#phalf .on')?.dataset.v === 'm' ? 'm' : 'q', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), acm: ACS[acKeyDom()] ? { ...ACS[acKeyDom()] } : null, acw: ACW[acKeyDom()] ? { ...ACW[acKeyDom()] } : null, eg: ECS.g, es: ECS.s, ev: ECS.v, er: ECS.r, ew: ECS.w ? 1 : 0, ewt: { ...ECS.wt }, alsk: arSkipNow(), mmc: MCcur().mc, mtf: MCcur().tf, mess: MCcur().es, mwt: { ...MCWcur() }, smc: SCcur().mc, swt: { ...SCWcur() }, sset: [...(SCET[scMode()] || [])], stf2: SCcur().tf, ses: SCcur().es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sfix: scFixSel(scMode()), snocmp: !!($('scNoCmp') && $('scNoCmp').checked), snoblank: !!($('scNoBlank') && $('scNoBlank').checked), sdiag: scPerOn() ? $('perPics').checked : (!$('sdiag') || $('sdiag').checked), spic: scPerOn() ? $('perPics').checked : (!$('spic') || $('spic').checked), model: document.querySelector('#amodel .on')?.dataset.v || 'A',
   };
 }
 function termUnits(g, t) { const b = C[g]; const r = b.terms[t] || b.terms[1]; const [a, z] = r; return b.units.filter((u) => u.u >= a && u.u <= z); }
@@ -5322,7 +5326,7 @@ function arImg(w) {
   for (const x of [k, k2]) { if (AR_PIC[x]) return AR_PIC[x]; const a = AR_PIC_ALIAS[x]; if (a && PIC_LIB[a]) return PIC_LIB[a]; }
   return '';
 }
-Object.assign(AR_SPECS, {"p1-1":{"grade":"الأول الابتدائي","subj":"لغتي","comps":{"read":{"mk":15,"lessons":[{"n":"القراءة","k":["تحديد الحروف المدروسة بحركاتها القصيرة والطويلة وبأشكالها المختلفة","ربط الكلمة بالكلمة المماثلة لها أو بالحرف المناسب","ربط الكلمة بالصورة المناسبة"],"a":["تكوين كلمات ذات معنى من الحروف المدروسة","رسم دائرة حول الحروف المعطاة","التمييز بين الأصوات القصيرة والأصوات الطويلة"],"r":["تحليل كلمات دُرست جميع حروفها إلى مقاطع وأصوات","تصنيف كلمات وفق الحرف الأول منها"]}]},"struct":{"mk":13,"lessons":[{"n":"الأساليب والتراكيب اللغوية","k":["تحديد اسمي الإشارة (هذا، هذه)","تحديد الضمائر (أنا، نحن، أنت، أنتِ، هو، هي)","تحديد الجملة الاسمية والجملة الفعلية"],"a":["استخدام اسمي الإشارة (هذا، هذه)","استخدام الضمائر","استخدام الجملة الاسمية والجملة الفعلية","استخدام أسلوب النفي بـ(لا)","استخدام أسلوب النهي بـ(لا)","ترتيب كلمات لتكوين جملة مفيدة"],"r":[]}]},"write":{"mk":12,"lessons":[{"n":"الكتابة","k":[],"a":["إكمال كتابة كلمات تنتهي بتاء مفتوحة أو مربوطة","استخراج الحرف المشترك بين عدة كلمات","ترتيب الحروف المدروسة لتكوين كلمة ذات معنى ثم كتابتها","كتابة الحروف المستهدفة بحركاتها القصيرة والطويلة (خط وإملاء اختباري)","كتابة كلمات مركبة من الحروف المدروسة (إملاء اختباري)"],"r":[]}]}}},"p2-1":{"grade":"الثاني الابتدائي","subj":"لغتي","comps":{"read":{"mk":15,"lessons":[{"n":"الفهم القرائي","k":["الإجابة عن أسئلة مباشرة من النص","تحديد معنى كلمة وضدها من النص","تحديد الشخصيات والأماكن في النص"],"a":["استخراج كلمات من النص تحوي ظواهر صوتية (المد، التنوين، الشدة، ال الشمسية والقمرية)","ترتيب أحداث النص"],"r":["استنتاج القيم من النص","اقتراح عنوان للنص"]}]},"struct":{"mk":13,"lessons":[{"n":"الأساليب والتراكيب اللغوية","k":["تحديد أسلوب النهي والاستفهام والدعاء والتأكيد","تحديد المفرد والمثنى والجمع"],"a":["استخدام الفعل المناسب للضمير","تصنيف الكلمات إلى مفرد ومثنى وجمع","ترتيب كلمات لتكوين جملة مفيدة"],"r":["التمييز بين الأساليب اللغوية في جمل معطاة"]}]},"write":{"mk":12,"lessons":[{"n":"الكتابة والإملاء والخط","k":["تحديد الكتابة الإملائية الصحيحة للكلمة"],"a":["تحليل الكلمات إلى مقاطع ثم تركيبها","كتابة عبارة بخط النسخ","كتابة ما يُملى (التاء المربوطة والمفتوحة، التنوين، ال الشمسية والقمرية)"],"r":[]}]}}},"p3-1":{"grade":"الثالث الابتدائي","subj":"لغتي","comps":{"read":{"mk":11,"lessons":[{"n":"الفهم والاستيعاب","k":["الإجابة عن أسئلة مباشرة من النص","تحديد معنى الكلمة وضدها","تحديد الشخصيات والأماكن"],"a":["استنتاج الفكرة الرئيسة","الربط بين الأحداث وأسبابها"],"r":["استنتاج القيم والسلوكات","الحكم على تصرفات الشخصيات"]}]},"struct":{"mk":12,"lessons":[{"n":"التراكيب اللغوية","k":["تحديد المفرد والمثنى والجمع والمذكر والمؤنث","تحديد أساليب التعجب والاستفهام والتفضيل","تحديد أدوات الاستفهام"],"a":["استخراج كلمات تحوي ظواهر (تاء مربوطة، مد، لام قمرية وشمسية، حرف مضعف)","تحويل الكلمة (مفرد/مثنى/جمع، الماضي إلى مضارع)","تصنيف كلمات حسب نوعها","إكمال جملة بكلمة مناسبة حسب المطلوب"],"r":["تصويب الخطأ في جملة","حذف مفردة من جملة دون تغير المعنى"]}]},"write":{"mk":5,"lessons":[{"n":"التعبير الكتابي","k":[],"a":["ترتيب كلمات لتكوين جملة مفيدة","إكمال جملة بكلمة مناسبة حسب المطلوب"],"r":[]}]},"dict":{"mk":7,"lessons":[{"n":"الإملاء","k":[],"a":["كتابة ما يُملى: التاء المربوطة والمفتوحة، الألف المقصورة والممدودة، التنوين، اللام الشمسية والقمرية"],"r":[]}]},"hand":{"mk":5,"lessons":[{"n":"الخط","k":[],"a":["كتابة عبارة بخط النسخ مع مراعاة قواعده"],"r":[]}]}}}});
+Object.assign(AR_SPECS, {"p1-1":{"grade":"الأول الابتدائي","subj":"لغتي","comps":{"read":{"mk":15,"lessons":[{"n":"القراءة","k":["تحديد الحروف المدروسة بحركاتها القصيرة والطويلة وبأشكالها المختلفة","ربط الكلمة بالكلمة المماثلة لها أو بالحرف المناسب","ربط الكلمة بالصورة المناسبة"],"a":["تكوين كلمات ذات معنى من الحروف المدروسة","رسم دائرة حول الحروف المعطاة","التمييز بين الأصوات القصيرة والأصوات الطويلة"],"r":["تحليل كلمات دُرست جميع حروفها إلى مقاطع وأصوات","تصنيف كلمات وفق الحرف الأول منها"]}]},"struct":{"mk":13,"lessons":[{"n":"الأساليب والتراكيب اللغوية","k":["تحديد اسمي الإشارة (هذا، هذه)","تحديد الضمائر (أنا، نحن، أنت، أنتِ، هو، هي)","تحديد الجملة الاسمية والجملة الفعلية"],"a":["استخدام اسمي الإشارة (هذا، هذه)","استخدام الضمائر","استخدام الجملة الاسمية والجملة الفعلية","استخدام أسلوب النفي بـ(لا)","استخدام أسلوب النهي بـ(لا)","ترتيب كلمات لتكوين جملة مفيدة"],"r":[]}]},"write":{"mk":12,"lessons":[{"n":"الكتابة","k":[],"a":["إكمال كتابة كلمات تنتهي بتاء مفتوحة أو مربوطة","استخراج الحرف المشترك بين عدة كلمات","ترتيب الحروف المدروسة لتكوين كلمة ذات معنى ثم كتابتها","كتابة الحروف المستهدفة بحركاتها القصيرة والطويلة (خط وإملاء اختباري)","كتابة كلمات مركبة من الحروف المدروسة (إملاء اختباري)"],"r":[]}]}}},"p2-1":{"grade":"الثاني الابتدائي","subj":"لغتي","comps":{"read":{"mk":13,"lessons":[{"n":"الفهم القرائي","k":["الإجابة عن أسئلة مباشرة من النص","تحديد معنى كلمة وضدها من النص","تحديد الشخصيات والأماكن في النص"],"a":["استخراج كلمات من النص تحوي ظواهر صوتية (المد، التنوين، الشدة، ال الشمسية والقمرية)","ترتيب أحداث النص"],"r":["استنتاج القيم من النص","اقتراح عنوان للنص"]}]},"struct":{"mk":13,"lessons":[{"n":"الأساليب والتراكيب اللغوية","k":["تحديد أسلوب النهي والاستفهام والدعاء والتأكيد","تحديد المفرد والمثنى والجمع"],"a":["استخدام الفعل المناسب للضمير","تصنيف الكلمات إلى مفرد ومثنى وجمع","ترتيب كلمات لتكوين جملة مفيدة"],"r":["التمييز بين الأساليب اللغوية في جمل معطاة"]}]},"write":{"mk":14,"lessons":[{"n":"الكتابة والإملاء والخط","k":["تحديد الكتابة الإملائية الصحيحة للكلمة"],"a":["تحليل الكلمات إلى مقاطع ثم تركيبها","كتابة عبارة بخط النسخ","كتابة ما يُملى (التاء المربوطة والمفتوحة، التنوين، ال الشمسية والقمرية)"],"r":[]}]}}},"p3-1":{"grade":"الثالث الابتدائي","subj":"لغتي","comps":{"read":{"mk":13,"lessons":[{"n":"الفهم والاستيعاب","k":["الإجابة عن أسئلة مباشرة من النص","تحديد معنى الكلمة وضدها","تحديد الشخصيات والأماكن"],"a":["استنتاج الفكرة الرئيسة","الربط بين الأحداث وأسبابها"],"r":["استنتاج القيم والسلوكات","الحكم على تصرفات الشخصيات"]}]},"struct":{"mk":13,"lessons":[{"n":"التراكيب اللغوية","k":["تحديد المفرد والمثنى والجمع والمذكر والمؤنث","تحديد أساليب التعجب والاستفهام والتفضيل","تحديد أدوات الاستفهام"],"a":["استخراج كلمات تحوي ظواهر (تاء مربوطة، مد، لام قمرية وشمسية، حرف مضعف)","تحويل الكلمة (مفرد/مثنى/جمع، الماضي إلى مضارع)","تصنيف كلمات حسب نوعها","إكمال جملة بكلمة مناسبة حسب المطلوب"],"r":["تصويب الخطأ في جملة","حذف مفردة من جملة دون تغير المعنى"]}]},"write":{"mk":5,"lessons":[{"n":"التعبير الكتابي","k":[],"a":["ترتيب كلمات لتكوين جملة مفيدة","إكمال جملة بكلمة مناسبة حسب المطلوب"],"r":[]}]},"dict":{"mk":6,"lessons":[{"n":"الإملاء","k":[],"a":["كتابة ما يُملى: التاء المربوطة والمفتوحة، الألف المقصورة والممدودة، التنوين، اللام الشمسية والقمرية"],"r":[]}]},"hand":{"mk":3,"lessons":[{"n":"الخط","k":[],"a":["كتابة عبارة بخط النسخ مع مراعاة قواعده"],"r":[]}]}}}});
 const AR_COMP = { read: 'فهم المقروء', cls: 'الصنف اللغوي', gram: 'الوظيفة النحوية', style: 'الأسلوب اللغوي', spell: 'الرسم الإملائي', hand: 'الرسم الكتابي', struct: 'التراكيب اللغوية', write: 'الكتابة', dict: 'الإملاء' };
 const AR_LANG = ['cls', 'gram', 'style', 'spell'];
 const AR_LVN = { k: 'معرفة', a: 'تطبيق', r: 'استدلال' };
@@ -5850,24 +5854,26 @@ function arPlanP(p) {
     }
   } else if (g === 'p2') {
     if (model === 'T') {
-      q('القراءة والفهم', [R(4, 3), G('read', 'ext', 10, 'أَسْتَخْرِجُ مِنَ النَّصِّ كَلِمَاتٍ تَحْتَوِي عَلَى مَا يَلِي:', { cats: EXT2B }), A('read', 'mcq', 2, 'أَخْتَارُ الْمَعْنَى أَوِ الضِّدَّ الصَّحِيحَ:', { nopts: 2 }), A('write', 'syl', 2, 'أُحَلِّلُ الْكَلِمَاتِ الْآتِيَةَ إِلَى مَقَاطِعَ ثُمَّ أَكْتُبُهَا:'), A('struct', 'fc', 2, 'أُكْمِلُ الْفَرَاغَ بِاخْتِيَارِ الْإِجَابَةِ الصَّحِيحَةِ:')]);
-      q('التراكيب والخط والإملاء', [G('write', 'hand', 2, 'أَكْتُبُ بِخَطٍّ جَمِيلٍ مَعَ مُرَاعَاةِ قَوَاعِدِ خَطِّ النَّسْخِ:'), G('struct', 'sty', 4, 'أَصِلُ الْجُمَلَ التَّالِيَةَ بِمَا يُنَاسِبُهَا:', { cats: STY2 }), G('struct', 'cl', 6, 'أُصَنِّفُ الْكَلِمَاتِ الْآتِيَةَ:', { cats: ['مُفْرَدٌ', 'مُثَنًّى', 'جَمْعٌ'] }), G('read', 'seq', 4, 'أُرَتِّبُ الْجُمَلَ التَّالِيَةَ بِوَضْعِ الرَّقْمِ أَمَامَهَا:'), A('write', 'mcq', 4, 'أُحَدِّدُ الْكَلِمَةَ الْإِمْلَائِيَّةَ الصَّحِيحَةَ:', { nopts: 3 })]);
+      q('القراءة والفهم', [R(4, 3), G('read', 'ext', 5, 'أَسْتَخْرِجُ مِنَ النَّصِّ كَلِمَاتٍ تَحْتَوِي عَلَى مَا يَلِي:', { cats: EXT2B }), A('read', 'mcq', 2, 'أَخْتَارُ الْمَعْنَى أَوِ الضِّدَّ الصَّحِيحَ:', { nopts: 2 }), G('read', 'seq', 2, 'أُرَتِّبُ الْجُمَلَ التَّالِيَةَ بِوَضْعِ الرَّقْمِ أَمَامَهَا:')]);
+      q('التراكيب اللغوية', [G('struct', 'sty', 4, 'أَصِلُ الْجُمَلَ التَّالِيَةَ بِمَا يُنَاسِبُهَا:', { cats: STY2 }), G('struct', 'cl', 6, 'أُصَنِّفُ الْكَلِمَاتِ الْآتِيَةَ:', { cats: ['مُفْرَدٌ', 'مُثَنًّى', 'جَمْعٌ'] }), A('struct', 'fc', 3, 'أُكْمِلُ الْفَرَاغَ بِاخْتِيَارِ الْإِجَابَةِ الصَّحِيحَةِ:')]);
+      q('الكتابة والخط والإملاء', [A('write', 'syl', 2, 'أُحَلِّلُ الْكَلِمَاتِ الْآتِيَةَ إِلَى مَقَاطِعَ ثُمَّ أَكْتُبُهَا:'), A('write', 'arrw', 3, 'أُرَتِّبُ الْكَلِمَاتِ لِأُكَوِّنَ جُمْلَةً ثُمَّ أَكْتُبُهَا:'), G('write', 'hand', 3, 'أَكْتُبُ بِخَطٍّ جَمِيلٍ مَعَ مُرَاعَاةِ قَوَاعِدِ خَطِّ النَّسْخِ:'), G('dict', 'dict', 6, 'أَكْتُبُ مَا يُمْلَى عَلَيَّ:')]);
     } else {
-      q('القراءة والفهم', [R(7, 3), G('read', 'ext', 6, 'أَسْتَخْرِجُ مِنَ النَّصِّ كَلِمَاتٍ تَحْتَوِي عَلَى مَا يَلِي:', { cats: EXT2 }), G('read', 'seq', 2, 'أُرَتِّبُ الْجُمَلَ التَّالِيَةَ بِوَضْعِ الرَّقْمِ أَمَامَهَا:')]);
+      q('القراءة والفهم', [R(7, 3), G('read', 'ext', 4, 'أَسْتَخْرِجُ مِنَ النَّصِّ كَلِمَاتٍ تَحْتَوِي عَلَى مَا يَلِي:', { cats: EXT2.slice(0, 4) }), G('read', 'seq', 2, 'أُرَتِّبُ الْجُمَلَ التَّالِيَةَ بِوَضْعِ الرَّقْمِ أَمَامَهَا:')]);
       q('التراكيب اللغوية', [A('struct', 'fc', 3, 'أُكْمِلُ الْفَرَاغَ بِاخْتِيَارِ الْإِجَابَةِ الصَّحِيحَةِ:'), G('struct', 'sty', 4, 'أَصِلُ الْجُمَلَ بِمَا يُنَاسِبُهَا:', { cats: STY2 }), G('struct', 'cl', 6, 'أُصَنِّفُ الْكَلِمَاتِ الْآتِيَةَ:', { cats: ['مُفْرَدٌ', 'مُثَنًّى', 'جَمْعٌ'] })]);
-      q('الكتابة', [A('write', 'syl', 2, 'أُحَلِّلُ الْكَلِمَاتِ الْآتِيَةَ إِلَى مَقَاطِعَ ثُمَّ أَكْتُبُهَا:'), A('write', 'arrw', 2, 'أُرَتِّبُ الْكَلِمَاتِ لِأُكَوِّنَ جُمْلَةً ثُمَّ أَكْتُبُهَا:'), G('write', 'hand', 2, 'أَرْسُمُ بِخَطٍّ جَمِيلٍ:'), G('write', 'dict', 6, 'إِمْلَاءٌ:')]);
+      q('الكتابة', [A('write', 'syl', 2, 'أُحَلِّلُ الْكَلِمَاتِ الْآتِيَةَ إِلَى مَقَاطِعَ ثُمَّ أَكْتُبُهَا:'), A('write', 'arrw', 3, 'أُرَتِّبُ الْكَلِمَاتِ لِأُكَوِّنَ جُمْلَةً ثُمَّ أَكْتُبُهَا:'), G('write', 'hand', 3, 'أَرْسُمُ بِخَطٍّ جَمِيلٍ:'), G('write', 'dict', 6, 'إِمْلَاءٌ:')]);
     }
   } else if (g === 'p3') {
     if (model === 'T') {
-      q('الفهم والاستيعاب', [R(11, 3)]);
-      q('التراكيب اللغوية', [G('write', 'ext', 6, 'أَسْتَخْرِجُ مِنَ الْفِقْرَةِ السَّابِقَةِ:', { cats: ['كَلِمَةٌ بِهَا تَاءٌ مَرْبُوطَةٌ', 'كَلِمَةٌ بِهَا مَدٌّ بِالْيَاءِ', 'كَلِمَةٌ بِهَا لَامٌ قَمَرِيَّةٌ', 'كَلِمَةٌ بِهَا مَدٌّ بِالْوَاوِ', 'كَلِمَةٌ بِهَا مَدٌّ بِالْأَلِفِ', 'كَلِمَةٌ بِهَا حَرْفٌ مُضَعَّفٌ'], own: 1 }), A('struct', 'mcq', 6, 'أَخْتَارُ الْإِجَابَةَ الصَّحِيحَةَ:', { nopts: 3 })]);
+      q('الفهم والاستيعاب', [R(13, 3)]);
+      q('التراكيب اللغوية', [G('write', 'ext', 6, 'أَسْتَخْرِجُ مِنَ الْفِقْرَةِ السَّابِقَةِ:', { cats: ['كَلِمَةٌ بِهَا تَاءٌ مَرْبُوطَةٌ', 'كَلِمَةٌ بِهَا مَدٌّ بِالْيَاءِ', 'كَلِمَةٌ بِهَا لَامٌ قَمَرِيَّةٌ', 'كَلِمَةٌ بِهَا مَدٌّ بِالْوَاوِ', 'كَلِمَةٌ بِهَا مَدٌّ بِالْأَلِفِ', 'كَلِمَةٌ بِهَا حَرْفٌ مُضَعَّفٌ'], own: 1 }), A('struct', 'mcq', 7, 'أَخْتَارُ الْإِجَابَةَ الصَّحِيحَةَ:', { nopts: 3 })]);
       q('التعبير الكتابي', [A('struct', 'arrw', 2, 'أُرَتِّبُ الْكَلِمَاتِ لِأُكَوِّنَ جُمْلَةً مُفِيدَةً:'), A('struct', 'do', 3, 'أُكْمِلُ كُلَّ جُمْلَةٍ بِكَلِمَةٍ مُنَاسِبَةٍ حَسَبَ الْمَطْلُوبِ:')]);
-      q('الإملاء', [G('dict', 'dict', 7, 'أَكْتُبُ مَا يُمْلَى عَلَيَّ:')]);
-      q('الخط', [G('hand', 'hand', 5, 'أَكْتُبُ مَا يَلِي بِخَطٍّ جَمِيلٍ مُرَاعِيًا قَوَاعِدَ الْخَطِّ:')]);
+      q('الإملاء', [G('dict', 'dict', 6, 'أَكْتُبُ مَا يُمْلَى عَلَيَّ:')]);
+      q('الخط', [G('hand', 'hand', 3, 'أَكْتُبُ مَا يَلِي بِخَطٍّ جَمِيلٍ مُرَاعِيًا قَوَاعِدَ الْخَطِّ:')]);
     } else {
-      q('الفهم القرائي', [R(12, 4), A('struct', 'do', 3, 'أُجِيبُ حَسَبَ الْمَطْلُوبِ بَيْنَ الْقَوْسَيْنِ:')]);
-      q('التراكيب اللغوية', [A('struct', 'do', 2, 'أُجِيبُ حَسَبَ الْمَطْلُوبِ بَيْنَ الْقَوْسَيْنِ:'), G('write', 'cl', 6, 'أُصَنِّفُ الْكَلِمَاتِ التَّالِيَةَ حَسَبَ نَوْعِهَا فِي الْجَدْوَلِ:', { cats: CL3 }), A('struct', 'fc', 7, 'أَخْتَارُ الْإِجَابَةَ الصَّحِيحَةَ مِمَّا بَيْنَ الْقَوْسَيْنِ:')]);
-      q('الإملاء والخط', [G('dict', 'dict', 6, 'أَكْتُبُ مَا يُمْلَى عَلَيَّ:'), G('hand', 'hand', 4, 'أَكْتُبُ الْعِبَارَةَ التَّالِيَةَ بِخَطٍّ جَمِيلٍ:')]);
+      q('الفهم القرائي', [R(13, 4)]);
+      q('التراكيب اللغوية', [A('struct', 'do', 2, 'أُجِيبُ حَسَبَ الْمَطْلُوبِ بَيْنَ الْقَوْسَيْنِ:'), G('write', 'cl', 6, 'أُصَنِّفُ الْكَلِمَاتِ التَّالِيَةَ حَسَبَ نَوْعِهَا فِي الْجَدْوَلِ:', { cats: CL3 }), A('struct', 'fc', 5, 'أَخْتَارُ الْإِجَابَةَ الصَّحِيحَةَ مِمَّا بَيْنَ الْقَوْسَيْنِ:')]);
+      q('التعبير الكتابي', [A('struct', 'arrw', 2, 'أُرَتِّبُ الْكَلِمَاتِ لِأُكَوِّنَ جُمْلَةً مُفِيدَةً:'), A('struct', 'do', 3, 'أُكْمِلُ كُلَّ جُمْلَةٍ بِكَلِمَةٍ مُنَاسِبَةٍ حَسَبَ الْمَطْلُوبِ:')]);
+      q('الإملاء والخط', [G('dict', 'dict', 6, 'أَكْتُبُ مَا يُمْلَى عَلَيَّ:'), G('hand', 'hand', 3, 'أَكْتُبُ الْعِبَارَةَ التَّالِيَةَ بِخَطٍّ جَمِيلٍ:')]);
     }
   }
   Q.forEach((qq, qi) => { qq.t = `السؤال ${AR_ORD[qi]}`; qq.parts.forEach((pt) => pt.items.forEach((it) => { it.q = qi; })); });
@@ -6120,7 +6126,14 @@ function scLayout0(p, chs) {
     { skill: 'أجب عن الأسئلة', parts: [{ ...ES, items: CM ? CM.es : [{ kind: 'essay', form: 'compare', mk: 2, pref: ['ت', 'س'] }, { kind: 'essay', form: 'calc', mk: 1, pref: ['ت', 'س'] }, { kind: 'essay', form: 'explain', mk: 1, pref: ['س', 'ت'] }, { kind: 'essay', form: 'define', mk: 1, pref: ['م', 'ت'] }] }] },
   ];
 }
-function scLayout(p, chs) { const L = scLayout0(p, chs); return isScCnt(p) ? L.filter((q) => q.parts.some((pt) => pt.items.length)).map((q) => ({ ...q, parts: q.parts.filter((pt) => pt.items.length) })) : L; }
+function scLayout(p, chs) {
+  let L = scLayout0(p, chs);
+  if (p.snocmp || p.snoblank) L = L.map((q) => ({ ...q, skill: p.snoblank ? q.skill.replace(/المصطلحات( العلمية)?/g, 'اختيار من متعدد') : q.skill, parts: q.parts.map((pt) => {
+    if (p.snoblank && pt.kind === 'term') return { kind: 'mcq', head: 'اختر الإجابة الصحيحة فيما يلي:', nopts: scPrimG(p.sgrade) ? 3 : 4, items: pt.items.map((it) => ({ ...it, kind: 'mcq' })) };
+    if (p.snocmp && pt.kind === 'essay') return { ...pt, items: pt.items.map((it) => (it.form === 'compare' ? { ...it, form: 'explain', pref: ['س', 'ت'] } : it)) };
+    return pt;
+  }) }));
+  return isScCnt(p) ? L.filter((q) => q.parts.some((pt) => pt.items.length)).map((q) => ({ ...q, parts: q.parts.filter((pt) => pt.items.length) })) : L; }
 const SC_CALC_RE = /حساب|احسب|رياضي|قانون|الكثافة|الضغط|السرعة|التسارع|القوة|الشغل|القدرة|الطاقة الحركية|الزخم|الجهد|التيار|المقاومة/;
 function scPlan(p, chs) {
   const L = scLayout(p, chs); const cells = mathCells(chs, perTot(p)).map((x) => ({ ...x })); const dch = scDiagChs(p, chs);
@@ -6818,7 +6831,12 @@ function negFix(root) {
 }
 // ----- النصوص الرياضية -----
 // تطبيع: أرقام هندية، فاصلة عشرية «٫»، ×، ومسافات
+const mMax5 = () => { const e = document.getElementById('mMax5'); return !!(e && e.checked); };
+const mNoMul = () => { const e = document.getElementById('mNoMul'); return !!(e && e.checked); };
 function mfix(s) {
+  s = mfix0(s); return mNoMul() ? s.replace(/([٠-٩])[ \u00a0]*×[ \u00a0]*(?=(?<![A-Za-zء-ي])[س-يa-zA-Z](?![A-Za-zء-ي]))/g, '$1') : s;
+}
+function mfix0(s) {
   // ‎\f و‎\t داخل JSON رمزا تحكم: «\frac» تصل «rac{» و«\times» تصل «imes» — نعيدهما
   return String(s ?? '').replace(/\\?f?rac\s*\{/g, '\\frac{').replace(/(^|[\s\t])\\?t?imes(?=[\s\d٠-٩(]|$)/g, '$1×').replace(/[۰-۹]/g, (d) => '٠١٢٣٤٥٦٧٨٩'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)]).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d])
     .replace(/([٠-٩])\.([٠-٩])/g, '$1٫$2').replace(/\*/g, '×').replace(/\\times/g, '×').replace(/\\div/g, '÷').replace(/\\le(q)?/g, '≤').replace(/\\ge(q)?/g, '≥').replace(/\\neq/g, '≠').replace(/\\sqrt/g, '√').replace(/\\pi/g, 'π')
@@ -7680,6 +7698,7 @@ function gClean(g) {
   let [x0, x1, y0, y1] = r.length === 4 ? r : [-5, 5, -5, 5];
   if (x1 - x0 < 4) { x0 = -5; x1 = 5; } if (y1 - y0 < 4) { y0 = -5; y1 = 5; }
   if (x0 > 0) x0 = 0; if (y0 > 0) y0 = 0; if (x1 < 0) x1 = 0; if (y1 < 0) y1 = 0; // المحوران ظاهران دائماً
+  const clamp5 = mMax5() && (x0 < -5 || x1 > 5 || y0 < -5 || y1 > 5); if (clamp5) { x0 = -5; x1 = 5; y0 = -5; y1 = 5; }
   const K = ['line', 'vline', 'parab', 'abs', 'ray', 'seg', 'pts', 'circle'];
   const items = (Array.isArray(g.items) ? g.items : []).filter((it) => it && K.includes(it.k)).slice(0, 5).map((it) => {
     const P = (p) => (Array.isArray(p) ? [gNum(p[0]), gNum(p[1])] : [0, 0]);
@@ -7695,6 +7714,7 @@ function gClean(g) {
     }
   });
   if (!items.length) return null;
+  if (clamp5 && items.some((it) => it.k === 'pts' && it.p.some((q) => Math.abs(q[0]) > 5 || Math.abs(q[1]) > 5))) return null;
   return { type: 'plane', range: [x0, x1, y0, y1], items };
 }
 // قيم ص لكل عنصر عند س (لاختبار الخط الرأسي): مصفوفة قيم، أو Infinity لخط رأسي
@@ -7809,12 +7829,12 @@ function gSVG(g, opt = {}) {
   if (g.type === 'dotplot') return gDotSVG(g, opt);
   if (g.type === 'pie') return gPieSVG(g, opt);
   if (g.type === 'tally') return gTallySVG(g, opt);
-  const [x0, x1, y0, y1] = g.range; const W = opt.w || 170; const u = W / (x1 - x0 + 1); const H = u * (y1 - y0 + 1);
+  const [x0, x1, y0, y1] = g.range; const W = Math.round((opt.w || 170) * 0.85); const u = W / (x1 - x0 + 1); const H = u * (y1 - y0 + 1);
   const X = (x) => (x - x0 + 0.5) * u; const Y = (y) => (y1 - y + 0.5) * u;
   const inb = (x, y) => x >= x0 - 0.5 - 1e-9 && x <= x1 + 0.5 + 1e-9 && y >= y0 - 0.5 - 1e-9 && y <= y1 + 0.5 + 1e-9;
   let s = `<rect x="0" y="0" width="${W}" height="${H}" fill="#fff"/>`;
-  for (let x = x0; x <= x1; x++) s += `<line x1="${X(x)}" y1="0" x2="${X(x)}" y2="${H}" stroke="#c9ccd1" stroke-width=".7"/>`;
-  for (let y = y0; y <= y1; y++) s += `<line x1="0" y1="${Y(y)}" x2="${W}" y2="${Y(y)}" stroke="#c9ccd1" stroke-width=".7"/>`;
+  for (let x = x0; x <= x1; x++) s += `<line x1="${X(x)}" y1="0" x2="${X(x)}" y2="${H}" stroke="#7f8690" stroke-width="1"/>`;
+  for (let y = y0; y <= y1; y++) s += `<line x1="0" y1="${Y(y)}" x2="${W}" y2="${Y(y)}" stroke="#7f8690" stroke-width="1"/>`;
   const ah = (xa, ya, xb, yb, col, sz = 7) => { const a = Math.atan2(yb - ya, xb - xa); const p1 = [xb - sz * Math.cos(a - 0.45), yb - sz * Math.sin(a - 0.45)]; const p2 = [xb - sz * Math.cos(a + 0.45), yb - sz * Math.sin(a + 0.45)]; return `<path d="M${xb} ${yb} L${p1[0]} ${p1[1]} L${p2[0]} ${p2[1]}Z" fill="${col}"/>`; };
   s += `<line x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}" stroke="#222" stroke-width="1.3"/>${ah(W - 8, Y(0), W, Y(0), '#222', 6)}${ah(8, Y(0), 0, Y(0), '#222', 6)}`;
   s += `<line x1="${X(0)}" y1="${H}" x2="${X(0)}" y2="0" stroke="#222" stroke-width="1.3"/>${ah(X(0), 8, X(0), 0, '#222', 6)}${ah(X(0), H - 8, X(0), H, '#222', 6)}`;
@@ -8321,14 +8341,14 @@ function mVisItem(spec) {
       const r = visOpts(v, [mn, q1, q3, mxv, mxv - mn, q3 - q1, med, v + 5, v - 5], ARD); opts = r.opts; ans = r.ans;
     }
   } else if (kind === 'mslope') {
-    const m = rp([-2, -1, 1, 2]); const b = rp([-1, 0, 1]); const x1 = rnd(-3, -1); const dx = rp([2, 3]); const x2 = x1 + dx; const P = [[x1, m * x1 + b], [x2, m * x2 + b]];
-    g = { type: 'plane', range: [-7, 7, -7, 7], items: [{ k: 'line', m, b }, { k: 'pts', p: P, lab: true }] }; q = 'ما ميل المستقيم الممثل في الرسم؟'; const r = visOpts(m, [-m, m + 1, m - 1, 2 * m, -2 * m, m + 2], sg, true); opts = r.opts; ans = r.ans;
+    let m; let b; let x1; let dx; let x2; for (let t = 0; t < 40; t++) { m = rp([-2, -1, 1, 2]); b = rp([-1, 0, 1]); x1 = rnd(-3, -1); dx = rp([2, 3]); x2 = x1 + dx; if (!mMax5() || (Math.abs(m * x1 + b) <= 5 && Math.abs(m * x2 + b) <= 5)) break; } const P = [[x1, m * x1 + b], [x2, m * x2 + b]];
+    g = { type: 'plane', range: mMax5() ? [-5, 5, -5, 5] : [-7, 7, -7, 7], items: [{ k: 'line', m, b }, { k: 'pts', p: P, lab: true }] }; q = 'ما ميل المستقيم الممثل في الرسم؟'; const r = visOpts(m, [-m, m + 1, m - 1, 2 * m, -2 * m, m + 2], sg, true); opts = r.opts; ans = r.ans;
   } else if (kind === 'msys') {
     let m1 = rp([1, 2, -1, -2]); let m2 = rp([1, 2, -1, -2, 0.5]); while (m2 === m1) m2 = rp([1, 2, -1, -2, 0.5]); let x0 = rnd(-3, 3); let y0 = rnd(-3, 3); while (x0 === y0 || !x0 || !y0) { x0 = rnd(-3, 3); y0 = rnd(-3, 3); }
     if (m2 === 0.5) { if (x0 % 2) x0 += x0 < 3 ? 1 : -1; if (!x0 || x0 === y0) { x0 = 2; y0 = -1; } }
-    g = { type: 'plane', range: [-7, 7, -7, 7], items: [{ k: 'line', m: m1, b: y0 - m1 * x0 }, { k: 'line', m: m2, b: y0 - m2 * x0 }] }; q = 'ما حل نظام المعادلتين الممثل بالمستقيمين في الرسم؟ (س ، ص)'; const set = [pair(x0, y0)]; [pair(y0, x0), pair(-x0, y0), pair(x0, -y0), pair(-x0, -y0), pair(x0 + 1, y0)].forEach((z) => { if (set.length < 4 && !set.includes(z)) set.push(z); }); const o = shuffle(set); opts = o; ans = o.indexOf(pair(x0, y0));
+    g = { type: 'plane', range: mMax5() ? [-5, 5, -5, 5] : [-7, 7, -7, 7], items: [{ k: 'line', m: m1, b: y0 - m1 * x0 }, { k: 'line', m: m2, b: y0 - m2 * x0 }] }; q = 'ما حل نظام المعادلتين الممثل بالمستقيمين في الرسم؟ (س ، ص)'; const set = [pair(x0, y0)]; [pair(y0, x0), pair(-x0, y0), pair(x0, -y0), pair(-x0, -y0), pair(x0 + 1, y0)].forEach((z) => { if (set.length < 4 && !set.includes(z)) set.push(z); }); const o = shuffle(set); opts = o; ans = o.indexOf(pair(x0, y0));
   } else if (kind === 'mpar') {
-    let r1 = rnd(-3, 3); let r2 = rnd(-3, 3); while (r1 === r2 || r1 + r2 === 0) { r1 = rnd(-3, 3); r2 = rnd(-3, 3); } const lo = Math.min(r1, r2); const hi = Math.max(r1, r2); g = { type: 'plane', range: [-6, 6, -9, 5], items: [{ k: 'parab', a: 1, b: -(r1 + r2), c: r1 * r2 }] };
+    let r1 = rnd(-3, 3); let r2 = rnd(-3, 3); while (r1 === r2 || r1 + r2 === 0 || (mMax5() && Math.abs(r1 - r2) > 4)) { r1 = rnd(-3, 3); r2 = rnd(-3, 3); } const lo = Math.min(r1, r2); const hi = Math.max(r1, r2); g = { type: 'plane', range: mMax5() ? [-5, 5, -5, 5] : [-6, 6, -9, 5], items: [{ k: 'parab', a: 1, b: -(r1 + r2), c: r1 * r2 }] };
     q = 'ما حلا المعادلة التربيعية الممثلة بالمنحنى في الرسم (نقطتا تقاطعه مع محور س)؟'; const f = (a, b) => `${sg(a)} ، ${sg(b)}`; const set = [f(lo, hi)]; [f(-hi, -lo), f(-lo, hi), f(lo, -hi), f(lo + 1, hi + 1)].forEach((z) => { if (set.length < 4 && !set.includes(z)) set.push(z); }); const o = shuffle(set); opts = o; ans = o.indexOf(f(lo, hi));
   } else { // mpt
     let x = rnd(-4, 4); let y = rnd(-4, 4); while (!x || !y || x === y) { x = rnd(-4, 4); y = rnd(-4, 4); } g = { type: 'plane', range: [-5, 5, -5, 5], items: [{ k: 'pts', p: [[x, y]] }] }; q = 'ما إحداثيا النقطة المرسومة في المستوى الإحداثي؟'; const set = [pair(x, y)]; [pair(y, x), pair(-x, y), pair(x, -y), pair(-x, -y)].forEach((z) => { if (set.length < 4 && !set.includes(z)) set.push(z); }); const o = shuffle(set); opts = o; ans = o.indexOf(pair(x, y));
