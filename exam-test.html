@@ -1174,7 +1174,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
       <div class="cta"><div class="cta-in">
         <button class="btn go" id="genBtn">إعداد الاختبار</button>
         <button class="btn sec" id="backEdit" hidden style="justify-content:center"><i class="fas fa-pen-to-square"></i> متابعة تحرير الاختبار الحالي</button>
-        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-09.8</div>
+        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-09.9</div>
       </div></div>
       <div class="prog" id="prog"></div>
     </section>
@@ -1511,7 +1511,17 @@ function ambigPrep(it) {
   if (!it || it.kind !== 'mcq' || !Array.isArray(it.options) || it.options.length < 3) return false;
   if (!it.options.every((o) => PREP_PL.has(String(o || '').toLowerCase().trim()))) return false;
   const st = String(it.stem || '').replace(/_+/g, ' ');
-  return st.trim().split(/\s+/).length < 10 && !/[,;]|\b(so|because|but|and|when|while|which|who|where|can't|cannot|from the|than)\b/i.test(st);
+  return st.trim().split(/\s+/).length < 10 && !/[,;]|\b(so|because|but|when|while|which|who|where|can't|cannot|than)\b/i.test(st);
+}
+// إعادة توليد ما بقي غامضاً (حروف جر مكانية) حتى مرتين إضافيتين قبل التعليم بـ ⚠
+async function regenAmbig(list, p, section) {
+  for (let r = 0; r < 2; r++) {
+    const bad = list.map((it, i) => (ambigPrep(list[i]) ? i : -1)).filter((i) => i >= 0);
+    if (!bad.length) break;
+    const specs = bad.map((i) => { const o = list[i]; return { kind: o.kind, unit: o.unit, unitTitle: o.unitTitle, target: o.target, words: o.words }; });
+    try { const res = await callSection(section, specs, {}, p); bad.forEach((i, j) => { const f = section === 'vocab' ? normVocab((res.items || [])[j], specs[j]) : normGrammar((res.items || [])[j], specs[j]); if (f && !f.warn) list[i] = f; }); } catch { break; }
+  }
+  return list;
 }
 async function grammarReview(items, p, mode) {
   try {
@@ -1535,6 +1545,8 @@ async function checkGrammar(list, p, onReview) {
     const ok2 = await grammarReview(fresh, p);
     bad.forEach((i, j) => { list[i] = fresh[j]; if (!ok2[j]) { list[i].warn = true; list[i].why = ambigPrep(list[i]) ? 'تحقّق: قد يصحّ أكثر من خيار (حروف جر مكانية)' : 'تحقّق: قد يختبر قاعدة من خارج المنهج'; } });
   } catch { bad.forEach((i) => { list[i].warn = true; list[i].why = 'تحقّق: قد يختبر قاعدة من خارج المنهج'; }); }
+  await regenAmbig(list, p, 'grammar');
+  list.forEach((it) => { if (ambigPrep(it)) { it.warn = true; it.why = 'تحقّق: قد يصحّ أكثر من خيار (حروف جر مكانية)'; } });
   return list;
 }
 // بعد توليد المفردات: أي خيار من خارج كلمات المنهج يُعاد توليد فقرته مرة، وما بقي يُعلَّم
@@ -1549,6 +1561,7 @@ async function checkVocab(list, p) {
     const r = await callSection('vocab', specs, {}, p);
     bad.forEach((i, j) => { list[i] = normVocab((r.items || [])[j], specs[j]); });
   } catch { /* نُبقي الأصل ونعلّمه */ }
+  await regenAmbig(list, p, 'vocab');
   bad.forEach((i) => { const w = vocabBad(list[i], p.grade); if (w.length) { list[i].warn = true; list[i].why = 'كلمات من خارج المنهج: ' + w.join('، '); } else if (ambigPrep(list[i])) { list[i].warn = true; list[i].why = 'تحقّق: قد يصحّ أكثر من خيار (حروف جر مكانية)'; } });
   return list;
 }
