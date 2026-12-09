@@ -1174,7 +1174,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
       <div class="cta"><div class="cta-in">
         <button class="btn go" id="genBtn">إعداد الاختبار</button>
         <button class="btn sec" id="backEdit" hidden style="justify-content:center"><i class="fas fa-pen-to-square"></i> متابعة تحرير الاختبار الحالي</button>
-        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-09.10</div>
+        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-09.11</div>
       </div></div>
       <div class="prog" id="prog"></div>
     </section>
@@ -1511,6 +1511,9 @@ function ambigPrep(it) {
   if (!it || it.kind !== 'mcq' || !Array.isArray(it.options) || it.options.length < 3) return false;
   if (!it.options.every((o) => PREP_PL.has(String(o || '').toLowerCase().trim()))) return false;
   const st = String(it.stem || '').replace(/_+/g, ' ');
+  const ol = it.options.map((o) => String(o || '').toLowerCase().trim());
+  // «مخفي/hidden» لا يحسم: in وbehind وunder كلها تصلح (القطة في السرير أو خلفه أو تحته)
+  if (/\b(hidden|hiding|hides?|can'?t see|cannot see|not see)\b/i.test(st) && ol.filter((o) => ['in', 'inside', 'behind', 'under', 'below', 'beside', 'next to'].includes(o)).length >= 2) return true;
   return st.trim().split(/\s+/).length < 10 && !/[,;]|\b(so|because|but|when|while|which|who|where|can't|cannot|than)\b/i.test(st);
 }
 // إعادة توليد ما بقي غامضاً (حروف جر مكانية) حتى مرتين إضافيتين قبل التعليم بـ ⚠
