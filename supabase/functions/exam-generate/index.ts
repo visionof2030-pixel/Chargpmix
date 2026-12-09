@@ -135,11 +135,20 @@ Allowed grammar points (the ONLY grammar this exam may test): ${txt(ctx.allowed,
 - Be very careful: the item must test ONLY its target point. The sentence may contain any simple everyday words, but answering must never depend on a grammar rule outside the allowed points, and never invent a rule.
 - Grammar items test GRAMMAR only: all options must be forms/variants of the same grammar point (e.g. big / bigger / biggest; is / are / am; who / which / where) — never vocabulary words with different meanings. Exactly one option is grammatically correct in the sentence.
 - kind "mcq": a sentence with ONE blank "____" and ${no} options (all the same word class / verb forms of the same verb).
+- SINGLE-ANSWER RULE (critical): before you output a multiple-choice item, PLUG EACH OPTION into the blank one by one. Exactly ONE option may make a correct, logical sentence. For prepositions / places / positions (in, on, under, near, next to, behind, between, across from, far from, in front of…) several options usually fit a bare sentence, so you MUST put a clear clue in the sentence that rules out every other option (e.g. "The cat is ____ the bed, so you can't see it." / "The park is ____ the school; it is on the other side of the street."), or choose distractors that are impossible in that sentence. Never output a place/preposition item where two options could both be true.
 - kind "do": a "do as shown" task. Pick the instruction that best fits the target, e.g. "Correct the mistake", "Rearrange", "Make a Yes/No question", "Make a question", "Change into negative", "Change into passive", "Join using who/which", "Use the correct form of the verb". For "Rearrange" give the words separated by " – ". For "Correct the mistake" the sentence must contain exactly one error in the target point.
 ${lines}
 Return valid JSON: {"items":[ ...one object per line above, in order... ]}
 Object for kind "mcq": {"kind":"mcq","stem":"...","options":${oj},"answer":"<exact option>"}
 Object for kind "do": {"kind":"do","sentence":"...","instruction":"...","answer":"<the full correct answer>"}`;
+  }
+  if (section === "grammar_review" && ctx.mode === "vocab") {
+    const its = Array.isArray(ctx.review) ? (ctx.review as unknown[]).slice(0, 20).map((x) => txt(x, 400)) : [];
+    return `You are a strict checker for a Saudi school English exam vocabulary item (Super Goal / Top Goal series).
+For EACH numbered multiple-choice item below, do this test: plug EVERY option into the blank, one at a time, and decide whether the resulting sentence is correct and logical.
+Set "ok": true ONLY if EXACTLY ONE option makes a correct, logical sentence and it is the marked answer. Set "ok": false if two or more options could be true (typical with place words / prepositions such as on, under, in, near, next to, across from, far from, behind) or if the marked answer is wrong.
+${its.map((x, i) => `${i + 1}. ${x}`).join("\n")}
+Return valid JSON: {"items":[{"ok":true,"why":""}, ...one per item, in order...]} — "why" names the two options that both fit when ok is false.`;
   }
   if (section === "grammar_review") {
     const its = Array.isArray(ctx.review) ? (ctx.review as unknown[]).slice(0, 20).map((x) => txt(x, 400)) : [];
@@ -148,7 +157,7 @@ Allowed grammar points (the ONLY grammar the exam may test): ${txt(ctx.allowed, 
 For EACH numbered item below (it shows its intended target point), decide "ok": true ONLY if ALL are true:
 1) it tests exactly its target point, and that point is in the allowed list;
 2) answering it does not require any grammar rule outside the allowed list, and no new/invented rule is used;
-3) for multiple choice: the options are forms/variants of the same grammar point (not different vocabulary), exactly ONE option is correct, and the marked answer is that correct option;
+3) for multiple choice: the options are forms/variants of the same grammar point (not different vocabulary), and the marked answer is that correct option. Plug EACH option into the blank one by one: if two or more options make a correct, logical sentence (typical with prepositions of place such as in / on / under / near / next to / behind, when the sentence has no clue that rules the others out), set ok to false;
 4) for "do as shown": the instruction fits the target point and the given answer is correct;
 5) the English is natural and correct.
 Ordinary everyday words in the sentence are fine — judge the GRAMMAR only.
@@ -160,6 +169,7 @@ Return valid JSON: {"items":[{"ok":true,"why":""}, ...one per item, in order]} �
 Write one vocabulary item for EACH line below, in the same order, testing the given target word (a word from that unit).
 STRICT CURRICULUM VOCABULARY: every option, distractor and odd-one-out word MUST be taken ONLY from the unit words given on that line or from this word pool of the same book: ${txt(ctx.pool, 2500) || "(unit words only)"}. Never use any English word outside these lists as an option. The correct answer is the target word itself (you may change its form: plural / -ed / -ing).
 - kind "mcq": a sentence with ONE blank "____" where the target word is the answer; ${no} options from the same unit/word class.
+- SINGLE-ANSWER RULE (critical): before you output a multiple-choice item, PLUG EACH OPTION into the blank one by one. Exactly ONE option may make a correct, logical sentence. For prepositions / places / positions (in, on, under, near, next to, behind, between, across from, far from, in front of…) several options usually fit a bare sentence, so you MUST put a clear clue in the sentence that rules out every other option (e.g. "The cat is ____ the bed, so you can't see it." / "The park is ____ the school; it is on the other side of the street."), or choose distractors that are impossible in that sentence. Never output a place/preposition item where two options could both be true.
 - kind "match": give a short simple meaning/definition (max 5 words) or synonym of the target word.
 - kind "picture": just return the word (it must be a concrete, picturable noun or action; if the target is not picturable choose another picturable word from the unit words).
 - kind "odd": 4 words (all from the lists above) where 3 belong to one category from the unit and 1 (the target or another word) is the odd one; give the odd word as answer.

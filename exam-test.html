@@ -1174,7 +1174,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
       <div class="cta"><div class="cta-in">
         <button class="btn go" id="genBtn">إعداد الاختبار</button>
         <button class="btn sec" id="backEdit" hidden style="justify-content:center"><i class="fas fa-pen-to-square"></i> متابعة تحرير الاختبار الحالي</button>
-        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-09.7</div>
+        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-09.8</div>
       </div></div>
       <div class="prog" id="prog"></div>
     </section>
@@ -1505,11 +1505,19 @@ function reviewText(it) {
   if (it.kind === 'do') return `[target: ${it.target}] (do as shown) instruction: ${it.instruction} — sentence: ${it.sentence} — given answer: ${it.answer}`;
   return `[target: ${it.target}] (multiple choice) ${it.stem} — options: ${(it.options || []).join(' | ')} — marked answer: ${(it.options || [])[it.ans] || ''}`;
 }
-async function grammarReview(items, p) {
+// حروف الجر ومفردات المكان: إذا كانت كل الخيارات منها والجملة قصيرة بلا قرينة فأكثر من خيار قد يصح (مثل: The cat is ___ the bed)
+const PREP_PL = new Set(['in', 'on', 'under', 'near', 'next to', 'behind', 'between', 'across from', 'far from', 'in front of', 'beside', 'above', 'below', 'over', 'at', 'opposite', 'around', 'inside', 'outside', 'by', 'across', 'along', 'among', 'close to', 'on the corner of', 'at the corner of', 'next', 'far']);
+function ambigPrep(it) {
+  if (!it || it.kind !== 'mcq' || !Array.isArray(it.options) || it.options.length < 3) return false;
+  if (!it.options.every((o) => PREP_PL.has(String(o || '').toLowerCase().trim()))) return false;
+  const st = String(it.stem || '').replace(/_+/g, ' ');
+  return st.trim().split(/\s+/).length < 10 && !/[,;]|\b(so|because|but|and|when|while|which|who|where|can't|cannot|from the|than)\b/i.test(st);
+}
+async function grammarReview(items, p, mode) {
   try {
     const specs = items.map(({ kind, unit, unitTitle, target }) => ({ kind, unit, unitTitle, target, words: [] }));
-    const r = await callSection('grammar_review', specs, { review: items.map(reviewText) }, p);
-    return items.map((_, i) => { const x = (r.items || [])[i]; return !(x && x.ok === false); });
+    const r = await callSection('grammar_review', specs, { review: items.map(reviewText), ...(mode ? { mode } : {}) }, p);
+    return items.map((it, i) => { const x = (r.items || [])[i]; return !(x && x.ok === false) && !ambigPrep(it); });
   } catch { return items.map(() => true); } // تعذّر الفحص: لا نُسقط الأسئلة
 }
 // بعد توليد القواعد: مراجعة ثانية، وإعادة توليد ما يخرج عن المنهج مرة واحدة، وما بقي يُعلَّم للمراجعة
@@ -1525,20 +1533,23 @@ async function checkGrammar(list, p, onReview) {
     const r = await callSection('grammar', specs, {}, p);
     const fresh = specs.map((s, j) => normGrammar((r.items || [])[j], s));
     const ok2 = await grammarReview(fresh, p);
-    bad.forEach((i, j) => { list[i] = fresh[j]; if (!ok2[j]) { list[i].warn = true; list[i].why = 'تحقّق: قد يختبر قاعدة من خارج المنهج'; } });
+    bad.forEach((i, j) => { list[i] = fresh[j]; if (!ok2[j]) { list[i].warn = true; list[i].why = ambigPrep(list[i]) ? 'تحقّق: قد يصحّ أكثر من خيار (حروف جر مكانية)' : 'تحقّق: قد يختبر قاعدة من خارج المنهج'; } });
   } catch { bad.forEach((i) => { list[i].warn = true; list[i].why = 'تحقّق: قد يختبر قاعدة من خارج المنهج'; }); }
   return list;
 }
 // بعد توليد المفردات: أي خيار من خارج كلمات المنهج يُعاد توليد فقرته مرة، وما بقي يُعلَّم
 async function checkVocab(list, p) {
-  const bad = list.map((it, i) => (vocabBad(it, p.grade).length ? i : -1)).filter((i) => i >= 0);
+  const mi = list.map((it, i) => (it && it.kind === 'mcq' && !it.warn ? i : -1)).filter((i) => i >= 0);
+  const amb = new Set(mi.filter((i) => ambigPrep(list[i])));
+  if (mi.length) { const ok = await grammarReview(mi.map((i) => list[i]), p, 'vocab'); mi.forEach((i, j) => { if (!ok[j]) amb.add(i); }); }
+  const bad = list.map((it, i) => (vocabBad(it, p.grade).length || amb.has(i) ? i : -1)).filter((i) => i >= 0);
   if (!bad.length) return list;
   const specs = bad.map((i) => { const o = list[i]; return { kind: o.kind, unit: o.unit, unitTitle: o.unitTitle, target: o.target, words: o.words }; });
   try {
     const r = await callSection('vocab', specs, {}, p);
     bad.forEach((i, j) => { list[i] = normVocab((r.items || [])[j], specs[j]); });
   } catch { /* نُبقي الأصل ونعلّمه */ }
-  bad.forEach((i) => { const w = vocabBad(list[i], p.grade); if (w.length) { list[i].warn = true; list[i].why = 'كلمات من خارج المنهج: ' + w.join('، '); } });
+  bad.forEach((i) => { const w = vocabBad(list[i], p.grade); if (w.length) { list[i].warn = true; list[i].why = 'كلمات من خارج المنهج: ' + w.join('، '); } else if (ambigPrep(list[i])) { list[i].warn = true; list[i].why = 'تحقّق: قد يصحّ أكثر من خيار (حروف جر مكانية)'; } });
   return list;
 }
 
