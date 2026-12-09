@@ -2128,8 +2128,8 @@ function scntUI() {
   const C = SCS[md]; const T = SC_TOT[md]; const F = scFixOf(md, scFixSel(md)); const esOpts = Object.keys(SC_ES[md]).map(Number).sort((a, b) => b - a);
   $('scTitle').textContent = `(المجموع ${ARD(T)} درجة)`;
   $('scEsRow').hidden = esOpts.length < 2;
-  const sel = $('scEs'); const sig = esOpts.join(',');
-  if (sel.dataset.sig !== sig) { sel.dataset.sig = sig; sel.innerHTML = esOpts.map((v) => `<option value="${v}">${v === 0 ? 'بدون مقالي' : v === 2 ? 'درجتان' : ARD(v) + ' درجات (' + SC_ES[md][v].map((x) => ARD(x[1])).join(' + ') + ')'}</option>`).join(''); }
+  const sel = $('scEs'); const sig = esOpts.join(',') + (C.es === 0 ? 'z' : '');
+  if (sel.dataset.sig !== sig) { sel.dataset.sig = sig; sel.innerHTML = esOpts.filter((v) => v !== 0 || C.es === 0).map((v) => `<option value="${v}">${v === 0 ? 'بدون مقالي' : v === 2 ? 'درجتان' : ARD(v) + ' درجات (' + SC_ES[md][v].map((x) => ARD(x[1])).join(' + ') + ')'}</option>`).join(''); }
   { const slots = SC_ES[md][C.es] || []; const bx = $('scEsTypes'); const cur = SCET[md] || (SCET[md] = []); bx.hidden = !slots.length;
     const OPT = [['compare', 'قارن'], ['explain', 'علّل / فسّر'], ['define', 'عرّف'], ['calc', 'مسألة'], ['analyze', 'حلّل'], ['discuss', 'ناقش']];
     bx.innerHTML = slots.length ? `<div class="muted" style="font-size:12.5px;margin-bottom:4px">نوع كل فقرة مقالية (يمكنك تغييره):</div>` + slots.map(([f, mk], i) => `<div class="mcrow"><span>الفقرة ${ARD(i + 1)} <small class="muted">(${ARD(mk)} ${mk === 1 ? 'درجة' : 'درجات'})</small></span><select data-et="${i}">${OPT.map(([v, t]) => `<option value="${v}"${(SC_PREF[cur[i]] ? cur[i] : f) === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`).join('') : ''; }
