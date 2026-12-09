@@ -1118,7 +1118,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
           <button data-v="pA" hidden><b>نموذج ١ (ابتدائي)</b><small>توصيل، تعبير بكلمات مساعدة، ترتيب وأضداد، صور وجمل</small></button>
           <button data-v="pB" hidden><b>نموذج ٢ (ابتدائي)</b><small>توصيل، إكمال فقرة، صور وجمل ونص قصير، تعريفات</small></button>
           <button data-v="pW" hidden><b>أوراق عمل (أول وثاني ابتدائي)</b><small>ورقة لكل وحدة: مهارات متنوعة وجدول تقييم لكل مهارة</small></button>
-          <button data-v="pC" hidden><b>نموذج الثالث إلى السادس</b><small>ورقة واحدة: توصيل ٨، كتابة ٧، قراءة ٥، قواعد ٧، مفردات ٨، إملاء ٥</small></button>
+          <button data-v="pC" hidden><b>نموذج الثالث إلى السادس</b><small>ورقة واحدة: توصيل ٧، كتابة ٧، قراءة ٧، قواعد ٧، مفردات ٧، إملاء ٥</small></button>
           <button data-v="auto"><b>قالب التصحيح الآلي</b><small>جداول A/B/C وصح وخطأ تُصحَّح آلياً</small></button>
           <button data-v="autoL"><b>قالب التصحيح الآلي — كليشة كبيرة</b><small>الأسئلة نفسها، برأس عربي كبير وجدول درجات لكل سؤال وتعليمات للطالب</small></button>
         </div>
@@ -1169,7 +1169,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
       <div class="cta"><div class="cta-in">
         <button class="btn go" id="genBtn">إعداد الاختبار</button>
         <button class="btn sec" id="backEdit" hidden style="justify-content:center"><i class="fas fa-pen-to-square"></i> متابعة تحرير الاختبار الحالي</button>
-        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-08.5</div>
+        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-09.1</div>
       </div></div>
       <div class="prog" id="prog"></div>
     </section>
@@ -4245,12 +4245,12 @@ function buildBlueprintPE(units, p, exclude) {
     return a;
   };
   const grammar = [...roundRobin(units, (u) => u.grammar, 7).map((s) => ({ ...s, kind: 'mcq' })), ...(A ? roundRobin(units, (u) => u.grammar, 2).map((s) => ({ ...s, kind: 'do' })) : [])];
-  const nQA = PC ? 8 : 7;
-  const vocab = [...pick(PC ? 8 : A ? 7 : 5).map((s) => ({ ...s, kind: 'picture' })), ...(A ? [] : pick(2).map((s) => ({ ...s, kind: 'match' })))];
+  const nQA = 7; // رسمي: ٧
+  const vocab = [...pick(A ? 7 : 5).map((s) => ({ ...s, kind: 'picture' })), ...(A ? [] : pick(2).map((s) => ({ ...s, kind: 'match' })))];
   const spelling = pick(A ? 5 : 10, (w) => /^[a-z]{3,10}$/i.test(w)).map((s) => ({ ...s, kind: 'spell' }));
   const qa = roundRobin(units, (u) => [`a simple question about the theme of Unit ${u.u} "${u.title}" (e.g. favourite things, jobs, family, food, hobbies)`], nQA).map((s) => ({ ...s, kind: 'qa' }));
-  const ps = pick(PC ? 2 : A ? 4 : 5).map((s) => ({ ...s, kind: 'picsent' }));
-  const pf = A ? pick(3).map((s) => ({ ...s, kind: 'picfill' })) : [];
+  const ps = pick(PC ? 3 : A ? 4 : 5).map((s) => ({ ...s, kind: 'picsent' }));
+  const pf = A ? pick(PC ? 4 : 3).map((s) => ({ ...s, kind: 'picfill' })) : [];
   const u0 = units[0];
   const opp = A && !PC ? [1, 2].map((k) => ({ kind: 'opp', unit: u0.u, unitTitle: u0.title, target: k === 1 ? 'a common everyday adjective (feelings or size) and its opposite' : 'a different common adjective (from the units if possible) and its opposite', words: shuffle(u0.vocab) })) : [];
   const tu = shuffle(units)[0];
@@ -4398,12 +4398,12 @@ function pePicTile(sec, i, path, it, extra) {
 }
 function peEditor() {
   if (EXAM.meta.tmpl === 'pW') return wsEditor();
-  const E = EXAM; const PC = E.meta.tmpl === 'pC'; const A = E.meta.tmpl === 'pA' || PC; const MK = PC ? [8, 7, 5, 7, 8, 5] : PE_MK; const P = E.prim || { qa: [], ps: [], pf: [], opp: [], text: null };
+  const E = EXAM; const PC = E.meta.tmpl === 'pC'; const A = E.meta.tmpl === 'pA' || PC; const MK = PC ? PC_MK : PE_MK; const P = E.prim || { qa: [], ps: [], pf: [], opp: [], text: null };
   peOrders(E);
   const none = '<div class="muted">لم يُولَّد — اضغط «↻ القسم».</div>';
   let h = '';
   // ١ الأسئلة العامة
-  let q1 = P.qa.length ? `<div class="sub">توصيل السؤال بإجابته (تُخلط الإجابات تلقائياً في الورقة${PC ? '، وتُرقَّم A–H' : ''})</div>` : none;
+  let q1 = P.qa.length ? `<div class="sub">توصيل السؤال بإجابته (تُخلط الإجابات تلقائياً في الورقة${PC ? '، وتُرقَّم A–G' : ''})</div>` : none;
   P.qa.forEach((it, i) => { q1 += `<div class="it${it.warn ? ' warn' : ''}" data-sec="prim" data-i="${i}"><div class="it-h">${tagOf(it)}${rbtn('prim', i)}</div><div class="two"><div>${inp(`prim.qa.${i}.q`, it.q, 'Question')}</div><div>${inp(`prim.qa.${i}.a`, it.a, 'Answer')}</div></div></div>`; });
   h += secCard('prim', 'السؤال الأول — General Questions', MK[0], q1);
   // ٢ التعبير الموجّه
@@ -4577,9 +4577,9 @@ function primEnBody(ka) {
   return h;
 }
 // ---------- نموذج الصفوف الثالث إلى السادس الابتدائي (pC): ورقة واحدة بلا غلاف ----------
-// I أسئلة عامة ٨ · II كتابة موجّهة ٧ (فقرة ٥ + ترتيب ٢) · III قراءة جمل قصيرة ٥ (صور ٢ + إكمال ٣) · IV قواعد ٧ · V مفردات ٨ · VI إملاء ٥
+// I أسئلة عامة ٧ · II كتابة موجّهة ٧ (فقرة ٥ + ترتيب ٢) · III قراءة جمل قصيرة ٧ (صور ٣ + إكمال ٤) · IV قواعد ٧ · V مفردات ٧ · VI إملاء ٥
 const PC_QS = ['General Questions', 'Controlled Writing', 'Reading Short Sentences', 'Grammar', 'Vocabulary', 'Orthography (Spelling)'];
-const PC_MK = [8, 7, 5, 7, 8, 5];
+const PC_MK = [7, 7, 7, 7, 7, 5]; // مطابق لجدول توزيع الدرجات الرسمي (المرحلة الابتدائية)
 const PC_L = 'ABCDEFGHIJ';
 const pcTime = (m) => { const t = String(m.time || '').trim(); return !t || /ساعة ونصف/.test(t) ? '1.5 hours' : t; };
 const pcYear = (m) => { const y = peYear(m); return /^14\d\d$/.test(y) ? `${y} AH` : y || '……'; };
