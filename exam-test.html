@@ -1174,7 +1174,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
       <div class="cta"><div class="cta-in">
         <button class="btn go" id="genBtn">إعداد الاختبار</button>
         <button class="btn sec" id="backEdit" hidden style="justify-content:center"><i class="fas fa-pen-to-square"></i> متابعة تحرير الاختبار الحالي</button>
-        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-09.9</div>
+        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-09.10</div>
       </div></div>
       <div class="prog" id="prog"></div>
     </section>
@@ -2563,13 +2563,13 @@ function buildBlueprint(units, p, exclude) {
   const kinds = per ? (perPic ? [...Array(Math.ceil(enPer(p).v / 2)).fill('picture'), ...Array(enPer(p).v - Math.ceil(enPer(p).v / 2)).fill('mcq')] : Array(enPer(p).v).fill(wsgP ? 'picture' : 'mcq')) : auto ? Array(cust ? +p.ev : 9).fill('picture') : [...Array(4).fill('mcq'), ...Array(4).fill('match'), ...Array(6).fill('picture'), ...Array(4).fill('odd')];
   let nPic = kinds.filter((k) => k === 'picture').length;
   // الأولوية لكلمات لها صورة في المكتبة، ثم بقية الكلمات المحسوسة
-  let pw = rr(units, (u) => u.vocab.filter((w) => libImg(w)), nPic);
+  PIC_GRADE = p.grade; let pw = rr(units, (u) => u.vocab.filter((w) => picW(w)), nPic);
   if (pw.length < nPic) pw = pw.concat(roundRobin(units, (u) => u.vocab.filter((w) => PICTURABLE.has(w.toLowerCase())), nPic - pw.length, used));
   if (pw.length < nPic) { // وحدات قليلة الكلمات المحسوسة: نكمل من كل وحدات الكتاب
     const all = C[p.grade].units; pw = pw.concat(roundRobin(all, (u) => u.vocab.filter((w) => PICTURABLE.has(w.toLowerCase())), nPic - pw.length, used));
   }
   if (perPic) { // كلمات لها صورة فعلية في المكتبة فقط؛ وما لا يتوفر له صورة يصير سؤال اختيار عادياً
-    pw = pw.filter((w) => libImg(w.target)); if (pw.length < nPic) pw = pw.concat(roundRobin(C[p.grade].units, (u) => u.vocab.filter((w) => libImg(w)), nPic - pw.length, used));
+    pw = pw.filter((w) => picW(w.target)); if (pw.length < nPic) pw = pw.concat(roundRobin(C[p.grade].units, (u) => u.vocab.filter((w) => picW(w)), nPic - pw.length, used));
     pw = pw.filter((w) => libImg(w.target)).slice(0, nPic);
     for (let i = kinds.length - 1; i >= 0 && nPic > pw.length; i--) if (kinds[i] === 'picture') { kinds[i] = 'mcq'; nPic--; }
   }
@@ -4255,14 +4255,19 @@ const PE_MK = [7, 7, 7, 7, 7, 5];
 const peItems = (f) => [...wsImgsOf(f), ...(f.vocab || []), ...(f.spelling || []), ...((f.prim && f.prim.ps) || []), ...((f.prim && f.prim.pf) || [])];
 
 // كلمات الصور: الأولوية لما له صورة في المكتبة، ثم المحسوس، ثم بقية الكلمات
+// صفات مجرّدة (small/big/tall…): صورتها رمزية (فأر للصغير مثلاً) فلا تصلح لسؤال «اكتب الكلمة تحت الصورة» عدا كتب We Can
+const PIC_ABS = new Set(['small', 'big', 'tall', 'short', 'long', 'sad', 'happy', 'hot', 'cold', 'quiet', 'noisy', 'strong', 'weak', 'new', 'old', 'fast', 'slow', 'heavy', 'light', 'clean', 'dirty', 'large', 'little', 'young', 'full', 'empty']);
+let PIC_GRADE = '';
+const picW = (w) => !!libImg(w) && (/^wc/.test(PIC_GRADE) || !PIC_ABS.has(String(w).toLowerCase()));
 function pePickWords(units, n, used, filt) {
   const ok = (w) => !used.has(w.toLowerCase()) && (!filt || filt(w));
-  const tiers = [(w) => !!libImg(w), (w) => PICTURABLE.has(w.toLowerCase()), () => true];
+  const tiers = [picW, (w) => PICTURABLE.has(w.toLowerCase()), () => true];
   let out = [];
   for (const t of tiers) { if (out.length >= n) break; out = out.concat(roundRobin(units, (u) => u.vocab.filter((w) => ok(w) && t(w)), n - out.length, used)); }
   return out;
 }
 function buildBlueprintPE(units, p, exclude) {
+  PIC_GRADE = p.grade;
   const PC = p.tmpl === 'pC'; const A = p.tmpl === 'pA' || PC;
   const used = new Set((exclude || []).map((x) => String(x).toLowerCase()));
   const recent = recentWords(p.grade);
