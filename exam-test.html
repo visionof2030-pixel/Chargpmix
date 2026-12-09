@@ -1098,6 +1098,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
           <div class="seg big" id="stmpl"><button data-v="auto" class="on"><b>المتوسط — التصحيح الآلي</b><small>اختيار ١٥ (يُظلَّل) · صح وخطأ ١٠ · توصيل ٥ ومصطلحات ٥ · قارن وعلّل ومسألة ٥</small></button><button data-v="ac"><b>نموذج التصحيح الآلي</b><small>اختيار ٢٠ · صح وخطأ ١٠ · مزاوجة ٦ · مقالي ٤ — بورقة إجابة تُظلَّل، وبتنسيق مضغوط</small></button><button data-v="guide"><b>وفق دليل الوزارة (٤ × ١٠)</b><small>اختيار ١٠ · توصيل ومصطلحات ١٠ · فسّر وقارن وعرّف ١٠ · مسألة وتجربة وتصنيف وترتيب ١٠</small></button><button data-v="prim" hidden><b>القالب الابتدائي (٣ أسئلة)</b><small>اختيار ١٥ · صح وخطأ ١٠ وتوصيل ٥ · مصطلحات ٦ وتصنيف ٤</small></button></div>
           <label class="switch" id="stfBox" style="margin-top:8px"><input type="checkbox" id="stf"><span class="tg"></span><span>صح وخطأ بدل المصطلحات في السؤال الثاني (يوصي الدليل بتقليله)</span></label>
           <label class="switch" style="margin-top:6px"><input type="checkbox" id="sdiag" checked><span class="tg"></span><span>سؤال «اكتب البيانات على الرسم» بدل المصطلحات (إن توفر رسم لأحد الفصول المختارة)</span></label>
+          <label class="switch" style="margin-top:6px"><input type="checkbox" id="snoess"><span class="tg"></span><span>بدون مقالي (تُحذف الأسئلة المقالية وتُوزَّع درجاتها على الاختيار وصح وخطأ)</span></label>
           <label class="switch" style="margin-top:6px"><input type="checkbox" id="spic" checked><span class="tg"></span><span>صور في بعض أسئلة الاختيار من متعدد</span></label>
           <div id="scnt" hidden style="margin-top:14px"><div class="lbl2">توزيع الأسئلة <small class="muted" id="scTitle"></small></div>
             <div class="mcrow"><span>اختيار من متعدد <small class="muted">(درجة الفقرة)</small></span><span class="mcst"><button type="button" data-k="mc" data-d="-1">−</button><b id="scV_mc">6</b><button type="button" data-k="mc" data-d="1">+</button><select data-wt="mc" title="درجة الفقرة" style="margin-inline-start:8px"><option value="0.5">½</option><option value="1" selected>١</option><option value="2">٢</option></select></span></div>
@@ -1106,7 +1107,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
             <div id="scEsTypes" hidden style="margin-top:6px"></div>
             <div class="muted" id="scFix" style="font-size:12.5px;margin-top:6px"></div>
             <div id="scFixRow" class="mcrow" hidden><span>الجزء الثابت</span><select id="scFixSel"></select></div>
-            <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13.5px;cursor:pointer"><input type="checkbox" id="scNoCmp"> <span>حذف المقارنة (تُحذف أسئلة «قارن» نهائيًا وتُوزَّع درجاتها)</span></label>
+            <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13.5px;cursor:pointer"><input type="checkbox" id="scNoCmp"> <span>حذف المقارنة (يُحذف سؤال التوصيل «العمود أ / العمود ب» وفقرات «قارن» وتُوزَّع درجاتها)</span></label>
             <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:6px;font-size:13.5px;cursor:pointer"><input type="checkbox" id="scNoBlank"> <span>حذف الفراغات (تُلغى أسئلة «أكمل الفراغ» كاملةً وتُوزَّع درجاتها)</span></label>
             <div id="scSum" class="mcsum"></div>
             <button type="button" class="btn sec" id="scReset" style="margin-top:8px"><i class="fas fa-rotate-left"></i> إعادة ضبط التوزيع</button>
@@ -1173,7 +1174,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
       <div class="cta"><div class="cta-in">
         <button class="btn go" id="genBtn">إعداد الاختبار</button>
         <button class="btn sec" id="backEdit" hidden style="justify-content:center"><i class="fas fa-pen-to-square"></i> متابعة تحرير الاختبار الحالي</button>
-        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-09.6</div>
+        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-09.7</div>
       </div></div>
       <div class="prog" id="prog"></div>
     </section>
@@ -1873,7 +1874,7 @@ function prefs() {
     diff: document.querySelector('#diff .on')?.dataset.v || 'medium', cmode: document.querySelector('#cmode .on')?.dataset.v || 'guided',
     tmpl: ((v) => (v === 'autoL' ? 'auto' : v))(document.querySelector('#tmpl .on')?.dataset.v || 'ministry'), bigHead: document.querySelector('#tmpl .on')?.dataset.v === 'autoL', gcount: +(document.querySelector('#gcount .on')?.dataset.v || 9),
     forms: ['A', ...['B', 'C', 'D'].filter((l) => $('f' + l)?.checked)], twoForms: !!$('fB')?.checked, gender: document.querySelector('#gender .on')?.dataset.v || 'm', gman: !!($('gender') && $('gender').dataset.man === '1'),
-    period: document.querySelector('#ptype .on')?.dataset.v || '', wk: document.querySelector('#pkind .on')?.dataset.v || '', lw: document.querySelector('#lw .on')?.dataset.v || '', pics: $('perPics') ? $('perPics').checked : true, lwg: +($('lwG') || {}).value || 5, lwv: +($('lwV') || {}).value || 0, lws: +($('lwS') || {}).value || 0, ep: { ...EPcur() }, ptot: document.querySelector('#ptot .on')?.dataset.v === '10' ? 10 : 20, phalf: document.querySelector('#phalf .on')?.dataset.v === 'm' ? 'm' : 'q', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), acm: ACS[acKeyDom()] ? { ...ACS[acKeyDom()] } : null, acw: ACW[acKeyDom()] ? { ...ACW[acKeyDom()] } : null, eg: ECS.g, es: ECS.s, ev: ECS.v, er: ECS.r, ew: ECS.w ? 1 : 0, ewt: { ...ECS.wt }, alsk: arSkipNow(), mmc: MCcur().mc, mtf: MCcur().tf, mess: MCcur().es, mwt: { ...MCWcur() }, smc: SCcur().mc, swt: { ...SCWcur() }, sset: [...(SCET[scMode()] || [])], stf2: SCcur().tf, ses: SCcur().es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sfix: scFixSel(scMode()), snocmp: !!($('scNoCmp') && $('scNoCmp').checked), snoblank: !!($('scNoBlank') && $('scNoBlank').checked), sdiag: scPerOn() ? $('perPics').checked : (!$('sdiag') || $('sdiag').checked), spic: scPerOn() ? $('perPics').checked : (!$('spic') || $('spic').checked), model: document.querySelector('#amodel .on')?.dataset.v || 'A',
+    period: document.querySelector('#ptype .on')?.dataset.v || '', wk: document.querySelector('#pkind .on')?.dataset.v || '', lw: document.querySelector('#lw .on')?.dataset.v || '', pics: $('perPics') ? $('perPics').checked : true, lwg: +($('lwG') || {}).value || 5, lwv: +($('lwV') || {}).value || 0, lws: +($('lwS') || {}).value || 0, ep: { ...EPcur() }, ptot: document.querySelector('#ptot .on')?.dataset.v === '10' ? 10 : 20, phalf: document.querySelector('#phalf .on')?.dataset.v === 'm' ? 'm' : 'q', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), acm: ACS[acKeyDom()] ? { ...ACS[acKeyDom()] } : null, acw: ACW[acKeyDom()] ? { ...ACW[acKeyDom()] } : null, eg: ECS.g, es: ECS.s, ev: ECS.v, er: ECS.r, ew: ECS.w ? 1 : 0, ewt: { ...ECS.wt }, alsk: arSkipNow(), mmc: MCcur().mc, mtf: MCcur().tf, mess: MCcur().es, mwt: { ...MCWcur() }, smc: SCcur().mc, swt: { ...SCWcur() }, sset: [...(SCET[scMode()] || [])], stf2: SCcur().tf, ses: SCcur().es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sfix: scFixSel(scMode()), snoess: !!($('snoess') && $('snoess').checked), snocmp: !!($('scNoCmp') && $('scNoCmp').checked), snoblank: !!($('scNoBlank') && $('scNoBlank').checked), sdiag: scPerOn() ? $('perPics').checked : (!$('sdiag') || $('sdiag').checked), spic: scPerOn() ? $('perPics').checked : (!$('spic') || $('spic').checked), model: document.querySelector('#amodel .on')?.dataset.v || 'A',
   };
 }
 function termUnits(g, t) { const b = C[g]; const r = b.terms[t] || b.terms[1]; const [a, z] = r; return b.units.filter((u) => u.u >= a && u.u <= z); }
@@ -2354,7 +2355,7 @@ function initUI() {
   $('sgrade').onchange = () => { savePrefs(); subjUI(); };
   if (sp.stmpl) document.querySelectorAll('#stmpl button').forEach((b) => b.classList.toggle('on', b.dataset.v === sp.stmpl));
   $('stf').checked = !!sp.stf; $('stf').onchange = savePrefs;
-  $('sdiag').checked = sp.sdiag !== false; $('sdiag').onchange = savePrefs; $('spic').checked = sp.spic !== false; $('spic').onchange = savePrefs;
+  $('sdiag').checked = sp.sdiag !== false; $('sdiag').onchange = savePrefs; $('spic').checked = sp.spic !== false; $('spic').onchange = savePrefs; $('snoess').checked = !!sp.snoess; $('snoess').onchange = savePrefs;
   $('stmpl').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('stmpl').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); savePrefs(); subjUI(); });
   if (sp.model) document.querySelectorAll('#amodel button').forEach((b) => b.classList.toggle('on', b.dataset.v === sp.model));
   $('amodel').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('amodel').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); if (b.dataset.v === 'C' && !coverOn()) { CV.sel = 'b2'; saveCV(); covUI(); } savePrefs(); });
@@ -6128,17 +6129,20 @@ function scLayout0(p, chs) {
 }
 function scLayout(p, chs) {
   let L = scLayout0(p, chs);
-  if (p.snocmp || p.snoblank) {
-    let Rc = 0; let Rb = 0; const ess = []; let mcqPart = null;
+  if (p.snocmp || p.snoblank || p.snoess) {
+    let Rc = 0; let Rb = 0; let Rm = 0; let Re = 0; const ess = []; let mcqPart = null; let tfPart = null; const sm = (a) => a.reduce((x, it) => x + it.mk, 0);
     L = L.map((q) => ({ ...q, skill: p.snoblank ? q.skill.replace(/\s*·\s*المصطلحات( العلمية)?|المصطلحات( العلمية)?\s*·\s*/g, '') : q.skill, parts: q.parts.map((pt) => {
-      if (p.snoblank && pt.kind === 'term') { Rb += pt.items.reduce((a, it) => a + it.mk, 0); return null; }
-      if (p.snocmp && pt.kind === 'essay') { const keep = pt.items.filter((it) => it.form !== 'compare'); Rc += pt.items.reduce((a, it) => a + it.mk, 0) - keep.reduce((a, it) => a + it.mk, 0); return { ...pt, items: keep.map((it) => ({ ...it })) }; }
+      if (p.snoblank && pt.kind === 'term') { Rb += sm(pt.items); return null; }
+      if (p.snocmp && pt.kind === 'match') { Rm += sm(pt.items); return null; }
+      if (p.snoess && pt.kind === 'essay') { Re += sm(pt.items); return null; }
+      if (p.snocmp && pt.kind === 'essay') { const keep = pt.items.filter((it) => it.form !== 'compare'); Rc += sm(pt.items) - sm(keep); return { ...pt, items: keep.map((it) => ({ ...it })) }; }
       return pt;
     }).filter((pt) => pt && pt.items.length) })).filter((q) => q.parts.length);
-    L.forEach((q) => q.parts.forEach((pt) => { if (pt.kind === 'essay') pt.items.forEach((it) => ess.push(it)); if (pt.kind === 'mcq' && !mcqPart) mcqPart = pt; }));
-    const toMcq = (R) => { if (R <= 0) return; if (!mcqPart) return; const u = mcqPart.items[0] ? mcqPart.items[0].mk : 1; for (let k = 0; k < Math.ceil(R / u - 1e-9); k++) mcqPart.items.push({ ...mcqPart.items[0], mk: u }); };
-    if (Rc > 0) { if (ess.length) { let i = 0; while (Rc > 1e-9) { const d = Math.min(1, Rc); ess[i % ess.length].mk += d; Rc -= d; i++; } } else toMcq(Rc); }
-    toMcq(Rb);
+    L.forEach((q) => q.parts.forEach((pt) => { if (pt.kind === 'essay') pt.items.forEach((it) => ess.push(it)); if (pt.kind === 'mcq' && !mcqPart) mcqPart = pt; if (pt.kind === 'tf' && !tfPart) tfPart = pt; }));
+    const addTo = (part, R) => { if (R <= 0 || !part) return false; const u = part.items[0] ? part.items[0].mk : 1; for (let k = 0; k < Math.ceil(R / u - 1e-9); k++) part.items.push({ ...part.items[0], mk: u }); return true; };
+    if (Rc > 0) { if (ess.length) { let i = 0; while (Rc > 1e-9) { const d = Math.min(1, Rc); ess[i % ess.length].mk += d; Rc -= d; i++; } } else Rb += Rc; }
+    if (Re > 0) { const tfR = tfPart ? Math.floor(Re / 2) : 0; if (tfR) addTo(tfPart, tfR); Rb += Re - (tfR || 0); }
+    addTo(mcqPart, Rb + Rm);
   }
   return isScCnt(p) ? L.filter((q) => q.parts.some((pt) => pt.items.length)).map((q) => ({ ...q, parts: q.parts.filter((pt) => pt.items.length) })) : L; }
 const SC_CALC_RE = /حساب|احسب|رياضي|قانون|الكثافة|الضغط|السرعة|التسارع|القوة|الشغل|القدرة|الطاقة الحركية|الزخم|الجهد|التيار|المقاومة/;
