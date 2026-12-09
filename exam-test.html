@@ -1106,8 +1106,8 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
             <div id="scEsTypes" hidden style="margin-top:6px"></div>
             <div class="muted" id="scFix" style="font-size:12.5px;margin-top:6px"></div>
             <div id="scFixRow" class="mcrow" hidden><span>الجزء الثابت</span><select id="scFixSel"></select></div>
-            <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13.5px;cursor:pointer"><input type="checkbox" id="scNoCmp"> <span>حذف المقارنة (تُستبدل أسئلة «قارن» بسؤال «علّل»)</span></label>
-            <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:6px;font-size:13.5px;cursor:pointer"><input type="checkbox" id="scNoBlank"> <span>حذف الفراغات (تُحوَّل أسئلة «أكمل الفراغ بالمصطلح» إلى اختيار من متعدد بالدرجات نفسها)</span></label>
+            <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13.5px;cursor:pointer"><input type="checkbox" id="scNoCmp"> <span>حذف المقارنة (تُحذف أسئلة «قارن» نهائيًا وتُوزَّع درجاتها)</span></label>
+            <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:6px;font-size:13.5px;cursor:pointer"><input type="checkbox" id="scNoBlank"> <span>حذف الفراغات (تُلغى أسئلة «أكمل الفراغ» كاملةً وتُوزَّع درجاتها)</span></label>
             <div id="scSum" class="mcsum"></div>
             <button type="button" class="btn sec" id="scReset" style="margin-top:8px"><i class="fas fa-rotate-left"></i> إعادة ضبط التوزيع</button>
             <button type="button" class="btn sec" id="scPv" style="margin-top:8px"><i class="fas fa-file-lines"></i> معاينة شكل الورقة</button>
@@ -1173,7 +1173,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
       <div class="cta"><div class="cta-in">
         <button class="btn go" id="genBtn">إعداد الاختبار</button>
         <button class="btn sec" id="backEdit" hidden style="justify-content:center"><i class="fas fa-pen-to-square"></i> متابعة تحرير الاختبار الحالي</button>
-        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-09.5</div>
+        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-09.6</div>
       </div></div>
       <div class="prog" id="prog"></div>
     </section>
@@ -6128,11 +6128,18 @@ function scLayout0(p, chs) {
 }
 function scLayout(p, chs) {
   let L = scLayout0(p, chs);
-  if (p.snocmp || p.snoblank) L = L.map((q) => ({ ...q, skill: p.snoblank ? q.skill.replace(/المصطلحات( العلمية)?/g, 'اختيار من متعدد') : q.skill, parts: q.parts.map((pt) => {
-    if (p.snoblank && pt.kind === 'term') return { kind: 'mcq', head: 'اختر الإجابة الصحيحة فيما يلي:', nopts: scPrimG(p.sgrade) ? 3 : 4, items: pt.items.map((it) => ({ ...it, kind: 'mcq' })) };
-    if (p.snocmp && pt.kind === 'essay') return { ...pt, items: pt.items.map((it) => (it.form === 'compare' ? { ...it, form: 'explain', pref: ['س', 'ت'] } : it)) };
-    return pt;
-  }) }));
+  if (p.snocmp || p.snoblank) {
+    let Rc = 0; let Rb = 0; const ess = []; let mcqPart = null;
+    L = L.map((q) => ({ ...q, skill: p.snoblank ? q.skill.replace(/\s*·\s*المصطلحات( العلمية)?|المصطلحات( العلمية)?\s*·\s*/g, '') : q.skill, parts: q.parts.map((pt) => {
+      if (p.snoblank && pt.kind === 'term') { Rb += pt.items.reduce((a, it) => a + it.mk, 0); return null; }
+      if (p.snocmp && pt.kind === 'essay') { const keep = pt.items.filter((it) => it.form !== 'compare'); Rc += pt.items.reduce((a, it) => a + it.mk, 0) - keep.reduce((a, it) => a + it.mk, 0); return { ...pt, items: keep.map((it) => ({ ...it })) }; }
+      return pt;
+    }).filter((pt) => pt && pt.items.length) })).filter((q) => q.parts.length);
+    L.forEach((q) => q.parts.forEach((pt) => { if (pt.kind === 'essay') pt.items.forEach((it) => ess.push(it)); if (pt.kind === 'mcq' && !mcqPart) mcqPart = pt; }));
+    const toMcq = (R) => { if (R <= 0) return; if (!mcqPart) return; const u = mcqPart.items[0] ? mcqPart.items[0].mk : 1; for (let k = 0; k < Math.ceil(R / u - 1e-9); k++) mcqPart.items.push({ ...mcqPart.items[0], mk: u }); };
+    if (Rc > 0) { if (ess.length) { let i = 0; while (Rc > 1e-9) { const d = Math.min(1, Rc); ess[i % ess.length].mk += d; Rc -= d; i++; } } else toMcq(Rc); }
+    toMcq(Rb);
+  }
   return isScCnt(p) ? L.filter((q) => q.parts.some((pt) => pt.items.length)).map((q) => ({ ...q, parts: q.parts.filter((pt) => pt.items.length) })) : L; }
 const SC_CALC_RE = /حساب|احسب|رياضي|قانون|الكثافة|الضغط|السرعة|التسارع|القوة|الشغل|القدرة|الطاقة الحركية|الزخم|الجهد|التيار|المقاومة/;
 function scPlan(p, chs) {
