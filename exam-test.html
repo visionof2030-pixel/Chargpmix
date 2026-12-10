@@ -1222,7 +1222,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
       <div class="cta"><div class="cta-in">
         <button class="btn go" id="genBtn">إعداد الاختبار</button>
         <button class="btn sec" id="backEdit" hidden style="justify-content:center"><i class="fas fa-pen-to-square"></i> متابعة تحرير الاختبار الحالي</button>
-        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-10.3</div>
+        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-10.4</div>
       </div></div>
       <div class="prog" id="prog"></div>
     </section>
@@ -1403,8 +1403,17 @@ async function maintCheck() {
   if (manual) {
     try { const { data } = await sb.auth.getSession(); const em = String(data?.session?.user?.email || '').toLowerCase(); if (em === 'ifahadenglish@gmail.com') manual = false; } catch {}
   }
-  if (manual || auto) $('maint').classList.add('on'); else $('maint').classList.remove('on');
+  MAINT_MANUAL = manual;
+  if (manual || auto) { $('maint').classList.add('on'); if (!manual) maintProbe(); } else $('maint').classList.remove('on');
 }
+let MAINT_MANUAL = false, PROBING = false;
+// أثناء ظهور الصفحة (توقف المفاتيح) نسأل الدالة كل ٢٠ ثانية؛ فإن عادت المفاتيح اختفت الصفحة فورًا
+async function maintProbe() {
+  if (PROBING || MAINT_MANUAL || !$('maint').classList.contains('on')) return;
+  PROBING = true;
+  try { const { data } = await sb.functions.invoke('exam-generate', { body: { section: 'probe' } }); if (data && data.ok) maintOff(); } catch {} finally { PROBING = false; }
+}
+setInterval(maintProbe, 20000);
 $('maintRetry').onclick = async () => { try { localStorage.removeItem(MAINT_KEY); } catch {} $('maint').classList.remove('on'); await maintCheck(); };
 maintCheck(); setInterval(maintCheck, 60000);
 let UI_READY = false;
@@ -2711,7 +2720,7 @@ async function genInvoke(body, tries = 4) {
       last = new Error('تعذّر الاتصال'); continue;
     }
     if (data && !data.failed) return data;
-    if (data && data.reason === 'keys_exhausted') { maintOn(1.5); throw new Error('الخدمة متوقفة مؤقتًا بسبب الإقبال الكبير'); }
+    if (data && data.reason === 'keys_exhausted') { maintOn(10); throw new Error('الخدمة متوقفة مؤقتًا بسبب الإقبال الكبير'); }
     last = new Error('تعذّر التوليد، حاول مرة أخرى');
   }
   throw last;

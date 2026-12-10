@@ -651,6 +651,26 @@ const SIMPLE_REV = `
 
 ملاحظة للمراجِع: الاختبار مبسّط للغاية عن قصد؛ لا ترفض فقرة لأنها سهلة جدًا، وارفضها فقط إن كانت خاطئة أو ملتبسة أو خارج الدرس. / The test is intentionally very simple: do NOT reject an item for being too easy; reject only if it is wrong, ambiguous or outside the lesson.`;
 
+
+// فحص خفيف لعودة المفاتيح (طلب صغير جدًا، مخزَّن 15 ثانية) تستعمله الأداة لإخفاء صفحة «نعود قريبًا» فور عودة الخدمة
+let PROBE: { at: number; ok: boolean } = { at: 0, ok: false };
+async function probeGemini(): Promise<boolean> {
+  if (Date.now() - PROBE.at < 15000) return PROBE.ok;
+  let ok = false;
+  const n = GEMINI_KEYS.length;
+  const start = n ? Math.floor(Math.random() * n) : 0;
+  for (let i = 0; i < Math.min(n, 3) && !ok; i++) {
+    const key = GEMINI_KEYS[(start + i) % n];
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    try {
+      const r = await geminiFetch(key, MODELS[0], { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: "ok" }] }], generationConfig: { maxOutputTokens: 4 } }), signal: controller.signal });
+      ok = r.ok;
+    } catch (_e) { /* نكمل بمفتاح آخر */ } finally { clearTimeout(timer); }
+  }
+  PROBE = { at: Date.now(), ok };
+  return ok;
+}
 const handleRequest = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS_HEADERS });
   if (req.method !== "POST") return jsonResponse({ detail: "Method not allowed" }, 405);
@@ -666,6 +686,7 @@ const handleRequest = async (req: Request): Promise<Response> => {
   try { body = await req.json(); } catch { return jsonResponse({ detail: "Bad request", code: "bad_request" }, 400); }
   const section = txt(body.section, 24);
   const ctx = (body.ctx && typeof body.ctx === "object" ? body.ctx : {}) as Record<string, unknown>;
+  if (section === "probe") return jsonResponse({ ok: await probeGemini() });
   let prompt: string | null = null;
   if (section === "arabic" || section === "arabic_read" || section === "arabic_review") {
     const as = readASpecs(body.items);
