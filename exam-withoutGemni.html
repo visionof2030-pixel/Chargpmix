@@ -309,7 +309,7 @@ function buildMathPrompt(section, h0, specs, ctx) {
     if (section === "math") {
         return `${h}
 اكتب فقرة واحدة لكل سطر من الأسطر الآتية بالترتيب نفسه، بنوعها المحدد:
-- mcq: سؤال اختيار من متعدد له ٤ خيارات مختلفة، واحد فقط صحيح، والمشتتات من أخطاء الطلاب الشائعة في هذا الدرس. "answer" نص الخيار الصحيح حرفيًا. قواعد الجودة: (١) قبل كتابة الفقرة احسب الجواب بنفسك وتحقق من كل خيار بالتعويض: يجب أن يوجد خيار صحيح واحد بالضبط ولا يتكافأ خياران رياضيًا (مثل ٢س−ص=١ و −٢س+ص=−١، أو ١٠ن+٣ و ١٣+١٠(ن−١)). (٢) في أسئلة النفي «أي القيم لا تحقق …» اجعل قيمة واحدة فقط لا تحقق الشرط والقيم الثلاث الأخرى تحققه، وتأكد بالتعويض. (٣) لا تكتب «أي القيم يمكن استعمالها للتحقق من معقولية الحل» (غامض)؛ اكتب «أي القيم الآتية تحقق المتباينة؟». (٤) في أسئلة «أين الخطأ في الحل؟» لا تجعل بين الخيارات «لا يوجد خطأ» وعبارة أخرى صادقة تطابق حل الطالب. (٥) في المسائل الواقعية (أسعار، أعداد، أعمار) اجعل حل النظام أو المعادلة أعدادًا صحيحة موجبة (أو أنصافًا)، فلا تكتب أسعارًا مثل ٨٫٣٦. (٦) الأسئلة المرفقة برسم يجب أن تحتاج الرسم فعلًا وتسأل عنه صراحة.
+- mcq: سؤال اختيار من متعدد له ٤ خيارات مختلفة، واحد فقط صحيح، والمشتتات من أخطاء الطلاب الشائعة في هذا الدرس. "answer" نص الخيار الصحيح حرفيًا. قواعد الجودة: (١) قبل كتابة الفقرة احسب الجواب بنفسك وتحقق من كل خيار بالتعويض: يجب أن يوجد خيار صحيح واحد بالضبط ولا يتكافأ خياران رياضيًا (مثل ٢س−ص=١ و −٢س+ص=−١، أو ١٠ن+٣ و ١٣+١٠(ن−١)). (٢) في أسئلة النفي «أي القيم لا تحقق …» اجعل قيمة واحدة فقط لا تحقق الشرط والقيم الثلاث الأخرى تحققه، وتأكد بالتعويض. (٣) لا تكتب «أي القيم يمكن استعمالها للتحقق من معقولية الحل» (غامض)؛ اكتب «أي القيم الآتية تحقق المتباينة؟». (٤) في أسئلة «أين الخطأ في الحل؟» لا تجعل بين الخيارات «لا يوجد خطأ» وعبارة أخرى صادقة تطابق حل الطالب. (٥) في المسائل الواقعية (أسعار، أعداد، أعمار) اجعل حل النظام أو المعادلة أعدادًا صحيحة موجبة (أو أنصافًا)، فلا تكتب أسعارًا مثل ٨٫٣٦. (٦) الأسئلة المرفقة برسم يجب أن تحتاج الرسم فعلًا وتسأل عنه صراحة. (٧) إن كانت الفقرة (اختيار من متعدد أو مقالية) مسألة لفظية تؤدي إلى نظام معادلتين خطيتين بمجهولين فأضف إلى كائنها "sys":["معادلة١","معادلة٢"] بصيغة رياضية مثل "٤س+٣ص=٥٤" (تتحقق منها الأداة آليًا ولا تُطبع)، واحسب حلها بنفسك قبل الكتابة: يجب أن يكون (س ، ص) أعدادًا صحيحة موجبة أو أنصافًا، وأن يطابق الخيار الصحيح حلّها بالضبط.
 - tf: عبارة واحدة قصيرة لـ«صح أم خطأ». اجعل نحو نصف عبارات الطلب خاطئة. العبارة الخاطئة خطؤها حقيقي وواضح لمن يعرف الدرس (مفهوم شائع خاطئ أو قيمة خاطئة)، واكتب في "fix" تصويبها المختصر.
 - fill: سؤال «أكمل» قصير للصفوف الأولية فيه فراغ أو فراغان مكتوبان "..........": مثل إكمال نمط عددي، أو العدد الذي قبل/بعد/بين، أو إكمال الحقائق المترابطة، أو جملة عددية فيها عدد مفقود. "answer" قيمة الفراغ (أو القيم مفصولة بـ « ، »).
 - word: مسألة لفظية قصيرة جدًا من واقع حياة الطفل تُحل بعملية واحدة (جمع أو طرح)، بأعداد ضمن مدى الصف. أعد "a" و"op" ("+" أو "-") و"b" و"answer" و"unit" (اسم المعدود مثل: بقرات، أقلام).
@@ -1668,7 +1668,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
       <p class="th">شكرًا لثقتكم وصبركم وتفهّمكم.</p>
       <button type="button" id="maintRetry">إعادة المحاولة</button>
     </section></main>
-    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">build 2026-12-10.10</span></footer>
+    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">build 2026-12-10.11</span></footer>
   </div>
   <div id="dsKey" role="dialog" aria-modal="true" aria-labelledby="dsT"><div class="bx">
     <h3 id="dsT">مفتاح DeepSeek</h3>
@@ -1916,7 +1916,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
       <div class="cta"><div class="cta-in">
         <button class="btn go" id="genBtn">إعداد الاختبار</button>
         <button class="btn sec" id="backEdit" hidden style="justify-content:center"><i class="fas fa-pen-to-square"></i> متابعة تحرير الاختبار الحالي</button>
-        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-10.10</div>
+        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-10.11</div>
       </div></div>
       <div class="prog" id="prog"></div>
     </section>
@@ -7761,7 +7761,7 @@ function mNorm(raw, spec) {
     const ans = options.findIndex((o) => mSame(o, raw?.answer));
     const dup = new Set(options.map((o) => o.replace(/\s+/g, ''))).size !== options.length;
     while (options.length < 4) options.push('');
-    const it = { ...base, q: mfix(raw?.q || raw?.stem), options, g, og: null, verify: raw?.verify || '', ans: Math.max(0, ans), warn: ans < 0 || dup || !raw?.q, why: ans < 0 ? 'لم تُحدَّد الإجابة الصحيحة' : dup ? 'خياران متطابقان' : '' };
+    const it = { ...base, sys: (Array.isArray(raw?.sys) ? raw.sys : []).slice(0, 2).map(mfix).filter(Boolean), q: mfix(raw?.q || raw?.stem), options, g, og: null, verify: raw?.verify || '', ans: Math.max(0, ans), warn: ans < 0 || dup || !raw?.q, why: ans < 0 ? 'لم تُحدَّد الإجابة الصحيحة' : dup ? 'خياران متطابقان' : '' };
     if (spec.graph && !g) { it.warn = true; it.why = 'لم يُرسل وصف الرسم — أعد توليد الفقرة'; }
     gApplyVerify(it); return it;
   }
@@ -7785,7 +7785,7 @@ function mNorm(raw, spec) {
   if (steps.length && Math.abs(sum - spec.mk) > 0.01) { // نضبط الدرجات لتساوي درجة الفقرة
     const each = Math.floor((spec.mk / steps.length) * 2) / 2; steps.forEach((x) => { x.mk = each; }); steps[steps.length - 1].mk = spec.mk - each * (steps.length - 1);
   }
-  return { ...base, q: mfix(raw?.q), ex, steps, answer: mfix(raw?.answer), nl: !!raw?.numberline, warn: !raw?.q || !steps.length };
+  return { ...base, sys: (Array.isArray(raw?.sys) ? raw.sys : []).slice(0, 2).map(mfix).filter(Boolean), q: mfix(raw?.q), ex, steps, answer: mfix(raw?.answer), nl: !!raw?.numberline, warn: !raw?.q || !steps.length };
 }
 // موضع الإجابة الصحيحة متوازن بين أ ب جـ د
 function mBalance(list) {
@@ -7862,12 +7862,18 @@ function mCheckSys(it) {
   if (!['mcq', 'essay'].includes(it.kind) || it.og || it.g) return;
   const q = mfix(it.q || ''); const all = [it.q, ...(it.ex || [])].join(' ، ');
   // ١) أي فقرة فيها نظام معادلتين في سياق واقعي: يجب أن يكون الحل (س ، ص) موجبًا من أعداد صحيحة أو أنصاف
-  const eqs = mEqs2(all).filter((e) => Math.abs(e.a) > 1e-12 && Math.abs(e.b) > 1e-12);
+  const eqsAll = mEqs2([all, ...(it.sys || [])].join(' ، ')).filter((e) => Math.abs(e.a) > 1e-12 && Math.abs(e.b) > 1e-12);
+  const eqs = []; const seen = new Set(); eqsAll.forEach((e) => { const kk = mCanonEq(e); if (!seen.has(kk)) { seen.add(kk); eqs.push(e); } });
   if (eqs.length === 2) {
     const sol = mSolve2(eqs[0], eqs[1]);
-    const money = /(ريال|سعر|ثمن|تذكر|اشترى|اشترت|تكلفة|ربح)/.test(q + ' ' + (it.ex || []).join(' '));
+    const money = /(ريال|سعر|ثمن|تذكر|اشترى|اشترت|اشتر|تكلفة|ربح|كيلو)/.test(q + ' ' + (it.ex || []).join(' '));
     const half = (z) => Number.isFinite(z) && Math.abs(z * 2 - Math.round(z * 2)) < 1e-9;
     if (sol && money && !(half(sol.x) && half(sol.y) && sol.x > 0 && sol.y > 0)) { it.warn = true; it.why = 'حل النظام ليس أعدادًا منطقية للسياق (' + (+sol.x.toFixed(2)) + ' ، ' + (+sol.y.toFixed(2)) + ')'; it.nocorrect = true; return; }
+    if (sol && it.kind === 'mcq' && (it.sys || []).length === 2) { // مسألة لفظية: يجب أن يطابق الحل أحد الخيارات (زوجًا أو قيمة)
+      const vals = it.options.map((o) => gNums(o));
+      const anyHit = vals.some((nn) => nn.length === 2 ? Math.abs(nn[0] - sol.x) < 1e-6 && Math.abs(nn[1] - sol.y) < 1e-6 : nn.length === 1 && (Math.abs(nn[0] - sol.x) < 1e-6 || Math.abs(nn[0] - sol.y) < 1e-6));
+      if (vals.every((nn) => nn.length >= 1 && nn.length <= 2) && !anyHit && !/(خطأ|الخطوة|أي العبارات)/.test(q)) { it.warn = true; it.why = 'لا خيار يطابق حل النظام (' + (+sol.x.toFixed(2)) + ' ، ' + (+sol.y.toFixed(2)) + ')'; it.nocorrect = true; return; }
+    }
     // ٢) خيارات أزواج مرتبة: خيار واحد فقط يطابق الحل
     if (sol && it.kind === 'mcq' && /(حل|الزوج|يحقق|تحقق)/.test(q)) {
       const prs = it.options.map((o) => { const n = gNums(o); return n.length === 2 ? n : null; });
@@ -7972,7 +7978,7 @@ async function mathReview(list, p) {
   let bad = await verdict(list.map((_, i) => i));
   const t0 = Date.now();
   for (let round = 0; round < 4 && bad.length && Date.now() - t0 < 60000; round++) { // يُعاد ما رُفض فوراً، ومن الجولة الثانية بهدف بديل من الدرس نفسه
-    const base = bad.map(({ k }) => (round >= 1 ? mAltObj(list[k], p) : list[k]));
+    const base = bad.map(({ k, why }) => ({ ...(round >= 1 ? mAltObj(list[k], p) : list[k]), angle: why ? 'تنبيه: النسخة السابقة رُفضت لأن ' + why + ' — أصلح ذلك (حلول وأعداد صحيحة ومنطقية، وخيار صحيح واحد فقط)' : (list[k].angle || '') }));
     try {
       const r = await mathCall('math', base.map(mspecOut), { avoid: [...bad.map(({ k }) => mText(list[k].q || list[k].s || list[k].a)), ...list.filter((x) => x.kind === 'match').map((x) => mText(x.a + ' ← ' + x.b))] }, p);
       const keep = [];
