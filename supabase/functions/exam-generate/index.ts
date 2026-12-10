@@ -21,7 +21,11 @@ for (let n = 1; n <= 10; n++) {
   if (k && !KEY_SLOT.has(k)) { GEMINI_KEYS.push(k); KEY_SLOT.set(k, n); }
 }
 // gemini-2.5-flash غير متاح لهذه المفاتيح (404)، فنبدأ بـ 3.1-flash-lite ثم 2.5-flash-lite.
-const MODELS = ["gemini-3.1-flash-lite", "gemini-2.5-flash-lite"];
+const MODELS = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-2.5-flash-lite"];
+// بعد رفض 429 نوقف استعمال (المفتاح، النموذج) فترة قصيرة حتى لا نضخّم الطلبات الفاشلة (كل رفض يُحسب من الحصة)
+const COOL = new Map<string, number>();
+const isCool = (slot: number | undefined, model: string) => (COOL.get((slot ?? 0) + ":" + model) ?? 0) > Date.now();
+const setCool = (slot: number | undefined, model: string, ms: number) => COOL.set((slot ?? 0) + ":" + model, Date.now() + ms);
 
 // ===== سجل الاستهلاك (رقم خانة المفتاح فقط) =====
 const CALL_LOG: Array<Record<string, unknown>> = [];
@@ -595,6 +599,8 @@ async function callGemini(prompt: string, deadlineMs: number, temp = 0.9, used?:
   for (const model of MODELS) {
     let skipModel = false;
     for (let i = 0; i < Math.min(keys.length, 4) && !skipModel; i++) {
+      if (st && st.quota >= 4) return null; // رُفضت عدة مفاتيح بسبب الحصة: لا نتابع ولا نضخّم الطلبات
+      if (isCool(KEY_SLOT.get(keys[i]), model)) { if (st) st.quota++; continue; }
       const remaining = deadline - Date.now();
       if (remaining < 3000) return null;
       const controller = new AbortController();
@@ -612,6 +618,10 @@ async function callGemini(prompt: string, deadlineMs: number, temp = 0.9, used?:
         if (!resp.ok) {
           console.error("Gemini key slot " + KEY_SLOT.get(keys[i]) + " (" + model + ") HTTP " + resp.status);
           if (st && (resp.status === 429 || resp.status === 401 || resp.status === 403)) st.quota++;
+          if (resp.status === 429) {
+            setCool(KEY_SLOT.get(keys[i]), model, model.startsWith("gemini-2.5") ? 600000 : 60000);
+            resp.clone().text().then((t) => console.error("Gemini 429 body: " + t.replace(/\s+/g, " ").slice(0, 280))).catch(() => {});
+          }
           if (resp.status === 400 || resp.status === 404 || resp.status === 503) skipModel = true;
           continue;
         }
