@@ -584,7 +584,8 @@ function parseLoose(raw: string): any {
 }
 
 // exclude: مفاتيح جُرّبت في هذا الطلب وأعطت رداً غير صالح — نبدأ بغيرها
-async function callGemini(prompt: string, deadlineMs: number, temp = 0.9, used?: Set<string>): Promise<string | null> {
+type KeyState = { quota: number; ok: number };
+async function callGemini(prompt: string, deadlineMs: number, temp = 0.9, used?: Set<string>, st?: KeyState): Promise<string | null> {
   const n = GEMINI_KEYS.length;
   if (!n) return null;
   const start = Math.floor(Math.random() * n);
@@ -610,12 +611,13 @@ async function callGemini(prompt: string, deadlineMs: number, temp = 0.9, used?:
         });
         if (!resp.ok) {
           console.error("Gemini key slot " + KEY_SLOT.get(keys[i]) + " (" + model + ") HTTP " + resp.status);
+          if (st && (resp.status === 429 || resp.status === 401 || resp.status === 403)) st.quota++;
           if (resp.status === 400 || resp.status === 404 || resp.status === 503) skipModel = true;
           continue;
         }
         const data = await resp.json();
         const text = (data?.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text || "").join("");
-        if (text) { used?.add(keys[i]); return text; }
+        if (text) { used?.add(keys[i]); if (st) st.ok++; return text; }
       } catch (e) {
         console.error("Gemini (" + model + ") threw: " + (e instanceof Error ? e.name : "error"));
         if (e instanceof Error && e.name === "AbortError") skipModel = true;
@@ -675,20 +677,22 @@ const handleRequest = async (req: Request): Promise<Response> => {
   if (!prompt) return jsonResponse({ detail: "Bad request", code: "bad_request" }, 400);
   if (ctx.simple === true) prompt += /_review$/.test(section) ? SIMPLE_REV : SIMPLE_GEN;
   if (ctx.simple === true && ctx.tfAlt === true && !/_review$/.test(section)) prompt += "\nعبارات «صح أم خطأ» (tf) في ردّك: اجعل إجاباتها بالتناوب بحسب ترتيب ظهورها: الأولى صحيحة (true)، الثانية خاطئة (false)، الثالثة صحيحة، وهكذا. العبارة الخاطئة يكون خطؤها حقيقيًا وواضحًا، وليس مجرد نفي لعبارة صحيحة.";
-  if (!GEMINI_KEYS.length) return jsonResponse({ failed: true, reason: "not_configured" });
+  if (!GEMINI_KEYS.length) return jsonResponse({ failed: true, reason: "keys_exhausted" });
 
   // رد غير صالح؟ نعيد فوراً بمفتاح آخر (حتى ٣ محاولات ضمن المهلة)
   const temp = section === "grammar_review" || section === "math_review" || section === "arabic_review" || section === "science_review" ? 0.1 : section === "math" || section === "arabic" || section === "science" ? 0.7 : section === "arabic_read" ? 0.8 : 0.95;
   const t0 = Date.now(); const used = new Set<string>();
-  let v: any = null; let got = false;
+  let v: any = null; let got = false; const kst: KeyState = { quota: 0, ok: 0 };
   for (let attempt = 0; attempt < 3 && !v; attempt++) {
     const left = 110000 - (Date.now() - t0);
     if (left < 15000) break;
-    const raw = await callGemini(prompt, Math.min(95000, left), temp, used);
+    const raw = await callGemini(prompt, Math.min(95000, left), temp, used, kst);
     if (!raw) break;
     got = true; v = parseLoose(raw);
     if (!v) console.error("exam-generate unparsable section=" + section + " attempt=" + attempt + " len=" + raw.length + " head=" + raw.slice(0, 300).replace(/\s+/g, " "));
   }
+  // كل المحاولات رُفضت بسبب الحصة/المفتاح ولم ينجح أي طلب → الأداة تعرض صفحة «نعود قريبًا»
+  if (!v && !got && kst.quota > 0 && kst.ok === 0) return jsonResponse({ failed: true, reason: "keys_exhausted" });
   if (!v) return jsonResponse({ failed: true, reason: got ? "unparsable" : "no_answer" });
   const items = Array.isArray(v) ? v : Array.isArray(v.items) ? v.items : undefined;
   const data = !Array.isArray(v) && v.data && typeof v.data === "object" ? v.data : (!Array.isArray(v) && !v.items && (v.title || v.lines || v.mcq) ? v : undefined);
