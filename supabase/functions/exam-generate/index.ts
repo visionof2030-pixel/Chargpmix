@@ -14,6 +14,9 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
+// مفتاح DeepSeek احتياطي (سرّ في Supabase باسم DEEPSEEK_API_KEY): يُستعمل فقط حين تفشل كل محاولات Gemini
+const DEEPSEEK_KEY = (Deno.env.get("DEEPSEEK_API_KEY") || "").trim();
+const ADMIN_EMAIL = "ifahadenglish@gmail.com";
 const GEMINI_KEYS: string[] = [];
 const KEY_SLOT = new Map<string, number>();
 for (let n = 1; n <= 10; n++) {
@@ -589,6 +592,71 @@ function parseLoose(raw: string): any {
   return null;
 }
 
+async function callDeepSeek(prompt: string, deadlineMs: number, temp: number): Promise<string | null> {
+  if (!DEEPSEEK_KEY) return null;
+  const deadline = Date.now() + deadlineMs;
+  let json = true;
+  for (let i = 0; i < 2; i++) {
+    const remaining = deadline - Date.now();
+    if (remaining < 8000) return null;
+    const t0 = Date.now();
+    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), remaining);
+    const base = { fn: "exam-generate", key_slot: 0, model: "deepseek-chat" };
+    try {
+      const r = await fetch("https://api.deepseek.com/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + DEEPSEEK_KEY },
+        body: JSON.stringify({
+          model: "deepseek-chat",
+          messages: [
+            { role: "system", content: "You write school exam questions. Reply with ONE valid JSON value only (no markdown fences, no commentary)." },
+            { role: "user", content: prompt },
+          ],
+          temperature: Math.min(Math.max(temp, 0), 1.3), max_tokens: 8000, stream: false,
+          ...(json ? { response_format: { type: "json_object" } } : {}),
+        }),
+        signal: ctl.signal,
+      });
+      if (!r.ok) {
+        CALL_LOG.push({ ...base, status: "http_" + r.status, http_status: r.status, ms: Date.now() - t0 });
+        console.error("DeepSeek HTTP " + r.status);
+        if (r.status === 400 && json) { json = false; continue; }
+        if (r.status === 429 || r.status >= 500) { await new Promise((x) => setTimeout(x, 1500)); continue; }
+        return null; // 401/402/غيرها: لا فائدة من الإعادة
+      }
+      const j = await r.json();
+      const u = j?.usage || {};
+      CALL_LOG.push({ ...base, status: "ok", http_status: 200, ms: Date.now() - t0, prompt_tokens: u.prompt_tokens ?? null, output_tokens: u.completion_tokens ?? null, total_tokens: u.total_tokens ?? null });
+      const t = j?.choices?.[0]?.message?.content;
+      if (typeof t === "string" && t.trim()) return t;
+    } catch (e) {
+      CALL_LOG.push({ ...base, status: e instanceof Error && e.name === "AbortError" ? "timeout" : "error", http_status: null, ms: Date.now() - t0 });
+      console.error("DeepSeek threw: " + (e instanceof Error ? e.name : "error"));
+    } finally { clearTimeout(tm); }
+  }
+  return null;
+}
+
+// إحصاء استعمال مفتاح DeepSeek (للمالك فقط)
+async function dsStats(): Promise<Record<string, unknown>> {
+  const db = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+  const { data, error } = await db.from("ai_call_log").select("status,prompt_tokens,output_tokens,created_at").eq("model", "deepseek-chat").order("created_at", { ascending: false }).limit(20000);
+  if (error) return { ok: false, detail: "query_failed" };
+  const rows = data || [];
+  const now = Date.now(); const day = 86400000;
+  const dayStart = new Date(new Date(now + 3 * 3600000).toISOString().slice(0, 10) + "T00:00:00Z").getTime() - 3 * 3600000; // منتصف الليل بتوقيت الرياض
+  let total = 0, today = 0, week = 0, failed = 0, pin = 0, pout = 0, last: string | null = null;
+  for (const r of rows) {
+    const t = new Date(r.created_at as string).getTime();
+    if (r.status === "ok") {
+      total++; if (t >= dayStart) today++; if (t >= now - 7 * day) week++;
+      pin += +(r.prompt_tokens as number) || 0; pout += +(r.output_tokens as number) || 0;
+      if (!last) last = r.created_at as string;
+    } else failed++;
+  }
+  return { ok: true, configured: !!DEEPSEEK_KEY, total, today, week, failed, prompt_tokens: pin, output_tokens: pout, est_usd: +((pin * 0.14 + pout * 0.28) / 1e6).toFixed(4), last, capped: rows.length >= 20000 };
+}
+
 // exclude: مفاتيح جُرّبت في هذا الطلب وأعطت رداً غير صالح — نبدأ بغيرها
 type KeyState = { quota: number; ok: number };
 async function callGemini(prompt: string, deadlineMs: number, temp = 0.9, used?: Set<string>, st?: KeyState): Promise<string | null> {
@@ -691,7 +759,11 @@ const handleRequest = async (req: Request): Promise<Response> => {
   try { body = await req.json(); } catch { return jsonResponse({ detail: "Bad request", code: "bad_request" }, 400); }
   const section = txt(body.section, 24);
   const ctx = (body.ctx && typeof body.ctx === "object" ? body.ctx : {}) as Record<string, unknown>;
-  if (section === "probe") return jsonResponse({ ok: await probeGemini() });
+  if (section === "probe") return jsonResponse({ ok: (await probeGemini()) || !!DEEPSEEK_KEY });
+  if (section === "ds_stats") {
+    if (String(userData.user.email || "").toLowerCase() !== ADMIN_EMAIL) return jsonResponse({ detail: "Forbidden", code: "forbidden" }, 403);
+    return jsonResponse(await dsStats());
+  }
   let prompt: string | null = null;
   if (section === "arabic" || section === "arabic_read" || section === "arabic_review") {
     const as = readASpecs(body.items);
@@ -713,19 +785,32 @@ const handleRequest = async (req: Request): Promise<Response> => {
   if (!prompt) return jsonResponse({ detail: "Bad request", code: "bad_request" }, 400);
   if (ctx.simple === true) prompt += /_review$/.test(section) ? SIMPLE_REV : SIMPLE_GEN;
   if (ctx.simple === true && ctx.tfAlt === true && !/_review$/.test(section)) prompt += "\nعبارات «صح أم خطأ» (tf) في ردّك: اجعل إجاباتها بالتناوب بحسب ترتيب ظهورها: الأولى صحيحة (true)، الثانية خاطئة (false)، الثالثة صحيحة، وهكذا. العبارة الخاطئة يكون خطؤها حقيقيًا وواضحًا، وليس مجرد نفي لعبارة صحيحة.";
-  if (!GEMINI_KEYS.length) return jsonResponse({ failed: true, reason: "keys_exhausted" });
+  if (!GEMINI_KEYS.length && !DEEPSEEK_KEY) return jsonResponse({ failed: true, reason: "keys_exhausted" });
 
   // رد غير صالح؟ نعيد فوراً بمفتاح آخر (حتى ٣ محاولات ضمن المهلة)
   const temp = section === "grammar_review" || section === "math_review" || section === "arabic_review" || section === "science_review" ? 0.1 : section === "math" || section === "arabic" || section === "science" ? 0.7 : section === "arabic_read" ? 0.8 : 0.95;
   const t0 = Date.now(); const used = new Set<string>();
   let v: any = null; let got = false; const kst: KeyState = { quota: 0, ok: 0 };
-  for (let attempt = 0; attempt < 3 && !v; attempt++) {
-    const left = 110000 - (Date.now() - t0);
+  // إن وُجد مفتاح DeepSeek نقصّر مهلة Gemini (٧٠ث) لنترك وقتًا كافيًا للاحتياطي
+  const geminiBudget = DEEPSEEK_KEY ? 70000 : 110000;
+  for (let attempt = 0; attempt < 3 && !v && GEMINI_KEYS.length; attempt++) {
+    const left = geminiBudget - (Date.now() - t0);
     if (left < 15000) break;
     const raw = await callGemini(prompt, Math.min(95000, left), temp, used, kst);
     if (!raw) break;
     got = true; v = parseLoose(raw);
     if (!v) console.error("exam-generate unparsable section=" + section + " attempt=" + attempt + " len=" + raw.length + " head=" + raw.slice(0, 300).replace(/\s+/g, " "));
+  }
+  // فشلت كل محاولات Gemini → نحاول DeepSeek (الاحتياطي)
+  if (!v && DEEPSEEK_KEY) {
+    for (let attempt = 0; attempt < 2 && !v; attempt++) {
+      const left = 112000 - (Date.now() - t0);
+      if (left < 15000) break;
+      const raw = await callDeepSeek(prompt, left, temp);
+      if (!raw) break;
+      got = true; v = parseLoose(raw);
+      if (!v) console.error("exam-generate DeepSeek unparsable section=" + section + " len=" + raw.length);
+    }
   }
   // كل المحاولات رُفضت بسبب الحصة/المفتاح ولم ينجح أي طلب → الأداة تعرض صفحة «نعود قريبًا»
   if (!v && !got && kst.quota > 0 && kst.ok === 0) return jsonResponse({ failed: true, reason: "keys_exhausted" });

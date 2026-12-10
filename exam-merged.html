@@ -1681,7 +1681,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
       <p class="th">شكرًا لثقتكم وصبركم وتفهّمكم.</p>
       <button type="button" id="maintRetry">إعادة المحاولة</button>
     </section></main>
-    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">build 2026-12-10.11 · merged</span></footer>
+    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">build 2026-12-10.12</span></footer>
   </div>
   <div id="dsKey" role="dialog" aria-modal="true" aria-labelledby="dsT"><div class="bx">
     <h3 id="dsT">المزوّد ومفتاح DeepSeek</h3>
@@ -1930,7 +1930,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
       <div class="cta"><div class="cta-in">
         <button class="btn go" id="genBtn">إعداد الاختبار</button>
         <button class="btn sec" id="backEdit" hidden style="justify-content:center"><i class="fas fa-pen-to-square"></i> متابعة تحرير الاختبار الحالي</button>
-        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-10.11 · merged</div>
+        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-10.12</div>
       </div></div>
       <div class="prog" id="prog"></div>
     </section>
@@ -2215,8 +2215,20 @@ function fbReset() {
   $('fbOpen').onclick = () => { fbReset(); $('fbModal').hidden = false; };
   $('admOpen').onclick = () => {
     const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
-    ov.innerHTML = '<div class="card" style="max-width:380px;width:100%;background:#fff;padding:18px;border-radius:14px;direction:rtl"><b style="font-size:17px">رمز استعادة كلمة المرور</b><small class="muted" style="display:block;margin:6px 0 10px;line-height:1.7">اكتب بريد المعلم أو اسم مستخدمه، وأعطه الرمز بعد توليده. الرمز صالح ١٥ دقيقة ولمرة واحدة.</small><input id="admId" type="text" dir="auto" placeholder="بريد المعلم أو اسم المستخدم" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;font:inherit"><div id="admOut" style="text-align:center;font-size:30px;font-weight:800;letter-spacing:6px;direction:ltr;margin:12px 0;min-height:38px"></div><div style="display:flex;gap:8px"><button class="btn" type="button" id="admGo" style="flex:1">ولّد رمزاً</button><button class="btn sec" type="button" id="admX">إغلاق</button></div></div>';
+    ov.innerHTML = '<div class="card" style="max-width:380px;width:100%;background:#fff;padding:18px;border-radius:14px;direction:rtl"><b style="font-size:17px">لوحة المالك</b><div style="font-size:14px;margin-top:8px"><b>رمز استعادة كلمة المرور</b></div><small class="muted" style="display:block;margin:6px 0 10px;line-height:1.7">اكتب بريد المعلم أو اسم مستخدمه، وأعطه الرمز بعد توليده. الرمز صالح ١٥ دقيقة ولمرة واحدة.</small><input id="admId" type="text" dir="auto" placeholder="بريد المعلم أو اسم المستخدم" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;font:inherit"><div id="admOut" style="text-align:center;font-size:30px;font-weight:800;letter-spacing:6px;direction:ltr;margin:12px 0;min-height:38px"></div><div style="display:flex;gap:8px"><button class="btn" type="button" id="admGo" style="flex:1">ولّد رمزاً</button><button class="btn sec" type="button" id="admX">إغلاق</button></div><div id="admDs" style="margin-top:14px;padding-top:12px;border-top:1px dashed #ccc;font-size:14px;line-height:1.9"><b>استعمال مفتاح DeepSeek (احتياطي)</b><div id="admDsB" class="muted">جارٍ التحميل…</div></div></div>';
     document.body.appendChild(ov); const q = (i) => ov.querySelector(i);
+    (async() => {
+      const box = ov.querySelector('#admDsB');
+      try {
+        const { data, error } = await sb.functions.invoke('exam-generate', { body: { section: 'ds_stats' } });
+        if (error || !data || !data.ok) { box.textContent = 'تعذّر جلب الإحصاء'; return; }
+        const n = (x) => Number(x || 0).toLocaleString('ar-EG');
+        box.innerHTML = (data.configured ? '' : '<span style="color:#a33">المفتاح غير مضاف بعد (DEEPSEEK_API_KEY)</span><br>') +
+          'اليوم: <b>' + n(data.today) + '</b> · آخر ٧ أيام: <b>' + n(data.week) + '</b> · الإجمالي: <b>' + n(data.total) + '</b><br>' +
+          'طلبات فاشلة: <b>' + n(data.failed) + '</b> · رموز الدخل/الخرج: <b>' + n(data.prompt_tokens) + ' / ' + n(data.output_tokens) + '</b><br>' +
+          'الكلفة التقديرية: <b dir="ltr">$' + (data.est_usd || 0) + '</b>' + (data.last ? '<br>آخر استعمال: <b>' + new Date(data.last).toLocaleString('ar-SA') + '</b>' : '');
+      } catch (e) { box.textContent = 'تعذّر جلب الإحصاء'; }
+    })();
     q('#admX').onclick = () => ov.remove();
     q('#admGo').onclick = async () => {
       const ident = q('#admId').value.trim(); if (!ident) return; q('#admGo').disabled = true; q('#admOut').textContent = '…';
