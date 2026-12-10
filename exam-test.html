@@ -941,6 +941,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
   <div class="brand"><span class="stamp" aria-hidden="true">م</span><b>مِحَكّ</b></div>
   <a class="back" id="backEnj" href="./?home" hidden><i class="fas fa-arrow-right"></i><span>الرئيسية</span></a>
   <button class="back" id="fbOpen" type="button" hidden style="background:none;cursor:pointer;font:inherit"><i class="fas fa-star"></i><span>رأيك</span></button>
+  <button class="back" id="admOpen" type="button" hidden style="background:none;cursor:pointer;font:inherit"><i class="fas fa-key"></i><span>رمز استعادة</span></button>
   <button class="back" id="signOut" type="button" hidden style="background:none;cursor:pointer;font:inherit"><i class="fas fa-right-from-bracket"></i><span>خروج</span></button>
 </div></header>
 <div class="wrap">
@@ -959,6 +960,15 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
       <label class="f">اسم المستخدم<input type="text" id="sUser" autocomplete="username" dir="auto" required></label>
       <label class="f">كلمة المرور (٦ أحرف على الأقل)<span class="pw"><input type="password" id="sPw" autocomplete="new-password" minlength="6" required><button type="button" class="eye" data-eye="sPw" aria-label="إظهار كلمة المرور"><i class="fas fa-eye"></i></button></span></label>
       <button class="btn" type="submit" id="sGo" style="width:100%">إنشاء الحساب</button>
+    </form>
+    <form id="resetF" hidden autocomplete="off">
+      <div style="font-weight:800;margin-bottom:4px">استعادة كلمة المرور</div>
+      <small class="muted" style="display:block;margin-bottom:8px;line-height:1.7">اطلب «رمز الاستعادة» من مدير الأداة (ست خانات، صالح ١٥ دقيقة)، ثم أدخله هنا مع كلمة مرورك الجديدة.</small>
+      <label class="f">البريد الإلكتروني أو اسم المستخدم<input type="text" id="rId" dir="auto" required></label>
+      <label class="f">رمز الاستعادة<input type="text" id="rCode" inputmode="numeric" maxlength="6" dir="ltr" autocomplete="one-time-code" required></label>
+      <label class="f">كلمة المرور الجديدة (٦ أحرف على الأقل)<span class="pw"><input type="password" id="rPw" minlength="6" autocomplete="new-password" required><button type="button" class="eye" data-eye="rPw" aria-label="إظهار كلمة المرور"><i class="fas fa-eye"></i></button></span></label>
+      <button class="btn" type="submit" id="rGo" style="width:100%">تعيين كلمة المرور</button>
+      <button class="linkbtn" type="button" id="rBack">رجوع لتسجيل الدخول</button>
     </form>
     <div class="or"><span>أو</span></div>
     <button class="btn sec" type="button" id="aGoogle" style="width:100%"><i class="fab fa-google"></i> الدخول بحساب Google</button>
@@ -1174,7 +1184,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
       <div class="cta"><div class="cta-in">
         <button class="btn go" id="genBtn">إعداد الاختبار</button>
         <button class="btn sec" id="backEdit" hidden style="justify-content:center"><i class="fas fa-pen-to-square"></i> متابعة تحرير الاختبار الحالي</button>
-        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-09.15</div>
+        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-10.1</div>
       </div></div>
       <div class="prog" id="prog"></div>
     </section>
@@ -1349,9 +1359,9 @@ async function gate() {
   let { data } = await sb.auth.getSession();
   if (!data?.session && await adoptFromEnjaz()) ({ data } = await sb.auth.getSession());
   showBack();
-  if (!data?.session) { $('gate').hidden = true; $('app').hidden = true; $('signOut').hidden = true; $('fbOpen').hidden = true; authUI(); return; }
+  if (!data?.session) { $('gate').hidden = true; $('app').hidden = true; $('signOut').hidden = true; $('fbOpen').hidden = true; $('admOpen').hidden = true; authUI(); return; }
   if (!C) { $('gate').textContent = 'تعذّر تحميل المنهج — حدّث الصفحة.'; return; }
-  $('auth').hidden = true; $('gate').hidden = true; $('app').hidden = false; $('signOut').hidden = false; $('fbOpen').hidden = false;
+  $('auth').hidden = true; $('gate').hidden = true; $('app').hidden = false; $('signOut').hidden = false; $('fbOpen').hidden = false; $('admOpen').hidden = String((data.session.user && data.session.user.email) || '').toLowerCase() !== 'ifahadenglish@gmail.com';
   if (!UI_READY) { UI_READY = true; initUI(); }
 }
 function aMsg(t, cls) { const el = $('aMsg'); el.textContent = t || ''; el.className = 'amsg' + (cls ? ' ' + cls : ''); }
@@ -1391,14 +1401,29 @@ function authUI() {
       $('authTabs').querySelector('[data-v=login]').click(); $('aId').value = email;
     } finally { busy('sGo', false); }
   });
-  $('aForgot').addEventListener('click', () => aMsg('لاستعادة كلمة المرور تواصل مع الدعم.', ''));
+  const rShow = (on) => { $('resetF').hidden = !on; $('authTabs').hidden = on; $('loginF').hidden = on; $('signupF').hidden = true; aMsg(''); if (on) $('rId').value = $('aId').value.trim(); else $('authTabs').querySelector('[data-v=login]').click(); };
+  $('aForgot').addEventListener('click', () => rShow(true));
+  $('rBack').addEventListener('click', () => rShow(false));
+  $('resetF').addEventListener('submit', async (e) => {
+    e.preventDefault(); const ident = $('rId').value.trim(); const code = $('rCode').value.replace(/\D/g, ''); const pw = $('rPw').value;
+    if (!ident || code.length !== 6) { aMsg('أدخل البريد أو اسم المستخدم والرمز المكوّن من ٦ أرقام', 'err'); return; }
+    if (pw.length < 6) { aMsg('كلمة المرور يجب ألا تقل عن ٦ أحرف', 'err'); return; }
+    busy('rGo', true, 'جارٍ التعيين…'); aMsg('');
+    try {
+      const { data, error } = await sb.functions.invoke('mihak-reset', { body: { action: 'redeem', ident, code, password: pw } });
+      if (error || !data) { aMsg('تعذّر الاتصال، حاول مجدداً', 'err'); return; }
+      if (!data.ok) { aMsg(data.code === 'weak' ? 'كلمة المرور يجب ألا تقل عن ٦ أحرف' : data.code === 'error' ? 'تعذّر التعيين، حاول مجدداً' : 'الرمز غير صحيح أو منتهي. اطلب رمزاً جديداً من المدير', 'err'); return; }
+      aMsg('تم تعيين كلمة المرور. سجّل الدخول بها الآن.', 'ok');
+      $('rCode').value = ''; $('rPw').value = ''; const id = ident; rShow(false); $('aId').value = id; $('aPw').value = ''; aMsg('تم تعيين كلمة المرور. سجّل الدخول بها الآن.', 'ok');
+    } finally { busy('rGo', false); }
+  });
   $('aGoogle').addEventListener('click', async () => {
     aMsg('');
     lsFlag(VIA_KEY, false); lsFlag(OUT_KEY, false); const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.href.split('#')[0].split('?')[0], queryParams: { prompt: 'select_account' } } });
     if (error) aMsg('تعذّر بدء الدخول عبر Google', 'err');
   });
 }
-sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN' && $('app').hidden) gate(); if (ev === 'SIGNED_OUT') { $('app').hidden = true; $('signOut').hidden = true; $('fbOpen').hidden = true; authUI(); } });
+sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN' && $('app').hidden) gate(); if (ev === 'SIGNED_OUT') { $('app').hidden = true; $('signOut').hidden = true; $('fbOpen').hidden = true; $('admOpen').hidden = true; authUI(); } });
 document.addEventListener('click', async (e) => { if (e.target.closest('#signOut')) { lsFlag(OUT_KEY, true); lsFlag(VIA_KEY, false); try { localStorage.removeItem(DRAFT_KEY); } catch {} await sb.auth.signOut({ scope: 'local' }); } });
 
 // ===== رأيك: تقييم المستخدم لمحك =====
@@ -1418,6 +1443,22 @@ function fbReset() {
   });
   $('fbClose').onclick = $('fbDoneClose').onclick = () => { $('fbModal').hidden = true; };
   $('fbOpen').onclick = () => { fbReset(); $('fbModal').hidden = false; };
+  $('admOpen').onclick = () => {
+    const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+    ov.innerHTML = '<div class="card" style="max-width:380px;width:100%;background:#fff;padding:18px;border-radius:14px;direction:rtl"><b style="font-size:17px">رمز استعادة كلمة المرور</b><small class="muted" style="display:block;margin:6px 0 10px;line-height:1.7">اكتب بريد المعلم أو اسم مستخدمه، وأعطه الرمز بعد توليده. الرمز صالح ١٥ دقيقة ولمرة واحدة.</small><input id="admId" type="text" dir="auto" placeholder="بريد المعلم أو اسم المستخدم" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;font:inherit"><div id="admOut" style="text-align:center;font-size:30px;font-weight:800;letter-spacing:6px;direction:ltr;margin:12px 0;min-height:38px"></div><div style="display:flex;gap:8px"><button class="btn" type="button" id="admGo" style="flex:1">ولّد رمزاً</button><button class="btn sec" type="button" id="admX">إغلاق</button></div></div>';
+    document.body.appendChild(ov); const q = (i) => ov.querySelector(i);
+    q('#admX').onclick = () => ov.remove();
+    q('#admGo').onclick = async () => {
+      const ident = q('#admId').value.trim(); if (!ident) return; q('#admGo').disabled = true; q('#admOut').textContent = '…';
+      try {
+        const { data, error } = await sb.functions.invoke('mihak-reset', { body: { action: 'issue', ident } });
+        q('#admOut').style.fontSize = '30px';
+        if (error || !data) q('#admOut').textContent = 'تعذّر الاتصال';
+        else if (data.ok) q('#admOut').textContent = data.code;
+        else { q('#admOut').style.fontSize = '15px'; q('#admOut').style.letterSpacing = '0'; q('#admOut').textContent = data.code === 'not_found' ? 'لا يوجد حساب بهذا البريد أو الاسم' : 'غير مصرّح'; }
+      } finally { q('#admGo').disabled = false; }
+    };
+  };
   $('fbSend').onclick = async () => {
     const row = {};
     for (const f of FB_STARS) { const v = +(document.querySelector(`#fbModal .fbs[data-f="${f}"]`).dataset.v || 0); if (!v) { $('fbMsg').textContent = 'قيّم كل الأسئلة بالنجوم قبل الإرسال'; return; } row[f] = v; }
