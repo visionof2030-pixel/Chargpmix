@@ -1667,7 +1667,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
       <p class="th">شكرًا لثقتكم وصبركم وتفهّمكم.</p>
       <button type="button" id="maintRetry">إعادة المحاولة</button>
     </section></main>
-    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">build 2026-12-10.8</span></footer>
+    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">build 2026-12-10.9</span></footer>
   </div>
   <div id="dsKey" role="dialog" aria-modal="true" aria-labelledby="dsT"><div class="bx">
     <h3 id="dsT">مفتاح DeepSeek</h3>
@@ -1915,7 +1915,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
       <div class="cta"><div class="cta-in">
         <button class="btn go" id="genBtn">إعداد الاختبار</button>
         <button class="btn sec" id="backEdit" hidden style="justify-content:center"><i class="fas fa-pen-to-square"></i> متابعة تحرير الاختبار الحالي</button>
-        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-10.8</div>
+        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-10.9</div>
       </div></div>
       <div class="prog" id="prog"></div>
     </section>
@@ -7828,7 +7828,29 @@ function mNumOf(s, v) { // قيمة عددية من خيار أو ناتج مث�
   let t = mfix(s).replace(/\s+/g, ''); if (v) t = t.replace(new RegExp(`^${v}=`), ''); if (!t || /[ء-ي]/.test(t.replace(/\\frac/g, ''))) return NaN;
   const f = mLinParse(t, v || 'س'); return f ? f(0) : NaN;
 }
+function mParseIneq(text) { // { v, f, op } لمتباينة خطية واحدة المتغير في النص (ف(x) > 0 أو ≥ …)، وإلا null
+  const ok = new RegExp(`[0-9٠-٩٫.\\s+\\-−×÷()\\\\{}a-z${M_VAR}]`);
+  const src = mfix(text); const ops = [...src.matchAll(/[<>≤≥]/g)]; if (ops.length !== 1) return null;
+  const k = ops[0].index; let a = k; while (a > 0 && ok.test(src[a - 1])) a--; let b = k + 1; while (b < src.length && ok.test(src[b])) b++;
+  const AL = /[ء-ي]/; while (a < k && M_VAR.includes(src[a]) && AL.test(src[a - 1] || '')) a++; while (b > k + 1 && M_VAR.includes(src[b - 1]) && AL.test(src[b] || '')) b--;
+  const L = src.slice(a, k).trim(); const R = src.slice(k + 1, b).trim(); if (!L || !R) return null;
+  const vs = [...new Set((L + R).match(new RegExp(`[${M_VAR}]`, 'g')) || [])]; if (vs.length !== 1) return null;
+  const v = vs[0]; const fl = mLinParse(L, v); const fr = mLinParse(R, v); if (!fl || !fr) return null;
+  return { v, op: src[k], f: (x) => fl(x) - fr(x) };
+}
+function mCheckIneq(it) { // أسئلة «أي القيم تحقق / لا تحقق المتباينة»: تُحسب كل قيمة بالتعويض ويجب أن يكون الجواب الصحيح واحدًا فقط
+  if (it.kind !== 'mcq' || it.og || it.g || it.gok) return;
+  const q = mfix(it.q || ''); if (!/(القيم|القيمة|العدد|الأعداد)/.test(q) || !/(تحقق|يحقق|حلًّا|حلا|تنتمي|تحققها)/.test(q)) return;
+  const neg = /(لا\s*(تحقق|يحقق|تُحقق|تنتمي)|ليس(ت)?\s*حل)/.test(q);
+  const iq = [it.q, ...(it.ex || [])].map(mParseIneq).find(Boolean); if (!iq) return;
+  const vals = it.options.map((o) => { const t = mfix(o).replace(new RegExp(`^${iq.v}\\s*=`), ''); const f = mLinParse(t, iq.v); const n = f ? f(0) : NaN; return n; });
+  if (!vals.every(Number.isFinite)) return;
+  const sat = (x) => { const d = iq.f(x); return iq.op === '>' ? d > 1e-9 : iq.op === '<' ? d < -1e-9 : iq.op === '≥' ? d > -1e-9 : d < 1e-9; };
+  const hits = vals.map((x, j) => ((neg ? !sat(x) : sat(x)) ? j : -1)).filter((j) => j >= 0);
+  if (hits.length === 1) { it.ans = hits[0]; it.gok = true; it.warn = false; it.why = ''; } else { it.warn = true; it.why = hits.length ? 'أكثر من خيار يحقق صيغة السؤال' : 'لا يوجد خيار يحقق صيغة السؤال'; it.nocorrect = true; }
+}
 function mCompute(it) {
+  mCheckIneq(it);
   if (it.gok || !['mcq', 'essay'].includes(it.kind) || it.og || it.g) return;
   if (!/المعادلة|تجعل|حل /.test(it.q || '')) return;
   const sol = [...(it.ex || []), it.q].map(mSolveLin).find(Boolean); if (!sol) return;
