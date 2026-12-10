@@ -659,14 +659,17 @@ async function probeGemini(): Promise<boolean> {
   let ok = false;
   const n = GEMINI_KEYS.length;
   const start = n ? Math.floor(Math.random() * n) : 0;
-  for (let i = 0; i < Math.min(n, 3) && !ok; i++) {
-    const key = GEMINI_KEYS[(start + i) % n];
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8000);
-    try {
-      const r = await geminiFetch(key, MODELS[0], { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: "ok" }] }], generationConfig: { maxOutputTokens: 4 } }), signal: controller.signal });
-      ok = r.ok;
-    } catch (_e) { /* نكمل بمفتاح آخر */ } finally { clearTimeout(timer); }
+  // نجرّب كل نموذج بمفتاحين كحد أقصى (كما يفعل التوليد الفعلي): يكفي نجاح واحد لتعود الخدمة
+  outer: for (const model of MODELS) {
+    for (let i = 0; i < Math.min(n, 2); i++) {
+      const key = GEMINI_KEYS[(start + i) % n];
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
+      try {
+        const r = await geminiFetch(key, model, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: "ok" }] }], generationConfig: { maxOutputTokens: 4 } }), signal: controller.signal });
+        if (r.ok) { ok = true; break outer; }
+      } catch (_e) { /* نكمل */ } finally { clearTimeout(timer); }
+    }
   }
   PROBE = { at: Date.now(), ok };
   return ok;
