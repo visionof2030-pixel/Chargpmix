@@ -981,7 +981,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
       <p class="th">شكرًا لثقتكم وصبركم وتفهّمكم.</p>
       <button type="button" id="maintRetry">إعادة المحاولة</button>
     </section></main>
-    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">build 2026-12-10.7</span></footer>
+    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">build 2026-12-10.8</span></footer>
   </div>
   <div id="gate" class="card gate">جارٍ التحقق من تسجيل الدخول…</div>
   <div id="auth" class="card auth" hidden>
@@ -1222,7 +1222,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
       <div class="cta"><div class="cta-in">
         <button class="btn go" id="genBtn">إعداد الاختبار</button>
         <button class="btn sec" id="backEdit" hidden style="justify-content:center"><i class="fas fa-pen-to-square"></i> متابعة تحرير الاختبار الحالي</button>
-        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-10.7</div>
+        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-10.8</div>
       </div></div>
       <div class="prog" id="prog"></div>
     </section>
@@ -7048,7 +7048,7 @@ async function mathCall(section, items, ctx, p) {
   const body = { section, grade: s ? s.grade : '', term: p.term === '2' ? 'الثاني' : 'الأول', difficulty: p.diff, items, ctx: { simple: !!p.simple, names: [...pick(['محمد', 'خالد', 'فهد', 'سعد', 'عبدالله', 'فيصل', 'تركي', 'ناصر', 'سلمان', 'يوسف'], 3), ...pick(['سارة', 'نورة', 'ريم', 'هند', 'لمى', 'جود', 'مها', 'أمل'], 3)], nums: divNums(p), scenes: divScenes('math', 4), diff: p.diff, ...(ctx || {}) } };
   return genInvoke(body);
 }
-const mspecOut = (it) => ({ kind: it.kind, ch: it.ch, chTitle: it.chTitle, lesson: it.lesson, obj: it.obj, lv: it.lv, mk: it.mk, graph: !!it.graph, ref: it.ref || '', angle: it.angle || '' });
+const mspecOut = (it) => ({ kind: it.kind, ch: it.ch, chTitle: it.chTitle, lesson: it.lesson, obj: it.obj, lv: it.lv, mk: it.mk, graph: !!it.graph, ref: it.ref || '', angle: it.angle || '', want: it.want || '' });
 const mSame = (a, b) => mfix(a).replace(/\s+/g, '') === mfix(b).replace(/\s+/g, '');
 function mNorm(raw, spec) {
   if (spec.vis && spec.kind === 'mcq') return primVisItem(spec);
@@ -7072,15 +7072,20 @@ function mNorm(raw, spec) {
   }
   if (spec.kind === 'tf') {
     const a = raw?.answer === true || String(raw?.answer).toLowerCase() === 'true' || raw?.answer === 'صح';
-    return { ...base, s: mfix(raw?.s), ans: a, fix: mfix(raw?.fix), warn: !raw?.s };
+    return { ...base, s: mfix(raw?.s), ans: a, fix: mfix(raw?.fix), warn: !raw?.s || (!!spec.want && a !== (spec.want === 'true')) };
   }
   if (spec.kind === 'fill') return { ...base, q: mfix(raw?.q), answer: mfix(raw?.answer), warn: !raw?.q || !raw?.answer };
   if (spec.kind === 'match') return { ...base, a: mfix(raw?.a), b: mfix(raw?.b), warn: !raw?.a || !raw?.b };
   if (spec.kind === 'word') { const n = (v) => { const x = gNums(String(v ?? '')); return x.length ? x[0] : NaN; }; return primWordFix({ ...base, q: mfix(raw?.q), a: n(raw?.a), b: n(raw?.b), op: raw?.op === '-' || raw?.op === '−' ? '-' : raw?.op === '+' ? '+' : '', unit: mfix(raw?.unit).slice(0, 20), answer: n(raw?.answer), warn: !raw?.q }); }
   if (spec.kind === 'calc') return { ...spec };
   const qn = mfix(raw?.q).replace(/\s+/g, '');
-  const ex = (Array.isArray(raw?.ex) ? raw.ex : raw?.ex ? [raw.ex] : []).map(mfix).filter((x) => x && !qn.includes(x.replace(/\s+/g, ''))).slice(0, 3);
   let steps = (Array.isArray(raw?.steps) ? raw.steps : []).map((x) => ({ t: mfix(x?.t || x), mk: Math.max(0, +x?.mk || 0) })).filter((x) => x.t).slice(0, 6);
+  // «ex» معطيات للطالب فقط: يُحذف منه ما يكشف الحل (سؤال يطلب كتابة معادلة/متباينة، أو سطر يطابق خطوة من الحل، أو بداية حساب معدل التغير/الميل)
+  const nzs = (t) => String(t).replace(/[\s\u200e\u200f\u2066-\u2069]/g, '').replace(/[−–—]/g, '-');
+  const formulate = /(اكتب|اكتبي|كوّن|كوِّن|صِغ|اشتق|عبّر)/.test(mfix(raw?.q)) && /(معادل|متباين|نظام|عبار)/.test(mfix(raw?.q));
+  const solveQ = /(^|\s)(حل|حلّ|أوجد|جد|احسب|بسّط|اختصر)/.test(mfix(raw?.q));
+  const leaks = (x) => formulate || /^(معدلالتغير|الميل|م=|ن=|المقطع|ص-ص)/.test(nzs(x)) || (!solveQ && !!steps.length && nzs(steps[steps.length - 1].t).includes(nzs(x)));
+  const ex = (Array.isArray(raw?.ex) ? raw.ex : raw?.ex ? [raw.ex] : []).map(mfix).filter((x) => x && !qn.includes(x.replace(/\s+/g, '')) && !leaks(x)).slice(0, 3);
   const sum = steps.reduce((a, x) => a + x.mk, 0);
   if (steps.length && Math.abs(sum - spec.mk) > 0.01) { // نضبط الدرجات لتساوي درجة الفقرة
     const each = Math.floor((spec.mk / steps.length) * 2) / 2; steps.forEach((x) => { x.mk = each; }); steps[steps.length - 1].mk = spec.mk - each * (steps.length - 1);
@@ -7159,7 +7164,7 @@ async function mathReview(list, p) {
       const out = [];
       try {
         const r = await mathCall('math_review', part.map((k) => mspecOut(list[k])), { review: part.map((k) => mReviewLine(list[k])), grade: (mspecOf(p) || {}).grade }, p);
-        part.forEach((k, j) => out.push({ k, v: (r.items || [])[j] || { ok: true } }));
+        part.forEach((k, j) => { const v = (r.items || [])[j] || { ok: true }; if (list[k].kind === 'mcq' && typeof v.n === 'number' && v.n !== 1) { v.ok = false; v.why = v.why || ('عدد الخيارات الصحيحة = ' + v.n); v.fix = ''; } out.push({ k, v }); });
       } catch { part.forEach((k) => out.push({ k, v: { ok: true, skip: true } })); }
       return out;
     }));
@@ -7210,6 +7215,7 @@ async function mathReview(list, p) {
 async function mathRun(ex, bp, avoid, onProg) {
   const p = ex.meta; const st = { mcq: '', mt: '', tf: '', essay: '', review: '' }; onProg && onProg(st);
   ['mcq', 'tf', 'essay'].forEach((k) => divAssign(bp[k] || [], 'math', p));
+  { const tfs = bp.tf || []; const w = shuffle(tfs.map((_, i) => (i % 2 === 0 ? 'true' : 'false'))); tfs.forEach((x, i) => { if (!x.want) x.want = w[i]; }); } // نصف العبارات صحيح ونصفها خاطئ بالضبط (تحدده الأداة لا النموذج)
   const av = (k) => ({ avoid: [...((avoid && avoid[k]) || []), ...mRecent(p)].slice(0, 90) });
   const gen = async (kind, specs) => {
     const out = []; const chunks = []; for (let i = 0; i < specs.length; i += 10) chunks.push(specs.slice(i, i + 10));
@@ -7500,10 +7506,17 @@ function mathHeaderHTML(m, ka) {
 }
 const mQH = (t, mk) => `<div class="mqh"><span>${t}</span><span class="mmk"><span></span><span>${mk}</span></span></div>`;
 const mDeg = (n) => `${ARD(n).replace('.', '٫')} ${n === 1 ? 'درجة' : n === 2 ? 'درجتان' : n <= 10 ? 'درجات' : 'درجة'}`;
-function numberLineSVG(sol) {
-  const a = -6; const b = 6; const u = 36; const W = (b - a) * u + 40; const X = (x) => 20 + (x - a) * u;
+function numberLineSVG(sol, txt) { // خط أعداد يناسب أعداد السؤال: −٦…٦ افتراضيًا، ومقياس أوسع (بخطوة ٥ أو ١٠ …) إن كانت الأعداد كبيرة
+  const nums = (typeof gNums === 'function' && txt ? gNums(String(txt)) : []).filter((x) => Number.isFinite(x) && Math.abs(x) < 1e5);
+  let a = -6; let b = 6; let st = 1;
+  if (nums.length && Math.max(...nums.map(Math.abs)) > 12) {
+    let lo = Math.min(...nums); let hi = Math.max(...nums); if (lo < 0) { hi = Math.max(hi, -lo); lo = Math.min(lo, -hi); } else if (lo < hi * 0.6) lo = 0; const span = Math.max(hi - lo, 1);
+    st = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000].find((x) => span / x <= 10) || 1000;
+    a = lo === 0 ? 0 : Math.floor((lo - span * 0.12) / st) * st; b = hi === 0 ? 0 : Math.ceil((hi + span * 0.12) / st) * st;
+  }
+  const n = Math.round((b - a) / st); const u = Math.max(26, Math.min(54, 520 / n)); const W = n * u + 40; const X = (x) => 20 + ((x - a) / st) * u;
   let g = `<line x1="4" y1="22" x2="${W - 4}" y2="22" stroke="#000" stroke-width="1.3"/><path d="M4 22 l8 -4 v8z M${W - 4} 22 l-8 -4 v8z"/>`;
-  for (let x = a; x <= b; x++) g += `<line x1="${X(x)}" y1="16" x2="${X(x)}" y2="28" stroke="#000"/><text x="${X(x)}" y="44" font-size="12" text-anchor="middle" font-family="Arial">${x < 0 ? '−' + ARD(-x) : ARD(x)}</text>`;
+  for (let k = 0; k <= n; k++) { const x = a + k * st; g += `<line x1="${X(x)}" y1="16" x2="${X(x)}" y2="28" stroke="#000"/><text x="${X(x)}" y="44" font-size="12" text-anchor="middle" font-family="Arial" style="direction:ltr;unicode-bidi:isolate">${x < 0 ? '−' + ARD(-x) : ARD(x)}</text>`; }
   return `<svg width="${W}" height="50" viewBox="0 0 ${W} 50" style="direction:ltr;max-width:100%">${g}</svg>`;
 }
 function mathBody(ka) {
@@ -7542,7 +7555,7 @@ function mathBody(ka) {
       part.forEach((e, k) => {
         h += `<div class="mes c2"><div class="t"><span class="nb2">${ARD(g * 2 + k + 1)}</span> ${mHTML(e.q)} <small>( ${mDeg(e.mk)} )</small></div>${e.ex.length ? `<div class="ex">${e.ex.map(mHTML).join('<br>')}</div>` : ''}`;
         h += ka ? `<div class="mka st">${e.steps.map((x) => `${mHTML(x.t)} ← ${ARD(x.mk).replace('.', '٫')} ${x.mk === 1 ? 'درجة' : ''}`).join('<br>')}</div>` : `<div class="dl"><i></i><i></i><i></i></div>`;
-        if (e.nl) h += `<div class="c">${numberLineSVG()}</div>`;
+        if (e.nl) h += `<div class="c">${numberLineSVG(null, e.q + ' ' + (e.ex || []).join(' '))}</div>`;
         h += '</div>';
       });
     }
@@ -7557,7 +7570,7 @@ function mathBody(ka) {
     h += `<div class="mes"><div class="t">${EXAM.essay.length > 1 ? `( ${MLET[i] || ARD(i + 1)} ) ` : ''}${mHTML(e.q)} <small>( ${mDeg(e.mk)} )</small></div>${e.ex.length ? `<div class="ex">${e.ex.map(mHTML).join('<br>')}</div>` : ''}`;
     if (ka) h += `<div class="mka st">${e.steps.map((s) => `${mHTML(s.t)} ← ${ARD(s.mk).replace('.', '٫')} ${s.mk === 1 ? 'درجة' : ''}`).join('<br>')}</div>`;
     else h += `<div class="sp${e.nl ? ' s' : ''}"></div>`;
-    if (e.nl) h += `<div class="c">${numberLineSVG()}</div>`;
+    if (e.nl) h += `<div class="c">${numberLineSVG(null, e.q + ' ' + (e.ex || []).join(' '))}</div>`;
     h += '</div>';
   });
   if (mtOf(m) === 'c3') h += '</div>';
@@ -8029,7 +8042,7 @@ function gSVG(g, opt = {}) {
 function gNumberLineSVG(g, opt = {}) {
   const [a, b] = g.range; const W = opt.w || 420; const u = (W - 40) / (b - a); const X = (x) => 20 + (x - a) * u; const col = '#d1342b';
   let s = `<rect x="0" y="0" width="${W}" height="50" fill="#fff"/><line x1="4" y1="22" x2="${W - 4}" y2="22" stroke="#000" stroke-width="1.3"/><path d="M4 22 l8 -4 v8z M${W - 4} 22 l-8 -4 v8z"/>`;
-  for (let x = a; x <= b; x++) s += `<line x1="${X(x)}" y1="16" x2="${X(x)}" y2="28" stroke="#000"/><text x="${X(x)}" y="44" font-size="12" text-anchor="middle" font-family="Arial">${x < 0 ? '−' + ARD(-x) : ARD(x)}</text>`;
+  const lst = u < 12 ? 2 : u < 20 ? 2 : 1; const fs = u < 14 ? 9.5 : 12; for (let x = a; x <= b; x++) s += `<line x1="${X(x)}" y1="16" x2="${X(x)}" y2="28" stroke="#000"/>` + ((x - a) % lst === 0 ? `<text x="${X(x)}" y="44" font-size="${fs}" text-anchor="middle" font-family="Arial" style="direction:ltr;unicode-bidi:isolate">${x < 0 ? '−' + ARD(-x) : ARD(x)}</text>` : '');
   (g.sol || []).forEach((r) => {
     const xa = r.a == null ? 6 : X(r.a); const xb = r.b == null ? W - 6 : X(r.b);
     s += `<line x1="${xa}" y1="22" x2="${xb}" y2="22" stroke="${col}" stroke-width="5"/>`;
