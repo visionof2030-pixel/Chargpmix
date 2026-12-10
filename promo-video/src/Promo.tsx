@@ -7,9 +7,9 @@ import "@fontsource/cairo/arabic-900.css";
 const G = "#17463a", G2 = "#0f2f27", CREAM = "#f5f1e8", GOLD = "#e2b24a";
 const FPS = 30;
 // seconds per scene
-const D = [5, 5, 7, 8, 7, 8, 6, 4, 7];
-const starts = D.reduce<number[]>((a, d, i) => (a.push(i ? a[i - 1] + D[i - 1] * FPS : 0), a), []);
-export const TOTAL = D.reduce((a, b) => a + b, 0) * FPS;
+const D = [2.8, 3.4, 5.1, 7.7, 6.0, 6.2, 2.8, 2.5, 8.5]; // synced to voice.mp3
+const starts = D.reduce<number[]>((a, d, i) => (a.push(i ? a[i - 1] + Math.round(D[i - 1] * FPS) : 0), a), []);
+export const TOTAL = Math.round(D.reduce((a, b) => a + b, 0) * FPS);
 export const LINK = "ifahadenglish.github.io"; // TODO: confirm exact URL
 const font = "Cairo, sans-serif";
 
@@ -45,7 +45,7 @@ const Inner: React.FC<{ len: number; bg: string; children: React.ReactNode }> = 
   return <AbsoluteFill style={{ background: `radial-gradient(circle at 50% 30%, ${bg}, ${G2})`, opacity: o, alignItems: "center", justifyContent: "center", gap: 40, padding: 70 }}>{children}</AbsoluteFill>;
 };
 const Scene: React.FC<{ i: number; children: React.ReactNode; bg?: string }> = ({ i, children, bg = G }) => {
-  const len = D[i] * FPS;
+  const len = Math.round(D[i] * FPS);
   return (
     <Sequence from={starts[i]} durationInFrames={len}>
       <Inner len={len} bg={bg}>{children}</Inner>
@@ -74,8 +74,9 @@ export const Promo: React.FC<{ vertical: boolean }> = ({ vertical }) => {
       </Scene>
 
       <Scene i={1}>
-        <T size={big * 1.9} delay={4} color={GOLD}>مِحَكّ</T>
-        <T size={mid} delay={18}>اختبارك جاهز… بضغطة زر.</T>
+        <T size={mid} delay={2}>أداة</T>
+        <T size={big * 1.9} delay={6} color={GOLD}>مِحَكّ</T>
+        <T size={mid} delay={30}>اختبارك جاهز… بضغطة زر.</T>
       </Scene>
 
       <Scene i={2}>
@@ -135,10 +136,10 @@ export const Promo: React.FC<{ vertical: boolean }> = ({ vertical }) => {
 
       <Scene i={8} bg="#1d5a49">
         <T size={big * 1.6} delay={2} color={GOLD}>مِحَكّ</T>
-        <T size={sm} delay={16} weight={700}>تنفيذ وتطوير: المعلم <b style={{ color: GOLD }}>فهد الخالدي</b></T>
-        <T size={sm} delay={28} weight={700}>المدير: <b style={{ color: GOLD }}>نايف اللحياني</b></T>
-        <T size={sm} delay={40} weight={700}>مدرسة <b style={{ color: GOLD }}>سعيد بن العاص</b></T>
-        <T size={sm - 6} delay={56} weight={400} style={{ direction: "ltr", opacity: 0.85 }}>{LINK}</T>
+        <T size={sm} delay={30} weight={700}>تنفيذ وتطوير: المعلم <b style={{ color: GOLD }}>فهد الخالدي</b></T>
+        <T size={sm} delay={90} weight={700}>المدير: <b style={{ color: GOLD }}>نايف اللحياني</b></T>
+        <T size={sm} delay={130} weight={700}>مدرسة <b style={{ color: GOLD }}>سعيد بن العاص</b></T>
+        <T size={sm - 6} delay={170} weight={400} style={{ direction: "ltr", opacity: 0.85 }}>{LINK}</T>
       </Scene>
     </AbsoluteFill>
   );
@@ -154,4 +155,4 @@ const Card: React.FC<{ a: string; b: string; delay: number; size: number }> = ({
   );
 };
 
-const HAS_VOICE = false;
+const HAS_VOICE = true;
