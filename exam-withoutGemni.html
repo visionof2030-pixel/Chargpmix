@@ -1626,6 +1626,10 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
 #dsKey button.dg{background:#fff;color:#a33;border:1.5px solid #e4c9c9}
 #dsUse{position:fixed;left:12px;bottom:12px;z-index:9990;background:#fffdf8;border:1.5px solid #cfd8c9;border-radius:14px;box-shadow:0 6px 22px rgba(0,0,0,.18);padding:10px 14px;font-size:14px;color:#26332e;max-width:min(330px,calc(100vw - 24px));direction:rtl;display:none}
 #dsUse.on{display:block}
+#dsUse.mini{padding:6px 12px;cursor:pointer}
+#dsUse.mini .ln:not(.tot),#dsUse.mini button.lk,#dsUse.mini .pr{display:none!important}
+#dsUse.mini .tot{border:0;margin:0;padding:0}
+#dsUse .xx{cursor:pointer;color:#6c6a61;font-size:12px;text-align:left;direction:ltr}
 #dsUse b{font-weight:800}
 #dsUse .ln{display:flex;justify-content:space-between;gap:14px;line-height:1.9}
 #dsUse .ltr{direction:ltr;unicode-bidi:isolate}
@@ -9461,7 +9465,7 @@ ${PRIM_CSS}
 
 gate();
 </script>
-<div id="dsUse" aria-live="polite">
+<div id="dsUse" class="mini" aria-live="polite">
   <div class="ln"><span>طلبات DeepSeek</span><b class="ltr" id="duN">0</b></div>
   <div class="ln"><span>رموز الدخل</span><b class="ltr" id="duI">0</b></div>
   <div class="ln"><span>رموز الخرج</span><b class="ltr" id="duO">0</b></div>
@@ -9487,7 +9491,8 @@ gate();
     $('duC').textContent='$'+cost.toFixed(4); $('dsUse').classList.add('on');
   }
   window.__dsAcc=function(u){ if(!u) return; const inn=+u.prompt_tokens||0; const hit=+u.prompt_cache_hit_tokens||0; const miss=u.prompt_cache_miss_tokens!=null?(+u.prompt_cache_miss_tokens||0):Math.max(0,inn-hit); U.n++; U.hit+=hit; U.miss+=miss; U.out+=(+u.completion_tokens||0); paint(); };
-  document.addEventListener('click',(e)=>{ const b=e.target.closest&&e.target.closest('#genBtn'); if(b){ U={n:0,hit:0,miss:0,out:0}; $('dsUse').classList.remove('on'); } },true);
+  document.addEventListener('click',(e)=>{ const b=e.target.closest&&e.target.closest('#genBtn'); if(b){ U={n:0,hit:0,miss:0,out:0}; $('dsUse').classList.remove('on'); $('dsUse').classList.add('mini'); } },true);
+  $('dsUse').addEventListener('click',(e)=>{ if(e.target.closest('button,input,label')) return; $('dsUse').classList.toggle('mini'); });
   $('duP').onclick=()=>$('duPr').classList.toggle('on');
   const p0=price(); $('duH').value=p0.h; $('duM').value=p0.m; $('duX').value=p0.o;
   ['duH','duM','duX'].forEach((id)=>$(id).addEventListener('input',()=>{ const v={h:parseFloat($('duH').value),m:parseFloat($('duM').value),o:parseFloat($('duX').value)}; if(isFinite(v.h)&&isFinite(v.m)&&isFinite(v.o)){ try{localStorage.setItem(PK,JSON.stringify(v));}catch(e){} paint(); } }));
