@@ -9480,8 +9480,8 @@ gate();
 </div>
 <script>
 (function(){
-  const PK='mihak-ds-price', $=(i)=>document.getElementById(i);
-  const DEF={h:0.01,m:0.30,o:1.20};
+  const PK='mihak-ds-price2', $=(i)=>document.getElementById(i);
+  const DEF={h:0.003,m:0.14,o:0.28};
   const price=()=>{ try{ const j=JSON.parse(localStorage.getItem(PK)||'null'); if(j&&isFinite(j.h)&&isFinite(j.m)&&isFinite(j.o)) return j; }catch(e){} return {...DEF}; };
   let U={n:0,hit:0,miss:0,out:0};
   const fmt=(n)=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');
