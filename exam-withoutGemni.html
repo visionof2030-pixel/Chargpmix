@@ -581,7 +581,7 @@ async function dsCall(prompt, temp, key) {
         }
         if (!r.ok)
             throw { code: "http_" + r.status, msg: "خطأ من DeepSeek (" + r.status + ")" };
-        const j = await r.json();
+        const j = await r.json(); try { window.__dsAcc && window.__dsAcc(j && j.usage); } catch (_e) {}
         const t = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
         if (typeof t === "string" && t.trim())
             return t;
@@ -1624,6 +1624,18 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
 #dsKey button{border:0;border-radius:12px;padding:12px 18px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;background:#365f4e;color:#fff}
 #dsKey button.sec{background:#f0ede5;color:#294c3e}
 #dsKey button.dg{background:#fff;color:#a33;border:1.5px solid #e4c9c9}
+#dsUse{position:fixed;left:12px;bottom:12px;z-index:9990;background:#fffdf8;border:1.5px solid #cfd8c9;border-radius:14px;box-shadow:0 6px 22px rgba(0,0,0,.18);padding:10px 14px;font-size:14px;color:#26332e;max-width:min(330px,calc(100vw - 24px));direction:rtl;display:none}
+#dsUse.on{display:block}
+#dsUse b{font-weight:800}
+#dsUse .ln{display:flex;justify-content:space-between;gap:14px;line-height:1.9}
+#dsUse .ltr{direction:ltr;unicode-bidi:isolate}
+#dsUse .tot{border-top:1px dashed #cfd8c9;margin-top:4px;padding-top:4px;font-size:15px}
+#dsUse button.lk{background:none;border:0;color:#365f4e;cursor:pointer;font:inherit;font-size:13px;text-decoration:underline;padding:0;margin-top:4px}
+#dsUse .pr{display:none;margin-top:6px;font-size:13px}
+#dsUse .pr.on{display:block}
+#dsUse .pr label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:3px 0}
+#dsUse .pr input{width:70px;padding:3px 6px;border:1px solid #d8d1c2;border-radius:8px;direction:ltr;font:inherit;font-size:13px}
+@media print{#dsUse{display:none!important}}
 #dsKey .st{margin-top:12px;min-height:22px;font-size:15px;font-weight:700}
 </style>
 </head>
@@ -1650,7 +1662,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
       <p class="th">شكرًا لثقتكم وصبركم وتفهّمكم.</p>
       <button type="button" id="maintRetry">إعادة المحاولة</button>
     </section></main>
-    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">build 2026-12-10.7</span></footer>
+    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">build 2026-12-10.7 · withoutGemni</span></footer>
   </div>
   <div id="dsKey" role="dialog" aria-modal="true" aria-labelledby="dsT"><div class="bx">
     <h3 id="dsT">مفتاح DeepSeek</h3>
@@ -1898,7 +1910,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
       <div class="cta"><div class="cta-in">
         <button class="btn go" id="genBtn">إعداد الاختبار</button>
         <button class="btn sec" id="backEdit" hidden style="justify-content:center"><i class="fas fa-pen-to-square"></i> متابعة تحرير الاختبار الحالي</button>
-        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-10.7</div>
+        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-10.7 · withoutGemni</div>
       </div></div>
       <div class="prog" id="prog"></div>
     </section>
@@ -9448,6 +9460,38 @@ ${PRIM_CSS}
 `;
 
 gate();
+</script>
+<div id="dsUse" aria-live="polite">
+  <div class="ln"><span>طلبات DeepSeek</span><b class="ltr" id="duN">0</b></div>
+  <div class="ln"><span>رموز الدخل</span><b class="ltr" id="duI">0</b></div>
+  <div class="ln"><span>رموز الخرج</span><b class="ltr" id="duO">0</b></div>
+  <div class="ln tot"><span>كلفة هذا الاختبار</span><b class="ltr" id="duC">$0.0000</b></div>
+  <button class="lk" id="duP" type="button">الأسعار (دولار لكل مليون رمز)</button>
+  <div class="pr" id="duPr">
+    <label>دخل (ضربة ذاكرة مؤقتة)<input id="duH" inputmode="decimal"></label>
+    <label>دخل (بدون ذاكرة)<input id="duM" inputmode="decimal"></label>
+    <label>خرج<input id="duX" inputmode="decimal"></label>
+    <div style="color:#6c6a61">عدّلها حسب صفحة أسعار DeepSeek الحالية.</div>
+  </div>
+</div>
+<script>
+(function(){
+  const PK='mihak-ds-price', $=(i)=>document.getElementById(i);
+  const DEF={h:0.01,m:0.30,o:1.20};
+  const price=()=>{ try{ const j=JSON.parse(localStorage.getItem(PK)||'null'); if(j&&isFinite(j.h)&&isFinite(j.m)&&isFinite(j.o)) return j; }catch(e){} return {...DEF}; };
+  let U={n:0,hit:0,miss:0,out:0};
+  const fmt=(n)=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  function paint(){
+    const p=price(); const cost=(U.hit*p.h+U.miss*p.m+U.out*p.o)/1e6;
+    $('duN').textContent=U.n; $('duI').textContent=fmt(U.hit+U.miss)+(U.hit?' (مخزّن '+fmt(U.hit)+')':''); $('duO').textContent=fmt(U.out);
+    $('duC').textContent='$'+cost.toFixed(4); $('dsUse').classList.add('on');
+  }
+  window.__dsAcc=function(u){ if(!u) return; const inn=+u.prompt_tokens||0; const hit=+u.prompt_cache_hit_tokens||0; const miss=u.prompt_cache_miss_tokens!=null?(+u.prompt_cache_miss_tokens||0):Math.max(0,inn-hit); U.n++; U.hit+=hit; U.miss+=miss; U.out+=(+u.completion_tokens||0); paint(); };
+  document.addEventListener('click',(e)=>{ const b=e.target.closest&&e.target.closest('#genBtn'); if(b){ U={n:0,hit:0,miss:0,out:0}; $('dsUse').classList.remove('on'); } },true);
+  $('duP').onclick=()=>$('duPr').classList.toggle('on');
+  const p0=price(); $('duH').value=p0.h; $('duM').value=p0.m; $('duX').value=p0.o;
+  ['duH','duM','duX'].forEach((id)=>$(id).addEventListener('input',()=>{ const v={h:parseFloat($('duH').value),m:parseFloat($('duM').value),o:parseFloat($('duX').value)}; if(isFinite(v.h)&&isFinite(v.m)&&isFinite(v.o)){ try{localStorage.setItem(PK,JSON.stringify(v));}catch(e){} paint(); } }));
+})();
 </script>
 <script>
 (function(){
