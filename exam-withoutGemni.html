@@ -1650,7 +1650,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
       <p class="th">شكرًا لثقتكم وصبركم وتفهّمكم.</p>
       <button type="button" id="maintRetry">إعادة المحاولة</button>
     </section></main>
-    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">build 2026-12-10.6 · withoutGemni</span></footer>
+    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">build 2026-12-10.7</span></footer>
   </div>
   <div id="dsKey" role="dialog" aria-modal="true" aria-labelledby="dsT"><div class="bx">
     <h3 id="dsT">مفتاح DeepSeek</h3>
@@ -1898,7 +1898,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
       <div class="cta"><div class="cta-in">
         <button class="btn go" id="genBtn">إعداد الاختبار</button>
         <button class="btn sec" id="backEdit" hidden style="justify-content:center"><i class="fas fa-pen-to-square"></i> متابعة تحرير الاختبار الحالي</button>
-        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-10.6 · withoutGemni</div>
+        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-10.7</div>
       </div></div>
       <div class="prog" id="prog"></div>
     </section>
@@ -8667,23 +8667,26 @@ function gSVG(g, opt = {}) {
   if (g.type === 'dotplot') return gDotSVG(g, opt);
   if (g.type === 'pie') return gPieSVG(g, opt);
   if (g.type === 'tally') return gTallySVG(g, opt);
-  const [x0, x1, y0, y1] = g.range; const W = Math.round((opt.w || 170) * 0.85); const u = W / (x1 - x0 + 1); const H = u * (y1 - y0 + 1);
+  const [x0, x1, y0, y1] = g.range; const W = Math.round((opt.w || 170) * 1.15); const u = W / (x1 - x0 + 1); const H = u * (y1 - y0 + 1);
   const X = (x) => (x - x0 + 0.5) * u; const Y = (y) => (y1 - y + 0.5) * u;
   const inb = (x, y) => x >= x0 - 0.5 - 1e-9 && x <= x1 + 0.5 + 1e-9 && y >= y0 - 0.5 - 1e-9 && y <= y1 + 0.5 + 1e-9;
   let s = `<rect x="0" y="0" width="${W}" height="${H}" fill="#fff"/>`;
-  for (let x = x0; x <= x1; x++) s += `<line x1="${X(x)}" y1="0" x2="${X(x)}" y2="${H}" stroke="#7f8690" stroke-width="1"/>`;
-  for (let y = y0; y <= y1; y++) s += `<line x1="0" y1="${Y(y)}" x2="${W}" y2="${Y(y)}" stroke="#7f8690" stroke-width="1"/>`;
+  for (let x = x0; x <= x1; x++) s += `<line x1="${X(x)}" y1="0" x2="${X(x)}" y2="${H}" stroke="#c3c8cf" stroke-width="0.8"/>`;
+  for (let y = y0; y <= y1; y++) s += `<line x1="0" y1="${Y(y)}" x2="${W}" y2="${Y(y)}" stroke="#c3c8cf" stroke-width="0.8"/>`;
   const ah = (xa, ya, xb, yb, col, sz = 7) => { const a = Math.atan2(yb - ya, xb - xa); const p1 = [xb - sz * Math.cos(a - 0.45), yb - sz * Math.sin(a - 0.45)]; const p2 = [xb - sz * Math.cos(a + 0.45), yb - sz * Math.sin(a + 0.45)]; return `<path d="M${xb} ${yb} L${p1[0]} ${p1[1]} L${p2[0]} ${p2[1]}Z" fill="${col}"/>`; };
   s += `<line x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}" stroke="#222" stroke-width="1.3"/>${ah(W - 8, Y(0), W, Y(0), '#222', 6)}${ah(8, Y(0), 0, Y(0), '#222', 6)}`;
   s += `<line x1="${X(0)}" y1="${H}" x2="${X(0)}" y2="0" stroke="#222" stroke-width="1.3"/>${ah(X(0), 8, X(0), 0, '#222', 6)}${ah(X(0), H - 8, X(0), H, '#222', 6)}`;
-  s += `<text x="${W - 4}" y="${Y(0) + 13}" font-size="11" text-anchor="end" font-family="Arial">س</text><text x="${X(0) - 4}" y="11" font-size="11" text-anchor="end" font-family="Arial">ص</text><text x="${X(0) - 3}" y="${Y(0) + 12}" font-size="10" text-anchor="end" font-family="Arial">م</text>`;
+  s += `<text x="${W - 4}" y="${Y(0) - 5}" font-size="11" text-anchor="end" font-family="Arial">س</text><text x="${X(0) - 4}" y="11" font-size="11" text-anchor="end" font-family="Arial">ص</text><text x="${X(0) - 3}" y="${Y(0) + 12}" font-size="10" text-anchor="end" font-family="Arial">م</text>`;
+  { const st = Math.max(1, Math.ceil((x1 - x0 + 1) / 10)); const tk = (t, x, y, an) => `<text x="${x}" y="${y}" font-size="${Math.max(8, Math.min(10.5, u * 0.62)).toFixed(1)}" fill="#333" text-anchor="${an}" font-family="Arial" stroke="#fff" stroke-width="2.6" paint-order="stroke" style="direction:ltr;unicode-bidi:isolate">${t}</text>`;
+    for (let x = x0; x <= x1; x++) if (x !== 0 && x % st === 0) s += tk(x < 0 ? '\u2212' + (-x) : x, X(x), Y(0) + 11, 'middle');
+    for (let y = y0; y <= y1; y++) if (y !== 0 && y % st === 0) s += tk(y < 0 ? '\u2212' + (-y) : y, X(0) - 3, Y(y) + 3.5, 'end'); }
   // منحنى من دالة: نقاط داخل الإطار، يُقطع عند الخروج، وسهم في كل طرف يخرج من الإطار
   const curve = (f, col) => {
     let out = ''; let seg = []; const N = 240; const flush = () => { if (seg.length > 1) { out += `<polyline points="${seg.map((p) => p.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="2.2"/>`; const a = seg[0]; const b = seg[1]; const c = seg[seg.length - 2]; const d = seg[seg.length - 1]; out += ah(b[0], b[1], a[0], a[1], col) + ah(c[0], c[1], d[0], d[1], col); } seg = []; };
     for (let i = 0; i <= N; i++) { const x = x0 - 0.5 + ((x1 - x0 + 1) * i) / N; const y = f(x); if (inb(x, y)) seg.push([X(x), Y(y)]); else flush(); }
     flush(); return out;
   };
-  const dot = (x, y, col, open) => `<circle cx="${X(x)}" cy="${Y(y)}" r="3.6" fill="${open ? '#fff' : col}" stroke="${col}" stroke-width="1.8"/>`;
+  const dot = (x, y, col, open) => `<circle cx="${X(x)}" cy="${Y(y)}" r="4" fill="${open ? '#fff' : col}" stroke="${col}" stroke-width="1.8"/>`;
   g.items.forEach((it, i) => {
     const col = GCOL[i % GCOL.length];
     if (it.k === 'line') s += curve((x) => it.m * x + it.b, col);
@@ -8695,7 +8698,7 @@ function gSVG(g, opt = {}) {
       const ex = px + t * vx; const ey = py + t * vy;
       s += `<line x1="${X(px)}" y1="${Y(py)}" x2="${X(ex)}" y2="${Y(ey)}" stroke="${col}" stroke-width="2.2"/>${ah(X(px), Y(py), X(ex), Y(ey), col)}${dot(px, py, col, it.open)}`;
     } else if (it.k === 'seg') s += `<line x1="${X(it.p[0])}" y1="${Y(it.p[1])}" x2="${X(it.q[0])}" y2="${Y(it.q[1])}" stroke="${col}" stroke-width="2.2"/>${dot(it.p[0], it.p[1], col, it.op)}${dot(it.q[0], it.q[1], col, it.oq)}`;
-    else if (it.k === 'pts') it.p.forEach((p) => { s += dot(p[0], p[1], col, false); if (it.lab) s += `<text x="${X(p[0]) + 5}" y="${Y(p[1]) - 5}" font-size="9.5" font-family="Arial" direction="rtl">(${gL(p[0])} ، ${gL(p[1])})</text>`; });
+    else if (it.k === 'pts') it.p.forEach((p) => { s += dot(p[0], p[1], col, false); if (it.lab) { const lx = X(p[0]) > W * 0.62 ? -6 : 6; s += `<text x="${X(p[0]) + lx}" y="${Y(p[1]) - 6}" font-size="10.5" font-weight="bold" font-family="Arial" text-anchor="${lx < 0 ? 'end' : 'start'}" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke" style="direction:ltr;unicode-bidi:isolate">(${p[0] < 0 ? '\u2212' + (-p[0]) : p[0]} , ${p[1] < 0 ? '\u2212' + (-p[1]) : p[1]})</text>`; } });
     else if (it.k === 'circle') s += `<circle cx="${X(it.c[0])}" cy="${Y(it.c[1])}" r="${it.r * u}" fill="none" stroke="${col}" stroke-width="2.2"/>`;
   });
   return `<svg class="mg" xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H.toFixed(1)}" viewBox="0 0 ${W} ${H.toFixed(1)}" style="direction:ltr">${s}</svg>`;
