@@ -580,7 +580,7 @@ function parseLoose(raw: string): any {
   const o1 = c.indexOf("{"), o2 = c.lastIndexOf("}"), a1 = c.indexOf("["), a2 = c.lastIndexOf("]");
   if (o1 >= 0 && o2 > o1) tries.push(c.slice(o1, o2 + 1));
   if (a1 >= 0 && a2 > a1 && (o1 < 0 || a1 < o1)) tries.push(c.slice(a1, a2 + 1));
-  const fix = (x: string) => x.replace(/[\u201c\u201d]/g, '"').replace(/}\s*\|\s*{/g, "},{").replace(/,\s*([}\]])/g, "$1");
+  const fix = (x: string) => x.replace(/[“”]/g, '"').replace(/}\s*\|\s*{/g, "},{").replace(/,\s*([}\]])/g, "$1");
   for (const t of [...tries, ...tries.map(fix)]) {
     try { const v = JSON.parse(t); if (v && typeof v === "object") return v; } catch { /* next */ }
   }
