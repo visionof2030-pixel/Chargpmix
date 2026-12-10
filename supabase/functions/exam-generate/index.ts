@@ -600,7 +600,7 @@ async function callGemini(prompt: string, deadlineMs: number, temp = 0.9, used?:
     let skipModel = false;
     for (let i = 0; i < Math.min(keys.length, 4) && !skipModel; i++) {
       if (st && st.quota >= 4) return null; // رُفضت عدة مفاتيح بسبب الحصة: لا نتابع ولا نضخّم الطلبات
-      if (isCool(KEY_SLOT.get(keys[i]), model)) { if (st) st.quota++; continue; }
+      if (isCool(KEY_SLOT.get(keys[i]), model)) continue; // نتخطّى بلا طلب ولا نحتسبه رفضًا
       const remaining = deadline - Date.now();
       if (remaining < 3000) return null;
       const controller = new AbortController();
@@ -619,7 +619,7 @@ async function callGemini(prompt: string, deadlineMs: number, temp = 0.9, used?:
           console.error("Gemini key slot " + KEY_SLOT.get(keys[i]) + " (" + model + ") HTTP " + resp.status);
           if (st && (resp.status === 429 || resp.status === 401 || resp.status === 403)) st.quota++;
           if (resp.status === 429) {
-            setCool(KEY_SLOT.get(keys[i]), model, model.startsWith("gemini-2.5") ? 600000 : 60000);
+            setCool(KEY_SLOT.get(keys[i]), model, model.startsWith("gemini-2.5") ? 600000 : 15000);
             resp.clone().text().then((t) => console.error("Gemini 429 body: " + t.replace(/\s+/g, " ").slice(0, 280))).catch(() => {});
           }
           if (resp.status === 400 || resp.status === 404 || resp.status === 503) skipModel = true;

@@ -1222,7 +1222,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
       <div class="cta"><div class="cta-in">
         <button class="btn go" id="genBtn">إعداد الاختبار</button>
         <button class="btn sec" id="backEdit" hidden style="justify-content:center"><i class="fas fa-pen-to-square"></i> متابعة تحرير الاختبار الحالي</button>
-        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-10.2</div>
+        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-10.3</div>
       </div></div>
       <div class="prog" id="prog"></div>
     </section>
@@ -2711,7 +2711,7 @@ async function genInvoke(body, tries = 4) {
       last = new Error('تعذّر الاتصال'); continue;
     }
     if (data && !data.failed) return data;
-    if (data && data.reason === 'keys_exhausted') { maintOn(10); throw new Error('الخدمة متوقفة مؤقتًا بسبب الإقبال الكبير'); }
+    if (data && data.reason === 'keys_exhausted') { maintOn(1.5); throw new Error('الخدمة متوقفة مؤقتًا بسبب الإقبال الكبير'); }
     last = new Error('تعذّر التوليد، حاول مرة أخرى');
   }
   throw last;
