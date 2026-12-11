@@ -335,3 +335,17 @@ function mgDocx(D, ka) {
   if (!ka) kids.push(docxSig(D, m, 24));
   return kids;
 }
+
+// معاينة شكل ورقة النموذج قبل التوليد (بنود نموذجية)
+function mgPreviewModal() {
+  const p = prefs(); const sp = mgSpec(p); const ph = '…………………………';
+  const mcq = (n, k = 'mcq') => Array.from({ length: n }, (_, i) => ({ kind: k, stem: 'Question text appears here ' + ph.slice(0, 5) + (k === 'fill' ? ' ____' : ''), options: ['option one', 'option two', 'option three', 'option four'], ans: 0 }));
+  const mk = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+  const V = [];
+  for (const k of sp.vOrd) { const n = sp.vo[k] || 0; if (k === 'mcq' || k === 'fill') V.push(...mcq(n, k)); else if (k === 'match') V.push(...mk(n, (i) => ({ kind: 'match', word: 'word ' + (i + 1), meaning: 'meaning ' + (i + 1) }))); else if (k === 'picture') V.push(...mk(n, (i) => ({ kind: 'picture', word: 'picture ' + (i + 1), img: '' }))); else if (k === 'odd') V.push(...mk(n, () => ({ kind: 'odd', options: ['word', 'word', 'word', 'word'], ans: 0 }))); else if (k === 'opp') V.push(...mk(n, (i) => ({ kind: 'opp', word: 'word ' + (i + 1), opposite: 'opposite' }))); }
+  const ex = { v: 1, meta: { ...p, form: 'A', units: [] }, grammar: [...mcq(sp.gr.mcq || 0), ...mk(sp.gr.do || 0, () => ({ kind: 'do', sentence: 'Sentence appears here ' + ph.slice(0, 5), instruction: 'instruction', answer: '' }))], vocab: V, spelling: [],
+    reading: { title: 'Reading passage', passage: 'The passage appears here after generation. ' + ph + '\n' + ph, mcq: mcq(sp.rd.mcq || 0).map((q) => ({ ...q, stem: q.stem })), short: mk(sp.rd.short || 0, () => ({ q: 'Question appears here ' + ph.slice(0, 5), a: '' })), tf: mk(sp.rd.tf || 0, () => ({ s: 'Statement text appears here ' + ph.slice(0, 5), ans: true })) },
+    composition: sp.cmode === 'words' ? { mode: 'words', title: 'Topic title', words: ['word1', 'word2', 'word3', 'word4', 'word5', 'word6'], model: '', free: ['Topic 1', 'Topic 2'] } : { mode: 'guided', title: 'Topic title', instructions: 'Write a paragraph answering the following questions:', questions: ['Question 1?', 'Question 2?', 'Question 3?', 'Question 4?', 'Question 5?'], model: '', free: ['Topic 1', 'Topic 2'] }, bp: {}, matchOrder: [], picBox: [] };
+  let html = ''; try { html = withForm(ex, () => mgBody(false)); } catch (e) { console.error(e); toast('تعذّر عرض معاينة الشكل.'); return; }
+  return skelModal(' — نموذج ' + ARD(sp.n), html, '<div class="sheet exp" dir="ltr">', '');
+}
