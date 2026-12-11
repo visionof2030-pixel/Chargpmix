@@ -265,6 +265,7 @@ function fixOpts(f) {
   [...(f.grammar || []), ...(f.vocab || []), ...((f.reading && f.reading.mcq) || [])].forEach(fx);
 }
 async function generate() {
+  await picsWait();
   if (prefs().subject === 'math') return mathGenerate();
   if (prefs().subject === 'ar') return arGenerate();
   if (prefs().subject === 'sc') return scGenerate();
@@ -306,6 +307,7 @@ async function generate() {
 }
 // اختبار آخر (البديل / الدور الثاني / بديله): نفس الوحدات والتوزيع، وأسئلة ونصوص وكلمات مختلفة عن كل الاختبارات الموجودة
 async function generateForm(letter, auto, gi = 0) {
+  await picsWait();
   const A = FORMS.find((f) => fLetter(f) === 'A') || FORMS[0]; if (!A) return;
   const cur = FORMS.find((f) => fLetter(f) === letter);
   if (!auto && cur && !confirm(`سيُستبدل «${FORM_LABEL[letter]}» الحالي بأسئلة جديدة. متابعة؟`)) return;
