@@ -18,7 +18,9 @@ Object.assign(MG, {
   mi1: { n: 1, order: ['composition', 'reading', 'vocab', 'grammar'], comp: 12, cg: 6, cmode: 'words', wA: 90, wB: 70, rd: { mcq: 6 }, gr: { mcq: 4, tense: 4, do: 2 }, gw: { do: 2 }, vo: { fill: 4, match: 4, opp: 4 }, vOrd: ['fill', 'match', 'opp'], oppMatch: true },
 });
 MG.mi2 = { ...MG.mh3, n: 2 };
-const MG_GR = { mh1: 2, mh2: 2, mh3: 2, mi1: 3, mi2: 3 }; // الصف لكل نموذج (غير المذكور = الأول الثانوي)
+MG.mh4 = { ...MG.mg2, n: 4 }; // نموذج بصور (كنموذج ٢ الأول الثانوي) للثاني الثانوي
+MG.mi3 = { ...MG.mh1, n: 3 }; MG.mi4 = { ...MG.mg2, n: 4 }; // نموذجان بصور للثالث الثانوي
+const MG_GR = { mh1: 2, mh2: 2, mh3: 2, mh4: 2, mi1: 3, mi2: 3, mi3: 3, mi4: 3 }; // الصف لكل نموذج (غير المذكور = الأول الثانوي)
 const mgGradeN = (m) => MG_GR[m && m.tmpl] || 1;
 const MG_NAME = { composition: 'Writing', reading: 'Reading Comprehension', vocab: 'Vocabulary', grammar: 'Grammar' };
 const MG_AR = { composition: 'التعبير', reading: 'القراءة', vocab: 'المفردات', grammar: 'القواعد' };
@@ -33,6 +35,17 @@ function mgMarks(E) {
   mk.tot = sp.order.reduce((a, k) => a + mk[k], 0); return mk;
 }
 const mgMk = (n) => (Number.isInteger(n) ? String(n) : String(n).replace('.', '٫'));
+
+// شاشة التوليد: أقسام النموذج بترتيبها في الورقة مع درجة كل قسم
+const MG_K = { composition: 'mgc', reading: 'mgr', grammar: 'mgg', vocab: 'mgv' };
+function mgGvSecs(p) {
+  const sp = mgSpec(p); const gw = sp.gw || {}; const rw = sp.rw || {}; const sum = (o, w) => Object.entries(o || {}).reduce((a, [k, n]) => a + n * ((w || {})[k] || 1), 0);
+  const mk = { composition: sp.comp, grammar: sum(sp.gr, gw) / 2, vocab: sum(sp.vo) / 2, reading: ((sp.rd.mcq || 0) * (rw.mcq || 2) + (sp.rd.tf || 0) * (rw.tf || 2)) / 2 + (sp.rd.short || 0) };
+  const meta = { composition: ['التعبير', 'Composition', 'fa-pen-nib'], reading: ['القراءة', 'Reading', 'fa-book-open'], grammar: ['القواعد', 'Grammar', 'fa-spell-check'], vocab: ['المفردات', 'Vocabulary', 'fa-language'] };
+  sp.order.forEach((k) => { const n = mk[k]; SEC_META[MG_K[k]] = [meta[k][0], `${meta[k][1]} · ${mgMk(n)} ${n > 10 ? 'درجة' : 'درجات'}`, meta[k][2]]; });
+  return sp.order.map((k) => MG_K[k]);
+}
+const mgGvSt = (st) => ({ mgc: st.composition, mgr: st.reading, mgg: st.grammar, mgv: st.vocab });
 
 // ----- مخطط الأسئلة -----
 function buildBlueprintMG(units, p, exclude) {

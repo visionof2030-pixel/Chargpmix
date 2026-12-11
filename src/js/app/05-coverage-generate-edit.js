@@ -303,8 +303,8 @@ async function generate0() {
   const ex = { v: 1, meta: { ...p, units: units.map((u) => u.u), form: 'A' }, grammar: [], vocab: [], spelling: [], reading: null, composition: null, bp };
   $('genBtn').disabled = true;
   const letters = p.forms && p.forms.length ? p.forms : ['A'];
-  GV.letters = letters; gvOpen(letters.length > 1 ? letters.map((l) => FORM_LABEL[l]) : [null], genSub(p, units), pe ? PE_SECS : null);
-  await (pe ? runPE : mg ? runMG : runSections)(ex, bp, units, null, (st) => gvProg(0, st));
+  GV.letters = letters; gvOpen(letters.length > 1 ? letters.map((l) => FORM_LABEL[l]) : [null], genSub(p, units), pe ? PE_SECS : mg ? mgGvSecs(p) : null);
+  await (pe ? runPE : mg ? runMG : runSections)(ex, bp, units, null, (st) => gvProg(0, mg ? mgGvSt(st) : st));
   FORMS = [ex]; CUR = 0; EXAM = ex;
   saveDraft(); renderEditor(); formsUI(); showStep(2);
   for (let i = 1; i < letters.length; i++) await generateForm(letters[i], true, i); // كل الاختبارات المطلوبة دفعة واحدة
@@ -335,8 +335,8 @@ async function generateForm(letter, auto, gi = 0) {
   };
   const ex = { v: 1, meta: p, grammar: [], vocab: [], spelling: [], reading: null, composition: null, bp };
   const btn = $('altBtn'); btn.disabled = true;
-  if (!auto) { GV.letters = [letter]; gvOpen([FORM_LABEL[letter]], genSub(p, units), pe ? PE_SECS : null); }
-  await (pe ? runPE : mg ? runMG : runSections)(ex, bp, units, avoid, (st) => gvProg(auto ? gi : 0, st));
+  if (!auto) { GV.letters = [letter]; gvOpen([FORM_LABEL[letter]], genSub(p, units), pe ? PE_SECS : mg ? mgGvSecs(p) : null); }
+  await (pe ? runPE : mg ? runMG : runSections)(ex, bp, units, avoid, (st) => gvProg(auto ? gi : 0, mg ? mgGvSt(st) : st));
   btn.disabled = false;
   FORMS = [...others, ex]; sortForms();
   setForm(auto ? 0 : FORMS.indexOf(ex));
