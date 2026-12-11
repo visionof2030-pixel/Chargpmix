@@ -3050,8 +3050,14 @@ function fixOpts(f) {
   const fx = (q) => { if (q && Array.isArray(q.options) && q.options.length > 3 && !q.options.slice(3).some((o) => String(o || '').trim()) && q.ans < 3) q.options = q.options.slice(0, 3); };
   [...(f.grammar || []), ...(f.vocab || []), ...((f.reading && f.reading.mcq) || [])].forEach(fx);
 }
+// حارس: ضغطات متكررة على «إعداد الاختبار» لا تبدأ توليداً ثانياً؛ والزر يتعطل فوراً
+let GEN_LOCK = false;
 async function generate() {
-  await picsWait();
+  if (GEN_LOCK) return;
+  GEN_LOCK = true; const gb = $('genBtn'); const t0 = gb && gb.textContent; if (gb) { gb.disabled = true; gb.textContent = 'جارٍ الإعداد…'; }
+  try { await picsWait(); await generate0(); } finally { GEN_LOCK = false; if (gb) { gb.textContent = t0; gb.disabled = false; } }
+}
+async function generate0() {
   if (prefs().subject === 'math') return mathGenerate();
   if (prefs().subject === 'ar') return arGenerate();
   if (prefs().subject === 'sc') return scGenerate();
@@ -3093,7 +3099,6 @@ async function generate() {
 }
 // اختبار آخر (البديل / الدور الثاني / بديله): نفس الوحدات والتوزيع، وأسئلة ونصوص وكلمات مختلفة عن كل الاختبارات الموجودة
 async function generateForm(letter, auto, gi = 0) {
-  await picsWait();
   const A = FORMS.find((f) => fLetter(f) === 'A') || FORMS[0]; if (!A) return;
   const cur = FORMS.find((f) => fLetter(f) === letter);
   if (!auto && cur && !confirm(`سيُستبدل «${FORM_LABEL[letter]}» الحالي بأسئلة جديدة. متابعة؟`)) return;
