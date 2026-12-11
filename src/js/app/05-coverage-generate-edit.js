@@ -104,6 +104,7 @@ async function genInvoke(body, tries = 4) {
 }
 async function callSection(section, items, ctx, meta) {
   const p = meta || (EXAM ? EXAM.meta : prefs());
+  items = Array.isArray(items) ? items.map((x) => (x && x.kind === 'fill' ? { ...x, kind: 'mcq' } : x)) : items; // «إكمال من الصندوق» يُولَّد كسؤال اختيار بفراغ
   const body = { section, grade: C[p.grade].name + ' (' + GRADE_EN[p.grade] + ')', term: p.term, difficulty: p.diff, items, ctx: { simple: !!p.simple, ...extraCtx(section, p), ...(ctx || {}), nopts: opts3(p.tmpl) ? 3 : 4 } };
   return genInvoke(body);
 }
@@ -122,7 +123,9 @@ function normGrammar(raw, spec) {
   return normMCQ(raw, spec);
 }
 function normVocab(raw, spec) {
+  if (spec.kind === 'fill') { const q = normMCQ(raw, spec); if (!/_{2,}/.test(q.stem)) { q.warn = true; q.why = 'تحقّق: لا يوجد فراغ ____ في الجملة'; } return q; }
   if (spec.kind === 'match') return { ...spec, word: norm(raw?.word || spec.target), meaning: norm(raw?.meaning), warn: !raw?.meaning };
+  if (spec.kind === 'opp') return { ...spec, word: norm(raw?.word || spec.target), opposite: norm(raw?.opposite), warn: !raw?.opposite };
   if (spec.kind === 'picture') {
     const word = libImg(spec.target) ? spec.target : norm(raw?.word || spec.target);
     const img = libImg(word); return { ...spec, word, img, lib: !!img };
@@ -287,13 +290,13 @@ async function generate() {
     if (!p.time || /^(1\.5 hours|45 minutes)/i.test(p.time)) p.time = '30 minutes';
   }
   if (perOf(p)) { p.tmpl = 'per'; p.bigHead = false; }
-  const pe = isPEnT(p.tmpl);
-  const bp = pe ? buildBlueprintPE(units, p) : buildBlueprint(units, p);
+  const pe = isPEnT(p.tmpl); const mg = isMgT(p.tmpl);
+  const bp = pe ? buildBlueprintPE(units, p) : mg ? buildBlueprintMG(units, p) : buildBlueprint(units, p);
   const ex = { v: 1, meta: { ...p, units: units.map((u) => u.u), form: 'A' }, grammar: [], vocab: [], spelling: [], reading: null, composition: null, bp };
   $('genBtn').disabled = true;
   const letters = p.forms && p.forms.length ? p.forms : ['A'];
   GV.letters = letters; gvOpen(letters.length > 1 ? letters.map((l) => FORM_LABEL[l]) : [null], genSub(p, units), pe ? PE_SECS : null);
-  await (pe ? runPE : runSections)(ex, bp, units, null, (st) => gvProg(0, st));
+  await (pe ? runPE : mg ? runMG : runSections)(ex, bp, units, null, (st) => gvProg(0, st));
   FORMS = [ex]; CUR = 0; EXAM = ex;
   saveDraft(); renderEditor(); formsUI(); showStep(2);
   for (let i = 1; i < letters.length; i++) await generateForm(letters[i], true, i); // كل الاختبارات المطلوبة دفعة واحدة
@@ -311,9 +314,9 @@ async function generateForm(letter, auto, gi = 0) {
   const units = C[p.grade].units.filter((u) => p.units.includes(u.u));
   const lc = (x) => String(x || '').toLowerCase();
   if (p.tmpl === 'pW') { const ex = wsNew(p, units); await wsFillAI(ex, p); FORMS = [...others, ex]; sortForms(); setForm(FORMS.indexOf(ex)); if (!auto) histPush(ex); return; }
-  const pe = isPEnT(p.tmpl);
+  const pe = isPEnT(p.tmpl); const mg = isMgT(p.tmpl);
   const exclude = others.flatMap((F) => [...F.vocab.map((x) => lc(x.word || x.target)), ...F.vocab.map((x) => lc(x.target)), ...F.spelling.map((x) => lc(x.word)), ...(pe ? peItems(F).map((x) => lc(x.word || x.target)) : [])]).filter(Boolean);
-  const bp = pe ? buildBlueprintPE(units, p, exclude) : buildBlueprint(units, p, exclude);
+  const bp = pe ? buildBlueprintPE(units, p, exclude) : mg ? buildBlueprintMG(units, p, exclude) : buildBlueprint(units, p, exclude);
   const avoid = {
     grammar: others.flatMap((F) => F.grammar.map((x) => x.stem || x.sentence)).filter(Boolean),
     vocab: others.flatMap((F) => F.vocab.map((x) => x.stem || x.meaning || '')).filter(Boolean),
@@ -325,7 +328,7 @@ async function generateForm(letter, auto, gi = 0) {
   const ex = { v: 1, meta: p, grammar: [], vocab: [], spelling: [], reading: null, composition: null, bp };
   const btn = $('altBtn'); btn.disabled = true;
   if (!auto) { GV.letters = [letter]; gvOpen([FORM_LABEL[letter]], genSub(p, units), pe ? PE_SECS : null); }
-  await (pe ? runPE : runSections)(ex, bp, units, avoid, (st) => gvProg(auto ? gi : 0, st));
+  await (pe ? runPE : mg ? runMG : runSections)(ex, bp, units, avoid, (st) => gvProg(auto ? gi : 0, st));
   btn.disabled = false;
   FORMS = [...others, ex]; sortForms();
   setForm(auto ? 0 : FORMS.indexOf(ex));
@@ -336,6 +339,7 @@ const generateAlt = (auto) => generateForm('B', auto, 1);
 async function regen(section, idx) {
   if (isMathF(EXAM)) return mathRegen(section, idx);
   if (isPEnF(EXAM)) return peRegen(section, idx);
+  if (isMgF(EXAM)) return mgRegen(section, idx);
   const p = EXAM.meta; const units = C[p.grade].units.filter((u) => p.units.includes(u.u));
   const host = idx != null ? document.querySelector(`.it[data-sec="${section}"][data-i="${idx}"], .pc[data-i="${idx}"]`) : $('sec-' + section);
   rgBusy(host);
@@ -434,6 +438,7 @@ function renderEditor() {
   if (isScF(EXAM)) { scEditor(); qTotBanner(); return; }
   if (isMathF(EXAM)) { $('secNav').innerHTML = '<button data-go="mcq">الاختيار من متعدد</button>' + ((EXAM.mt || []).length ? '<button data-go="mt">التوصيل</button>' : '') + '<button data-go="tf">صح وخطأ</button><button data-go="essay">المقالي</button><button data-go="coverage">جدول المواصفات</button>'; mathEditor(); qTotBanner(); return; }
   if (isPEnF(EXAM)) return peEditor();
+  if (isMgF(EXAM)) return mgEditor();
   if (ENG_NAV && $('secNav').innerHTML !== ENG_NAV) $('secNav').innerHTML = ENG_NAV;
   let h = '';
   // التعبير

@@ -101,4 +101,15 @@
       { title: 'Reconnect', pages: [102, 105], grammar: w('Recycle familiar verb forms, simple present / narrative, connectors and modifiers, passive forms, would, tag questions, comparatives / too – enough / would – hypothesis'), func: w('Express, confirm opinion / give reasons, agree / disagree|Talk about size, quantity, compare|Give directions|Talk about a book / plot|Carry out banking transactions') },
     ],
   };
+  // مواضيع الكتابة الحرة لكل وحدة (تُقترح في السؤال الحر؛ يمكن للمعلم تعديلها): موضوعان لكل وحدة + موضوعات المراجعة الافتتاحية
+  const TOP = {
+    1: ['An important change in my country', 'A global issue that worries me'], 2: ['My dream job', 'A job I would like to apply for'],
+    3: ['What I would put in a time capsule', 'My plans for the future'], 4: ['My favorite product and why I use it', 'An advertisement I like'],
+    5: ['An accident I saw or heard about', 'How to stay safe at home or on the road'], 6: ['How I keep a healthy life', 'A bad habit I want to break'],
+    7: ['An email to a friend I have not seen for a long time', 'How I keep in touch with my family'], 8: ['What I would do if I won a prize', 'A wish I hope will come true'],
+    9: ['A problem I solved by myself', 'A complaint about a product or a service'], 10: ['A natural event I will never forget', 'An unexpected event in my life'],
+    11: ['An invention that changed our lives', 'An opportunity I missed'], 12: ['A news story I read or heard recently', 'A famous person I admire']
+  };
+  const mg = window.EXAM_CURRICULUM.mg1; mg.units.forEach((u) => { u.topics = TOP[u.u] || []; });
+  mg.topicsIntro = ['Myself', 'My favorite city', 'My hobby'];
 })();

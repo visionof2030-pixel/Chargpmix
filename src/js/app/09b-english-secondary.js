@@ -1,0 +1,337 @@
+// ===================== نماذج الإنجليزي للأول الثانوي (Mega Goal 1 — نموذج ١ إلى ٤) =====================
+// نماذج الفصل الأول (٣٠ درجة) مستخرجة من نماذج الوزارة المرفقة. نُبقي شكل EXAM كما في القالب الوزاري
+// (composition / reading / grammar / vocab) مع أنواع جديدة: reading.short، vocab.fill، vocab.opp، وتعبير حر composition.free.
+// order = ترتيب الأسئلة في الورقة؛ comp = درجة التعبير؛ كل فقرة قواعد/مفردات = ½ درجة، وكل فقرة قراءة = درجة.
+const MG = {
+  mg1: { n: 1, order: ['reading', 'vocab', 'grammar', 'composition'], comp: 12, cg: 6, cmode: 'guided', rd: { mcq: 2, short: 2, tf: 2 }, gr: { mcq: 8, do: 4 }, vo: { fill: 4, match: 4, picture: 4 }, vOrd: ['fill', 'match', 'picture'] },
+  mg2: { n: 2, order: ['composition', 'grammar', 'vocab', 'reading'], comp: 8, cg: 4, cmode: 'words', rd: { mcq: 2, short: 4, tf: 4 }, gr: { mcq: 6, do: 6 }, vo: { picture: 4, match: 4, odd: 2, opp: 2 }, vOrd: ['picture', 'match', 'odd', 'opp'] },
+  mg3: { n: 3, order: ['composition', 'grammar', 'vocab', 'reading'], comp: 12, cg: 6, cmode: 'guided', rd: { tf: 6 }, gr: { mcq: 12 }, vo: { mcq: 12 }, vOrd: ['mcq'] },
+  mg4: { n: 4, order: ['composition', 'vocab', 'grammar', 'reading'], comp: 12, cg: 6, cmode: 'words', rd: { short: 2, tf: 4 }, gr: { mcq: 12 }, vo: { mcq: 4, match: 4, fill: 4 }, vOrd: ['mcq', 'match', 'fill'] },
+};
+const MG_NAME = { composition: 'Writing', reading: 'Reading Comprehension', vocab: 'Vocabulary', grammar: 'Grammar' };
+const MG_AR = { composition: 'التعبير', reading: 'القراءة', vocab: 'المفردات', grammar: 'القواعد' };
+const isMgF = (f) => !!f && !isMathF(f) && isMgT(f.meta && f.meta.tmpl);
+const mgSpec = (m) => MG[(m && m.tmpl)] || MG.mg1;
+const mgHalf = (n) => n / 2;
+// درجات الأقسام الفعلية (تتبع عدد الفقرات الموجودة فعلاً بعد الحذف والإضافة)
+function mgMarks(E) {
+  const sp = mgSpec(E.meta); const r = E.reading;
+  const mk = { composition: sp.comp, grammar: mgHalf((E.grammar || []).length), vocab: mgHalf((E.vocab || []).length), reading: r ? (r.mcq || []).length + (r.short || []).length + (r.tf || []).length : 0 };
+  mk.tot = sp.order.reduce((a, k) => a + mk[k], 0); return mk;
+}
+const mgMk = (n) => (Number.isInteger(n) ? String(n) : String(n).replace('.', '٫'));
+
+// ----- مخطط الأسئلة -----
+function buildBlueprintMG(units, p, exclude) {
+  p = p || (EXAM ? EXAM.meta : prefs()); const sp = mgSpec(p);
+  const nG = (sp.gr.mcq || 0) + (sp.gr.do || 0);
+  const g = roundRobin(units, (u) => u.grammar, nG);
+  const grammar = g.map((s, i) => ({ ...s, kind: i < (sp.gr.mcq || 0) ? 'mcq' : 'do' }));
+  const used = new Set(exclude || []); const recentW = recentWords(p.grade);
+  const rr = (us, listOf, n) => { const u2 = new Set([...used, ...recentW]); const a = roundRobin(us, listOf, n, u2); a.forEach((x) => used.add(x.target.toLowerCase())); if (a.length < n) { const b = roundRobin(us, listOf, n - a.length, used); return a.concat(b); } return a; };
+  const kinds = sp.vOrd.flatMap((k) => Array(sp.vo[k] || 0).fill(k));
+  const nPic = kinds.filter((k) => k === 'picture').length;
+  PIC_GRADE = p.grade;
+  // الصور: الأولوية لكلمات لها صورة في المكتبة، ثم الكلمات المحسوسة (يرفع المعلم صورتها من الكتاب)
+  let pw = nPic ? rr(units, (u) => u.vocab.filter((w) => picW(w)), nPic) : [];
+  if (pw.length < nPic) pw = pw.concat(roundRobin(units, (u) => u.vocab.filter((w) => PICTURABLE.has(w.toLowerCase()) && /^[a-z ]+$/i.test(w)), nPic - pw.length, used));
+  if (pw.length < nPic) pw = pw.concat(roundRobin(C[p.grade].units, (u) => u.vocab.filter((w) => PICTURABLE.has(w.toLowerCase())), nPic - pw.length, used));
+  const single = (u) => u.vocab.filter((w) => /^[a-z]+(?: [a-z]+)?$/i.test(w));
+  const vw = rr(units, single, kinds.length - nPic);
+  let pi = 0, oi = 0;
+  const vocab = kinds.map((k) => ({ ...(k === 'picture' ? (pw[pi++] || vw[oi++ % Math.max(1, vw.length)]) : (vw[oi++] || vw[0])), kind: k }));
+  const lastR = new Set(histFor(p.grade).slice(0, 2).map((h) => h.ru)); const lastC = new Set(histFor(p.grade).slice(0, 2).map((h) => h.cu));
+  const order = shuffle(units).sort((a, b) => (lastR.has(a.u) ? 1 : 0) - (lastR.has(b.u) ? 1 : 0));
+  if (order.length > 2 && lastC.has(order[1].u)) { const k = order.findIndex((u, i) => i > 1 && !lastC.has(u.u)); if (k > 1) [order[1], order[k]] = [order[k], order[1]]; }
+  const ru = order[0]; const cu = order[1] || order[0];
+  return {
+    grammar, vocab, spelling: [],
+    reading: { kind: 'reading', unit: ru.u, unitTitle: ru.title, target: ru.reading, words: shuffle(ru.vocab) },
+    composition: { kind: 'composition', unit: cu.u, unitTitle: cu.title, target: cu.writing, words: shuffle(cu.vocab), topics: (cu.topics || []).slice(0, 2) },
+  };
+}
+
+// ----- التوليد -----
+const mgRMix = (sp) => ({ mcq: sp.rd.mcq || 0, short: sp.rd.short || 0, tf: sp.rd.tf || 0 });
+const mgReadWords = (p) => Math.min(190, Math.max(140, (readingWords(p.diff) || 120) + 30));
+function mgNormReading(d, spec, sp) {
+  const r = mgSpec(sp.meta || sp); const rd = r.rd;
+  const mcq = (d?.mcq || []).slice(0, rd.mcq || 0).map((q) => normMCQ({ ...q, stem: q.q }, {}));
+  const short = (d?.short || []).slice(0, rd.short || 0).map((q) => ({ q: norm(q.q), a: norm(q.a) }));
+  const tf = (d?.tf || []).slice(0, rd.tf || 0).map((t) => ({ s: norm(t.s), ans: t.answer === true || String(t.answer).toLowerCase() === 'true' }));
+  let paras;
+  if (Array.isArray(d?.paragraphs)) paras = d.paragraphs.map(norm).filter(Boolean);
+  else paras = String(d?.passage || '').split(/\n+/).map(norm).filter(Boolean);
+  return { ...spec, title: norm(d?.title), passage: paras.join('\n'), numbered: false, mcq, short, tf, warn: mcq.length < (rd.mcq || 0) || short.length < (rd.short || 0) || tf.length < (rd.tf || 0) || mcq.some((q) => q.warn) };
+}
+// الجزء الحر من التعبير: موضوعان من مواضيع الوحدة (يعدلهما المعلم)
+function mgFree(spec) { const t = (spec && spec.topics) || []; return [t[0] || 'My favorite place', t[1] || 'My hobby']; }
+function mgNormComp(d, spec, p) {
+  const sp = mgSpec(p); const c = normComposition(d, spec);
+  if (sp.cmode === 'words' && c.mode === 'words') c.words = (c.words || []).slice(0, 10);
+  c.free = mgFree(spec); return c;
+}
+async function runMG(ex, bp, units, avoid, onProg) {
+  const p = ex.meta; const sp = mgSpec(p); const grammarCtx = units.flatMap((u) => u.grammar).join('; ');
+  GEN_META = p; const av = (k) => (avoid && avoid[k] && avoid[k].length ? { avoid: avoid[k] } : {});
+  const st = { composition: '', reading: '', grammar: '', vocab: '', spelling: 'ok' }; onProg && onProg(st);
+  const jobs = {
+    composition: () => callSection('composition', [bp.composition], { mode: sp.cmode, nwords: sp.cmode === 'words' ? 8 : 0, ...av('composition') }, p).then((r) => { ex.composition = mgNormComp(r.data, bp.composition, p); }),
+    reading: () => callSection('reading', [bp.reading], { words: mgReadWords(p), grammar: grammarCtx, rmix: mgRMix(sp), ...av('reading') }, p).then((r) => { ex.reading = mgNormReading(r.data, bp.reading, p); }),
+    grammar: () => callSection('grammar', bp.grammar, av('grammar'), p).then((r) => checkGrammar(bp.grammar.map((s, i) => normGrammar((r.items || [])[i], s)), p, () => { st.grammar = 'rev'; onProg && onProg(st); })).then((l) => { ex.grammar = l; }),
+    vocab: () => callSection('vocab', bp.vocab, av('vocab'), p).then((r) => checkVocab(bp.vocab.map((s, i) => normVocab((r.items || [])[i], s)), p)).then((l) => { ex.vocab = l; }),
+  };
+  const errors = [];
+  await Promise.all(Object.entries(jobs).map(async ([k, fn]) => {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try { await fn(); st[k] = 'ok'; onProg && onProg(st); return; } catch (e) { if (attempt === 1) { st[k] = 'err'; onProg && onProg(st); errors.push(e.message); } }
+    }
+  }));
+  GEN_META = null; return errors;
+}
+// إعادة توليد قسم أو فقرة (نماذج الثانوي)
+async function mgRegen(section, idx) {
+  const p = EXAM.meta; const sp = mgSpec(p); const units = C[p.grade].units.filter((u) => p.units.includes(u.u));
+  const host = idx != null ? document.querySelector(`.it[data-sec="${section}"][data-i="${idx}"], .pc[data-i="${idx}"]`) : $('sec-' + section);
+  rgBusy(host); GEN_META = p;
+  try {
+    if (section === 'reading' || section === 'composition') {
+      const cur = EXAM[section]; const bp = EXAM.bp || buildBlueprintMG(units, p);
+      const spec = cur ? { kind: section, unit: cur.unit, unitTitle: cur.unitTitle, target: cur.target, words: cur.words, topics: cur.free } : bp[section];
+      const r = await callSection(section, [spec], section === 'reading' ? { words: mgReadWords(p), grammar: units.flatMap((u) => u.grammar).join('; '), rmix: mgRMix(sp) } : { mode: sp.cmode, nwords: sp.cmode === 'words' ? 8 : 0 }, p);
+      if (section === 'reading') EXAM.reading = mgNormReading(r.data, spec, p);
+      else { const keep = cur && cur.free; EXAM.composition = mgNormComp(r.data, { ...spec, topics: keep }, p); if (keep) EXAM.composition.free = keep; }
+    } else {
+      const f = section === 'grammar' ? normGrammar : normVocab;
+      const all = EXAM[section] || []; const bpl = (EXAM.bp || buildBlueprintMG(units, p))[section];
+      const src = idx == null ? (all.length ? all : bpl) : [all[idx]];
+      const specs = src.map(({ kind, unit, unitTitle, target, words }) => ({ kind, unit, unitTitle, target, words }));
+      const r = await callSection(section, specs, {}, p);
+      let fresh = specs.map((s, i) => { const n = f((r.items || [])[i], s); const o = idx == null ? all[i] : all[idx]; if (o?.img && !o.lib && s.kind === 'picture') { n.img = o.img; n.word = o.word; n.lib = false; } return n; });
+      fresh = section === 'grammar' ? await checkGrammar(fresh, p) : await checkVocab(fresh, p);
+      if (idx == null) EXAM[section] = fresh; else EXAM[section][idx] = fresh[0];
+    }
+    patApply(EXAM, true); saveDraft(); renderEditor();
+  } catch (e) { toast(e.message); host?.classList.remove('busy'); }
+  GEN_META = null;
+}
+
+// ----- المحرر -----
+function mgEditor() {
+  const E = EXAM; const sp = mgSpec(E.meta); const mk = mgMarks(E); const none = '<div class="muted">لم يُولَّد — اضغط «↻ القسم».</div>';
+  const cards = {};
+  // التعبير
+  const c = E.composition; let ci = none;
+  if (c) {
+    ci = `<div class="row" style="margin-bottom:6px">${tagOf(c)}</div><div class="sub">أ) التعبير الموجّه (${mgMk(sp.cg)} درجات)</div>`;
+    if (c.mode === 'words') ci += `<label class="f">الموضوع: Write a paragraph about (...)${inp('composition.title', c.title)}</label>
+      <label class="f" style="margin-top:6px">الكلمات المساعدة (افصل بينها بفاصلة)<input type="text" class="en" data-words="1" value="${esc((c.words || []).join(', '))}"></label>`;
+    else ci += `<div class="two" style="direction:rtl"><label class="f">العنوان${inp('composition.title', c.title)}</label><label class="f">التعليمات${inp('composition.instructions', c.instructions)}</label></div><div class="sub">الأسئلة الموجّهة</div>${(c.questions || []).map((q, i) => `<div style="margin-bottom:6px">${inp(`composition.questions.${i}`, q)}</div>`).join('')}`;
+    ci += `<label class="f" style="margin-top:6px">نموذج إجابة (يظهر في نموذج الإجابة فقط)${area('composition.model', c.model, 3)}</label>
+      <div class="sub">ب) التعبير الحر (${mgMk(sp.comp - sp.cg)} درجات) — موضوعان يختار الطالب أحدهما</div>${(c.free || []).map((t, i) => `<div style="margin-bottom:6px">${inp(`composition.free.${i}`, t)}</div>`).join('')}`;
+  }
+  cards.composition = secCard('composition', 'التعبير — Writing', mk.composition, ci);
+  // القراءة
+  const r = E.reading; let ri = none;
+  if (r) {
+    ri = `<div class="row" style="margin-bottom:6px">${tagOf(r)}</div><label class="f">العنوان${inp('reading.title', r.title)}</label><label class="f" style="margin-top:6px">النص (كل سطر هنا = فقرة)${area('reading.passage', r.passage, 8)}</label>`;
+    if ((r.mcq || []).length) ri += `<div class="sub">اختيار من متعدد — اختر الدائرة عند الإجابة الصحيحة</div>${r.mcq.map((q, i) => `<div class="it${q.warn ? ' warn' : ''}">${inp(`reading.mcq.${i}.stem`, q.stem)}${optsHTML(`reading.mcq.${i}`, q, 'rq' + i)}</div>`).join('')}`;
+    if ((r.short || []).length) ri += `<div class="sub">أسئلة بإجابة قصيرة (السؤال ثم الإجابة النموذجية)</div>${r.short.map((q, i) => `<div class="it"><div class="two"><div>${inp(`reading.short.${i}.q`, q.q, 'Question')}</div><div>${inp(`reading.short.${i}.a`, q.a, 'Answer')}</div></div></div>`).join('')}`;
+    if ((r.tf || []).length) ri += `<div class="sub">صح أو خطأ</div>${r.tf.map((t, i) => `<div class="it tf">${inp(`reading.tf.${i}.s`, t.s)}<div class="seg" data-tf="${i}"><button class="${t.ans ? 'on' : ''}" data-v="1">T</button><button class="${t.ans ? '' : 'on'}" data-v="0">F</button></div></div>`).join('')}`;
+    if (r.warn) ri += '<div class="muted" style="color:var(--warn);margin-top:6px">⚠ عدد الأسئلة أقل من المطلوب — اضغط «↻ القسم» أو أضف الأسئلة يدوياً.</div>';
+  }
+  cards.reading = secCard('reading', 'القراءة — Reading Comprehension', mk.reading, ri);
+  // القواعد
+  let gi = '';
+  if (!E.grammar.length) gi = none;
+  else {
+    if (E.grammar.some((x) => x.kind === 'mcq')) gi += '<div class="sub">اختيار من متعدد (½ لكل فقرة)</div>';
+    E.grammar.forEach((it, i) => { if (it.kind === 'mcq') gi += `<div class="it${it.warn ? ' warn' : ''}" data-sec="grammar" data-i="${i}"><div class="it-h">${tagOf(it)}${rbtn('grammar', i)}</div>${inp(`grammar.${i}.stem`, it.stem)}${optsHTML(`grammar.${i}`, it, 'g' + i)}</div>`; });
+    if (E.grammar.some((x) => x.kind === 'do')) gi += '<div class="sub">افعل كما هو مطلوب (½ لكل فقرة)</div>';
+    E.grammar.forEach((it, i) => { if (it.kind === 'do') gi += `<div class="it${it.warn ? ' warn' : ''}" data-sec="grammar" data-i="${i}"><div class="it-h">${tagOf(it)}${rbtn('grammar', i)}</div><div class="two"><div>${inp(`grammar.${i}.sentence`, it.sentence, 'Sentence')}</div><div>${inp(`grammar.${i}.instruction`, it.instruction, 'Instruction')}</div></div><div style="margin-top:6px"><span class="muted">الإجابة:</span> ${inp(`grammar.${i}.answer`, it.answer)}</div></div>`; });
+  }
+  cards.grammar = secCard('grammar', 'القواعد — Grammar', mk.grammar, gi);
+  // المفردات
+  const V = E.vocab; let vi = '';
+  if (!V.length) vi = none;
+  else {
+    const head = { mcq: 'اختيار من متعدد', fill: 'إكمال الفراغ من الصندوق (الفراغ = ____ والإجابة هي الخيار الصحيح)', match: 'توصيل الكلمة بمعناها (تُخلط المعاني تلقائياً)', odd: 'الكلمة المختلفة', opp: 'الأضداد (الكلمة وضدها)' };
+    for (const k of ['mcq', 'fill']) {
+      if (V.some((x) => x.kind === k)) vi += `<div class="sub">${head[k]}</div>`;
+      V.forEach((it, i) => { if (it.kind === k) vi += `<div class="it${it.warn ? ' warn' : ''}" data-sec="vocab" data-i="${i}"><div class="it-h">${tagOf(it)}${rbtn('vocab', i)}</div>${inp(`vocab.${i}.stem`, it.stem)}${optsHTML(`vocab.${i}`, it, 'v' + i)}</div>`; });
+    }
+    if (V.some((x) => x.kind === 'match')) vi += `<div class="sub">${head.match}</div>`;
+    V.forEach((it, i) => { if (it.kind === 'match') vi += `<div class="it${it.warn ? ' warn' : ''}" data-sec="vocab" data-i="${i}"><div class="it-h">${tagOf(it)}${rbtn('vocab', i)}</div><div class="two"><div>${inp(`vocab.${i}.word`, it.word, 'word')}</div><div>${inp(`vocab.${i}.meaning`, it.meaning, 'meaning')}</div></div></div>`; });
+    if (V.some((x) => x.kind === 'opp')) vi += `<div class="sub">${head.opp}</div>`;
+    V.forEach((it, i) => { if (it.kind === 'opp') vi += `<div class="it${it.warn ? ' warn' : ''}" data-sec="vocab" data-i="${i}"><div class="it-h">${tagOf(it)}${rbtn('vocab', i)}</div><div class="two"><div>${inp(`vocab.${i}.word`, it.word, 'word')}</div><div>${inp(`vocab.${i}.opposite`, it.opposite, 'opposite')}</div></div></div>`; });
+    const pics = V.map((x, i) => [x, i]).filter(([x]) => x.kind === 'picture'); const done = pics.filter(([x]) => x.img).length;
+    if (pics.length) {
+      vi += `<div class="sub">الصور — ارفع صورة لكل كلمة (من صور الكتاب) (${done} من ${pics.length})</div><div class="pics">`;
+      pics.forEach(([it, i]) => {
+        vi += `<div class="pc" data-i="${i}">
+        <div class="drop" data-pic="${i}" title="اضغط لاختيار صورة">${it.img ? `<span class="done">${it.lib ? 'من المكتبة' : '✓'}</span><img src="${it.img}" alt="">` : `${UP_SVG}<span class="w">${esc(it.word)}</span><span class="lbl">اضغط لاختيار صورة</span>`}</div>
+        <div class="meta"><span class="lbl">الكلمة المطلوبة</span>${inp(`vocab.${i}.word`, it.word, 'word')}
+          <div class="row">${it.img ? `<button class="btn sec sm" data-pic="${i}">تغيير</button><button class="btn sec sm" data-delpic="${i}">حذف</button>` : `<button class="btn sm" data-pic="${i}">رفع صورة</button>`}${rbtn('vocab', i)}</div></div></div>`;
+      });
+      vi += '</div>';
+    }
+    if (V.some((x) => x.kind === 'odd')) vi += `<div class="sub">${head.odd} — اختر الدائرة عند الكلمة المختلفة</div>`;
+    V.forEach((it, i) => { if (it.kind === 'odd') vi += `<div class="it${it.warn ? ' warn' : ''}" data-sec="vocab" data-i="${i}"><div class="it-h">${tagOf(it)}${rbtn('vocab', i)}</div>${optsHTML(`vocab.${i}`, it, 'o' + i)}</div>`; });
+  }
+  cards.vocab = secCard('vocab', 'المفردات — Vocabulary', mk.vocab, vi);
+  const nav = `<span class="muted" style="align-self:center">نموذج ${sp.n} — ${mgMk(mk.tot)} درجة</span>` + sp.order.map((k) => `<button data-go="${k}">${MG_AR[k]}</button>`).join('') + '<button data-go="coverage">تقرير الشمول</button>';
+  if ($('secNav').innerHTML !== nav) $('secNav').innerHTML = nav;
+  $('edBody').innerHTML = sp.order.map((k) => cards[k]).join('');
+  renderCoverage(); qTotBanner();
+}
+
+// ----- الورقة -----
+function mgOrders() {
+  ensureOrders(); const E = EXAM; const fl = E.vocab.filter((x) => x.kind === 'fill');
+  if (!E.fillBox || E.fillBox.length !== fl.length) E.fillBox = shuffle(fl.map((_, k) => k));
+}
+const MG_PTS = '10–12 sentences';
+function mgBody(ka) {
+  mgOrders(); const E = EXAM; const m = E.meta; const book = C[m.grade]; const sp = mgSpec(m); const mk = mgMarks(E);
+  const A = (t) => (ka ? `<span class="ka">${t}</span>` : t);
+  const opt = (it, j, o) => (it.ans === j ? A(o) : o);
+  const termTxt = m.term === '2' ? 'Second' : 'First';
+  let h = ka ? keyBanner() : '';
+  const Q = sp.order.map((k, i) => `<td>Q${i + 1}</td>`).join('');
+  h += `<div class="ph">
+    <div>Kingdom of Saudi Arabia<br>Ministry of Education${m.directorate ? '<br>' + esc(m.directorate) : ''}<br>${esc(m.school || 'Secondary School')}</div>
+    <div><img class="logo" src="${LOGO}" alt="" style="height:44px;margin-bottom:3px"><table class="marks"><tr><td>Q.</td>${Q}<td>Total</td></tr><tr><td>Mark</td>${sp.order.map((k) => `<td>${mgMk(mk[k])}</td>`).join('')}<td><b>${mgMk(mk.tot)}</b></td></tr><tr><td>Student</td>${sp.order.map(() => '<td></td>').join('')}<td></td></tr></table></div>
+    <div class="r">${esc(book.name)} – English Language<br>${GRADE_EN[m.grade]}<br>${termTxt} Term Final Exam ${esc(m.year || '')}<br>Time: ${esc(m.time || '')}${formLine(m)}<br>Model ${sp.n}</div>
+  </div>
+  <div class="sname" dir="rtl"><span class="af" style="flex:1">${art(AR_INFO.name + ':')} <span class="dl">……………………………………………</span></span><span class="af">${art(AR_INFO.cls + ':')} <span class="dl">………………</span></span><span class="af">${art(AR_INFO.seat + ':')} <span class="dl">………………</span></span></div>`;
+  if (coverAny()) h = ka ? keyBanner() : coverHTML();
+  const qh = (n, name, mark) => `<div class="qhead"><b>Q${n} / ${name}</b>${frac(mark)}</div>`;
+  const lines = (n) => '<div class="dots"></div>'.repeat(n);
+  const secs = {
+    composition() {
+      const c = E.composition; let x = `<div class="q"><div class="keep">${qh(0, MG_NAME.composition, mk.composition)}`;
+      if (!c) return x + '</div></div>';
+      x += `<div class="s-sub">A- Guided writing (${mgMk(sp.cg)} marks):</div>`;
+      if (c.mode === 'words') x += `<div class="qtitle">${esc(c.title)}</div><div class="s-sub">Write a paragraph of 5–7 sentences using the following words:</div><div class="box">${(c.words || []).map(esc).join(' &nbsp;–&nbsp; ')}</div></div>${ka ? `<div class="kmodel">${A(esc(c.model || ''))}</div>` : lines(6)}`;
+      else x += `<div class="qtitle">${esc(c.title)}</div><div class="s-sub">${esc(c.instructions || 'Write a paragraph answering the following questions:')}</div><ol style="margin:2px 0 6px 22px;padding:0">${(c.questions || []).map((q) => `<li>${esc(q)}</li>`).join('')}</ol></div>${ka ? `<div class="kmodel">${A(esc(c.model || ''))}</div>` : lines(6)}`;
+      x += `<div class="keep"><div class="s-sub">B- Free writing (${mgMk(sp.comp - sp.cg)} marks): Choose ONE topic and write a paragraph of about 8–10 sentences.</div><ol style="margin:2px 0 6px 22px;padding:0">${(c.free || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ol></div>${ka ? `<div class="k">${A('Marking: ideas &amp; organization (2) · grammar &amp; vocabulary (2) · spelling &amp; punctuation (1) · relevance (1) — scaled to the section mark.')}</div>` : lines(8)}`;
+      return x + '</div>';
+    },
+    reading() {
+      const r = E.reading; let x = `<div class="q"><div class="keep">${qh(0, MG_NAME.reading, mk.reading)}`;
+      if (!r) return x + '</div></div>';
+      x += `<div class="qtitle">${esc(r.title)}</div>${passageHTML(r)}</div>`; let sl = 0; const sub = (t) => `<div class="s-sub">${'ABCD'[sl++]}- ${t}</div>`;
+      if ((r.mcq || []).length) { x += `<div class="keep">${sub('Choose the correct answer:')}`; r.mcq.forEach((q, i) => { x += `<div class="pi">${i + 1}. ${esc(q.stem)}<div class="popts">${q.options.map((o, j) => `${L[j]}) ${opt(q, j, esc(o))}`).join(' &nbsp;&nbsp; ')}</div></div>`; }); x += '</div>'; }
+      if ((r.short || []).length) { x += `<div class="keep">${sub('Answer the following questions:')}`; r.short.forEach((q, i) => { x += `<div class="pi">${i + 1}. ${esc(q.q)}${ka ? `<div class="kline">${A(esc(q.a))}</div>` : '<div class="dots"></div>'}</div>`; }); x += '</div>'; }
+      if ((r.tf || []).length) x += `<div class="keep">${sub('Write (T) for true or (F) for false:')}${r.tf.map((t, i) => `<div class="pi">${i + 1}. ${esc(t.s)} &nbsp; (&nbsp;${ka ? A(t.ans ? 'T' : 'F') : '&nbsp;&nbsp;&nbsp;'}&nbsp;)</div>`).join('')}</div>`;
+      return x + '</div>';
+    },
+    grammar() {
+      let x = `<div class="q"><div class="keep">${qh(0, MG_NAME.grammar, mk.grammar)}`; const gm = E.grammar.filter((y) => y.kind === 'mcq'); const gd = E.grammar.filter((y) => y.kind === 'do'); let sl = 0; const sub = (t) => `<div class="s-sub">${'ABCD'[sl++]}- ${t}</div>`;
+      const gi = (it, n) => `<div class="pi">${n + 1}. ${esc(it.stem)} (${it.options.map((o, j) => opt(it, j, esc(o))).join(' – ')})</div>`;
+      const di = (it, n) => `<div class="pi">${n + 1}. ${esc(it.sentence)} &nbsp; (${esc(it.instruction)})${ka ? `<div class="kline">${A(esc(it.answer))}</div>` : '<div class="dots"></div>'}</div>`;
+      if (gm.length) { x += sub('Choose the correct answer:') + gi(gm[0], 0) + '</div>'; gm.slice(1).forEach((it, n) => { x += gi(it, n + 1); }); } else x += '</div>';
+      if (gd.length) { x += `<div class="keep">${sub('Do as shown between brackets:')}${di(gd[0], 0)}</div>`; gd.slice(1).forEach((it, n) => { x += di(it, n + 1); }); }
+      return x + '</div>';
+    },
+    vocab() {
+      let x = `<div class="q"><div class="keep">${qh(0, MG_NAME.vocab, mk.vocab)}`; const V = E.vocab; let sl = 0;
+      let started = false; const blk = (t, body) => { const sh = `<div class="s-sub">${'ABCD'[sl++]}- ${t}</div>`; if (!started) { started = true; x += sh + body + '</div>'; } else x += `<div class="keep">${sh}${body}</div>`; };
+      for (const k of sp.vOrd) {
+        const L2 = V.filter((y) => y.kind === k); if (!L2.length) continue;
+        if (k === 'mcq') blk('Choose the correct answer:', L2.map((it, n) => `<div class="pi">${n + 1}. ${esc(it.stem)} &nbsp; (${it.options.map((o, j) => opt(it, j, esc(o))).join(' – ')})</div>`).join(''));
+        else if (k === 'fill') blk('Fill in the blanks with a suitable word from the box:', `<div class="box">${E.fillBox.map((q) => esc(L2[q].options[L2[q].ans])).join(' &nbsp;–&nbsp; ')}</div>` + L2.map((it, n) => `<div class="pi">${n + 1}. ${esc(it.stem).replace(/_{2,}/, ka ? `<u>${A(esc(it.options[it.ans] || ''))}</u>` : '__________')}</div>`).join(''));
+        else if (k === 'match') blk('Match the word with its meaning:', `<div class="match">${L2.map((it, n) => { const src = E.matchOrder[n]; return `<div>${n + 1}. ${esc(it.word)}</div><div>(&nbsp;${ka ? A(String(src + 1)) : '&nbsp;&nbsp;&nbsp;'}&nbsp;) ${esc(L2[src].meaning)}</div>`; }).join('')}</div>`);
+        else if (k === 'picture') blk('Write the correct word under each picture:', `<div class="box">${E.picBox.map((q) => esc(L2[q].word)).join(' &nbsp;–&nbsp; ')}</div><div class="ppics">${L2.map((it) => `<div class="ppic"><div class="frame">${it.img ? `<img src="${it.img}" alt="">` : ''}</div>${ka ? `<div class="kline" style="text-align:center">${A(esc(it.word))}</div>` : '<div class="dots"></div>'}</div>`).join('')}</div>`);
+        else if (k === 'odd') blk('Circle the odd word:', L2.map((it, n) => `<div class="pi">${n + 1}. ${it.options.map((o, j) => opt(it, j, esc(o))).join(' – ')}</div>`).join(''));
+        else if (k === 'opp') blk('Write the opposite of each word:', L2.map((it, n) => `<div class="pi">${n + 1}. ${esc(it.word)} &nbsp;→&nbsp; ${ka ? A(esc(it.opposite)) : '……………………………'}</div>`).join(''));
+      }
+      if (!started) x += '</div>';
+      return x + '</div>';
+    },
+  };
+  // رقم السؤال يُملأ بحسب الترتيب
+  sp.order.forEach((k, i) => { h += secs[k]().replace('Q0 /', `Q${i + 1} /`); });
+  if (!ka) h += endSig(m);
+  return h;
+}
+
+// ----- Word -----
+function mgDocx(D, ka) {
+  mgOrders(); const K = docxKit(D, 24); const { T, P, TC, Rows, fixedW, FULLW, noB, fracCell } = K;
+  const E = EXAM; const m = E.meta; const book = C[m.grade]; const sp = mgSpec(m); const mk = mgMarks(E); const R = D.AlignmentType.RIGHT; const CTR = D.AlignmentType.CENTER;
+  const kids = []; const red = (t) => T(t, { red: true });
+  const optRuns = (it, sep, pre = () => '') => it.options.flatMap((o, j) => [...(j ? [T(sep)] : []), ...(pre(j) ? [T(pre(j))] : []), ka && it.ans === j ? red(o) : T(o)]);
+  const qh = (n, name, mark) => new D.Table({ ...fixedW([FULLW - 760, 760]), borders: noB, rows: [new D.TableRow({ cantSplit: true, children: [
+    TC([P([T(`Q${n} / ${name}`, { bold: true, size: 26 })], { keep: true, after: 0, border: { bottom: K.sb } })], { borders: { top: K.nb, left: K.nb, right: K.nb, bottom: K.nb } }), fracCell(mark)] })] });
+  const sub = (t) => P(t, { bold: true, before: 80, keep: true });
+  const boxed = (children) => new D.Table({ ...fixedW([FULLW]), rows: [new D.TableRow({ cantSplit: true, children: [new D.TableCell({ children, width: { size: FULLW, type: D.WidthType.DXA } })] })] });
+  const dots = (keep) => P('……………………………………………………………………………………………………', { after: 100, keep });
+  const termTxt = m.term === '2' ? 'Second' : 'First';
+  if (ka) kids.push(P([T(`Answer Key${showForm(m) ? ' — ' + FORM_EN[m.form || 'A'] : ''} — نموذج الإجابة`, { red: true, size: 28 })], { align: CTR, after: 120 }));
+  kids.push(new D.Table({ ...fixedW([3900, 2500, 3900]), borders: noB, rows: [new D.TableRow({ children: [
+    new D.TableCell({ children: [P('Kingdom of Saudi Arabia', { size: 20, after: 0 }), P('Ministry of Education', { size: 20, after: 0 }), ...(m.directorate ? [P(m.directorate, { size: 20, after: 0 })] : []), P(m.school || 'Secondary School', { size: 20, after: 0 })] }),
+    new D.TableCell({ children: [docxImg(D, LOGO, 96, 51)] }),
+    new D.TableCell({ children: [P(`${book.name} – English Language`, { size: 20, after: 0, align: R }), P(GRADE_EN[m.grade], { size: 20, after: 0, align: R }), P(`${termTxt} Term Final Exam ${m.year || ''}`, { size: 20, after: 0, align: R }), P(`Time: ${m.time || ''}`, { size: 20, after: 0, align: R }), P(`Model ${sp.n}`, { size: 20, after: 0, align: R, bold: true }), ...(showForm(m) ? [P(FORM_EN[m.form || 'A'], { size: 20, after: 0, align: R, bold: true })] : [])] }),
+  ] })] }));
+  kids.push(P('', { after: 60 }));
+  const cell = (text, o = {}) => TC(text, { align: CTR, size: 20, bold: o.bold, w: o.w });
+  const nq = sp.order.length; const cw = Math.floor(5200 / nq);
+  kids.push(new D.Table({ alignment: CTR, ...fixedW([1900, ...sp.order.map(() => cw), 1200]), rows: [
+    new D.TableRow({ children: ['Question', ...sp.order.map((_, i) => 'Q' + (i + 1)), 'Total'].map((x) => cell(x)) }),
+    new D.TableRow({ children: ['Mark', ...sp.order.map((k) => mgMk(mk[k])), mgMk(mk.tot)].map((x, i, a) => cell(x, { bold: i === a.length - 1 })) }),
+    new D.TableRow({ children: ["Student's mark", ...sp.order.map(() => ''), ''].map((x) => cell(x)) }),
+  ] }));
+  const arRuns = [[AR_INFO.name, '……………………………………'], [AR_INFO.cls, '……………'], [AR_INFO.seat, '……………']].flatMap(([lbl, dd], i) => [T((i ? '     ' : '') + lbl + ': ', { rtl: true, bold: true }), T(dd, { rtl: true })]);
+  kids.push(P(arRuns, { rtl: true, align: R, before: 120, after: 60, border: { bottom: { style: D.BorderStyle.SINGLE, size: 8, color: '000000' } } }));
+  if (coverAny() && !ka) { kids.length = 0; coverDocx(D, kids); }
+  const secs = {
+    composition(n) {
+      kids.push(qh(n, MG_NAME.composition, mk.composition)); const c = E.composition; if (!c) return;
+      kids.push(sub(`A- Guided writing (${mgMk(sp.cg)} marks):`)); kids.push(P(c.title, { bold: true, align: CTR, keep: true }));
+      if (c.mode === 'words') { kids.push(sub('Write a paragraph of 5–7 sentences using the following words:')); kids.push(boxed([P((c.words || []).join('  –  '), { align: CTR, after: 40, keep: true })])); }
+      else { kids.push(sub(c.instructions || 'Write a paragraph answering the following questions:')); (c.questions || []).forEach((q, i) => kids.push(P(`${i + 1}. ${q}`, { indent: 300, keep: true }))); }
+      if (ka) kids.push(P([red(c.model || '')], { keep: true })); else for (let i = 0; i < 6; i++) kids.push(dots(i < 5));
+      kids.push(sub(`B- Free writing (${mgMk(sp.comp - sp.cg)} marks): Choose ONE topic and write a paragraph of about 8–10 sentences.`));
+      (c.free || []).forEach((t, i) => kids.push(P(`${i + 1}. ${t}`, { indent: 300, keep: true })));
+      if (ka) kids.push(P([T('Marking: ideas & organization (2) · grammar & vocabulary (2) · spelling & punctuation (1) · relevance (1) — scaled to the section mark.', { red: true, size: 20 })])); else for (let i = 0; i < 8; i++) kids.push(dots(i < 7));
+    },
+    reading(n) {
+      kids.push(qh(n, MG_NAME.reading, mk.reading)); const r = E.reading; if (!r) return; let sl = 0; const sb = (t) => kids.push(sub(`${'ABCD'[sl++]}- ${t}`));
+      kids.push(P(r.title, { bold: true, align: CTR, keep: true })); kids.push(boxed(docxPassageParas(D, K, r)));
+      if ((r.mcq || []).length) { sb('Choose the correct answer:'); r.mcq.forEach((q, i) => { kids.push(P(`${i + 1}. ${q.stem}`, { keep: true })); kids.push(P(optRuns(q, '      ', (j) => `${L[j]}) `), { indent: 300 })); }); }
+      if ((r.short || []).length) { sb('Answer the following questions:'); r.short.forEach((q, i) => { kids.push(P(`${i + 1}. ${q.q}`, { keep: true })); kids.push(ka ? P([red(q.a)], { after: 100, indent: 300 }) : dots(false)); }); }
+      if ((r.tf || []).length) { sb('Write (T) for true or (F) for false:'); r.tf.forEach((t, i) => kids.push(P([T(`${i + 1}. ${t.s}   ( `), ka ? red(t.ans ? 'T' : 'F') : T('    '), T(' )')], { keep: i < r.tf.length - 1 }))); }
+    },
+    grammar(n) {
+      kids.push(qh(n, MG_NAME.grammar, mk.grammar)); let sl = 0; const sb = (t) => kids.push(sub(`${'ABCD'[sl++]}- ${t}`));
+      const gm = E.grammar.filter((x) => x.kind === 'mcq'); const gd = E.grammar.filter((x) => x.kind === 'do');
+      if (gm.length) { sb('Choose the correct answer:'); gm.forEach((it, i) => kids.push(P([T(`${i + 1}. ${it.stem}  (`), ...optRuns(it, ' – '), T(')')]))); }
+      if (gd.length) { sb('Do as shown between brackets:'); gd.forEach((it, i) => { kids.push(P(`${i + 1}. ${it.sentence}     (${it.instruction})`, { keep: true })); kids.push(ka ? P([red(it.answer)], { after: 100 }) : dots(false)); }); }
+    },
+    vocab(n) {
+      kids.push(qh(n, MG_NAME.vocab, mk.vocab)); const V = E.vocab; let sl = 0; const sb = (t) => kids.push(sub(`${'ABCD'[sl++]}- ${t}`));
+      for (const k of sp.vOrd) {
+        const L2 = V.filter((y) => y.kind === k); if (!L2.length) continue;
+        if (k === 'mcq') { sb('Choose the correct answer:'); L2.forEach((it, i) => kids.push(P([T(`${i + 1}. ${it.stem}   (`), ...optRuns(it, ' – '), T(')')]))); }
+        else if (k === 'fill') {
+          sb('Fill in the blanks with a suitable word from the box:'); kids.push(boxed([P(E.fillBox.map((q) => L2[q].options[L2[q].ans]).join('  –  '), { align: CTR, after: 40, keep: true })]));
+          L2.forEach((it, i) => { const parts = String(it.stem).split(/_{2,}/); const runs = [T(`${i + 1}. `)]; parts.forEach((pt, j) => { runs.push(T(pt)); if (j < parts.length - 1) runs.push(ka ? red(it.options[it.ans] || '') : T('__________')); }); kids.push(P(runs)); });
+        } else if (k === 'match') {
+          sb('Match the word with its meaning:');
+          kids.push(new D.Table({ ...fixedW([FULLW / 2, FULLW / 2]), borders: noB, rows: Rows(L2.map((it, i) => (keep) => { const src = E.matchOrder[i]; return [TC(`${i + 1}. ${it.word}`, { keep }), TC([T('( '), ka ? red(String(src + 1)) : T('   '), T(` ) ${L2[src].meaning}`)], { keep })]; })) }));
+        } else if (k === 'picture') {
+          sb('Write the correct word under each picture:'); kids.push(boxed([P(E.picBox.map((q) => L2[q].word).join('  –  '), { align: CTR, after: 40, keep: true })]));
+          const third = Math.floor(FULLW / 3);
+          const picCell = (it, keep) => new D.TableCell({ width: { size: third, type: D.WidthType.DXA }, children: [it?.img ? docxImg(D, it.img, 130, 100) : P(' ', { after: 1300, keep: true }), it ? (ka ? P([red(it.word)], { align: CTR, after: 40, keep }) : P('……………………', { align: CTR, after: 40, keep })) : P(' ', { keep })] });
+          const groups = []; for (let i = 0; i < L2.length; i += 3) groups.push(L2.slice(i, i + 3));
+          kids.push(new D.Table({ ...fixedW([third, third, third]), rows: Rows(groups.map((g) => (keep) => [0, 1, 2].map((q) => picCell(g[q], keep)))) }));
+        } else if (k === 'odd') { sb('Circle the odd word:'); L2.forEach((it, i) => kids.push(P([T(`${i + 1}. `), ...optRuns(it, ' – ')]))); }
+        else if (k === 'opp') { sb('Write the opposite of each word:'); L2.forEach((it, i) => kids.push(P([T(`${i + 1}. ${it.word}  →  `), ka ? red(it.opposite) : T('……………………………')]))); }
+      }
+    },
+  };
+  sp.order.forEach((k, i) => secs[k](i + 1));
+  if (!ka) kids.push(docxSig(D, m, 24));
+  return kids;
+}

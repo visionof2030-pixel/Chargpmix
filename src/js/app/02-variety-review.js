@@ -58,7 +58,7 @@ function wordOK(w, S) {
 }
 function phraseOK(o, S) { const l = String(o || '').toLowerCase().replace(/[^a-z' -]/g, ' ').replace(/\s+/g, ' ').trim(); return !l || S.has(l) || l.split(/[\s-]+/).every((t) => wordOK(t, S)); }
 function vocabBad(it, grade) {
-  if (!it || (it.kind !== 'mcq' && it.kind !== 'odd')) return [];
+  if (!it || (it.kind !== 'mcq' && it.kind !== 'odd' && it.kind !== 'fill')) return [];
   const S = vocabSet(grade); return (it.options || []).filter((o) => o && !phraseOK(o, S));
 }
 // ===== المراجعة الثانية للقواعد =====
@@ -115,7 +115,7 @@ async function checkGrammar(list, p, onReview) {
 }
 // بعد توليد المفردات: أي خيار من خارج كلمات المنهج يُعاد توليد فقرته مرة، وما بقي يُعلَّم
 async function checkVocab(list, p) {
-  const mi = list.map((it, i) => (it && it.kind === 'mcq' && !it.warn ? i : -1)).filter((i) => i >= 0);
+  const mi = list.map((it, i) => (it && (it.kind === 'mcq' || it.kind === 'fill') && !it.warn ? i : -1)).filter((i) => i >= 0);
   const amb = new Set(mi.filter((i) => ambigPrep(list[i])));
   if (mi.length) { const ok = await grammarReview(mi.map((i) => list[i]), p, 'vocab'); mi.forEach((i, j) => { if (!ok[j]) amb.add(i); }); }
   const bad = list.map((it, i) => (vocabBad(it, p.grade).length || amb.has(i) ? i : -1)).filter((i) => i >= 0);

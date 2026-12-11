@@ -34,7 +34,7 @@ const endSig = (m) => `<div class="endsig">Best wishes${m.teacher ? '<br>' + esc
 function formLine(m) { return showForm(m) ? `<br><b>${FORM_EN[m.form || 'A']}</b>` : ''; }
 
 function withForm(f, fn) { const prev = EXAM; EXAM = f; try { ensureOrders(); return fn(); } finally { EXAM = prev; } }
-const bodyOf = (ka) => gz(isMathF(EXAM) ? mathBody(ka) : isPEnF(EXAM) ? primEnBody(ka) : isAuto() ? autoBody(ka) : ministryBody(ka));
+const bodyOf = (ka) => gz(isMathF(EXAM) ? mathBody(ka) : isPEnF(EXAM) ? primEnBody(ka) : isMgF(EXAM) ? mgBody(ka) : isAuto() ? autoBody(ka) : ministryBody(ka));
 // النموذج المعروض (المعاينة والنسخ)
 function paperHTML(withKey) {
   ensureOrders();

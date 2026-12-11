@@ -179,13 +179,15 @@ STRICT CURRICULUM VOCABULARY: every option, distractor and odd-one-out word MUST
 - SINGLE-ANSWER RULE (critical): before you output a multiple-choice item, PLUG EACH OPTION into the blank one by one. Exactly ONE option may make a correct, logical sentence. For prepositions / places / positions (in, on, under, near, next to, behind, between, across from, far from, in front of…) several options usually fit a bare sentence, so you MUST put a clear clue in the sentence that rules out every other option (e.g. "The cat is ____ the bed, so you can't see it." / "The park is ____ the school; it is on the other side of the street."), or choose distractors that are impossible in that sentence. Never output a place/preposition item where two options could both be true.
 - kind "match": give a short simple meaning/definition (max 5 words) or synonym of the target word.
 - kind "picture": just return the word (it must be a concrete, picturable noun or action; if the target is not picturable choose another picturable word from the unit words).
+- kind "opp": the target word is an adjective/verb/noun that has a clear single opposite; give the target word and its opposite (the opposite may be any common English word, as simple as possible).
 - kind "odd": 4 words (all from the lists above) where 3 belong to one category from the unit and 1 (the target or another word) is the odd one; give the odd word as answer.
 ${lines}
 Return valid JSON: {"items":[ ...one object per line above, in order... ]}
 Object for kind "mcq": {"kind":"mcq","stem":"...","options":${oj},"answer":"<exact option>"}
 Object for kind "match": {"kind":"match","word":"...","meaning":"..."}
 Object for kind "picture": {"kind":"picture","word":"..."}
-Object for kind "odd": {"kind":"odd","options":["","","",""],"answer":"..."}`;
+Object for kind "odd": {"kind":"odd","options":["","","",""],"answer":"..."}
+Object for kind "opp": {"kind":"opp","word":"...","opposite":"..."}`;
   }
   if (section === "spelling") {
     return `${h}
@@ -204,6 +206,21 @@ Use mainly these structures from the term: ${txt(ctx.grammar, 600)}.
 Give the passage as an array "paragraphs" of 1–3 normal paragraphs (ordinary prose; no line numbers, no labels).
 Then write EXACTLY 9 true/false statements about the passage, in passage order where possible: 4 or 5 TRUE (stated directly in the passage, reworded simply) and the rest FALSE. Every FALSE statement must clearly contradict ONE fact that IS stated in the passage (a wrong name, place, number, day, action…) — never something the passage simply does not mention. Each statement is one short simple sentence. Mix true and false.
 JSON: {"data":{"title":"...","paragraphs":[""],"tf":[{"s":"...","answer":true}]}}`;
+    }
+    // الثانوي: خليط أسئلة قراءة (اختيار من متعدد + إجابات قصيرة + صح/خطأ) بأعداد يحددها النموذج
+    if (ctx.rmix && typeof ctx.rmix === "object") {
+      const rm = ctx.rmix as Record<string, unknown>;
+      const nm = Math.max(0, Math.min(6, Number(rm.mcq) || 0)), ns = Math.max(0, Math.min(6, Number(rm.short) || 0)), nt = Math.max(0, Math.min(8, Number(rm.tf) || 0));
+      const parts: string[] = [];
+      if (nm) parts.push(`EXACTLY ${nm} multiple-choice questions (each with ${no} options; one clearly correct answer)`);
+      if (ns) parts.push(`EXACTLY ${ns} short-answer questions (wh-questions answerable in a few words or one sentence from the passage; give the model answer in "a")`);
+      if (nt) parts.push(`EXACTLY ${nt} true/false statements (about half TRUE stated directly in the passage, the rest FALSE clearly contradicting a stated fact — never something merely not mentioned; mix the order)`);
+      return `${h}
+Write an ORIGINAL reading passage${ctx.genre ? " in the form of " + txt(ctx.genre, 80) : ""} (about ${n} words, with a title) suited to first-secondary students (A2–B1), on the theme of Unit ${s?.unit} "${s?.unitTitle}" (${s?.target}). Use the unit vocabulary naturally: ${(s?.words || []).join(", ")}.
+Use mainly these structures: ${txt(ctx.grammar, 600)}.
+Give the passage as an array "paragraphs" of 2–3 normal paragraphs (ordinary prose; no line numbers, no labels).
+Then write: ${parts.join("; ")}. Questions follow the order of the passage.
+JSON: {"data":{"title":"...","paragraphs":["",""],"mcq":[{"q":"...","options":${oj},"answer":"..."}],"short":[{"q":"...","a":"..."}],"tf":[{"s":"...","answer":true}]}} (use empty arrays for kinds that are not requested)`;
     }
     return `${h}
 Write an ORIGINAL reading passage${ctx.genre ? " in the form of " + txt(ctx.genre, 80) : ""} (about ${n} words, with a title) on the theme of Unit ${s?.unit} "${s?.unitTitle}" (${s?.target}). Use the unit vocabulary: ${(s?.words || []).join(", ")}.

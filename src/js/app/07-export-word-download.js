@@ -449,7 +449,7 @@ async function exportDOCX() {
     const D = gzDocx(await dxLevel()); const auto = isAuto(); await bwPrep();
     await preloadDims([LOGO, ...exportForms().flatMap((f) => peItems(f).map((x) => x.img))]);
     const pe = isPEnF(EXAM);
-    const build = pe ? peDocx : auto ? autoDocx : ministryDocx;
+    const build = pe ? peDocx : isMgF(EXAM) ? mgDocx : auto ? autoDocx : ministryDocx;
     let kids = [];
     exportParts().forEach((pt, i) => { if (i) kids.push(new D.Paragraph({ children: [new D.PageBreak()] })); kids = kids.concat(withForm(pt.f, () => build(D, pt.ka))); });
     await docxSave(D, kids, auto ? { top: 700, bottom: 700, left: 760, right: 760 } : { top: 720, bottom: 720, left: 800, right: 800 }, fileBase() + (auto ? ' تصحيح آلي' : pe ? ' ابتدائي' : '') + '.docx');
