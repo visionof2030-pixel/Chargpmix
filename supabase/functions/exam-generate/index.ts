@@ -506,17 +506,29 @@ ${its.map((x, i) => `${i + 1}. ${x}`).join("\n")}
 
 // ===================== لغتي (وفق جدول المواصفات) =====================
 // كل فقرة مرتبطة بمكوّن (فهم المقروء، الصنف اللغوي، الوظيفة النحوية، الأسلوب اللغوي، الرسم الإملائي، الرسم الكتابي) ودرس وهدف ومستوى.
-type ASpec = { kind: string; comp: string; lesson: string; obj: string; lv: string; mk: number; nopts: number; cats: string[]; letters: string[]; own: boolean; angle: string };
+type ASpec = { kind: string; comp: string; lesson: string; obj: string; lv: string; mk: number; n: number; nopts: number; cats: string[]; letters: string[]; own: boolean; angle: string };
 function readASpecs(v: unknown): ASpec[] {
   if (!Array.isArray(v)) return [];
   return v.slice(0, 30).map((s) => {
     const o = (s && typeof s === "object" ? s : {}) as Record<string, unknown>;
     const arr = (x: unknown, n: number, m: number) => (Array.isArray(x) ? x.slice(0, n).map((y) => txt(y, m)).filter(Boolean) : []);
-    return { kind: txt(o.kind, 10), comp: txt(o.comp, 40), lesson: txt(o.lesson, 120), obj: txt(o.obj, 300), lv: txt(o.lv, 4), mk: Math.min(12, Number(o.mk) || 1), nopts: [2, 3].includes(Number(o.nopts)) ? Number(o.nopts) : 4, cats: arr(o.cats, 12, 40), letters: arr(o.letters, 30, 2), own: !!o.own, angle: txt(o.angle, 160) };
+    return { kind: txt(o.kind, 10), comp: txt(o.comp, 40), lesson: txt(o.lesson, 120), obj: txt(o.obj, 300), lv: txt(o.lv, 4), mk: Math.min(12, Number(o.mk) || 1), n: Math.min(10, Number(o.n) || 0), nopts: [2, 3].includes(Number(o.nopts)) ? Number(o.nopts) : 4, cats: arr(o.cats, 12, 40), letters: arr(o.letters, 30, 2), own: !!o.own, angle: txt(o.angle, 160) };
   });
 }
 const ALV: Record<string, string> = { k: "معرفة (تذكّر القاعدة أو تحديد المطلوب مباشرة)", a: "تطبيق (توظيف القاعدة في جملة جديدة)", r: "استدلال (تعليل أو تصويب خطأ أو إعراب أو تمييز دقيق)" };
 function arabicHeader(grade: string, term: string, difficulty: string) {
+  if (/الكفايات/.test(grade)) {
+    return `أنت معلم لغة عربية خبير تكتب أسئلة اختبار نهائي لمقرر «الكفايات اللغوية» للصف الأول الثانوي (نظام المسارات) في المملكة العربية السعودية.
+الفصل الدراسي: ${term}. المقرر خمس كفايات: النحوية (الابتداء ونواسخه، إعراب الفعل المضارع، الفاعل ونائب الفاعل)، والإملائية (علامات الترقيم، أعراف الكتابة)، والقرائية (القراءة المركزة للاستذكار: أسئلة ما قبل القراءة، القراءة التمهيدية والمتعمقة، استراتيجيات التركيز)، والاتصال الكتابي (خطوات بناء الموضوع، مخطط الموضوع، العنوان والمقدمة والخاتمة)، والتواصل الشفهي (الاستماع).
+مستوى الصعوبة: ${diffBlock("arabic", difficulty)}
+قواعد صارمة:
+- كل فقرة تقيس هدفها المحدد فقط من الدرس المحدد. لا تخترع قاعدة، ولا تختبر ما خارج المقرر.
+- الأسئلة مباشرة ومختصرة بأسلوب اختبارات الكفايات اللغوية: عبارة قصيرة أو مثال ثم المطلوب؛ في المفاهيم (القراءة والكتابة والاستماع) تُصاغ الفقرة عن مفهوم أو خطوة أو استراتيجية بوضوح.
+- اضبط بالشكل الكلمات التي يتوقف عليها الحكم (العلامة الإعرابية، المبني للمجهول).
+- لغة عربية فصيحة سليمة، وسياقات سعودية وإسلامية لائقة.
+- حلّ كل فقرة بنفسك وتحقق من الإجابة مرتين؛ خيار واحد فقط صحيح بلا خلاف.
+- أعد JSON فقط بلا أي نص آخر.`;
+  }
   return `أنت معلم لغة عربية خبير تكتب أسئلة اختبار نهائي لمقرر «لغتي» المعتمد من وزارة التعليم في المملكة العربية السعودية.
 الصف: ${grade}، الفصل الدراسي: ${term}.
 مستوى الصعوبة: ${diffBlock("arabic", difficulty)}
@@ -529,7 +541,7 @@ function arabicHeader(grade: string, term: string, difficulty: string) {
 - في الأول والثاني والثالث الابتدائي: اشكل كل الكلمات شكلاً تاماً، واجعل الجمل قصيرة جداً وسهلة.
 - أعد JSON فقط بلا أي نص آخر.`;
 }
-const aLines = (specs: ASpec[]) => specs.map((s, i) => `${i + 1}. [${s.kind}${s.kind === "mcq" ? `، ${s.nopts} خيارات` : ""}${s.cats.length ? `، الفئات: ${s.cats.join(" | ")}` : ""}${["sty", "cl", "seq", "ext"].includes(s.kind) ? `، العدد: ${s.kind === "ext" ? s.cats.length : s.mk}` : ""}${s.letters.length ? `، بحروف مدروسة فقط: ${s.letters.join(" ")} (مع ا و ي للمد)` : ""}] المكوّن: ${s.comp} — الدرس: ${s.lesson} — الهدف: ${s.obj} — المستوى: ${ALV[s.lv] || s.lv}${s.angle ? " — الزاوية المطلوبة (غيّر بها صيغة السؤال وسياقه عن المعتاد): " + s.angle : ""}`).join("\n");
+const aLines = (specs: ASpec[]) => specs.map((s, i) => `${i + 1}. [${s.kind}${s.kind === "mcq" ? `، ${s.nopts} خيارات` : ""}${s.cats.length ? `، الفئات: ${s.cats.join(" | ")}` : ""}${["sty", "cl", "seq", "ext"].includes(s.kind) ? `، العدد: ${s.kind === "ext" ? s.cats.length : (s.n || s.mk)}` : ""}${s.letters.length ? `، بحروف مدروسة فقط: ${s.letters.join(" ")} (مع ا و ي للمد)` : ""}] المكوّن: ${s.comp} — الدرس: ${s.lesson} — الهدف: ${s.obj} — المستوى: ${ALV[s.lv] || s.lv}${s.angle ? " — الزاوية المطلوبة (غيّر بها صيغة السؤال وسياقه عن المعتاد): " + s.angle : ""}`).join("\n");
 function buildArabicPrompt(section: string, h0: string, specs: ASpec[], ctx: Record<string, unknown>): string | null {
   const avoid = Array.isArray(ctx.avoid) ? (ctx.avoid as unknown[]).slice(0, 90).map((x) => txt(x, 150)).filter(Boolean) : [];
   const names = Array.isArray(ctx.names) ? (ctx.names as unknown[]).slice(0, 8).map((x) => txt(x, 30)).filter(Boolean) : [];
@@ -556,11 +568,11 @@ ${ps ? "نص القراءة في الاختبار (لأنواع ext وseq وqa):
 - syl: كلمة مشكولة "word" (٣–٥ مقاطع) من مستوى الصف وموضوع الدرس، و"syl" مقاطعها الصوتية بالترتيب مشكولة (مثل: مَدْ - رَ - سَةٌ).
 - arrw: جملة "s" قصيرة مفيدة مشكولة من ٣–٥ كلمات (الأداة تخلط كلماتها).
 - fc: جملة "q" فيها فراغ ____ واحد، و"options" خياران أو ثلاثة من الكلمة نفسها بصيغ مختلفة (مثل: يَلْعَبُ - تَلْعَبُ، يَقْرَأُ - يَقْرَآنِ)، و"answer" الصحيح حرفياً.
-- qa: سؤال قصير "q" إجابته من نص القراءة المعطى، و"answer" إجابة نموذجية قصيرة.
+- qa: سؤال قصير "q" إجابته من نص القراءة المعطى، و"answer" إجابة نموذجية قصيرة. وإن لم يُعطَ نص فهو سؤال معرفي مباشر عن الهدف المحدد (مثل: اذكر خطوتين من خطوات بناء الموضوع / ما وظيفة المقدمة؟ / اذكر ثلاث علامات لنصب المضارع) وإجابته النموذجية قصيرة محددة.
 - ext: ${""}إن أُعطي نص القراءة فاستخرج منه لكل فئة كلمة واحدة تحققها حرفياً كما في النص؛ وإلا فاكتب في "s" جملة أو فقرة قصيرة مشكولة تحوي كلمة لكل فئة. أعد "answers" بترتيب الفئات.
-- seq: من نص القراءة المعطى اكتب "sents" جملاً قصيرة بالعدد المطلوب تصف أحداث النص بترتيبها الصحيح (الأداة تخلطها).
+- seq: من نص القراءة المعطى اكتب "sents" جملاً قصيرة بالعدد المطلوب تصف أحداث النص بترتيبها الصحيح (الأداة تخلطها). وإن لم يُعطَ نص فاكتب جملاً مترابطة بالعدد المطلوب (مقدمة ثم عرض ثم خاتمة) عن موضوع قصير مناسب بترتيبها الصحيح.
 - sty: "rows" جمل قصيرة بالعدد المطلوب، كل جملة مثال واضح لفئة مختلفة من الفئات المعطاة، و"style" اسم فئتها حرفياً كما أُعطي.
-- cl: "words" كلمات بالعدد المطلوب موزعة على الفئات المعطاة (من كل فئة كلمتان على الأقل إن أمكن)، و"cat" فئتها حرفياً كما أُعطيت.
+- cl (للأفعال المضارعة ونحوها): "words" كلمات (أو أفعال مضارعة داخل جمل قصيرة إن لزم) بالعدد المطلوب موزعة على الفئات المعطاة (من كل فئة كلمتان على الأقل إن أمكن)، و"cat" فئتها حرفياً كما أُعطيت.
 - dict: نص إملاء "text" قصير (٢٥–٤٠ كلمة) يقرؤه المعلم على الطلاب، تتكرر فيه الظاهرة الإملائية المذكورة في الدرس ثلاث مرات على الأقل، بموضوع: ${txt(ctx.theme, 120) || "قيمة إيجابية"}.
 ${aLines(specs)}
 أعد JSON: {"items":[ ...كائن لكل سطر بالترتيب... ]}
