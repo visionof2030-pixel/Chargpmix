@@ -428,6 +428,111 @@ window.EXAM_CURRICULUM = {
     ]
   }
 };
+/* منهج Mega Goal 1 — الصف الأول الثانوي (كتاب الطالب 1448هـ): 12 وحدة في جزأين.
+   المصدر: Contents وScope and Sequence وصفحات Vocabulary (202–209) من الكتاب.
+   vocab = المفردات (أسماء وأفعال وصفات وظروف وروابط)، expr = التعابير (Idioms / Real Talk)،
+   func = الوظائف اللغوية، grammar = القواعد. صيغة الحقول تتبع بقية الصفوف (u, title, grammar, vocab, reading, writing). */
+(function () {
+  const w = (s) => s.split('|').map((x) => x.trim()).filter(Boolean);
+  window.EXAM_CURRICULUM.mg1 = {
+    name: 'Mega Goal 1', grade: 'أول ثانوي', gradeAr: 'الأول الثانوي', gradeEn: 'First Secondary Grade',
+    secondary: true, level: 'A2–B1', terms: { 1: [1, 6], 2: [7, 12] },
+    units: [
+      { u: 1, title: 'Big Changes', pages: [6, 19],
+        func: w('Discuss past world events and present effects|Talk about global issues'),
+        grammar: w('Simple present|Simple present and present progressive|Simple past and present perfect|Simple past and past progressive|Past progressive + when + simple past'),
+        vocab: w('biologist|citizen|currency|exploration|federation|government|infrastructure|reunification|satellite|transmission|disease|economy|endangered species|fresh water|globalization|global warming|natural disaster|overpopulation|pollution|poverty|security|terrorism|traffic|unemployment|affect|establish|initiate|launch|lose touch|obtain|accessible|legendary|numerous'),
+        expr: w('take for granted|by the way|fit in|in fact|you see'),
+        reading: 'Progress Towards the Future', writing: 'An essay about an important change in your country (Project: interview people who moved from one country to another)' },
+      { u: 2, title: 'Careers', pages: [20, 33],
+        func: w('Talk about careers|Talk about personal qualities and personality characteristics|Talk about how long you have been doing something'),
+        grammar: w('Present perfect progressive and present perfect simple|Adjective + preposition + gerund|Simple present and Wh- questions|Relative pronouns'),
+        vocab: w('animation|animator|computer generated imagery (CGI)|flavor|microscope|qualification|sculptor|sculpture|showroom|staff|test tube|trend|adaptability|analytical skills|flexibility|honesty|initiative|integrity|motivation|teamwork skills|work ethic|design|end up|expand|experiment|visualize|challenging|creative|crucial|efficient|hands-on|hardworking|lucky|miniature|permanent|reliable|sociable|stuck'),
+        expr: w('bored to death|day after day|day in and day out|luckily|talk someone out of it'),
+        reading: 'JobPool; Résumé', writing: 'A cover letter for a job application (Project: write a résumé)' },
+      { u: 3, title: 'What Will Be, Will Be', pages: [34, 47],
+        func: w('Make predictions about the future|Express opinions|Make and respond to suggestions'),
+        grammar: w('Future with will or be going to: affirmative, negative, questions, answers|Will versus be going to|Future progressive: affirmative, negative, questions, short answers|Present progressive for the future|Wh- questions and tag questions'),
+        vocab: w('appliance|character|exploration|glass|haircut|novel|prediction|robot|rocket|shard|shipwreck|skyscraper|steel|submarine|tentacle|vision|visionary|whale|activate|attach|dive|monitor|optimize|gas-powered|high-speed'),
+        expr: w('certainly|No kidding?'),
+        reading: 'The Tulsa Time Capsule', writing: 'A story about hidden treasure (Project: what to include in a time capsule about your country)' },
+      { u: 4, title: 'The Art of Advertising', pages: [54, 67],
+        func: w('Talk about commercials, ads, and product history|Describe products|Make comparisons'),
+        grammar: w('The passive|Comparatives and superlatives|Similarities and differences (as + adjective + as)|Verbs look, smell, sound, taste with like + noun|Imperatives|Possessive adjectives and pronouns'),
+        vocab: w('brick|classic|combination|compact car|frame|fuel|legend|option|pedal|provider|triumph|conduct|customize|devise|opt|bulky|portable|renewable|smooth|substantial|surgical|wireless'),
+        expr: w('What are you up to?|What on earth . . . ?'),
+        reading: 'The World of Plastic', writing: 'An essay about the history of a product (Project: write an ad for a product)' },
+      { u: 5, title: 'Did You Hurt Yourself?', pages: [68, 81],
+        func: w('Talk about accidents and accident prevention|Talk about cause and effect|Ask for and give directions'),
+        grammar: w('Reflexive pronouns|Because versus so and neither|Prepositions of place|Imperatives for directions'),
+        vocab: w('badge|equipment|fog|helmet|injury|intersection|knee pad|ostrich|risk|shock|snowstorm|adjust|avoid|crash|encounter|misjudge|obey|occur|pay attention|prevent|release|skid|speed|swerve|tailgate|weave|break|burn|cut|die|fracture|poke|scar|slip|sprain|aggressive|cautious|distracted|drowsy|injured|rude|severe|unconscious|herself|himself|itself|myself|ourselves|themselves|yourself|yourselves|because|so'),
+        expr: w('I guess|look at it this way|lucky day|stuck in'),
+        reading: 'Unusual Accidents and Deaths', writing: 'A descriptive account of an accident (Project: an accident prevention campaign)' },
+      { u: 6, title: 'Take My Advice', pages: [82, 95],
+        func: w('Discuss common problems|Ask for and give advice|Words connected with medicine'),
+        grammar: w('Modal auxiliaries: should, ought to, might, could (questions, affirmative, negative)|Had better (questions, affirmative, negative)|Two- and three-word verbs|Quantity expressions: much, many, a lot of, lots of, a few, a little|Clauses with when'),
+        vocab: w('anorexia|appetite|carbohydrate|counselor|eating disorder|fitness|peer pressure|principle|self-worth|substance|well-being|avoid|gain weight|lose weight|regain|achievable|bland|depressed|illegal|lean|nutritious|old-fashioned|slim|could|had better|might|ought to|should|give up|put off|take up|throw away|turn down|cut down on|get along with|put up with'),
+        expr: w('feeling down|look out for myself|to be honest'),
+        reading: 'Breaking the Habit — Getting Healthy', writing: 'A letter of advice (Project: community resources in your country)' },
+      { u: 7, title: "You've Got Mail!", pages: [106, 119],
+        func: w('Discuss email and letter format and etiquette|Make and accept an apology|Wish someone success|Make arrangements|Accept and refuse invitations'),
+        grammar: w('Preposition + gerund|Although, even though, in spite of|As soon as, when, so (that)|Used to and would|There is / there are|Plurals|Definite article: the'),
+        vocab: w('demonstration|funding|junk mail|spam|supplier|travel arrangement|apologize (for)|contact|dispatch|import|inconvenience|wonder|put (someone) up|feasible|soaked|urgent|currently|indifferently|although|as soon as|even though|in spite of'),
+        expr: w('be on the road|get used to|look forward to|out of mind|out of sight|sneak out|take advantage of|Best regards|be straight|let someone down|No way!|of course'),
+        reading: 'Email and business letter etiquette', writing: 'A business letter or email' },
+      { u: 8, title: 'Wishful Thinking', pages: [120, 133],
+        func: w('Make wishes|Talk about imaginary situations|Talk about probability and improbability|Talk about predicaments|Give advice to solve problems|Words connected with money, shopping habits and prices'),
+        grammar: w('Conditional sentences with if-clause: imaginary situations|Conditional sentences with might and could|Verb: wish|Count / noncount nouns|Expressions of quantity: some, any, no'),
+        vocab: w('amount|benefit|cash|charity|desert island|empire|encounter|extraterrestrial|leader|laureate|mankind|philanthropist|prize|quiz show|stock market|technology|universe|wish|award|divide|invest|split|close|handwritten|historical|lonely'),
+        expr: w('keep in touch|have a ball|this guy|to me|You wouldn\'t know...?'),
+        reading: 'Wishes, prizes and charity', writing: 'What you would do if you won a prize' },
+      { u: 9, title: 'Complaints, Complaints', pages: [134, 147],
+        func: w('Talk about problems and things that need to be done|Ask to have something done|Talk about common consumer complaints'),
+        grammar: w('Needs to be (done)|Have / get something (done)|Past participles as adjectives|Present perfect simple: already, yet, just|Verb + gerund; verb + infinitive|Subject and object pronouns|Imperatives and two-word verbs'),
+        vocab: w('button|complaint|consumer|dent|doorknob|engine|fabric|faucet|hole|housing|packaging|pipe|refund|repair|retail outlet|screen|signal|sleeve|stain|technician|warranty|windowpane|check|crash|dry-clean|purchase|refrain (from -ing)|repaint|sew|sharpen|broken|cracked|damaged|dead|dripping|faded|filthy|flat|intact|leaky|loose|loose-fitting|missing|scratched|sewn|stained|torn'),
+        expr: w("Don't worry.|it sounds like|Yes, please, if you could."),
+        reading: 'Consumer complaints', writing: 'A letter of complaint' },
+      { u: 10, title: 'I Wonder What Happened', pages: [154, 167],
+        func: w('Talk about events that happened in the past before others|Speculate about facts and events|Express enthusiasm with intensifiers and adjectives|Express necessity and lack of necessity'),
+        grammar: w("Past perfect tense|Can't, could, couldn't, must, may, or might|Independent clauses with and, but, so and yet|The past with dependent time clauses|Conditional sentences with present and future forms"),
+        vocab: w('bull|crater|debris|device|fireball|fragment|hurricane|locomotive|meteorite|orbit|pioneer|remote control|time bomb|tornado|volcano|crash|explode|gather|lose control|penetrate|smash|stick around|tease|sophisticated|weird'),
+        expr: w('channel surf|Beats me.|Excuse me.|Gee!|You never know.'),
+        reading: 'Natural disasters and unexplained events', writing: 'Speculate about an event' },
+      { u: 11, title: "If It Hadn't Happened", pages: [168, 181],
+        func: w('Talk about discoveries and inventions and how things would have been different without them|Talk about missed opportunities and regrets|Express ability, permission and requests'),
+        grammar: w('Should have + past participle|Conditional sentences: hypothetical situations in the past|If with could and might|Present perfect versus simple past|Time expressions with: ago, for, since|If + past perfect + be able to'),
+        vocab: w('advantage|antibiotic|candle|course|disadvantage|distance|infection|load|oil well|penicillin|regret|source|drill|guess|could have|might have|should have|commercial|devastated|embarrassed|heavy|immature|incandescent|widespread'),
+        expr: w('be on good terms|fall out with (someone)|miss an opportunity|as for (me)|breathing down someone\'s neck|go out into the world|have one\'s mind set on something|you mean'),
+        reading: 'Discoveries and inventions', writing: 'What would have been different without an invention' },
+      { u: 12, title: 'What They Said', pages: [182, 195],
+        func: w('Report what people said|Discuss famous quotes|Relate messages|Discuss the environment and natural disasters|Express agreement and disagreement with: so, neither, either, too'),
+        grammar: w('Reported speech|Reported questions|Word changes in reported speech|Reporting verbs|Negative questions|Relative adverb: where'),
+        vocab: w('blood pressure|candidate|nuisance|politician|power|proof|pumpkin seed|result|sports complex|tax|telemarketing|bother|complain|deteriorate|improve|interrupt|knock down|lower|persuade|raise|reschedule|scan|annoyed|healthy|powerful|pushy|elsewhere'),
+        expr: w('hoax|in the end|or anything like that|really|totally'),
+        reading: 'Famous quotes and reported news', writing: 'Report what someone said' },
+    ],
+    // الأقسام الشاملة (EXPANSION) والمراجعة: تتبع الوحدات 1–3 و4–6 و7–9 و10–12
+    expansions: [
+      { units: [1, 3], pages: [48, 53], reading: 'Eye Make-up in Ancient Egypt', project: 'Research the history of an item that is used in the Kingdom of Saudi Arabia',
+        vocab: w('access|cell|composition|disinfectant|immune system|infection|lead|literacy|molecule|property|range|attach|carry out|concoct|ward off|adept|articulate|conventional|integral|preventive|striking'), chant: 'I Wonder What They\'ll Be', writing: 'Write about your dreams for the future' },
+      { units: [4, 6], pages: [96, 101], reading: 'Teenage Stress', project: 'Write about stress and give advice',
+        vocab: w('acceptance|adolescence|adulthood|attitude|childhood|clan|deadline|demand|equilibrium|expert|fad|flip-flop|influence|insomnia|leather|moodiness|outlook|perception|plastic|pressure|reaction|resistance|rubber|self-esteem|stage|strain|stress|adapt to|combat|deal (with)|resist|carefree|constructive|external|internal|tremendous'),
+        expr: w('be aware of|related to'), chant: 'Flip-Flops', writing: 'Prepare a chant/slogan for a product' },
+      { units: [7, 9], pages: [148, 153], reading: 'Play Ball!', project: 'Write about sports',
+        vocab: w('backboard|basket|caribou|civilization|coconut|court|fault|foul|innovation|ladder|league|mansion|mastery|millionaire|opponent|peach|rally|rule|sailor|settler|ground|originate|score|serve|spread|toss|treat|harsh|indoors|rough|vertical'),
+        expr: w('for better and for worse|through good and bad') },
+      { units: [10, 12], pages: [196, 201], reading: 'The War of the Worlds', project: 'Report and review a story',
+        vocab: w('alien|anxiety|astronomer|broadcast|coverage|crater|emergence|flame|gas mask|landscape|panic|plea|scare|spacecraft|surface|tension|tentacle|trial|blast|crawl|detect|force (oneself)|forsake|glisten|proceed|pulsate|quiver|re-emerge|switch (over)|unfold|warn|wriggle|continuous|eerie|indescribable|terrified|useless|desperately'),
+        expr: w('on the scene') },
+    ],
+    // وحدتا المراجعة الافتتاحية: Connect (ص ٢–٥) و Reconnect (ص ١٠٢–١٠٥)
+    intro: [
+      { title: 'Connect', pages: [2, 5], grammar: w('Recycle / use familiar verb forms, prepositions, modifiers'), func: w('Express opinion and preference|Agree and disagree|Greetings, introductions and farewells|Make an appointment') },
+      { title: 'Reconnect', pages: [102, 105], grammar: w('Recycle familiar verb forms, simple present / narrative, connectors and modifiers, passive forms, would, tag questions, comparatives / too – enough / would – hypothesis'), func: w('Express, confirm opinion / give reasons, agree / disagree|Talk about size, quantity, compare|Give directions|Talk about a book / plot|Carry out banking transactions') },
+    ],
+  };
+})();
+
 
 </script>
 <style>

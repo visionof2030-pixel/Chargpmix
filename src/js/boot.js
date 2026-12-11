@@ -414,4 +414,5 @@ window.EXAM_CURRICULUM = {
     ]
   }
 };
+/*@@include data/curriculum_mg1.js@@*/
 
