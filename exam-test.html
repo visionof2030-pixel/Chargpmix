@@ -1188,7 +1188,7 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
             <select id="sgrade"><option value="p3">الثالث الابتدائي</option><option value="g4">الرابع الابتدائي</option><option value="g5">الخامس الابتدائي</option><option value="g6">السادس الابتدائي</option><option value="m1">الأول المتوسط</option><option value="m2">الثاني المتوسط</option><option value="m3">الثالث المتوسط</option></select>
           </label>
           <label class="f" id="gradeF">الصف
-            <select id="grade"><option value="wc1">أول ابتدائي — We Can! 1</option><option value="wc2">ثاني ابتدائي — We Can! 2</option><option value="wc3">ثالث ابتدائي — We Can! 3</option><option value="tg1">رابع ابتدائي — Top Goal 1</option><option value="tg2">خامس ابتدائي — Top Goal 2</option><option value="tg3">سادس ابتدائي — Top Goal 3</option><option value="sg1">أول متوسط — Super Goal 1</option><option value="sg2">ثاني متوسط — Super Goal 2</option><option value="sg3">ثالث متوسط — Super Goal 3</option></select>
+            <select id="grade"><option value="wc1">أول ابتدائي — We Can! 1</option><option value="wc2">ثاني ابتدائي — We Can! 2</option><option value="wc3">ثالث ابتدائي — We Can! 3</option><option value="tg1">رابع ابتدائي — Top Goal 1</option><option value="tg2">خامس ابتدائي — Top Goal 2</option><option value="tg3">سادس ابتدائي — Top Goal 3</option><option value="sg1">أول متوسط — Super Goal 1</option><option value="sg2">ثاني متوسط — Super Goal 2</option><option value="sg3">ثالث متوسط — Super Goal 3</option><option value="mg1">أول ثانوي — Mega Goal 1</option></select>
           </label>
           <label class="f">الفصل الدراسي
             <select id="term"><option value="1">الأول</option><option value="2">الثاني</option></select>
@@ -1277,6 +1277,10 @@ table.ak td{border:1px solid #000;padding:1px 6px;text-align:center;min-width:24
           <button data-v="pB" hidden><b>نموذج ٢ (ابتدائي)</b><small>توصيل، إكمال فقرة، صور وجمل ونص قصير، تعريفات</small></button>
           <button data-v="pW" hidden><b>أوراق عمل (أول وثاني ابتدائي)</b><small>ورقة لكل وحدة: مهارات متنوعة وجدول تقييم لكل مهارة</small></button>
           <button data-v="pC" hidden><b>نموذج الثالث إلى السادس</b><small>ورقة واحدة: توصيل ٧، كتابة ٧، قراءة ٧، قواعد ٧، مفردات ٧، إملاء ٥</small></button>
+          <button data-v="mg1" hidden><b>نموذج ١ (ثانوي)</b><small>قراءة ٦، مفردات ٦، قواعد ٦، تعبير موجّه وحرّ ١٢</small></button>
+          <button data-v="mg2" hidden><b>نموذج ٢ (ثانوي)</b><small>تعبير، قواعد، مفردات (صور ومعاني وأضداد)، فهم قراءة</small></button>
+          <button data-v="mg3" hidden><b>نموذج ٣ (ثانوي)</b><small>تعبير ١٢، قواعد ١٢ فقرة، مفردات ١٢ فقرة، قراءة صح وخطأ</small></button>
+          <button data-v="mg4" hidden><b>نموذج ٤ (ثانوي)</b><small>تعبير موجّه وحرّ، مفردات (معنى وتوصيل وإكمال)، قواعد ١٢، قراءة</small></button>
           <button data-v="auto"><b>قالب التصحيح الآلي</b><small>جداول A/B/C وصح وخطأ تُصحَّح آلياً</small></button>
           <button data-v="autoL"><b>قالب التصحيح الآلي — كليشة كبيرة</b><small>الأسئلة نفسها، برأس عربي كبير وجدول درجات لكل سؤال وتعليمات للطالب</small></button>
         </div>
@@ -1455,7 +1459,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DRAFT_KEY = 'enjaz_exam_draft_v1';
 const PREF_KEY = 'enjaz_exam_prefs_v1';
-const GRADE_EN = { wc1: 'First Primary Grade', wc2: 'Second Primary Grade', wc3: 'Third Primary Grade', tg1: 'Fourth Primary Grade', tg2: 'Fifth Primary Grade', tg3: 'Sixth Primary Grade', sg1: 'First Intermediate Grade', sg2: 'Second Intermediate Grade', sg3: 'Third Intermediate Grade' };
+const GRADE_EN = { wc1: 'First Primary Grade', wc2: 'Second Primary Grade', wc3: 'Third Primary Grade', tg1: 'Fourth Primary Grade', tg2: 'Fifth Primary Grade', tg3: 'Sixth Primary Grade', sg1: 'First Intermediate Grade', sg2: 'Second Intermediate Grade', sg3: 'Third Intermediate Grade', mg1: 'First Secondary Grade' };
 const L = 'abcd';
 let EXAM = null;
 // نموذجان للاختبار: أ (الأساسي) و ب (أسئلة بديلة مختلفة). EXAM هو النموذج المعروض حالياً.
@@ -2688,9 +2692,12 @@ function tmplUI() {
   const g34 = isG34($('grade').value);
   tb.querySelector('[data-v=ministry]').hidden = prim; const wsg = isWSG($('grade').value); tb.querySelector('[data-v=pA]').hidden = !prim || wsg; tb.querySelector('[data-v=pB]').hidden = !prim || wsg; tb.querySelector('[data-v=pC]').hidden = !g34 || wsg; tb.querySelector('[data-v=pW]').hidden = !wsg; { const au = tb.querySelector('[data-v=auto]'); if (au) au.style.display = wsg ? 'none' : ''; } tb.querySelector('[data-v=autoL]').hidden = prim;
   if (g34 && tb.dataset.g34 !== $('grade').value) { tb.dataset.g34 = $('grade').value; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === (wsg ? 'pW' : 'pC'))); } else if (!g34) delete tb.dataset.g34;
+  { const sec = isSecG($('grade').value); tb.querySelectorAll('[data-v^=mg]').forEach((x) => { x.hidden = !sec; });
+    if (sec) { ['ministry', 'auto', 'autoL', 'pA', 'pB', 'pC', 'pW'].forEach((v) => { const x = tb.querySelector(`[data-v=${v}]`); if (x) { x.hidden = true; x.style.display = 'none'; } }); }
+    else { ['ministry', 'autoL', ...(wsg ? [] : ['auto'])].forEach((v) => { const x = tb.querySelector(`[data-v=${v}]`); if (x) x.style.display = ''; }); const au2 = tb.querySelector('[data-v=auto]'); if (au2) au2.hidden = false; } }
   const cur = tb.querySelector('.on');
-  if (!cur || cur.hidden) { const want = wsg ? 'pW' : g34 ? 'pC' : prim ? 'pA' : 'ministry'; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === want)); }
-  if (prefs().subject !== 'math') $('school').placeholder = prim ? '... Primary School' : '... Intermediate School';
+  if (!cur || cur.hidden || cur.style.display === 'none') { const want = isSecG($('grade').value) ? 'mg1' : wsg ? 'pW' : g34 ? 'pC' : prim ? 'pA' : 'ministry'; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === want)); }
+  if (prefs().subject !== 'math') $('school').placeholder = prim ? '... Primary School' : isSecG($('grade').value) ? '... Secondary School' : '... Intermediate School';
   const auto = prefs().tmpl === 'auto';
   $('gcountBox').hidden = true; $('cmodeBox').hidden = false;
   { const g1 = document.querySelector('#cmode [data-v=guided]'); if (g1) g1.textContent = auto ? 'فقرة بكلمات مساعدة' : 'أسئلة موجّهة'; }
@@ -3524,13 +3531,13 @@ function ministryBody(ka) {
 const LA = 'ABC';
 const L9 = 'ABCDEFGHI';
 const ORD = (n) => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
-const GRADE_N = { sg1: 1, sg2: 2, sg3: 3 };
+const GRADE_N = { sg1: 1, sg2: 2, sg3: 3, mg1: 1 };
 const schoolDef = (m) => (C[m.grade] && C[m.grade].primary ? 'Primary School' : 'Intermediate School');
 const SEC_COL = { Grammar: '#0e7c7b', Orthography: '#1f1fd1', Vocabulary: '#0a6a0a', Reading: '#e10000', Writing: '#7d8f1b' };
 function autoYear(m) { const y = String(m.year || '').trim(); return /^14\d\d$/.test(y) ? `${y}-${+y + 579}` : y; }
 function autoHeadLines(m) {
   const book = C[m.grade];
-  return [`${book.name} - English Language`, `${C[m.grade].primary ? GRADE_EN[m.grade] : ORD(GRADE_N[m.grade] || 1) + ' Intermediate Grade'} ${ORD(+m.term || 1)} term`, `${{ A: 'Final Exam', B: 'Alternative questions', C: 'Second Round Exam', D: 'Second Round – Alt.' }[m.form || 'A']} ${autoYear(m)}`, `Time: ${m.time || ''}`];
+  return [`${book.name} - English Language`, `${C[m.grade].primary || C[m.grade].secondary ? GRADE_EN[m.grade] : ORD(GRADE_N[m.grade] || 1) + ' Intermediate Grade'} ${ORD(+m.term || 1)} term`, `${{ A: 'Final Exam', B: 'Alternative questions', C: 'Second Round Exam', D: 'Second Round – Alt.' }[m.form || 'A']} ${autoYear(m)}`, `Time: ${m.time || ''}`];
 }
 // فراغ كلمة الإملاء: من الكلمة المحفوظة، أو من الجملة (اختبارات قديمة)
 function spellGap(q) {
@@ -3562,7 +3569,7 @@ const AUTO_TXT = {
   wb: 'Complete the paragraph with a suitable word from the box below.',
 };
 // الكليشة الكبيرة: رأس عربي (الوزارة والإدارة والمدرسة · الشعار · بيانات الاختبار) وجدول درجات لكل سؤال وتعليمات
-const AR_GRADE_EN = { sg1: 'الأول المتوسط', sg2: 'الثاني المتوسط', sg3: 'الثالث المتوسط' };
+const AR_GRADE_EN = { sg1: 'الأول المتوسط', sg2: 'الثاني المتوسط', sg3: 'الثالث المتوسط', mg1: 'الأول الثانوي' };
 const BIG_TIPS = ['استفتح بالبسملة والدعاء بالتيسير والتوفيق من الله.', 'ثق بنفسك وعقلك وأنك قادر على الحل.', 'الكتابة بالقلم الأزرق في ورقة الإجابة.'];
 function bigInfo(m) {
   const y = String(m.year || '').trim(); const t = String(m.time || '').trim();
@@ -4476,6 +4483,8 @@ function gzDocx(lv) {
 //               قواعد (اختيار من ثلاثة) · مفردات (كلمات تحت الصور) · إملاء (حروف ناقصة من صندوق)
 // نموذج ٢ (pB): أسئلة عامة · إكمال فقرة من صندوق · قراءة جمل وصور + نص قصير وسؤالان · قواعد · مفردات (صور + تعريفات) ·
 //               إملاء (اختيار الحرف الناقص من حرفين، ½ لكل فقرة)
+const isMgT = (t) => t === 'mg1' || t === 'mg2' || t === 'mg3' || t === 'mg4'; // نماذج الأول الثانوي (Mega Goal)
+const isSecG = (g) => !!(C[g] && C[g].secondary);
 const isPEnT = (t) => t === 'pA' || t === 'pB' || t === 'pC' || t === 'pW';
 const isG34 = (g) => g === 'wc1' || g === 'wc2' || g === 'wc3' || g === 'tg1' || g === 'tg2' || g === 'tg3'; // الأول والثاني والثالث (We Can!) والرابع والخامس والسادس (Top Goal) الابتدائي
 const isPEnF = (f) => !!f && !isMathF(f) && isPEnT(f.meta && f.meta.tmpl);

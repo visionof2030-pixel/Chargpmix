@@ -629,9 +629,12 @@ function tmplUI() {
   const g34 = isG34($('grade').value);
   tb.querySelector('[data-v=ministry]').hidden = prim; const wsg = isWSG($('grade').value); tb.querySelector('[data-v=pA]').hidden = !prim || wsg; tb.querySelector('[data-v=pB]').hidden = !prim || wsg; tb.querySelector('[data-v=pC]').hidden = !g34 || wsg; tb.querySelector('[data-v=pW]').hidden = !wsg; { const au = tb.querySelector('[data-v=auto]'); if (au) au.style.display = wsg ? 'none' : ''; } tb.querySelector('[data-v=autoL]').hidden = prim;
   if (g34 && tb.dataset.g34 !== $('grade').value) { tb.dataset.g34 = $('grade').value; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === (wsg ? 'pW' : 'pC'))); } else if (!g34) delete tb.dataset.g34;
+  { const sec = isSecG($('grade').value); tb.querySelectorAll('[data-v^=mg]').forEach((x) => { x.hidden = !sec; });
+    if (sec) { ['ministry', 'auto', 'autoL', 'pA', 'pB', 'pC', 'pW'].forEach((v) => { const x = tb.querySelector(`[data-v=${v}]`); if (x) { x.hidden = true; x.style.display = 'none'; } }); }
+    else { ['ministry', 'autoL', ...(wsg ? [] : ['auto'])].forEach((v) => { const x = tb.querySelector(`[data-v=${v}]`); if (x) x.style.display = ''; }); const au2 = tb.querySelector('[data-v=auto]'); if (au2) au2.hidden = false; } }
   const cur = tb.querySelector('.on');
-  if (!cur || cur.hidden) { const want = wsg ? 'pW' : g34 ? 'pC' : prim ? 'pA' : 'ministry'; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === want)); }
-  if (prefs().subject !== 'math') $('school').placeholder = prim ? '... Primary School' : '... Intermediate School';
+  if (!cur || cur.hidden || cur.style.display === 'none') { const want = isSecG($('grade').value) ? 'mg1' : wsg ? 'pW' : g34 ? 'pC' : prim ? 'pA' : 'ministry'; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === want)); }
+  if (prefs().subject !== 'math') $('school').placeholder = prim ? '... Primary School' : isSecG($('grade').value) ? '... Secondary School' : '... Intermediate School';
   const auto = prefs().tmpl === 'auto';
   $('gcountBox').hidden = true; $('cmodeBox').hidden = false;
   { const g1 = document.querySelector('#cmode [data-v=guided]'); if (g1) g1.textContent = auto ? 'فقرة بكلمات مساعدة' : 'أسئلة موجّهة'; }
