@@ -9,7 +9,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DRAFT_KEY = 'enjaz_exam_draft_v1';
 const PREF_KEY = 'enjaz_exam_prefs_v1';
-const GRADE_EN = { wc1: 'First Primary Grade', wc2: 'Second Primary Grade', wc3: 'Third Primary Grade', tg1: 'Fourth Primary Grade', tg2: 'Fifth Primary Grade', tg3: 'Sixth Primary Grade', sg1: 'First Intermediate Grade', sg2: 'Second Intermediate Grade', sg3: 'Third Intermediate Grade', mg1: 'First Secondary Grade' };
+const GRADE_EN = { wc1: 'First Primary Grade', wc2: 'Second Primary Grade', wc3: 'Third Primary Grade', tg1: 'Fourth Primary Grade', tg2: 'Fifth Primary Grade', tg3: 'Sixth Primary Grade', sg1: 'First Intermediate Grade', sg2: 'Second Intermediate Grade', sg3: 'Third Intermediate Grade', mg1: 'First Secondary Grade', mg2: 'Second Secondary Grade', mg3: 'Third Secondary Grade' };
 const L = 'abcd';
 let EXAM = null;
 // نموذجان للاختبار: أ (الأساسي) و ب (أسئلة بديلة مختلفة). EXAM هو النموذج المعروض حالياً.

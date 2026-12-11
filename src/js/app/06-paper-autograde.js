@@ -165,7 +165,7 @@ function ministryBody(ka) {
 const LA = 'ABC';
 const L9 = 'ABCDEFGHI';
 const ORD = (n) => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
-const GRADE_N = { sg1: 1, sg2: 2, sg3: 3, mg1: 1 };
+const GRADE_N = { sg1: 1, sg2: 2, sg3: 3, mg1: 1, mg2: 2, mg3: 3 };
 const schoolDef = (m) => (C[m.grade] && C[m.grade].primary ? 'Primary School' : 'Intermediate School');
 const SEC_COL = { Grammar: '#0e7c7b', Orthography: '#1f1fd1', Vocabulary: '#0a6a0a', Reading: '#e10000', Writing: '#7d8f1b' };
 function autoYear(m) { const y = String(m.year || '').trim(); return /^14\d\d$/.test(y) ? `${y}-${+y + 579}` : y; }
@@ -203,7 +203,7 @@ const AUTO_TXT = {
   wb: 'Complete the paragraph with a suitable word from the box below.',
 };
 // الكليشة الكبيرة: رأس عربي (الوزارة والإدارة والمدرسة · الشعار · بيانات الاختبار) وجدول درجات لكل سؤال وتعليمات
-const AR_GRADE_EN = { sg1: 'الأول المتوسط', sg2: 'الثاني المتوسط', sg3: 'الثالث المتوسط', mg1: 'الأول الثانوي' };
+const AR_GRADE_EN = { sg1: 'الأول المتوسط', sg2: 'الثاني المتوسط', sg3: 'الثالث المتوسط', mg1: 'الأول الثانوي', mg2: 'الثاني الثانوي', mg3: 'الثالث الثانوي' };
 const BIG_TIPS = ['استفتح بالبسملة والدعاء بالتيسير والتوفيق من الله.', 'ثق بنفسك وعقلك وأنك قادر على الحل.', 'الكتابة بالقلم الأزرق في ورقة الإجابة.'];
 function bigInfo(m) {
   const y = String(m.year || '').trim(); const t = String(m.time || '').trim();

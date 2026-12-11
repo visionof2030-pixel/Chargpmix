@@ -119,6 +119,7 @@ function normMCQ(raw, spec, n = NOPTS()) {
   return { ...spec, stem: norm(raw?.stem || raw?.q), options, ans: Math.max(0, ans), warn: !ok };
 }
 function normGrammar(raw, spec) {
+  if (spec.kind === 'tense') return { ...spec, tense: norm(raw?.tense || spec.target), example: norm(raw?.example), warn: !raw?.example };
   if (spec.kind === 'do') return { ...spec, sentence: norm(raw?.sentence), instruction: norm(raw?.instruction), answer: norm(raw?.answer), warn: !raw?.sentence };
   return normMCQ(raw, spec);
 }

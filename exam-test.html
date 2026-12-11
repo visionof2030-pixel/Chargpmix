@@ -544,6 +544,200 @@ window.EXAM_CURRICULUM = {
   mg.topicsIntro = ['Myself', 'My favorite city', 'My hobby'];
 })();
 
+/* منهج Mega Goal 2 — الصف الثاني الثانوي (كتاب الطالب 1448هـ): 12 وحدة في جزأين.
+   المصدر: Contents وScope and Sequence وصفحات Vocabulary (202–209) من الكتاب.
+   vocab = المفردات (أسماء وأفعال وصفات وظروف وأفعال مركبة ومهن)، expr = التعابير (Proverbs / Real Talk)،
+   func = الوظائف اللغوية، grammar = القواعد. صيغة الحقول تتبع بقية الصفوف (u, title, grammar, vocab, reading, writing). */
+(function () {
+  const w = (s) => s.split('|').map((x) => x.trim()).filter(Boolean);
+  window.EXAM_CURRICULUM.mg2 = {
+    name: 'Mega Goal 2', grade: 'ثاني ثانوي', gradeAr: 'الثاني الثانوي', gradeEn: 'Second Secondary Grade',
+    secondary: true, level: 'B1', terms: { 1: [1, 6], 2: [7, 12] },
+    units: [
+      { u: 1, title: 'Connected by Technology', pages: [6, 19],
+        func: w('Ask for clarification and confirm|Discuss using technology for communication|Talk about personality characteristics'),
+        grammar: w('Auxiliary verbs: do, have, be|The comparative and superlative|Needs to be done; have/get something done|Past participles as adjectives'),
+        vocab: w('acronym|asthma|disbelief|double|hike|inhibition|loner|mobility|paramedic|wonder|contribute|depend|feature|network|perform|post|cyber|desperate|determining|extraordinary|inseparable|obsessed|unique|virtual|down to earth|laid back|spontaneous|straightforward'),
+        expr: w('Better late than never.|Honesty is the best policy.|Laughter is the best medicine.|Nothing ventured, nothing gained.|Silence is golden.|The apple doesn\'t fall far from the tree.|get it|got the hang of it|hang out|Hold on.'),
+        reading: 'Amazing Internet Connections', writing: 'An essay comparing ways of socializing and stating your preference (Project: write about and evaluate things you can do on the Internet)' },
+      { u: 2, title: 'Crime Doesn\'t Pay', pages: [20, 33],
+        func: w('Discuss crime and punishment|Read and discuss newspaper articles|Explain steps in a process'),
+        grammar: w('The passive|Past perfect and past perfect progressive|Simple past tense: be, regular and irregular verbs|Used to and would|Past progressive tense'),
+        vocab: w('blunder|burglar|coincidence|display|fraud|getaway car|inmate|misdemeanor|pavement|pickpocket|precaution|suspect|swarm|victim|abandon|assume|break into|charge|decline|hijack|install|insure|sentence|compact|grim|unauthorized'),
+        expr: w('At this point . . .|Consequently . . .|Once . . .|To begin with . . .|Are you kidding?|by accident|Come on.|easy mark|I\'m positive.|let your guard down|nabbed'),
+        reading: 'Crime Puzzles', writing: 'A story for a newspaper or web article (Project: research and write about famous crimes, frauds, or blunders)' },
+      { u: 3, title: 'Far and Away', pages: [34, 47],
+        func: w('Talk about travel experiences and travel dreams|Discuss hotels and services|Make and decline special requests'),
+        grammar: w('Adverbs of degree|Sentence adverbs|Future with be going to and will|Information questions|Present progressive'),
+        vocab: w('canopy|characteristic|conservation|deforestation|ecosystem|igloo|incentive|ranger|reduction|surface|toiletries|trekking|tweezers|encounter|preserve|breathtaking|commercial|cozy|lush|remote|pristine|stunning|tasteful|undisturbed|widespread|absolutely|almost|barely|completely|enough|extremely|hardly|just|nearly|quite|rather|relatively|scarcely|so|too|very|actually|admittedly|apparently|certainly|clearly|evidently|frankly|honestly|naturally|obviously|officially|presumably|probably|undoubtedly|(un)fortunately'),
+        expr: w('Do you think it would be possible . . . ?|I wish it were possible, but . . .|I wonder if it would be possible . . .|I\'m afraid (we) can\'t . . .|That won\'t be possible . . .|The problem is . . .|Unfortunately, that\'s not possible . . .|We can\'t do it because . . .|a drag|Awesome!|crummy|don\'t get it|red-eye'),
+        reading: 'Ecotourism: See the World While Saving It', writing: 'A letter about places to visit in Saudi Arabia (Project: research and make a poster promoting ecotourism in your country)' },
+      { u: 4, title: 'TV Around the World', pages: [54, 67],
+        func: w('Discuss types of TV programs|Express and explain preferences|Express certainty|Talk about festivals'),
+        grammar: w('Direct and indirect objects|To and for before indirect objects|Articles|Adjective clauses and relative pronouns|Relative pronouns as subjects and objects'),
+        vocab: w('acclaim|affluence|appeal|contestant|documentary|episode|evolution|host|milestone|obstacle|course|panel|patent|portion|prototype|treatment|version|air|broadcast|conceive|demonstrate|feature|fulfill|launch|plate|plot|propose|tamper|transmit|adequate|culinary|cutting|distinct|disturbing|factual|feasible|fictional|forensic|illustrious|innovative|mysterious|pending|prosperous|puzzling|crime drama|game show|morning show|motoring series|quiz show|sitcom|sports program'),
+        expr: w('I\'m sure/certain/positive that . . .|I\'m telling you that . . .|It\'s obvious that . . .|There\'s no question that . . .|all|bugs|C\'mon.|couch potato|get a kick out of|Nah|remote'),
+        reading: 'A Brief Overview of the History of Television', writing: 'A book review (Project: write, direct, and film your own TV episode)' },
+      { u: 5, title: 'Working 9 to 5', pages: [68, 81],
+        func: w('Talk about jobs|Ask for favors, make requests and ask for information|Express obligation, necessity and lack of necessity'),
+        grammar: w('Subjunctive|I\'d like you + infinitive / I want you + infinitive|Tag questions'),
+        vocab: w('allergen|alternative|callus|fabric|flair|income|infection|satisfaction|status|trend|analyze|appreciate|cooperate|cure|determine|embed|entail|identify|monitor|prune|utilize|alert|captive|identical|methodical|respectful|tremendous|arborist|air traffic controller|engineer|race car driver|pediatrician|social worker|surgeon|telemarketer|zoologist'),
+        expr: w('Do me a favor and . . .|Do you think you could . . . ?|I hate to ask, but . . .|I\'d really appreciate it if you would . . .|What are the chances you could . . . ?|Would it be possible/too much trouble . . . ?|cover|help me out|in a bind|jump ship|keep it to yourself|No kidding?|take off|Will do.'),
+        reading: 'You Do What For a Living?', writing: 'About an unusual job (Project: research and write a presentation on great jobs and careers)' },
+      { u: 6, title: 'Going Green', pages: [82, 95],
+        func: w('Evaluate how "green" you are|Discuss ways to be environmentally responsible|Make suggestions|Express preferences with I\'d rather'),
+        grammar: w('Gerunds after verbs|Infinitives after verbs|Simple present tense versus present progressive|Conditional sentences with present and future forms'),
+        vocab: w('bagful|consumption|efficiency|impact|landfill|perspective|pesticides|power outage|sacrifice|self-reliance|source|thermostat|utility|waste|wrapper|vacuum|accumulate|access|conserve|rely|bold|committed|enormous|glossy|harsh|organic|reusable'),
+        expr: w('Don\'t you think it would be a good idea + infinitive?|How about + gerund?|If you don\'t mind, I\'d like to suggest + gerund . . .|If you . . . I think you\'ll find . . .|You might want to consider + gerund . . .|a hassle|a no-brainer|a piece of cake|chuck|I guess.|lame'),
+        reading: 'Living Off The Grid', writing: 'A letter to a newspaper (Project: design and make posters promoting "Going Green" in your school)' },
+      { u: 7, title: 'There\'s No Place Like Home', pages: [106, 119],
+        func: w('Talk about your home|Describe things you are looking for|Words connected with directions for places|Express requests, offers, promises, warnings, making decisions'),
+        grammar: w('Adjective order|Too and enough|Discuss quotes and feelings about home'),
+        vocab: w('adobe|architect|asset|atmosphere|budget|canyon|cliff|comfort|furniture|hub|loyalty|mortar|plot|shelter|sorrow|suburbs|cripple|cultivate|drain|give off|lodge|nurture|enticing|numerous|potential|resounding|worn'),
+        expr: w('I\'m looking for . . .|What I have in mind is . . .|I\'d love to find . . .|I\'m hoping to find . . .|I have my heart set on . . .|It\'s essential that I find . . .|an arm and a leg|Cool!|grand|Hold on!|megabucks|out of touch|reality check'),
+        reading: 'Vision 2030 Kingdom of Saudi Arabia', writing: 'A description of a home (Project: research and write about different types of houses in the world; prepare a poster or PowerPoint presentation)' },
+      { u: 8, title: 'The Sporting Life', pages: [120, 133],
+        func: w('Talk about the Olympics|Talk about sports and athletes|Encourage and express confidence in someone|Explain steps in a process or game'),
+        grammar: w('Gerunds as subjects|Superlative + present perfect|Present Perfect Progressive versus present perfect simple|Adverbs of manner|Comparative forms and structures with adjectives and adverbs'),
+        vocab: w('Alpine skiing|cross-country skiing|freestyle skiing|goaltender|hurdle|ice hockey|marathon|medal|merit|milestone|penalty|practice|procession|puck|rink|ski jumping|spectator|terrain|commemorate|found|intersperse|originate|revive|astounding|defensive|offensive|stiff|thrilling'),
+        expr: w('(I know) You can do it.|I have confidence/faith in you.|There\'s no question in my mind . . .|You\'ll do great.|You\'re going to knock \'em dead / knock their socks off.|You\'ve got what it takes.|down pat|guts|mess up|psyched|up for|You bet!'),
+        reading: 'A Country Born on Skis', writing: 'An email giving complex instructions on a sport or other recreational activity (Project: research and write about the most popular Olympic sporting events; prepare a poster)' },
+      { u: 9, title: 'Laugh Out Loud', pages: [134, 147],
+        func: w('Talk about humor|Discuss consequences with comparatives|Tell and respond to jokes|Express wishes, regret and criticism'),
+        grammar: w('Past and present participial adjectives|Get + adjective, Get + past participle|The . . . the . . . comparatives|Such . . . that / so . . . that|Can\'t, could, couldn\'t, must, may, or might'),
+        vocab: w('antibody|equivalent|mood|prop|script|sitcom|enhance|gratify|prompt|stimulate|astonished|bilingual|breathtaking|cardiovascular|fake|fascinated|genuine|hearty|irritated|pediatric|puzzled|remarkable|tasteful'),
+        expr: w('Did you hear the one about . . . ?|Do you get it?|I don\'t get it.|I have a good one.|blow me away|cheer you up|getting to|killer|to tell you the truth'),
+        reading: 'Laughter Really is the Best Medicine', writing: 'Short messages; a scene from a TV sitcom (Project: research and write about a funny scene from a sitcom or film; prepare a PowerPoint presentation)' },
+      { u: 10, title: 'You Are What You Eat', pages: [154, 167],
+        func: w('Talk about food myths|Discuss eating habits|Offer, accept, and decline food and drink'),
+        grammar: w('Phrasal verbs|Separable and nonseparable phrasal verbs|Three-word phrasal verbs|Count/noncount nouns|Expressions of quantity: some/any, few, little, a lot of, much/many, enough|Would like|Words connected with recipes|Sequence words: First, then, after that, finally'),
+        vocab: w('aroma|debt|delicacy|existence|feast|gratitude|indulgence|pastry|peak|quandary|staple|taste bud|toxin|vendor|distinguish|maintain|skip (a meal)|substitute|waft|appetizing|booming|delectable|exorbitant|extravagant|famished|immense|licensed|phenomenal|picky|soggy|succulent|call for|come across|come from|go on|look into|run into|tire of|turn out|burn off|figure out|fit in|give up|gobble down|point out|put on|send back|take off|take out|talk over|tell apart|think over|throw out|throw away|turn down|turn into|wake up|whip up|catch up on|come down with|come up with|cut down on|drop out of|feel up to|get along with|get away with|get down to|get rid of|load up on|look down on|look forward to|make do with|run out of|take care of'),
+        expr: w('Can I give you some more . . . ?|No thank you . . .|Please help yourself to . . .|Thank you, but . . .|. . . I couldn\'t eat another bite.|. . . I\'m stuffed.|Thanks, I\'d love a little/some more . . .|Would you like to try the . . . ?|Come to think of it|have a sweet tooth|in no time|quite the (something)|spread|whipped it up'),
+        reading: 'Accidental Food Discoveries', writing: 'A description of a memorable event (Project: research and write about snacks and desserts in the Arab world; prepare a PowerPoint or poster presentation)' },
+      { u: 11, title: 'Amazing Animals', pages: [168, 181],
+        func: w('Talk about animals and their behavior|Ask for advice|Give advice'),
+        grammar: w('Passive words|The passive with reporting verbs|Adjectives|All/both/neither/none; Both . . . and . . . / neither . . . nor . . . / either . . . or . . .'),
+        vocab: w('bond|compassion|consciousness|duration|exterminator|intake|life expectancy|mammal|recovery|residence|adapt|canter|gallop|honor|speculate|whistle|abstract|aggressive|alert|deliberate|disturbed|domesticated|marine|pampered'),
+        expr: w('Could you advise me on . . . ?|How should I handle it when . . . ?|I really need some advice on . . .|What do (you suggest) I do about . . . ?|I (strongly) advise you to . . .|If I were you . . .|It would be (a) good (idea) to . . .|It\'s not (a) good (idea) to . . .|24/7|back to the drawing board|calling the shots|get to the point|Hang in there!'),
+        reading: 'Animal Heroes', writing: 'About a type of animal (Project: research and write about animals in the Arab world; prepare a poster presentation)' },
+      { u: 12, title: 'What Would You Do?', pages: [182, 195],
+        func: w('Talk about ethics and morals|Discuss ethical dilemmas|Give opinions'),
+        grammar: w('Present hypothetical conditionals versus past hypothetical conditionals|Implied conditionals|As if/As though for unreal situations|Future progressive and future perfect|Time expressions for the future: by the year, this time tomorrow|Used to versus be used to|Was/were going to'),
+        vocab: w('condition|diagnosis|dilemma|disorder|downside|ethics|potential|consider|disapprove|dread|inherit|motivate|peek|reason|undergo|vanish|controversial|ethical|genetic|moral|preventative|reluctant|responsible|tempted|treatable'),
+        expr: w('As far as I\'m concerned . . .|I feel / I believe . . .|I would think/say that . . .|In my opinion . . .|It seems to me that . . .|The way I see it . . .|blow the whistle on|call|I wouldn\'t put it past him.|rotten'),
+        reading: 'Peeking into Our Medical Future', writing: 'A personal narrative about an important decision that has impacted your life (Project: research ground-breaking treatment and procedures in Saudi Arabia; prepare a PowerPoint presentation)' },
+    ],
+  };
+  // مواضيع الكتابة الحرة لكل وحدة (تُقترح في السؤال الحر؛ يمكن للمعلم تعديلها): موضوعان لكل وحدة + موضوعات المراجعة الافتتاحية
+  const TOP = {
+    1: ['How technology helps me stay connected', 'Ways of socializing: online or face to face'], 2: ['A crime story I read or heard about', 'How to protect yourself from crime'],
+    3: ['A trip I would love to take', 'A place to visit in Saudi Arabia'], 4: ['My favorite TV program', 'A festival I enjoy'],
+    5: ['An unusual job I would like to try', 'My dream career'], 6: ['How I help protect the environment', 'Ways to go green at my school'],
+    7: ['My home or my dream home', 'Why there is no place like home'], 8: ['My favorite sport or athlete', 'An Olympic event I enjoy'],
+    9: ['The funniest moment I remember', 'A joke or a funny story'], 10: ['A memorable meal or event', 'Healthy eating habits'],
+    11: ['An amazing animal I admire', 'Advice on taking care of a pet'], 12: ['A difficult decision I had to make', 'What I would do in an ethical dilemma']
+  };
+  const mg = window.EXAM_CURRICULUM.mg2; mg.units.forEach((u) => { u.topics = TOP[u.u] || []; });
+  mg.topicsIntro = ['Myself', 'My favorite city', 'My hobby'];
+})();
+
+/* منهج Mega Goal 3 — الصف الثالث الثانوي (كتاب الطالب 1448هـ): 12 وحدة في جزأين.
+   المصدر: Contents وScope and Sequence وصفحات Vocabulary (202–209) من الكتاب.
+   vocab = المفردات (أسماء وأفعال وصفات وظروف)، ومعها مفردات صفحات EXPANSION بعد الوحدات 3 و6 و9 و12 (ضُمّت إلى آخر وحدة في كل مجموعة)،
+   expr = التعابير (Real Talk / Idioms)، func = الوظائف اللغوية، grammar = القواعد. صيغة الحقول تتبع بقية الصفوف (u, title, grammar, vocab, reading, writing). */
+(function () {
+  const w = (s) => s.split('|').map((x) => x.trim()).filter(Boolean);
+  window.EXAM_CURRICULUM.mg3 = {
+    name: 'Mega Goal 3', grade: 'ثالث ثانوي', gradeAr: 'الثالث الثانوي', gradeEn: 'Third Secondary Grade',
+    secondary: true, level: 'B1+', terms: { 1: [1, 6], 2: [7, 12] },
+    units: [
+      { u: 1, title: 'Two Is Better Than One', pages: [6, 19],
+        func: w('Discuss how people/animals can help each other|Negotiate|Words connected with museums and galleries|Express enthusiasm'),
+        grammar: w('Other, others, and another|Emphatic do|Simple present tense vs. present progressive|Gradable and non-gradable adjectives'),
+        vocab: w('aggression|aviation|contentment|deficiencies|elements|fiber|glider|leftovers|operation|pediatric surgeon|pioneer|predators|propeller|radioactivity|struggle|symbiosis|tentacles|chuckle|compensate|honor|reject|swoop|acute|devoted|experimental|extensive|fearsome|flustered|invaluable|legendary|reliable|symbiotic'),
+        expr: w('No sweat|Not my cup of tea|on the same wavelength'),
+        reading: 'Animal Partners', writing: 'An essay about two friends (Project: PowerPoint presentation about symbiotic relationships in teams)' },
+      { u: 2, title: 'Influential People', pages: [20, 33],
+        func: w('Talk about fame and fortune|Discuss options|Asking and telling about personal experiences'),
+        grammar: w('Used to versus be used to|Would for repeated action in the past versus used to|Was/Were going to (future in the past)|Present perfect simple tense|Past simple vs. present perfect'),
+        vocab: w('asset|charity|dispute|endowment|founder|foresight|hurdle|inventory|obscurity|phenomenon|philanthropist|poverty|reputation|wealth|assemble|compile|comply with|dismantle|excel|implement|prosper|resign|formal|impoverished|influential|materialistic|overwhelming|prominent|reasonable|renowned|rural|enormously'),
+        expr: w('cash|don\'t mind|drive someone crazy|get cold feet|go (around) in circles|put (something) aside for a rainy day'),
+        reading: 'Sheikh Sulaiman bin Abdul-Aziz Al-Rajhi: A Success Story', writing: 'A descriptive biographical essay about a person\'s life (Project: poster presentation about a person you admire)' },
+      { u: 3, title: 'What Will They Think of Next?', pages: [34, 47],
+        func: w('Discuss technology invented over the last one hundred years|Make predictions about life in the year 2100|Persuade|Words connected with space and the planetary system: part 1'),
+        grammar: w('Future perfect|Future perfect progressive|The future with dependent time clauses|Simple present: be and information questions|Simple past: be and be born|Regular and irregular verbs in the past'),
+        vocab: w('acrobatics|biodiversity|biosphere|chain|circuits|demolition|expectancy|gravity|industry|orbit|rank|sanitation|adopt|compete|determine|estimate|gaze|generate|invest|preserve|simulate|span|substitute|transport|commonplace|condensed|cushioned|lucrative|obsolete|reusable|rigorous|steep|amazingly|extensively|incredibly|mainly|capabilities|diameter|galaxy|life form|limitations|radio|telescope|radio waves|shortcomings|confirm|detect|monitor|discouraged|entire|extraterrestrial|optimistic|vast|unintentionally'),
+        expr: w('check out|ditch|go with the flow|hoopla|lugging|be in another world|be on top of the world|be worlds apart|carry the weight of the world on (one\'s) shoulders|The world is (one\'s) oyster|Where in the world...?'),
+        reading: 'An Out-Of-This-World Vacation', writing: 'A discursive essay about a future development in Saudi Arabia and its impact on you and on society (Project: PowerPoint presentation on future changes)' },
+      { u: 4, title: 'The World of TV', pages: [54, 67],
+        func: w('Talk about TV films and documentaries|Identify genres of TV films|Agree and disagree with opinions|Words connected with space and the planetary system: part 2'),
+        grammar: w('Both ... and, not only ... but also, either ... or, neither ... nor|Independent clauses with and, but, or, so, and yet|Comparatives and superlatives|I\'d rather/I\'d prefer'),
+        vocab: w('conspiracy|defect|delusion|epic|formula|gadgets|intrigue|magnifying glass|melodrama|throne|villain|abandon|captivate|capture|confront|erupt|reclaim|triumph|abrupt|altered|animated|carefree|cold-blooded|crucial|dormant|enduring|evil|evolutionary|exotic|formulaic|phenomenal|prestigious|prominent|superhuman|eagerly|ironically|tremendously'),
+        expr: w('a dime a dozen|doze off|hard to swallow|just'),
+        reading: 'The Formula behind Detective Stories on TV', writing: 'An expository essay about the formula of a TV film genre (Project: storyboard on important events in a person\'s life)' },
+      { u: 5, title: 'Do You Really Need It?', pages: [68, 81],
+        func: w('Evaluate and discuss the influence of advertising|Create an advertisement for a product|Advise someone against something|Express preference: I\'d rather/I\'d prefer|Words connected with shopping habits'),
+        grammar: w('Adverb clauses|Because, because of, since, and now that|(In order) to and so (that)|Conditional sentences with when, if, even if, in case, only if, and unless|Where, wherever, and everywhere'),
+        vocab: w('brand|consumer|formula|implement|logo|trait|admire|authenticate|covet|expose|imprint|intend|promote|artificial|dull|cursive|exclusive|frustrating|obsolete|outlandish|revolutionary|sophisticated|unconventional|dramatically|similarly|spontaneously|virtually'),
+        expr: w('beat it|blow|broke|max out'),
+        reading: 'Ads Everywhere: Do You "Buy" It?', writing: 'A letter to your local newspaper (Project: create and present a new advertisement for an existing product)' },
+      { u: 6, title: 'The Gender Divide', pages: [82, 95],
+        func: w('Talk about gender differences and similarities|Discuss stereotypes|Ask for and give directions|Words connected with hobbies and interests'),
+        grammar: w('Verbs + infinitives or gerunds with different meanings|Passive forms of infinitives and gerunds|Auxiliary verbs after but and and|Present perfect progressive vs present perfect simple with time markers|Adjectives + preposition + gerund'),
+        vocab: w('anxiety|capacity|content|gender|impact|intuition|intensity|recovery|reflex|species|stereotype|temperament|convey|encounter|witness|countless|feminine|intimate|literal|masculine|non-verbal|repetitive|restless|rich|significant|tedious|verbal|acronym|interlocutor|mindset|mobility|norm|peer|overhype|utilize|abbreviated|affordable|diminishing|intimidated|overrated|potential'),
+        expr: w('for ages|know (something) like the back of my hand|make a big deal about|over|You can say that again|break into a cold sweat|root for someone|The third time\'s the charm|throw caution to the wind'),
+        reading: 'Do Men and Women Speak the Same Language?', writing: 'An essay about the communication features of men or women from different cultures (Project: PowerPoint presentation on communication methods through time)' },
+      { u: 7, title: 'Everyone Makes Mistakes', pages: [106, 119],
+        func: w('Talk about famous mistakes in history|Discuss personal mistakes|Apologize|Respond to an apology|Words connected with business'),
+        grammar: w('Modals and passive modals in the past|Count and non count nouns|Expressions of quantity: some, any, a lot of, much, many, enough, plenty of, few, a little, hardly any'),
+        vocab: w('adhesive|descendant|executive|fastener|flop|novelty|patent|boost|damage|discard|dissolve|endure|tamper|absent-minded|commercial|countless|desolate|indefensible|intense|outraged|ubiquitous|automatically'),
+        expr: w('(no) big deal|Don\'t sweat it|flake|make too much of (something)|slip (one\'s) mind'),
+        reading: 'Happy Accidents', writing: 'A descriptive and personal narrative (Project: poster presentation about indispensable home inventions)' },
+      { u: 8, title: 'Against the Odds', pages: [120, 133],
+        func: w('Discuss remarkable events and coincidences|Express surprise'),
+        grammar: w('Such ... that/so ... that|Reducing adverb clauses|Past progressive|Was/were going to; was/were about to|Past perfect tense|Past perfect progressive and past simple'),
+        vocab: w('disruption|emergency|hypothermia|priority|pulse|reception|summit|assassinate|hallucinate|pledge|safeguard|astounded|delighted|detectable|disoriented|exhilarating|frostbitten|haggard|identical|intact|selective|startling|striking|unconscious|unprecedented|vulnerable|seemingly|ultimately'),
+        expr: w('break|freak (someone) out|iffy|on cloud nine'),
+        reading: 'Survival Against the Odds', writing: 'A descriptive essay about your vision of the future in Saudi Arabia in 2030 (Project: design a cartoon strip about a survival story)' },
+      { u: 9, title: 'Beauty Is Only Skin Deep', pages: [134, 147],
+        func: w('Discuss beauty products and practices throughout history|Talk about the importance of beauty products|Make a complaint|Respond to a complaint'),
+        grammar: w('Noun clauses beginning with that|Noun clauses after verbs|Noun clauses after adjectives|Noun clauses as subjects of sentences|Needs to be done; get/have done|Present and past participles'),
+        vocab: w('appreciation|elements|famine|fascination|ideal|obsession|proportion|standard|symmetry|varnish|emerge|extract|faint|rotate|stitch|trace|vary|appealing|bizarre|chubby|glazed|instinctive|plump|privileged|synthetic|well-groomed|distress|phobia|alleviate|kneel|pose|confined|devastating|gradual|irrational|minimal'),
+        expr: w('beat around the bush|blow them away|by far|did a double take|fit to be tied|on the house|get goose bumps|make your hair stand on end|scare the living daylights out of|scared stiff|scared to death|shake like a leaf'),
+        reading: 'Changing Concepts of Beauty in History', writing: 'A persuasive essay about the importance of beauty (Project: evaluate cosmetic products and make a poster presentation)' },
+      { u: 10, title: 'They Said, We Said', pages: [154, 167],
+        func: w('Discuss gossip and rumors|Tell a secret|Promise to keep a secret|Words connected with the body'),
+        grammar: w('Noun clauses as reported speech versus quoted speech|Rules and exceptions to the sequence of tenses|Noun clauses beginning with whether or if|Modal auxiliaries for the present and future: must, should, ought to, may, might, can, could'),
+        vocab: w('bore|boredom|calamity|conflict|criticism|gossip|insecurity|promotion|ridicule|rumor|scandal|status|virtues|circulate|divulge|exclude|indulge|praise|squash|brilliant|confidential|derogatory|imminent|immune|malicious|superior'),
+        expr: w('backstabber|bad-mouth|behind (someone\'s) back|for good|on again, off again|split up'),
+        reading: 'Psst. Pass It On. (Why We Gossip)', writing: 'A summary of an article about gossip (Project: research harmful rumors and make a PowerPoint presentation)' },
+      { u: 11, title: 'Express Yourself', pages: [168, 181],
+        func: w('Discuss world languages|Talk about the English language|Ask someone to repeat something|Words connected with different kinds of vacations'),
+        grammar: w('Adjective clauses and relative pronouns|Relative pronouns as subjects and objects of adjective clauses|Future forms with will and be going to|Conditional sentences with if-clauses (present)|Wish/If only'),
+        vocab: w('barrier|exception|flaw|limitation|acquire|evolve|consecutive|exclusive|extinct|fictitious|humanitarian|immense|neutral|noble|solitary|trademarked|currently|immensely|routinely'),
+        expr: w('bite|deal with|elbow (one\'s) way|jam packed|munchies'),
+        reading: 'Invented Languages', writing: 'An email to a friend giving news and discussing differences between your language and English (Project: identify similarities and differences between English and Arabic; make a PowerPoint presentation)' },
+      { u: 12, title: 'Lost and Found', pages: [182, 195],
+        func: w('Conduct an interview|Express regret|Express understanding|Words connected with historical monuments'),
+        grammar: w('Using where and when in adjective clauses|Using whose in adjective clauses|Conditional sentences with If-Clauses (Past)|As if/as though|Inversions'),
+        vocab: w('appraiser|astronomer|revenge|theory|treasure|bargain|drain|evaluate|preserve|reveal|split|stumble upon|surrender|weave|wedge|accustomed|amateur|authentic|dazzling|invaluable|notorious|numerous|persistent|awe|cell|hail|lightning|mass|meteorite|occurrence|species|thunder|toad|composed of|confound|float|stun|vanish|astonishing|diverse|native|peculiar|rational|periodically|sporadically'),
+        expr: w('bent out of shape|down in the dumps|eating|hit the roof|vanished into thin air|Beats me|can\'t make heads nor tails of|get to the bottom of|It\'s all Greek to me|not have a clue|piece together'),
+        reading: 'Look What I Found!', writing: 'A personal narrative describing a time that you lost and found something important (Project: discovery story; PowerPoint or poster presentation)' },
+    ],
+  };
+  // مواضيع الكتابة الحرة لكل وحدة (تُقترح في السؤال الحر؛ يمكن للمعلم تعديلها): موضوعان لكل وحدة + موضوعات المراجعة الافتتاحية
+  const TOP = {
+    1: ['A friend who helps me and how we help each other', 'An example of two animals or people who work together'], 2: ['A person who has influenced my life', 'A famous person I admire and why'],
+    3: ['An invention I think the future will bring', 'Life in the year 2100'], 4: ['My favorite TV program or film and why I like it', 'The best type of TV film: comedy, adventure or documentary'],
+    5: ['A product I bought but did not really need', 'An advertisement I like and why'], 6: ['Differences between how men and women communicate', 'A stereotype I disagree with'],
+    7: ['A mistake I made and what I learned from it', 'An invention that came from a happy accident'], 8: ['A survival story that amazed me', 'A coincidence I will never forget'],
+    9: ['What beauty means to me', 'A complaint about a product or a service'], 10: ['A rumor I heard and what happened', 'Why people gossip and how to stop it'],
+    11: ['Why learning English is important', 'A language I would like to learn'], 12: ['Something important I lost and found', 'An unexplained mystery']
+  };
+  const mg = window.EXAM_CURRICULUM.mg3; mg.units.forEach((u) => { u.topics = TOP[u.u] || []; });
+  mg.topicsIntro = ['Myself', 'My favorite city', 'My hobby'];
+})();
+
 
 </script>
 <style>
@@ -1210,7 +1404,7 @@ table.mgm{margin:4px 0;width:100%}table.mgm td{border:1px solid #888;padding:1px
             <select id="sgrade"><option value="p3">الثالث الابتدائي</option><option value="g4">الرابع الابتدائي</option><option value="g5">الخامس الابتدائي</option><option value="g6">السادس الابتدائي</option><option value="m1">الأول المتوسط</option><option value="m2">الثاني المتوسط</option><option value="m3">الثالث المتوسط</option></select>
           </label>
           <label class="f" id="gradeF">الصف
-            <select id="grade"><option value="wc1">أول ابتدائي — We Can! 1</option><option value="wc2">ثاني ابتدائي — We Can! 2</option><option value="wc3">ثالث ابتدائي — We Can! 3</option><option value="tg1">رابع ابتدائي — Top Goal 1</option><option value="tg2">خامس ابتدائي — Top Goal 2</option><option value="tg3">سادس ابتدائي — Top Goal 3</option><option value="sg1">أول متوسط — Super Goal 1</option><option value="sg2">ثاني متوسط — Super Goal 2</option><option value="sg3">ثالث متوسط — Super Goal 3</option><option value="mg1">أول ثانوي — Mega Goal 1</option></select>
+            <select id="grade"><option value="wc1">أول ابتدائي — We Can! 1</option><option value="wc2">ثاني ابتدائي — We Can! 2</option><option value="wc3">ثالث ابتدائي — We Can! 3</option><option value="tg1">رابع ابتدائي — Top Goal 1</option><option value="tg2">خامس ابتدائي — Top Goal 2</option><option value="tg3">سادس ابتدائي — Top Goal 3</option><option value="sg1">أول متوسط — Super Goal 1</option><option value="sg2">ثاني متوسط — Super Goal 2</option><option value="sg3">ثالث متوسط — Super Goal 3</option><option value="mg1">أول ثانوي — Mega Goal 1</option><option value="mg2">ثاني ثانوي — Mega Goal 2</option><option value="mg3">ثالث ثانوي — Mega Goal 3</option></select>
           </label>
           <label class="f">الفصل الدراسي
             <select id="term"><option value="1">الأول</option><option value="2">الثاني</option></select>
@@ -1299,10 +1493,10 @@ table.mgm{margin:4px 0;width:100%}table.mgm td{border:1px solid #888;padding:1px
           <button data-v="pB" hidden><b>نموذج ٢ (ابتدائي)</b><small>توصيل، إكمال فقرة، صور وجمل ونص قصير، تعريفات</small></button>
           <button data-v="pW" hidden><b>أوراق عمل (أول وثاني ابتدائي)</b><small>ورقة لكل وحدة: مهارات متنوعة وجدول تقييم لكل مهارة</small></button>
           <button data-v="pC" hidden><b>نموذج الثالث إلى السادس</b><small>ورقة واحدة: توصيل ٧، كتابة ٧، قراءة ٧، قواعد ٧، مفردات ٧، إملاء ٥</small></button>
-          <button data-v="mg1" hidden><b>نموذج ١ (ثانوي)</b><small>قراءة ٦، مفردات ٦، قواعد ٦، تعبير موجّه وحرّ ١٢</small></button>
-          <button data-v="mg2" hidden><b>نموذج ٢ (ثانوي)</b><small>تعبير، قواعد، مفردات (صور ومعاني وأضداد)، فهم قراءة</small></button>
-          <button data-v="mg3" hidden><b>نموذج ٣ (ثانوي)</b><small>تعبير ١٢، قواعد ١٢ فقرة، مفردات ١٢ فقرة، قراءة صح وخطأ</small></button>
-          <button data-v="mg4" hidden><b>نموذج ٤ (ثانوي)</b><small>تعبير موجّه وحرّ، مفردات (معنى وتوصيل وإكمال)، قواعد ١٢، قراءة</small></button>
+          <button data-v="mg1" data-g="mg1" hidden><b>نموذج ١ (ثانوي)</b><small>قراءة ٦، مفردات ٦، قواعد ٦، تعبير موجّه وحرّ ١٢</small></button>
+          <button data-v="mg2" data-g="mg1" hidden><b>نموذج ٢ (ثانوي)</b><small>تعبير، قواعد، مفردات (صور ومعاني وأضداد)، فهم قراءة</small></button>
+          <button data-v="mg3" data-g="mg1" hidden><b>نموذج ٣ (ثانوي)</b><small>تعبير ١٢، قواعد ١٢ فقرة، مفردات ١٢ فقرة، قراءة صح وخطأ</small></button>
+          <button data-v="mg4" data-g="mg1" hidden><b>نموذج ٤ (ثانوي)</b><small>تعبير موجّه وحرّ، مفردات (معنى وتوصيل وإكمال)، قواعد ١٢، قراءة</small></button><button data-v="mh1" data-g="mg2" hidden><b>نموذج ١ (ثانوي)</b><small>قراءة ٦، مفردات ٦ (إكمال وتوصيل وصور)، قواعد ٦، تعبير موجّه وحرّ ١٢</small></button><button data-v="mh2" data-g="mg2" hidden><b>نموذج ٢ (ثانوي)</b><small>تعبير ١٢ بكلمات مساعدة، قراءة (اختيار وصح/خطأ)، قواعد ١٢ فقرة، مفردات (اختيار وتوصيل)</small></button><button data-v="mh3" data-g="mg2" hidden><b>نموذج ٣ (ثانوي)</b><small>على نسق Q1–Q4: قراءة صح/خطأ ٦، قواعد ١٢، مفردات ١٢، تعبير ١٢</small></button><button data-v="mi1" data-g="mg3" hidden><b>نموذج ١ (ثانوي)</b><small>تعبير موجّه وحرّ، قراءة ٦ اختيار، مفردات (إكمال وتوصيل بالمعنى وبالضد)، قواعد (اختيار وتوصيل الأزمنة وافعل كما هو مطلوب)</small></button><button data-v="mi2" data-g="mg3" hidden><b>نموذج ٢ (ثانوي)</b><small>على نسق Q1–Q4: قراءة صح/خطأ ٦، قواعد ١٢، مفردات ١٢، تعبير ١٢</small></button>
           <button data-v="auto"><b>قالب التصحيح الآلي</b><small>جداول A/B/C وصح وخطأ تُصحَّح آلياً</small></button>
           <button data-v="autoL"><b>قالب التصحيح الآلي — كليشة كبيرة</b><small>الأسئلة نفسها، برأس عربي كبير وجدول درجات لكل سؤال وتعليمات للطالب</small></button>
         </div>
@@ -1482,7 +1676,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DRAFT_KEY = 'enjaz_exam_draft_v1';
 const PREF_KEY = 'enjaz_exam_prefs_v1';
-const GRADE_EN = { wc1: 'First Primary Grade', wc2: 'Second Primary Grade', wc3: 'Third Primary Grade', tg1: 'Fourth Primary Grade', tg2: 'Fifth Primary Grade', tg3: 'Sixth Primary Grade', sg1: 'First Intermediate Grade', sg2: 'Second Intermediate Grade', sg3: 'Third Intermediate Grade', mg1: 'First Secondary Grade' };
+const GRADE_EN = { wc1: 'First Primary Grade', wc2: 'Second Primary Grade', wc3: 'Third Primary Grade', tg1: 'Fourth Primary Grade', tg2: 'Fifth Primary Grade', tg3: 'Sixth Primary Grade', sg1: 'First Intermediate Grade', sg2: 'Second Intermediate Grade', sg3: 'Third Intermediate Grade', mg1: 'First Secondary Grade', mg2: 'Second Secondary Grade', mg3: 'Third Secondary Grade' };
 const L = 'abcd';
 let EXAM = null;
 // نموذجان للاختبار: أ (الأساسي) و ب (أسئلة بديلة مختلفة). EXAM هو النموذج المعروض حالياً.
@@ -2718,18 +2912,18 @@ function tmplUI() {
   const g34 = isG34($('grade').value);
   tb.querySelector('[data-v=ministry]').hidden = prim; const wsg = isWSG($('grade').value); tb.querySelector('[data-v=pA]').hidden = !prim || wsg; tb.querySelector('[data-v=pB]').hidden = !prim || wsg; tb.querySelector('[data-v=pC]').hidden = !g34 || wsg; tb.querySelector('[data-v=pW]').hidden = !wsg; { const au = tb.querySelector('[data-v=auto]'); if (au) au.style.display = wsg ? 'none' : ''; } tb.querySelector('[data-v=autoL]').hidden = prim;
   if (g34 && tb.dataset.g34 !== $('grade').value) { tb.dataset.g34 = $('grade').value; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === (wsg ? 'pW' : 'pC'))); } else if (!g34) delete tb.dataset.g34;
-  { const sec = isSecG($('grade').value); tb.querySelectorAll('[data-v^=mg]').forEach((x) => { x.hidden = !sec; });
+  { const sec = isSecG($('grade').value); tb.querySelectorAll('[data-g]').forEach((x) => { x.hidden = !sec || x.dataset.g !== $('grade').value; });
     if (sec) { ['ministry', 'auto', 'autoL', 'pA', 'pB', 'pC', 'pW'].forEach((v) => { const x = tb.querySelector(`[data-v=${v}]`); if (x) { x.hidden = true; x.style.display = 'none'; } }); }
     else { ['ministry', 'autoL', ...(wsg ? [] : ['auto'])].forEach((v) => { const x = tb.querySelector(`[data-v=${v}]`); if (x) x.style.display = ''; }); const au2 = tb.querySelector('[data-v=auto]'); if (au2) au2.hidden = false; } }
   const cur = tb.querySelector('.on');
-  if (!cur || cur.hidden || cur.style.display === 'none') { const want = isSecG($('grade').value) ? 'mg1' : wsg ? 'pW' : g34 ? 'pC' : prim ? 'pA' : 'ministry'; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === want)); }
+  if (!cur || cur.hidden || cur.style.display === 'none') { const want = isSecG($('grade').value) ? ({ mg2: 'mh1', mg3: 'mi1' }[$('grade').value] || 'mg1') : wsg ? 'pW' : g34 ? 'pC' : prim ? 'pA' : 'ministry'; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === want)); }
   if (prefs().subject !== 'math') $('school').placeholder = prim ? '... Primary School' : isSecG($('grade').value) ? '... Secondary School' : '... Intermediate School';
   const auto = prefs().tmpl === 'auto';
   $('gcountBox').hidden = true; $('cmodeBox').hidden = false;
   { const g1 = document.querySelector('#cmode [data-v=guided]'); if (g1) g1.textContent = auto ? 'فقرة بكلمات مساعدة' : 'أسئلة موجّهة'; }
   if (prefs().subject === 'math') { $('gcountBox').hidden = true; $('cmodeBox').hidden = true; }
   if ($('mgcnt')) { $('mgcnt').hidden = !isMgT(prefs().tmpl); $('mgPv').onclick = mgPreviewModal; }
-  if (isMgT(prefs().tmpl)) { $('cmodeBox').hidden = true; $('tmplHint').textContent = ({ mg1: 'نموذج ١ (٣٠ درجة): قراءة ٦ (اختيار ٢ + إجابة قصيرة ٢ + صح/خطأ ٢) · مفردات ٦ (إكمال من الصندوق ٤ + توصيل ٤ + صور ٤) · قواعد ٦ (اختيار ٨ + افعل كما هو مطلوب ٤) · تعبير ١٢ (موجّه ٦ + حر ٦).', mg2: 'نموذج ٢ (٣٠ درجة): تعبير ٨ (موجّه ٤ + حر ٤) · قواعد ٦ (اختيار ٦ + افعل كما هو مطلوب ٦) · مفردات ٦ (صور ٤ + توصيل ٤ + كلمة مختلفة ٢ + أضداد ٢) · قراءة ١٠ (اختيار ٢ + إجابة قصيرة ٤ + صح/خطأ ٤).', mg3: 'نموذج ٣ (٣٠ درجة): تعبير ١٢ (موجّه ٦ + حر ٦) · قواعد ٦ (اختيار ١٢) · مفردات ٦ (اختيار ١٢) · قراءة ٦ (صح/خطأ ٦).', mg4: 'نموذج ٤ (٣٠ درجة): تعبير ١٢ (كلمات مساعدة ٦ + حر ٦) · مفردات ٦ (اختيار ٤ + توصيل ٤ + إكمال من القائمة ٤) · قواعد ٦ (اختيار ١٢) · قراءة ٦ (إجابة قصيرة ٢ + صح/خطأ ٤).' })[prefs().tmpl]; return; }
+  if (isMgT(prefs().tmpl)) { $('cmodeBox').hidden = true; $('tmplHint').textContent = ({ mg1: 'نموذج ١ (٣٠ درجة): قراءة ٦ (اختيار ٢ + إجابة قصيرة ٢ + صح/خطأ ٢) · مفردات ٦ (إكمال من الصندوق ٤ + توصيل ٤ + صور ٤) · قواعد ٦ (اختيار ٨ + افعل كما هو مطلوب ٤) · تعبير ١٢ (موجّه ٦ + حر ٦).', mg2: 'نموذج ٢ (٣٠ درجة): تعبير ٨ (موجّه ٤ + حر ٤) · قواعد ٦ (اختيار ٦ + افعل كما هو مطلوب ٦) · مفردات ٦ (صور ٤ + توصيل ٤ + كلمة مختلفة ٢ + أضداد ٢) · قراءة ١٠ (اختيار ٢ + إجابة قصيرة ٤ + صح/خطأ ٤).', mg3: 'نموذج ٣ (٣٠ درجة): تعبير ١٢ (موجّه ٦ + حر ٦) · قواعد ٦ (اختيار ١٢) · مفردات ٦ (اختيار ١٢) · قراءة ٦ (صح/خطأ ٦).', mg4: 'نموذج ٤ (٣٠ درجة): تعبير ١٢ (كلمات مساعدة ٦ + حر ٦) · مفردات ٦ (اختيار ٤ + توصيل ٤ + إكمال من القائمة ٤) · قواعد ٦ (اختيار ١٢) · قراءة ٦ (إجابة قصيرة ٢ + صح/خطأ ٤).', mh1: 'نموذج ١ — الثاني الثانوي (٣٠ درجة): قراءة ٦ (إجابة قصيرة ٢ + اختيار ١ + صح/خطأ ٣) · مفردات ٦ (إكمال ٤ + توصيل ٤ + صور ٤) · قواعد ٦ (اختيار ٨ + افعل كما هو مطلوب ٤) · تعبير ١٢ (موجّه ٦ + حر ٦).', mh2: 'نموذج ٢ — الثاني الثانوي (٣٠ درجة): تعبير ١٢ بكلمات مساعدة · قراءة ٦ (اختيار ٨ + صح/خطأ ٤ بنصف درجة) · قواعد ٦ (اختيار ١٢) · مفردات ٦ (اختيار ٤ + توصيل ٨).', mh3: 'نموذج ٣ — على نسق Q1–Q4 (٣٠ درجة): قراءة ٦ (صح/خطأ ٦) · قواعد ٦ (اختيار ١٢) · مفردات ٦ (اختيار ١٢) · تعبير ١٢ (كلمات مساعدة ٦ + حر ٦).', mi1: 'نموذج ١ — الثالث الثانوي (٣٠ درجة): تعبير ١٢ (موجّه ٦ + حر ٦) · قراءة ٦ (اختيار ٦) · مفردات ٦ (إكمال ٤ + توصيل بالمعنى ٤ + توصيل بالضد ٤) · قواعد ٦ (اختيار ٤ + توصيل الأزمنة ٤ + افعل كما هو مطلوب ٢ بدرجة لكل منهما).', mi2: 'نموذج ٢ — على نسق Q1–Q4 (٣٠ درجة): قراءة ٦ (صح/خطأ ٦) · قواعد ٦ (اختيار ١٢) · مفردات ٦ (اختيار ١٢) · تعبير ١٢ (كلمات مساعدة ٦ + حر ٦).' })[prefs().tmpl]; return; }
   if (isPEnT(prefs().tmpl)) { $('cmodeBox').hidden = true; $('tmplHint').textContent = prefs().tmpl === 'pW' ? 'ورقة عمل لكل وحدة مختارة، تركّز على المهارة فقط بأسئلة بسيطة جداً (إجابة أسئلة، حروف، نسخ، تتبّع، ألوان، أضداد، إكمال جمل…) تُولَّد بالذكاء الاصطناعي، بلا جدول مواصفات ولا توزيع للمنهج، ولكل مهارة جدول تقييم. تتنوع الأسئلة في كل مرة، ويمكنك حذف مهارة أو إضافتها أو إعادة توليدها.' : prefs().tmpl === 'pC' ? 'نموذج الصفين الثالث والرابع (ورقة واحدة): أسئلة عامة ٨ (توصيل ٨ أسئلة بإجاباتها) · كتابة موجّهة ٧ (فقرة بكلمات مساعدة ٥ + ترتيب جملتين ٢) · قراءة جمل قصيرة ٥ (جملة الصورة ٢ + إكمال من صندوق ٣) · قواعد ٧ · مفردات ٨ (كلمات تحت الصور) · إملاء ٥. في الكليشة: شعار الوزارة وإدارة التعليم والمدرسة والزمن والعام الدراسي.' : prefs().tmpl === 'pA' ? 'نموذج ١: أسئلة عامة ٧ (توصيل) · تعبير موجّه ٧ (فقرة بكلمات مساعدة + ترتيب كلمات + أضداد) · قراءة جمل قصيرة ٧ (جمل وصور + إكمال من صندوق) · قواعد ٧ (اختيار من ثلاثة) · مفردات ٧ (كلمات تحت الصور) · إملاء ٥ (حروف ناقصة). مع صفحة غلاف وجدول الدرجات.' : 'نموذج ٢: أسئلة عامة ٧ (توصيل) · تعبير موجّه ٧ (إكمال فقرة من صندوق) · قراءة جمل قصيرة ٧ (جمل وصور + نص قصير وسؤالان) · قواعد ٧ (اختيار من ثلاثة) · مفردات ٧ (صور + تعريفات) · إملاء ٥ (اختيار الحرف الناقص، ½ لكل كلمة). مع صفحة غلاف وجدول الدرجات.'; return; }
   $('tmplHint').textContent = auto
     ? 'وفق نموذجك: قواعد 9 (a/b/c) · إملاء 5 (الحرف الناقص) · مفردات 9 (صور وكلمات) · قراءة 9 (صح وخطأ) · كتابة 8 (فقرة بثماني كلمات). كل الأسئلة تُصحَّح آلياً عدا الكتابة (وتصبح آلية أيضاً إن اخترتَ «إكمال من صندوق كلمات» لسؤال التعبير).' + (prefs().bigHead ? ' والرأس كليشة عربية كبيرة: بيانات الاختبار وجدول درجات لكل سؤال وتعليمات للطالب.' : '')
@@ -2905,6 +3099,7 @@ function normMCQ(raw, spec, n = NOPTS()) {
   return { ...spec, stem: norm(raw?.stem || raw?.q), options, ans: Math.max(0, ans), warn: !ok };
 }
 function normGrammar(raw, spec) {
+  if (spec.kind === 'tense') return { ...spec, tense: norm(raw?.tense || spec.target), example: norm(raw?.example), warn: !raw?.example };
   if (spec.kind === 'do') return { ...spec, sentence: norm(raw?.sentence), instruction: norm(raw?.instruction), answer: norm(raw?.answer), warn: !raw?.sentence };
   return normMCQ(raw, spec);
 }
@@ -3571,7 +3766,7 @@ function ministryBody(ka) {
 const LA = 'ABC';
 const L9 = 'ABCDEFGHI';
 const ORD = (n) => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
-const GRADE_N = { sg1: 1, sg2: 2, sg3: 3, mg1: 1 };
+const GRADE_N = { sg1: 1, sg2: 2, sg3: 3, mg1: 1, mg2: 2, mg3: 3 };
 const schoolDef = (m) => (C[m.grade] && C[m.grade].primary ? 'Primary School' : 'Intermediate School');
 const SEC_COL = { Grammar: '#0e7c7b', Orthography: '#1f1fd1', Vocabulary: '#0a6a0a', Reading: '#e10000', Writing: '#7d8f1b' };
 function autoYear(m) { const y = String(m.year || '').trim(); return /^14\d\d$/.test(y) ? `${y}-${+y + 579}` : y; }
@@ -3609,7 +3804,7 @@ const AUTO_TXT = {
   wb: 'Complete the paragraph with a suitable word from the box below.',
 };
 // الكليشة الكبيرة: رأس عربي (الوزارة والإدارة والمدرسة · الشعار · بيانات الاختبار) وجدول درجات لكل سؤال وتعليمات
-const AR_GRADE_EN = { sg1: 'الأول المتوسط', sg2: 'الثاني المتوسط', sg3: 'الثالث المتوسط', mg1: 'الأول الثانوي' };
+const AR_GRADE_EN = { sg1: 'الأول المتوسط', sg2: 'الثاني المتوسط', sg3: 'الثالث المتوسط', mg1: 'الأول الثانوي', mg2: 'الثاني الثانوي', mg3: 'الثالث الثانوي' };
 const BIG_TIPS = ['استفتح بالبسملة والدعاء بالتيسير والتوفيق من الله.', 'ثق بنفسك وعقلك وأنك قادر على الحل.', 'الكتابة بالقلم الأزرق في ورقة الإجابة.'];
 function bigInfo(m) {
   const y = String(m.year || '').trim(); const t = String(m.time || '').trim();
@@ -4523,7 +4718,7 @@ function gzDocx(lv) {
 //               قواعد (اختيار من ثلاثة) · مفردات (كلمات تحت الصور) · إملاء (حروف ناقصة من صندوق)
 // نموذج ٢ (pB): أسئلة عامة · إكمال فقرة من صندوق · قراءة جمل وصور + نص قصير وسؤالان · قواعد · مفردات (صور + تعريفات) ·
 //               إملاء (اختيار الحرف الناقص من حرفين، ½ لكل فقرة)
-const isMgT = (t) => t === 'mg1' || t === 'mg2' || t === 'mg3' || t === 'mg4'; // نماذج الأول الثانوي (Mega Goal)
+const isMgT = (t) => t === 'mg1' || t === 'mg2' || t === 'mg3' || t === 'mg4' || /^m[hi]\d$/.test(t); // نماذج الأول الثانوي (Mega Goal)
 const isSecG = (g) => !!(C[g] && C[g].secondary);
 const isPEnT = (t) => t === 'pA' || t === 'pB' || t === 'pC' || t === 'pW';
 const isG34 = (g) => g === 'wc1' || g === 'wc2' || g === 'wc3' || g === 'tg1' || g === 'tg2' || g === 'tg3'; // الأول والثاني والثالث (We Can!) والرابع والخامس والسادس (Top Goal) الابتدائي
@@ -5635,6 +5830,18 @@ const MG = {
   mg3: { n: 3, order: ['composition', 'grammar', 'vocab', 'reading'], comp: 12, cg: 6, cmode: 'guided', rd: { tf: 6 }, gr: { mcq: 12 }, vo: { mcq: 12 }, vOrd: ['mcq'] },
   mg4: { n: 4, order: ['composition', 'vocab', 'grammar', 'reading'], comp: 12, cg: 6, cmode: 'words', rd: { short: 2, tf: 4 }, gr: { mcq: 12 }, vo: { mcq: 4, match: 4, fill: 4 }, vOrd: ['mcq', 'match', 'fill'] },
 };
+// الثاني الثانوي (Mega Goal 2): نموذج ١ (قراءة، مفردات، قواعد، تعبير)، نموذج ٢ (تعبير ١٢ بكلمات مساعدة، قراءة ½، قواعد، مفردات)، نموذج ٣ (على نسق Q1–Q4)
+// الثالث الثانوي (Mega Goal 3): نموذج ١ (تعبير، قراءة، مفردات، قواعد بتوصيل الأزمنة)، نموذج ٢ (على نسق Q1–Q4)
+// rw/gw = وزن الفقرة بالنصف درجة لكل نوع (الافتراضي: قراءة ٢ = درجة، قواعد ١ = ½)؛ wA/wB = حدّ كلمات التعبير الموجّه/الحر
+Object.assign(MG, {
+  mh1: { n: 1, order: ['reading', 'vocab', 'grammar', 'composition'], comp: 12, cg: 6, cmode: 'guided', rd: { short: 2, mcq: 1, tf: 3 }, gr: { mcq: 8, do: 4 }, vo: { fill: 4, match: 4, picture: 4 }, vOrd: ['fill', 'match', 'picture'] },
+  mh2: { n: 2, order: ['composition', 'reading', 'grammar', 'vocab'], comp: 12, cg: 12, cmode: 'words', rd: { mcq: 8, tf: 4 }, rw: { mcq: 1, tf: 1 }, gr: { mcq: 12 }, vo: { mcq: 4, match: 8 }, vOrd: ['mcq', 'match'] },
+  mh3: { n: 3, order: ['reading', 'grammar', 'vocab', 'composition'], comp: 12, cg: 6, cmode: 'words', rd: { tf: 6 }, gr: { mcq: 12 }, vo: { mcq: 12 }, vOrd: ['mcq'] },
+  mi1: { n: 1, order: ['composition', 'reading', 'vocab', 'grammar'], comp: 12, cg: 6, cmode: 'words', wA: 90, wB: 70, rd: { mcq: 6 }, gr: { mcq: 4, tense: 4, do: 2 }, gw: { do: 2 }, vo: { fill: 4, match: 4, opp: 4 }, vOrd: ['fill', 'match', 'opp'], oppMatch: true },
+});
+MG.mi2 = { ...MG.mh3, n: 2 };
+const MG_GR = { mh1: 2, mh2: 2, mh3: 2, mi1: 3, mi2: 3 }; // الصف لكل نموذج (غير المذكور = الأول الثانوي)
+const mgGradeN = (m) => MG_GR[m && m.tmpl] || 1;
 const MG_NAME = { composition: 'Writing', reading: 'Reading Comprehension', vocab: 'Vocabulary', grammar: 'Grammar' };
 const MG_AR = { composition: 'التعبير', reading: 'القراءة', vocab: 'المفردات', grammar: 'القواعد' };
 const isMgF = (f) => !!f && !isMathF(f) && isMgT(f.meta && f.meta.tmpl);
@@ -5643,7 +5850,8 @@ const mgHalf = (n) => n / 2;
 // درجات الأقسام الفعلية (تتبع عدد الفقرات الموجودة فعلاً بعد الحذف والإضافة)
 function mgMarks(E) {
   const sp = mgSpec(E.meta); const r = E.reading;
-  const mk = { composition: sp.comp, grammar: mgHalf((E.grammar || []).length), vocab: mgHalf((E.vocab || []).length), reading: r ? (r.mcq || []).length + (r.short || []).length + (r.tf || []).length : 0 };
+  const rw = sp.rw || {}; const gw = sp.gw || {};
+  const mk = { composition: sp.comp, grammar: mgHalf((E.grammar || []).reduce((a, x) => a + (gw[x.kind] || 1), 0)), vocab: mgHalf((E.vocab || []).length), reading: r ? (r.mcq || []).length * (rw.mcq || 2) / 2 + (r.short || []).length + (r.tf || []).length * (rw.tf || 2) / 2 : 0 };
   mk.tot = sp.order.reduce((a, k) => a + mk[k], 0); return mk;
 }
 const mgMk = (n) => (Number.isInteger(n) ? String(n) : String(n).replace('.', '٫'));
@@ -5651,9 +5859,9 @@ const mgMk = (n) => (Number.isInteger(n) ? String(n) : String(n).replace('.', '�
 // ----- مخطط الأسئلة -----
 function buildBlueprintMG(units, p, exclude) {
   p = p || (EXAM ? EXAM.meta : prefs()); const sp = mgSpec(p);
-  const nG = (sp.gr.mcq || 0) + (sp.gr.do || 0);
-  const g = roundRobin(units, (u) => u.grammar, nG);
-  const grammar = g.map((s, i) => ({ ...s, kind: i < (sp.gr.mcq || 0) ? 'mcq' : 'do' }));
+  const gKinds = ['mcq', 'tense', 'do'].flatMap((k) => Array(sp.gr[k] || 0).fill(k));
+  const g = roundRobin(units, (u) => u.grammar, gKinds.length);
+  const grammar = g.map((s, i) => ({ ...s, kind: gKinds[i] || 'mcq' }));
   const used = new Set(exclude || []); const recentW = recentWords(p.grade);
   const rr = (us, listOf, n) => { const u2 = new Set([...used, ...recentW]); const a = roundRobin(us, listOf, n, u2); a.forEach((x) => used.add(x.target.toLowerCase())); if (a.length < n) { const b = roundRobin(us, listOf, n - a.length, used); return a.concat(b); } return a; };
   const kinds = sp.vOrd.flatMap((k) => Array(sp.vo[k] || 0).fill(k));
@@ -5750,12 +5958,12 @@ function mgEditor() {
   // التعبير
   const c = E.composition; let ci = none;
   if (c) {
-    ci = `<div class="row" style="margin-bottom:6px">${tagOf(c)}</div><div class="sub">أ) التعبير الموجّه (${mgMk(sp.cg)} درجات)</div>`;
+    ci = `<div class="row" style="margin-bottom:6px">${tagOf(c)}</div>${sp.comp > sp.cg ? `<div class="sub">أ) التعبير الموجّه (${mgMk(sp.cg)} درجات)</div>` : ''}`;
     if (c.mode === 'words') ci += `<label class="f">الموضوع: Write a paragraph about (...)${inp('composition.title', c.title)}</label>
       <label class="f" style="margin-top:6px">الكلمات المساعدة (افصل بينها بفاصلة)<input type="text" class="en" data-words="1" value="${esc((c.words || []).join(', '))}"></label>`;
     else ci += `<div class="two" style="direction:rtl"><label class="f">العنوان${inp('composition.title', c.title)}</label><label class="f">التعليمات${inp('composition.instructions', c.instructions)}</label></div><div class="sub">الأسئلة الموجّهة</div>${(c.questions || []).map((q, i) => `<div style="margin-bottom:6px">${inp(`composition.questions.${i}`, q)}</div>`).join('')}`;
     ci += `<label class="f" style="margin-top:6px">نموذج إجابة (يظهر في نموذج الإجابة فقط)${area('composition.model', c.model, 3)}</label>
-      <div class="sub">ب) التعبير الحر (${mgMk(sp.comp - sp.cg)} درجات) — موضوعان يختار الطالب أحدهما</div>${(c.free || []).map((t, i) => `<div style="margin-bottom:6px">${inp(`composition.free.${i}`, t)}</div>`).join('')}`;
+      ${sp.comp > sp.cg ? `<div class="sub">ب) التعبير الحر (${mgMk(sp.comp - sp.cg)} درجات) — موضوعان يختار الطالب أحدهما</div>${(c.free || []).map((t, i) => `<div style="margin-bottom:6px">${inp(`composition.free.${i}`, t)}</div>`).join('')}` : ''}`;
   }
   cards.composition = secCard('composition', 'التعبير — Writing', mk.composition, ci);
   // القراءة
@@ -5774,7 +5982,9 @@ function mgEditor() {
   else {
     if (E.grammar.some((x) => x.kind === 'mcq')) gi += '<div class="sub">اختيار من متعدد (½ لكل فقرة)</div>';
     E.grammar.forEach((it, i) => { if (it.kind === 'mcq') gi += `<div class="it${it.warn ? ' warn' : ''}" data-sec="grammar" data-i="${i}"><div class="it-h">${tagOf(it)}${rbtn('grammar', i)}</div>${inp(`grammar.${i}.stem`, it.stem)}${optsHTML(`grammar.${i}`, it, 'g' + i)}</div>`; });
-    if (E.grammar.some((x) => x.kind === 'do')) gi += '<div class="sub">افعل كما هو مطلوب (½ لكل فقرة)</div>';
+    if (E.grammar.some((x) => x.kind === 'tense')) gi += '<div class="sub">توصيل الزمن بمثاله (½ لكل فقرة) — الزمن ثم جملة مثال عليه (تُخلط الأمثلة تلقائياً)</div>';
+    E.grammar.forEach((it, i) => { if (it.kind === 'tense') gi += `<div class="it${it.warn ? ' warn' : ''}" data-sec="grammar" data-i="${i}"><div class="it-h">${tagOf(it)}${rbtn('grammar', i)}</div><div class="two"><div>${inp(`grammar.${i}.tense`, it.tense, 'Tense')}</div><div>${inp(`grammar.${i}.example`, it.example, 'Example')}</div></div></div>`; });
+    if (E.grammar.some((x) => x.kind === 'do')) gi += `<div class="sub">افعل كما هو مطلوب (${(sp.gw && sp.gw.do) > 1 ? 'درجة' : '½'} لكل فقرة)</div>`;
     E.grammar.forEach((it, i) => { if (it.kind === 'do') gi += `<div class="it${it.warn ? ' warn' : ''}" data-sec="grammar" data-i="${i}"><div class="it-h">${tagOf(it)}${rbtn('grammar', i)}</div><div class="two"><div>${inp(`grammar.${i}.sentence`, it.sentence, 'Sentence')}</div><div>${inp(`grammar.${i}.instruction`, it.instruction, 'Instruction')}</div></div><div style="margin-top:6px"><span class="muted">الإجابة:</span> ${inp(`grammar.${i}.answer`, it.answer)}</div></div>`; });
   }
   cards.grammar = secCard('grammar', 'القواعد — Grammar', mk.grammar, gi);
@@ -5789,7 +5999,7 @@ function mgEditor() {
     }
     if (V.some((x) => x.kind === 'match')) vi += `<div class="sub">${head.match}</div>`;
     V.forEach((it, i) => { if (it.kind === 'match') vi += `<div class="it${it.warn ? ' warn' : ''}" data-sec="vocab" data-i="${i}"><div class="it-h">${tagOf(it)}${rbtn('vocab', i)}</div><div class="two"><div>${inp(`vocab.${i}.word`, it.word, 'word')}</div><div>${inp(`vocab.${i}.meaning`, it.meaning, 'meaning')}</div></div></div>`; });
-    if (V.some((x) => x.kind === 'opp')) vi += `<div class="sub">${head.opp}</div>`;
+    if (V.some((x) => x.kind === 'opp')) vi += `<div class="sub">${sp.oppMatch ? 'توصيل الكلمة بضدها (تُخلط الأضداد تلقائياً)' : head.opp}</div>`;
     V.forEach((it, i) => { if (it.kind === 'opp') vi += `<div class="it${it.warn ? ' warn' : ''}" data-sec="vocab" data-i="${i}"><div class="it-h">${tagOf(it)}${rbtn('vocab', i)}</div><div class="two"><div>${inp(`vocab.${i}.word`, it.word, 'word')}</div><div>${inp(`vocab.${i}.opposite`, it.opposite, 'opposite')}</div></div></div>`; });
     const pics = V.map((x, i) => [x, i]).filter(([x]) => x.kind === 'picture'); const done = pics.filter(([x]) => x.img).length;
     if (pics.length) {
@@ -5816,9 +6026,13 @@ function mgEditor() {
 function mgOrders() {
   ensureOrders(); const E = EXAM; const fl = E.vocab.filter((x) => x.kind === 'fill');
   if (!E.fillBox || E.fillBox.length !== fl.length) E.fillBox = shuffle(fl.map((_, k) => k));
+  const sp = mgSpec(E.meta); const op = E.vocab.filter((x) => x.kind === 'opp'); const tn = (E.grammar || []).filter((x) => x.kind === 'tense');
+  if (sp.oppMatch && (!E.oppOrder || E.oppOrder.length !== op.length)) E.oppOrder = shuffle(op.map((_, k) => k));
+  if (!E.tenseOrder || E.tenseOrder.length !== tn.length) E.tenseOrder = shuffle(tn.map((_, k) => k));
 }
 const ROM = ['I', 'II', 'III', 'IV', 'V'];
 const MG_MK_TXT = { reading: '(1 mark each)', vocab: '(½ mark each)', grammar: '(½ mark each)', composition: '' };
+const mgNote = (k, sp) => (k === 'reading' && sp.rw ? '(½ mark each)' : MG_MK_TXT[k]);
 // ورقة نماذج الأول الثانوي: على هيئة نماذج المعلمين المرفقة (أرقام رومانية، الدرجة في مربع، خيارات a–d في صف، توصيل بجدول)
 function mgOptTable(it, ka, st) {
   return `<table class="mgo"><tr>${it.options.map((o, j) => `<td>${'abcd'[j]}- ${it.ans === j && ka ? `<span class="ka">${esc(o)}</span>` : esc(o)}</td>`).join('')}</tr></table>`;
@@ -5831,22 +6045,23 @@ function mgBody(ka) {
   h += `<div class="ph">
     <div>Kingdom of Saudi Arabia<br>Ministry of Education${m.directorate ? '<br>' + esc(m.directorate) : ''}<br>${esc(m.school || 'Secondary School')}</div>
     <div><img class="logo" src="${LOGO}" alt="" style="height:44px;margin-bottom:3px"><table class="marks"><tr><td>Q.</td>${Q}<td>Total</td></tr><tr><td>Mark</td>${sp.order.map((k) => `<td>${mgMk(mk[k])}</td>`).join('')}<td><b>${mgMk(mk.tot)}</b></td></tr><tr><td>Student</td>${sp.order.map(() => '<td></td>').join('')}<td></td></tr></table></div>
-    <div class="r">English Language Final Exam<br>Term: ${m.term === '2' ? '2' : '1'} – ${esc(m.year || '')}${formLine(m)}<br>Time: ${esc(m.time || '')}<br>Grade: 1 – ${esc(book.name)}.1 &nbsp;(Model ${sp.n})</div>
+    <div class="r">English Language Final Exam<br>Term: ${m.term === '2' ? '2' : '1'} – ${esc(m.year || '')}${formLine(m)}<br>Time: ${esc(m.time || '')}<br>Grade: ${mgGradeN(m)} – ${esc(book.name)}.1 &nbsp;(Model ${sp.n})</div>
   </div>
-  <div class="mgt" dir="rtl">اختبار مادة (اللغة الإنجليزية) ${esc(book.name)} — ${m.term === '2' ? 'الفصل الدراسي الثاني' : 'الفصل الدراسي الأول'} — للصف الأول الثانوي — العام الدراسي ${esc(m.year || '')}هـ</div>
+  <div class="mgt" dir="rtl">اختبار مادة (اللغة الإنجليزية) ${esc(book.name)} — ${m.term === '2' ? 'الفصل الدراسي الثاني' : 'الفصل الدراسي الأول'} — للصف ${['', 'الأول', 'الثاني', 'الثالث'][mgGradeN(m)]} الثانوي — العام الدراسي ${esc(m.year || '')}هـ</div>
   <div class="sname" dir="rtl"><span class="af" style="flex:1">${art(AR_INFO.name + ':')} <span class="dl">……………………………………………</span></span><span class="af">${art(AR_INFO.cls + ':')} <span class="dl">………………</span></span><span class="af">${art(AR_INFO.seat + ':')} <span class="dl">………………</span></span></div>`;
   if (coverAny()) h = ka ? keyBanner() : coverHTML();
-  const qh = (k, i, name, mark, note) => `<div class="mgq"><span class="t"><b>${ROM[i]}.</b><u>${name}</u><i>${note || MG_MK_TXT[k]}</i></span>${frac(mark)}</div>`;
+  const qh = (k, i, name, mark, note) => `<div class="mgq"><span class="t"><b>${ROM[i]}.</b><u>${name}</u><i>${note || mgNote(k, sp)}</i></span>${frac(mark)}</div>`;
   const lines = (n) => '<div class="dots"></div>'.repeat(n);
   const sub = (n, t) => `<div class="s-sub">${n}. ${t}</div>`;
   const secs = {
     composition(i) {
       const c = E.composition; let x = `<div class="q"><div class="keep">${qh('composition', i, 'Composition', mk.composition)}`;
       if (!c) return x + '</div></div>';
-      const A1 = `<div class="mgc"><b>A)</b> <b>GUIDED COMPOSITION</b> <i>(${mgMk(sp.cg)} Marks)</i></div>`;
-      if (c.mode === 'words') x += A1 + `<ul class="mgb"><li>Of no less than (70) words, write about: <b>${esc(c.title)}</b></li><li>The following words may help you.</li></ul><div class="mgw">${(c.words || []).map(esc).join(' – ')}</div></div>${ka ? `<div class="kmodel">${A(esc(c.model || ''))}</div>` : lines(7)}`;
+      const A1 = sp.comp <= sp.cg ? '' : `<div class="mgc"><b>A)</b> <b>GUIDED COMPOSITION</b> <i>(${mgMk(sp.cg)} Marks)</i></div>`;
+      if (c.mode === 'words') x += A1 + `<ul class="mgb"><li>Of no less than (${sp.wA || 70}) words, write about: <b>${esc(c.title)}</b></li><li>The following words may help you.</li></ul><div class="mgw">${(c.words || []).map(esc).join(' – ')}</div></div>${ka ? `<div class="kmodel">${A(esc(c.model || ''))}</div>` : lines(7)}`;
       else x += A1 + `<ul class="mgb"><li><b>${esc(c.title)}</b> — ${esc(c.instructions || 'Write a paragraph answering the following questions:')}</li></ul><ol style="margin:2px 0 6px 28px;padding:0">${(c.questions || []).map((q) => `<li>${esc(q)}</li>`).join('')}</ol></div>${ka ? `<div class="kmodel">${A(esc(c.model || ''))}</div>` : lines(7)}`;
-      x += `<div class="keep"><div class="mgc"><b>B)</b> <b>FREE COMPOSITION</b> <i>(${mgMk(sp.comp - sp.cg)} Marks)</i></div><ul class="mgb"><li>Choose ONE topic and write a paragraph about it of no less than (50) words.</li></ul><ol style="margin:2px 0 6px 28px;padding:0;list-style:none">${(c.free || []).map((t, n) => `<li>${n + 1}- ${esc(t)}</li>`).join('')}</ol></div>${ka ? `<div class="k">${A('Marking: ideas &amp; organization (2) · grammar &amp; vocabulary (2) · spelling &amp; punctuation (1) · relevance (1) — scaled to the section mark.')}</div>` : lines(8)}`;
+      if (sp.comp <= sp.cg) return x + '</div>';
+      x += `<div class="keep"><div class="mgc"><b>B)</b> <b>FREE COMPOSITION</b> <i>(${mgMk(sp.comp - sp.cg)} Marks)</i></div><ul class="mgb"><li>Choose ONE topic and write a paragraph about it of no less than (${sp.wB || 50}) words.</li></ul><ol style="margin:2px 0 6px 28px;padding:0;list-style:none">${(c.free || []).map((t, n) => `<li>${n + 1}- ${esc(t)}</li>`).join('')}</ol></div>${ka ? `<div class="k">${A('Marking: ideas &amp; organization (2) · grammar &amp; vocabulary (2) · spelling &amp; punctuation (1) · relevance (1) — scaled to the section mark.')}</div>` : lines(8)}`;
       return x + '</div>';
     },
     reading(i) {
@@ -5859,11 +6074,12 @@ function mgBody(ka) {
       return x + '</div>';
     },
     grammar(i) {
-      let x = `<div class="q"><div class="keep">${qh('grammar', i, 'Grammar', mk.grammar)}`; const gm = E.grammar.filter((y) => y.kind === 'mcq'); const gd = E.grammar.filter((y) => y.kind === 'do'); let sn = 0;
+      let x = `<div class="q"><div class="keep">${qh('grammar', i, 'Grammar', mk.grammar)}`; const gm = E.grammar.filter((y) => y.kind === 'mcq'); const gd = E.grammar.filter((y) => y.kind === 'do'); const gt = E.grammar.filter((y) => y.kind === 'tense'); let sn = 0; const gwd = (sp.gw && sp.gw.do) || 1;
       const gi = (it, n) => `<div class="pi">${n + 1}) ${esc(it.stem)}${mgOptTable(it, ka)}</div>`;
       const di = (it, n) => `<div class="pi">${n + 1}) ${esc(it.sentence)} &nbsp; <b>[${esc(it.instruction)}]</b>${ka ? `<div class="kline">${A(esc(it.answer))}</div>` : '<div class="dots"></div>'}</div>`;
       if (gm.length) { x += sub(++sn, 'Circle the correct answers') + gi(gm[0], 0) + '</div>'; gm.slice(1).forEach((it, n) => { x += gi(it, n + 1); }); } else x += '</div>';
-      if (gd.length) { x += `<div class="keep">${sub(++sn, 'Do as shown between brackets')}${di(gd[0], 0)}</div>`; gd.slice(1).forEach((it, n) => { x += di(it, n + 1); }); }
+      if (gt.length) { const L5 = 'abcde'; x += `<div class="keep">${sub(++sn, 'Match each tense with its correct example')}<table class="at mgm"><tr><td class="mh">Tense</td><td class="mh">Example</td></tr>${gt.map((it, n) => { const j = E.tenseOrder.indexOf(n); return `<tr><td>${n + 1}) ${esc(it.tense)} &nbsp; (&nbsp;${ka ? A(L5[j]) : '&nbsp;&nbsp;&nbsp;'}&nbsp;)</td><td>${L5[n]}) ${esc(gt[E.tenseOrder[n]].example)}</td></tr>`; }).join('')}</table></div>`; }
+      if (gd.length) { x += `<div class="keep">${sub(++sn, 'Do as shown between brackets' + (gwd > 1 ? ' (1 mark each)' : ''))}${di(gd[0], 0)}</div>`; gd.slice(1).forEach((it, n) => { x += di(it, n + 1); }); }
       return x + '</div>';
     },
     vocab(i) {
@@ -5873,9 +6089,10 @@ function mgBody(ka) {
         const L2 = V.filter((y) => y.kind === k); if (!L2.length) continue;
         if (k === 'mcq') blk('Circle the correct answers', L2.map((it, n) => `<div class="pi">${n + 1}) ${esc(it.stem)}${mgOptTable(it, ka)}</div>`).join(''));
         else if (k === 'fill') blk('Fill the blanks with the correct words', `<div class="box mgbox">${E.fillBox.map((q) => esc(L2[q].options[L2[q].ans])).join(' &nbsp;–&nbsp; ')}</div>` + L2.map((it, n) => `<div class="pi">${n + 1}) ${esc(it.stem).replace(/_{2,}/, ka ? `<u>${A(esc(it.options[it.ans] || ''))}</u>` : '____________________')}</div>`).join(''));
-        else if (k === 'match') blk('Match word with its meaning', `<table class="at mgm"><tr><td class="mh">Word</td><td class="mh">Meaning</td></tr>${L2.map((it, n) => { const j = E.matchOrder.indexOf(n); return `<tr><td>${n + 1}. ${esc(it.word)} &nbsp; (&nbsp;${ka ? A('abcd'[j]) : '&nbsp;&nbsp;&nbsp;'}&nbsp;)</td><td>${'abcd'[n]}) ${esc(L2[E.matchOrder[n]].meaning)}</td></tr>`; }).join('')}</table>`);
+        else if (k === 'match') blk('Match word with its meaning', `<table class="at mgm"><tr><td class="mh">Word</td><td class="mh">Meaning</td></tr>${L2.map((it, n) => { const j = E.matchOrder.indexOf(n); return `<tr><td>${n + 1}. ${esc(it.word)} &nbsp; (&nbsp;${ka ? A('abcdefgh'[j]) : '&nbsp;&nbsp;&nbsp;'}&nbsp;)</td><td>${'abcdefgh'[n]}) ${esc(L2[E.matchOrder[n]].meaning)}</td></tr>`; }).join('')}</table>`);
         else if (k === 'picture') blk('Write the correct word under each picture', `<div class="box mgbox">${E.picBox.map((q) => esc(L2[q].word)).join(' &nbsp;-&nbsp; ')}</div><div class="ppics">${L2.map((it) => `<div class="ppic"><div class="frame">${it.img ? `<img src="${it.img}" alt="">` : ''}</div>${ka ? `<div class="kline" style="text-align:center">${A(esc(it.word))}</div>` : '<div class="dots"></div>'}</div>`).join('')}</div>`);
         else if (k === 'odd') blk('Circle the odd words', L2.map((it, n) => `<div class="pi">${'ab'[n] || n + 1}- ${it.options.map((o, j) => (it.ans === j ? A(esc(o)) : esc(o))).join(' – ')}</div>`).join(''));
+        else if (k === 'opp' && sp.oppMatch) blk('Match each word with its opposite', `<table class="at mgm"><tr><td class="mh">Word</td><td class="mh">Opposite</td></tr>${L2.map((it, n) => { const j = E.oppOrder.indexOf(n); return `<tr><td>${n + 1}. ${esc(it.word)} &nbsp; (&nbsp;${ka ? A('abcdefgh'[j]) : '&nbsp;&nbsp;&nbsp;'}&nbsp;)</td><td>${'abcd'[n]}) ${esc(L2[E.oppOrder[n]].opposite)}</td></tr>`; }).join('')}</table>`);
         else if (k === 'opp') blk('Give the antonyms for the words', L2.map((it, n) => `<div class="pi">${'ab'[n] || n + 1}- <b>${esc(it.word)}</b> # ${ka ? A(esc(it.opposite)) : '……………………………………'}</div>`).join(''));
       }
       if (!started) x += '</div>';
@@ -5894,7 +6111,7 @@ function mgDocx(D, ka) {
   const kids = []; const red = (t) => T(t, { red: true });
   const optRuns = (it, sep, pre = () => '') => it.options.flatMap((o, j) => [...(j ? [T(sep)] : []), ...(pre(j) ? [T(pre(j))] : []), ka && it.ans === j ? red(o) : T(o)]);
   const qh = (n, name, mark) => new D.Table({ ...fixedW([FULLW - 760, 760]), borders: noB, rows: [new D.TableRow({ cantSplit: true, children: [
-    TC([P([T(`${ROM[n - 1]}.  ${name}  `, { bold: true, size: 26 }), T(MG_MK_TXT[{ 'Reading Comprehension': 'reading', Vocabulary: 'vocab', Grammar: 'grammar', Composition: 'composition' }[name]] || '', { red: true, size: 22 })], { keep: true, after: 0, border: { bottom: K.sb } })], { borders: { top: K.nb, left: K.nb, right: K.nb, bottom: K.nb } }), fracCell(mark)] })] });
+    TC([P([T(`${ROM[n - 1]}.  ${name}  `, { bold: true, size: 26 }), T(mgNote({ 'Reading Comprehension': 'reading', Vocabulary: 'vocab', Grammar: 'grammar', Composition: 'composition' }[name], sp) || '', { red: true, size: 22 })], { keep: true, after: 0, border: { bottom: K.sb } })], { borders: { top: K.nb, left: K.nb, right: K.nb, bottom: K.nb } }), fracCell(mark)] })] });
   const sub = (t) => P(t, { bold: true, before: 80, keep: true });
   const boxed = (children) => new D.Table({ ...fixedW([FULLW]), rows: [new D.TableRow({ cantSplit: true, children: [new D.TableCell({ children, width: { size: FULLW, type: D.WidthType.DXA } })] })] });
   const dots = (keep) => P('……………………………………………………………………………………………………', { after: 100, keep });
@@ -5903,7 +6120,7 @@ function mgDocx(D, ka) {
   kids.push(new D.Table({ ...fixedW([3900, 2500, 3900]), borders: noB, rows: [new D.TableRow({ children: [
     new D.TableCell({ children: [P('Kingdom of Saudi Arabia', { size: 20, after: 0 }), P('Ministry of Education', { size: 20, after: 0 }), ...(m.directorate ? [P(m.directorate, { size: 20, after: 0 })] : []), P(m.school || 'Secondary School', { size: 20, after: 0 })] }),
     new D.TableCell({ children: [docxImg(D, LOGO, 96, 51)] }),
-    new D.TableCell({ children: [P(`${book.name} – English Language`, { size: 20, after: 0, align: R }), P(GRADE_EN[m.grade], { size: 20, after: 0, align: R }), P(`${termTxt} Term Final Exam ${m.year || ''}`, { size: 20, after: 0, align: R }), P(`Time: ${m.time || ''}`, { size: 20, after: 0, align: R }), P(`Model ${sp.n}`, { size: 20, after: 0, align: R, bold: true }), ...(showForm(m) ? [P(FORM_EN[m.form || 'A'], { size: 20, after: 0, align: R, bold: true })] : [])] }),
+    new D.TableCell({ children: [P(`${book.name} – English Language`, { size: 20, after: 0, align: R }), P(GRADE_EN[m.grade], { size: 20, after: 0, align: R }), P(`${termTxt} Term Final Exam ${m.year || ''}`, { size: 20, after: 0, align: R }), P(`Time: ${m.time || ''}`, { size: 20, after: 0, align: R }), P(`Grade ${mgGradeN(m)} — Model ${sp.n}`, { size: 20, after: 0, align: R, bold: true }), ...(showForm(m) ? [P(FORM_EN[m.form || 'A'], { size: 20, after: 0, align: R, bold: true })] : [])] }),
   ] })] }));
   kids.push(P('', { after: 60 }));
   const cell = (text, o = {}) => TC(text, { align: CTR, size: 20, bold: o.bold, w: o.w });
@@ -5919,11 +6136,12 @@ function mgDocx(D, ka) {
   const secs = {
     composition(n) {
       kids.push(qh(n, 'Composition', mk.composition)); const c = E.composition; if (!c) return;
-      kids.push(sub(`A) GUIDED COMPOSITION (${mgMk(sp.cg)} Marks)`)); kids.push(P(c.title, { bold: true, align: CTR, keep: true }));
+      if (sp.comp > sp.cg) kids.push(sub(`A) GUIDED COMPOSITION (${mgMk(sp.cg)} Marks)`)); kids.push(P(c.title, { bold: true, align: CTR, keep: true }));
       if (c.mode === 'words') { kids.push(sub('Write a paragraph of 5–7 sentences using the following words:')); kids.push(boxed([P((c.words || []).join('  –  '), { align: CTR, after: 40, keep: true })])); }
       else { kids.push(sub(c.instructions || 'Write a paragraph answering the following questions:')); (c.questions || []).forEach((q, i) => kids.push(P(`${i + 1}. ${q}`, { indent: 300, keep: true }))); }
       if (ka) kids.push(P([red(c.model || '')], { keep: true })); else for (let i = 0; i < 6; i++) kids.push(dots(i < 5));
-      kids.push(sub(`B) FREE COMPOSITION (${mgMk(sp.comp - sp.cg)} Marks): Choose ONE topic and write a paragraph about it of no less than (50) words.`));
+      if (sp.comp <= sp.cg) { if (!ka) for (let i = 0; i < 6; i++) kids.push(dots(i < 5)); return; }
+      kids.push(sub(`B) FREE COMPOSITION (${mgMk(sp.comp - sp.cg)} Marks): Choose ONE topic and write a paragraph about it of no less than (${sp.wB || 50}) words.`));
       (c.free || []).forEach((t, i) => kids.push(P(`${i + 1}. ${t}`, { indent: 300, keep: true })));
       if (ka) kids.push(P([T('Marking: ideas & organization (2) · grammar & vocabulary (2) · spelling & punctuation (1) · relevance (1) — scaled to the section mark.', { red: true, size: 20 })])); else for (let i = 0; i < 8; i++) kids.push(dots(i < 7));
     },
@@ -5936,8 +6154,9 @@ function mgDocx(D, ka) {
     },
     grammar(n) {
       kids.push(qh(n, 'Grammar', mk.grammar)); let sl = 0; const sb = (t) => kids.push(sub(`${'ABCD'[sl++]}- ${t}`));
-      const gm = E.grammar.filter((x) => x.kind === 'mcq'); const gd = E.grammar.filter((x) => x.kind === 'do');
+      const gm = E.grammar.filter((x) => x.kind === 'mcq'); const gd = E.grammar.filter((x) => x.kind === 'do'); const gt = E.grammar.filter((x) => x.kind === 'tense');
       if (gm.length) { sb('Choose the correct answer:'); gm.forEach((it, i) => kids.push(P([T(`${i + 1}. ${it.stem}  (`), ...optRuns(it, ' – '), T(')')]))); }
+      if (gt.length) { sb('Match each tense with its correct example:'); kids.push(new D.Table({ ...fixedW([FULLW / 2, FULLW / 2]), borders: noB, rows: Rows(gt.map((it, i) => (keep) => { const j = E.tenseOrder.indexOf(i); return [TC([T(`${i + 1}. ${it.tense}   ( `), ka ? red('abcde'[j]) : T('   '), T(' )')], { keep }), TC(`${'abcde'[i]}) ${gt[E.tenseOrder[i]].example}`, { keep })]; })) })); }
       if (gd.length) { sb('Do as shown between brackets:'); gd.forEach((it, i) => { kids.push(P(`${i + 1}. ${it.sentence}     (${it.instruction})`, { keep: true })); kids.push(ka ? P([red(it.answer)], { after: 100 }) : dots(false)); }); }
     },
     vocab(n) {
@@ -5950,7 +6169,7 @@ function mgDocx(D, ka) {
           L2.forEach((it, i) => { const parts = String(it.stem).split(/_{2,}/); const runs = [T(`${i + 1}. `)]; parts.forEach((pt, j) => { runs.push(T(pt)); if (j < parts.length - 1) runs.push(ka ? red(it.options[it.ans] || '') : T('__________')); }); kids.push(P(runs)); });
         } else if (k === 'match') {
           sb('Match the word with its meaning:');
-          kids.push(new D.Table({ ...fixedW([FULLW / 2, FULLW / 2]), borders: noB, rows: Rows(L2.map((it, i) => (keep) => { const j = E.matchOrder.indexOf(i); return [TC([T(`${i + 1}. ${it.word}   ( `), ka ? red('abcd'[j]) : T('   '), T(' )')], { keep }), TC(`${'abcd'[i]}) ${L2[E.matchOrder[i]].meaning}`, { keep })]; })) }));
+          kids.push(new D.Table({ ...fixedW([FULLW / 2, FULLW / 2]), borders: noB, rows: Rows(L2.map((it, i) => (keep) => { const j = E.matchOrder.indexOf(i); return [TC([T(`${i + 1}. ${it.word}   ( `), ka ? red('abcdefgh'[j]) : T('   '), T(' )')], { keep }), TC(`${'abcdefgh'[i]}) ${L2[E.matchOrder[i]].meaning}`, { keep })]; })) }));
         } else if (k === 'picture') {
           sb('Write the correct word under each picture:'); kids.push(boxed([P(E.picBox.map((q) => L2[q].word).join('  –  '), { align: CTR, after: 40, keep: true })]));
           const third = Math.floor(FULLW / 3);
@@ -5958,6 +6177,7 @@ function mgDocx(D, ka) {
           const groups = []; for (let i = 0; i < L2.length; i += 3) groups.push(L2.slice(i, i + 3));
           kids.push(new D.Table({ ...fixedW([third, third, third]), rows: Rows(groups.map((g) => (keep) => [0, 1, 2].map((q) => picCell(g[q], keep)))) }));
         } else if (k === 'odd') { sb('Circle the odd word:'); L2.forEach((it, i) => kids.push(P([T(`${i + 1}. `), ...optRuns(it, ' – ')]))); }
+        else if (k === 'opp' && sp.oppMatch) { sb('Match each word with its opposite:'); kids.push(new D.Table({ ...fixedW([FULLW / 2, FULLW / 2]), borders: noB, rows: Rows(L2.map((it, i) => (keep) => { const j = E.oppOrder.indexOf(i); return [TC([T(`${i + 1}. ${it.word}   ( `), ka ? red('abcd'[j]) : T('   '), T(' )')], { keep }), TC(`${'abcd'[i]}) ${L2[E.oppOrder[i]].opposite}`, { keep })]; })) })); }
         else if (k === 'opp') { sb('Write the opposite of each word:'); L2.forEach((it, i) => kids.push(P([T(`${i + 1}. ${it.word}  →  `), ka ? red(it.opposite) : T('……………………………')]))); }
       }
     },
@@ -5974,9 +6194,9 @@ function mgPreviewModal() {
   const mk = (n, f) => Array.from({ length: n }, (_, i) => f(i));
   const V = [];
   for (const k of sp.vOrd) { const n = sp.vo[k] || 0; if (k === 'mcq' || k === 'fill') V.push(...mcq(n, k)); else if (k === 'match') V.push(...mk(n, (i) => ({ kind: 'match', word: 'word ' + (i + 1), meaning: 'meaning ' + (i + 1) }))); else if (k === 'picture') V.push(...mk(n, (i) => ({ kind: 'picture', word: 'picture ' + (i + 1), img: '' }))); else if (k === 'odd') V.push(...mk(n, () => ({ kind: 'odd', options: ['word', 'word', 'word', 'word'], ans: 0 }))); else if (k === 'opp') V.push(...mk(n, (i) => ({ kind: 'opp', word: 'word ' + (i + 1), opposite: 'opposite' }))); }
-  const ex = { v: 1, meta: { ...p, form: 'A', units: [] }, grammar: [...mcq(sp.gr.mcq || 0), ...mk(sp.gr.do || 0, () => ({ kind: 'do', sentence: 'Sentence appears here ' + ph.slice(0, 5), instruction: 'instruction', answer: '' }))], vocab: V, spelling: [],
+  const ex = { v: 1, meta: { ...p, form: 'A', units: [] }, grammar: [...mcq(sp.gr.mcq || 0), ...mk(sp.gr.tense || 0, (i) => ({ kind: 'tense', tense: 'Tense ' + (i + 1), example: 'Example sentence ' + (i + 1) })), ...mk(sp.gr.do || 0, () => ({ kind: 'do', sentence: 'Sentence appears here ' + ph.slice(0, 5), instruction: 'instruction', answer: '' }))], vocab: V, spelling: [],
     reading: { title: 'Reading passage', passage: 'The passage appears here after generation. ' + ph + '\n' + ph, mcq: mcq(sp.rd.mcq || 0).map((q) => ({ ...q, stem: q.stem })), short: mk(sp.rd.short || 0, () => ({ q: 'Question appears here ' + ph.slice(0, 5), a: '' })), tf: mk(sp.rd.tf || 0, () => ({ s: 'Statement text appears here ' + ph.slice(0, 5), ans: true })) },
-    composition: sp.cmode === 'words' ? { mode: 'words', title: 'Topic title', words: ['word1', 'word2', 'word3', 'word4', 'word5', 'word6'], model: '', free: ['Topic 1', 'Topic 2'] } : { mode: 'guided', title: 'Topic title', instructions: 'Write a paragraph answering the following questions:', questions: ['Question 1?', 'Question 2?', 'Question 3?', 'Question 4?', 'Question 5?'], model: '', free: ['Topic 1', 'Topic 2'] }, bp: {}, matchOrder: [], picBox: [] };
+    composition: sp.cmode === 'words' ? { mode: 'words', title: 'Topic title', words: ['word1', 'word2', 'word3', 'word4', 'word5', 'word6'], model: '', free: ['Topic 1', 'Topic 2'] } : { mode: 'guided', title: 'Topic title', instructions: 'Write a paragraph answering the following questions:', questions: ['Question 1?', 'Question 2?', 'Question 3?', 'Question 4?', 'Question 5?'], model: '', free: ['Topic 1', 'Topic 2'] }, bp: {}, matchOrder: [], picBox: [], oppOrder: [], tenseOrder: [] };
   let html = ''; try { html = withForm(ex, () => mgBody(false)); } catch (e) { console.error(e); toast('تعذّر عرض معاينة الشكل.'); return; }
   return skelModal(' — نموذج ' + ARD(sp.n), html, '<div class="sheet exp" dir="ltr">', '');
 }

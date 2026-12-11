@@ -143,11 +143,13 @@ Allowed grammar points (the ONLY grammar this exam may test): ${txt(ctx.allowed,
 - Grammar items test GRAMMAR only: all options must be forms/variants of the same grammar point (e.g. big / bigger / biggest; is / are / am; who / which / where) — never vocabulary words with different meanings. Exactly one option is grammatically correct in the sentence.
 - kind "mcq": a sentence with ONE blank "____" and ${no} options (all the same word class / verb forms of the same verb).
 - SINGLE-ANSWER RULE (critical): before you output a multiple-choice item, PLUG EACH OPTION into the blank one by one. Exactly ONE option may make a correct, logical sentence. For prepositions / places / positions (in, on, under, near, next to, behind, between, across from, far from, in front of…) several options usually fit a bare sentence, so you MUST put a clear clue in the sentence that rules out every other option (e.g. "The cat is ____ the bed, so you can't see it." / "The park is ____ the school; it is on the other side of the street."), or choose distractors that are impossible in that sentence. Never output a place/preposition item where two options could both be true.
+- kind "tense": the target is a grammar point that names a tense or verb form (e.g. Present Progressive, Present Perfect Simple, Future in the Past, Future Perfect, Past Progressive). Give the tense name exactly as "tense" (from the target) and ONE short natural example sentence in that tense as "example". The examples of different items must clearly belong to different tenses.
 - kind "do": a "do as shown" task. Pick the instruction that best fits the target, e.g. "Correct the mistake", "Rearrange", "Make a Yes/No question", "Make a question", "Change into negative", "Change into passive", "Join using who/which", "Use the correct form of the verb", "Put the word in the correct comparative form" (give the adjective in brackets in the sentence), "Make a question about the underlined words" (underline with <u></u>), "Use not as … as", "Answer the question (Yes, …)", "Use while / when". For "Rearrange" give the words separated by " – ". For "Correct the mistake" the sentence must contain exactly one error in the target point.
 ${lines}
 Return valid JSON: {"items":[ ...one object per line above, in order... ]}
 Object for kind "mcq": {"kind":"mcq","stem":"...","options":${oj},"answer":"<exact option>"}
-Object for kind "do": {"kind":"do","sentence":"...","instruction":"...","answer":"<the full correct answer>"}`;
+Object for kind "do": {"kind":"do","sentence":"...","instruction":"...","answer":"<the full correct answer>"}
+Object for kind "tense": {"kind":"tense","tense":"...","example":"..."}`;
   }
   if (section === "grammar_review" && ctx.mode === "vocab") {
     const its = Array.isArray(ctx.review) ? (ctx.review as unknown[]).slice(0, 20).map((x) => txt(x, 400)) : [];
