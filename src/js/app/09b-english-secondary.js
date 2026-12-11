@@ -190,69 +190,73 @@ function mgOrders() {
   ensureOrders(); const E = EXAM; const fl = E.vocab.filter((x) => x.kind === 'fill');
   if (!E.fillBox || E.fillBox.length !== fl.length) E.fillBox = shuffle(fl.map((_, k) => k));
 }
-const MG_PTS = '10–12 sentences';
+const ROM = ['I', 'II', 'III', 'IV', 'V'];
+const MG_MK_TXT = { reading: '(1 mark each)', vocab: '(½ mark each)', grammar: '(½ mark each)', composition: '' };
+// ورقة نماذج الأول الثانوي: على هيئة نماذج المعلمين المرفقة (أرقام رومانية، الدرجة في مربع، خيارات a–d في صف، توصيل بجدول)
+function mgOptTable(it, ka, st) {
+  return `<table class="mgo"><tr>${it.options.map((o, j) => `<td>${'abcd'[j]}- ${it.ans === j && ka ? `<span class="ka">${esc(o)}</span>` : esc(o)}</td>`).join('')}</tr></table>`;
+}
 function mgBody(ka) {
   mgOrders(); const E = EXAM; const m = E.meta; const book = C[m.grade]; const sp = mgSpec(m); const mk = mgMarks(E);
   const A = (t) => (ka ? `<span class="ka">${t}</span>` : t);
-  const opt = (it, j, o) => (it.ans === j ? A(o) : o);
-  const termTxt = m.term === '2' ? 'Second' : 'First';
   let h = ka ? keyBanner() : '';
   const Q = sp.order.map((k, i) => `<td>Q${i + 1}</td>`).join('');
   h += `<div class="ph">
     <div>Kingdom of Saudi Arabia<br>Ministry of Education${m.directorate ? '<br>' + esc(m.directorate) : ''}<br>${esc(m.school || 'Secondary School')}</div>
     <div><img class="logo" src="${LOGO}" alt="" style="height:44px;margin-bottom:3px"><table class="marks"><tr><td>Q.</td>${Q}<td>Total</td></tr><tr><td>Mark</td>${sp.order.map((k) => `<td>${mgMk(mk[k])}</td>`).join('')}<td><b>${mgMk(mk.tot)}</b></td></tr><tr><td>Student</td>${sp.order.map(() => '<td></td>').join('')}<td></td></tr></table></div>
-    <div class="r">${esc(book.name)} – English Language<br>${GRADE_EN[m.grade]}<br>${termTxt} Term Final Exam ${esc(m.year || '')}<br>Time: ${esc(m.time || '')}${formLine(m)}<br>Model ${sp.n}</div>
+    <div class="r">English Language Final Exam<br>Term: ${m.term === '2' ? '2' : '1'} – ${esc(m.year || '')}${formLine(m)}<br>Time: ${esc(m.time || '')}<br>Grade: 1 – ${esc(book.name)}.1 &nbsp;(Model ${sp.n})</div>
   </div>
+  <div class="mgt" dir="rtl">اختبار مادة (اللغة الإنجليزية) ${esc(book.name)} — ${m.term === '2' ? 'الفصل الدراسي الثاني' : 'الفصل الدراسي الأول'} — للصف الأول الثانوي — العام الدراسي ${esc(m.year || '')}هـ</div>
   <div class="sname" dir="rtl"><span class="af" style="flex:1">${art(AR_INFO.name + ':')} <span class="dl">……………………………………………</span></span><span class="af">${art(AR_INFO.cls + ':')} <span class="dl">………………</span></span><span class="af">${art(AR_INFO.seat + ':')} <span class="dl">………………</span></span></div>`;
   if (coverAny()) h = ka ? keyBanner() : coverHTML();
-  const qh = (n, name, mark) => `<div class="qhead"><b>Q${n} / ${name}</b>${frac(mark)}</div>`;
+  const qh = (k, i, name, mark, note) => `<div class="mgq"><span class="t"><b>${ROM[i]}.</b><u>${name}</u><i>${note || MG_MK_TXT[k]}</i></span>${frac(mark)}</div>`;
   const lines = (n) => '<div class="dots"></div>'.repeat(n);
+  const sub = (n, t) => `<div class="s-sub">${n}. ${t}</div>`;
   const secs = {
-    composition() {
-      const c = E.composition; let x = `<div class="q"><div class="keep">${qh(0, MG_NAME.composition, mk.composition)}`;
+    composition(i) {
+      const c = E.composition; let x = `<div class="q"><div class="keep">${qh('composition', i, 'Composition', mk.composition)}`;
       if (!c) return x + '</div></div>';
-      x += `<div class="s-sub">A- Guided writing (${mgMk(sp.cg)} marks):</div>`;
-      if (c.mode === 'words') x += `<div class="qtitle">${esc(c.title)}</div><div class="s-sub">Write a paragraph of 5–7 sentences using the following words:</div><div class="box">${(c.words || []).map(esc).join(' &nbsp;–&nbsp; ')}</div></div>${ka ? `<div class="kmodel">${A(esc(c.model || ''))}</div>` : lines(6)}`;
-      else x += `<div class="qtitle">${esc(c.title)}</div><div class="s-sub">${esc(c.instructions || 'Write a paragraph answering the following questions:')}</div><ol style="margin:2px 0 6px 22px;padding:0">${(c.questions || []).map((q) => `<li>${esc(q)}</li>`).join('')}</ol></div>${ka ? `<div class="kmodel">${A(esc(c.model || ''))}</div>` : lines(6)}`;
-      x += `<div class="keep"><div class="s-sub">B- Free writing (${mgMk(sp.comp - sp.cg)} marks): Choose ONE topic and write a paragraph of about 8–10 sentences.</div><ol style="margin:2px 0 6px 22px;padding:0">${(c.free || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ol></div>${ka ? `<div class="k">${A('Marking: ideas &amp; organization (2) · grammar &amp; vocabulary (2) · spelling &amp; punctuation (1) · relevance (1) — scaled to the section mark.')}</div>` : lines(8)}`;
+      const A1 = `<div class="mgc"><b>A)</b> <b>GUIDED COMPOSITION</b> <i>(${mgMk(sp.cg)} Marks)</i></div>`;
+      if (c.mode === 'words') x += A1 + `<ul class="mgb"><li>Of no less than (70) words, write about: <b>${esc(c.title)}</b></li><li>The following words may help you.</li></ul><div class="mgw">${(c.words || []).map(esc).join(' – ')}</div></div>${ka ? `<div class="kmodel">${A(esc(c.model || ''))}</div>` : lines(7)}`;
+      else x += A1 + `<ul class="mgb"><li><b>${esc(c.title)}</b> — ${esc(c.instructions || 'Write a paragraph answering the following questions:')}</li></ul><ol style="margin:2px 0 6px 28px;padding:0">${(c.questions || []).map((q) => `<li>${esc(q)}</li>`).join('')}</ol></div>${ka ? `<div class="kmodel">${A(esc(c.model || ''))}</div>` : lines(7)}`;
+      x += `<div class="keep"><div class="mgc"><b>B)</b> <b>FREE COMPOSITION</b> <i>(${mgMk(sp.comp - sp.cg)} Marks)</i></div><ul class="mgb"><li>Choose ONE topic and write a paragraph about it of no less than (50) words.</li></ul><ol style="margin:2px 0 6px 28px;padding:0;list-style:none">${(c.free || []).map((t, n) => `<li>${n + 1}- ${esc(t)}</li>`).join('')}</ol></div>${ka ? `<div class="k">${A('Marking: ideas &amp; organization (2) · grammar &amp; vocabulary (2) · spelling &amp; punctuation (1) · relevance (1) — scaled to the section mark.')}</div>` : lines(8)}`;
       return x + '</div>';
     },
-    reading() {
-      const r = E.reading; let x = `<div class="q"><div class="keep">${qh(0, MG_NAME.reading, mk.reading)}`;
+    reading(i) {
+      const r = E.reading; let x = `<div class="q"><div class="keep">${qh('reading', i, 'Reading Comprehension', mk.reading)}`;
       if (!r) return x + '</div></div>';
-      x += `<div class="qtitle">${esc(r.title)}</div>${passageHTML(r)}</div>`; let sl = 0; const sub = (t) => `<div class="s-sub">${'ABCD'[sl++]}- ${t}</div>`;
-      if ((r.mcq || []).length) { x += `<div class="keep">${sub('Choose the correct answer:')}`; r.mcq.forEach((q, i) => { x += `<div class="pi">${i + 1}. ${esc(q.stem)}<div class="popts">${q.options.map((o, j) => `${L[j]}) ${opt(q, j, esc(o))}`).join(' &nbsp;&nbsp; ')}</div></div>`; }); x += '</div>'; }
-      if ((r.short || []).length) { x += `<div class="keep">${sub('Answer the following questions:')}`; r.short.forEach((q, i) => { x += `<div class="pi">${i + 1}. ${esc(q.q)}${ka ? `<div class="kline">${A(esc(q.a))}</div>` : '<div class="dots"></div>'}</div>`; }); x += '</div>'; }
-      if ((r.tf || []).length) x += `<div class="keep">${sub('Write (T) for true or (F) for false:')}${r.tf.map((t, i) => `<div class="pi">${i + 1}. ${esc(t.s)} &nbsp; (&nbsp;${ka ? A(t.ans ? 'T' : 'F') : '&nbsp;&nbsp;&nbsp;'}&nbsp;)</div>`).join('')}</div>`;
+      x += `<div class="s-sub" style="font-weight:600">Read the following text, and then answer the questions below:</div><div class="qtitle">${esc(r.title)}</div>${passageHTML(r)}</div>`; let n = 0;
+      (r.mcq || []).forEach((q) => { n++; x += `<div class="pi">${n}) ${esc(q.stem)}${mgOptTable(q, ka)}</div>`; });
+      (r.short || []).forEach((q) => { n++; x += `<div class="pi">${n}) ${esc(q.q)}${ka ? `<div class="kline">${A(esc(q.a))}</div>` : '<div class="dots"></div>'}</div>`; });
+      if ((r.tf || []).length) x += `<div class="keep"><div class="s-sub">${++n}) Put ( T ) for true or ( F ) for false sentences:</div>${r.tf.map((t, k) => `<div class="pi mgtf"><span>${k + 1}. ${esc(t.s)}</span><span class="br">[${ka ? A(t.ans ? 'T' : 'F') : '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'}]</span></div>`).join('')}</div>`;
       return x + '</div>';
     },
-    grammar() {
-      let x = `<div class="q"><div class="keep">${qh(0, MG_NAME.grammar, mk.grammar)}`; const gm = E.grammar.filter((y) => y.kind === 'mcq'); const gd = E.grammar.filter((y) => y.kind === 'do'); let sl = 0; const sub = (t) => `<div class="s-sub">${'ABCD'[sl++]}- ${t}</div>`;
-      const gi = (it, n) => `<div class="pi">${n + 1}. ${esc(it.stem)} (${it.options.map((o, j) => opt(it, j, esc(o))).join(' – ')})</div>`;
-      const di = (it, n) => `<div class="pi">${n + 1}. ${esc(it.sentence)} &nbsp; (${esc(it.instruction)})${ka ? `<div class="kline">${A(esc(it.answer))}</div>` : '<div class="dots"></div>'}</div>`;
-      if (gm.length) { x += sub('Choose the correct answer:') + gi(gm[0], 0) + '</div>'; gm.slice(1).forEach((it, n) => { x += gi(it, n + 1); }); } else x += '</div>';
-      if (gd.length) { x += `<div class="keep">${sub('Do as shown between brackets:')}${di(gd[0], 0)}</div>`; gd.slice(1).forEach((it, n) => { x += di(it, n + 1); }); }
+    grammar(i) {
+      let x = `<div class="q"><div class="keep">${qh('grammar', i, 'Grammar', mk.grammar)}`; const gm = E.grammar.filter((y) => y.kind === 'mcq'); const gd = E.grammar.filter((y) => y.kind === 'do'); let sn = 0;
+      const gi = (it, n) => `<div class="pi">${n + 1}) ${esc(it.stem)}${mgOptTable(it, ka)}</div>`;
+      const di = (it, n) => `<div class="pi">${n + 1}) ${esc(it.sentence)} &nbsp; <b>[${esc(it.instruction)}]</b>${ka ? `<div class="kline">${A(esc(it.answer))}</div>` : '<div class="dots"></div>'}</div>`;
+      if (gm.length) { x += sub(++sn, 'Circle the correct answers') + gi(gm[0], 0) + '</div>'; gm.slice(1).forEach((it, n) => { x += gi(it, n + 1); }); } else x += '</div>';
+      if (gd.length) { x += `<div class="keep">${sub(++sn, 'Do as shown between brackets')}${di(gd[0], 0)}</div>`; gd.slice(1).forEach((it, n) => { x += di(it, n + 1); }); }
       return x + '</div>';
     },
-    vocab() {
-      let x = `<div class="q"><div class="keep">${qh(0, MG_NAME.vocab, mk.vocab)}`; const V = E.vocab; let sl = 0;
-      let started = false; const blk = (t, body) => { const sh = `<div class="s-sub">${'ABCD'[sl++]}- ${t}</div>`; if (!started) { started = true; x += sh + body + '</div>'; } else x += `<div class="keep">${sh}${body}</div>`; };
+    vocab(i) {
+      let x = `<div class="q"><div class="keep">${qh('vocab', i, 'Vocabulary', mk.vocab)}`; const V = E.vocab; let sn = 0; let started = false;
+      const blk = (t, body) => { const sh = sub(++sn, t); if (!started) { started = true; x += sh + body + '</div>'; } else x += `<div class="keep">${sh}${body}</div>`; };
       for (const k of sp.vOrd) {
         const L2 = V.filter((y) => y.kind === k); if (!L2.length) continue;
-        if (k === 'mcq') blk('Choose the correct answer:', L2.map((it, n) => `<div class="pi">${n + 1}. ${esc(it.stem)} &nbsp; (${it.options.map((o, j) => opt(it, j, esc(o))).join(' – ')})</div>`).join(''));
-        else if (k === 'fill') blk('Fill in the blanks with a suitable word from the box:', `<div class="box">${E.fillBox.map((q) => esc(L2[q].options[L2[q].ans])).join(' &nbsp;–&nbsp; ')}</div>` + L2.map((it, n) => `<div class="pi">${n + 1}. ${esc(it.stem).replace(/_{2,}/, ka ? `<u>${A(esc(it.options[it.ans] || ''))}</u>` : '__________')}</div>`).join(''));
-        else if (k === 'match') blk('Match the word with its meaning:', `<div class="match">${L2.map((it, n) => { const src = E.matchOrder[n]; return `<div>${n + 1}. ${esc(it.word)}</div><div>(&nbsp;${ka ? A(String(src + 1)) : '&nbsp;&nbsp;&nbsp;'}&nbsp;) ${esc(L2[src].meaning)}</div>`; }).join('')}</div>`);
-        else if (k === 'picture') blk('Write the correct word under each picture:', `<div class="box">${E.picBox.map((q) => esc(L2[q].word)).join(' &nbsp;–&nbsp; ')}</div><div class="ppics">${L2.map((it) => `<div class="ppic"><div class="frame">${it.img ? `<img src="${it.img}" alt="">` : ''}</div>${ka ? `<div class="kline" style="text-align:center">${A(esc(it.word))}</div>` : '<div class="dots"></div>'}</div>`).join('')}</div>`);
-        else if (k === 'odd') blk('Circle the odd word:', L2.map((it, n) => `<div class="pi">${n + 1}. ${it.options.map((o, j) => opt(it, j, esc(o))).join(' – ')}</div>`).join(''));
-        else if (k === 'opp') blk('Write the opposite of each word:', L2.map((it, n) => `<div class="pi">${n + 1}. ${esc(it.word)} &nbsp;→&nbsp; ${ka ? A(esc(it.opposite)) : '……………………………'}</div>`).join(''));
+        if (k === 'mcq') blk('Circle the correct answers', L2.map((it, n) => `<div class="pi">${n + 1}) ${esc(it.stem)}${mgOptTable(it, ka)}</div>`).join(''));
+        else if (k === 'fill') blk('Fill the blanks with the correct words', `<div class="box mgbox">${E.fillBox.map((q) => esc(L2[q].options[L2[q].ans])).join(' &nbsp;–&nbsp; ')}</div>` + L2.map((it, n) => `<div class="pi">${n + 1}) ${esc(it.stem).replace(/_{2,}/, ka ? `<u>${A(esc(it.options[it.ans] || ''))}</u>` : '____________________')}</div>`).join(''));
+        else if (k === 'match') blk('Match word with its meaning', `<table class="at mgm"><tr><td class="mh">Word</td><td class="mh">Meaning</td></tr>${L2.map((it, n) => { const j = E.matchOrder.indexOf(n); return `<tr><td>${n + 1}. ${esc(it.word)} &nbsp; (&nbsp;${ka ? A('abcd'[j]) : '&nbsp;&nbsp;&nbsp;'}&nbsp;)</td><td>${'abcd'[n]}) ${esc(L2[E.matchOrder[n]].meaning)}</td></tr>`; }).join('')}</table>`);
+        else if (k === 'picture') blk('Write the correct word under each picture', `<div class="box mgbox">${E.picBox.map((q) => esc(L2[q].word)).join(' &nbsp;-&nbsp; ')}</div><div class="ppics">${L2.map((it) => `<div class="ppic"><div class="frame">${it.img ? `<img src="${it.img}" alt="">` : ''}</div>${ka ? `<div class="kline" style="text-align:center">${A(esc(it.word))}</div>` : '<div class="dots"></div>'}</div>`).join('')}</div>`);
+        else if (k === 'odd') blk('Circle the odd words', L2.map((it, n) => `<div class="pi">${'ab'[n] || n + 1}- ${it.options.map((o, j) => (it.ans === j ? A(esc(o)) : esc(o))).join(' – ')}</div>`).join(''));
+        else if (k === 'opp') blk('Give the antonyms for the words', L2.map((it, n) => `<div class="pi">${'ab'[n] || n + 1}- <b>${esc(it.word)}</b> # ${ka ? A(esc(it.opposite)) : '……………………………………'}</div>`).join(''));
       }
       if (!started) x += '</div>';
       return x + '</div>';
     },
   };
-  // رقم السؤال يُملأ بحسب الترتيب
-  sp.order.forEach((k, i) => { h += secs[k]().replace('Q0 /', `Q${i + 1} /`); });
-  if (!ka) h += endSig(m);
+  sp.order.forEach((k, i) => { h += secs[k](i); });
+  if (!ka) h += `<div class="mgend"><span>Finished &amp; Good Luck</span></div>` + endSig(m);
   return h;
 }
 
@@ -263,7 +267,7 @@ function mgDocx(D, ka) {
   const kids = []; const red = (t) => T(t, { red: true });
   const optRuns = (it, sep, pre = () => '') => it.options.flatMap((o, j) => [...(j ? [T(sep)] : []), ...(pre(j) ? [T(pre(j))] : []), ka && it.ans === j ? red(o) : T(o)]);
   const qh = (n, name, mark) => new D.Table({ ...fixedW([FULLW - 760, 760]), borders: noB, rows: [new D.TableRow({ cantSplit: true, children: [
-    TC([P([T(`Q${n} / ${name}`, { bold: true, size: 26 })], { keep: true, after: 0, border: { bottom: K.sb } })], { borders: { top: K.nb, left: K.nb, right: K.nb, bottom: K.nb } }), fracCell(mark)] })] });
+    TC([P([T(`${ROM[n - 1]}.  ${name}  `, { bold: true, size: 26 }), T(MG_MK_TXT[{ 'Reading Comprehension': 'reading', Vocabulary: 'vocab', Grammar: 'grammar', Composition: 'composition' }[name]] || '', { red: true, size: 22 })], { keep: true, after: 0, border: { bottom: K.sb } })], { borders: { top: K.nb, left: K.nb, right: K.nb, bottom: K.nb } }), fracCell(mark)] })] });
   const sub = (t) => P(t, { bold: true, before: 80, keep: true });
   const boxed = (children) => new D.Table({ ...fixedW([FULLW]), rows: [new D.TableRow({ cantSplit: true, children: [new D.TableCell({ children, width: { size: FULLW, type: D.WidthType.DXA } })] })] });
   const dots = (keep) => P('……………………………………………………………………………………………………', { after: 100, keep });
@@ -287,30 +291,30 @@ function mgDocx(D, ka) {
   if (coverAny() && !ka) { kids.length = 0; coverDocx(D, kids); }
   const secs = {
     composition(n) {
-      kids.push(qh(n, MG_NAME.composition, mk.composition)); const c = E.composition; if (!c) return;
-      kids.push(sub(`A- Guided writing (${mgMk(sp.cg)} marks):`)); kids.push(P(c.title, { bold: true, align: CTR, keep: true }));
+      kids.push(qh(n, 'Composition', mk.composition)); const c = E.composition; if (!c) return;
+      kids.push(sub(`A) GUIDED COMPOSITION (${mgMk(sp.cg)} Marks)`)); kids.push(P(c.title, { bold: true, align: CTR, keep: true }));
       if (c.mode === 'words') { kids.push(sub('Write a paragraph of 5–7 sentences using the following words:')); kids.push(boxed([P((c.words || []).join('  –  '), { align: CTR, after: 40, keep: true })])); }
       else { kids.push(sub(c.instructions || 'Write a paragraph answering the following questions:')); (c.questions || []).forEach((q, i) => kids.push(P(`${i + 1}. ${q}`, { indent: 300, keep: true }))); }
       if (ka) kids.push(P([red(c.model || '')], { keep: true })); else for (let i = 0; i < 6; i++) kids.push(dots(i < 5));
-      kids.push(sub(`B- Free writing (${mgMk(sp.comp - sp.cg)} marks): Choose ONE topic and write a paragraph of about 8–10 sentences.`));
+      kids.push(sub(`B) FREE COMPOSITION (${mgMk(sp.comp - sp.cg)} Marks): Choose ONE topic and write a paragraph about it of no less than (50) words.`));
       (c.free || []).forEach((t, i) => kids.push(P(`${i + 1}. ${t}`, { indent: 300, keep: true })));
       if (ka) kids.push(P([T('Marking: ideas & organization (2) · grammar & vocabulary (2) · spelling & punctuation (1) · relevance (1) — scaled to the section mark.', { red: true, size: 20 })])); else for (let i = 0; i < 8; i++) kids.push(dots(i < 7));
     },
     reading(n) {
-      kids.push(qh(n, MG_NAME.reading, mk.reading)); const r = E.reading; if (!r) return; let sl = 0; const sb = (t) => kids.push(sub(`${'ABCD'[sl++]}- ${t}`));
+      kids.push(qh(n, 'Reading Comprehension', mk.reading)); const r = E.reading; if (!r) return; let sl = 0; const sb = (t) => kids.push(sub(`${'ABCD'[sl++]}- ${t}`));
       kids.push(P(r.title, { bold: true, align: CTR, keep: true })); kids.push(boxed(docxPassageParas(D, K, r)));
       if ((r.mcq || []).length) { sb('Choose the correct answer:'); r.mcq.forEach((q, i) => { kids.push(P(`${i + 1}. ${q.stem}`, { keep: true })); kids.push(P(optRuns(q, '      ', (j) => `${L[j]}) `), { indent: 300 })); }); }
       if ((r.short || []).length) { sb('Answer the following questions:'); r.short.forEach((q, i) => { kids.push(P(`${i + 1}. ${q.q}`, { keep: true })); kids.push(ka ? P([red(q.a)], { after: 100, indent: 300 }) : dots(false)); }); }
       if ((r.tf || []).length) { sb('Write (T) for true or (F) for false:'); r.tf.forEach((t, i) => kids.push(P([T(`${i + 1}. ${t.s}   ( `), ka ? red(t.ans ? 'T' : 'F') : T('    '), T(' )')], { keep: i < r.tf.length - 1 }))); }
     },
     grammar(n) {
-      kids.push(qh(n, MG_NAME.grammar, mk.grammar)); let sl = 0; const sb = (t) => kids.push(sub(`${'ABCD'[sl++]}- ${t}`));
+      kids.push(qh(n, 'Grammar', mk.grammar)); let sl = 0; const sb = (t) => kids.push(sub(`${'ABCD'[sl++]}- ${t}`));
       const gm = E.grammar.filter((x) => x.kind === 'mcq'); const gd = E.grammar.filter((x) => x.kind === 'do');
       if (gm.length) { sb('Choose the correct answer:'); gm.forEach((it, i) => kids.push(P([T(`${i + 1}. ${it.stem}  (`), ...optRuns(it, ' – '), T(')')]))); }
       if (gd.length) { sb('Do as shown between brackets:'); gd.forEach((it, i) => { kids.push(P(`${i + 1}. ${it.sentence}     (${it.instruction})`, { keep: true })); kids.push(ka ? P([red(it.answer)], { after: 100 }) : dots(false)); }); }
     },
     vocab(n) {
-      kids.push(qh(n, MG_NAME.vocab, mk.vocab)); const V = E.vocab; let sl = 0; const sb = (t) => kids.push(sub(`${'ABCD'[sl++]}- ${t}`));
+      kids.push(qh(n, 'Vocabulary', mk.vocab)); const V = E.vocab; let sl = 0; const sb = (t) => kids.push(sub(`${'ABCD'[sl++]}- ${t}`));
       for (const k of sp.vOrd) {
         const L2 = V.filter((y) => y.kind === k); if (!L2.length) continue;
         if (k === 'mcq') { sb('Choose the correct answer:'); L2.forEach((it, i) => kids.push(P([T(`${i + 1}. ${it.stem}   (`), ...optRuns(it, ' – '), T(')')]))); }
@@ -319,7 +323,7 @@ function mgDocx(D, ka) {
           L2.forEach((it, i) => { const parts = String(it.stem).split(/_{2,}/); const runs = [T(`${i + 1}. `)]; parts.forEach((pt, j) => { runs.push(T(pt)); if (j < parts.length - 1) runs.push(ka ? red(it.options[it.ans] || '') : T('__________')); }); kids.push(P(runs)); });
         } else if (k === 'match') {
           sb('Match the word with its meaning:');
-          kids.push(new D.Table({ ...fixedW([FULLW / 2, FULLW / 2]), borders: noB, rows: Rows(L2.map((it, i) => (keep) => { const src = E.matchOrder[i]; return [TC(`${i + 1}. ${it.word}`, { keep }), TC([T('( '), ka ? red(String(src + 1)) : T('   '), T(` ) ${L2[src].meaning}`)], { keep })]; })) }));
+          kids.push(new D.Table({ ...fixedW([FULLW / 2, FULLW / 2]), borders: noB, rows: Rows(L2.map((it, i) => (keep) => { const j = E.matchOrder.indexOf(i); return [TC([T(`${i + 1}. ${it.word}   ( `), ka ? red('abcd'[j]) : T('   '), T(' )')], { keep }), TC(`${'abcd'[i]}) ${L2[E.matchOrder[i]].meaning}`, { keep })]; })) }));
         } else if (k === 'picture') {
           sb('Write the correct word under each picture:'); kids.push(boxed([P(E.picBox.map((q) => L2[q].word).join('  –  '), { align: CTR, after: 40, keep: true })]));
           const third = Math.floor(FULLW / 3);
