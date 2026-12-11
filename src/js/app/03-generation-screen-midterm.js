@@ -1,0 +1,268 @@
+// ===================== شاشة التوليد التفاعلية =====================
+const SECS = ['composition', 'reading', 'grammar', 'vocab', 'spelling'];
+const SEC_META = {
+  composition: ['التعبير', 'Composition · 8 درجات', 'fa-pen-nib'],
+  reading: ['القراءة', 'Reading · 9 درجات', 'fa-book-open'],
+  grammar: ['القواعد', 'Grammar · 9 درجات', 'fa-spell-check'],
+  vocab: ['المفردات', 'Vocabulary · 9 درجات', 'fa-language'],
+  spelling: ['الإملاء', 'Spelling · 5 درجات', 'fa-keyboard'],
+  pread: ['الأسئلة العامة والقراءة', 'General Questions + Reading · 14 درجة', 'fa-book-open'],
+  pcomp: ['التعبير الموجّه', 'Guided Composition · 7 درجات', 'fa-pen-nib'],
+  pgram: ['القواعد', 'Grammar · 7 درجات', 'fa-spell-check'],
+  pvoc: ['المفردات', 'Vocabulary · 7 درجات', 'fa-language'],
+  pspell: ['الإملاء', 'Orthography · 5 درجات', 'fa-keyboard'],
+  wsq: ['أسئلة المهارات', 'Worksheet · تُولَّد بالذكاء الاصطناعي', 'fa-wand-magic-sparkles'],
+  wsb: ['ترتيب ورقة العمل', 'الصور وجدول التقييم لكل مهارة', 'fa-table-list'],
+};
+// الاختبارات: A الدور الأول (أساسي) · B البديل للدور الأول · C الدور الثاني · D البديل للدور الثاني
+const FORM_LABEL = { A: 'اختبار الدور الأول', B: 'الاختبار البديل للدور الأول', C: 'اختبار الدور الثاني', D: 'الاختبار البديل للدور الثاني' };
+const FORM_SHORT = { A: 'الدور الأول', B: 'بديل الدور الأول', C: 'الدور الثاني', D: 'بديل الدور الثاني' };
+const FORM_EN = { A: 'First Round', B: 'First Round – Alternative', C: 'Second Round', D: 'Second Round – Alternative' };
+const FORM_FILE = { A: 'Round1', B: 'Round1_Alt', C: 'Round2', D: 'Round2_Alt' };
+const fLetter = (f) => (f && f.meta && f.meta.form) || 'A';
+const roundAr = (m) => (/[CD]/.test((m && m.form) || 'A') ? 'الدور الثاني' : 'الدور الأول');
+// ----- الاختبار الفتري: ٢٠ درجة، يُحدّد المعلم وحداته (الافتراضي: نصف الوحدات الأول للفتري الأول والثاني للفتري الثاني) -----
+const isWSG = (g) => g === 'wc1' || g === 'wc2';
+// أول وثاني ابتدائي (إنجليزي): «اختبار قصير» له خياران: اختبار أو ورقة عمل
+const wsgOf = (m) => !!m && m.subject === 'en' && isWSG(m.grade);
+// ورقة عمل لدرس/وحدة (الإنجليزي للمتوسط): منفصلة تماماً عن مسار الاختبارات؛ تُبنى عند التوليد فقط على قالب الاختبار الفتري بلا قراءة ولا تعبير
+const lwOf = (m) => !!m && m.subject === 'en' && /^sg/.test(m.grade || '') && m.lw === 'w';
+const wkOf = (m) => wsgOf(m) && (m.period === '1' || m.period === '2') && m.wk === 'w';
+// علوم + فتري: مفتاح «إضافة صور» الواحد يتحكم برسم «اكتب البيانات» وصور أسئلة الاختيار معاً
+const scPerOn = () => document.querySelector('#subj .on')?.dataset.v === 'sc' && !!(document.querySelector('#ptype .on')?.dataset.v || '') && !!document.getElementById('perPics');
+const perOf = (m) => (m && (m.period === '1' || m.period === '2') ? m.period : '');
+const arPrimNo10 = (m) => !!m && m.subject === 'ar' && /^p/.test(m.agrade || ''); // العربي للصفوف الأولية: قوالب ثابتة، فالفتري ٢٠ فقط
+const perTot = (m) => (perOf(m) ? (lwOf(m) && m.ep ? Math.max(1, (+m.ep.g || 0) + (+m.ep.v || 0) + (+m.ep.s || 0)) : m && +m.ptot === 10 && !arPrimNo10(m) ? 10 : 20) : 40);
+const perHalf = (m) => (perOf(m) && m && !lwOf(m) && perTot(m) === 10 ? (m.phalf === 'm' ? 'm' : 'q') : ''); // فتري ١٠ درجات: q = أسئلة أقل · m = نصف درجة لكل فقرة
+const perK = (m) => (perOf(m) ? perOf(m) + (perHalf(m) === 'q' ? 'q' : perHalf(m) === 'm' ? 'm' : '') : ''); // فتري + لاحقة ١٠ درجات
+const perKUI = () => { const v = document.querySelector('#ptype .on')?.dataset.v || ''; if (!v) return ''; const t = document.querySelector('#ptot .on')?.dataset.v === '10'; return v + (t ? (document.querySelector('#phalf .on')?.dataset.v === 'm' ? 'm' : 'q') : ''); };
+const perSfx = (per) => (/q$/.test(per) ? '10' : /m$/.test(per) ? '10m' : '');
+const fmtMk = (n) => (Number.isInteger(n) ? String(n) : String(n).replace('.', '٫'));
+// الإنجليزي الفتري: درجات الأقسام الأربعة (قراءة · قواعد · مفردات · إملاء) وعدد فقرات كل قسم
+const EPD = (h, g) => (g === 'wc1' || g === 'wc2' ? (h === 'q' ? { rm: 0, rt: 0, g: 3, v: 4, s: 3, wr: 1, wg: 1, wv: 1, ws: 1 } : h === 'm' ? { rm: 0, rt: 0, g: 6, v: 8, s: 6, wr: 0.5, wg: 0.5, wv: 0.5, ws: 0.5 } : { rm: 0, rt: 0, g: 6, v: 8, s: 6, wr: 1, wg: 1, wv: 1, ws: 1 }) : h === 'q' ? { rm: 2, rt: 1, g: 2, v: 3, s: 2, wr: 1, wg: 1, wv: 1, ws: 1 } : h === 'm' ? { rm: 3, rt: 2, g: 5, v: 5, s: 5, wr: 0.5, wg: 0.5, wv: 0.5, ws: 0.5 } : { rm: 3, rt: 2, g: 5, v: 5, s: 5, wr: 1, wg: 1, wv: 1, ws: 1 });
+// الإنجليزي الفتري: عدد فقرات كل قسم ودرجة الفقرة (يعدّلها المعلم) → درجات الأقسام الأربعة (قراءة · قواعد · مفردات · إملاء)؛ القسم الذي عدده صفر يُحذف
+const enPer = (m) => { const e = { ...EPD(perHalf(m), m && m.grade), ...((m && m.ep) || {}) }; const rm = Math.max(0, +e.rm || 0); const rt = rm ? Math.max(0, +e.rt || 0) : 0; const g = Math.max(0, +e.g || 0); const v = Math.max(0, +e.v || 0); const s0 = Math.max(0, +e.s || 0);
+  const w = (x) => ([0.5, 1, 2].includes(+x) ? +x : 1); const mk = [(rm + rt) * w(e.wr), g * w(e.wg), v * w(e.wv), s0 * w(e.ws)];
+  return { mk, mcq: rm, tf: rt, g, v, s: s0, pres: [rm > 0, g > 0, v > 0, s0 > 0], e: { rm, rt, g, v, s: s0, wr: w(e.wr), wg: w(e.wg), wv: w(e.wv), ws: w(e.ws) } }; };
+const enPerSum = (m) => enPer(m).mk.reduce((a, x) => a + x, 0);
+const EN_PK = (m) => enPer(m).mk.filter((x, i) => enPer(m).pres[i]).map(String);
+const EPS = {}; const epGr = () => { const e = document.getElementById('grade'); return e ? e.value : ''; }; const epK = () => perKUI() + (epGr() === 'wc1' || epGr() === 'wc2' ? 'w' : '');
+const EPcur = () => { const k = epK(); const h = k.replace(/^\d/, '').replace('w', ''); return (EPS[k] = EPS[k] || { ...EPD(h === 'q' ? 'q' : h === 'm' ? 'm' : '', epGr()) }); };
+const perName = (m) => (perOf(m) === '2' ? 'الفترة الثانية' : 'الفترة الأولى');
+const lwUnits = (m) => { const us = (m.units || []).slice().sort((a, b) => a - b); return us.length ? ' – Unit' + (us.length > 1 ? 's ' : ' ') + us.join(', ') : ''; };
+const perEn = (m) => (lwOf(m) ? 'Worksheet' + lwUnits(m) : perOf(m) === '2' ? 'Second Period Exam' : 'First Period Exam');
+const perTimeAr = (m) => (hasAr(m.time) && !/^\s*(ساعتان|ساعة ونصف)/.test(m.time) ? m.time : 'ساعة واحدة');
+// يحدد نصف الوحدات (حسب الحصص إن وُجدت) في قائمة مربعات الاختيار
+function perApply(boxId, w) {
+  const per = perOf(prefs()); const all = [...document.querySelectorAll(`#${boxId} input`)]; if (!per || all.length < 2) return;
+  const ws = all.map((_, i) => Math.max(0.0001, +(w && w[i]) || 1)); const tot = ws.reduce((a, x) => a + x, 0); let acc = 0; const half = [];
+  ws.forEach((x) => { half.push(acc + x / 2 <= tot / 2); acc += x; });
+  if (!half.some(Boolean)) half[0] = true; if (half.every(Boolean)) half[half.length - 1] = false;
+  all.forEach((x, i) => { x.checked = per === '1' ? half[i] : !half[i]; });
+}
+function perStuHTML(m) {
+  const prim = /^[pg]/.test(String(m.sgrade || m.mgrade || m.agrade || m.grade || ''));
+  return `<table class="mh mn pn"><tr><td style="width:15%;white-space:nowrap">اسم الطالب :</td><td style="width:33%"></td>${prim ? '<td style="width:9%;white-space:nowrap">الفصل :</td><td style="width:9%"></td>' : '<td style="width:15%;white-space:nowrap">رقم الجلوس :</td><td style="width:9%"></td>'}<td class="pgc" style="width:19%;white-space:nowrap">الدرجة &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; من ${ARD(perTot(m))}</td></tr></table>`;
+}
+function perUI() {
+  { // أول وثاني ابتدائي: الفتري يصير «اختبار قصير» (بلا فتري ثاني) وله خيار اختبار/ورقة عمل
+    const pf0 = prefs(); const wsg = wsgOf(pf0); const b1 = document.querySelector('#ptype [data-v="1"]'); const b2 = document.querySelector('#ptype [data-v="2"]');
+    if (b1) b1.textContent = wsg ? 'اختبار قصير' : 'فتري أول'; if (b2) b2.hidden = wsg;
+    if (wsg && pf0.period === '2') { document.querySelectorAll('#ptype button').forEach((x) => x.classList.toggle('on', x.dataset.v === '1')); savePrefs(); }
+    $('pkindBox').hidden = !(wsg && perOf(prefs()));
+    { const pr = perOf(prefs()); const sc = pf0.subject === 'sc'; $('perPicsBox').hidden = !(pr && ((pf0.subject === 'en' && !wsg) || sc));
+      ['sdiag', 'spic'].forEach((id) => { const l = $(id) && $(id).closest('label'); if (l) l.style.display = sc && pr ? 'none' : ''; }); }
+  }
+  { const pl = prefs(); const can = pl.subject === 'en' && /^sg/.test(pl.grade || ''); const on = can && pl.lw === 'w'; $('lwBox').hidden = !can; $('lwOpts').hidden = !on; $('ptypeWrap').hidden = on;
+    if (on) { const t = (+pl.lwg || 0) + (+pl.lwv || 0) + (+pl.lws || 0); $('lwTot').textContent = `المجموع: ${ARD(t)} درجة (درجة لكل سؤال).`; }
+    if (on) { $('tmplWrap').hidden = true; $('gcountBox').hidden = true; $('cmodeBox').hidden = true; } }
+  const per = perOf(prefs()); const h = $('ptypeHint'); if (!h) return;
+  { const pf = prefs(); const no10 = arPrimNo10(pf); const wkp = wkOf(pf); $('ptotBox').hidden = !per || no10 || wkp; $('phalfBox').hidden = !(per && perTot(pf) === 10) || wkp; const sj = pf.subject;
+    const ex = { en: 'القراءة ٣ · القواعد ٢ · المفردات ٣ · الإملاء ٢', math: 'عدد الفقرات يُقسَّم على النصف وتبقى الدرجات صحيحة', sc: 'عدد الفقرات يُقسَّم على النصف وتبقى الدرجات صحيحة', ar: 'تبقى المهارات وتقل الفقرات' }[sj] || '';
+    $('phalfHint').textContent = perHalf(pf) === 'm' ? 'الأسئلة نفسها كاملة، ودرجة كل فقرة نصف درجة (٠٫٥) فيصير المجموع ١٠.' : 'نصف عدد الأسئلة: ' + ex + '.'; }
+  { const t = $('time'); const sj = prefs().subject; if (t && sj === 'en') { const v = t.value.trim(); if (per && /^1\.5 hours/i.test(v)) t.value = '45 minutes'; else if (!per && v === '45 minutes') t.value = '1.5 hours'; savePrefs(); const w = $('tmplWrap'); if (w) w.hidden = !!per; if (per) { $('gcountBox').hidden = true; $('cmodeBox').hidden = true; } else tmplUI(); } }
+  { const t = $('time'); const sj = prefs().subject; if (t && sj !== 'en') { const v = t.value.trim(); if (per && /^(ساعتان|1\.5 hours)/.test(v)) t.value = 'ساعة واحدة'; else if (!per && v === 'ساعة واحدة') t.value = sj === 'math' ? 'ساعتان ونصف' : 'ساعتان'; savePrefs(); } }
+  h.hidden = !per; h.textContent = per && wkOf(prefs()) ? 'ورقة عمل تركّز على المهارة فقط: أسئلة بسيطة جداً تُولَّد بالذكاء الاصطناعي لكل وحدة مختارة، بلا جدول مواصفات ولا توزيع للمنهج، ولكل مهارة جدول تقييم.' : per ? `الاختبار القصير من ${ARD(perTot(prefs()))} درجة، وحدّدنا لك ${per === '1' ? 'النصف الأول' : 'النصف الثاني'} من الوحدات اقتراحاً فقط — عدّلها حسب ما درّسته فعلاً.` : '';
+  const mh = document.querySelector('#mchsWrap .hint'); if (mh) { if (!mh.dataset.o) mh.dataset.o = mh.textContent; mh.textContent = per ? mh.dataset.o.replace('الأربعون', perTot(prefs()) === 10 ? 'العشرة' : 'العشرون') : mh.dataset.o; }
+  { const am = $('amodel'); if (am) { am.style.display = per ? 'none' : ''; const l = am.previousElementSibling; if (l && l.classList.contains('lbl2')) l.style.display = per ? 'none' : ''; } }
+  { const fc = $('formsCard'); if (fc) { fc.style.display = per ? 'none' : ''; if (per) ['fB', 'fC', 'fD'].forEach((id) => { if ($(id)) $(id).checked = false; }); } }
+  const hide = !!per; ['stmpl', 'stfBox'].forEach((id) => { const e = $(id); if (e) { e.style.display = hide ? 'none' : ''; const l = e.previousElementSibling; if (id === 'stmpl' && l && l.classList.contains('lbl2')) l.style.display = hide ? 'none' : ''; } });
+}
+const isAltM = (m) => /[BD]/.test((m && m.form) || 'A');
+const showForm = (m) => FORMS.length > 1 || ((m && m.form) || 'A') !== 'A';
+const sortForms = () => FORMS.sort((a, b) => 'ABCD'.indexOf(fLetter(a)) - 'ABCD'.indexOf(fLetter(b)));
+const FORM_NAME = ['A', 'B', 'C', 'D'].map((l) => FORM_LABEL[l]);
+const SM = (k) => SEC_META[k] || MSEC_META[k];
+const GV_TIPS = [
+  'تُوزَّع الأسئلة على كل الوحدات المختارة حتى يشمل الاختبار المنهج كاملاً.',
+  'بعد الانتهاء يمكنك تعديل أي سؤال بالكتابة عليه مباشرة، أو إعادة توليده وحده.',
+  'نموذج الإجابة يُنشأ تلقائياً: الورقة كاملة والإجابات بالأحمر.',
+  'صور أسئلة المفردات تُختار تلقائياً من مكتبة الصور المدمجة.',
+  'الاختبار البديل يستخدم كلمات ونصوصاً وأسئلة مختلفة تماماً عن الأساسي.',
+  'لا ينقسم أي سؤال بين صفحتين في PDF وWord، ويُنقل كاملاً للصفحة التالية.',
+];
+const WS_TIPS = ['ورقة العمل تركّز على مهارة واحدة أو أكثر في كل وحدة، بأسئلة بسيطة جداً تناسب الصف الأول.', 'لكل مهارة جدول تقييم (غير مجتاز · متمكن · متقدم · متفوق) يعبّئه المعلم.', 'بعد الانتهاء يمكنك حذف مهارة أو إضافتها أو إعادة توليدها.', 'ورقة العمل لا تتقيّد بجدول المواصفات ولا بتوزيع المنهج.'];
+const GV = { groups: [], st: [], t0: [], start: 0, timer: null, tick: 0, tipI: 0 };
+function genSub(p, units) {
+  const us = units.map((u) => u.u);
+  return `${C[p.grade].name} · الفصل ${p.term === '2' ? 'الثاني' : 'الأول'} · ${units.length} وحدات (${us[0]}–${us[us.length - 1]}) · ${p.tmpl === 'per' ? (lwOf(p) ? 'ورقة عمل (' + ARD(perTot(p)) + ' درجة)' : 'اختبار ' + perName(p) + ' (٢٠ درجة)') : p.tmpl === 'auto' ? 'قالب التصحيح الآلي' : p.tmpl === 'pA' ? 'نموذج ١ الابتدائي' : p.tmpl === 'pB' ? 'نموذج ٢ الابتدائي' : p.tmpl === 'pC' ? 'نموذج الثالث والرابع' : p.tmpl === 'pW' ? 'ورقة عمل' : 'قالب الوزارة'}`;
+}
+function gvOpen(labels, sub, secs) {
+  GV.secs = secs || SECS; GV.groups = labels; GV.st = labels.map(() => null); GV.t0 = labels.map(() => 0); GV.start = Date.now(); GV.tick = 0;
+  $('gvRun').hidden = false; $('gvDone').hidden = true;
+  $('gvTitle').textContent = labels.length > 1 ? 'نُعدّ الاختبارين' : 'نُعدّ ' + (labels[0] ? labels[0] : 'اختبارك');
+  $('gvSub').textContent = sub || '';
+  $('gvSteps').innerHTML = labels.map((lb, gi) => `<div class="gv-grp">${lb ? `<div class="gv-gt">${lb}</div>` : ''}<div class="gv-list">${GV.secs.map((k, n) => `<div class="gv-r wait" id="gvr-${gi}-${k}"><span class="si">${'١٢٣٤٥'[n]}</span><span class="nm"><b>${SM(k)[0]}</b><small>${SM(k)[1]}</small></span><span class="stt"><svg viewBox="0 0 28 24"><path d="M4 13 C 7 15, 9 17, 11 21 C 15 13, 20 7, 25 3"/></svg></span></div>`).join('')}</div></div>`).join('');
+  GV.ws = GV.ws && labels.length === 1 && (secs || []).includes('wsq'); GV.tipI = Math.floor(Math.random() * (GV.ws ? WS_TIPS : GV_TIPS).length); gvTip();
+  $('gv').hidden = false; document.body.style.overflow = 'hidden'; navSync();
+  clearInterval(GV.timer); GV.timer = setInterval(gvTick, 250); gvTick();
+}
+function gvProg(gi, st) {
+  if (!GV.st[gi]) GV.t0[gi] = Date.now();
+  GV.st[gi] = { ...st };
+  for (const k of GV.secs) {
+    const r = $(`gvr-${gi}-${k}`); if (!r) continue;
+    const s = st[k]; const cls = s === 'ok' ? 'ok' : s === 'err' ? 'err' : 'run';
+    if (!r.classList.contains(cls)) {
+      r.className = 'gv-r ' + cls;
+      if (cls === 'err') r.querySelector('small').textContent = 'تعذّر — أعد توليده من التحرير';
+    }
+    if (s === 'rev') r.querySelector('small').textContent = k === 'review' ? 'يحلّ كل فقرة من جديد ويتحقق من إجابتها…' : 'مراجعة ثانية: مطابقة القواعد للمنهج…';
+  }
+  gvTick();
+}
+function gvFrac() {
+  let s = 0; let n = 0;
+  GV.groups.forEach((_, gi) => {
+    const st = GV.st[gi];
+    for (const k of GV.secs) {
+      n++; if (!st) continue;
+      if (st[k] === 'ok' || st[k] === 'err') s += 1; else if (st[k] === 'rev') s += 0.9; else s += 0.9 * (1 - Math.exp(-(Date.now() - GV.t0[gi]) / 13000));
+    }
+  });
+  return n ? Math.min(s / n, 0.99) : 0;
+}
+function gvTip() { const t = $('gvTip'); t.style.opacity = 0; setTimeout(() => { t.innerHTML = `<i class="fas fa-lightbulb"></i><span>${(GV.ws ? WS_TIPS : GV_TIPS)[GV.tipI % (GV.ws ? WS_TIPS : GV_TIPS).length]}</span>`; t.style.opacity = 1; }, 250); GV.tipI++; }
+function gvSetPct(f) {
+  const pct = Math.round(f * 100);
+  $('gvFill').style.width = pct + '%'; $('gvPct').textContent = pct + '%';
+  for (let i = 0; i < 7; i++) { const l = $('wl' + i); if (l) l.style.width = Math.round(Math.max(0, Math.min(1, f * 7 - i)) * 100) + '%'; }
+}
+function gvTick() {
+  gvSetPct(gvFrac());
+  const sec = Math.floor((Date.now() - GV.start) / 1000);
+  $('gvTime').textContent = sec < 60 ? `${sec} ث` : `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} د`;
+  let done = 0; let tot = 0; GV.st.forEach((st) => { for (const k of GV.secs) { tot++; if (st && (st[k] === 'ok' || st[k] === 'err')) done++; } });
+  if (!GV.st.some(Boolean)) tot = GV.groups.length * GV.secs.length;
+  $('gvState').textContent = `اكتمل ${done} من ${tot} أقسام`;
+  if (++GV.tick % 22 === 0) gvTip();
+}
+function examItems(f) {
+  if (isArF(f)) return arItems(f).length;
+  if (isScF(f)) return scItems(f).length;
+  if (isMathF(f)) return f.mcq.length + f.tf.length + f.essay.length + (f.mt || []).length;
+  return (f.grammar || []).length + (f.vocab || []).length + (f.spelling || []).length + (f.reading ? f.reading.mcq.length + f.reading.tf.length : 0) + (f.composition ? 1 : 0) + (f.prim ? f.prim.qa.length + f.prim.ps.length + f.prim.pf.length + f.prim.opp.length + (f.prim.text ? f.prim.text.mcq.length : 0) : 0);
+}
+function gvFinish() {
+  const fails = []; GV.st.forEach((st, gi) => { for (const k of GV.secs) if (st && st[k] === 'err') fails.push(SM(k)[0] + (GV.groups.length > 1 ? ` (${GV.groups[gi]})` : '')); });
+  clearInterval(GV.timer); gvSetPct(1);
+  $('gvState').textContent = 'اكتمل';
+  const empty = (f) => !f || (isWSF(f) ? !(f.ws && f.ws.units.some((u) => u.blocks.length)) : isScF(f) ? !scItems(f).some((x) => scText(x)) : isArF(f) ? !arItems(f).some((x) => x.stem || x.s || x.text) : isMathF(f) ? !f.mcq.length && !f.tf.length && !f.essay.length : !f.grammar.length && !f.vocab.length && !f.spelling.length && !f.reading && !f.composition);
+  const groupsForms = (GV.letters && GV.letters.length ? GV.letters : [fLetter(EXAM)]).map((l) => FORMS.find((f) => fLetter(f) === l)).filter(Boolean);
+  const bad = groupsForms.every(empty);
+  setTimeout(() => {
+    $('gvRun').hidden = true; const d = $('gvDone'); d.hidden = false; d.classList.toggle('bad', bad);
+    logGen(groupsForms[0] || EXAM, groupsForms.length, bad);
+    const m = (groupsForms[0] || EXAM).meta;
+    if (bad) {
+      $('gvDoneT').textContent = GV.ws ? 'تعذّر إعداد ورقة العمل' : 'تعذّر إعداد الاختبار';
+      $('gvDoneSub').textContent = 'لم يكتمل الإعداد هذه المرة. قد تكون خدمة الذكاء الاصطناعي مزدحمة أو بلغت حدّ الاستخدام، أو الاتصال ضعيف. انتظر قليلاً ثم حاول مرة أخرى.';
+      $('gvWarn').hidden = true;
+      $('gvEdit').innerHTML = '<i class="fas fa-arrow-right"></i> العودة للإعداد';
+    } else {
+      $('gvEdit').innerHTML = '<i class="fas fa-pen-to-square"></i> مراجعة وتحرير';
+      $('gvDoneT').textContent = isWSF(groupsForms[0]) ? 'ورقة العمل جاهزة' : groupsForms.length > 2 ? `الاختبارات جاهزة (${groupsForms.length})` : groupsForms.length > 1 ? 'الاختباران جاهزان' : GV.groups[0] ? GV.groups[0] + ' جاهز' : 'اختبارك جاهز';
+      const f0 = groupsForms[0]; const mth = isMathF(f0); const arf = isArF(f0); const scf = isScF(f0);
+      const units = scf ? scSpecOf(m).chapters.filter((c) => m.chs.includes(c.n)) : arf ? Object.keys((aspecOf(m) || { comps: {} }).comps) : mth ? MATH_SPECS[mspecKey(m)].chapters.filter((c) => m.chs.includes(c.n)) : C[m.grade].units.filter((u) => m.units.includes(u.u));
+      $('gvDoneSub').textContent = (groupsForms.length > 1 ? groupsForms.map((f) => FORM_SHORT[fLetter(f)]).join(' + ') + ' · ' : '') + (scf ? scSub(m, units) : arf ? arSub(m) : mth ? mathSub(m, units) : genSub(m, units));
+      const nWarn = mth ? groupsForms.reduce((a, f) => a + (isScF(f) ? scItems(f) : isArF(f) ? arItems(f) : [...f.mcq, ...f.tf, ...f.essay, ...(f.mt || [])]).filter((x) => x.warn).length, 0) : 0;
+      void nWarn; // الفقرات النادرة التي لم تُحسم تبقى عليها علامة في صفحة التحرير فقط
+      const wsf = isWSF(f0);
+      $('gvStats').innerHTML = (wsf ? [[f0.ws.units.length, 'ورقة'], [f0.ws.units.reduce((a, u) => a + u.blocks.length, 0), 'مهارة'], ['✓', 'نموذج الإجابة']] : [[perTot(m), 'درجة'], [examItems(f0), 'فقرة'], [units.length, arf ? 'مكوّنات' : mth ? 'فصول' : 'وحدات'], ['✓', mth ? 'الإجابة والمرجعية' : 'نموذج الإجابة']])
+        .map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
+      $('gvWarn').hidden = !fails.length;
+      if (fails.length) $('gvWarn').innerHTML = `<i class="fas fa-triangle-exclamation"></i> ${mth && !GV.st.some((st) => st && GV.secs.some((k) => st[k] === 'err')) ? '' : 'لم يُولَّد: '}${fails.map(esc).join('، ')}. ${mth ? 'راجعها أو أعد توليدها من زر «↻» في صفحة التحرير.' : 'أعد إعداده من زر «↻ القسم» في صفحة التحرير.'}`;
+    }
+    $('gvKey').checked = $('withKey').checked;
+  }, 450);
+}
+// سجل استخدام لصاحب المنصة (يُقرأ من صفحة المدير فقط): إعدادات التوليد دون نصوص الأسئلة
+function logGen(f0, nForms, bad) {
+  try {
+    const m = (f0 && f0.meta) || {}; const sj = m.subject || 'en';
+    const grade = sj === 'math' ? m.mgrade : sj === 'ar' ? m.agrade : sj === 'sc' ? m.sgrade : m.grade;
+    const type = isWSF(f0) ? 'worksheet' : lwOf(m) ? 'lesson_worksheet' : perOf(m) ? 'short' : 'final';
+    const units = m.units || m.chs || null;
+    const row = { subject: sj, grade: grade || null, term: String(m.term || ''), doc_type: type, template: String(m.tmpl || m.mtmpl || m.stmpl || m.amodel || ''), units: units && units.length ? units : null, forms: nForms || 1, items: bad ? 0 : examItems(f0), ok: !bad, ms: Math.max(0, Date.now() - GV.start), detail: { period: m.period || '', pages: PGN || 0 } };
+    sb.from('exam_gen_log').insert(row).then(() => {}, () => {});
+  } catch (e) {}
+}
+function gvClose() { $('gv').hidden = true; document.body.style.overflow = ''; navSync(); }
+function gvInit() {
+  $('gvX').onclick = $('gvEdit').onclick = () => { gvClose(); if ($('gvDone').classList.contains('bad')) showStep(1); };
+  $('gvPreview').onclick = () => { gvClose(); openPreview(); };
+  $('gvPdf').onclick = () => { gvClose(); exportPDF(); };
+  $('gvDoc').onclick = () => { gvClose(); exportDOCX(); };
+  $('gvCopy').onclick = () => { gvClose(); copyExam(); };
+  $('gvRetry').onclick = () => { gvClose(); showStep(1); generate(); };
+  $('gvKey').onchange = () => { $('withKey').checked = $('pvKey').checked = $('gvKey').checked; };
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('gv').hidden && !$('gvDone').hidden) gvClose(); });
+}
+function setSteps(n) {
+  [1, 2, 3].forEach((i) => { $('st' + i).classList.toggle('on', i === n); $('st' + i).classList.toggle('done', i < n); });
+  $('ln1').classList.toggle('done', n > 1); $('ln2').classList.toggle('done', n > 2);
+}
+
+// ===================== المراحل =====================
+// زر «رجوع» في المتصفح (سفاري وغيره): يرجع خطوة داخل محك (معاينة ← تحرير ← إعدادات) ولا يقفز إلى إنجاز إلا من الشاشة الأولى
+let NAVLAST = 0; let NAVON = false; let NAVPOP = false; let NAVBUSY = false; let NAVT = 0;
+const navDepth = () => (($('editor') && !$('editor').hidden) ? 1 : 0) + (($('gv') && !$('gv').hidden) ? 1 : 0) + ($('pv') && $('pv').classList.contains('open') ? 1 : 0);
+const navCur = () => (history.state && history.state.d) || 0;
+function navSync() {
+  if (!NAVON || NAVPOP) return; clearTimeout(NAVT);
+  NAVT = setTimeout(() => { // يُجمَّع في دورة واحدة فلا يتعارض إغلاق شاشة مع فتح أخرى
+    if (!NAVON || NAVPOP || NAVBUSY) return; const d = navDepth(); let c = navCur();
+    try { if (d > c) { while (c < d) { c += 1; history.pushState({ d: c }, ''); } } else if (d < c) { NAVBUSY = true; history.go(d - c); setTimeout(() => { NAVBUSY = false; }, 600); } } catch (e) { NAVON = false; }
+  }, 0);
+}
+function navInit() {
+  try {
+    history.replaceState({ r: 1 }, ''); history.pushState({ d: 0 }, ''); NAVON = true;
+    window.addEventListener('popstate', (e) => {
+      if (!NAVON) return; if (NAVBUSY) { NAVBUSY = false; return; }
+      const st = e.state;
+      if (st && st.r) { // وصلنا إلى بداية محك: الخروج إلى إنجاز
+        // رجوعان متتاليان خلال ٣ ثوانٍ يخرجان إلى إنجاز؛ الرجوع الواحد لا يُخرج المستخدم بالخطأ
+        if (Date.now() - NAVLAST < 3000) { NAVON = false; history.back(); } else { NAVLAST = Date.now(); history.pushState({ d: 0 }, ''); toast('اضغط «رجوع» مرة أخرى للخروج' + (EXAM ? ' (مسوّدتك محفوظة)' : ''), 3000); }
+        return;
+      }
+      const t = (st && st.d) || 0; NAVPOP = true;
+      try {
+        while (navDepth() > t) {
+          if ($('pv').classList.contains('open')) closePreview();
+          else if (!$('gv').hidden) { if ($('gvDone').hidden) break; gvClose(); }
+          else if (!$('editor').hidden) showStep(1);
+          else break;
+        }
+      } finally { NAVPOP = false; }
+      for (let c = t + 1; c <= navDepth(); c++) history.pushState({ d: c }, ''); // شاشة لا تُغلق (التوليد جارٍ): نعيد الرجوع لها
+    });
+  } catch (e) { NAVON = false; }
+}
+function showStep(n) {
+  $('setup').hidden = n !== 1; $('editor').hidden = n !== 2;
+  setSteps(n);
+  $('backEdit').hidden = !(n === 1 && EXAM);
+  window.scrollTo(0, 0); navSync();
+}
+

@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مِحَكّ — منشئ الاختبارات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script async src="pics-en2.js"></script>
+<script async src="pics-sc2.js"></script>
+<script async src="pics-sc-bw.js"></script>
+<script>/*@@include js/boot.js@@*/</script>
+<style>/*@@include css/main.css@@*/</style>
+</head>
+<body>
+<header class="appbar"><div class="appbar-in">
+  <div class="brand"><span class="stamp" aria-hidden="true">م</span><b>مِحَكّ</b></div>
+  <a class="back" id="backEnj" href="./?home" hidden><i class="fas fa-arrow-right"></i><span>الرئيسية</span></a>
+  <button class="back" id="fbOpen" type="button" hidden style="background:none;cursor:pointer;font:inherit"><i class="fas fa-star"></i><span>رأيك</span></button>
+  <button class="back" id="admOpen" type="button" hidden style="background:none;cursor:pointer;font:inherit"><i class="fas fa-key"></i><span>رمز استعادة</span></button>
+  <button class="back" id="signOut" type="button" hidden style="background:none;cursor:pointer;font:inherit"><i class="fas fa-right-from-bracket"></i><span>خروج</span></button>
+</div></header>
+<div class="wrap">
+  <div id="maint" role="alertdialog" aria-labelledby="maintT" aria-modal="true">
+    <div class="mh"><span class="seal" aria-hidden="true">م</span><span>مِحَكّ</span></div>
+    <main><section class="mc">
+      <div class="seal hs" aria-hidden="true">م</div>
+      <p class="ey">مِحَكّ — منشئ الاختبارات</p>
+      <h2 id="maintT">نعود إليكم قريبًا</h2>
+      <p class="msg">تشهد أداة مِحَكّ إقبالًا كبيرًا من المعلمين هذه الأيام، وبسبب هذا الضغط قد تتعذّر خدمتك الآن.<br>نعمل على استيعاب الإقبال، وستعود الأداة للعمل بإذن الله في أقرب وقت. نعتذر عن هذا التوقف المؤقت.</p>
+      <div class="st"><span class="dot"></span><span>الخدمة متوقفة مؤقتًا بسبب الإقبال الكبير</span></div>
+      <p class="sub">نتحقّق تلقائيًا من عودة الخدمة</p>
+      <div class="dv"></div>
+      <p class="th">شكرًا لثقتكم وصبركم وتفهّمكم.</p>
+      <button type="button" id="maintRetry">إعادة المحاولة</button>
+    </section></main>
+    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">build 2026-12-10.12</span></footer>
+  </div>
+  <div id="gate" class="card gate">جارٍ التحقق من تسجيل الدخول…</div>
+  <div id="auth" class="card auth" hidden>
+    <div class="auth-h"><span class="stamp" aria-hidden="true">م</span><div><b>مِحَكّ — منشئ الاختبارات</b><small>ادخل بحسابك أو أنشئ حساباً جديداً.</small></div></div>
+    <div class="seg" id="authTabs"><button type="button" data-v="login" class="on">تسجيل الدخول</button><button type="button" data-v="signup">إنشاء حساب</button></div>
+    <form id="loginF" autocomplete="on">
+      <label class="f">البريد الإلكتروني أو اسم المستخدم<input type="text" id="aId" autocomplete="username" dir="auto" required></label>
+      <label class="f">كلمة المرور<span class="pw"><input type="password" id="aPw" autocomplete="current-password" required><button type="button" class="eye" data-eye="aPw" aria-label="إظهار كلمة المرور"><i class="fas fa-eye"></i></button></span></label>
+      <button class="btn" type="submit" id="aGo" style="width:100%">دخول</button>
+      <button class="linkbtn" type="button" id="aForgot">نسيت كلمة المرور؟</button>
+    </form>
+    <form id="signupF" hidden autocomplete="on">
+      <label class="f">البريد الإلكتروني<input type="email" id="sEmail" autocomplete="email" dir="ltr" required></label>
+      <label class="f">اسم المستخدم<input type="text" id="sUser" autocomplete="username" dir="auto" required></label>
+      <label class="f">كلمة المرور (٦ أحرف على الأقل)<span class="pw"><input type="password" id="sPw" autocomplete="new-password" minlength="6" required><button type="button" class="eye" data-eye="sPw" aria-label="إظهار كلمة المرور"><i class="fas fa-eye"></i></button></span></label>
+      <button class="btn" type="submit" id="sGo" style="width:100%">إنشاء الحساب</button>
+    </form>
+    <form id="resetF" hidden autocomplete="off">
+      <div style="font-weight:800;margin-bottom:4px">استعادة كلمة المرور</div>
+      <small class="muted" style="display:block;margin-bottom:8px;line-height:1.7">اطلب «رمز الاستعادة» من مدير الأداة (ست خانات، صالح ١٥ دقيقة)، ثم أدخله هنا مع كلمة مرورك الجديدة.</small>
+      <label class="f">البريد الإلكتروني أو اسم المستخدم<input type="text" id="rId" dir="auto" required></label>
+      <label class="f">رمز الاستعادة<input type="text" id="rCode" inputmode="numeric" maxlength="6" dir="ltr" autocomplete="one-time-code" required></label>
+      <label class="f">كلمة المرور الجديدة (٦ أحرف على الأقل)<span class="pw"><input type="password" id="rPw" minlength="6" autocomplete="new-password" required><button type="button" class="eye" data-eye="rPw" aria-label="إظهار كلمة المرور"><i class="fas fa-eye"></i></button></span></label>
+      <button class="btn" type="submit" id="rGo" style="width:100%">تعيين كلمة المرور</button>
+      <button class="linkbtn" type="button" id="rBack">رجوع لتسجيل الدخول</button>
+    </form>
+    <div class="or"><span>أو</span></div>
+    <button class="btn sec" type="button" id="aGoogle" style="width:100%"><i class="fab fa-google"></i> الدخول بحساب Google</button>
+    <div class="amsg" id="aMsg" role="status"></div>
+  </div>
+
+  <div id="app" hidden>
+    <nav class="stepper" aria-label="المراحل">
+      <div class="stp on" id="st1"><i><span>1</span></i><span>الإعداد</span></div><div class="ln" id="ln1"></div>
+      <div class="stp" id="st2"><i><span>2</span></i><span>المراجعة والتحرير</span></div><div class="ln" id="ln2"></div>
+      <div class="stp" id="st3"><i><span>3</span></i><span>المعاينة والتنزيل</span></div>
+    </nav>
+
+    <!-- ===== المرحلة ١: الإعداد ===== -->
+    <section id="setup">
+      <div class="intro">
+        <h1>اختبار جديد، <u>جاهز للطباعة</u></h1>
+        <p>تُعدّ الاختبارات <b>وفق جدول المواصفات</b> المعتمد. حدّد المادة والصف والوحدات، ونجهّز لك ورقة كاملة بتوزيع الدرجات ونموذج إجابتها.</p>
+      </div>
+
+      <div class="card">
+        <div class="ch"><span class="n">١</span><div><b>المادة</b><small>اختر المادة أولاً، فتتبعها لغة رأس الورقة وحقولها.</small></div></div>
+        <label class="f" style="max-width:460px">المادة<select id="subjSel">
+          <option value="en">اللغة الإنجليزية</option>
+          <option value="math">الرياضيات</option>
+          <option value="ar">لغتي</option>
+          <option value="sc">العلوم</option>
+          <option disabled>الدراسات الإسلامية — قريباً</option>
+          <option disabled>الدراسات الاجتماعية — قريباً</option>
+          <option disabled>المهارات الرقمية — قريباً</option>
+          <option disabled>التفكير الناقد — قريباً</option>
+          <option disabled>التربية الفنية — قريباً</option>
+          <option disabled>التربية البدنية — قريباً</option>
+        </select></label>
+        <div class="subj" id="subj" hidden><button type="button" data-v="en" class="on">en</button><button type="button" data-v="math">math</button><button type="button" data-v="ar">ar</button><button type="button" data-v="sc">sc</button></div>
+      </div>
+
+      <div class="card">
+        <div class="ch"><span class="n">٢</span><div><b>بيانات رأس الورقة</b><small>تظهر أعلى ورقة الاختبار، وتُحفظ لاختباراتك القادمة.</small></div></div>
+        <div class="grid">
+          <label class="f">إدارة التعليم (اكتب المدينة أو المنطقة فقط)<input type="text" id="directorate" class="en" placeholder="Makkah / مكة" autocomplete="off"><small class="muted" id="dirPrev" style="font-size:12px;margin-top:3px"></small></label>
+          <label class="f">اسم المدرسة<input type="text" id="school" class="en" placeholder="... Intermediate School"></label>
+          <label class="f">اسم المعلم/ة<input type="text" id="teacher" class="en" placeholder="Teacher's name"></label>
+          <div class="f" style="grid-column:1/-1"><span>صيغة الورقة (تذكير أو تأنيث)</span><div class="seg" id="gender" style="margin-top:6px"><button type="button" data-v="m" class="on">معلم · طلاب</button><button type="button" data-v="f">معلمة · طالبات</button></div><div class="muted" id="genderHint" style="font-size:12px;margin-top:4px"></div></div>
+          <label class="f">العام<input type="text" id="year" value="1448"></label>
+          <label class="f">الزمن<input type="text" id="time" value="1.5 hours" class="en"></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ch"><span class="n">★</span><div><b>كليشة الغلاف (اختياري)</b><small>صفحة أولى مستقلة قبل الأسئلة، وتحلّ محل ترويسة الورقة المدمجة. تُحفظ على هذا الجهاز.</small></div></div>
+        <div class="seg" id="covSeg"><button type="button" data-v="" class="on">الترويسة الأصلية</button><button type="button" data-v="none">بلا ترويسة</button><button type="button" data-v="b1">كليشة ١</button><button type="button" data-v="b2">كليشة ٢</button><button type="button" data-v="up">كليشتي</button></div>
+        <small class="muted" id="covHint" style="display:block;margin-top:8px"></small>
+        <div id="covBuiltBox" style="display:none;margin-top:12px"><button type="button" class="btn sec" id="covPv">معاينة الكليشة</button>
+          <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-top:10px"><input type="checkbox" id="covMe"> اكتب اسمي (المعلم) مكان المصحح</label>
+          <small class="muted" style="display:block;margin-top:6px">تتحدّث بيانات الكليشة (العام والفصل والمادة والزمن وتوزيع الدرجات) تلقائياً مع كل اختبار.</small></div>
+        <div id="covUpBox" style="display:none;margin-top:12px"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <img id="covThumb" alt="" style="display:none;height:110px;border:1px solid #ccc;border-radius:6px;background:#fff">
+          <div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:200px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sec" id="covUp">رفع كليشة</button><button type="button" class="btn sec" id="covDel" style="display:none">حذف الكليشة</button></div>
+          <small class="muted" id="covMsg"></small><small class="muted">PDF أو Word (docx) أو صورة. تنسيق الكليشة المرفوعة وبياناتها على مسؤوليتك ولا تتحدّث تلقائياً.</small></div>
+          <input type="file" id="coverFile" accept=".pdf,.docx,image/*" style="display:none"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="ch"><span class="n">٣</span><div><b>الصف ونوع الاختبار والوحدات</b><small>اختر الصف ثم نوع الاختبار؛ وتُحدَّد الوحدات تلقائياً حسب الفصل الدراسي ويمكنك تعديلها.</small></div></div>
+        <div class="grid">
+          <label class="f" id="mgradeF" hidden>الصف
+            <select id="mgrade"><option value="p1">الأول الابتدائي</option><option value="p2">الثاني الابتدائي</option><option value="p3">الثالث الابتدائي</option><option value="g4">الرابع الابتدائي</option><option value="g5">الخامس الابتدائي</option><option value="g6">السادس الابتدائي</option><option value="m1">الأول المتوسط</option><option value="m2">الثاني المتوسط</option><option value="m3" selected>الثالث المتوسط</option></select>
+          </label>
+          <label class="f" id="agradeF" hidden>الصف
+            <select id="agrade"><option value="p1">الأول الابتدائي</option><option value="p2">الثاني الابتدائي</option><option value="p3">الثالث الابتدائي</option><option value="g4">الرابع الابتدائي</option><option value="g5">الخامس الابتدائي</option><option value="g6">السادس الابتدائي</option><option value="m1" selected>الأول المتوسط</option><option value="m2">الثاني المتوسط</option><option value="m3">الثالث المتوسط</option></select>
+          </label>
+          <label class="f" id="sgradeF" hidden>الصف
+            <select id="sgrade"><option value="p3">الثالث الابتدائي</option><option value="g4">الرابع الابتدائي</option><option value="g5">الخامس الابتدائي</option><option value="g6">السادس الابتدائي</option><option value="m1">الأول المتوسط</option><option value="m2">الثاني المتوسط</option><option value="m3">الثالث المتوسط</option></select>
+          </label>
+          <label class="f" id="gradeF">الصف
+            <select id="grade"><option value="wc1">أول ابتدائي — We Can! 1</option><option value="wc2">ثاني ابتدائي — We Can! 2</option><option value="wc3">ثالث ابتدائي — We Can! 3</option><option value="tg1">رابع ابتدائي — Top Goal 1</option><option value="tg2">خامس ابتدائي — Top Goal 2</option><option value="tg3">سادس ابتدائي — Top Goal 3</option><option value="sg1">أول متوسط — Super Goal 1</option><option value="sg2">ثاني متوسط — Super Goal 2</option><option value="sg3">ثالث متوسط — Super Goal 3</option></select>
+          </label>
+          <label class="f">الفصل الدراسي
+            <select id="term"><option value="1">الأول</option><option value="2">الثاني</option></select>
+          </label>
+        </div>
+        <div class="f" id="lwBox" hidden style="margin-top:16px"><span>المستند المطلوب</span>
+          <div class="seg" id="lw" style="margin-top:6px"><button type="button" data-v="" class="on">اختبار</button><button type="button" data-v="w">ورقة عمل (درس أو وحدة)</button></div>
+          <div id="lwOpts" hidden style="margin-top:10px">
+            <div class="muted" style="font-size:12.5px;margin-bottom:8px">ورقة عمل قصيرة بلا جدول مواصفات: اختر الوحدة (أو عدة وحدات) من الأسفل، وللدرس الواحد افتح قائمة «القواعد» داخل الوحدة وحدّد الدرس المطلوب فقط.</div>
+            <div class="grid">
+              <label class="f">أسئلة القواعد<select id="lwG"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>8</option><option>10</option></select></label>
+              <label class="f">أسئلة المفردات<select id="lwV"><option>0</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+              <label class="f">أسئلة الإملاء<select id="lwS"><option>0</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+            </div>
+            <div class="muted" id="lwTot" style="font-size:12.5px;margin-top:6px"></div>
+          </div>
+        </div>
+        <div class="f" id="ptypeWrap" style="margin-top:16px"><span>نوع الاختبار</span>
+          <div class="seg" id="ptype" style="margin-top:6px"><button type="button" data-v="" class="on">اختبار نهائي (الفصل الدراسي)</button><button type="button" data-v="1">فتري أول</button><button type="button" data-v="2">فتري ثاني</button></div>
+          <div id="pkindBox" hidden style="margin-top:10px"><span style="font-size:13px;font-weight:600">ماذا تريد في الاختبار القصير؟</span><div class="seg" id="pkind" style="margin-top:6px"><button type="button" data-v="" class="on">اختبار قصير</button><button type="button" data-v="w">ورقة عمل</button></div></div>
+          <div id="perPicsBox" hidden style="margin-top:10px"><label class="fchk"><input type="checkbox" id="perPics" checked><span><b>إضافة صور</b><small>أسئلة بالصور في الاختبار. أزل العلامة لاختبار بلا صور.</small></span></label></div>
+          <div class="muted" id="ptypeHint" style="font-size:12.5px;margin-top:6px" hidden></div>
+          <div id="ptotBox" hidden style="margin-top:10px"><span style="font-size:13px;font-weight:600">درجة الاختبار الفتري</span>
+            <div class="seg" id="ptot" style="margin-top:6px"><button type="button" data-v="20" class="on">٢٠ درجة</button><button type="button" data-v="10">١٠ درجات</button></div>
+            <div id="phalfBox" hidden style="margin-top:8px"><div class="seg" id="phalf"><button type="button" data-v="q" class="on">أسئلة أقل (نصف العدد)</button><button type="button" data-v="m">الأسئلة نفسها بنصف درجة</button></div>
+            <div class="muted" id="phalfHint" style="font-size:12.5px;margin-top:6px"></div></div></div></div>
+        <div id="mchsWrap" hidden style="margin-top:16px">
+          <div class="lbl2"><span>فصول المقرر المشمولة <span id="mCount" class="muted"></span></span><button type="button" class="linkbtn" id="mAll">تحديد الكل</button></div>
+          <div class="units" id="mchs"></div>
+          <div class="hint">تُوزَّع الدرجات الأربعون على الفصول المحددة بنسبة حصصها، ثم على مستويات المعرفة والتطبيق والاستدلال بنسبة أهدافها — كما في جدول المواصفات.</div>
+        </div>
+        <div id="alsWrap" hidden style="margin-top:16px">
+          <div class="lbl2"><span>الدروس المشمولة <span id="alCount" class="muted"></span></span><button type="button" class="linkbtn" id="alAll">تحديد الكل</button></div>
+          <div id="alBox"></div>
+          <div class="hint">يُسحب نص القراءة وأسئلة المهارات من الدروس المحددة فقط. الدرس غير المحدد لا تُبنى عليه أسئلة.</div>
+        </div>
+        <div style="margin-top:16px" id="unitsWrap">
+          <div class="lbl2"><span>الوحدات المشمولة <span id="uCount" class="muted"></span></span><button type="button" class="linkbtn" id="uAll">تحديد الكل</button></div>
+          <div class="units" id="units"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ch"><span class="n">٤</span><div><b>شكل الاختبار</b><small>القالب ومستوى الصعوبة ونوع سؤال التعبير.</small></div></div>
+        <div class="hint" id="mathHint" hidden style="margin-top:0">قالب الرياضيات: السؤال الأول اختيار من متعدد (٢٠ درجة) · الثاني صح وخطأ (١٠ درجات) · الثالث أسئلة مقالية (١٠ درجات: ٣ + ٣ + ٢ + ٢). كل فقرة مرتبطة بدرس وهدف ومستوى من جدول المواصفات، وكل إجابة تُراجَع مرة ثانية، ونموذج الإجابة يتضمن المرجعية.
+          <div style="margin-top:10px"><div class="lbl2">الأسئلة البيانية (رسم في السؤال أو في الخيارات)</div><div class="seg" id="mgraphs"><button data-v="0">بدون</button><button data-v="2">٢</button><button data-v="3" class="on">٣</button><button data-v="4">٤</button></div><div class="muted" style="margin-top:4px;font-size:12px">تُختار من دروس أهدافها تمثيل بياني، والأداة ترسمها وتحسب إجابتها بنفسها.</div>
+            <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13.5px;cursor:pointer"><input type="checkbox" id="mMax5"> <span>النظام الإحداثي لا يزيد عن ٥ (من −٥ إلى ٥)</span></label></div>
+          <div style="margin-top:10px"><label class="chk" style="display:flex;gap:8px;align-items:center;font-size:13.5px;cursor:pointer"><input type="checkbox" id="mNoMul" checked> <span>عدم كتابة علامة الضرب في المعامل المتغير (مثل ٣س بدل ٣ × س) — أزل العلامة ✅ لإظهارها</span></label></div>
+          <div id="mcnt" hidden style="margin-top:14px"><div class="lbl2">توزيع الأسئلة <small class="muted" id="mcTitle">(المجموع ٢٠ درجة)</small></div>
+            <div class="mcrow"><span>اختيار من متعدد <small class="muted">(درجة الفقرة)</small></span><span class="mcst"><button type="button" data-k="mc" data-d="-1">−</button><b id="mcV_mc">10</b><button type="button" data-k="mc" data-d="1">+</button><select data-wt="mc" title="درجة الفقرة" style="margin-inline-start:8px"><option value="0.5">½</option><option value="1" selected>١</option><option value="2">٢</option></select></span></div>
+            <div class="mcrow"><span>صح وخطأ <small class="muted">(درجة الفقرة)</small></span><span class="mcst"><button type="button" data-k="tf" data-d="-1">−</button><b id="mcV_tf">5</b><button type="button" data-k="tf" data-d="1">+</button><select data-wt="tf" title="درجة الفقرة" style="margin-inline-start:8px"><option value="0.5">½</option><option value="1" selected>١</option><option value="2">٢</option></select></span></div>
+            <div class="mcrow" id="mcEsRow"><span>السؤال المقالي <small class="muted">(درجاته)</small></span><select id="mcEs"><option value="5">٥ درجات (٣ + ٢)</option><option value="3">٣ درجات</option><option value="2">درجتان</option><option value="0">بدون مقالي</option></select></div>
+            <div class="muted" id="mcFix" hidden style="font-size:12.5px;margin-top:6px"></div>
+            <div id="mcSum" class="mcsum"></div>
+            <button type="button" class="btn sec" id="mcReset" style="margin-top:8px"><i class="fas fa-rotate-left"></i> إعادة ضبط التوزيع</button>
+            <button type="button" class="btn sec" id="mcPv" style="margin-top:8px"><i class="fas fa-file-lines"></i> معاينة شكل الورقة</button>
+          </div>
+          <div id="mtmplWrap" style="margin-top:12px"><div class="lbl2">قالب الأسئلة</div><div class="seg big" id="mtmpl"><button data-v="std" class="on"><b>القالب الأساسي</b><small>اختيار ٢٠ · صح وخطأ ١٠ · مقالي ١٠ (٣ + ٣ + ٢ + ٢)</small></button><button data-v="a1"><b>قالب التصحيح الآلي (١)</b><small>اختيار من متعدد ٢٥ · صح وخطأ ١٣ · مسألة بدرجتين</small></button><button data-v="c3"><b>نموذج ٣ صفحات (A3)</b><small>اختيار ٢٠ · صح وخطأ ١٠ · مقالي ١٠ — بتقسيم A3، وتُدرج الكليشة في الصفحة الأولى</small></button><button data-v="c2"><b>نموذج صفحتين</b><small>اختيار ١٠ · صح وخطأ ٧ · مقالي ٢٣ (٤+٤+٤+٣+٤+٤) — ورقتان مضغوطتان</small></button><button data-v="a2"><b>قالب التصحيح الآلي (٢)</b><small>اختيار ٢٥ · توصيل ٥ · صح وخطأ ٨ · مسألة بدرجتين</small></button></div></div></div>
+        <div id="scWrap" hidden><div class="lbl2">قالب الأسئلة</div>
+          <div class="seg big" id="stmpl"><button data-v="auto" class="on"><b>المتوسط — التصحيح الآلي</b><small>اختيار ١٥ (يُظلَّل) · صح وخطأ ١٠ · توصيل ٥ ومصطلحات ٥ · قارن وعلّل ومسألة ٥</small></button><button data-v="ac"><b>نموذج التصحيح الآلي</b><small>اختيار ٢٠ · صح وخطأ ١٠ · مزاوجة ٦ · مقالي ٤ — بورقة إجابة تُظلَّل، وبتنسيق مضغوط</small></button><button data-v="guide"><b>وفق دليل الوزارة (٤ × ١٠)</b><small>اختيار ١٠ · توصيل ومصطلحات ١٠ · فسّر وقارن وعرّف ١٠ · مسألة وتجربة وتصنيف وترتيب ١٠</small></button><button data-v="prim" hidden><b>القالب الابتدائي (٣ أسئلة)</b><small>اختيار ١٥ · صح وخطأ ١٠ وتوصيل ٥ · مصطلحات ٦ وتصنيف ٤</small></button></div>
+          <label class="switch" id="stfBox" style="margin-top:8px"><input type="checkbox" id="stf"><span class="tg"></span><span>صح وخطأ بدل المصطلحات في السؤال الثاني (يوصي الدليل بتقليله)</span></label>
+          <label class="switch" style="margin-top:6px"><input type="checkbox" id="sdiag" checked><span class="tg"></span><span>سؤال «اكتب البيانات على الرسم» بدل المصطلحات (إن توفر رسم لأحد الفصول المختارة)</span></label>
+          <label class="switch" style="margin-top:6px"><input type="checkbox" id="snoess"><span class="tg"></span><span>بدون مقالي (تُحذف الأسئلة المقالية وتُوزَّع درجاتها على الاختيار وصح وخطأ)</span></label>
+          <label class="switch" style="margin-top:6px"><input type="checkbox" id="spic" checked><span class="tg"></span><span>صور في بعض أسئلة الاختيار من متعدد</span></label>
+          <div id="scnt" hidden style="margin-top:14px"><div class="lbl2">توزيع الأسئلة <small class="muted" id="scTitle"></small></div>
+            <div class="mcrow"><span>اختيار من متعدد <small class="muted">(درجة الفقرة)</small></span><span class="mcst"><button type="button" data-k="mc" data-d="-1">−</button><b id="scV_mc">6</b><button type="button" data-k="mc" data-d="1">+</button><select data-wt="mc" title="درجة الفقرة" style="margin-inline-start:8px"><option value="0.5">½</option><option value="1" selected>١</option><option value="2">٢</option></select></span></div>
+            <div class="mcrow"><span>صح وخطأ <small class="muted">(درجة الفقرة)</small></span><span class="mcst"><button type="button" data-k="tf" data-d="-1">−</button><b id="scV_tf">4</b><button type="button" data-k="tf" data-d="1">+</button><select data-wt="tf" title="درجة الفقرة" style="margin-inline-start:8px"><option value="0.5">½</option><option value="1" selected>١</option><option value="2">٢</option></select></span></div>
+            <div class="mcrow" id="scEsRow"><span>الأسئلة المقالية <small class="muted">(درجاتها)</small></span><select id="scEs"></select></div>
+            <div id="scEsTypes" hidden style="margin-top:6px"></div>
+            <div class="muted" id="scFix" style="font-size:12.5px;margin-top:6px"></div>
+            <div id="scFixRow" class="mcrow" hidden><span>الجزء الثابت</span><select id="scFixSel"></select></div>
+            <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13.5px;cursor:pointer"><input type="checkbox" id="scNoCmp"> <span>حذف المقارنة (يُحذف سؤال التوصيل «العمود أ / العمود ب» وفقرات «قارن» وتُوزَّع درجاتها)</span></label>
+            <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:6px;font-size:13.5px;cursor:pointer"><input type="checkbox" id="scNoBlank"> <span>حذف الفراغات (تُلغى أسئلة «أكمل الفراغ» كاملةً وتُوزَّع درجاتها)</span></label>
+            <div id="scSum" class="mcsum"></div>
+            <button type="button" class="btn sec" id="scReset" style="margin-top:8px"><i class="fas fa-rotate-left"></i> إعادة ضبط التوزيع</button>
+            <button type="button" class="btn sec" id="scPv" style="margin-top:8px"><i class="fas fa-file-lines"></i> معاينة شكل الورقة</button>
+          </div>
+          <div class="hint" style="margin-top:8px">كل فقرة مرتبطة بفصل ودرس وهدف ومستوى من جدول المواصفات، ومبنية على ملخص الدرس ومفرداته من كتاب الطالب، والمسائل تُحسب نواتجها آلياً، وكل إجابة تُراجَع مرة ثانية، ونموذج الإجابة يتضمن جدول الوزن النسبي والمخطط التفصيلي.</div></div>
+        <div id="arWrap" hidden><div class="lbl2">نموذج الاختبار</div>
+          <div class="seg big" id="amodel"><button data-v="A" class="on"><b>النموذج الأول — حسب المهارات</b><small>ستة أسئلة بدرجات جدول المواصفات: الفهم، الصنف، الوظيفة، الأسلوب، الإملاء، الخط</small></button><button data-v="T" hidden><b>النموذج الثاني — ثلاثة أسئلة</b><small>فهم المقروء والأسلوب · الظاهرة الإملائية والصنف · الوظيفة النحوية والرسم الكتابي (كنماذج الرابع–السادس)</small></button><button data-v="B"><b>النموذج الثاني — حسب الأسئلة</b><small>فهم المقروء ١٠ · اختر ١٢ · صح وخطأ ٦ · أجب حسب المطلوب والإملاء ١٠ · خط الرقعة ٢</small></button><button data-v="C"><b>نموذج ٣ صفحات A3</b><small>٣٠ سؤال اختيار من متعدد (نص ولغة)، ثم صح وخطأ (٧)، ثم الرسم الكتابي (٣). بلا ترويسة مدمجة ويُطبع بالكليشة ٢ على ٣ صفحات</small></button></div>
+          <div class="hint" id="arHint">كل فقرة مرتبطة بمكوّن ودرس وهدف ومستوى من جدول المواصفات، ونص القراءة جديد من محاور كتاب الطالب، وكل إجابة تُراجَع مرة ثانية، ونموذج الإجابة يتضمن المرجعية.</div></div>
+        <div id="tmplWrap"><div class="lbl2">قالب الأسئلة</div>
+        <div class="seg big" id="tmpl">
+          <button data-v="ministry" class="on"><b>قالب الوزارة</b><small>اختيار من متعدد، افعل كما هو مطلوب، مطابقة وصور</small></button>
+          <button data-v="pA" hidden><b>نموذج ١ (ابتدائي)</b><small>توصيل، تعبير بكلمات مساعدة، ترتيب وأضداد، صور وجمل</small></button>
+          <button data-v="pB" hidden><b>نموذج ٢ (ابتدائي)</b><small>توصيل، إكمال فقرة، صور وجمل ونص قصير، تعريفات</small></button>
+          <button data-v="pW" hidden><b>أوراق عمل (أول وثاني ابتدائي)</b><small>ورقة لكل وحدة: مهارات متنوعة وجدول تقييم لكل مهارة</small></button>
+          <button data-v="pC" hidden><b>نموذج الثالث إلى السادس</b><small>ورقة واحدة: توصيل ٧، كتابة ٧، قراءة ٧، قواعد ٧، مفردات ٧، إملاء ٥</small></button>
+          <button data-v="auto"><b>قالب التصحيح الآلي</b><small>جداول A/B/C وصح وخطأ تُصحَّح آلياً</small></button>
+          <button data-v="autoL"><b>قالب التصحيح الآلي — كليشة كبيرة</b><small>الأسئلة نفسها، برأس عربي كبير وجدول درجات لكل سؤال وتعليمات للطالب</small></button>
+        </div>
+        <div class="hint" id="tmplHint"></div></div>
+        <div style="margin-top:16px">
+          <div class="lbl2"><span>مستوى الصعوبة</span><span class="muted" id="diffHint"></span></div>
+          <div class="lvls" id="diff"></div>
+          <label class="fchk" id="simpleWrap" hidden style="margin-top:10px"><input type="checkbox" id="simpleMode"><span><b>تبسيط شديد جداً</b><small>أسئلة بسيطة للغاية: خطوة واحدة وجمل قصيرة وإجابة واضحة ومشتتات بعيدة، ليسهل حلها على جميع الطلاب، ويُخفَّف فيه بعض قيود الصياغة والمنهج. يظهر مع مستوى «سهل جداً» ويعمل مع كل المواد.</small></span></label>
+          <div id="patBox" hidden style="margin-top:8px;display:none;gap:8px;flex-wrap:wrap;align-items:center">
+            <select id="patMcq" style="flex:1;min-width:150px"><option value="">نمط الإجابات: عشوائي</option><option value="abcd">أ ب ج د (تكرار)</option><option value="a5c">أ أ أ أ أ ج (تكرار)</option><option value="custom">نمط يحدده المعلم</option></select>
+            <input id="patCustom" placeholder="مثال: أ ب ب ج د" style="flex:1;min-width:130px" hidden>
+            <select id="patPic" style="flex:1;min-width:150px" title="ترتيب إجابات مطابقة الصور (المفردات)"><option value="">مطابقة الصور: عشوائي</option><option value="asc">مطابقة الصور: تصاعدي (١=A ٢=B … ٩=I)</option><option value="desc">مطابقة الصور: تنازلي (١=I ٢=H … ٩=A)</option></select>
+            <label class="fchk" style="margin:0"><input type="checkbox" id="patTf"><span><b>تناوب صح وخطأ</b></span></label>
+          </div>
+        </div>
+        <div class="grid" style="margin-top:16px">
+          <div id="gcountBox" hidden><div class="lbl2">عدد فقرات القواعد</div><div class="seg" id="gcount"><button data-v="9" class="on">9 فقرات (درجة لكل فقرة)</button><button data-v="18">18 فقرة (½ لكل فقرة)</button></div></div>
+          <div id="ecnt" hidden style="grid-column:1/-1"><div class="lbl2">توزيع الأسئلة <small class="muted">(المجموع ٤٠ درجة · اختر درجة الفقرة: ½ أو ١ أو ٢)</small></div>
+            <div class="mcrow"><span>Grammar <small class="muted">القواعد</small></span><span class="mcst"><button type="button" data-k="g" data-d="-1">−</button><b id="ecV_g">9</b><button type="button" data-k="g" data-d="1">+</button><select data-wt="g" title="درجة الفقرة" style="margin-inline-start:8px"><option value="0.5">½</option><option value="1">١</option><option value="2">٢</option></select></span></div>
+            <div class="mcrow"><span>Orthography <small class="muted">الإملاء</small></span><span class="mcst"><button type="button" data-k="s" data-d="-1">−</button><b id="ecV_s">5</b><button type="button" data-k="s" data-d="1">+</button><select data-wt="s" title="درجة الفقرة" style="margin-inline-start:8px"><option value="0.5">½</option><option value="1">١</option><option value="2">٢</option></select></span></div>
+            <div class="mcrow"><span>Vocabulary <small class="muted">المفردات بالصور (حتى ٩)</small></span><span class="mcst"><button type="button" data-k="v" data-d="-1">−</button><b id="ecV_v">9</b><button type="button" data-k="v" data-d="1">+</button><select data-wt="v" title="درجة الفقرة" style="margin-inline-start:8px"><option value="0.5">½</option><option value="1">١</option><option value="2">٢</option></select></span></div>
+            <div class="mcrow"><span>Reading <small class="muted">صح وخطأ (حتى ٩)</small></span><span class="mcst"><button type="button" data-k="r" data-d="-1">−</button><b id="ecV_r">9</b><button type="button" data-k="r" data-d="1">+</button><select data-wt="r" title="درجة الفقرة" style="margin-inline-start:8px"><option value="0.5">½</option><option value="1">١</option><option value="2">٢</option></select></span></div>
+            <div class="mcrow"><span>Writing <small class="muted">التعبير (٨ درجات)</small></span><select id="ecW"><option value="1">مع التعبير</option><option value="0">بدون تعبير</option></select></div>
+            <div id="ecSum" class="mcsum"></div>
+            <button type="button" class="btn sec" id="ecReset" style="margin-top:8px"><i class="fas fa-rotate-left"></i> إعادة ضبط التوزيع</button>
+            <button type="button" class="btn sec" id="ecPv" style="margin-top:8px"><i class="fas fa-file-lines"></i> معاينة شكل الورقة</button>
+          </div>
+          <div id="epcnt" hidden style="grid-column:1/-1"><div class="lbl2">توزيع أسئلة الفتري <small class="muted" id="epTitle"></small></div><div class="mcrow"><span>Reading <small class="muted">اختيار من متعدد (صفر = حذف القراءة)</small></span><span class="mcst"><button type="button" data-k="rm" data-d="-1">−</button><b id="epV_rm">0</b><button type="button" data-k="rm" data-d="1">+</button><select data-wt="r" title="درجة الفقرة" style="margin-inline-start:8px"><option value="0.5">½</option><option value="1">١</option><option value="2">٢</option></select></span></div><div class="mcrow"><span>Reading <small class="muted">صح وخطأ (بنفس درجة القراءة)</small></span><span class="mcst"><button type="button" data-k="rt" data-d="-1">−</button><b id="epV_rt">0</b><button type="button" data-k="rt" data-d="1">+</button></span></div><div class="mcrow"><span>Grammar <small class="muted">القواعد (صفر = حذف القسم)</small></span><span class="mcst"><button type="button" data-k="g" data-d="-1">−</button><b id="epV_g">0</b><button type="button" data-k="g" data-d="1">+</button><select data-wt="g" title="درجة الفقرة" style="margin-inline-start:8px"><option value="0.5">½</option><option value="1">١</option><option value="2">٢</option></select></span></div><div class="mcrow"><span>Vocabulary <small class="muted">المفردات (صفر = حذف القسم)</small></span><span class="mcst"><button type="button" data-k="v" data-d="-1">−</button><b id="epV_v">0</b><button type="button" data-k="v" data-d="1">+</button><select data-wt="v" title="درجة الفقرة" style="margin-inline-start:8px"><option value="0.5">½</option><option value="1">١</option><option value="2">٢</option></select></span></div><div class="mcrow"><span>Orthography <small class="muted">الإملاء (صفر = حذف القسم)</small></span><span class="mcst"><button type="button" data-k="s" data-d="-1">−</button><b id="epV_s">0</b><button type="button" data-k="s" data-d="1">+</button><select data-wt="s" title="درجة الفقرة" style="margin-inline-start:8px"><option value="0.5">½</option><option value="1">١</option><option value="2">٢</option></select></span></div><div id="epSum" class="mcsum"></div><button type="button" class="btn sec" id="epReset" style="margin-top:8px"><i class="fas fa-rotate-left"></i> إعادة ضبط التوزيع</button><button type="button" class="btn sec" id="epPv" style="margin-top:8px"><i class="fas fa-file-lines"></i> معاينة شكل الورقة</button></div>
+          <div id="acnt" hidden style="grid-column:1/-1"><div class="lbl2">توزيع الدرجات على المهارات <small class="muted" id="acTitle"></small></div>
+            <div id="acRows"></div>
+            <div class="muted" style="font-size:12.5px;margin-top:6px">اختر درجة الفقرة (½ أو ١ أو ٢) لكل مهارة؛ المجموع ثابت. اجعل المهارة صفراً لحذفها (فهم المقروء يبقى فقرة واحدة على الأقل).</div>
+            <div id="acSum" class="mcsum"></div>
+            <button type="button" class="btn sec" id="acReset" style="margin-top:8px"><i class="fas fa-rotate-left"></i> إعادة ضبط التوزيع</button>
+            <button type="button" class="btn sec" id="acPv" style="margin-top:8px"><i class="fas fa-file-lines"></i> معاينة شكل الورقة</button>
+          </div>
+          <div id="cmodeBox"><div class="lbl2">نوع سؤال التعبير</div><div class="seg" id="cmode"><button data-v="guided" class="on">أسئلة موجّهة</button><button data-v="wordbox">إكمال من صندوق كلمات</button></div></div>
+        </div>
+      </div>
+
+      <div class="card fcard" id="formsCard">
+        <div class="lbl2">الاختبارات المطلوبة <small class="muted">(كلها بنفس التوزيع والوحدات، وبأسئلة ونصوص وكلمات مختلفة)</small></div>
+        <label class="fchk on"><input type="checkbox" checked disabled><span><b>اختبار الدور الأول</b><small>الاختبار الأساسي — يُنشأ دائماً</small></span></label>
+        <label class="fchk"><input type="checkbox" id="fB"><span><b>الاختبار البديل للدور الأول</b><small>اختبار احتياطي يُعتمد عليه إن تسرّب اختبار الدور الأول</small></span></label>
+        <label class="fchk"><input type="checkbox" id="fC"><span><b>اختبار الدور الثاني</b><small>للمعيدين ولمن تغيّب عن الدور الأول</small></span></label>
+        <label class="fchk"><input type="checkbox" id="fD"><span><b>الاختبار البديل للدور الثاني</b><small>اختبار احتياطي للدور الثاني</small></span></label>
+      </div>
+
+      <div class="cta"><div class="cta-in">
+        <button class="btn go" id="genBtn">إعداد الاختبار</button>
+        <button class="btn sec" id="backEdit" hidden style="justify-content:center"><i class="fas fa-pen-to-square"></i> متابعة تحرير الاختبار الحالي</button>
+        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6" dir="ltr">build 2026-12-10.12</div>
+      </div></div>
+      <div class="prog" id="prog"></div>
+    </section>
+
+    <!-- ===== المرحلة ٢: التحرير ===== -->
+    <section id="editor" hidden>
+      <div class="toolbar"><div class="tb">
+        <div class="tb-row">
+          <div class="seg ftabs" id="formTabs" hidden></div>
+          <span class="sp"></span>
+          <button class="btn sec sm" id="newBtn"><i class="fas fa-plus"></i> اختبار جديد</button>
+        </div>
+        <div class="tb-row acts">
+          <button class="btn" id="pvBtn"><i class="fas fa-eye"></i> معاينة الملف</button>
+          <button class="btn sec" id="pdfBtn"><i class="fas fa-file-pdf"></i> PDF</button>
+          <button class="btn sec" id="docBtn"><i class="fas fa-file-word"></i> Word</button>
+          <button class="btn sec" id="copyBtn"><i class="fas fa-copy"></i> نسخ</button>
+          <button class="btn gold" id="altBtn"></button>
+        </div>
+        <div class="tb-row dlpick"><span>يشمل التنزيل:</span>
+          <span id="pickForms"></span>
+          <label><input type="checkbox" id="withKey"> نموذج الإجابة</label>
+          <span class="bwgrp"><label title="تحويل الصور إلى تدرج رمادي بتباين أعلى ليسهل طباعتها بالأبيض والأسود"><input type="checkbox" id="bwOpt"> صور بالأبيض والأسود (للطباعة)</label>
+          <label class="lnsub" id="lnOptw" hidden title="خيار ثانوي: يحوّل الصور إلى خطوط سوداء بسيطة بدل التدرّج الرمادي (يوفّر الحبر)"><input type="checkbox" id="lnOpt"> بخطوط بسيطة بدل التدرّج</label></span>
+        </div>
+        <div class="secnav" id="secNav">
+          <button data-go="composition">التعبير</button><button data-go="reading">القراءة</button><button data-go="grammar">القواعد</button><button data-go="vocab">المفردات</button><button data-go="spelling">الإملاء</button><button data-go="coverage">تقرير الشمول</button>
+        </div>
+      </div></div>
+      <div class="layout">
+        <div id="edBody"></div>
+        <div class="side"><div class="card" id="coverage"></div></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ===== شاشة التوليد التفاعلية ===== -->
+<div class="gv" id="gv" hidden role="dialog" aria-modal="true" aria-live="polite">
+  <div class="gv-card">
+    <div id="gvRun">
+      <div class="paper" aria-hidden="true"><div class="pg b2"></div><div class="pg b1"></div><div class="pg top"><div class="hdr"></div><div class="wl"><b id="wl0"></b></div><div class="wl"><b id="wl1"></b></div><div class="wl"><b id="wl2"></b></div><div class="wl"><b id="wl3"></b></div><div class="wl"><b id="wl4"></b></div><div class="wl"><b id="wl5"></b></div><div class="wl"><b id="wl6"></b></div></div><span class="pen"></span></div>
+      <h2 id="gvTitle">نُعدّ اختبارك</h2>
+      <p class="gv-sub" id="gvSub"></p>
+      <div class="gv-bar"><div class="gv-fill" id="gvFill"></div></div>
+      <div class="gv-meta"><b id="gvPct">0%</b><span id="gvState"></span><span id="gvTime">0 ث</span></div>
+      <div id="gvSteps"></div>
+      <div class="gv-tip" id="gvTip"></div>
+    </div>
+    <div class="gv-done" id="gvDone" hidden>
+      <button class="gv-x" id="gvX" aria-label="إغلاق"><i class="fas fa-xmark"></i></button>
+      <div class="gv-check"><svg viewBox="0 0 120 96"><path class="k" d="M14 52 C 22 56, 30 64, 40 80 C 56 52, 78 26, 110 8"/></svg><span class="stampok">جاهز</span></div>
+      <h2 id="gvDoneT">اختبارك جاهز</h2>
+      <p class="gv-sub" id="gvDoneSub"></p>
+      <div class="gv-stats okonly" id="gvStats"></div>
+      <div class="gv-warn" id="gvWarn" hidden></div>
+      <div class="gv-acts">
+        <button class="gv-a pri badonly" id="gvRetry"><i class="fas fa-rotate-right"></i> حاول مرة أخرى</button>
+        <button class="gv-a pri okonly" id="gvPreview"><i class="fas fa-eye"></i> معاينة الملف</button>
+        <button class="gv-a" id="gvEdit"><i class="fas fa-pen-to-square"></i> مراجعة وتحرير</button>
+        <button class="gv-a okonly" id="gvCopy"><i class="fas fa-copy"></i> نسخ</button>
+        <button class="gv-a okonly" id="gvPdf"><i class="fas fa-file-pdf"></i> تنزيل PDF</button>
+        <button class="gv-a okonly" id="gvDoc"><i class="fas fa-file-word"></i> تنزيل Word</button>
+      </div>
+      <label class="gv-key okonly"><input type="checkbox" id="gvKey"> تضمين نموذج الإجابة في التنزيل</label>
+    </div>
+  </div>
+</div>
+
+<!-- ===== المعاينة ===== -->
+<div class="pv" id="pv">
+  <div class="pv-bar">
+    <div class="pv-top">
+      <a class="pv-home" id="pvHome" href="index.html?home" title="العودة إلى الصفحة الرئيسية"><i class="fas fa-house"></i><span>الرئيسية</span></a>
+      <h3><span id="pvTitle">معاينة الملف</span><span class="pc-n" id="pvCount"></span></h3>
+      <button class="btn sec pv-edit" id="pvClose"><i class="fas fa-pen-to-square"></i><span>رجوع للتحرير</span></button>
+    </div>
+    <div class="pv-opts">
+    <label class="pv-sel" title="تغيير كليشة الورقة"><span class="pv-lb"><i class="fas fa-id-card"></i> الكليشة</span><select id="pvCov"><option value="">الترويسة الأصلية</option><option value="none">بلا ترويسة</option><option value="b1">كليشة ١</option><option value="b2">كليشة ٢</option><option value="up">كليشتي (المرفوعة)</option></select></label>
+    <label><input type="checkbox" id="pvKey"> نموذج الإجابة</label>
+    <div class="bwgrp"><label title="تحويل الصور إلى تدرج رمادي بتباين أعلى ليسهل طباعتها بالأبيض والأسود"><input type="checkbox" id="pvBW"> صور بالأبيض والأسود</label>
+    <label class="lnsub" id="pvLNw" hidden title="خيار ثانوي: خطوط سوداء بسيطة بدل التدرّج الرمادي"><input type="checkbox" id="pvLN"> بخطوط بسيطة</label></div>
+    <label class="pv-sel"><span class="pv-lb"><i class="fas fa-file-lines"></i> الصفحات</span><select id="pvPages"><option value="0">تلقائي</option><option value="1">١</option><option value="2">٢</option><option value="3">٣</option><option value="4">٤</option></select></label>
+    </div>
+    <div class="pv-act">
+    <button class="btn" id="pvPdf"><i class="fas fa-file-pdf"></i> PDF</button>
+    <button class="btn sec" id="pvDoc"><i class="fas fa-file-word"></i> Word</button>
+    <button class="btn sec" id="pvCopy"><i class="fas fa-copy"></i> نسخ</button>
+    </div>
+  </div>
+  <div class="pv-body" id="pvBody"></div>
+</div>
+<input type="file" id="picFile" accept="image/*" hidden>
+<div class="fbm" id="fbModal" hidden role="dialog" aria-modal="true" aria-labelledby="fbT"><div class="fbc">
+  <div id="fbForm">
+    <div class="fbh"><b id="fbT">شاركنا رأيك في مِحَكّ</b><button type="button" id="fbClose" aria-label="إغلاق">×</button></div>
+    <p class="muted" style="margin:0 0 10px;font-size:13px">رأيك يساعدنا على تحسين الأسئلة والتنسيق. تأخذ أقل من دقيقة.</p>
+    <div class="fbq"><span>ما مدى سهولة إعداد الاختبار؟</span><div class="fbs" data-f="ease_of_use"></div></div>
+    <div class="fbq"><span>كيف تقيّم جودة الأسئلة التي ولّدها مِحَكّ؟</span><div class="fbs" data-f="question_quality"></div></div>
+    <div class="fbq"><span>إلى أي مدى التزم الاختبار بجدول المواصفات والمنهج؟</span><div class="fbs" data-f="spec_alignment"></div></div>
+    <div class="fbq"><span>كيف تقيّم تنسيق الورقة والطباعة؟</span><div class="fbs" data-f="layout_print"></div></div>
+    <div class="fbq"><span>كيف تقيّم نموذج الإجابة؟</span><div class="fbs" data-f="answer_key"></div></div>
+    <div class="fbq"><span>كيف تقيّم سرعة التوليد؟</span><div class="fbs" data-f="speed"></div></div>
+    <div class="fbq"><span>هل احتجت إلى تعديل الأسئلة بعد توليدها؟</span><div class="fbch" data-f="editing_needed"><button type="button" data-v="none">لا، مناسب كما هو</button><button type="button" data-v="light">تعديلات بسيطة</button><button type="button" data-v="medium">تعديلات متوسطة</button><button type="button" data-v="heavy">تعديلات كثيرة</button><button type="button" data-v="rewrite">أعدت كتابته تقريباً</button></div></div>
+    <div class="fbq"><span>هل ستستخدم مِحَكّ مرة أخرى؟</span><div class="fbch" data-f="reuse_intent"><button type="button" data-v="yes">نعم، بالتأكيد</button><button type="button" data-v="maybe">ربما</button><button type="button" data-v="no">لا</button></div></div>
+    <div class="fbq"><label for="fbLiked">ما أكثر شيء أعجبك؟ (اختياري)</label><textarea id="fbLiked" rows="2" maxlength="1500"></textarea></div>
+    <div class="fbq"><label for="fbImp">ما الذي تقترحه لتحسين مِحَكّ؟ (اختياري)</label><textarea id="fbImp" rows="2" maxlength="1500"></textarea></div>
+    <div class="fbq"><label for="fbIssue">هل واجهت مشكلة؟ مثلاً سؤال خاطئ أو تنسيق مكسور (اختياري)</label><textarea id="fbIssue" rows="2" maxlength="1500"></textarea></div>
+    <div class="fbmsg" id="fbMsg"></div>
+    <button class="btn" type="button" id="fbSend" style="width:100%"><i class="fas fa-paper-plane"></i> إرسال</button>
+  </div>
+  <div id="fbDone" hidden style="text-align:center;padding:26px 8px"><i class="fas fa-circle-check" style="font-size:40px;color:var(--acc)"></i><h3 style="margin:10px 0 4px">شكراً لك</h3><p class="muted" style="margin:0 0 16px">وصلنا تقييمك وسنأخذه بالاعتبار في التطوير.</p><button class="btn" type="button" id="fbDoneClose">إغلاق</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة</div>
+
+<script>/*@@include js/app.js@@*/</script>
+</body>
+</html>
