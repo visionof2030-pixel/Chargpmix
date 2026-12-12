@@ -67,7 +67,7 @@ async function groqCall(prompt, temp, key) {
       if (r.status === 400 && json) { json = false; continue; }
       if (r.status === 429) {
         const w = gqWaitFrom(em, r.headers);
-        if (/per day|\(TPD\)|\(RPD\)/i.test(em) && w > 180) gqErr('الحد اليومي: ' + em); throw { code: 'ds_limit', msg: 'بلغتَ الحد اليومي في Groq. ينفتح بعد نحو ' + Math.ceil(w / 60) + ' دقيقة، أو بدّل النموذج.' };
+        if (/per day|\(TPD\)|\(RPD\)/i.test(em) && w > 180) { gqErr('الحد اليومي: ' + em); throw { code: 'ds_limit', msg: 'بلغتَ الحد اليومي في Groq. ينفتح بعد نحو ' + Math.ceil(w / 60) + ' دقيقة، أو بدّل النموذج.' }; }
         if (w > 90) { gqErr('حد المعدل: ' + em); } if (w > 90) throw { code: 'ds_limit', msg: 'حد المعدل في Groq يحتاج انتظار ' + Math.ceil(w) + ' ثانية — أعد المحاولة بعد قليل أو بدّل النموذج.' };
         try { window.__gqWait && window.__gqWait(w); } catch (_e) {}
         await sleep(Math.min(w + 0.7, 90) * 1000); continue;
