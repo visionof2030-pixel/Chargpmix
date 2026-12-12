@@ -3,7 +3,8 @@
 // المعرفة والتطبيق والاستدلال. توزَّع الدرجات الأربعون على الفصول بنسبة الحصص، ثم على المستويات بنسبة الأهداف،
 // وكل فقرة مرتبطة بدرس وهدف محددين — فالذكاء الاصطناعي لا يختار ما يُغطّى.
 /*@@include data/math_specs.js@@*/
-const MGRADES = [['p1', 'الأول الابتدائي'], ['p2', 'الثاني الابتدائي'], ['p3', 'الثالث الابتدائي'], ['g4', 'الرابع الابتدائي'], ['g5', 'الخامس الابتدائي'], ['g6', 'السادس الابتدائي'], ['m1', 'الأول المتوسط'], ['m2', 'الثاني المتوسط'], ['m3', 'الثالث المتوسط']];
+/*@@include data/math_specs_sec.js@@*/
+const MGRADES = [['p1', 'الأول الابتدائي'], ['p2', 'الثاني الابتدائي'], ['p3', 'الثالث الابتدائي'], ['g4', 'الرابع الابتدائي'], ['g5', 'الخامس الابتدائي'], ['g6', 'السادس الابتدائي'], ['m1', 'الأول المتوسط'], ['m2', 'الثاني المتوسط'], ['m3', 'الثالث المتوسط'], ['m4', 'الأول الثانوي']];
 const MLV = ['م', 'ت', 'س']; const MLVN = { 'م': 'معرفة', 'ت': 'تطبيق', 'س': 'استدلال' };
 const MLET = ['أ', 'ب', 'جـ', 'د'];
 const ARD = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
@@ -13,7 +14,7 @@ const mspecKey = (p) => `${p.mgrade}-${p.term}`;
 const mspecOf = (p) => MATH_SPECS[mspecKey(p)] || null;
 const MSECS = ['mcq', 'tf', 'essay', 'review'];
 // قوالب المرحلة المتوسطة: الأساسي، والتصحيح الآلي (١) و(٢) وفق نماذج المعلمين
-const MT_CFG = { per10: { ess: [3], tf: 2, mt: 0 }, per10m: { ess: [3], tf: 2, mt: 0 }, per: { ess: [3, 2], tf: 5, mt: 0 }, std: { ess: [3, 3, 2, 2], tf: 10, mt: 0 }, a1: { ess: [2], tf: 13, mt: 0, auto: 1 }, a2: { ess: [2], tf: 8, mt: 5, auto: 1 }, c3: { ess: [3, 3, 2, 2], tf: 10, mt: 0 }, c2: { ess: [4, 4, 4, 3, 4, 4], tf: 7, mt: 0 } };
+const MT_CFG = { per10: { ess: [3], tf: 2, mt: 0 }, per10m: { ess: [3], tf: 2, mt: 0 }, per: { ess: [3, 2], tf: 5, mt: 0 }, std: { ess: [3, 3, 2, 2], tf: 10, mt: 0 }, a1: { ess: [2], tf: 13, mt: 0, auto: 1 }, a2: { ess: [2], tf: 8, mt: 5, auto: 1 }, c3: { ess: [3, 3, 2, 2], tf: 10, mt: 0 }, c2: { ess: [4, 4, 4, 3, 4, 4], tf: 7, mt: 0 }, xm1: { ess: [3, 3], tf: 14, mt: 6 }, xm2: { ess: [3, 3, 3, 3, 3], tf: 10, mt: 5 }, xm3: { ess: [3, 3, 2, 2, 2], tf: 8, mt: 0 } };
 const isC23 = (m) => ['c2', 'c3'].includes(mtOf(m));
 const mtOf = (m) => (m && perOf(m) && !/^p\d/.test(m.mgrade || '') ? 'per' + perSfx(perK(m)) : m && MT_CFG[m.mtmpl] && /^m\d/.test(m.mgrade || '') ? m.mtmpl : 'std');
 const isAutoM = (m) => !!MT_CFG[mtOf(m)].auto;
@@ -32,7 +33,7 @@ function mMatchPerm(f) {
 const mMatchLet = (f, i) => MT_LET[mMatchPerm(f).indexOf(i)];
 const MT_HINT = { per10: 'الاختبار الفتري (١٠ درجات): اختيار من متعدد (٥) · صح وخطأ (٢) · مقالي (٣). كل فقرة مرتبطة بدرس وهدف وتُولَّد من الأهداف.', per10m: 'الاختبار الفتري (١٠ درجات، نصف درجة للفقرة): اختيار من متعدد (٥) · صح وخطأ (٢) · مقالي (٣).', per: 'الاختبار الفتري (٢٠ درجة): السؤال الأول اختيار من متعدد (١٠) · الثاني صح وخطأ (٥) · الثالث مقالي (٥: ٣ + ٢). كل فقرة مرتبطة بدرس وهدف ومستوى من جدول المواصفات.', c3: 'نموذج ٣ صفحات (A3): الصفحة الأولى والثانية اختيار من متعدد (٢٠ درجة)، والثالثة صح وخطأ (١٠) ثم مقالي (١٠) في أربعة مربعات. التوزيع وفق جدول المواصفات.', c2: 'نموذج صفحتين: الصفحة الأولى اختيار من متعدد (١٠) وصح وخطأ (٧)، والثانية ثلاثة أسئلة مقالية (٢٣ درجة: ٤+٤ · ٤+٣ · ٤+٤) بمساحات إجابة منقّطة. التوزيع وفق جدول المواصفات.', a1: 'قالب التصحيح الآلي (١): السؤال الأول اختيار من متعدد (٢٥ درجة) · الثاني صح وخطأ (١٣ درجة) · الثالث مسألة (درجتان). الطالب يظلّل إجاباته في ورقة الإجابة، والتوزيع وفق جدول المواصفات.', a2: 'قالب التصحيح الآلي (٢): السؤال الأول اختيار من متعدد (٢٥ درجة) · الثاني توصيل (٥ درجات) · الثالث صح وخطأ (٨ درجات) · الرابع مسألة (درجتان). الطالب يظلّل إجاباته في ورقة الإجابة، والتوزيع وفق جدول المواصفات.' };
 function mtHint() {
-  const p = prefs(); const mid = /^m\d/.test(p.mgrade || ''); const w = $('mtmplWrap'); if (w) w.hidden = !mid || !!perOf(p);
+  const p = prefs(); const mid = /^m\d/.test(p.mgrade || ''); const w = $('mtmplWrap'); if (w) w.hidden = !mid || !!perOf(p); { const sec = p.mgrade === 'm4'; const tb = $('mtmpl'); if (tb) { tb.querySelectorAll('button').forEach((b) => { b.hidden = b.dataset.x ? !sec : sec; }); if (!tb.querySelector('button.on:not([hidden])')) { const f = tb.querySelector('button:not([hidden])'); tb.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === f)); } } }
   const mh = $('mathHint'); if (!mh || !(mid || (perOf(p) && !isPrimP(p)))) return; if (!mh.dataset.orig) mh.dataset.orig = mh.innerHTML;
   const t = MT_HINT[mtOf(p)] || mh.dataset.orig.split('<div')[0]; if (mh.firstChild.nodeValue !== t) mh.firstChild.nodeValue = t;
 }
