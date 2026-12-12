@@ -575,4 +575,5 @@ function scDocx(D, ka) {
 /*@@include data/sc_pic.js@@*/
 // جداول مواصفات العلوم: الفصول وحصصها، ودروسها وأهدافها بالمستويات، وملخص كل درس من كتاب الطالب
 /*@@include data/sc_specs.js@@*/
+/*@@include data/sc_specs_sec.js@@*/
 
