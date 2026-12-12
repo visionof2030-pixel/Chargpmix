@@ -14,7 +14,7 @@ h1,h2,h3,.hd{font-family:var(--head)}
 .brand{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
 .stamp{width:44px;height:44px;flex:none;border-radius:50%;border:2px solid var(--acc);display:flex;align-items:center;justify-content:center;position:relative;transform:rotate(-8deg);color:var(--acc);font:700 22px/1 var(--head)}
 .stamp::after{content:"";position:absolute;inset:3px;border-radius:50%;border:1px dashed color-mix(in srgb,var(--acc) 55%,transparent)}
-.brand b{font:700 24px/1.1 var(--head);letter-spacing:0}
+.mlogo{height:42px;width:128px;flex:none;display:block}.mlogo-l{height:66px;width:200px}.mlw{display:block;line-height:0}.brand b{font:700 24px/1.1 var(--head);letter-spacing:0}
 .back{display:inline-flex;align-items:center;gap:7px;color:var(--ink);text-decoration:none;font-size:13.5px;font-weight:600;border:1px solid var(--line2);border-radius:10px;padding:7px 12px;white-space:nowrap;background:var(--card)}
 .back:hover{border-color:var(--acc);color:var(--acc)}
 .wrap{max-width:1120px;margin:0 auto;padding:18px 16px 110px}
