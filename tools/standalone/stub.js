@@ -19,6 +19,7 @@ const GQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 let gqActive = 0; const gqQ = [];
 const gqAcq = async () => { while (gqActive >= 2) await new Promise((r) => gqQ.push(r)); gqActive++; };
 const gqRel = () => { gqActive--; const w = gqQ.shift(); if (w) w(); };
+const gqErr = (m) => { try { window.__gqErr && window.__gqErr(m); } catch (_e) {} };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // «Please try again in 7.5s» / «in 2m3.5s» / «in 350ms» → ثوانٍ
 function gqWaitFrom(msg, h) {
@@ -31,7 +32,7 @@ async function groqCall(prompt, temp, key) {
   const model = LS.get(GQ_MODEL) || GQ_DEFAULT;
   await gqAcq();
   try {
-    let json = true;
+    let json = true; let maxTok = +LS.get('mihak-groq-max') || 4096;
     for (let i = 0; i < 7; i++) {
       const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 120000);
       let r;
@@ -40,7 +41,7 @@ async function groqCall(prompt, temp, key) {
           method: 'POST', signal: ctl.signal,
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
           body: JSON.stringify({
-            model, temperature: Math.min(Math.max(temp, 0), 1.3), max_completion_tokens: 8000, stream: false,
+            model, temperature: Math.min(Math.max(temp, 0), 1.3), max_completion_tokens: maxTok, stream: false,
             messages: [
               { role: 'system', content: 'You write school exam questions. Reply with ONE valid JSON value only (no markdown fences, no commentary).' },
               { role: 'user', content: prompt },
@@ -48,29 +49,38 @@ async function groqCall(prompt, temp, key) {
             ...(json ? { response_format: { type: 'json_object' } } : {}),
           }),
         });
-      } catch (_e) { clearTimeout(tm); if (i >= 2) throw { code: 'network', msg: 'تعذّر الاتصال بـ Groq' }; await sleep(1500); continue; }
+      } catch (_e) { clearTimeout(tm); if (i >= 2) { gqErr('تعذّر الاتصال بـ Groq: ' + (_e && _e.message || '')); throw { code: 'network', msg: 'تعذّر الاتصال بـ Groq' }; } await sleep(1500); continue; }
       clearTimeout(tm);
-      if (r.status === 401) throw { code: 'ds_key', msg: 'مفتاح Groq غير صالح' };
+      if (r.status === 401) { gqErr('مفتاح Groq غير صالح (401)'); throw { code: 'ds_key', msg: 'مفتاح Groq غير صالح' }; }
       let j = null; try { j = await r.json(); } catch (_e) {}
       const em = (j && j.error && j.error.message) || '';
-      if (r.status === 403) throw { code: 'ds_key', msg: 'Groq رفض الطلب (403): ' + (em || 'تحقق من المفتاح وحسابك') };
-      if (r.status === 413) throw { code: 'too_big', msg: 'الطلب أكبر من حد الرموز لهذا النموذج — اختر نموذجًا آخر من «مفتاح Groq»' };
+      if (r.status === 403) { gqErr('رفض Groq الطلب (403): ' + em); } if (r.status === 403) throw { code: 'ds_key', msg: 'Groq رفض الطلب (403): ' + (em || 'تحقق من المفتاح وحسابك') };
+      // Groq يحتسب max_completion_tokens ضمن حد الرموز في الدقيقة (TPM): نخفّضه تلقائيًا إن كان الطلب لا يتّسع أصلًا
+      const lim = /Limit\s+(\d+),\s*(?:Used\s+\d+,\s*)?Requested\s+(\d+)/i.exec(em);
+      if ((r.status === 413 || (r.status === 429 && lim && +lim[2] > +lim[1])) && lim && +lim[2] > +lim[1]) {
+        const nm = maxTok - (+lim[2] - +lim[1]) - 150;
+        if (nm >= 1200) { maxTok = nm; try { LS.set('mihak-groq-max', String(nm)); } catch (_e) {} continue; }
+        gqErr('حجم الطلب أكبر من حد الرموز لهذا النموذج (' + lim[1] + ' رمز/دقيقة) — اختر نموذجًا آخر من «المفتاح»');
+        throw { code: 'too_big', msg: 'حجم الطلب أكبر من حد الرموز لهذا النموذج — اختر نموذجًا آخر من «المفتاح»' };
+      }
+      if (r.status === 413) { gqErr('الطلب أكبر من حد Groq لهذا النموذج: ' + em); throw { code: 'too_big', msg: 'الطلب أكبر من حد الرموز لهذا النموذج — اختر نموذجًا آخر من «المفتاح»' }; }
       if (r.status === 400 && json) { json = false; continue; }
       if (r.status === 429) {
         const w = gqWaitFrom(em, r.headers);
-        if (/per day|\(TPD\)|\(RPD\)/i.test(em) && w > 180) throw { code: 'ds_limit', msg: 'بلغتَ الحد اليومي في Groq. ينفتح بعد نحو ' + Math.ceil(w / 60) + ' دقيقة، أو بدّل النموذج.' };
-        if (w > 90) throw { code: 'ds_limit', msg: 'حد المعدل في Groq يحتاج انتظار ' + Math.ceil(w) + ' ثانية — أعد المحاولة بعد قليل أو بدّل النموذج.' };
+        if (/per day|\(TPD\)|\(RPD\)/i.test(em) && w > 180) gqErr('الحد اليومي: ' + em); throw { code: 'ds_limit', msg: 'بلغتَ الحد اليومي في Groq. ينفتح بعد نحو ' + Math.ceil(w / 60) + ' دقيقة، أو بدّل النموذج.' };
+        if (w > 90) { gqErr('حد المعدل: ' + em); } if (w > 90) throw { code: 'ds_limit', msg: 'حد المعدل في Groq يحتاج انتظار ' + Math.ceil(w) + ' ثانية — أعد المحاولة بعد قليل أو بدّل النموذج.' };
         try { window.__gqWait && window.__gqWait(w); } catch (_e) {}
         await sleep(Math.min(w + 0.7, 90) * 1000); continue;
       }
       if (r.status >= 500) { await sleep(2000 * (i + 1)); continue; }
+      if (!r.ok) gqErr('خطأ من Groq (' + r.status + '): ' + em);
       if (!r.ok) throw { code: 'http_' + r.status, msg: 'خطأ من Groq (' + r.status + ')' + (em ? ': ' + em : '') };
       try { window.__gqAcc && window.__gqAcc(j && j.usage, r.headers, model); } catch (_e) {}
       let t = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
       if (typeof t === 'string') t = t.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
       if (t) return t;
     }
-    throw { code: 'busy', msg: 'Groq مزدحم، حاول بعد قليل' };
+    gqErr('Groq مزدحم أو لم يُرجع ردًا صالحًا'); throw { code: 'busy', msg: 'Groq مزدحم، حاول بعد قليل' };
   } finally { gqRel(); }
 }
 window.__groqCall = groqCall;
