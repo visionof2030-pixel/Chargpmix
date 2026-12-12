@@ -19,8 +19,13 @@ const LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAVAAAAC0CAYAAADCSnT5
 // مكتبة صور الكلمات (من لوحات المعلم): اسم الكلمة ← صورة
 /*@@include data/pic_lib.js@@*/
 // الصور الكبيرة في ملفات منفصلة تُحمَّل بعد ظهور الصفحة (تُرفع بجانب exam.html)؛ التوليد ينتظرها حتى ١٥ ثانية
-const PICS_P = Promise.all(['pics-lib.js', 'pics-sc-img.js', 'pics-ar.js'].map((f) => new Promise((ok) => { try { const el = document.createElement('script'); el.src = f; el.onload = el.onerror = () => ok(); document.head.appendChild(el); } catch { ok(); } })));
-const picsWait = () => Promise.race([PICS_P, new Promise((ok) => setTimeout(ok, 15000))]);
+const _PL = {}; const picLoad = (f) => _PL[f] || (_PL[f] = new Promise((ok) => { try { const el = document.createElement('script'); el.src = f; el.onload = ok; el.onerror = () => { delete _PL[f]; ok(); }; document.head.appendChild(el); } catch { ok(); } }));
+// تحميل كسول: لا يُنزَّل إلا ملف صور المادة المختارة (بدل ~٤٥ ميغابايت عند فتح الصفحة)
+const PICS_BY = { en: ['pics-lib.js', 'pics-en2.js'], sc: ['pics-sc-img.js', 'pics-sc2.js'], ar: ['pics-ar.js'], math: [] };
+const picsFor = (sj) => { const l = (PICS_BY[sj] || []).slice(); try { if (sj === 'sc' && lnOn()) l.push('pics-sc-bw.js'); } catch {} return Promise.all(l.map(picLoad)); };
+const curSubj = () => { try { return document.getElementById('subjSel')?.value || document.querySelector('#subj .on')?.dataset.v || 'en'; } catch { return 'en'; } };
+const picsWait = () => Promise.race([picsFor(curSubj()), new Promise((ok) => setTimeout(ok, 20000))]);
+try { const pf = () => setTimeout(() => picsFor(curSubj()), 300); document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('#subj,#subjSel,#bwOpt,#lnOpt,[id*="ln"]')) pf(); }); document.addEventListener('change', pf); window.addEventListener('load', () => setTimeout(pf, 800)); } catch {}
 const picSlug = (w) => String(w || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 // صور الإنجليزي: الأصلية في الملف + نمط ثانٍ في ملف pics-en2.js المنفصل (يُحمَّل بعد الصفحة)؛ يُختار أحدهما عشوائياً لكل صورة عند التوليد
 const libImg = (w) => { const k = picSlug(w); const b = (window.PIC_LIB2 || {})[k]; return b && Math.random() < 0.5 ? b : PIC_LIB[k] || b || ''; };
