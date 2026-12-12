@@ -28,8 +28,17 @@ function gqWaitFrom(msg, h) {
   if (m) return (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) + (+m[4] || 0) / 1000;
   return 8;
 }
+const GQ_PREF = ['openai/gpt-oss-120b', 'llama-3.3-70b-versatile', 'meta-llama/llama-4-maverick-17b-128e-instruct', 'qwen/qwen3-32b', 'meta-llama/llama-4-scout-17b-16e-instruct', 'openai/gpt-oss-20b', 'llama-3.1-8b-instant'];
+const gqPick = (ids) => GQ_PREF.find((m) => ids.includes(m)) || ids[0] || '';
+async function gqModels(key) {
+  const r = await fetch('https://api.groq.com/openai/v1/models', { headers: { Authorization: 'Bearer ' + key } });
+  if (!r.ok) return [];
+  const j = await r.json();
+  return ((j && j.data) || []).map((m) => m.id).filter((id) => !/whisper|guard|tts|orpheus|playai|embed|safeguard/i.test(id)).sort();
+}
+window.__gqPick = gqPick;
 async function groqCall(prompt, temp, key) {
-  const model = LS.get(GQ_MODEL) || GQ_DEFAULT;
+  let model = LS.get(GQ_MODEL) || GQ_DEFAULT; let swapped = false;
   await gqAcq();
   try {
     let json = true; let maxTok = +LS.get('mihak-groq-max') || 4096;
@@ -41,7 +50,7 @@ async function groqCall(prompt, temp, key) {
           method: 'POST', signal: ctl.signal,
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
           body: JSON.stringify({
-            model, temperature: Math.min(Math.max(temp, 0), 1.3), max_completion_tokens: maxTok, stream: false,
+            model, ...(/gpt-oss/i.test(model) ? { reasoning_effort: 'low' } : {}), temperature: Math.min(Math.max(temp, 0), 1.3), max_completion_tokens: maxTok, stream: false,
             messages: [
               { role: 'system', content: 'You write school exam questions. Reply with ONE valid JSON value only (no markdown fences, no commentary).' },
               { role: 'user', content: prompt },
@@ -54,6 +63,12 @@ async function groqCall(prompt, temp, key) {
       if (r.status === 401) { gqErr('مفتاح Groq غير صالح (401)'); throw { code: 'ds_key', msg: 'مفتاح Groq غير صالح' }; }
       let j = null; try { j = await r.json(); } catch (_e) {}
       const em = (j && j.error && j.error.message) || '';
+      if (r.status === 404 && !swapped) { // النموذج غير موجود/غير متاح لحسابك: نختار تلقائيًا أفضل نموذج متاح
+        swapped = true; let ids = []; try { ids = await gqModels(key); } catch (_e) {}
+        const nm = gqPick(ids.filter((x) => x !== model));
+        if (nm) { model = nm; LS.set(GQ_MODEL, nm); gqErr('النموذج السابق غير متاح لحسابك، تم التحويل إلى ' + nm); continue; }
+      }
+      if (r.status === 404) { gqErr('النموذج ' + model + ' غير متاح لحسابك: ' + em); throw { code: 'ds_key', msg: 'النموذج غير متاح لحسابك — اختر نموذجًا من قائمة «المفتاح» بعد الفحص' }; }
       if (r.status === 403) { gqErr('رفض Groq الطلب (403): ' + em); } if (r.status === 403) throw { code: 'ds_key', msg: 'Groq رفض الطلب (403): ' + (em || 'تحقق من المفتاح وحسابك') };
       // Groq يحتسب max_completion_tokens ضمن حد الرموز في الدقيقة (TPM): نخفّضه تلقائيًا إن كان الطلب لا يتّسع أصلًا
       const lim = /Limit\s+(\d+),\s*(?:Used\s+\d+,\s*)?Requested\s+(\d+)/i.exec(em);
@@ -93,7 +108,8 @@ window.__groqProbe = async function (key, model) { // فحص المفتاح + ق
   const j1 = await r1.json();
   out.models = ((j1 && j1.data) || []).map((m) => m.id).filter((id) => !/whisper|guard|tts|orpheus|playai|embed|safeguard/i.test(id)).sort();
   out.ok = true;
-  const m = model || LS.get(GQ_MODEL) || GQ_DEFAULT;
+  let m = model || LS.get(GQ_MODEL) || GQ_DEFAULT;
+  if (out.models.length && !out.models.includes(m)) { m = gqPick(out.models); LS.set(GQ_MODEL, m); out.switched = m; }
   try {
     const r2 = await fetch(GQ_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ model: m, max_completion_tokens: 1, messages: [{ role: 'user', content: 'hi' }] }) });
     const g = (k) => r2.headers.get(k);

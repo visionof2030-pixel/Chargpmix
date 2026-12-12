@@ -71,7 +71,8 @@
     $('dsLim').classList.remove('on'); $('dsNote').style.display=g?'':'none';
   }
   function fillModels(list){
-    const sel=$('dsModel'), cur=L(GM)||GDEF; const ids=(list&&list.length?list:[cur]).slice();
+    const sel=$('dsModel'); let cur=L(GM)||GDEF; const ids=(list&&list.length?list:[cur]).slice();
+    if(list&&list.length&&!ids.includes(cur)){ cur=window.__gqPick(ids); S(GM,cur); }
     if(!ids.includes(cur)) ids.unshift(cur);
     sel.innerHTML=ids.map((m)=>'<option value="'+m+'">'+m+'</option>').join(''); sel.value=cur;
   }
@@ -106,7 +107,7 @@
           if(has){ h='النموذج: <span class="ltr">'+l.model+'</span><br>طلبات اليوم المتبقية: <span class="ltr">'+(l.reqLeft!=null?fmt(l.reqLeft):'—')+' / '+(l.reqLimit!=null?fmt(l.reqLimit):'—')+'</span>'+(l.reqReset?' (تتجدد بعد <span class="ltr">'+l.reqReset+'</span>)':'')+'<br>رموز الدقيقة المتبقية: <span class="ltr">'+(l.tokLeft!=null?fmt(l.tokLeft):'—')+' / '+(l.tokLimit!=null?fmt(l.tokLimit):'—')+'</span>'+(l.tokReset?' (تتجدد بعد <span class="ltr">'+l.tokReset+'</span>)':''); }
           else h='المفتاح صالح، لكن المتصفح لم يعرض أرقام الحدود (قد لا يسمح خادم Groq بقراءتها من الصفحة). سيعرض العدّاد أسفل الصفحة ما يصل أثناء التوليد.';
         }
-        $('dsLim').innerHTML=h; $('dsLim').classList.toggle('on',!!h); st(r.msg||'المفتاح صالح ✓',!r.msg);
+        $('dsLim').innerHTML=h; $('dsLim').classList.toggle('on',!!h); st(r.msg||(r.switched?('المفتاح صالح ✓ — النموذج السابق غير متاح لحسابك فاخترتُ '+r.switched):'المفتاح صالح ✓'),!r.msg);
       } else {
         const r=await fetch('https://api.deepseek.com/user/balance',{headers:{Authorization:'Bearer '+k}});
         if(r.status===401){ st('المفتاح غير صالح',false); return; }
