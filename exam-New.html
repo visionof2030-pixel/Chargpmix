@@ -1016,6 +1016,28 @@ html,body{background:#fff}
 /* محاذاة الحقول المتجاورة حتى لو التفّت تسمية على سطرين */
 #setup .grid{align-items:end}
 #setup label.f{justify-content:flex-end}
+/* ===== إيقاع موحّد: أيقونات متساوية ومسافات متساوية (وحدة = 8px) ===== */
+.appbar-in{gap:10px}
+.appbar-in .back{height:46px;min-width:46px;padding:0 12px;justify-content:center;border-radius:14px;font-size:17px;flex:none}
+@media (max-width:700px){
+  .appbar-in .back{width:46px;padding:0}
+  .appbar-in .back span{display:none}
+  .appbar-in .back i{margin:0;font-size:18px;width:20px;text-align:center}
+}
+#setup .intro{margin-bottom:24px}
+#setup .card{margin-bottom:32px}
+#setup .ch{margin-bottom:16px}
+#setup .grid{gap:20px 16px;margin-top:0 !important}
+#setup label.f,#setup div.f{display:flex;flex-direction:column;gap:8px;margin:0}
+#setup .f>.seg{margin-top:0 !important}
+#setup .f small,#setup .f .muted{margin:0 !important}
+#setup .hint{margin-top:8px !important}
+#setup .lbl2{margin:0 0 8px}
+#brickWall{gap:8px}#brickWall .r{gap:8px}#brickWall button{height:64px}
+#brickWall .r.off{padding-inline-start:48px}
+#brickWall + .soon{margin:12px 0 0}
+.cta-in{gap:8px}.cta-in::after{width:64px}
+#gender{display:grid;grid-template-columns:1fr 1fr;gap:8px}#gender button{width:100%}
 
 </style>
 </head>
