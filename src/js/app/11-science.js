@@ -25,6 +25,17 @@ const SC_X = {
     { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(10, 'mcq', 1, ['م', 'ت', 'س']) }] },
     { skill: 'المصطلحات · صح وخطأ · عدّد', parts: [{ ...F.TERM, items: R(4, 'term', 1, ['م', 'ت']) }, { ...F.TF, items: R(6, 'tf', 1, ['م', 'ت']) }, { ...F.ES, head: 'عدّد ما يلي:', items: [{ kind: 'essay', form: 'example', mk: 2, pref: ['م', 'ت'] }, { kind: 'essay', form: 'example', mk: 2, pref: ['م', 'ت'] }] }] },
     { skill: 'قارن · التوصيل', parts: [{ ...F.ES, head: 'قارن بين كلٍّ مما يلي:', items: [{ kind: 'essay', form: 'compare', mk: 2, pref: ['ت', 'س'] }] }, { ...F.MT, items: R(4, 'match', 1, ['م', 'ت']) }] }] },
+  xc1: { g: 'c1', name: 'نموذج ١ — أربعة أسئلة (١٠ · ٥ · ١٠ · ٥)', sub: 'اختيار ١٠ · توصيل ٥ · صح وخطأ ١٠ · مقالي ٥', L: (R, F) => [
+    { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(10, 'mcq', 1, ['م', 'ت', 'س']) }] },
+    { skill: 'التوصيل', parts: [{ ...F.MT, items: R(5, 'match', 1, ['م', 'ت']) }] },
+    { skill: 'صح أم خطأ', parts: [{ ...F.TF, items: R(10, 'tf', 1, ['م', 'ت']) }] },
+    { skill: 'أجب عن الأسئلة', parts: [{ ...F.ES, items: [{ kind: 'essay', form: 'example', mk: 2, pref: ['م', 'ت'] }, { kind: 'essay', form: 'calc', mk: 3, pref: ['ت', 'س'] }] }] }] },
+  xc2: { g: 'c1', name: 'نموذج ٢ — سؤالان (١٦ · ١٤)', sub: 'اختيار ١٠ ومصطلحات ٤ وعدّد ٢ · توصيل ١٠ ومسائل ٤', L: (R, F) => [
+    { skill: 'اختر · المصطلحات · عدّد', parts: [{ ...F.MCQ, nopts: 4, items: R(10, 'mcq', 1, ['م', 'ت', 'س']) }, { ...F.TERM, items: R(4, 'term', 1, ['م', 'ت']) }, { ...F.ES, head: 'عدّد ما يلي:', items: [{ kind: 'essay', form: 'example', mk: 2, pref: ['م', 'ت'] }] }] },
+    { skill: 'التوصيل · المسائل', parts: [{ ...F.MT, items: R(10, 'match', 1, ['م', 'ت']) }, { ...F.ES, head: 'حلّ المسائل الآتية:', items: [{ kind: 'essay', form: 'calc', mk: 2, pref: ['ت', 'س'] }, { kind: 'essay', form: 'calc', mk: 2, pref: ['ت', 'س'] }] }] }] },
+  xc3: { g: 'c1', name: 'نموذج ٣ — سؤالان (٢٠ · ١٠)', sub: 'اختيار ٤٠ (نصف درجة) · توصيل ٥', L: (R, F) => [
+    { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(40, 'mcq', 0.5, ['م', 'ت', 'س']) }] },
+    { skill: 'التوصيل', parts: [{ ...F.MT, items: R(5, 'match', 2, ['م', 'ت']) }] }] },
 };
 const SC_TMPL = { prim: 'القالب الابتدائي (٣ أسئلة)', auto: 'المتوسط — التصحيح الآلي (٤ أسئلة)', ac: 'نموذج التصحيح الآلي', guide: 'وفق دليل الوزارة (٤ × ١٠)', per: 'اختبار فتري (٢٠ درجة)' };
 Object.keys(SC_X).forEach((k) => { SC_TMPL[k] = SC_X[k].name; });
@@ -37,7 +48,7 @@ Object.assign(SEC_META, {
 const SC_FORMN = { explain: 'علّل', compare: 'قارن', calc: 'مسألة', define: 'عرّف', example: 'أمثلة', experiment: 'تجربة', analyze: 'حلّل', discuss: 'ناقش' };
 // صيغتا «حلّل» و«ناقش»: تُرسَلان للموجّه في حقل «الزاوية المطلوبة» (يدعمه الموجّه الحالي) فلا يلزم تعديل الدالة
 const SC_FORM_HINT = { analyze: '«حلّل»: موقف أو نتائج أو جدول قصير من الدرس، يُحلَّل بتحديد العناصر والعلاقة بينها ثم الاستنتاج', discuss: '«ناقش»: فكرة أو قضية علمية من الدرس بذكر وجهين أو سببين (فوائد ومخاطر أو سبب وأثر) مع تعليل' };
-const SC_LET = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح'];
+const SC_LET = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح', 'ط', 'ي', 'ك', 'ل'];
 
 // ----- المخطط: الأسئلة وأجزاؤها حسب القالب -----
 // كل جزء: { kind, head, items:[{ mk, form?, n?, pref:[مستويات مفضلة] }] }
