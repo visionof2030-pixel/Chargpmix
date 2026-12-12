@@ -7,10 +7,27 @@ const SGRADES = [['p3', 'الثالث الابتدائي'], ['g4', 'الرابع
 const scKey = (p) => `${p.sgrade}-${p.term}`;
 const scSpecOf = (p) => SC_SPECS[scKey(p)] || null;
 const scPrimG = (g) => /^[gp]/.test(g || '');
-const scTmplOf = (p) => (perOf(p) ? 'per' : scPrimG(p.sgrade) ? 'prim' : p.stmpl === 'guide' ? 'guide' : p.stmpl === 'ac' ? 'ac' : 'auto');
+const scTmplOf = (p) => (SC_X[p.stmpl] && !scPrimG(p.sgrade) && /^[bcx]\d/.test(p.sgrade || '') ? p.stmpl : perOf(p) ? 'per' : scPrimG(p.sgrade) ? 'prim' : p.stmpl === 'guide' ? 'guide' : p.stmpl === 'ac' ? 'ac' : 'auto');
 // صور العلوم: الأصلية داخل الملف + نمط مائي ثانٍ في pics-sc2.js (يُحمَّل بعد الصفحة)؛ يُثبَّت اختيار كل سؤال عند أول عرض
 const scImg = (it) => { if (lnOn()) { const l = (window.SC_PIC_L || {})[it.pic]; if (l) return l; } const o = SC_PIC.img[it.pic]; const w = (window.SC_PIC2 || {})[it.pic]; if (!w) return o; if (it.pv == null) it.pv = Math.random() < 0.5 ? 'w' : 'o'; return it.pv === 'w' ? w : o; };
+// نماذج المرحلة الثانوية: هيكل النموذج وتوزيع أسئلته ودرجاتها فقط (الأسئلة تُولَّد من المقرر)
+const SC_X = {
+  xb1: { g: 'b1', name: 'نموذج ١ — ثلاثة أسئلة (١٠ · ١٠ · ١٠)', sub: 'اختيار ١٠ · مصطلحات وصح وخطأ وعدّد · قارن وعرّف وعدّد', L: (R, F) => [
+    { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(10, 'mcq', 1, ['م', 'ت', 'س']) }] },
+    { skill: 'المصطلحات · صح وخطأ · عدّد', parts: [{ ...F.TERM, items: R(4, 'term', 1, ['م', 'ت']) }, { ...F.TF, items: R(4, 'tf', 1, ['م', 'ت']) }, { ...F.ES, head: 'عدّد ما يلي:', items: [{ kind: 'essay', form: 'example', mk: 2, pref: ['م', 'ت'] }] }] },
+    { skill: 'قارن · عرّف · عدّد', parts: [{ ...F.ES, items: [{ kind: 'essay', form: 'compare', mk: 3, pref: ['ت', 'س'] }, { kind: 'essay', form: 'compare', mk: 3, pref: ['ت', 'س'] }, { kind: 'essay', form: 'define', mk: 2, pref: ['م', 'ت'] }, { kind: 'essay', form: 'example', mk: 2, pref: ['م', 'ت'] }] }] }] },
+  xb2: { g: 'b1', name: 'نموذج ٢ — أربعة أسئلة (٥ · ٧ · ١٠ · ٨)', sub: 'توصيل ٥ · صح وخطأ ٧ · اختيار ١٠ · مصطلحات وعدّد', L: (R, F) => [
+    { skill: 'التوصيل', parts: [{ ...F.MT, items: R(5, 'match', 1, ['م', 'ت']) }] },
+    { skill: 'صح أم خطأ', parts: [{ ...F.TF, items: R(7, 'tf', 1, ['م', 'ت']) }] },
+    { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(10, 'mcq', 1, ['م', 'ت', 'س']) }] },
+    { skill: 'المصطلحات · عدّد', parts: [{ ...F.TERM, items: R(5, 'term', 1, ['م', 'ت']) }, { ...F.ES, head: 'عدّد ما يلي:', items: [{ kind: 'essay', form: 'example', mk: 3, pref: ['م', 'ت'] }] }] }] },
+  xb3: { g: 'b1', name: 'نموذج ٣ — ثلاثة أسئلة (١٠ · ١٤ · ٦)', sub: 'اختيار ١٠ · مصطلحات وصح وخطأ وعدّد (١٤) · قارن وتوصيل (٦)', L: (R, F) => [
+    { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(10, 'mcq', 1, ['م', 'ت', 'س']) }] },
+    { skill: 'المصطلحات · صح وخطأ · عدّد', parts: [{ ...F.TERM, items: R(4, 'term', 1, ['م', 'ت']) }, { ...F.TF, items: R(6, 'tf', 1, ['م', 'ت']) }, { ...F.ES, head: 'عدّد ما يلي:', items: [{ kind: 'essay', form: 'example', mk: 2, pref: ['م', 'ت'] }, { kind: 'essay', form: 'example', mk: 2, pref: ['م', 'ت'] }] }] },
+    { skill: 'قارن · التوصيل', parts: [{ ...F.ES, head: 'قارن بين كلٍّ مما يلي:', items: [{ kind: 'essay', form: 'compare', mk: 2, pref: ['ت', 'س'] }] }, { ...F.MT, items: R(4, 'match', 1, ['م', 'ت']) }] }] },
+};
 const SC_TMPL = { prim: 'القالب الابتدائي (٣ أسئلة)', auto: 'المتوسط — التصحيح الآلي (٤ أسئلة)', ac: 'نموذج التصحيح الآلي', guide: 'وفق دليل الوزارة (٤ × ١٠)', per: 'اختبار فتري (٢٠ درجة)' };
+Object.keys(SC_X).forEach((k) => { SC_TMPL[k] = SC_X[k].name; });
 const SSECS = ['sobj', 'sess', 'sreview'];
 Object.assign(SEC_META, {
   sobj: ['الأسئلة الموضوعية', 'اختيار · صح وخطأ · توصيل · مصطلحات', 'fa-list-check'],
@@ -42,6 +59,7 @@ function scLayout0(p, chs) {
   const MT = { kind: 'match', head: 'اختر من العمود ( ب ) ما يناسبه من العمود ( أ ):' };
   const TERM = { kind: 'term', head: 'أكمل الفراغات الآتية بالمصطلح العلمي المناسب من الصندوق:' };
   const ES = { kind: 'essay', head: 'أجب عن الأسئلة الآتية:' };
+  if (SC_X[t]) return SC_X[t].L(R, { MCQ, TF, MT, TERM, ES });
   if (t === 'per' && scPrimG(p.sgrade)) return [ // الفتري الابتدائي: اختيار ٧ · صح وخطأ ٤ · توصيل ٤ · مصطلحات ٥ = ٢٠
     { skill: 'اختر الإجابة الصحيحة', parts: [{ ...MCQ, nopts: 3, items: R(CM ? CM.mc : SX10 ? 4 : 7, 'mcq', CM ? CM.wmc : 1, ['م', 'ت', 'س']) }] },
     { skill: 'صح أم خطأ', parts: [{ ...TF, items: R(CM ? CM.tf : SX10 ? 2 : 4, 'tf', CM ? CM.wtf : 1, ['م', 'ت']) }] },

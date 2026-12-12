@@ -1547,7 +1547,7 @@ html,body{background:#fff}
           </div>
           <div id="mtmplWrap" style="margin-top:12px"><div class="lbl2">قالب الأسئلة</div><div class="seg big" id="mtmpl"><button data-v="std" class="on"><b>القالب الأساسي</b><small>اختيار ٢٠ · صح وخطأ ١٠ · مقالي ١٠ (٣ + ٣ + ٢ + ٢)</small></button><button data-v="a1"><b>قالب التصحيح الآلي (١)</b><small>اختيار من متعدد ٢٥ · صح وخطأ ١٣ · مسألة بدرجتين</small></button><button data-v="c3"><b>نموذج ٣ صفحات (A3)</b><small>اختيار ٢٠ · صح وخطأ ١٠ · مقالي ١٠ — بتقسيم A3، وتُدرج الكليشة في الصفحة الأولى</small></button><button data-v="c2"><b>نموذج صفحتين</b><small>اختيار ١٠ · صح وخطأ ٧ · مقالي ٢٣ (٤+٤+٤+٣+٤+٤) — ورقتان مضغوطتان</small></button><button data-v="a2"><b>قالب التصحيح الآلي (٢)</b><small>اختيار ٢٥ · توصيل ٥ · صح وخطأ ٨ · مسألة بدرجتين</small></button></div></div></div>
         <div id="scWrap" hidden><div class="lbl2">قالب الأسئلة</div>
-          <div class="seg big" id="stmpl"><button data-v="auto" class="on"><b>المتوسط — التصحيح الآلي</b><small>اختيار ١٥ (يُظلَّل) · صح وخطأ ١٠ · توصيل ٥ ومصطلحات ٥ · قارن وعلّل ومسألة ٥</small></button><button data-v="ac"><b>نموذج التصحيح الآلي</b><small>اختيار ٢٠ · صح وخطأ ١٠ · مزاوجة ٦ · مقالي ٤ — بورقة إجابة تُظلَّل، وبتنسيق مضغوط</small></button><button data-v="guide"><b>وفق دليل الوزارة (٤ × ١٠)</b><small>اختيار ١٠ · توصيل ومصطلحات ١٠ · فسّر وقارن وعرّف ١٠ · مسألة وتجربة وتصنيف وترتيب ١٠</small></button><button data-v="prim" hidden><b>القالب الابتدائي (٣ أسئلة)</b><small>اختيار ١٥ · صح وخطأ ١٠ وتوصيل ٥ · مصطلحات ٦ وتصنيف ٤</small></button></div>
+          <div class="seg big" id="stmpl"><button data-v="auto" class="on"><b>المتوسط — التصحيح الآلي</b><small>اختيار ١٥ (يُظلَّل) · صح وخطأ ١٠ · توصيل ٥ ومصطلحات ٥ · قارن وعلّل ومسألة ٥</small></button><button data-v="ac"><b>نموذج التصحيح الآلي</b><small>اختيار ٢٠ · صح وخطأ ١٠ · مزاوجة ٦ · مقالي ٤ — بورقة إجابة تُظلَّل، وبتنسيق مضغوط</small></button><button data-v="guide"><b>وفق دليل الوزارة (٤ × ١٠)</b><small>اختيار ١٠ · توصيل ومصطلحات ١٠ · فسّر وقارن وعرّف ١٠ · مسألة وتجربة وتصنيف وترتيب ١٠</small></button><button data-v="prim" hidden><b>القالب الابتدائي (٣ أسئلة)</b><small>اختيار ١٥ · صح وخطأ ١٠ وتوصيل ٥ · مصطلحات ٦ وتصنيف ٤</small></button><button data-v="xb1" data-x="b1" hidden><b>نموذج ١ — ثلاثة أسئلة (١٠ · ١٠ · ١٠)</b><small>اختيار ١٠ · مصطلحات وصح وخطأ وعدّد · قارن وعرّف وعدّد</small></button><button data-v="xb2" data-x="b1" hidden><b>نموذج ٢ — أربعة أسئلة (٥ · ٧ · ١٠ · ٨)</b><small>توصيل ٥ · صح وخطأ ٧ · اختيار ١٠ · مصطلحات وعدّد</small></button><button data-v="xb3" data-x="b1" hidden><b>نموذج ٣ — ثلاثة أسئلة (١٠ · ١٤ · ٦)</b><small>اختيار ١٠ · مصطلحات وصح وخطأ وعدّد · قارن وتوصيل</small></button></div>
           <label class="switch" id="stfBox" style="margin-top:8px"><input type="checkbox" id="stf"><span class="tg"></span><span>صح وخطأ بدل المصطلحات في السؤال الثاني (يوصي الدليل بتقليله)</span></label>
           <label class="switch" style="margin-top:6px"><input type="checkbox" id="sdiag" checked><span class="tg"></span><span>سؤال «اكتب البيانات على الرسم» بدل المصطلحات (إن توفر رسم لأحد الفصول المختارة)</span></label>
           <label class="switch" style="margin-top:6px"><input type="checkbox" id="snoess"><span class="tg"></span><span>بدون مقالي (تُحذف الأسئلة المقالية وتُوزَّع درجاتها على الاختيار وصح وخطأ)</span></label>
@@ -2292,7 +2292,7 @@ function gvFinish() {
       const nWarn = mth ? groupsForms.reduce((a, f) => a + (isScF(f) ? scItems(f) : isArF(f) ? arItems(f) : [...f.mcq, ...f.tf, ...f.essay, ...(f.mt || [])]).filter((x) => x.warn).length, 0) : 0;
       void nWarn; // الفقرات النادرة التي لم تُحسم تبقى عليها علامة في صفحة التحرير فقط
       const wsf = isWSF(f0);
-      $('gvStats').innerHTML = (wsf ? [[f0.ws.units.length, 'ورقة'], [f0.ws.units.reduce((a, u) => a + u.blocks.length, 0), 'مهارة'], ['✓', 'نموذج الإجابة']] : [[isMgF(f0) ? mgMk(mgMarks(f0).tot) : perTot(m), 'درجة'], [examItems(f0), 'فقرة'], [units.length, arf ? 'مكوّنات' : mth ? 'فصول' : 'وحدات'], ['✓', mth ? 'الإجابة والمرجعية' : 'نموذج الإجابة']])
+      $('gvStats').innerHTML = (wsf ? [[f0.ws.units.length, 'ورقة'], [f0.ws.units.reduce((a, u) => a + u.blocks.length, 0), 'مهارة'], ['✓', 'نموذج الإجابة']] : [[isMgF(f0) ? mgMk(mgMarks(f0).tot) : (typeof isScF === 'function' && isScF(f0) && f0.sc && SC_X[f0.meta && f0.meta.stmpl] ? f0.sc.Q.reduce((t, q) => t + q.mk, 0) : perTot(m)), 'درجة'], [examItems(f0), 'فقرة'], [units.length, arf ? 'مكوّنات' : mth ? 'فصول' : 'وحدات'], ['✓', mth ? 'الإجابة والمرجعية' : 'نموذج الإجابة']])
         .map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
       $('gvWarn').hidden = !fails.length;
       if (fails.length) $('gvWarn').innerHTML = `<i class="fas fa-triangle-exclamation"></i> ${mth && !GV.st.some((st) => st && GV.secs.some((k) => st[k] === 'err')) ? '' : 'لم يُولَّد: '}${fails.map(esc).join('، ')}. ${mth ? 'راجعها أو أعد توليدها من زر «↻» في صفحة التحرير.' : 'أعد إعداده من زر «↻ القسم» في صفحة التحرير.'}`;
@@ -7074,10 +7074,27 @@ const SGRADES = [['p3', 'الثالث الابتدائي'], ['g4', 'الرابع
 const scKey = (p) => `${p.sgrade}-${p.term}`;
 const scSpecOf = (p) => SC_SPECS[scKey(p)] || null;
 const scPrimG = (g) => /^[gp]/.test(g || '');
-const scTmplOf = (p) => (perOf(p) ? 'per' : scPrimG(p.sgrade) ? 'prim' : p.stmpl === 'guide' ? 'guide' : p.stmpl === 'ac' ? 'ac' : 'auto');
+const scTmplOf = (p) => (SC_X[p.stmpl] && !scPrimG(p.sgrade) && /^[bcx]\d/.test(p.sgrade || '') ? p.stmpl : perOf(p) ? 'per' : scPrimG(p.sgrade) ? 'prim' : p.stmpl === 'guide' ? 'guide' : p.stmpl === 'ac' ? 'ac' : 'auto');
 // صور العلوم: الأصلية داخل الملف + نمط مائي ثانٍ في pics-sc2.js (يُحمَّل بعد الصفحة)؛ يُثبَّت اختيار كل سؤال عند أول عرض
 const scImg = (it) => { if (lnOn()) { const l = (window.SC_PIC_L || {})[it.pic]; if (l) return l; } const o = SC_PIC.img[it.pic]; const w = (window.SC_PIC2 || {})[it.pic]; if (!w) return o; if (it.pv == null) it.pv = Math.random() < 0.5 ? 'w' : 'o'; return it.pv === 'w' ? w : o; };
+// نماذج المرحلة الثانوية: هيكل النموذج وتوزيع أسئلته ودرجاتها فقط (الأسئلة تُولَّد من المقرر)
+const SC_X = {
+  xb1: { g: 'b1', name: 'نموذج ١ — ثلاثة أسئلة (١٠ · ١٠ · ١٠)', sub: 'اختيار ١٠ · مصطلحات وصح وخطأ وعدّد · قارن وعرّف وعدّد', L: (R, F) => [
+    { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(10, 'mcq', 1, ['م', 'ت', 'س']) }] },
+    { skill: 'المصطلحات · صح وخطأ · عدّد', parts: [{ ...F.TERM, items: R(4, 'term', 1, ['م', 'ت']) }, { ...F.TF, items: R(4, 'tf', 1, ['م', 'ت']) }, { ...F.ES, head: 'عدّد ما يلي:', items: [{ kind: 'essay', form: 'example', mk: 2, pref: ['م', 'ت'] }] }] },
+    { skill: 'قارن · عرّف · عدّد', parts: [{ ...F.ES, items: [{ kind: 'essay', form: 'compare', mk: 3, pref: ['ت', 'س'] }, { kind: 'essay', form: 'compare', mk: 3, pref: ['ت', 'س'] }, { kind: 'essay', form: 'define', mk: 2, pref: ['م', 'ت'] }, { kind: 'essay', form: 'example', mk: 2, pref: ['م', 'ت'] }] }] }] },
+  xb2: { g: 'b1', name: 'نموذج ٢ — أربعة أسئلة (٥ · ٧ · ١٠ · ٨)', sub: 'توصيل ٥ · صح وخطأ ٧ · اختيار ١٠ · مصطلحات وعدّد', L: (R, F) => [
+    { skill: 'التوصيل', parts: [{ ...F.MT, items: R(5, 'match', 1, ['م', 'ت']) }] },
+    { skill: 'صح أم خطأ', parts: [{ ...F.TF, items: R(7, 'tf', 1, ['م', 'ت']) }] },
+    { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(10, 'mcq', 1, ['م', 'ت', 'س']) }] },
+    { skill: 'المصطلحات · عدّد', parts: [{ ...F.TERM, items: R(5, 'term', 1, ['م', 'ت']) }, { ...F.ES, head: 'عدّد ما يلي:', items: [{ kind: 'essay', form: 'example', mk: 3, pref: ['م', 'ت'] }] }] }] },
+  xb3: { g: 'b1', name: 'نموذج ٣ — ثلاثة أسئلة (١٠ · ١٤ · ٦)', sub: 'اختيار ١٠ · مصطلحات وصح وخطأ وعدّد (١٤) · قارن وتوصيل (٦)', L: (R, F) => [
+    { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(10, 'mcq', 1, ['م', 'ت', 'س']) }] },
+    { skill: 'المصطلحات · صح وخطأ · عدّد', parts: [{ ...F.TERM, items: R(4, 'term', 1, ['م', 'ت']) }, { ...F.TF, items: R(6, 'tf', 1, ['م', 'ت']) }, { ...F.ES, head: 'عدّد ما يلي:', items: [{ kind: 'essay', form: 'example', mk: 2, pref: ['م', 'ت'] }, { kind: 'essay', form: 'example', mk: 2, pref: ['م', 'ت'] }] }] },
+    { skill: 'قارن · التوصيل', parts: [{ ...F.ES, head: 'قارن بين كلٍّ مما يلي:', items: [{ kind: 'essay', form: 'compare', mk: 2, pref: ['ت', 'س'] }] }, { ...F.MT, items: R(4, 'match', 1, ['م', 'ت']) }] }] },
+};
 const SC_TMPL = { prim: 'القالب الابتدائي (٣ أسئلة)', auto: 'المتوسط — التصحيح الآلي (٤ أسئلة)', ac: 'نموذج التصحيح الآلي', guide: 'وفق دليل الوزارة (٤ × ١٠)', per: 'اختبار فتري (٢٠ درجة)' };
+Object.keys(SC_X).forEach((k) => { SC_TMPL[k] = SC_X[k].name; });
 const SSECS = ['sobj', 'sess', 'sreview'];
 Object.assign(SEC_META, {
   sobj: ['الأسئلة الموضوعية', 'اختيار · صح وخطأ · توصيل · مصطلحات', 'fa-list-check'],
@@ -7109,6 +7126,7 @@ function scLayout0(p, chs) {
   const MT = { kind: 'match', head: 'اختر من العمود ( ب ) ما يناسبه من العمود ( أ ):' };
   const TERM = { kind: 'term', head: 'أكمل الفراغات الآتية بالمصطلح العلمي المناسب من الصندوق:' };
   const ES = { kind: 'essay', head: 'أجب عن الأسئلة الآتية:' };
+  if (SC_X[t]) return SC_X[t].L(R, { MCQ, TF, MT, TERM, ES });
   if (t === 'per' && scPrimG(p.sgrade)) return [ // الفتري الابتدائي: اختيار ٧ · صح وخطأ ٤ · توصيل ٤ · مصطلحات ٥ = ٢٠
     { skill: 'اختر الإجابة الصحيحة', parts: [{ ...MCQ, nopts: 3, items: R(CM ? CM.mc : SX10 ? 4 : 7, 'mcq', CM ? CM.wmc : 1, ['م', 'ت', 'س']) }] },
     { skill: 'صح أم خطأ', parts: [{ ...TF, items: R(CM ? CM.tf : SX10 ? 2 : 4, 'tf', CM ? CM.wtf : 1, ['م', 'ت']) }] },
@@ -7697,7 +7715,7 @@ function subjUI() {
   const sj = prefs().subject; const m = sj === 'math'; const a = sj === 'ar'; const sc = sj === 'sc'; const rtl = m || a || sc;
   $('gradeF').hidden = rtl; $('mgradeF').hidden = !m; $('agradeF').hidden = !a; $('sgradeF').hidden = !sc;
   $('unitsWrap').hidden = rtl; $('mchsWrap').hidden = !(m || sc); $('scWrap').hidden = !sc;
-  if (sc) { const pg = scPrimG($('sgrade').value); const tb = $('stmpl'); tb.querySelector('[data-v=prim]').hidden = !pg; tb.querySelector('[data-v=auto]').hidden = pg; tb.querySelector('[data-v=ac]').hidden = pg; tb.querySelector('[data-v=guide]').hidden = pg; const want = pg ? 'prim' : (tb.querySelector('.on:not([hidden])') || {}).dataset?.v || 'auto'; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === want)); $('stfBox').hidden = want !== 'guide'; renderChapters(); }
+  if (sc) { const pg = scPrimG($('sgrade').value); const tb = $('stmpl'); tb.querySelector('[data-v=prim]').hidden = !pg; tb.querySelector('[data-v=auto]').hidden = pg; tb.querySelector('[data-v=ac]').hidden = pg; tb.querySelector('[data-v=guide]').hidden = pg; const sx = /^[bcx]\d/.test($('sgrade').value); tb.querySelectorAll('[data-x]').forEach((b) => { b.hidden = !(sx && b.dataset.x === $('sgrade').value); }); if (sx) ['auto', 'ac', 'guide'].forEach((v) => { tb.querySelector('[data-v=' + v + ']').hidden = true; }); let want = pg ? 'prim' : (tb.querySelector('.on:not([hidden])') || {}).dataset?.v || (sx ? 'xb1' : 'auto'); if (sx && !tb.querySelector('[data-v=' + want + ']:not([hidden])')) want = tb.querySelector('[data-x]:not([hidden])').dataset.v; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === want)); $('stfBox').hidden = want !== 'guide'; renderChapters(); }
   $('tmplWrap').hidden = rtl; $('gcountBox').hidden = rtl || prefs().tmpl !== 'auto'; $('cmodeBox').hidden = rtl;
   $('mathHint').hidden = !m; $('arWrap').hidden = !a; $('alsWrap').hidden = !a; if (a) renderArLessons();
   if (m) renderChapters(); else if (!a && !sc) tmplUI();
