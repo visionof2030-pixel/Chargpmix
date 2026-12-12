@@ -1,0 +1,85 @@
+/* exam-New — تصميم «طوبة فوق طوبة» (تجريبي): مبني على لبنات شعار محك */
+@import url('https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&display=swap');
+:root{--g:#3f6150;--gd:#2b4639;--gold:#c9a45c;--tint:#e8eee9;--bg:#fff;--card:#fff;--ink:#1d2b24;--line:#dfe5e1;--line2:#b6c4bc;--acc:#3f6150;--acc-h:#2b4639;--accs:#e8eee9}
+html,body{background:#fff}
+.appbar{background:#fff;border-bottom:0}
+.appbar .brand{gap:0}
+.back{border-radius:12px;border:1.8px solid var(--g);color:var(--g)}
+/* المراحل: لبنات */
+.stepper{gap:6px;direction:rtl;justify-content:flex-start;margin:6px 0 4px}
+.stepper .ln{display:none}
+.stepper .stp{flex:0 0 auto;font-size:0;gap:0;border:0;padding:0}
+.stepper .stp i{width:46px;height:14px;border-radius:5px;border:0;background:#dfe5e1;font-size:0;color:transparent;display:block}
+.stepper .stp i *{display:none}
+.stepper .stp.on i{background:var(--g)}
+.stepper .stp.done i{background:var(--gold)}
+.stepper .stp.done i::before{content:none}
+.stepper .stp.on::after{content:attr(data-t);font:600 12.5px var(--font);color:var(--g);margin-inline-start:12px;direction:rtl}
+/* العنوان */
+#setup .intro h1{font:700 clamp(38px,11vw,52px)/1.15 'Reem Kufi',var(--head);color:var(--gd);margin-top:10px}
+#setup .intro h1 u{background:none;color:inherit}
+#setup .intro p{color:#5d6b64}
+/* الأقسام بلا بطاقات */
+#setup .card{background:none;border:0;box-shadow:none;padding:0;margin:0 0 22px}
+#setup .ch{border:0;margin:0 0 10px;padding:0;gap:8px;align-items:center}
+#setup .ch .n{display:none}
+#setup .ch b{font:700 14px/1.4 var(--font);color:var(--g);display:inline;letter-spacing:.2px}
+#setup .ch>div{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+#setup .ch small{font-size:12px;color:#7a8780}
+/* حقول بحدود خضراء */
+#setup select,#setup input[type=text],#setup input[type=password],#setup input[type=email],#setup textarea{min-height:56px;border:1.8px solid var(--g);border-radius:14px;background:#fff;font-size:16px;font-weight:500;padding:10px 14px;box-shadow:none}
+#setup input:focus,#setup select:focus,#setup textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,164,92,.28)}
+#setup label.f{font-size:12.5px;font-weight:600;color:#5d6b64}
+#setup .seg button{border:1.8px solid var(--g);border-radius:12px;color:var(--gd);font-weight:600}
+#setup .seg button.on{background:var(--g);border-color:var(--g);color:#fff}
+#setup .seg.big button.on{background:var(--tint);color:var(--gd);box-shadow:inset 0 -4px 0 var(--gold)}
+#setup .fchk{border:1.8px solid var(--line2);border-radius:14px}
+/* جدار المواد */
+#brickWall{display:flex;flex-direction:column;gap:6px}
+#brickWall .r{display:flex;gap:6px}
+#brickWall .r.off{padding-inline-start:46px}
+#brickWall button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;height:66px;border-radius:14px;background:var(--tint);color:var(--gd);display:flex;align-items:center;padding:0 18px;font:700 18px var(--font);transition:transform .08s,background .15s}
+#brickWall button.w{flex:1.6}
+#brickWall button:active{transform:translateY(2px)}
+#brickWall button.sel{background:var(--gold);color:#2a2110;box-shadow:inset 0 -4px 0 rgba(0,0,0,.14)}
+#brickWall button:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+#brickWall + .soon{font-size:12px;color:#7a8780;margin-top:8px}
+/* الزر: طوبة خضراء بجانبها طوبة ذهبية */
+.cta{background:linear-gradient(transparent,#fff 28%);border:0;backdrop-filter:none;padding-top:16px}
+.cta-in{flex-direction:row;gap:6px}
+.go{flex:1;border-radius:16px;background:var(--g);border:0;box-shadow:none;color:#fff;font:700 20px var(--font);padding:18px 22px;justify-content:flex-start;position:relative}
+.go:hover{background:var(--gd)}
+.cta-in::after{content:"";width:62px;border-radius:16px;background:var(--gold);flex:none}
+.cta-more{max-width:640px;margin:12px auto 0;display:flex;flex-direction:column;gap:8px;align-items:stretch;text-align:center}
+.cta .btn.sec{display:none}
+/* محاذاة الحقول المتجاورة حتى لو التفّت تسمية على سطرين */
+#setup .grid{align-items:end}
+#setup label.f{justify-content:flex-end}
+/* ===== إيقاع موحّد: أيقونات متساوية ومسافات متساوية (وحدة = 8px) ===== */
+.appbar-in{gap:10px}
+.appbar-in .back{height:46px;min-width:46px;padding:0 12px;justify-content:center;border-radius:14px;font-size:17px;flex:none}
+@media (max-width:700px){
+  .appbar-in .back{width:46px;padding:0}
+  .appbar-in .back span{display:none}
+  .appbar-in .back i{margin:0;font-size:18px;width:20px;text-align:center}
+}
+#setup .intro{margin-bottom:24px}
+#setup .card{margin-bottom:32px}
+#setup .ch{margin-bottom:16px}
+#setup .grid{gap:20px 16px;margin-top:0 !important}
+#setup label.f,#setup div.f{display:flex;flex-direction:column;gap:8px;margin:0}
+#setup .f>.seg{margin-top:0 !important}
+#setup .f small,#setup .f .muted{margin:0 !important}
+#setup .hint{margin-top:8px !important}
+#setup .lbl2{margin:0 0 8px}
+#brickWall{gap:8px}#brickWall .r{gap:8px}#brickWall button{height:64px}
+#brickWall .r.off{padding-inline-start:48px}
+#brickWall + .soon{margin:12px 0 0}
+.cta-in{gap:8px}.cta-in::after{width:64px}
+#gender{display:grid;grid-template-columns:1fr 1fr;gap:8px}#gender button{width:100%}
+/* بيانات رأس الورقة: حقول كاملة العرض على الجوال، و«العام/الزمن» جنبًا إلى جنب */
+@media (max-width:700px){
+  #setup .grid:has(#directorate){grid-template-columns:1fr 1fr;align-items:start}
+  #setup .grid:has(#directorate)>*{grid-column:1/-1}
+  #setup .grid:has(#directorate)>label:has(#year),#setup .grid:has(#directorate)>label:has(#time){grid-column:auto}
+}
