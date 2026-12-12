@@ -1,6 +1,7 @@
 import React from "react";
 import {
   AbsoluteFill,
+  Audio,
   Img,
   Sequence,
   interpolate,
@@ -224,6 +225,11 @@ const Logo: React.FC = () => {
       <Text size={52} delay={28} weight={700}>
         محاكي القدرات والتحصيلي
       </Text>
+      <Text size={60} delay={45} color={GOLD} weight={900} style={{ marginTop: 30 }}>
+        إعداد وتطوير المعلم
+        <br />
+        محمد بن مرزوق النفيعي
+      </Text>
     </AbsoluteFill>
   );
 };
@@ -294,7 +300,7 @@ const Levels: React.FC = () => (
       <Phone src="qudrat.png" width={470} delay={20} rotate={-4} scrollTo={0.05} />
       <Phone src="tahsili.png" width={470} delay={32} rotate={4} scrollTo={0.05} style={{ marginTop: 80 }} />
     </div>
-    <Text size={58} delay={60} weight={700} color={GOLD} style={{ position: "absolute", bottom: 90, width: "100%" }}>
+    <Text size={58} delay={60} weight={700} color={GOLD} style={{ position: "absolute", bottom: 160, width: "100%" }}>
       أسئلة متجددة لا محدودة ♾
     </Text>
   </AbsoluteFill>
@@ -363,6 +369,39 @@ const Cta: React.FC = () => {
   );
 };
 
+const SFX: [string, number, number][] = [
+  ...[0, 90, 180, 330, 480, 630, 810].map((f): [string, number, number] => ["whoosh", f, 0.7]),
+  ["pop", 0 + 12, 0.8], ["pop", 30, 0.8], ["pop", 90 + 18, 0.9], ["pop", 90 + 28, 0.8],
+  ["pop", 180 + 40, 0.8], ["pop", 180 + 55, 0.8], ["pop", 180 + 72, 0.8],
+  ["ding", 330 + 60, 0.9], ["pop", 330 + 95, 0.8],
+  ["pop", 480 + 10, 0.8], ["pop", 480 + 20, 0.8], ["pop", 480 + 30, 0.8],
+  ["pop", 630 + 50, 0.8], ["pop", 630 + 80, 0.8], ["pop", 630 + 110, 0.8],
+  ["chime", 810 + 20, 1], ["pop", 810 + 40, 0.8],
+];
+
+const Credit: React.FC = () => (
+  <div
+    style={{
+      position: "absolute",
+      bottom: 0,
+      left: 0,
+      right: 0,
+      height: 96,
+      background: "rgba(10,30,25,.88)",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontFamily,
+      direction: "rtl",
+      color: "#fff",
+      fontSize: 40,
+      fontWeight: 700,
+    }}
+  >
+    إعداد وتطوير المعلم:&nbsp;<span style={{ color: GOLD, fontWeight: 900 }}>محمد بن مرزوق النفيعي</span>
+  </div>
+);
+
 export const Ad: React.FC = () => {
   let t = 0;
   const scenes: [number, React.FC][] = [
@@ -376,6 +415,12 @@ export const Ad: React.FC = () => {
   ];
   return (
     <AbsoluteFill style={{ background: DARK }}>
+      <Audio src={staticFile("music.wav")} volume={0.35} />
+      {SFX.map(([n, f, v], i) => (
+        <Sequence key={"s" + i} from={f} durationInFrames={90}>
+          <Audio src={staticFile(n + ".wav")} volume={v} />
+        </Sequence>
+      ))}
       {scenes.map(([len, C], i) => {
         const from = t;
         t += len;
@@ -387,6 +432,9 @@ export const Ad: React.FC = () => {
           </Sequence>
         );
       })}
+      <Sequence from={S.hook + S.logo} durationInFrames={AD_DURATION - S.hook - S.logo - S.cta}>
+        <Credit />
+      </Sequence>
     </AbsoluteFill>
   );
 };
