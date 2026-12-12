@@ -22,7 +22,7 @@ const LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAVAAAAC0CAYAAADCSnT5
 const _PL = {}; const picLoad = (f) => _PL[f] || (_PL[f] = new Promise((ok) => { try { const el = document.createElement('script'); el.src = f; el.onload = ok; el.onerror = () => { delete _PL[f]; ok(); }; document.head.appendChild(el); } catch { ok(); } }));
 // تحميل كسول: لا يُنزَّل إلا ملف صور المادة المختارة (بدل ~٤٥ ميغابايت عند فتح الصفحة)
 const PICS_BY = { en: ['pics-lib.js', 'pics-en2.js'], sc: ['pics-sc-img.js', 'pics-sc2.js', 'pics-bio.js'], ar: ['pics-ar.js'], math: [] };
-const picsFor = (sj) => { const l = (PICS_BY[sj] || []).slice(); const p = l.map(picLoad); try { if (sj === 'sc' && lnOn()) p.push(picLoad('pics-sc-bw.js').then(() => picLoad('pics-bio-bw.js'))); } catch {} return Promise.all(p); };
+const picsFor = (sj) => { const l = (PICS_BY[sj] || []).slice(); const p = l.map(picLoad); try { if (sj === 'sc' && bwOn()) p.push(picLoad('pics-bio-bw.js')); if (sj === 'sc' && lnOn()) p.push(picLoad('pics-sc-bw.js')); } catch {} return Promise.all(p); };
 const curSubj = () => { try { return document.getElementById('subjSel')?.value || document.querySelector('#subj .on')?.dataset.v || 'en'; } catch { return 'en'; } };
 const picsWait = () => Promise.race([picsFor(curSubj()), new Promise((ok) => setTimeout(ok, 20000))]);
 try { const pf = () => setTimeout(() => picsFor(curSubj()), 300); document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('#subj,#subjSel,#bwOpt,#lnOpt,[id*="ln"]')) pf(); }); document.addEventListener('change', pf); window.addEventListener('load', () => setTimeout(pf, 800)); } catch {}

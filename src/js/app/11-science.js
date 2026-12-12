@@ -9,7 +9,7 @@ const scSpecOf = (p) => SC_SPECS[scKey(p)] || null;
 const scPrimG = (g) => /^[gp]/.test(g || '');
 const scTmplOf = (p) => (SC_X[p.stmpl] && !scPrimG(p.sgrade) && /^[bcx]\d/.test(p.sgrade || '') ? p.stmpl : perOf(p) ? 'per' : scPrimG(p.sgrade) ? 'prim' : p.stmpl === 'guide' ? 'guide' : p.stmpl === 'ac' ? 'ac' : 'auto');
 // صور العلوم: الأصلية داخل الملف + نمط مائي ثانٍ في pics-sc2.js (يُحمَّل بعد الصفحة)؛ يُثبَّت اختيار كل سؤال عند أول عرض
-const scImg = (it) => { if (lnOn()) { const l = (window.SC_PIC_L || {})[it.pic]; if (l) return l; } const o = SC_PIC.img[it.pic]; const w = (window.SC_PIC2 || {})[it.pic]; if (!w) return o; if (it.pv == null) it.pv = Math.random() < 0.5 ? 'w' : 'o'; return it.pv === 'w' ? w : o; };
+const scImg = (it) => { if (lnOn()) { const l = (window.SC_PIC_L || {})[it.pic]; if (l) return l; } if (bwOn()) { const l = (window.SC_PIC_LB || {})[it.pic]; if (l) return l; } const o = SC_PIC.img[it.pic]; const w = (window.SC_PIC2 || {})[it.pic]; if (!w) return o; if (it.pv == null) it.pv = Math.random() < 0.5 ? 'w' : 'o'; return it.pv === 'w' ? w : o; };
 // نماذج المرحلة الثانوية: هيكل النموذج وتوزيع أسئلته ودرجاتها فقط (الأسئلة تُولَّد من المقرر)
 const SC_X = {
   xb1: { g: 'b1', name: 'نموذج ١ — ثلاثة أسئلة (١٠ · ١٠ · ١٠)', sub: 'اختيار ١٠ · مصطلحات وصح وخطأ وعدّد · قارن وعرّف وعدّد', L: (R, F) => [

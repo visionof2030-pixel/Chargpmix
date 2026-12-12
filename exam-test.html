@@ -1773,7 +1773,7 @@ const LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAVAAAAC0CAYAAADCSnT5
 const _PL = {}; const picLoad = (f) => _PL[f] || (_PL[f] = new Promise((ok) => { try { const el = document.createElement('script'); el.src = f; el.onload = ok; el.onerror = () => { delete _PL[f]; ok(); }; document.head.appendChild(el); } catch { ok(); } }));
 // تحميل كسول: لا يُنزَّل إلا ملف صور المادة المختارة (بدل ~٤٥ ميغابايت عند فتح الصفحة)
 const PICS_BY = { en: ['pics-lib.js', 'pics-en2.js'], sc: ['pics-sc-img.js', 'pics-sc2.js', 'pics-bio.js'], ar: ['pics-ar.js'], math: [] };
-const picsFor = (sj) => { const l = (PICS_BY[sj] || []).slice(); const p = l.map(picLoad); try { if (sj === 'sc' && lnOn()) p.push(picLoad('pics-sc-bw.js').then(() => picLoad('pics-bio-bw.js'))); } catch {} return Promise.all(p); };
+const picsFor = (sj) => { const l = (PICS_BY[sj] || []).slice(); const p = l.map(picLoad); try { if (sj === 'sc' && bwOn()) p.push(picLoad('pics-bio-bw.js')); if (sj === 'sc' && lnOn()) p.push(picLoad('pics-sc-bw.js')); } catch {} return Promise.all(p); };
 const curSubj = () => { try { return document.getElementById('subjSel')?.value || document.querySelector('#subj .on')?.dataset.v || 'en'; } catch { return 'en'; } };
 const picsWait = () => Promise.race([picsFor(curSubj()), new Promise((ok) => setTimeout(ok, 20000))]);
 try { const pf = () => setTimeout(() => picsFor(curSubj()), 300); document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('#subj,#subjSel,#bwOpt,#lnOpt,[id*="ln"]')) pf(); }); document.addEventListener('change', pf); window.addEventListener('load', () => setTimeout(pf, 800)); } catch {}
@@ -4040,7 +4040,7 @@ function laRun(im, opt) {
 }
 
 
-let _scls = null; const SC_L_SET = () => _scls && _scls.n === Object.keys(window.SC_PIC_L || {}).length ? _scls.s : (_scls = { n: Object.keys(window.SC_PIC_L || {}).length, s: new Set(Object.values(window.SC_PIC_L || {})) }).s; // صور الخطوط الجاهزة لا تُحوَّل ثانية
+let _scls = null; const _scl = () => Object.assign({}, window.SC_PIC_L || {}, window.SC_PIC_LB || {}); const SC_L_SET = () => { const o = _scl(), n = Object.keys(o).length; return _scls && _scls.n === n ? _scls.s : (_scls = { n, s: new Set(Object.values(o)) }).s; }; // صور الخطوط الجاهزة لا تُحوَّل ثانية
 let _scdg = null; const SC_DG_SET = () => _scdg || (_scdg = new Set(typeof SC_PIC !== 'undefined' ? Object.keys(SC_PIC.diag).map((k) => SC_PIC.img[k]).filter(Boolean) : [])); // الرسوم ذات الأرقام تبقى رمادية (التحويل الخطي يمحو تفاصيلها)
 let _cvs = null; const COV_SET = () => _cvs || (_cvs = new Set(typeof COV_IMG !== 'undefined' ? Object.values(COV_IMG).filter((v) => typeof v === 'string') : [])); // صور الكليشة (بسملة وشعارات) تبقى رمادية: التحويل الخطي يشوّه الخط والشعارات
 const bwOn = () => { try { return localStorage.getItem(BW_K) === '1'; } catch { return false; } };
@@ -4050,7 +4050,7 @@ async function bwGray(url) {
   const out = await new Promise((res) => {
     const im = new Image(); im.onload = () => {
       try {
-        if (lnOn() && window.SC_PIC_L && SC_L_SET().has(url)) return res(url);
+        if (lnOn() && (window.SC_PIC_L || window.SC_PIC_LB) && SC_L_SET().has(url)) return res(url);
         if (lnOn() && url !== LOGO && !COV_SET().has(url) && !SC_DG_SET().has(url) && !(typeof COV_DX !== 'undefined' && COV_DX && url === COV_DX.u)) return res(laRun(im, { maxW: Math.min(900, im.naturalWidth), detail: 0.4, thick: 1 }).toDataURL('image/png'));
         const w = im.naturalWidth; const h = im.naturalHeight; if (!w || !h) return res(url);
         const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(im, 0, 0);
@@ -7076,7 +7076,7 @@ const scSpecOf = (p) => SC_SPECS[scKey(p)] || null;
 const scPrimG = (g) => /^[gp]/.test(g || '');
 const scTmplOf = (p) => (SC_X[p.stmpl] && !scPrimG(p.sgrade) && /^[bcx]\d/.test(p.sgrade || '') ? p.stmpl : perOf(p) ? 'per' : scPrimG(p.sgrade) ? 'prim' : p.stmpl === 'guide' ? 'guide' : p.stmpl === 'ac' ? 'ac' : 'auto');
 // صور العلوم: الأصلية داخل الملف + نمط مائي ثانٍ في pics-sc2.js (يُحمَّل بعد الصفحة)؛ يُثبَّت اختيار كل سؤال عند أول عرض
-const scImg = (it) => { if (lnOn()) { const l = (window.SC_PIC_L || {})[it.pic]; if (l) return l; } const o = SC_PIC.img[it.pic]; const w = (window.SC_PIC2 || {})[it.pic]; if (!w) return o; if (it.pv == null) it.pv = Math.random() < 0.5 ? 'w' : 'o'; return it.pv === 'w' ? w : o; };
+const scImg = (it) => { if (lnOn()) { const l = (window.SC_PIC_L || {})[it.pic]; if (l) return l; } if (bwOn()) { const l = (window.SC_PIC_LB || {})[it.pic]; if (l) return l; } const o = SC_PIC.img[it.pic]; const w = (window.SC_PIC2 || {})[it.pic]; if (!w) return o; if (it.pv == null) it.pv = Math.random() < 0.5 ? 'w' : 'o'; return it.pv === 'w' ? w : o; };
 // نماذج المرحلة الثانوية: هيكل النموذج وتوزيع أسئلته ودرجاتها فقط (الأسئلة تُولَّد من المقرر)
 const SC_X = {
   xb1: { g: 'b1', name: 'نموذج ١ — ثلاثة أسئلة (١٠ · ١٠ · ١٠)', sub: 'اختيار ١٠ · مصطلحات وصح وخطأ وعدّد · قارن وعرّف وعدّد', L: (R, F) => [
