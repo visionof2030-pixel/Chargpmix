@@ -23,14 +23,17 @@ const GOLD = "#f2b84b";
 const CREAM = "#f8f5ee";
 
 // scene lengths (frames @30fps)
-const S = { hook: 90, logo: 90, student: 150, practice: 150, levels: 150, teacher: 180, cta: 150 };
+const S = { hook: 140, logo: 220, student: 243, practice: 255, levels: 191, teacher: 390, cta: 286 };
+const BASE = { hook: 90, logo: 90, student: 150, practice: 150, levels: 150, teacher: 180, cta: 150 };
+const K = React.createContext(1);
 export const AD_DURATION =
   S.hook + S.logo + S.student + S.practice + S.levels + S.teacher + S.cta;
 
 const useSpring = (delay = 0, damping = 14) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  return spring({ frame: frame - delay, fps, config: { damping, stiffness: 120 } });
+  const k = React.useContext(K);
+  return spring({ frame: frame - delay * k, fps, config: { damping, stiffness: 120 } });
 };
 
 const Text: React.FC<{
@@ -260,7 +263,7 @@ const Student: React.FC = () => (
 
 const Practice: React.FC = () => {
   const frame = useCurrentFrame();
-  const ok = interpolate(frame, [70, 80], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const ok = interpolate(frame, [70 * 1.7, 70 * 1.7 + 10], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
     <AbsoluteFill style={{ alignItems: "center" }}>
       <Bg from="#1b3d6b" to="#0b1d36" />
@@ -369,14 +372,24 @@ const Cta: React.FC = () => {
   );
 };
 
+const starts: Record<string, number> = {};
+{
+  let acc = 0;
+  for (const key of Object.keys(S) as (keyof typeof S)[]) {
+    starts[key] = acc;
+    acc += S[key];
+  }
+}
+const at = (scene: keyof typeof S, d: number) => starts[scene] + Math.round((d * S[scene]) / BASE[scene]);
 const SFX: [string, number, number][] = [
-  ...[0, 90, 180, 330, 480, 630, 810].map((f): [string, number, number] => ["whoosh", f, 0.7]),
-  ["pop", 0 + 12, 0.8], ["pop", 30, 0.8], ["pop", 90 + 18, 0.9], ["pop", 90 + 28, 0.8],
-  ["pop", 180 + 40, 0.8], ["pop", 180 + 55, 0.8], ["pop", 180 + 72, 0.8],
-  ["ding", 330 + 60, 0.9], ["pop", 330 + 95, 0.8],
-  ["pop", 480 + 10, 0.8], ["pop", 480 + 20, 0.8], ["pop", 480 + 30, 0.8],
-  ["pop", 630 + 50, 0.8], ["pop", 630 + 80, 0.8], ["pop", 630 + 110, 0.8],
-  ["chime", 810 + 20, 1], ["pop", 810 + 40, 0.8],
+  ...(Object.keys(S) as (keyof typeof S)[]).map((k): [string, number, number] => ["whoosh", starts[k], 0.45]),
+  ["pop", at("hook", 12), 0.5], ["pop", at("hook", 30), 0.5],
+  ["pop", at("logo", 18), 0.5], ["pop", at("logo", 45), 0.5],
+  ["pop", at("student", 40), 0.5], ["pop", at("student", 55), 0.5], ["pop", at("student", 72), 0.5],
+  ["ding", at("practice", 70), 0.6], ["pop", at("practice", 95), 0.5],
+  ["pop", at("levels", 10), 0.5], ["pop", at("levels", 20), 0.5], ["pop", at("levels", 30), 0.5],
+  ["pop", at("teacher", 50), 0.5], ["pop", at("teacher", 80), 0.5], ["pop", at("teacher", 110), 0.5],
+  ["chime", at("cta", 20), 0.6], ["pop", at("cta", 40), 0.5],
 ];
 
 const Credit: React.FC = () => (
@@ -415,7 +428,8 @@ export const Ad: React.FC = () => {
   ];
   return (
     <AbsoluteFill style={{ background: DARK }}>
-      <Audio src={staticFile("music.wav")} volume={0.35} />
+      <Audio src={staticFile("music.wav")} volume={0.1} loop />
+      <Audio src={staticFile("voice.mp3")} volume={1} />
       {SFX.map(([n, f, v], i) => (
         <Sequence key={"s" + i} from={f} durationInFrames={90}>
           <Audio src={staticFile(n + ".wav")} volume={v} />
@@ -424,10 +438,13 @@ export const Ad: React.FC = () => {
       {scenes.map(([len, C], i) => {
         const from = t;
         t += len;
+        const k = len / Object.values(BASE)[i];
         return (
           <Sequence key={i} from={from} durationInFrames={len} name={C.name}>
             <FadeWrap len={len}>
-              <C />
+              <K.Provider value={k}>
+                <C />
+              </K.Provider>
             </FadeWrap>
           </Sequence>
         );
