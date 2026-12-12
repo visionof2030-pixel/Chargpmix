@@ -1,5 +1,4 @@
 /* exam-New — تصميم «طوبة فوق طوبة» (تجريبي): مبني على لبنات شعار محك */
-@import url('https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&display=swap');
 :root{--g:#3f6150;--gd:#2b4639;--gold:#c9a45c;--tint:#e8eee9;--bg:#fff;--card:#fff;--ink:#1d2b24;--line:#dfe5e1;--line2:#b6c4bc;--acc:#3f6150;--acc-h:#2b4639;--accs:#e8eee9}
 html,body{background:#fff}
 .appbar{background:#fff;border-bottom:0}

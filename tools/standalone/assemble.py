@@ -16,8 +16,8 @@ assert core.count(old_p) == 1
 core = core.replace(old_p, 'window.__lastRaw = raw; v = parseLoose(raw);', 1)
 core = core.replace('const j = await r.json();', 'const j = await r.json(); try { window.__dsAcc && window.__dsAcc(j && j.usage); } catch (_e) {}', 1)
 stub = '<script>\n' + rd('stub.js').replace('/*@@CORE@@*/', core) + '</script>'
-tag = '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>'
-assert tag in H; H = H.replace(tag, stub, 1)
+tag = '<!-- الصفحة تظهر أولاً؛'
+assert tag in H; H = H.replace(tag, stub + '\n' + tag, 1)
 # لا نسخة مكرّرة (hedged) بعد ٢٠ ثانية: تضاعف الاستهلاك وتضرب حدود المعدل
 old = "const tm = setTimeout(() => { if (!done) { n++; call().then(fin, (e) => fin({ error: e, data: null })); } }, 20000);"
 assert old in H; H = H.replace(old, old.replace('}, 20000);', '}, 3600000);'), 1)
