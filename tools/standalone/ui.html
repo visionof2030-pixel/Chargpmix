@@ -93,6 +93,7 @@
     setTimeout(()=>$('dsKey').classList.remove('on'),1200);
   };
   $('dsDel').onclick=()=>{ D(KEYS[cur()]); sync(); st('حُذف المفتاح من هذا المتصفح',true); };
+  $('dsTest').onclick=async()=>{ if(!(getKey()||$('dsInp').value.trim())){ st('احفظ المفتاح أولًا',false); return; } st('جارٍ تجربة توليد سؤال واحد…',true); try{ const r=await window.__selfTest(); st((r.ok?'نجح التوليد ✓ ':'فشل التوليد: ')+r.msg,r.ok); }catch(e){ st('فشل: '+(e&&(e.msg||e.message)||e),false); } };
   $('dsBal').onclick=async()=>{
     const k=$('dsInp').value.trim()||getKey(); if(!k){ st('أدخل المفتاح أولًا',false); return; }
     st('جارٍ الفحص…',true);

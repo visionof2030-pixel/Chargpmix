@@ -19,7 +19,7 @@ const GQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 let gqActive = 0; const gqQ = [];
 const gqAcq = async () => { while (gqActive >= 2) await new Promise((r) => gqQ.push(r)); gqActive++; };
 const gqRel = () => { gqActive--; const w = gqQ.shift(); if (w) w(); };
-const gqErr = (m) => { try { window.__gqErr && window.__gqErr(m); } catch (_e) {} };
+const gqErr = (m) => { window.__lastErr = m; try { window.__gqErr && window.__gqErr(m); } catch (_e) {} };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // «Please try again in 7.5s» / «in 2m3.5s» / «in 350ms» → ثوانٍ
 function gqWaitFrom(msg, h) {
@@ -98,7 +98,7 @@ window.__groqProbe = async function (key, model) { // فحص المفتاح + ق
     const r2 = await fetch(GQ_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ model: m, max_completion_tokens: 1, messages: [{ role: 'user', content: 'hi' }] }) });
     const g = (k) => r2.headers.get(k);
     out.limits = { model: m, status: r2.status, reqLimit: g('x-ratelimit-limit-requests'), reqLeft: g('x-ratelimit-remaining-requests'), tokLimit: g('x-ratelimit-limit-tokens'), tokLeft: g('x-ratelimit-remaining-tokens'), reqReset: g('x-ratelimit-reset-requests'), tokReset: g('x-ratelimit-reset-tokens') };
-    if (r2.status === 429) out.msg = 'الحد مستنفد حاليًا لهذا النموذج';
+    if (!r2.ok) { let em = ''; try { em = ((await r2.json()).error || {}).message || ''; } catch (_e) {} out.msg = 'طلب الاختبار الصغير رجع ' + r2.status + (em ? ': ' + em.slice(0, 200) : ''); }
   } catch (e) { out.msg = 'تعذّر قراءة الحدود'; }
   return out;
 };
@@ -113,10 +113,16 @@ async function dsInvoke(body) {
   if (!key) return { data: null, error: mkErr('ds_nokey', p === 'groq' ? 'أدخل مفتاح Groq أولًا (زر «المفتاح» أعلى الصفحة)' : 'أدخل مفتاح DeepSeek أولًا (زر «المفتاح» أعلى الصفحة)') };
   try {
     const r = await dsGenerate(body, key);
-    if (r.error) return { data: null, error: mkErr(r.error.code, r.error.msg) };
+    if (r.error) { window.__lastErr = r.error.msg; return { data: null, error: mkErr(r.error.code, r.error.msg) }; }
     return { data: r.data, error: null };
-  } catch (e) { return { data: null, error: mkErr((e && e.code) || 'network', (e && e.msg) || 'تعذّر الاتصال') }; }
+  } catch (e) { window.__lastErr = (e && (e.msg || e.message)) || 'تعذّر الاتصال'; return { data: null, error: mkErr((e && e.code) || 'network', window.__lastErr) }; }
 }
+window.__selfTest = async function () { // طلب توليد حقيقي صغير لتشخيص المزوّد
+  const r = await dsInvoke({ section: 'grammar', grade: 'Super Goal 3', term: '1', difficulty: 'medium', items: [{ kind: 'mcq', unit: 1, topic: 'Simple present: habitual activities' }], ctx: {} });
+  if (r.error) return { ok: false, msg: r.error.message };
+  const it = r.data && r.data.items; if (r.data && r.data.failed) return { ok: false, msg: window.__lastErr || 'ردّ غير صالح' };
+  return { ok: !!(it && it.length), msg: it && it.length ? 'وصل سؤال: ' + JSON.stringify(it[0]).slice(0, 160) : 'لم يصل سؤال' };
+};
 const USER = { id: 'local-user', email: 'local@mihak.local', user_metadata: {} };
 const SESSION = { access_token: 'local', user: USER };
 const chain = (res) => { const o = {}; ['select','eq','neq','order','limit','in','gte','lte','ilike','like','is','match','range','not','or'].forEach((k) => { o[k] = () => o; }); o.single = o.maybeSingle = async () => res; o.then = (f, r) => Promise.resolve(res).then(f, r); return o; };
