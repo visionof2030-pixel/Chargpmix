@@ -77,3 +77,9 @@ html,body{background:#fff}
 #brickWall + .soon{margin:12px 0 0}
 .cta-in{gap:8px}.cta-in::after{width:64px}
 #gender{display:grid;grid-template-columns:1fr 1fr;gap:8px}#gender button{width:100%}
+/* بيانات رأس الورقة: حقول كاملة العرض على الجوال، و«العام/الزمن» جنبًا إلى جنب */
+@media (max-width:700px){
+  #setup .grid:has(#directorate){grid-template-columns:1fr 1fr;align-items:start}
+  #setup .grid:has(#directorate)>*{grid-column:1/-1}
+  #setup .grid:has(#directorate)>label:has(#year),#setup .grid:has(#directorate)>label:has(#time){grid-column:auto}
+}
