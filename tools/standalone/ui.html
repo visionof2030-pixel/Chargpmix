@@ -1,0 +1,118 @@
+<div id="dsUse" class="mini" aria-live="polite">
+  <div class="ln"><span id="duProv">طلبات</span><b class="ltr" id="duN">0</b></div>
+  <div class="ln"><span>رموز الدخل</span><b class="ltr" id="duI">0</b></div>
+  <div class="ln"><span>رموز الخرج</span><b class="ltr" id="duO">0</b></div>
+  <div class="ln dq tot"><span>كلفة هذا الاختبار</span><b class="ltr" id="duC">$0.0000</b></div>
+  <div class="ln gq"><span>اليوم (هذا المتصفح)</span><b class="ltr" id="duD">0</b></div>
+  <div class="ln gq"><span>المتبقي اليوم</span><b class="ltr" id="duRR">—</b></div>
+  <div class="ln gq tot"><span>المتبقي هذه الدقيقة</span><b class="ltr" id="duRT">—</b></div>
+  <div class="wt" id="duW"></div>
+  <button class="lk dq" id="duP" type="button">الأسعار (دولار لكل مليون رمز)</button>
+  <div class="pr" id="duPr">
+    <label>دخل (ضربة ذاكرة مؤقتة)<input id="duH" inputmode="decimal"></label>
+    <label>دخل (بدون ذاكرة)<input id="duM" inputmode="decimal"></label>
+    <label>خرج<input id="duX" inputmode="decimal"></label>
+    <div style="color:#6c6a61">عدّلها حسب صفحة أسعار DeepSeek الحالية.</div>
+  </div>
+</div>
+<script>
+(function(){
+  const $=(i)=>document.getElementById(i), isG=()=>window.__prov&&window.__prov()==='groq';
+  const PK='mihak-ds-price2', DK='mihak-groq-day';
+  const DEF={h:0.003,m:0.14,o:0.28};
+  const price=()=>{ try{ const j=JSON.parse(localStorage.getItem(PK)||'null'); if(j&&isFinite(j.h)&&isFinite(j.m)&&isFinite(j.o)) return j; }catch(e){} return {...DEF}; };
+  let U={n:0,hit:0,miss:0,out:0};
+  const fmt=(n)=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  const today=()=>new Date().toISOString().slice(0,10);
+  const day=()=>{ try{ const j=JSON.parse(localStorage.getItem(DK)||'null'); if(j&&j.d===today()) return j; }catch(e){} return {d:today(),n:0,i:0,o:0}; };
+  function paint(){
+    const g=isG(); $('dsUse').classList.toggle('g',g); $('duProv').textContent=g?'طلبات Groq':'طلبات DeepSeek';
+    $('duN').textContent=U.n; $('duI').textContent=fmt(U.hit+U.miss)+(U.hit?' (مخزّن '+fmt(U.hit)+')':''); $('duO').textContent=fmt(U.out);
+    const p=price(); $('duC').textContent='$'+((U.hit*p.h+U.miss*p.m+U.out*p.o)/1e6).toFixed(4);
+    if(g){ const d=day(); $('duD').textContent=d.n+' طلب · '+fmt(d.i+d.o)+' رمز'; }
+    $('dsUse').classList.add('on');
+  }
+  window.__dsAcc=function(u){ if(!u) return; const inn=+u.prompt_tokens||0; const hit=+u.prompt_cache_hit_tokens||0; const miss=u.prompt_cache_miss_tokens!=null?(+u.prompt_cache_miss_tokens||0):Math.max(0,inn-hit); U.n++; U.hit+=hit; U.miss+=miss; U.out+=(+u.completion_tokens||0); paint(); };
+  window.__gqAcc=function(u,h){
+    u=u||{}; const inn=+u.prompt_tokens||0, out=+u.completion_tokens||0; U.n++; U.miss+=inn; U.out+=out;
+    const d=day(); d.n++; d.i+=inn; d.o+=out; try{localStorage.setItem(DK,JSON.stringify(d));}catch(e){}
+    try{ const g=(k)=>h&&h.get&&h.get(k); const rl=g('x-ratelimit-remaining-requests'), rL=g('x-ratelimit-limit-requests'), tl=g('x-ratelimit-remaining-tokens'), tL=g('x-ratelimit-limit-tokens');
+      if(rl!=null) $('duRR').textContent=fmt(rl)+(rL?' / '+fmt(rL):''); if(tl!=null) $('duRT').textContent=fmt(tl)+(tL?' / '+fmt(tL):''); }catch(e){}
+    $('duW').classList.remove('on'); paint();
+  };
+  window.__gqWait=function(s){ const w=$('duW'); w.textContent='الانتظار '+Math.ceil(s)+' ث بسبب حد المعدل في Groq…'; w.classList.add('on'); $('dsUse').classList.add('on'); };
+  document.addEventListener('click',(e)=>{ const b=e.target.closest&&e.target.closest('#genBtn'); if(b){ U={n:0,hit:0,miss:0,out:0}; $('dsUse').classList.remove('on'); $('dsUse').classList.add('mini'); } },true);
+  $('dsUse').addEventListener('click',(e)=>{ if(e.target.closest('button,input,label')) return; $('dsUse').classList.toggle('mini'); });
+  $('duP').onclick=()=>$('duPr').classList.toggle('on');
+  const p0=price(); $('duH').value=p0.h; $('duM').value=p0.m; $('duX').value=p0.o;
+  ['duH','duM','duX'].forEach((id)=>$(id).addEventListener('input',()=>{ const v={h:parseFloat($('duH').value),m:parseFloat($('duM').value),o:parseFloat($('duX').value)}; if(isFinite(v.h)&&isFinite(v.m)&&isFinite(v.o)){ try{localStorage.setItem(PK,JSON.stringify(v));}catch(e){} paint(); } }));
+})();
+</script>
+<script>
+(function(){
+  const $=(i)=>document.getElementById(i);
+  const L=(k)=>{ try{ return (localStorage.getItem(k)||'').trim(); }catch(e){ return ''; } };
+  const S=(k,v)=>{ try{ localStorage.setItem(k,v); return true; }catch(e){ return false; } };
+  const D=(k)=>{ try{ localStorage.removeItem(k); }catch(e){} };
+  const PROV='mihak-prov', KEYS={groq:'mihak-groq-key',deepseek:'mihak-ds-key'}, GM='mihak-groq-model', GDEF='llama-3.3-70b-versatile';
+  const cur=()=>$('dsProv').value;
+  const getKey=()=>L(KEYS[cur()]);
+  const mask=(k)=>k?('••••'+k.slice(-4)):'';
+  const st=(m,ok)=>{ const e=$('dsSt'); e.textContent=m; e.style.color=ok?'#2a7a4f':'#a33'; };
+  const fmt=(n)=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  function sync(){
+    const g=cur()==='groq';
+    $('dsT').textContent=g?'مفتاح Groq':'مفتاح DeepSeek';
+    $('dsInfo').innerHTML=g?'أدخل مفتاح Groq (يبدأ بـ <b dir="ltr">gsk_</b>) من <b dir="ltr">console.groq.com</b>. يُحفظ في هذا المتصفح فقط، ولا يُرسل إلا إلى Groq لتوليد الأسئلة ومراجعة إجاباتها.':'أدخل مفتاح DeepSeek (يبدأ بـ <b dir="ltr">sk-</b>). يُحفظ في هذا المتصفح فقط، ولا يُرسل إلا إلى DeepSeek.';
+    $('dsMW').style.display=g?'':'none';
+    $('dsInp').placeholder=getKey()?('محفوظ: '+mask(getKey())+' — الصق مفتاحًا جديدًا للاستبدال'):(g?'gsk_••••••••••••••••':'sk-••••••••••••••••');
+    $('dsBal').textContent=g?'فحص المفتاح والحدود':'فحص الرصيد';
+    $('dsLim').classList.remove('on'); $('dsNote').style.display=g?'':'none';
+  }
+  function fillModels(list){
+    const sel=$('dsModel'), cur=L(GM)||GDEF; const ids=(list&&list.length?list:[cur]).slice();
+    if(!ids.includes(cur)) ids.unshift(cur);
+    sel.innerHTML=ids.map((m)=>'<option value="'+m+'">'+m+'</option>').join(''); sel.value=cur;
+  }
+  window.dsKeyOpen=function(code){
+    $('dsProv').value=(L(PROV)==='deepseek')?'deepseek':'groq'; fillModels(); sync();
+    $('dsKey').classList.add('on'); $('dsInp').value='';
+    st(code==='ds_key'?'المفتاح غير صالح. تأكد منه وأعد إدخاله.':code==='ds_balance'?'رصيد DeepSeek غير كافٍ. اشحن الحساب ثم أعد المحاولة.':code==='ds_nokey'?'أدخل المفتاح لتبدأ.':'',false);
+    setTimeout(()=>{ try{$('dsInp').focus();}catch(e){} },50);
+  };
+  $('dsKeyBtn').onclick=()=>dsKeyOpen();
+  $('dsClose').onclick=()=>$('dsKey').classList.remove('on');
+  $('dsProv').onchange=()=>{ S(PROV,cur()); sync(); st('',true); };
+  $('dsModel').onchange=()=>{ S(GM,$('dsModel').value); st('تم اختيار النموذج: '+$('dsModel').value,true); };
+  $('dsSave').onclick=()=>{
+    const v=$('dsInp').value.trim(); const g=cur()==='groq';
+    if(g?!/^gsk_[A-Za-z0-9]{20,}$/.test(v):!/^sk-[A-Za-z0-9_\-]{10,}$/.test(v)){ st(g?'الصيغة غير صحيحة: يجب أن يبدأ مفتاح Groq بـ gsk_':'الصيغة غير صحيحة: يجب أن يبدأ المفتاح بـ sk-',false); return; }
+    if(!S(KEYS[cur()],v)){ st('تعذّر الحفظ في هذا المتصفح',false); return; }
+    S(PROV,cur()); $('dsInp').value=''; st('تم حفظ المفتاح ('+mask(v)+') واعتماد '+(g?'Groq':'DeepSeek')+' للتوليد',true); sync();
+    setTimeout(()=>$('dsKey').classList.remove('on'),1200);
+  };
+  $('dsDel').onclick=()=>{ D(KEYS[cur()]); sync(); st('حُذف المفتاح من هذا المتصفح',true); };
+  $('dsBal').onclick=async()=>{
+    const k=$('dsInp').value.trim()||getKey(); if(!k){ st('أدخل المفتاح أولًا',false); return; }
+    st('جارٍ الفحص…',true);
+    try{
+      if(cur()==='groq'){
+        const r=await window.__groqProbe(k,$('dsModel').value||L(GM)||GDEF);
+        if(!r.ok){ st(r.msg||'تعذّر الفحص',false); return; }
+        fillModels(r.models); const l=r.limits; let h='';
+        if(l){ const has=l.reqLimit||l.tokLimit||l.reqLeft||l.tokLeft;
+          if(has){ h='النموذج: <span class="ltr">'+l.model+'</span><br>طلبات اليوم المتبقية: <span class="ltr">'+(l.reqLeft!=null?fmt(l.reqLeft):'—')+' / '+(l.reqLimit!=null?fmt(l.reqLimit):'—')+'</span>'+(l.reqReset?' (تتجدد بعد <span class="ltr">'+l.reqReset+'</span>)':'')+'<br>رموز الدقيقة المتبقية: <span class="ltr">'+(l.tokLeft!=null?fmt(l.tokLeft):'—')+' / '+(l.tokLimit!=null?fmt(l.tokLimit):'—')+'</span>'+(l.tokReset?' (تتجدد بعد <span class="ltr">'+l.tokReset+'</span>)':''); }
+          else h='المفتاح صالح، لكن المتصفح لم يعرض أرقام الحدود (قد لا يسمح خادم Groq بقراءتها من الصفحة). سيعرض العدّاد أسفل الصفحة ما يصل أثناء التوليد.';
+        }
+        $('dsLim').innerHTML=h; $('dsLim').classList.toggle('on',!!h); st(r.msg||'المفتاح صالح ✓',!r.msg);
+      } else {
+        const r=await fetch('https://api.deepseek.com/user/balance',{headers:{Authorization:'Bearer '+k}});
+        if(r.status===401){ st('المفتاح غير صالح',false); return; }
+        const j=await r.json(); const b=(j.balance_infos||[])[0];
+        st(b?('الرصيد: '+b.total_balance+' '+b.currency):'تعذّر قراءة الرصيد',!!b);
+      }
+    }catch(e){ st('تعذّر الاتصال',false); }
+  };
+  window.addEventListener('load',()=>{ if(!L(KEYS[(L(PROV)==='deepseek')?'deepseek':'groq'])) setTimeout(()=>dsKeyOpen('ds_nokey'),1200); });
+})();
+</script>
