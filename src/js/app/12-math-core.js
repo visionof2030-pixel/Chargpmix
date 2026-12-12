@@ -199,6 +199,12 @@ function mathBlueprint(chs, p) {
     const CH = { mpyth: /فيثاغورس|الجذرية/, marea: /الأشكال الثنائية|المساحة والحجم/, mapair: /المضلعات|الاستدلال المكاني/, msolid: /الأشكال الثنائية|المساحة والحجم/, mstat: /الإحصاء/, mslope: /الدوال الخطية|العلاقات والدوال/, msys: /أنظمة/, mpar: /الدوال التربيعية/, mpt: /الأعداد الصحيحة/ };
     for (const k of shuffle(Object.keys(CH))) { if (have >= nv) break; const c = shuffle(M.filter((x) => !x.graph && !x.vis && !used.has(x.ch) && CH[k].test(x.chTitle))); if (!c.length) continue; c[0].vis = k; c[0].grade = p.mgrade; used.add(c[0].ch); have++; }
   }
+  if (p.mgrade === 'm4') { // رسوم الأول الثانوي: مستقيمان متوازيان وقاطع · مخطط فن
+    const want4 = perOf(p) ? 1 : 4; let have4 = 0; const usedL = new Set();
+    const tr = M.filter((z) => !z.graph && !z.vis && /الزوايا والمستقيمات المتوازية|المستقيمان والقاطع|إثبات توازي/.test(z.lesson)); const vn = M.filter((z) => !z.graph && !z.vis && /المنطق|العبارات الشرطية|التبرير الاستقرائي/.test(z.lesson));
+    const jobs = shuffle(['mtrans1', 'mtrans2', 'mtrans3', 'mvenn', 'mtrans2']);
+    for (const k of jobs) { if (have4 >= want4) break; const pool = k === 'mvenn' ? vn : tr; const c = shuffle(pool.filter((z) => !z.vis))[0] || shuffle(M.filter((z) => !z.graph && !z.vis))[0]; if (!c) continue; c.vis = k; c.grade = p.mgrade; have4++; }
+  }
   if (/^g[456]/.test(p.mgrade)) {
     const nv = perOf(p) ? 1 : 3; let have = 0; const used = new Set();
     const plan = [['gfrac', /الكسور|الكسر|الأعشار|الاجزاء|الأجزاء|النسب المئوية|العشرية/], ['gcirc', /محيط الدائرة/], ['gperim', /محيط|المحيط/], ['garea', /مساحة|المساحة/], ['gangle', /الزوايا|زاوية|مفردات هندسية/], ['gtri', /المثلثات|المثلث/]];

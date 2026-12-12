@@ -251,6 +251,24 @@ function gGeoSVG(g) {
     s += gT(vx + 46 * Math.cos(mid1) + 4, vy - 46 * Math.sin(mid1) + 4, ARD(g.a) + '°', { fs: 12, b: 1 }) + gT(vx + 44 * Math.cos(mid2), vy - 44 * Math.sin(mid2) + 4, '؟', { fs: 16, b: 1 });
     return wrap();
   }
+  if (g.type === 'trans') { // مستقيمان متوازيان وقاطع: زوايا مرقمة ١–٨ (أو قيم/عبارات على زاويتين)
+    W = 260; H = 150; const y1 = 44; const y2 = 108; const P = [148, y1]; const Q = [93, y2];
+    const ln = (x1, ya, x2, yb, c = '#1565c0') => `<line x1="${x1}" y1="${ya}" x2="${x2}" y2="${yb}" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/>`;
+    const arr = (y) => `<path d="M196 ${y - 5} L205 ${y} L196 ${y + 5}" fill="none" stroke="#1565c0" stroke-width="2"/><path d="M200 ${y - 5} L209 ${y} L200 ${y + 5}" fill="none" stroke="#1565c0" stroke-width="2"/>`;
+    s += ln(12, y1, 248, y1) + ln(12, y2, 248, y2) + ln(172, 12, 69, 140, '#c62828') + arr(y1) + arr(y2);
+    const lg = !!g.lab && g.nums === false && Object.values(g.lab).some((t) => String(t).length > 4); const o1 = lg ? 40 : 26; const o2 = lg ? 40 : 24;
+    const pos = { 1: [P[0] - o1, y1 - 9], 2: [P[0] + o2 + 4, y1 - 9], 3: [P[0] - o1 + 2, y1 + 21], 4: [P[0] + o2, y1 + 21], 5: [Q[0] - o1, y2 - 9], 6: [Q[0] + o2 + 4, y2 - 9], 7: [Q[0] - o1 + 2, y2 + 21], 8: [Q[0] + o2, y2 + 21] };
+    for (let k = 1; k <= 8; k++) { const t = g.lab && g.lab[k] != null ? g.lab[k] : g.nums === false ? '' : ARD(k); if (t !== '') s += gT(pos[k][0], pos[k][1], t, { fs: g.lab && g.lab[k] != null ? 13 : 14, b: 1 }); }
+    s += gT(20, y1 - 8, 'ℓ', { fs: 15, b: 1 }) + gT(20, y2 - 8, 'م', { fs: 15, b: 1 });
+    return wrap();
+  }
+  if (g.type === 'venn2') { // مخطط فن لمجموعتين مع أعداد المناطق
+    W = 250; H = 135; const cA = [95, 66]; const cB = [155, 66]; const r = 52;
+    s += `<rect x="4" y="4" width="242" height="127" fill="none" stroke="#555" stroke-width="1.5"/><circle cx="${cA[0]}" cy="${cA[1]}" r="${r}" fill="#90caf9" fill-opacity="0.55" stroke="#1565c0" stroke-width="2.5"/><circle cx="${cB[0]}" cy="${cB[1]}" r="${r}" fill="#ffcc80" fill-opacity="0.55" stroke="#e65100" stroke-width="2.5"/>`;
+    s += gT(70, 15, g.A, { fs: 12, b: 1 }) + gT(180, 15, g.B, { fs: 12, b: 1 }) + gT(70, 72, ARD(g.a), { fs: 15, b: 1 }) + gT(125, 72, ARD(g.ab), { fs: 15, b: 1 }) + gT(182, 72, ARD(g.b), { fs: 15, b: 1 });
+    if (g.out != null) s += gT(232, 122, ARD(g.out), { fs: 13, b: 1, a: 'end' });
+    return wrap();
+  }
   if (g.type === 'solid') {
     W = 230; H = 150;
     if (g.shape === 'cyl') {
@@ -351,6 +369,30 @@ function mVisItem(spec) {
   } else if (kind === 'msolid') {
     if (/الاسطوانة|الأسطوانة/.test(title) && Math.random() < 0.7 || Math.random() < 0.3) { const rr = rnd(2, 6); const h = rnd(3, 10); const v = Math.round(314 * rr * rr * h); g = { type: 'solid', shape: 'cyl', r: rr, h }; q = 'ما حجم الأسطوانة في الصورة؟ (π = ٣٫١٤)'; const r = visOpts(v, [Math.round(314 * rr * h), Math.round(628 * rr * h), Math.round(314 * rr * rr), Math.round(314 * rr * rr * h * 2)], (x) => dec(x) + ' سم٣'); opts = r.opts; ans = r.ans; }
     else { const l = rnd(3, 12); const w = rnd(2, 8); const h = rnd(2, 8); const v = l * w * h; g = { type: 'solid', shape: 'box', l, w, h }; q = 'ما حجم المنشور الرباعي في الصورة؟'; const r = visOpts(v, [2 * (l * w + l * h + w * h), l * w + h, l + w + h, l * w, v + l], (x) => ARD(x) + ' سم٣'); opts = r.opts; ans = r.ans; }
+  } else if (kind === 'mtrans1' || kind === 'mtrans2' || kind === 'mtrans3') {
+    // مستقيمان متوازيان وقاطع: زاويتا القياس بالموضع (٢ و٣ و٦ و٧ حادتان، و١ و٤ و٥ و٨ منفرجتان)
+    const REL = [['متناظرتان', [[1, 5], [2, 6], [3, 7], [4, 8]], 1], ['متبادلتان خارجياً', [[1, 8], [2, 7]], 1], ['متبادلتان داخلياً', [[3, 6], [4, 5]], 1], ['متحالفتان', [[3, 5], [4, 6]], 0]];
+    const R = rp(REL); let pr = rp(R[1]); if (Math.random() < 0.5) pr = [pr[1], pr[0]];
+    const acute = (k) => [2, 3, 6, 7].includes(k);
+    if (kind === 'mtrans1') {
+      g = { type: 'trans', lab: null }; q = `في الشكل المقابل ℓ ∥ م، الزاويتان ${ARD(pr[0])} و ${ARD(pr[1])} هما:`;
+      const names = ['متناظرتان', 'متبادلتان داخلياً', 'متبادلتان خارجياً', 'متحالفتان']; const o = shuffle(names); opts = o; ans = o.indexOf(R[0]);
+    } else if (kind === 'mtrans2') {
+      const al = rp([40, 50, 55, 60, 65, 70, 75, 80]); const val = (k) => (acute(k) ? al : 180 - al); const v = val(pr[1]);
+      g = { type: 'trans', lab: { [pr[0]]: ARD(val(pr[0])) + '°', [pr[1]]: '؟' }, nums: false }; q = `في الشكل المقابل ℓ ∥ م، فإن قياس الزاوية (؟) يساوي:`;
+      const r = visOpts(v, [al, 180 - al, 90 - (al % 90), 90, 2 * al, v + 10, v - 10], (x) => ARD(x) + '°'); opts = r.opts; ans = r.ans;
+    } else {
+      const eq = R[2]; let x = rnd(8, 30); let a1 = rp([2, 3, 4]); let a2 = rp([1, 2, 3, 5].filter((z) => z !== a1)); let b1 = rnd(1, 20) * 2; let b2 = eq ? b1 + (a1 - a2) * x : 180 - a1 * x - b1 - a2 * x;
+      for (let t = 0; t < 40; t++) { const bad = (v) => v <= 15 || v >= 165; const v1 = a1 * x + b1; const v2 = a2 * x + b2; if (!(bad(v1) || bad(v2)) && (eq ? true : true) && Number.isInteger(b2)) break; x = rnd(8, 30); a1 = rp([2, 3, 4]); a2 = rp([1, 2, 3, 5].filter((z) => z !== a1)); b1 = rnd(1, 20) * 2; b2 = eq ? b1 + (a1 - a2) * x : 180 - a1 * x - b1 - a2 * x; }
+      const ex = (a, b) => (b === 0 ? `${ARD(a)}س` : `(${ARD(a)}س ${b < 0 ? '−' : '+'} ${ARD(Math.abs(b))})°`);
+      g = { type: 'trans', lab: { [pr[0]]: ex(a1, b1), [pr[1]]: ex(a2, b2) }, nums: false }; q = 'في الشكل المقابل ℓ ∥ م، فإن قيمة س تساوي:';
+      const r = visOpts(x, [x + 5, x - 5, x + 10, x - 10, 2 * x, Math.round(x / 2)], ARD); opts = r.opts; ans = r.ans;
+    }
+  } else if (kind === 'mvenn') {
+    const NM = rp([['الرياضيات', 'الكيمياء'], ['الأحياء', 'الفيزياء'], ['القراءة', 'الرياضة']]); const a = rnd(3, 15); const ab = rnd(2, 12); const b = rnd(3, 15); const out = Math.random() < 0.5 ? rnd(2, 9) : null;
+    g = { type: 'venn2', A: NM[0], B: NM[1], a, ab, b, out };
+    const T = rp([['عدد من اشترك في النشاطين معاً', ab, [a, b, a + b, a + ab, ab + b]], ['عدد من اشترك في ' + NM[0] + ' فقط', a, [a + ab, ab, b, a + b, a + ab + b]], ['عدد من اشترك في ' + NM[0] + ' أو ' + NM[1] + ' (أو كليهما)', a + ab + b, [a + b, a + ab, ab + b, a + ab + b + 5, a + 2 * ab + b]], ['عدد من اشترك في ' + NM[1] + ' (بما فيه من اشترك في الاثنين)', ab + b, [b, a + b, ab, a + ab, a + ab + b]]]);
+    q = `يبين مخطط فن المجاور عدد الطلاب المشاركين في نشاطين: ${T[0]} يساوي:`; const r = visOpts(T[1], T[2], ARD); opts = r.opts; ans = r.ans;
   } else if (kind === 'mstat') {
     if (/الساق/.test(title) || Math.random() < 0.5) {
       const n = rp([9, 11, 13]); const vals = Array.from({ length: n }, () => rnd(11, 58)).sort((x, y) => x - y); const rows = []; vals.forEach((v) => { const st = Math.floor(v / 10); let r = rows.find((z) => z.s === st); if (!r) { r = { s: st, l: [] }; rows.push(r); } r.l.push(v % 10); });

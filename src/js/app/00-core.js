@@ -21,7 +21,7 @@ const LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAVAAAAC0CAYAAADCSnT5
 // الصور الكبيرة في ملفات منفصلة تُحمَّل بعد ظهور الصفحة (تُرفع بجانب exam.html)؛ التوليد ينتظرها حتى ١٥ ثانية
 const _PL = {}; const picLoad = (f) => _PL[f] || (_PL[f] = new Promise((ok) => { try { const el = document.createElement('script'); el.src = f; el.onload = ok; el.onerror = () => { delete _PL[f]; ok(); }; document.head.appendChild(el); } catch { ok(); } }));
 // تحميل كسول: لا يُنزَّل إلا ملف صور المادة المختارة (بدل ~٤٥ ميغابايت عند فتح الصفحة)
-const PICS_BY = { en: ['pics-lib.js', 'pics-en2.js'], sc: ['pics-sc-img.js', 'pics-sc2.js'], ar: ['pics-ar.js'], math: [] };
+const PICS_BY = { en: ['pics-lib.js', 'pics-en2.js'], sc: ['pics-sc-img.js', 'pics-sc2.js', 'pics-bio.js'], ar: ['pics-ar.js'], math: [] };
 const picsFor = (sj) => { const l = (PICS_BY[sj] || []).slice(); try { if (sj === 'sc' && lnOn()) l.push('pics-sc-bw.js'); } catch {} return Promise.all(l.map(picLoad)); };
 const curSubj = () => { try { return document.getElementById('subjSel')?.value || document.querySelector('#subj .on')?.dataset.v || 'en'; } catch { return 'en'; } };
 const picsWait = () => Promise.race([picsFor(curSubj()), new Promise((ok) => setTimeout(ok, 20000))]);

@@ -2,7 +2,7 @@
 // الذكاء الاصطناعي يصف الرسم بالأرقام (مستقيمات، قطع مكافئ، قيمة مطلقة، أشعة، نقاط، خط أعداد)،
 // والأداة ترسمه بدقة، وتحسب الإجابة بنفسها حيث يمكن (التقاطع، الميل، اختبار الخط الرأسي، عدد الحلول).
 const gWide = (g) => g && (g.type === 'bar' || g.type === 'linechart' || g.type === 'dotplot' || g.type === 'pie' || g.type === 'tally');
-const gW = (g) => (g.type === 'objs' ? (g.groups.length > 1 ? 330 : 220) : g.type === 'blocks' ? 150 : g.type === 'shape' ? 150 : g.type === 'fcirc' || g.type === 'fgrid' ? 140 : g.type === 'fbar' ? 230 : g.type === 'angle' ? 180 : g.type === 'solid' ? 230 : g.type === 'parr' ? Math.min(250, g.c * 22 + 24) : g.type === 'pv' ? 300 : g.type === 'rline' ? 300 : g.type === 'bmodel' ? 250 : g.type === 'tri3' || g.type === 'poly' || g.type === 'rtri' ? 210 : g.type === 'apair' || g.type === 'stem' ? 200 : g.type === 'box' ? 270 : g.type === 'tframe' ? (g.frames.length > 1 ? 330 : 190) : g.type === 'pnl' ? 300 : g.type === 'tally' ? 230 : gWide(g) ? 270 : g.type === 'numberline' ? 300 : 150);
+const gW = (g) => (g.type === 'objs' ? (g.groups.length > 1 ? 330 : 220) : g.type === 'blocks' ? 150 : g.type === 'shape' ? 150 : g.type === 'fcirc' || g.type === 'fgrid' ? 140 : g.type === 'fbar' ? 230 : g.type === 'angle' ? 180 : g.type === 'solid' ? 230 : g.type === 'parr' ? Math.min(250, g.c * 22 + 24) : g.type === 'pv' ? 300 : g.type === 'rline' ? 300 : g.type === 'bmodel' ? 250 : g.type === 'tri3' || g.type === 'poly' || g.type === 'rtri' ? 210 : g.type === 'apair' || g.type === 'stem' ? 200 : g.type === 'trans' ? 260 : g.type === 'venn2' ? 250 : g.type === 'box' ? 270 : g.type === 'tframe' ? (g.frames.length > 1 ? 330 : 190) : g.type === 'pnl' ? 300 : g.type === 'tally' ? 230 : gWide(g) ? 270 : g.type === 'numberline' ? 300 : 150);
 const gWo = (g) => (g.type === 'numberline' ? 160 : gWide(g) ? 150 : 140);
 const gL = (v) => (v < 0 ? '\u2066-' + ARD(-v) + '\u2069' : ARD(v)); // السالب يسار العدد
 const GCOL = ['#1f6fd1', '#d1342b', '#1d8a4e', '#8a4fd1'];
@@ -168,7 +168,7 @@ function gSVG(g, opt = {}) {
   if (!g) return '';
   if (g.type === 'numberline') return gNumberLineSVG(g, opt);
   if (g.type === 'shape' || g.type === 'tframe' || g.type === 'pnl') return gP1SVG(g);
-  if (['fcirc', 'fbar', 'fgrid', 'angle', 'tri3', 'poly', 'rtri', 'apair', 'solid', 'stem', 'box', 'parr', 'pv', 'rline', 'bmodel'].includes(g.type)) return gGeoSVG(g);
+  if (['fcirc', 'fbar', 'fgrid', 'angle', 'tri3', 'poly', 'rtri', 'apair', 'solid', 'stem', 'box', 'parr', 'pv', 'rline', 'bmodel', 'trans', 'venn2'].includes(g.type)) return gGeoSVG(g);
   if (g.type === 'objs' || g.type === 'blocks') return gObjSVG(g, opt);
   if (g.type === 'bar' || g.type === 'linechart') return gChartSVG(g, opt);
   if (g.type === 'dotplot') return gDotSVG(g, opt);

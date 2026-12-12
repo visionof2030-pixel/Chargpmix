@@ -184,11 +184,11 @@ function scDiagPick(it, p, chs, avoid) {
 function scPlacePics(Q, p, chs) {
   Q.forEach((q) => q.parts.forEach((pt) => pt.items.forEach((it) => { if (it.kind === 'diag') scDiagPick(it, p, chs); })));
   if (p.spic === false || typeof SC_PIC === 'undefined') return;
-  const used = new Set(); const max = scTmplOf(p) === 'guide' ? 2 : 3; let k = 0;
+  const used = new Set(); const max = SC_X[scTmplOf(p)] ? 5 : scTmplOf(p) === 'guide' ? 2 : 3; let k = 0;
   const mcq = shuffle(Q.flatMap((q) => q.parts.filter((pt) => pt.kind === 'mcq').flatMap((pt) => pt.items)).filter((it) => it.lv !== 'س'));
   for (const it of mcq) {
     if (k >= max) break;
-    const t = shuffle(scLessonPics(p, it.ch, it.li).t.filter((x) => !used.has(x)))[0]; if (!t) continue;
+    const t = shuffle(scLessonPics(p, it.ch, it.li).t.filter((x) => !used.has(x) && SC_PIC.img[x]))[0]; if (!t) continue;
     used.add(t); it.pic = t; it.picName = SC_PIC.names[t]; k++;
   }
 }
@@ -605,4 +605,5 @@ function scDocx(D, ka) {
 // جداول مواصفات العلوم: الفصول وحصصها، ودروسها وأهدافها بالمستويات، وملخص كل درس من كتاب الطالب
 /*@@include data/sc_specs.js@@*/
 /*@@include data/sc_specs_sec.js@@*/
+/*@@include data/sc_pic_bio.js@@*/
 
