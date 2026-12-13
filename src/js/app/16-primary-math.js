@@ -256,18 +256,19 @@ function gGeoSVG(g) {
     const ln = (x1, ya, x2, yb, c = '#1565c0') => `<line x1="${x1}" y1="${ya}" x2="${x2}" y2="${yb}" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/>`;
     const arr = (y) => `<path d="M196 ${y - 5} L205 ${y} L196 ${y + 5}" fill="none" stroke="#1565c0" stroke-width="2"/><path d="M200 ${y - 5} L209 ${y} L200 ${y + 5}" fill="none" stroke="#1565c0" stroke-width="2"/>`;
     s += ln(12, y1, 248, y1) + ln(12, y2, 248, y2) + ln(172, 12, 69, 140, '#c62828') + arr(y1) + arr(y2);
-    const lg = !!g.lab && g.nums === false && Object.values(g.lab).some((t) => String(t).length > 4); const o1 = lg ? 40 : 26; const o2 = lg ? 40 : 24;
+    const lg = !!g.lab && g.nums === false && Object.values(g.lab).some((t) => String(t).length > 2); const o1 = lg ? 40 : 26; const o2 = lg ? 40 : 24;
     const pos = { 1: [P[0] - o1, y1 - 9], 2: [P[0] + o2 + 4, y1 - 9], 3: [P[0] - o1 + 2, y1 + 21], 4: [P[0] + o2, y1 + 21], 5: [Q[0] - o1, y2 - 9], 6: [Q[0] + o2 + 4, y2 - 9], 7: [Q[0] - o1 + 2, y2 + 21], 8: [Q[0] + o2, y2 + 21] };
     const lx = (y) => 172 - (y - 12) * (103 / 128); // موضع القاطع عند ارتفاع y
     for (let k = 1; k <= 8; k++) { const t = g.lab && g.lab[k] != null ? g.lab[k] : g.nums === false ? '' : ARD(k); if (t === '') continue; const fs = g.lab && g.lab[k] != null ? 13 : 14;
       if (lg && g.lab && g.lab[k] != null) { const left = k % 2 === 1; const yy = pos[k][1]; s += gT(left ? lx(yy - 4) - 9 : lx(yy - 4) + 9, yy, t, { fs, b: 1, a: left ? 'start' : 'end' }); } else s += gT(pos[k][0], pos[k][1], t, { fs, b: 1 }); }
-    const nx = lg ? 238 : 20; s += gT(nx, y1 - 8, 'ℓ', { fs: 15, b: 1 }) + gT(nx, y2 - 8, 'm', { fs: 15, b: 1 });
+    const hasL = (k) => !!(g.lab && g.lab[k] != null); const nm = (t, yy, kL, kR) => (!lg ? gT(20, yy - 8, t, { fs: 15, b: 1 }) : !hasL(kR) ? gT(238, yy - 8, t, { fs: 15, b: 1 }) : !hasL(kL) ? gT(20, yy - 8, t, { fs: 15, b: 1 }) : gT(238, yy + 20, t, { fs: 15, b: 1 }));
+    s += nm('ℓ', y1, 1, 2) + nm('m', y2, 5, 6);
     return wrap();
   }
   if (g.type === 'venn2') { // مخطط فن لمجموعتين مع أعداد المناطق
-    W = 250; H = 135; const cA = [95, 66]; const cB = [155, 66]; const r = 52;
+    W = 250; H = 135; const cA = [97, 78]; const cB = [153, 78]; const r = 46;
     s += `<rect x="4" y="4" width="242" height="127" fill="none" stroke="#555" stroke-width="1.5"/><circle cx="${cA[0]}" cy="${cA[1]}" r="${r}" fill="#90caf9" fill-opacity="0.55" stroke="#1565c0" stroke-width="2.5"/><circle cx="${cB[0]}" cy="${cB[1]}" r="${r}" fill="#ffcc80" fill-opacity="0.55" stroke="#e65100" stroke-width="2.5"/>`;
-    s += gT(70, 15, g.A, { fs: 12, b: 1 }) + gT(180, 15, g.B, { fs: 12, b: 1 }) + gT(70, 72, ARD(g.a), { fs: 15, b: 1 }) + gT(125, 72, ARD(g.ab), { fs: 15, b: 1 }) + gT(182, 72, ARD(g.b), { fs: 15, b: 1 });
+    s += gT(70, 15, g.A, { fs: 12, b: 1 }) + gT(180, 15, g.B, { fs: 12, b: 1 }) + gT(76, 83, ARD(g.a), { fs: 15, b: 1 }) + gT(125, 83, ARD(g.ab), { fs: 15, b: 1 }) + gT(174, 83, ARD(g.b), { fs: 15, b: 1 });
     if (g.out != null) s += gT(232, 122, ARD(g.out), { fs: 13, b: 1, a: 'end' });
     return wrap();
   }
