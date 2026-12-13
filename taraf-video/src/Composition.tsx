@@ -14,20 +14,18 @@ import {
 import "@fontsource/reem-kufi/arabic-700.css";
 import "@fontsource/tajawal/arabic-700.css";
 import "@fontsource/tajawal/arabic-800.css";
+import TL from "./timeline.json";
 
 /* ===================== إعدادات عامة ===================== */
 export const FPS = 30;
 export const W = 1080;
 export const H = 1920;
-export const DURATION_S = 60;
+export const DURATION_S = TL.total;
 export const TOTAL = DURATION_S * FPS;
 
-/** عند توفر تسجيل ترف ضعي ملفات المقاطع في public/voice/ وعدّلي VOICE أدناه */
-export const HAS_VOICE = false;
-/** كل مقطع: الملف + متى يبدأ داخل الفيديو (بالثواني) */
-const VOICE: { file: string; at: number }[] = [
-  // { file: "voice/1.mp3", at: 0.5 },
-];
+/** تعليق ترف من ElevenLabs — الأطوال والتوقيت تُحسب في tools/build_timeline.py */
+export const HAS_VOICE = true;
+const VOICE: { file: string; at: number; dur: number }[] = TL.voice;
 
 const s = (x: number) => Math.round(x * FPS);
 const KUFI = "'Reem Kufi', 'Tajawal', sans-serif";
@@ -66,36 +64,14 @@ type Shot = {
   z1?: number;
   label?: string;
 };
-const FLAG_A = 43.1;
-const FLAG_B = FLAG_A + 16.9;
+const FLAG_A = TL.flagA;
+const FLAG_B = FLAG_A + TL.flagLen;
 const FADE = 0.7;
 
-const SHOTS: Shot[] = [
-  { img: "01", a: 0, b: 6, ox: 42, oy: 28, pos: 25, z0: 1.04, z1: 1.2 },
-  { img: "02", a: 6, b: 8.8, ox: 45, oy: 25, z0: 1.05, z1: 1.2, label: "طبيبة" },
-  { img: "03", a: 8.8, b: 11.6, ox: 45, oy: 25, z0: 1.05, z1: 1.2, label: "معلمة" },
-  { img: "04", a: 11.6, b: 14.4, ox: 45, oy: 25, z0: 1.05, z1: 1.2, label: "مهندسة" },
-  { img: "05", a: 14.4, b: 17.2, ox: 50, oy: 25, z0: 1.05, z1: 1.2, label: "رائدة فضاء" },
-  { img: "06", a: 17.2, b: 20.0, ox: 45, oy: 22, z0: 1.05, z1: 1.2, label: "طيّارة" },
-  { img: "07", a: 20.0, b: 23.4, ox: 45, oy: 25, z0: 1.04, z1: 1.18 },
-  { img: "08", a: 23.4, b: 27.0, ox: 55, oy: 35, z0: 1.04, z1: 1.18 },
-  { img: "09", a: 27.0, b: 34.0, ox: 55, oy: 25, z0: 1.04, z1: 1.22 },
-  { img: "10", a: 34.0, b: FLAG_A, ox: 0, oy: 0, pos: 0, z0: 1.26, z1: 1.32 },
-];
+const SHOTS: Shot[] = TL.shots as Shot[];
 
 type Cap = { a: number; b: number; t: string };
-const CAPS: Cap[] = [
-  { a: 0.6, b: 5.8, t: "أنا ترف… ومن صغري وأنا أسأل نفسي: ماذا أريد أن أكون حين أكبر؟" },
-  { a: 6.2, b: 8.7, t: "حلمتُ أن أكون طبيبة… تُداوي الناس" },
-  { a: 9.0, b: 11.5, t: "ومعلّمة… تصنع الأجيال" },
-  { a: 11.8, b: 14.3, t: "ومهندسة… تبني المستقبل" },
-  { a: 14.6, b: 17.1, t: "ورائدة فضاء… تلمس النجوم" },
-  { a: 17.4, b: 19.9, t: "وطيّارة… تحلّق في سماء بلادي" },
-  { a: 20.2, b: 26.8, t: "لكنّ الطريق لم يكن سهلًا… سهرٌ وتعب وتحديات" },
-  { a: 27.1, b: 30.8, t: "ومع ذلك لم أتراجع… فالعزيمة تسكن قلبي، وكل عقبة تجعلني أقوى" },
-  { a: 31.2, b: 33.7, t: "ولماذا أكمل؟ لأن لي وطنًا…" },
-  { a: 34.6, b: 37.6, t: "وطني الذي أنتمي إليه… وأفخر بهويتي وتاريخي" },
-];
+const CAPS: Cap[] = TL.caps;
 
 /* ===================== مكوّنات ===================== */
 const ShotView: React.FC<{ shot: Shot; first: boolean }> = ({ shot, first }) => {
@@ -266,11 +242,12 @@ const FlagScene: React.FC = () => {
 /* ===================== الختام ===================== */
 const Outro: React.FC = () => {
   const f = useCurrentFrame();
-  const t0 = s(37.4);
+  const CARD = TL.cardAt;
+  const t0 = s(CARD - 0.2);
   const card = ip(f, [t0, t0 + 20], [0, 1], Easing.out(Easing.back(1.3)));
-  const name = ip(f, [s(39.4), s(40.2)], [0, 1], Easing.out(Easing.back(1.5)));
-  const tags = ip(f, [s(40.4), s(41.2)], [0, 1]);
-  const q = ip(f, [s(41.6), s(42.3)], [0, 1], Easing.out(Easing.back(2)));
+  const name = ip(f, [s(CARD + 1.4), s(CARD + 2.2)], [0, 1], Easing.out(Easing.back(1.5)));
+  const tags = ip(f, [s(CARD + 2.4), s(CARD + 3.2)], [0, 1]);
+  const q = ip(f, [s(CARD + 3.6), s(CARD + 4.3)], [0, 1], Easing.out(Easing.back(2)));
   if (f < t0 || f > s(FLAG_A + 0.9)) return null;
   return (
     <>
@@ -324,10 +301,10 @@ export const TarafVideo: React.FC = () => {
   const inFlag = f >= s(FLAG_A) && f <= s(FLAG_B);
   return (
     <AbsoluteFill style={{ background: "#000", overflow: "hidden" }}>
-      <Audio src={staticFile("soundtrack.mp3")} volume={HAS_VOICE ? 0.5 : 0.95} />
+      <Audio src={staticFile("soundtrack.mp3")} volume={HAS_VOICE ? 0.42 : 0.95} />
       {HAS_VOICE &&
         VOICE.map((v, i) => (
-          <Sequence key={i} from={s(v.at)} layout="none">
+          <Sequence key={i} from={s(v.at)} durationInFrames={s(v.dur) + 6} layout="none">
             <Audio src={staticFile(v.file)} volume={1} />
           </Sequence>
         ))}
