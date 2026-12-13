@@ -66,7 +66,7 @@ type Shot = {
   z1?: number;
   label?: string;
 };
-const FLAG_A = 34.0;
+const FLAG_A = 43.1;
 const FLAG_B = FLAG_A + 16.9;
 const FADE = 0.7;
 
@@ -79,8 +79,8 @@ const SHOTS: Shot[] = [
   { img: "06", a: 17.2, b: 20.0, ox: 45, oy: 22, z0: 1.05, z1: 1.2, label: "طيّارة" },
   { img: "07", a: 20.0, b: 23.4, ox: 45, oy: 25, z0: 1.04, z1: 1.18 },
   { img: "08", a: 23.4, b: 27.0, ox: 55, oy: 35, z0: 1.04, z1: 1.18 },
-  { img: "09", a: 27.0, b: FLAG_A + 0.5, ox: 55, oy: 25, z0: 1.04, z1: 1.22 },
-  { img: "10", a: FLAG_B - 0.3, b: DURATION_S, ox: 0, oy: 0, pos: 0, z0: 1.12, z1: 1.2 },
+  { img: "09", a: 27.0, b: 34.0, ox: 55, oy: 25, z0: 1.04, z1: 1.22 },
+  { img: "10", a: 34.0, b: FLAG_A, ox: 0, oy: 0, pos: 0, z0: 1.26, z1: 1.32 },
 ];
 
 type Cap = { a: number; b: number; t: string };
@@ -94,7 +94,7 @@ const CAPS: Cap[] = [
   { a: 20.2, b: 26.8, t: "لكنّ الطريق لم يكن سهلًا… سهرٌ وتعب وتحديات" },
   { a: 27.1, b: 30.8, t: "ومع ذلك لم أتراجع… فالعزيمة تسكن قلبي، وكل عقبة تجعلني أقوى" },
   { a: 31.2, b: 33.7, t: "ولماذا أكمل؟ لأن لي وطنًا…" },
-  { a: 51.3, b: 54.4, t: "وطني الذي أنتمي إليه… وأفخر بهويتي وتاريخي" },
+  { a: 34.6, b: 37.6, t: "وطني الذي أنتمي إليه… وأفخر بهويتي وتاريخي" },
 ];
 
 /* ===================== مكوّنات ===================== */
@@ -234,6 +234,9 @@ const FlagScene: React.FC = () => {
       >
         <OffthreadVideo src={staticFile("video/flag.mp4")} volume={1} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
       </div>
+      <div style={{ position: "absolute", top: 1330, left: 0, right: 0, textAlign: "center", direction: "rtl", fontFamily: KUFI, fontSize: 46, color: "#fff", opacity: ip(f, [dur - s(4.5), dur - s(3.7), dur - s(1.2), dur - s(0.6)], [0, 0.95, 0.95, 0], Easing.linear), textShadow: "0 2px 14px rgba(0,0,0,.6)" }}>
+        ترف فهد نغيمش الخالدي الهذلي
+      </div>
       <div style={{ position: "absolute", top: 470, left: 0, right: 0, textAlign: "center", fontFamily: KUFI, fontSize: 70, color: C.gold, opacity: label, letterSpacing: 2, textShadow: "0 0 30px rgba(242,211,164,0.5)" }}>
         الانتماء للوطن
       </div>
@@ -244,12 +247,12 @@ const FlagScene: React.FC = () => {
 /* ===================== الختام ===================== */
 const Outro: React.FC = () => {
   const f = useCurrentFrame();
-  const t0 = s(54.2);
+  const t0 = s(37.4);
   const card = ip(f, [t0, t0 + 20], [0, 1], Easing.out(Easing.back(1.3)));
-  const name = ip(f, [s(56.2), s(57.0)], [0, 1], Easing.out(Easing.back(1.5)));
-  const tags = ip(f, [s(57.2), s(58.0)], [0, 1]);
-  const q = ip(f, [s(58.4), s(59.1)], [0, 1], Easing.out(Easing.back(2)));
-  if (f < t0) return null;
+  const name = ip(f, [s(39.4), s(40.2)], [0, 1], Easing.out(Easing.back(1.5)));
+  const tags = ip(f, [s(40.4), s(41.2)], [0, 1]);
+  const q = ip(f, [s(41.6), s(42.3)], [0, 1], Easing.out(Easing.back(2)));
+  if (f < t0 || f > s(FLAG_A + 0.9)) return null;
   return (
     <>
       <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 1100, background: "linear-gradient(0deg, rgba(122,42,75,0.8), rgba(122,42,75,0))", opacity: card }} />
@@ -320,7 +323,7 @@ export const TarafVideo: React.FC = () => {
       {!inFlag && (
         <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, rgba(255,255,255,0) 55%, rgba(90,30,60,0.35) 100%)", pointerEvents: "none" }} />
       )}
-      {!inFlag && <Dust strength={f < s(34) ? 1 : 0.8} />}
+      {!inFlag && <Dust strength={1} />}
 
       <Sequence from={s(FLAG_A)} durationInFrames={s(FLAG_B - FLAG_A)} layout="none">
         <FlagScene />

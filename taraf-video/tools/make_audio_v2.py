@@ -63,16 +63,14 @@ for t,n in zip([6.1,8.9,11.7,14.5,17.3],[84,86,88,91,93]):
 whoosh(19.7,1.0,0.12)
 wind = noise(7.5,700)*np.sin(np.linspace(0,np.pi,int(7.5*SR)))**0.7; add(wind,26.5,gain=0.16)
 for k in range(5): thump(28.0+k*0.9,0.28); thump(28.0+k*0.9+0.26,0.18)
-# دخول فيديو العلم
-whoosh(33.4,1.2,0.1)
-# جزء 2: 50.5 - 60 (حلّ دافئ)
-for n in (72,76,79,84): add(pad(midi(n-12),9.8,0.8),50.4,gain=0.075)
-for n in (84,88,91,96): add(bell(midi(n),2.8),51.0+(n-84)*0.03,gain=0.14)
-whoosh(50.3,0.9,0.12); sparkle(51.3,0.12)
-for k in range(6): sparkle(52.5+k*1.1,0.06)
-for k in range(8): add(pluck(midi([72,76,79,84,79,76,72,67][k]+12)),55.0+k*0.5,gain=0.06)
-sparkle(57.0,0.12)
-fade = np.ones(N); fade[-int(2*SR):] = np.linspace(1,0,int(2*SR)); fade[:int(0.2*SR)] = np.linspace(0,1,int(0.2*SR))
+# جزء 2: 33.8 - 43.3 (حلّ دافئ) ثم صمت لفيديو العلم
+for n in (72,76,79,84): add(pad(midi(n-12),9.4,0.8),33.8,gain=0.075)
+for n in (84,88,91,96): add(bell(midi(n),2.8),34.4+(n-84)*0.03,gain=0.14)
+whoosh(33.7,0.9,0.12); sparkle(34.7,0.12)
+for k in range(5): sparkle(36.0+k*1.1,0.06)
+for k in range(8): add(pluck(midi([72,76,79,84,79,76,72,67][k]+12)),38.0+k*0.5,gain=0.06)
+sparkle(41.0,0.12); whoosh(42.2,1.0,0.1)
+fade = np.ones(N); fade[:int(0.2*SR)] = np.linspace(0,1,int(0.2*SR))
 L*=fade; R*=fade
 m = max(np.abs(L).max(), np.abs(R).max()); L=L/m*0.89; R=R/m*0.89
 out = (np.stack([L,R],axis=1)*32767).astype(np.int16)
