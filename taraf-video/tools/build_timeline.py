@@ -7,12 +7,19 @@ for i in range(1, 10):
     out = subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(root/'public'/'voice'/f'{i}.mp3')]).decode().strip()
     dur[i] = round(float(out), 2)
 GAP = 0.35
-at = {1: 0.5}
+HOOK = 2.4   # جملة افتتاحية على الشاشة قبل بدء صوت ترف
+at = {1: round(0.5+HOOK,2)}
 for i in range(2, 10): at[i] = round(at[i-1] + dur[i-1] + GAP, 2)
 end = {i: round(at[i] + dur[i], 2) for i in at}
 FLAG_LEN = 16.9
 flag_a = round(end[9] + 2.0, 2)
-total = round(flag_a + FLAG_LEN + 0.1, 2)
+vf = root/'public'/'voice'/'10.mp3'
+v10 = None
+if vf.exists():
+    v10 = round(float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(vf)]).decode().strip()),2)
+END_LEN = round(max(4.5, (v10 + 2.2) if v10 else 0), 2)
+flag_b = round(flag_a + FLAG_LEN, 2)
+total = round(flag_b + END_LEN, 2)
 card_at = round(at[9] + dur[9]*0.67, 2)   # عند جملة «وبمهنتي… أحقق رؤية وطني»
 S = lambda i, off=-0.2: round(at[i] + off, 2)
 shots = [
@@ -45,8 +52,8 @@ caps = [
   {"a":at[9],"b":card_at-0.3,"t":"وطني الذي أنتمي إليه… وأفخر بهويتي وتاريخي"},
 ]
 for c in caps: c["a"]=round(c["a"],2); c["b"]=round(c["b"],2)
-tl = {"total":total,"flagA":flag_a,"flagLen":FLAG_LEN,"cardAt":card_at,
-      "voice":[{"file":f"voice/{i}.mp3","at":at[i],"dur":dur[i]} for i in range(1,10)],
+tl = {"hook":HOOK,"endAt":flag_b,"endLen":END_LEN,"total":total,"flagA":flag_a,"flagLen":FLAG_LEN,"cardAt":card_at,
+      "voice":[{"file":f"voice/{i}.mp3","at":at[i],"dur":dur[i]} for i in range(1,10)]+([{"file":"voice/10.mp3","at":round(flag_b+0.8,2),"dur":v10}] if v10 else []),
       "shots":shots,"caps":caps,
       "emoStart":a7,"emoEnd":round(end[7]+0.3,2),"warmA":round(end[7]+0.4,2),"warmB":round(flag_a-0.3,2)}
 anim = {x['img']: (root/'public'/'anim'/f"loop_{x["img"]}.mp4").exists() for x in shots}

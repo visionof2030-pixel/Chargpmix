@@ -74,14 +74,15 @@ while STORM_A+1.0+k*0.9 < END1-1.5:
 # جزء 2: حلّ دافئ ثم صمت لفيديو العلم
 WL2 = WARM_B-WARM_A
 for n in (72,76,79,84): add(pad(midi(n-12),WL2,0.8),WARM_A,gain=0.075)
-for n in (84,88,91,96): add(bell(midi(n),2.8),WARM_A+0.6+(n-84)*0.03,gain=0.14)
-whoosh(WARM_A-0.1,0.9,0.12); sparkle(WARM_A+0.9,0.12)
-t = WARM_A+2.2
-while t < WARM_B-1.5: sparkle(t,0.05); t += 1.3
-for k in range(8): add(pluck(midi([72,76,79,84,79,76,72,67][k]+12)),WARM_A+4.0+k*0.5,gain=0.05)
+whoosh(WARM_A-0.1,0.9,0.12)
+# بلا أجراس/نقرات رنانة في هذا الجزء (بطلب ولي الأمر)
 whoosh(WARM_B-0.4,1.0,0.1)
+# ختام هادئ بعد فيديو العلم: وسادة دافئة بلا أجراس
+EA = TL['endAt']; EL = TL['endLen']
+for n in (60,64,67,72): add(pad(midi(n),EL+0.2,1.2),EA-0.1,gain=0.07)
 fade = np.ones(N); fade[:int(0.2*SR)] = np.linspace(0,1,int(0.2*SR))
 L*=fade; R*=fade
+e0=int((DUR-1.2)*SR); L[e0:]*=np.linspace(1,0,N-e0); R[e0:]*=np.linspace(1,0,N-e0)
 m = max(np.abs(L).max(), np.abs(R).max()); L=L/m*0.89; R=R/m*0.89
 out = (np.stack([L,R],axis=1)*32767).astype(np.int16)
 root = pathlib.Path(__file__).resolve().parent.parent

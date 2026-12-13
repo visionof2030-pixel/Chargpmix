@@ -325,6 +325,58 @@ const Outro: React.FC = () => {
   );
 };
 
+/* ===================== جملة افتتاحية ===================== */
+const Hook: React.FC = () => {
+  const f = useCurrentFrame();
+  const H0 = TL.hook;
+  const a = ip(f, [s(0.15), s(0.6)], [0, 1], Easing.out(Easing.cubic));
+  const o = ip(f, [s(H0 - 0.5), s(H0 - 0.05)], [1, 0], Easing.linear);
+  if (f > s(H0)) return null;
+  return (
+    <div style={{ position: "absolute", left: 50, right: 50, top: 1060, opacity: a * o, transform: `translateY(${(1 - a) * 40}px)`, display: "flex", justifyContent: "center" }}>
+      <div style={{ direction: "rtl", textAlign: "center", fontFamily: KUFI, fontSize: 74, lineHeight: 1.35, color: "#fff", background: "rgba(122,42,75,0.72)", border: "4px solid rgba(255,255,255,0.55)", borderRadius: 56, padding: "26px 44px", textShadow: "0 4px 14px rgba(0,0,0,.4)" }}>
+        ماذا تريدين أن تكوني<br />حين تكبرين؟
+      </div>
+    </div>
+  );
+};
+
+/* ===================== بطاقة الختام بعد العلم ===================== */
+const EndCard: React.FC = () => {
+  const f = useCurrentFrame();
+  const len = s(TL.endLen);
+  const bg = ip(f, [0, s(0.8)], [0, 1], Easing.linear);
+  const c1 = ip(f, [s(0.3), s(1.1)], [0, 1], Easing.out(Easing.back(1.3)));
+  const c2 = ip(f, [s(0.9), s(1.6)], [0, 1], Easing.out(Easing.cubic));
+  const c3 = ip(f, [s(1.5), s(2.2)], [0, 1], Easing.out(Easing.back(1.6)));
+  const out = ip(f, [len - s(0.5), len], [1, 0], Easing.linear);
+  return (
+    <AbsoluteFill style={{ opacity: out }}>
+      <AbsoluteFill style={{ background: `linear-gradient(170deg, ${C.cream} 0%, #FFD6E3 55%, ${C.peach} 100%)`, opacity: bg }} />
+      <AbsoluteFill style={{ opacity: bg * 0.9 }}>
+        <Img src={staticFile("img/10.png")} style={{ position: "absolute", left: 0, top: 0, width: W, height: 1080, objectFit: "cover", objectPosition: "35% 30%", transformOrigin: "0% 35%", transform: "scale(1.5)", WebkitMaskImage: "linear-gradient(to bottom, #000 60%, transparent 100%)", maskImage: "linear-gradient(to bottom, #000 60%, transparent 100%)" }} />
+      </AbsoluteFill>
+      <div style={{ position: "absolute", top: 1010, left: 50, right: 50, direction: "rtl", textAlign: "center", opacity: c1, transform: `scale(${0.85 + 0.15 * c1})` }}>
+        <div style={{ fontFamily: KUFI, fontSize: 104, lineHeight: 1.15, color: C.fuchsia, textShadow: `0 6px 0 ${C.pink}` }}>بمهنتي أحقق</div>
+        <div style={{ fontFamily: KUFI, fontSize: 104, lineHeight: 1.15, color: C.wine }}>
+          رؤية وطني <span style={{ color: "#2E9E7E", textShadow: `0 6px 0 ${C.mint}` }}>2030</span>
+        </div>
+      </div>
+      <div style={{ position: "absolute", top: 1380, left: 50, right: 50, display: "flex", flexDirection: "column", alignItems: "center", gap: 18, opacity: c2 }}>
+        <div style={{ direction: "rtl", fontFamily: TAJ, fontWeight: 800, fontSize: 44, color: C.wine }}>برنامج التوجيه المهني · 4 – 8 / 7 / 1448هـ</div>
+        <div style={{ direction: "rtl", fontFamily: KUFI, fontSize: 46, color: "#fff", background: `linear-gradient(90deg, ${C.fuchsia}, #F26C9B)`, padding: "14px 46px", borderRadius: 60, border: "5px solid #fff", boxShadow: "0 18px 40px rgba(232,73,127,.4)", textAlign: "center", lineHeight: 1.4 }}>
+          الطالبة: ترف فهد نغيمش الخالدي الهذلي
+        </div>
+      </div>
+      <div style={{ position: "absolute", top: 1600, left: 40, right: 40, display: "flex", justifyContent: "center", opacity: c3, transform: `scale(${c3})` }}>
+        <div style={{ direction: "rtl", fontFamily: TAJ, fontWeight: 800, fontSize: 42, color: C.wine, background: "#fff", padding: "12px 34px", borderRadius: 50, boxShadow: `0 8px 0 ${C.pink}`, textAlign: "center" }}>
+          وأنتم؟ ما مهنتكم التي تحقق رؤية الوطن؟ 💬
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 /* ===================== التركيب ===================== */
 export const TarafVideo: React.FC = () => {
   const f = useCurrentFrame();
@@ -357,6 +409,10 @@ export const TarafVideo: React.FC = () => {
 
       {!inFlag && <Captions />}
       <Outro />
+      <Hook />
+      <Sequence from={s(FLAG_B)} durationInFrames={s(TL.endLen)} layout="none">
+        <EndCard />
+      </Sequence>
     </AbsoluteFill>
   );
 };
