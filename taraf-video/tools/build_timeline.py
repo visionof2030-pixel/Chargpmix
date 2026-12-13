@@ -13,7 +13,7 @@ end = {i: round(at[i] + dur[i], 2) for i in at}
 FLAG_LEN = 16.9
 flag_a = round(end[9] + 2.0, 2)
 total = round(flag_a + FLAG_LEN + 0.1, 2)
-card_at = round(at[9] + 9.18, 2)   # عند جملة «وبمهنتي… أحقق رؤية وطني»
+card_at = round(at[9] + dur[9]*0.67, 2)   # عند جملة «وبمهنتي… أحقق رؤية وطني»
 S = lambda i, off=-0.2: round(at[i] + off, 2)
 shots = [
   {"img":"01","a":0,"b":S(2),"ox":42,"oy":28,"pos":25,"z0":1.04,"z1":1.2},
@@ -25,10 +25,10 @@ shots = [
 ]
 a7 = S(7)
 shots += [
-  {"img":"07","a":a7,"b":round(a7+3.8,2),"ox":45,"oy":25,"z0":1.04,"z1":1.18},
-  {"img":"08","a":round(a7+3.8,2),"b":round(a7+6.6,2),"ox":55,"oy":35,"z0":1.04,"z1":1.18},
-  {"img":"09","a":round(a7+6.6,2),"b":S(9,-0.7) if False else round(end[8]+0.3,2),"ox":55,"oy":25,"z0":1.04,"z1":1.22},
-  {"img":"10","a":round(end[8]+0.3,2),"b":flag_a,"ox":0,"oy":0,"pos":0,"z0":1.26,"z1":1.32},
+  {"img":"07","a":a7,"b":round(a7+4.2,2),"ox":45,"oy":25,"z0":1.04,"z1":1.18},
+  {"img":"08","a":round(a7+4.2,2),"b":round(a7+8.6,2),"ox":55,"oy":35,"z0":1.04,"z1":1.18},
+  {"img":"09","a":round(a7+8.6,2),"b":round(end[7]+0.3,2),"ox":55,"oy":25,"z0":1.04,"z1":1.22},
+  {"img":"10","a":round(end[7]+0.3,2),"b":flag_a,"ox":0,"oy":0,"pos":0,"z0":1.26,"z1":1.32},
 ]
 caps = [
   {"a":at[1],"b":at[1]+2.0,"t":"أنا ترف فهد الخالدي…"},
@@ -42,13 +42,13 @@ caps = [
   {"a":at[7],"b":at[7]+5.66,"t":"لكنّ الطريق لم يكن سهلًا… سهرٌ وتعب وتحديات"},
   {"a":at[7]+6.0,"b":end[7],"t":"ومع ذلك لم أتراجع… فالعزيمة تسكن قلبي، وكل عقبة تجعلني أقوى"},
   {"a":at[8],"b":end[8],"t":"ولماذا أكمل؟ لأن لي وطنًا…"},
-  {"a":at[9],"b":at[9]+8.83,"t":"وطني الذي أنتمي إليه… وأفخر بهويتي وتاريخي"},
+  {"a":at[9],"b":card_at-0.3,"t":"وطني الذي أنتمي إليه… وأفخر بهويتي وتاريخي"},
 ]
 for c in caps: c["a"]=round(c["a"],2); c["b"]=round(c["b"],2)
 tl = {"total":total,"flagA":flag_a,"flagLen":FLAG_LEN,"cardAt":card_at,
       "voice":[{"file":f"voice/{i}.mp3","at":at[i],"dur":dur[i]} for i in range(1,10)],
       "shots":shots,"caps":caps,
-      "emoStart":a7,"emoEnd":round(end[8]+0.3,2),"warmA":round(end[8]+0.4,2),"warmB":round(flag_a-0.3,2)}
+      "emoStart":a7,"emoEnd":round(end[7]+0.3,2),"warmA":round(end[7]+0.4,2),"warmB":round(flag_a-0.3,2)}
 anim = {x['img']: (root/'public'/'anim'/f"loop_{x["img"]}.mp4").exists() for x in shots}
 for x in shots: x['anim'] = anim[x['img']]
 tl['anim11'] = (root/'public'/'anim'/'loop_11.mp4').exists()
