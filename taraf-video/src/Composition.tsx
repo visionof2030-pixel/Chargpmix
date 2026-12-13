@@ -253,8 +253,8 @@ const FlagScene: React.FC = () => {
           style={{ width: W, height: 900, objectFit: "cover", objectPosition: "70% 50%", transformOrigin: "75% 30%", transform: `scale(${1.02 + f * 0.00022})` }}
         />
       </div>
-      <div style={{ position: "absolute", top: 1780, left: 30, width: 620, textAlign: "center", direction: "rtl", fontFamily: KUFI, fontSize: 44, lineHeight: 1.4, color: "#fff", opacity: ip(f, [dur - s(4.5), dur - s(3.7), dur - s(1.2), dur - s(0.6)], [0, 0.95, 0.95, 0], Easing.linear), textShadow: "0 2px 14px rgba(0,0,0,.8)" }}>
-        ترف فهد نغيمش الخالدي الهذلي
+      <div style={{ position: "absolute", top: 1780, left: 30, width: 640, textAlign: "center", direction: "rtl", fontFamily: KUFI, fontSize: 40, lineHeight: 1.4, color: "#fff", opacity: ip(f, [dur - s(4.5), dur - s(3.7), dur - s(1.2), dur - s(0.6)], [0, 0.95, 0.95, 0], Easing.linear), textShadow: "0 2px 14px rgba(0,0,0,.8)" }}>
+        الطالبة: ترف فهد نغيمش الخالدي الهذلي
       </div>
       <div style={{ position: "absolute", top: 150, left: 0, right: 0, textAlign: "center", fontFamily: KUFI, fontSize: 70, color: C.gold, opacity: label, letterSpacing: 2, textShadow: "0 0 30px rgba(242,211,164,0.5)" }}>
         الانتماء للوطن
@@ -298,8 +298,8 @@ const Outro: React.FC = () => {
         </div>
       </div>
       <div style={{ position: "absolute", left: 40, right: 40, top: 1500, display: "flex", justifyContent: "center", opacity: name, transform: `scale(${0.7 + 0.3 * name})` }}>
-        <div style={{ direction: "rtl", fontFamily: KUFI, fontSize: 54, color: "#fff", background: `linear-gradient(90deg, ${C.fuchsia}, #F26C9B)`, padding: "14px 50px", borderRadius: 60, border: "5px solid #fff", boxShadow: "0 18px 40px rgba(232,73,127,.45)", textAlign: "center", lineHeight: 1.4 }}>
-          ترف فهد نغيمش الخالدي الهذلي
+        <div style={{ direction: "rtl", fontFamily: KUFI, fontSize: 46, color: "#fff", background: `linear-gradient(90deg, ${C.fuchsia}, #F26C9B)`, padding: "14px 50px", borderRadius: 60, border: "5px solid #fff", boxShadow: "0 18px 40px rgba(232,73,127,.45)", textAlign: "center", lineHeight: 1.4 }}>
+          الطالبة: ترف فهد نغيمش الخالدي الهذلي
         </div>
       </div>
       <div style={{ position: "absolute", left: 30, right: 30, top: 1650, display: "flex", justifyContent: "center", gap: 14, direction: "rtl", opacity: tags, transform: `translateY(${(1 - tags) * 30}px)` }}>
