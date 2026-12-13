@@ -354,22 +354,24 @@ const EndCard: React.FC = () => {
     <AbsoluteFill style={{ opacity: out }}>
       <AbsoluteFill style={{ background: `linear-gradient(170deg, ${C.cream} 0%, #FFD6E3 55%, ${C.peach} 100%)`, opacity: bg }} />
       <AbsoluteFill style={{ opacity: bg * 0.9 }}>
-        <Img src={staticFile("img/10.png")} style={{ position: "absolute", left: 0, top: 0, width: W, height: 1080, objectFit: "cover", objectPosition: "35% 30%", transformOrigin: "0% 35%", transform: "scale(1.5)", WebkitMaskImage: "linear-gradient(to bottom, #000 60%, transparent 100%)", maskImage: "linear-gradient(to bottom, #000 60%, transparent 100%)" }} />
+        <Img src={staticFile("img/10.png")} style={{ position: "absolute", left: 0, top: 0, width: W, height: 900, objectFit: "cover", objectPosition: "35% 30%", transformOrigin: "0% 35%", transform: "scale(1.5)", WebkitMaskImage: "linear-gradient(to bottom, #000 45%, transparent 92%)", maskImage: "linear-gradient(to bottom, #000 45%, transparent 92%)" }} />
       </AbsoluteFill>
-      <div style={{ position: "absolute", top: 1010, left: 50, right: 50, direction: "rtl", textAlign: "center", opacity: c1, transform: `scale(${0.85 + 0.15 * c1})` }}>
-        <div style={{ fontFamily: KUFI, fontSize: 104, lineHeight: 1.15, color: C.fuchsia, textShadow: `0 6px 0 ${C.pink}` }}>بمهنتي أحقق</div>
-        <div style={{ fontFamily: KUFI, fontSize: 104, lineHeight: 1.15, color: C.wine }}>
-          رؤية وطني <span style={{ color: "#2E9E7E", textShadow: `0 6px 0 ${C.mint}` }}>2030</span>
+      <div style={{ position: "absolute", top: 880, left: 40, right: 40, direction: "rtl", textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center" }}>
+        <div style={{ opacity: c1, transform: `scale(${0.85 + 0.15 * c1})` }}>
+          <div style={{ fontFamily: KUFI, fontSize: 96, lineHeight: 1.15, color: C.fuchsia, textShadow: `0 6px 0 ${C.pink}` }}>بمهنتي أحقق</div>
+          <div style={{ fontFamily: KUFI, fontSize: 96, lineHeight: 1.15, color: C.wine }}>
+            رؤية وطني <span style={{ color: "#2E9E7E", textShadow: `0 6px 0 ${C.mint}` }}>2030</span>
+          </div>
         </div>
-      </div>
-      <div style={{ position: "absolute", top: 1380, left: 50, right: 50, display: "flex", flexDirection: "column", alignItems: "center", gap: 18, opacity: c2 }}>
-        <div style={{ direction: "rtl", fontFamily: TAJ, fontWeight: 800, fontSize: 44, color: C.wine }}>برنامج التوجيه المهني · 4 – 8 / 7 / 1448هـ</div>
-        <div style={{ direction: "rtl", fontFamily: KUFI, fontSize: 46, color: "#fff", background: `linear-gradient(90deg, ${C.fuchsia}, #F26C9B)`, padding: "14px 46px", borderRadius: 60, border: "5px solid #fff", boxShadow: "0 18px 40px rgba(232,73,127,.4)", textAlign: "center", lineHeight: 1.4 }}>
+        <div style={{ marginTop: 26, opacity: c2, fontFamily: TAJ, fontWeight: 800, fontSize: 38, color: C.wine }}>برنامج التوجيه المهني · 4 – 8 / 7 / 1448هـ</div>
+        <div style={{ marginTop: 18, opacity: c2, fontFamily: KUFI, fontSize: 42, color: "#fff", background: `linear-gradient(90deg, ${C.fuchsia}, #F26C9B)`, padding: "12px 44px", borderRadius: 60, border: "5px solid #fff", boxShadow: "0 18px 40px rgba(232,73,127,.4)", lineHeight: 1.4 }}>
           الطالبة: ترف فهد نغيمش الخالدي الهذلي
         </div>
-      </div>
-      <div style={{ position: "absolute", top: 1600, left: 40, right: 40, display: "flex", justifyContent: "center", opacity: c3, transform: `scale(${c3})` }}>
-        <div style={{ direction: "rtl", fontFamily: TAJ, fontWeight: 800, fontSize: 42, color: C.wine, background: "#fff", padding: "12px 34px", borderRadius: 50, boxShadow: `0 8px 0 ${C.pink}`, textAlign: "center" }}>
+        <div style={{ marginTop: 22, opacity: c3, fontFamily: TAJ, fontWeight: 800, fontSize: 38, color: C.fuchsia }}>المدرسة الثالثة عشرة لتحفيظ القرآن الكريم</div>
+        <div style={{ marginTop: 6, opacity: c3, fontFamily: TAJ, fontWeight: 800, fontSize: 34, color: C.wine, lineHeight: 1.5 }}>
+          مديرة المدرسة: نوضى البقمي<br />الموجهة الطلابية: غزلان القثامي
+        </div>
+        <div style={{ marginTop: 24, opacity: c3, transform: `scale(${c3})`, fontFamily: TAJ, fontWeight: 800, fontSize: 36, color: C.wine, background: "#fff", padding: "10px 30px", borderRadius: 50, boxShadow: `0 8px 0 ${C.pink}` }}>
           وأنتم؟ ما مهنتكم التي تحقق رؤية الوطن؟ 💬
         </div>
       </div>
