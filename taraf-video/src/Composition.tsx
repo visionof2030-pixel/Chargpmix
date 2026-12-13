@@ -3,6 +3,7 @@ import {
   AbsoluteFill,
   Audio,
   Easing,
+  Sequence,
   interpolate,
   interpolateColors,
   random,
@@ -22,7 +23,7 @@ export const H = 1920;
 export const DURATION_S = 38;
 export const TOTAL = DURATION_S * FPS;
 /** ضع تسجيل صوت ترف في public/voice.mp3 ثم غيّرها إلى true */
-export const HAS_VOICE = false;
+export const HAS_VOICE = true;
 
 const s = (x: number) => Math.round(x * FPS);
 const KUFI = "'Reem Kufi', 'Tajawal', sans-serif";
@@ -728,6 +729,18 @@ const Outro: React.FC = () => {
   );
 };
 
+/* ============ مقاطع التعليق الصوتي ============
+ * from/to: ثواني داخل voice.mp3 (مقسّم عند فترات الصمت)، at: متى يبدأ داخل الفيديو */
+const VOICE_SEGMENTS = [
+  { from: 0.0, to: 3.3, at: 0.6 },
+  { from: 3.4, to: 6.65, at: 4.3 },
+  { from: 6.75, to: 10.05, at: 9.2 },
+  { from: 10.1, to: 14.0, at: 13.2 },
+  { from: 14.05, to: 18.35, at: 17.2 },
+  { from: 18.4, to: 19.65, at: 21.4 },
+  { from: 19.7, to: 27.17, at: 26.3 },
+];
+
 /* ============ التركيب النهائي ============ */
 export const TarafVideo: React.FC = () => {
   const f = useCurrentFrame();
@@ -738,7 +751,12 @@ export const TarafVideo: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: C.cream, overflow: "hidden" }}>
       <Audio src={staticFile("soundtrack.mp3")} volume={HAS_VOICE ? 0.55 : 0.95} />
-      {HAS_VOICE && <Audio src={staticFile("voice.mp3")} volume={1} />}
+      {HAS_VOICE &&
+        VOICE_SEGMENTS.map((v, i) => (
+          <Sequence key={i} from={s(v.at)} durationInFrames={s(v.to - v.from)} layout="none">
+            <Audio src={staticFile("voice.mp3")} trimBefore={s(v.from)} trimAfter={s(v.to)} volume={1} />
+          </Sequence>
+        ))}
       <AbsoluteFill style={{ transform: `scale(${zoom})`, transformOrigin: "50% 60%" }}>
         <Background />
         <Sun />
