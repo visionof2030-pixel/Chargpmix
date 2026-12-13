@@ -1,0 +1,144 @@
+{
+ "total": 38.1,
+ "shots": [
+  {
+   "clip": "comedy/clips/c1_group.mp4",
+   "a": 0.0,
+   "len": 5.0
+  },
+  {
+   "clip": "comedy/clips/c2_chair.mp4",
+   "a": 5.0,
+   "len": 4.3
+  },
+  {
+   "clip": "comedy/clips/c3_peek.mp4",
+   "a": 9.3,
+   "len": 4.7
+  },
+  {
+   "clip": "comedy/clips/c4_crawl.mp4",
+   "a": 14.0,
+   "len": 5.0
+  },
+  {
+   "clip": "comedy/clips/c5_distract.mp4",
+   "a": 19.0,
+   "len": 3.0
+  },
+  {
+   "clip": "comedy/clips/c6_shock.mp4",
+   "a": 22.0,
+   "len": 2.4
+  },
+  {
+   "clip": "comedy/clips/c7_saden_cake.mp4",
+   "a": 24.4,
+   "len": 4.0
+  },
+  {
+   "clip": "comedy/clips/c8_cream.mp4",
+   "a": 28.4,
+   "len": 4.2
+  },
+  {
+   "clip": "comedy/clips/c9_mother.mp4",
+   "a": 32.6,
+   "len": 4.8
+  }
+ ],
+ "voice": [
+  {
+   "file": "comedy/voice/1.mp3",
+   "at": 0.12,
+   "dur": 4.62
+  },
+  {
+   "file": "comedy/voice/2.mp3",
+   "at": 5.3,
+   "dur": 3.5
+  },
+  {
+   "file": "comedy/voice/3.mp3",
+   "at": 9.6,
+   "dur": 3.89
+  },
+  {
+   "file": "comedy/voice/4.mp3",
+   "at": 14.12,
+   "dur": 4.75
+  },
+  {
+   "file": "comedy/voice/5.mp3",
+   "at": 19.3,
+   "dur": 1.91
+  },
+  {
+   "file": "comedy/voice/6.mp3",
+   "at": 22.3,
+   "dur": 0.55
+  },
+  {
+   "file": "comedy/voice/7.mp3",
+   "at": 24.7,
+   "dur": 1.38
+  },
+  {
+   "file": "comedy/voice/8.mp3",
+   "at": 28.7,
+   "dur": 3.32
+  },
+  {
+   "file": "comedy/voice/9.mp3",
+   "at": 32.9,
+   "dur": 3.03
+  }
+ ],
+ "caps": [
+  {
+   "a": 0.12,
+   "b": 4.89,
+   "t": "في هذا البيت… عملية سرية لا يعرفها أحد."
+  },
+  {
+   "a": 5.3,
+   "b": 8.95,
+   "t": "مهمتي: إخفاء الكعكة قبل عودة أمي."
+  },
+  {
+   "a": 9.6,
+   "b": 13.64,
+   "t": "لكن هناك طرفًا ثالثًا… لا يُستهان به."
+  },
+  {
+   "a": 14.12,
+   "b": 19.02,
+   "t": "سدن. العمر: سنة. الخبرة: واسعة جدًا."
+  },
+  {
+   "a": 19.3,
+   "b": 21.36,
+   "t": "حاولتُ تشتيتها بلعبة."
+  },
+  {
+   "a": 22.3,
+   "b": 23.0,
+   "t": "فشلتُ."
+  },
+  {
+   "a": 24.7,
+   "b": 26.23,
+   "t": "وفي لحظة غفلة…"
+  },
+  {
+   "a": 28.7,
+   "b": 32.17,
+   "t": "سقطت الكعكة… ونجحت عملية سدن."
+  },
+  {
+   "a": 32.9,
+   "b": 36.08,
+   "t": "في هذا البيت… لا أسرار مع سدن."
+  }
+ ]
+}
