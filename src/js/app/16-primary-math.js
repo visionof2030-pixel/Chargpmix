@@ -377,17 +377,17 @@ function mVisItem(spec) {
     const R = rp(REL); let pr = rp(R[1]); if (Math.random() < 0.5) pr = [pr[1], pr[0]];
     const acute = (k) => [2, 3, 6, 7].includes(k);
     if (kind === 'mtrans1') {
-      g = { type: 'trans', lab: null }; q = `في الشكل المقابل ℓ ∥ م، الزاويتان ${ARD(pr[0])} و ${ARD(pr[1])} هما:`;
+      g = { type: 'trans', lab: null }; q = `في الشكل المقابل ℓ | | م، الزاويتان ${ARD(pr[0])} و ${ARD(pr[1])} هما:`;
       const names = ['متناظرتان', 'متبادلتان داخلياً', 'متبادلتان خارجياً', 'متحالفتان']; const o = shuffle(names); opts = o; ans = o.indexOf(R[0]);
     } else if (kind === 'mtrans2') {
       const al = rp([40, 50, 55, 60, 65, 70, 75, 80]); const val = (k) => (acute(k) ? al : 180 - al); const v = val(pr[1]);
-      g = { type: 'trans', lab: { [pr[0]]: ARD(val(pr[0])) + '°', [pr[1]]: '؟' }, nums: false }; q = `في الشكل المقابل ℓ ∥ م، فإن قياس الزاوية (؟) يساوي:`;
+      g = { type: 'trans', lab: { [pr[0]]: ARD(val(pr[0])) + '°', [pr[1]]: '؟' }, nums: false }; q = `في الشكل المقابل ℓ | | م، فإن قياس الزاوية (؟) يساوي:`;
       const r = visOpts(v, [al, 180 - al, 90 - (al % 90), 90, 2 * al, v + 10, v - 10], (x) => ARD(x) + '°'); opts = r.opts; ans = r.ans;
     } else {
       const eq = R[2]; let x = rnd(8, 30); let a1 = rp([2, 3, 4]); let a2 = rp([1, 2, 3, 5].filter((z) => z !== a1)); let b1 = rnd(1, 20) * 2; let b2 = eq ? b1 + (a1 - a2) * x : 180 - a1 * x - b1 - a2 * x;
       for (let t = 0; t < 40; t++) { const bad = (v) => v <= 15 || v >= 165; const v1 = a1 * x + b1; const v2 = a2 * x + b2; if (!(bad(v1) || bad(v2)) && (eq ? true : true) && Number.isInteger(b2)) break; x = rnd(8, 30); a1 = rp([2, 3, 4]); a2 = rp([1, 2, 3, 5].filter((z) => z !== a1)); b1 = rnd(1, 20) * 2; b2 = eq ? b1 + (a1 - a2) * x : 180 - a1 * x - b1 - a2 * x; }
       const cf = (a) => (a === 1 ? '' : ARD(a)); const ex = (a, b) => (b === 0 ? `${cf(a)}س` : `(${cf(a)}س ${b < 0 ? '−' : '+'} ${ARD(Math.abs(b))})°`);
-      g = { type: 'trans', lab: { [pr[0]]: ex(a1, b1), [pr[1]]: ex(a2, b2) }, nums: false }; q = 'في الشكل المقابل ℓ ∥ م، فإن قيمة س تساوي:';
+      g = { type: 'trans', lab: { [pr[0]]: ex(a1, b1), [pr[1]]: ex(a2, b2) }, nums: false }; q = 'في الشكل المقابل ℓ | | م، فإن قيمة س تساوي:';
       const r = visOpts(x, [x + 5, x - 5, x + 10, x - 10, 2 * x, Math.round(x / 2)], ARD); opts = r.opts; ans = r.ans;
     }
   } else if (kind === 'mvenn') {
