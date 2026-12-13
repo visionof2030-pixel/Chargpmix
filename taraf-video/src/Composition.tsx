@@ -21,7 +21,7 @@ export const FPS = 30;
 export const W = 1080;
 export const H = 1920;
 export const DURATION_S = TL.total;
-export const TOTAL = DURATION_S * FPS;
+export const TOTAL = Math.round(DURATION_S * FPS);
 
 /** تعليق ترف من ElevenLabs — الأطوال والتوقيت تُحسب في tools/build_timeline.py */
 export const HAS_VOICE = true;
