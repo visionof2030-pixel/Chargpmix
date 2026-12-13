@@ -231,7 +231,7 @@ function negFix(root) {
 const mMax5 = () => { const e = document.getElementById('mMax5'); return !!(e && e.checked); };
 const mNoMul = () => { const e = document.getElementById('mNoMul'); return !!(e && e.checked); };
 function mfix(s) {
-  s = mfix0(s).replace(/\s*[∥‖]\s*/g, ' | | ').replace(/ℓ/g, 'ل'); /* رمز التوازي: خطّان بينهما فاصل واضح؛ ℓ → ل */ return mNoMul() ? s.replace(/([٠-٩])[ \u00a0]*×[ \u00a0]*(?=(?<![A-Za-zء-ي])[س-يa-zA-Z](?![A-Za-zء-ي]))/g, '$1') : s;
+  s = mfix0(s); try { if (document.getElementById('mgrade')?.value === 'm4') s = s.replace(/\s*[∥‖]\s*/g, ' || '); } catch {} /* الأول الثانوي: رمز التوازي «||» كما في الكتاب */ return mNoMul() ? s.replace(/([٠-٩])[ \u00a0]*×[ \u00a0]*(?=(?<![A-Za-zء-ي])[س-يa-zA-Z](?![A-Za-zء-ي]))/g, '$1') : s;
 }
 function mfix0(s) {
   // ‎\f و‎\t داخل JSON رمزا تحكم: «\frac» تصل «rac{» و«\times» تصل «imes» — نعيدهما
