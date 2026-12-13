@@ -323,7 +323,7 @@ function mNorm(raw, spec) {
   const nzs = (t) => String(t).replace(/[\s\u200e\u200f\u2066-\u2069]/g, '').replace(/[−–—]/g, '-');
   const formulate = /(اكتب|اكتبي|كوّن|كوِّن|صِغ|اشتق|عبّر)/.test(mfix(raw?.q)) && /(معادل|متباين|نظام|عبار)/.test(mfix(raw?.q));
   const solveQ = /(^|\s)(حل|حلّ|أوجد|جد|احسب|بسّط|اختصر)/.test(mfix(raw?.q));
-  const leaks = (x) => formulate || /^(معدلالتغير|الميل|م=|ن=|المقطع|ص-ص)/.test(nzs(x)) || (!solveQ && !!steps.length && nzs(steps[steps.length - 1].t).includes(nzs(x)));
+  const leaks = (x) => formulate || /^(معدلالتغير|الميل|م=|ن=|المقطع|ص-ص)/.test(nzs(x)) || (!solveQ && !!steps.length && nzs(steps[steps.length - 1].t).includes(nzs(x))) || steps.some((st) => /(نكتب|كتابة|نكوّن|نكون|تكوين|نساوي|المساواة|نضع)/.test(mfix(st.t)) && nzs(st.t).includes(nzs(x)));
   const ex = (Array.isArray(raw?.ex) ? raw.ex : raw?.ex ? [raw.ex] : []).map(mfix).filter((x) => x && !qn.includes(x.replace(/\s+/g, '')) && !leaks(x)).slice(0, 3);
   const sum = steps.reduce((a, x) => a + x.mk, 0);
   if (steps.length && Math.abs(sum - spec.mk) > 0.01) { // نضبط الدرجات لتساوي درجة الفقرة
