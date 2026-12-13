@@ -163,26 +163,30 @@ const Dust: React.FC<{ strength?: number }> = ({ strength = 1 }) => {
 
 const Captions: React.FC = () => {
   const f = useCurrentFrame();
-  const cur = CAPS.find((c) => f >= s(c.a) && f <= s(c.b));
-  if (!cur) return null;
+  const idx = CAPS.findIndex((c) => f >= s(c.a) && f <= s(c.b));
+  if (idx < 0) return null;
+  const cur = CAPS[idx];
+  const nxt = CAPS[idx + 1];
+  const prv = CAPS[idx - 1];
   const a = s(cur.a), b = s(cur.b);
-  const pin = ip(f, [a, a + 9], [0, 1], Easing.out(Easing.cubic));
-  const pout = ip(f, [b - 6, b], [1, 0], Easing.linear);
+  const joinedPrev = prv && cur.a - prv.b < 0.7;
+  const joinedNext = nxt && nxt.a - cur.b < 0.7;
+  const pin = joinedPrev ? 1 : ip(f, [a, a + 8], [0, 1], Easing.out(Easing.cubic));
+  const pout = joinedNext ? 1 : ip(f, [b - 6, b], [1, 0], Easing.linear);
   return (
-    <div style={{ position: "absolute", left: 50, right: 50, top: 1470, display: "flex", justifyContent: "center", opacity: pin * pout, transform: `translateY(${(1 - pin) * 24}px)` }}>
+    <div style={{ position: "absolute", left: 40, right: 40, top: 1440, height: 200, display: "flex", justifyContent: "center", alignItems: "center", opacity: pin * pout }}>
       <div
         style={{
           direction: "rtl",
           fontFamily: TAJ,
           fontWeight: 800,
-          fontSize: 58,
+          fontSize: 56,
           lineHeight: 1.45,
           textAlign: "center",
           color: "#fff",
           padding: "14px 40px",
           borderRadius: 44,
-          background: "rgba(122,42,75,0.55)",
-          backdropFilter: "blur(10px)",
+          background: "rgba(122,42,75,0.72)",
           border: "2px solid rgba(255,255,255,0.35)",
           textShadow: "0 3px 12px rgba(0,0,0,0.45)",
         }}
