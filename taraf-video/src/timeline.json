@@ -93,7 +93,7 @@
    "z0": 1.05,
    "z1": 1.2,
    "label": "مهندسة",
-   "anim": false
+   "anim": true
   },
   {
    "img": "05",
@@ -104,7 +104,7 @@
    "z0": 1.05,
    "z1": 1.2,
    "label": "رائدة فضاء",
-   "anim": false
+   "anim": true
   },
   {
    "img": "06",
@@ -115,7 +115,7 @@
    "z0": 1.05,
    "z1": 1.2,
    "label": "طيّارة",
-   "anim": false
+   "anim": true
   },
   {
    "img": "07",
@@ -125,7 +125,7 @@
    "oy": 25,
    "z0": 1.04,
    "z1": 1.18,
-   "anim": false
+   "anim": true
   },
   {
    "img": "08",
@@ -135,7 +135,7 @@
    "oy": 35,
    "z0": 1.04,
    "z1": 1.18,
-   "anim": false
+   "anim": true
   },
   {
    "img": "09",
@@ -145,7 +145,7 @@
    "oy": 25,
    "z0": 1.04,
    "z1": 1.22,
-   "anim": false
+   "anim": true
   },
   {
    "img": "10",
@@ -156,7 +156,7 @@
    "pos": 0,
    "z0": 1.26,
    "z1": 1.32,
-   "anim": false
+   "anim": true
   }
  ],
  "caps": [
@@ -225,5 +225,5 @@
  "emoEnd": 43.64,
  "warmA": 43.74,
  "warmB": 59.1,
- "anim11": false
+ "anim11": true
 }

@@ -242,10 +242,18 @@ const FlagScene: React.FC = () => {
           maskImage: "linear-gradient(to bottom, transparent 0%, #000 26%)",
         }}
       >
-        <Img
-          src={staticFile("img/11.png")}
-          style={{ width: W, height: 900, objectFit: "cover", objectPosition: "70% 50%", transformOrigin: "75% 30%", transform: `scale(${1.02 + f * 0.00022})` }}
-        />
+        {(TL as any).anim11 ? (
+          <OffthreadVideo
+            src={staticFile("anim/loop_11.mp4")}
+            muted
+            style={{ width: W, height: 900, objectFit: "cover", objectPosition: "70% 50%" }}
+          />
+        ) : (
+          <Img
+            src={staticFile("img/11.png")}
+            style={{ width: W, height: 900, objectFit: "cover", objectPosition: "70% 50%", transformOrigin: "75% 30%", transform: `scale(${1.02 + f * 0.00022})` }}
+          />
+        )}
       </div>
       <div style={{ position: "absolute", top: 1780, left: 30, width: 640, textAlign: "center", direction: "rtl", fontFamily: KUFI, fontSize: 40, lineHeight: 1.4, color: "#fff", opacity: ip(f, [dur - s(4.5), dur - s(3.7), dur - s(1.2), dur - s(0.6)], [0, 0.95, 0.95, 0], Easing.linear), textShadow: "0 2px 14px rgba(0,0,0,.8)" }}>
         الطالبة: ترف فهد نغيمش الخالدي الهذلي
