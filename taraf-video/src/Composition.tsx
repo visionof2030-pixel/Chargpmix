@@ -221,7 +221,7 @@ const FlagScene: React.FC = () => {
         style={{
           position: "absolute",
           left: 0,
-          top: (H - 720) / 2,
+          top: 280,
           width: W,
           height: 720,
           transform: `scale(${0.94 + 0.06 * card})`,
@@ -234,10 +234,29 @@ const FlagScene: React.FC = () => {
       >
         <OffthreadVideo src={staticFile("video/flag.mp4")} volume={1} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
       </div>
-      <div style={{ position: "absolute", top: 1330, left: 0, right: 0, textAlign: "center", direction: "rtl", fontFamily: KUFI, fontSize: 46, color: "#fff", opacity: ip(f, [dur - s(4.5), dur - s(3.7), dur - s(1.2), dur - s(0.6)], [0, 0.95, 0.95, 0], Easing.linear), textShadow: "0 2px 14px rgba(0,0,0,.6)" }}>
+      {/* ترف تضرب التحية للعلم */}
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 1020,
+          width: W,
+          height: 900,
+          opacity: ip(f, [s(1.2), s(3.0)], [0, 1], Easing.linear),
+          transform: `translateY(${ip(f, [s(1.2), s(3.2)], [60, 0], Easing.out(Easing.cubic))}px)`,
+          WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, #000 26%)",
+          maskImage: "linear-gradient(to bottom, transparent 0%, #000 26%)",
+        }}
+      >
+        <Img
+          src={staticFile("img/11.png")}
+          style={{ width: W, height: 900, objectFit: "cover", objectPosition: "70% 50%", transformOrigin: "75% 30%", transform: `scale(${1.02 + f * 0.00022})` }}
+        />
+      </div>
+      <div style={{ position: "absolute", top: 1780, left: 30, width: 620, textAlign: "center", direction: "rtl", fontFamily: KUFI, fontSize: 44, lineHeight: 1.4, color: "#fff", opacity: ip(f, [dur - s(4.5), dur - s(3.7), dur - s(1.2), dur - s(0.6)], [0, 0.95, 0.95, 0], Easing.linear), textShadow: "0 2px 14px rgba(0,0,0,.8)" }}>
         ترف فهد نغيمش الخالدي الهذلي
       </div>
-      <div style={{ position: "absolute", top: 470, left: 0, right: 0, textAlign: "center", fontFamily: KUFI, fontSize: 70, color: C.gold, opacity: label, letterSpacing: 2, textShadow: "0 0 30px rgba(242,211,164,0.5)" }}>
+      <div style={{ position: "absolute", top: 150, left: 0, right: 0, textAlign: "center", fontFamily: KUFI, fontSize: 70, color: C.gold, opacity: label, letterSpacing: 2, textShadow: "0 0 30px rgba(242,211,164,0.5)" }}>
         الانتماء للوطن
       </div>
     </AbsoluteFill>
