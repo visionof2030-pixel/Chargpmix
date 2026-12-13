@@ -8,6 +8,7 @@ anim = root/'public'/'anim'
 tl = json.loads((root/'src'/'timeline.json').read_text())
 need = {x['img']: x['b']-x['a']+0.5 for x in tl['shots']}
 need['11'] = tl['flagLen'] + 0.5
+need['12'] = tl['endLen'] + 0.5
 def run(*a): subprocess.run(list(a),check=True)
 for f in sorted(anim.glob('[0-9][0-9].mp4')):
     n = f.stem
