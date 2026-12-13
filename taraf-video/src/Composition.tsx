@@ -63,6 +63,7 @@ type Shot = {
   z0?: number;
   z1?: number;
   label?: string;
+  anim?: boolean;
 };
 const FLAG_A = TL.flagA;
 const FLAG_B = FLAG_A + TL.flagLen;
@@ -82,19 +83,36 @@ const ShotView: React.FC<{ shot: Shot; first: boolean }> = ({ shot, first }) => 
   const drift = Math.sin(f / 90) * 6;
   return (
     <AbsoluteFill style={{ opacity: fadeIn, overflow: "hidden", background: "#000" }}>
-      <Img
-        src={staticFile(`img/${shot.img}.png`)}
-        style={{
-          position: "absolute",
-          inset: 0,
-          width: W,
-          height: H,
-          objectFit: "cover",
-          objectPosition: `${shot.pos ?? 50}% 50%`,
-          transformOrigin: `${shot.ox}% ${shot.oy}%`,
-          transform: `translateX(${drift}px) scale(${z})`,
-        }}
-      />
+      {shot.anim ? (
+        <OffthreadVideo
+          src={staticFile(`anim/loop_${shot.img}.mp4`)}
+          muted
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: W,
+            height: H,
+            objectFit: "cover",
+            objectPosition: `${shot.pos ?? 50}% 50%`,
+            transformOrigin: `${shot.ox}% ${shot.oy}%`,
+            transform: `scale(${1 + (z - 1) * 0.5})`,
+          }}
+        />
+      ) : (
+        <Img
+          src={staticFile(`img/${shot.img}.png`)}
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: W,
+            height: H,
+            objectFit: "cover",
+            objectPosition: `${shot.pos ?? 50}% 50%`,
+            transformOrigin: `${shot.ox}% ${shot.oy}%`,
+            transform: `translateX(${drift}px) scale(${z})`,
+          }}
+        />
+      )}
       {shot.label && <Label text={shot.label} />}
     </AbsoluteFill>
   );

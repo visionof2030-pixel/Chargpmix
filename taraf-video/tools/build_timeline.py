@@ -49,5 +49,8 @@ tl = {"total":total,"flagA":flag_a,"flagLen":FLAG_LEN,"cardAt":card_at,
       "voice":[{"file":f"voice/{i}.mp3","at":at[i],"dur":dur[i]} for i in range(1,10)],
       "shots":shots,"caps":caps,
       "emoStart":a7,"emoEnd":round(end[8]+0.3,2),"warmA":round(end[8]+0.4,2),"warmB":round(flag_a-0.3,2)}
+anim = {x['img']: (root/'public'/'anim'/f"loop_{x["img"]}.mp4").exists() for x in shots}
+for x in shots: x['anim'] = anim[x['img']]
+tl['anim11'] = (root/'public'/'anim'/'loop_11.mp4').exists()
 (root/'src'/'timeline.json').write_text(json.dumps(tl, ensure_ascii=False, indent=1))
 print(total, flag_a, card_at)
