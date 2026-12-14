@@ -7,7 +7,7 @@ const SGRADES = [['p3', 'الثالث الابتدائي'], ['g4', 'الرابع
 const scKey = (p) => `${p.sgrade}-${p.term}`;
 const scSpecOf = (p) => SC_SPECS[scKey(p)] || null;
 const scPrimG = (g) => /^[gp]/.test(g || '');
-const scTmplOf = (p) => (SC_X[p.stmpl] && !scPrimG(p.sgrade) && /^[bcx]\d/.test(p.sgrade || '') ? p.stmpl : perOf(p) ? 'per' : scPrimG(p.sgrade) ? 'prim' : p.stmpl === 'guide' ? 'guide' : p.stmpl === 'ac' ? 'ac' : 'auto');
+const scTmplOf = (p) => (SC_X[p.stmpl] && !scPrimG(p.sgrade) && /^[bcxe]\d/.test(p.sgrade || '') ? p.stmpl : perOf(p) ? 'per' : scPrimG(p.sgrade) ? 'prim' : p.stmpl === 'guide' ? 'guide' : p.stmpl === 'ac' ? 'ac' : 'auto');
 // صور العلوم: الأصلية داخل الملف + نمط مائي ثانٍ في pics-sc2.js (يُحمَّل بعد الصفحة)؛ يُثبَّت اختيار كل سؤال عند أول عرض
 const scImg = (it) => { if (lnOn()) { const l = (window.SC_PIC_L || {})[it.pic]; if (l) return l; } if (bwOn()) { const l = (window.SC_PIC_LB || {})[it.pic]; if (l) return l; } const o = SC_PIC.img[it.pic]; const w = (window.SC_PIC2 || {})[it.pic]; if (!w) return o; if (it.pv == null) it.pv = Math.random() < 0.5 ? 'w' : 'o'; return it.pv === 'w' ? w : o; };
 // نماذج المرحلة الثانوية: هيكل النموذج وتوزيع أسئلته ودرجاتها فقط (الأسئلة تُولَّد من المقرر)
@@ -87,8 +87,24 @@ const SC_X = {
     { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(14, 'mcq', 1, ['م', 'ت', 'س']) }] },
     { skill: 'صح أم خطأ', parts: [{ ...F.TF, items: R(6, 'tf', 1, ['م', 'ت']) }] },
     { skill: 'أجب عن الأسئلة الآتية', parts: [{ ...F.ES, items: [{ kind: 'essay', form: 'calc', mk: 2, pref: ['ت', 'س'] }, { kind: 'essay', form: 'calc', mk: 2, pref: ['ت', 'س'] }, { kind: 'essay', form: 'calc', mk: 2, pref: ['ت', 'س'] }, { kind: 'essay', form: 'example', mk: 2, pref: ['م', 'ت'] }, { kind: 'essay', form: 'define', mk: 2, pref: ['م', 'ت'] }] }] }] },
+  xe1: { g: 'e3', name: 'نموذج ١ — أربعة أسئلة (١٠ · ١٠ · ٥ · ٥)', sub: 'اختيار ١٠ · صح وخطأ ١٠ · توصيل ٥ · مقالي ٥', L: (R, F) => [
+    { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(10, 'mcq', 1, ['م', 'ت', 'س']) }] },
+    { skill: 'صح أم خطأ', parts: [{ ...F.TF, items: R(10, 'tf', 1, ['م', 'ت']) }] },
+    { skill: 'التوصيل', parts: [{ ...F.MT, items: R(5, 'match', 1, ['م', 'ت']) }] },
+    { skill: 'أجب عن الأسئلة', parts: [{ ...F.ES, items: [{ kind: 'essay', form: 'example', mk: 2, pref: ['م', 'ت'] }, { kind: 'essay', form: 'define', mk: 3, pref: ['م', 'ت'] }] }] }] },
+  xe2: { g: 'e3', name: 'نموذج ٢ — ثلاثة أسئلة (١٠ · ١٠ · ١٠)', sub: 'اختيار ١٠ · صح وخطأ ٦ ومقالي ٤ · توصيل ٥ ومصطلحات ٥', L: (R, F) => [
+    { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(10, 'mcq', 1, ['م', 'ت', 'س']) }] },
+    { skill: 'صح وخطأ · علّل', parts: [{ ...F.TF, items: R(6, 'tf', 1, ['م', 'ت']) }, { ...F.ES, items: [{ kind: 'essay', form: 'explain', mk: 2, pref: ['ت', 'س'] }, { kind: 'essay', form: 'explain', mk: 2, pref: ['ت', 'س'] }] }] },
+    { skill: 'التوصيل · المصطلحات', parts: [{ ...F.MT, items: R(5, 'match', 1, ['م', 'ت']) }, { ...F.TERM, items: R(5, 'term', 1, ['م', 'ت']) }] }] },
+  xe3: { g: 'e3', name: 'نموذج ٣ — ثلاثة أسئلة (٥ · ٢٠ · ٥)', sub: 'تصنيف وتوصيل ٥ · اختيار ٢٠ · صح وخطأ ٥', L: (R, F) => [
+    { skill: 'التوصيل', parts: [{ ...F.MT, items: R(5, 'match', 1, ['م', 'ت']) }] },
+    { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(20, 'mcq', 1, ['م', 'ت', 'س']) }] },
+    { skill: 'صح أم خطأ', parts: [{ ...F.TF, items: R(5, 'tf', 1, ['م', 'ت']) }] }] },
+  xe4: { g: 'e3', name: 'نموذج ٤ — سؤال واحد (٣٠)', sub: 'اختيار من متعدد ٣٠', L: (R, F) => [
+    { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(30, 'mcq', 1, ['م', 'ت', 'س']) }] }] },
 };
-const SC_TMPL = { prim: 'القالب الابتدائي (٣ أسئلة)', auto: 'المتوسط — التصحيح الآلي (٤ أسئلة)', ac: 'نموذج التصحيح الآلي', guide: 'وفق دليل الوزارة (٤ × ١٠)', per: 'اختبار فتري (٢٠ درجة)' };
+const SC_TMPL = { prim: 'القالب الابتدائي (٣ أسئلة)', auto: 'المتوسط — التصحيح الآلي (٤ أسئلة)', ac: 'نموذج التصحيح الآلي', guide: 'وفق دليل الوزارة (٤ × ١٠)', per: 'اختبار فتري (٢٠ درجة)' 
+};
 Object.keys(SC_X).forEach((k) => { SC_TMPL[k] = SC_X[k].name; });
 const SSECS = ['sobj', 'sess', 'sreview'];
 Object.assign(SEC_META, {
