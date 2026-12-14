@@ -199,6 +199,15 @@ function gSVG(g, opt = {}) {
     if (it.k === 'line') s += curve((x) => it.m * x + it.b, col);
     else if (it.k === 'parab') s += curve((x) => it.a * x * x + it.b * x + it.c, col);
     else if (it.k === 'abs') s += curve((x) => it.a * Math.abs(x - it.h) + it.v, col);
+    else if (it.k === 'sqrt') { s += curve((x) => (x < it.h ? NaN : it.a * Math.sqrt(x - it.h) + it.v), col) + dot(it.h, it.v, col, false); }
+    else if (it.k === 'poly') s += curve((x) => it.co.reduce((a, c) => a * x + c, 0), col);
+    else if (it.k === 'half') {
+      const f = (x) => it.m * x + it.b; const ya = y0 - 0.5; const yb = y1 + 0.5; const edge = it.dir > 0 ? yb : ya; const cl = (y) => Math.max(ya, Math.min(yb, y)); const N = 60; const pts = [];
+      for (let i = 0; i <= N; i++) { const x = x0 - 0.5 + ((x1 - x0 + 1) * i) / N; pts.push([X(x), Y(cl(f(x)))]); }
+      pts.push([X(x1 + 0.5), Y(edge)], [X(x0 - 0.5), Y(edge)]);
+      s += `<polygon points="${pts.map((q) => q.map((v) => v.toFixed(1)).join(',')).join(' ')}" fill="${col}" fill-opacity="0.16"/>`;
+      s += curve(f, col).replace(/stroke-width="2.2"/g, `stroke-width="2.2"${it.dash ? ' stroke-dasharray="6 4"' : ''}`);
+    } else if (it.k === 'polyg') s += `<polygon points="${it.p.map((q) => X(q[0]).toFixed(1) + ',' + Y(q[1]).toFixed(1)).join(' ')}" fill="${col}" fill-opacity="0.2" stroke="${col}" stroke-width="2.2"/>`;
     else if (it.k === 'vline') s += `<line x1="${X(it.x)}" y1="4" x2="${X(it.x)}" y2="${H - 4}" stroke="${col}" stroke-width="2.2"/>${ah(X(it.x), 12, X(it.x), 2, col)}${ah(X(it.x), H - 12, X(it.x), H - 2, col)}`;
     else if (it.k === 'ray') {
       const [px, py] = it.p; const [vx, vy] = it.v; let t = 0; while (t < 60 && inb(px + (t + 0.05) * vx, py + (t + 0.05) * vy)) t += 0.05;

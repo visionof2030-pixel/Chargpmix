@@ -416,6 +416,52 @@ function mVisItem(spec) {
   } else if (kind === 'mpar') {
     let r1 = rnd(-3, 3); let r2 = rnd(-3, 3); while (r1 === r2 || r1 + r2 === 0 || (mMax5() && Math.abs(r1 - r2) > 4)) { r1 = rnd(-3, 3); r2 = rnd(-3, 3); } const lo = Math.min(r1, r2); const hi = Math.max(r1, r2); g = { type: 'plane', range: mMax5() ? [-5, 5, -5, 5] : [-6, 6, -9, 5], items: [{ k: 'parab', a: 1, b: -(r1 + r2), c: r1 * r2 }] };
     q = 'ما حلا المعادلة التربيعية الممثلة بالمنحنى في الرسم (نقطتا تقاطعه مع محور س)؟'; const f = (a, b) => `${sg(a)} ، ${sg(b)}`; const set = [f(lo, hi)]; [f(-hi, -lo), f(-lo, hi), f(lo, -hi), f(lo + 1, hi + 1)].forEach((z) => { if (set.length < 4 && !set.includes(z)) set.push(z); }); const o = shuffle(set); opts = o; ans = o.indexOf(f(lo, hi));
+  } else if (/^m5/.test(kind)) {
+    const mn = (v) => (v < 0 ? '−' : '') + ARD(Math.abs(v));
+    const lin = (m, b) => { const t = m === 1 ? 'س' : m === -1 ? '−س' : mn(m) + 'س'; return b === 0 ? t : t + (b < 0 ? ' − ' : ' + ') + ARD(Math.abs(b)); };
+    const uniq = (arr) => { const o = []; arr.forEach((z) => { if (!o.includes(z)) o.push(z); }); return o; };
+    if (kind === 'm5func') {
+      const t = rp(['circ', 'parab', 'abs', 'abs', 'parab', 'circ']); let it; let isF = true;
+      if (t === 'circ') { it = { k: 'circle', c: [rnd(-1, 1), rnd(-1, 1)], r: rnd(2, 3) }; isF = false; } else if (t === 'parab') it = { k: 'parab', a: rp([1, -1]), b: rp([0, 2, -2]), c: rnd(-2, 2) }; else it = { k: 'abs', a: rp([1, -1, 2]), h: rnd(-2, 2), v: rnd(-2, 2) };
+      g = { type: 'plane', range: [-5, 5, -5, 5], items: [it] }; q = 'ما نوع العلاقة الممثلة بيانياً في الشكل؟';
+      const o = shuffle(['دالة', 'ليست دالة', 'دالة خطية', 'دالة ثابتة']); opts = o; ans = o.indexOf(isF ? 'دالة' : 'ليست دالة');
+    } else if (kind === 'm5abs') {
+      const a = rp([1, -1, 2, -2]); let h = rnd(-3, 3); let v = rnd(-3, 3); while (h === v) v = rnd(-3, 3);
+      g = { type: 'plane', range: [-5, 5, -5, 5], items: [{ k: 'abs', a, h, v }, { k: 'pts', p: [[h, v]], lab: true }] };
+      if (Math.random() < 0.5) { q = 'ما مدى دالة القيمة المطلقة الممثلة في الشكل؟'; const ge = a > 0; const fx = (op, n) => `ص ${op} ${mn(n)}`; const o = shuffle([fx('≥', v), fx('≤', v), fx('≥', h), fx('≤', h)]); opts = o; ans = o.indexOf(fx(ge ? '≥' : '≤', v)); }
+      else { q = 'ما إحداثيا رأس منحنى دالة القيمة المطلقة الممثلة في الشكل؟'; const set = uniq([pair(h, v), pair(v, h), pair(-h, v), pair(h, -v), pair(h + 1, v), pair(h, v + 1)]).slice(0, 4); const o = shuffle(set); opts = o; ans = o.indexOf(pair(h, v)); g.items.pop(); }
+    } else if (kind === 'm5poly') {
+      const t = rp(['zeros', 'zeros', 'ends']);
+      if (t === 'zeros') {
+        const T = rp([[1, 3], [1, 1], [-1, 3], [-1, 1], [1, 0], [1, 2], [-1, 2]]); let co; let k;
+        if (T[1] === 3) { const r = shuffle([-3, -2, -1, 0, 1, 2, 3]).slice(0, 3).sort((x, y) => x - y); const a = T[0] * 0.5; co = [a, -a * (r[0] + r[1] + r[2]), a * (r[0] * r[1] + r[0] * r[2] + r[1] * r[2]), -a * r[0] * r[1] * r[2]]; k = 3; }
+        else if (T[1] === 1) { const r = rnd(-2, 2); const a = T[0] * 0.5; co = [a, -a * r, a, -a * r]; k = 1; }
+        else if (T[1] === 0) { const h = rnd(-2, 2); const v = rnd(1, 3); co = [T[0] > 0 ? 1 : -1, 0, 0].length ? [T[0], -2 * T[0] * h, T[0] * (h * h + v)] : null; co = [T[0], -2 * T[0] * h, T[0] * h * h + T[0] * v]; k = 0; }
+        else { const r1 = rnd(-3, -1); const r2 = rnd(1, 3); co = [T[0], -T[0] * (r1 + r2), T[0] * r1 * r2]; k = 2; }
+        g = { type: 'plane', range: [-5, 5, -6, 6], items: [{ k: 'poly', co }] }; q = 'ما عدد الأصفار الحقيقية للدالة الممثلة بيانياً في الشكل؟'; const r = visOpts(k, [0, 1, 2, 3, 4], ARD, true); opts = r.opts; ans = r.ans;
+        if (k === 0) { /* قطع مكافئ لا يقطع المحور س */ }
+      } else {
+        const odd = Math.random() < 0.5; const pos = Math.random() < 0.5; let co;
+        if (odd) { const r = shuffle([-2, -1, 0, 1, 2]).slice(0, 3).sort((x, y) => x - y); const a = (pos ? 1 : -1) * 0.5; co = [a, -a * (r[0] + r[1] + r[2]), a * (r[0] * r[1] + r[0] * r[2] + r[1] * r[2]), -a * r[0] * r[1] * r[2]]; } else { const a = (pos ? 1 : -1) * 0.25; co = [a, 0, -2 * a * 4, 0, 0].slice(0, 5); co = [a, 0, -5 * a, 0, 4 * a]; }
+        g = { type: 'plane', range: [-5, 5, -6, 6], items: [{ k: 'poly', co }] }; q = 'أي العبارات الآتية تصف الدالة الممثلة بيانياً في الشكل؟';
+        const lab = (od, ps) => `درجتها ${od ? 'فردية' : 'زوجية'} ومعاملها الرئيس ${ps ? 'موجب' : 'سالب'}`; const o = shuffle([lab(true, true), lab(true, false), lab(false, true), lab(false, false)]); opts = o; ans = o.indexOf(lab(odd, pos));
+      }
+    } else if (kind === 'm5ineq') {
+      const m = rp([-2, -1, 1, 2, 1, -1]); const b = rnd(-2, 2); const dir = rp([1, -1]); const strict = Math.random() < 0.5;
+      g = { type: 'plane', range: [-5, 5, -5, 5], items: [{ k: 'half', m, b, dir, dash: strict }] }; q = 'أي المتباينات الآتية يمثل منطقة حلها الشكل المظلل؟';
+      const txt = (up, st) => `ص ${up ? (st ? '>' : '≥') : st ? '<' : '≤'} ${lin(m, b)}`; const o = shuffle([txt(dir > 0, strict), txt(dir < 0, strict), txt(dir > 0, !strict), txt(dir < 0, !strict)]); opts = o; ans = o.indexOf(txt(dir > 0, strict));
+    } else if (kind === 'm5sqrt') {
+      const h = rnd(-3, 2); const v = rnd(-2, 3); const dom = Math.random() < 0.5;
+      g = { type: 'plane', range: [-5, 5, -5, 5], items: [{ k: 'sqrt', h, v, a: 1 }] };
+      if (dom) { q = 'ما مجال دالة الجذر التربيعي الممثلة في الشكل؟'; const t = (op, n) => `س ${op} ${mn(n)}`; const alt = v === h ? h + 1 : v; const o = shuffle([t('≥', h), t('≤', h), t('>', h), t('≥', alt)]); opts = o; ans = o.indexOf(t('≥', h)); }
+      else { q = 'ما مدى دالة الجذر التربيعي الممثلة في الشكل؟'; const t = (op, n) => `ص ${op} ${mn(n)}`; const alt = v === h ? v + 1 : h; const o = shuffle([t('≥', v), t('≤', v), t('>', v), t('≥', alt)]); opts = o; ans = o.indexOf(t('≥', v)); }
+    } else { // m5lp
+      let P; for (let t = 0; t < 50; t++) { P = [[rnd(0, 2), rnd(0, 2)], [rnd(4, 8), rnd(0, 2)], [rnd(1, 6), rnd(4, 8)]]; const ar = (P[1][0] - P[0][0]) * (P[2][1] - P[0][1]) - (P[2][0] - P[0][0]) * (P[1][1] - P[0][1]); if (Math.abs(ar) >= 12) break; }
+      const a = rnd(1, 4); const b = rnd(1, 4); const val = P.map((z) => a * z[0] + b * z[1]); const mx = Math.max(...val); const mnv = Math.min(...val); const mxs = val.filter((z) => z === mx).length;
+      if (mxs > 1) return mVisItem(spec);
+      g = { type: 'plane', range: [-1, 9, -1, 9], items: [{ k: 'polyg', p: P }, { k: 'pts', p: P, lab: true }] }; const fx = `${a === 1 ? '' : ARD(a)}س + ${b === 1 ? '' : ARD(b)}ص`;
+      q = `يمثل الشكل منطقة الحلول الممكنة لنظام متباينات. ما القيمة العظمى للدالة ه(س ، ص) = ${fx} في هذه المنطقة؟`; const r = visOpts(mx, [mnv, ...val.filter((z) => z !== mx), mx + a, mx + b, mx - a, a + b], ARD); opts = r.opts; ans = r.ans;
+    }
   } else { // mpt
     let x = rnd(-4, 4); let y = rnd(-4, 4); while (!x || !y || x === y) { x = rnd(-4, 4); y = rnd(-4, 4); } g = { type: 'plane', range: [-5, 5, -5, 5], items: [{ k: 'pts', p: [[x, y]] }] }; q = 'ما إحداثيا النقطة المرسومة في المستوى الإحداثي؟'; const set = [pair(x, y)]; [pair(y, x), pair(-x, y), pair(x, -y), pair(-x, -y)].forEach((z) => { if (set.length < 4 && !set.includes(z)) set.push(z); }); const o = shuffle(set); opts = o; ans = o.indexOf(pair(x, y));
   }

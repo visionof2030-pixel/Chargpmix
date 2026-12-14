@@ -205,6 +205,12 @@ function mathBlueprint(chs, p) {
     const jobs = shuffle(['mtrans1', 'mtrans2', 'mtrans3', 'mvenn', 'mtrans2']);
     for (const k of jobs) { if (have4 >= want4) break; const pool = k === 'mvenn' ? vn : tr; const c = shuffle(pool.filter((z) => !z.vis))[0] || shuffle(M.filter((z) => !z.graph && !z.vis))[0]; if (!c) continue; c.vis = k; c.grade = p.mgrade; have4++; }
   }
+  if (p.mgrade === 'm5') { // رسوم الثاني الثانوي: الدوال والمتباينات والبرمجة الخطية
+    const want5 = perOf(p) ? 1 : 4; let have5 = 0; const usedK = new Set();
+    const plan5 = [['m5lp', /البرمجة الخطية|أنظمة المتباينات/], ['m5ineq', /تمثيل المتباينات|المتباينات الخطية/], ['m5abs', /دوال خاصة/], ['m5func', /العلاقات والدوال|دوال خاصة/], ['m5poly', /دوال كثيرات الحدود|الجذور والأصفار|حل معادلات كثيرات/], ['m5sqrt', /الجذر التربيعي|الدوال والمتباينات/]];
+    for (const [k, re] of shuffle(plan5)) { if (have5 >= want5) break; const c = shuffle(M.filter((z) => !z.graph && !z.vis && !usedK.has(z.ch) && re.test(z.lesson + ' ' + z.chTitle))); if (!c.length) continue; c[0].vis = k; c[0].grade = p.mgrade; usedK.add(c[0].ch); have5++; }
+    for (const k of shuffle(['m5func', 'm5poly', 'm5abs', 'm5ineq'])) { if (have5 >= want5) break; const c = shuffle(M.filter((z) => !z.graph && !z.vis))[0]; if (!c) break; c.vis = k; c.grade = p.mgrade; have5++; }
+  }
   if (/^g[456]/.test(p.mgrade)) {
     const nv = perOf(p) ? 1 : 3; let have = 0; const used = new Set();
     const plan = [['gfrac', /الكسور|الكسر|الأعشار|الاجزاء|الأجزاء|النسب المئوية|العشرية/], ['gcirc', /محيط الدائرة/], ['gperim', /محيط|المحيط/], ['garea', /مساحة|المساحة/], ['gangle', /الزوايا|زاوية|مفردات هندسية/], ['gtri', /المثلثات|المثلث/]];
