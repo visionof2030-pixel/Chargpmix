@@ -36,6 +36,57 @@ const SC_X = {
   xc3: { g: 'c1', name: 'نموذج ٣ — سؤالان (٢٠ · ١٠)', sub: 'اختيار ٤٠ (نصف درجة) · توصيل ٥', L: (R, F) => [
     { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(40, 'mcq', 0.5, ['م', 'ت', 'س']) }] },
     { skill: 'التوصيل', parts: [{ ...F.MT, items: R(5, 'match', 2, ['م', 'ت']) }] }] },
+  // ---- الثاني الثانوي (٣٠ درجة): نسخ هياكل نماذج الاختبارات المعتمدة ----
+  xb4: { g: 'b2', name: 'نموذج ١ — خمسة أسئلة (٧ · ١٠ · ٥ · ٦ · ٢)', sub: 'مصطلحات ٥ وشكل ٢ · اختيار ١٠ · صح وخطأ ٥ · أكمل ٦ · علّل ٢', L: (R, F) => [
+    { skill: 'المصطلحات · الشكل', parts: [{ ...F.TERM, items: R(5, 'term', 1, ['م', 'ت']) }, { ...F.ES, head: 'أجب عن الأسئلة الآتية حسب الشكل:', items: [{ kind: 'essay', form: 'example', mk: 1, pref: ['م', 'ت'] }, { kind: 'essay', form: 'example', mk: 1, pref: ['م', 'ت'] }] }] },
+    { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(10, 'mcq', 1, ['م', 'ت', 'س']) }] },
+    { skill: 'صح أم خطأ', parts: [{ ...F.TF, items: R(5, 'tf', 1, ['م', 'ت']) }] },
+    { skill: 'أكمل الفراغات', parts: [{ ...F.TERM, head: 'أكمل الفراغات الآتية:', items: R(6, 'term', 1, ['م', 'ت']) }] },
+    { skill: 'علّل لما يأتي', parts: [{ ...F.ES, head: 'علّل لما يأتي:', items: [{ kind: 'essay', form: 'explain', mk: 1, pref: ['ت', 'س'] }, { kind: 'essay', form: 'explain', mk: 1, pref: ['ت', 'س'] }] }] }] },
+  xb5: { g: 'b2', name: 'نموذج ٢ — ثلاثة أسئلة (١٠ · ١٠ · ١٠)', sub: 'مصطلحات ٤ وقارن ٣ وعلّل ٣ · اختيار ١٠ · صح وخطأ ٨ وشكل ٢', L: (R, F) => [
+    { skill: 'المصطلحات · قارن · علّل', parts: [{ ...F.TERM, items: R(4, 'term', 1, ['م', 'ت']) }, { ...F.ES, head: 'قارن بين كلٍّ مما يلي:', items: [{ kind: 'essay', form: 'compare', mk: 1, pref: ['ت', 'س'] }, { kind: 'essay', form: 'compare', mk: 1, pref: ['ت', 'س'] }, { kind: 'essay', form: 'compare', mk: 1, pref: ['ت', 'س'] }] }, { ...F.ES, head: 'علّل لما يأتي:', items: [{ kind: 'essay', form: 'explain', mk: 1, pref: ['ت', 'س'] }, { kind: 'essay', form: 'explain', mk: 1, pref: ['ت', 'س'] }, { kind: 'essay', form: 'explain', mk: 1, pref: ['ت', 'س'] }] }] },
+    { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(10, 'mcq', 1, ['م', 'ت', 'س']) }] },
+    { skill: 'صح أم خطأ · الشكل', parts: [{ ...F.TF, items: R(8, 'tf', 1, ['م', 'ت']) }, { ...F.ES, head: 'أجب حسب المطلوب:', items: [{ kind: 'essay', form: 'example', mk: 1, pref: ['م', 'ت'] }, { kind: 'essay', form: 'example', mk: 1, pref: ['م', 'ت'] }] }] }] },
+  xb6: { g: 'b2', name: 'نموذج ٣ — أربعة أسئلة (٤ · ٧ · ١٠ · ٩)', sub: 'توصيل ٤ · صح وخطأ ٧ (نصف درجة) وشكل ٢ · اختيار ١٠ · مصطلحات ٥ وأكمل ٤', L: (R, F) => [
+    { skill: 'التوصيل', parts: [{ ...F.MT, items: R(4, 'match', 1, ['م', 'ت']) }] },
+    { skill: 'صح أم خطأ · الشكل', parts: [{ ...F.TF, items: R(10, 'tf', 0.5, ['م', 'ت']) }, { ...F.ES, head: 'أجب حسب المطلوب:', items: [{ kind: 'essay', form: 'example', mk: 1, pref: ['م', 'ت'] }, { kind: 'essay', form: 'example', mk: 1, pref: ['م', 'ت'] }] }] },
+    { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(10, 'mcq', 1, ['م', 'ت', 'س']) }] },
+    { skill: 'المصطلحات · أكمل', parts: [{ ...F.TERM, items: R(5, 'term', 1, ['م', 'ت']) }, { ...F.TERM, head: 'أكمل الفراغات الآتية:', items: R(4, 'term', 1, ['م', 'ت']) }] }] },
+  xc4: { g: 'c2', name: 'نموذج ١ — خمسة أسئلة (١٠ · ١٠ · ٣ · ٥ · ٢)', sub: 'اختيار ١٠ · صح وخطأ ١٠ · مسألة ٣ · مصطلحات ٥ · صف ٢', L: (R, F) => [
+    { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(10, 'mcq', 1, ['م', 'ت', 'س']) }] },
+    { skill: 'صح أم خطأ', parts: [{ ...F.TF, items: R(10, 'tf', 1, ['م', 'ت']) }] },
+    { skill: 'المسألة', parts: [{ ...F.ES, head: 'أجب عن السؤال الآتي:', items: [{ kind: 'essay', form: 'calc', mk: 3, pref: ['ت', 'س'] }] }] },
+    { skill: 'أكمل بالمصطلحات', parts: [{ ...F.TERM, head: 'أكمل الفراغات بما يناسبها من المصطلحات:', items: R(5, 'term', 1, ['م', 'ت']) }] },
+    { skill: 'صف', parts: [{ ...F.ES, items: [{ kind: 'essay', form: 'explain', mk: 2, pref: ['ت', 'م'] }] }] }] },
+  xc5: { g: 'c2', name: 'نموذج ٢ — ثلاثة أسئلة (١٢ · ١٢ · ٦)', sub: 'صح وخطأ ١٠ ومسألة ٢ · اختيار ٩ وعلّل ١ وجدول ٢ · مصطلحات ٦', L: (R, F) => [
+    { skill: 'صح أم خطأ · مسألة', parts: [{ ...F.TF, items: R(10, 'tf', 1, ['م', 'ت']) }, { ...F.ES, head: 'حلّ المسألة الآتية:', items: [{ kind: 'essay', form: 'calc', mk: 2, pref: ['ت', 'س'] }] }] },
+    { skill: 'اختيار · علّل · أكمل', parts: [{ ...F.MCQ, nopts: 4, items: R(9, 'mcq', 1, ['م', 'ت', 'س']) }, { ...F.ES, head: 'علّل لما يأتي:', items: [{ kind: 'essay', form: 'explain', mk: 1, pref: ['ت', 'س'] }] }, { ...F.ES, head: 'أكمل الجدول الآتي:', items: [{ kind: 'essay', form: 'example', mk: 2, pref: ['ت', 'س'] }] }] },
+    { skill: 'التوصيل', parts: [{ ...F.MT, items: R(6, 'match', 1, ['م', 'ت']) }] }] },
+  xc6: { g: 'c2', name: 'نموذج ٣ — أربعة أسئلة (١٣ · ٩ · ٦ · ٢)', sub: 'صح وخطأ ١٣ · اختيار ٩ · مصطلحات ٥ وعلّل ١ · مسألة ٢', L: (R, F) => [
+    { skill: 'صح أم خطأ', parts: [{ ...F.TF, items: R(13, 'tf', 1, ['م', 'ت']) }] },
+    { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(9, 'mcq', 1, ['م', 'ت', 'س']) }] },
+    { skill: 'المصطلحات · علّل', parts: [{ ...F.TERM, items: R(5, 'term', 1, ['م', 'ت']) }, { ...F.ES, head: 'علّل لما يأتي:', items: [{ kind: 'essay', form: 'explain', mk: 1, pref: ['ت', 'س'] }] }] },
+    { skill: 'المسألة', parts: [{ ...F.ES, head: 'أجب عن السؤال الآتي:', items: [{ kind: 'essay', form: 'calc', mk: 2, pref: ['ت', 'س'] }] }] }] },
+  xc7: { g: 'c2', name: 'نموذج ٤ — ثلاثة أسئلة (٤ · ٢٠ · ٦)', sub: 'صح وخطأ ٤ · اختيار ٢٠ · أسئلة مقالية ٦', L: (R, F) => [
+    { skill: 'صح أم خطأ', parts: [{ ...F.TF, items: R(4, 'tf', 1, ['م', 'ت']) }] },
+    { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(20, 'mcq', 1, ['م', 'ت', 'س']) }] },
+    { skill: 'أجب عن الأسئلة الآتية', parts: [{ ...F.ES, items: [{ kind: 'essay', form: 'calc', mk: 2, pref: ['ت', 'س'] }, { kind: 'essay', form: 'explain', mk: 2, pref: ['ت', 'س'] }, { kind: 'essay', form: 'example', mk: 2, pref: ['م', 'ت'] }] }] }] },
+  xp1: { g: 'x2', name: 'نموذج ١ — ثلاثة أسئلة (٤ · ٢٠ · ٦)', sub: 'صح وخطأ ٤ · اختيار ٢٠ · أسئلة مقالية ٦', L: (R, F) => [
+    { skill: 'صح أم خطأ', parts: [{ ...F.TF, items: R(4, 'tf', 1, ['م', 'ت']) }] },
+    { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(20, 'mcq', 1, ['م', 'ت', 'س']) }] },
+    { skill: 'أجب عن الأسئلة الآتية', parts: [{ ...F.ES, items: [{ kind: 'essay', form: 'example', mk: 2, pref: ['م', 'ت'] }, { kind: 'essay', form: 'example', mk: 2, pref: ['م', 'ت'] }, { kind: 'essay', form: 'calc', mk: 2, pref: ['ت', 'س'] }] }] }] },
+  xp2: { g: 'x2', name: 'نموذج ٢ — ثلاثة أسئلة (٢٠ · ٥ · ٥)', sub: 'اختيار ٢٠ · توصيل ٥ · صح وخطأ ٥', L: (R, F) => [
+    { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(20, 'mcq', 1, ['م', 'ت', 'س']) }] },
+    { skill: 'التوصيل', parts: [{ ...F.MT, items: R(5, 'match', 1, ['م', 'ت']) }] },
+    { skill: 'صح أم خطأ', parts: [{ ...F.TF, items: R(5, 'tf', 1, ['م', 'ت']) }] }] },
+  xp3: { g: 'x2', name: 'نموذج ٣ — ثلاثة أسئلة (١٠ · ١٠ · ١٠)', sub: 'مصطلحات ٦ وصح وخطأ ٤ · اختيار ١٠ · مسائل ١٠', L: (R, F) => [
+    { skill: 'المصطلحات · صح وخطأ', parts: [{ ...F.TERM, items: R(6, 'term', 1, ['م', 'ت']) }, { ...F.TF, items: R(4, 'tf', 1, ['م', 'ت']) }] },
+    { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(10, 'mcq', 1, ['م', 'ت', 'س']) }] },
+    { skill: 'أجب عن الأسئلة الآتية', parts: [{ ...F.ES, items: [{ kind: 'essay', form: 'calc', mk: 2, pref: ['ت', 'س'] }, { kind: 'essay', form: 'calc', mk: 2, pref: ['ت', 'س'] }, { kind: 'essay', form: 'calc', mk: 3, pref: ['ت', 'س'] }, { kind: 'essay', form: 'calc', mk: 3, pref: ['ت', 'س'] }] }] }] },
+  xp4: { g: 'x2', name: 'نموذج ٤ — ثلاثة أسئلة (١٤ · ٦ · ١٠)', sub: 'اختيار ١٤ · صح وخطأ ٦ · مسائل وأسئلة قصيرة ١٠', L: (R, F) => [
+    { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(14, 'mcq', 1, ['م', 'ت', 'س']) }] },
+    { skill: 'صح أم خطأ', parts: [{ ...F.TF, items: R(6, 'tf', 1, ['م', 'ت']) }] },
+    { skill: 'أجب عن الأسئلة الآتية', parts: [{ ...F.ES, items: [{ kind: 'essay', form: 'calc', mk: 2, pref: ['ت', 'س'] }, { kind: 'essay', form: 'calc', mk: 2, pref: ['ت', 'س'] }, { kind: 'essay', form: 'calc', mk: 2, pref: ['ت', 'س'] }, { kind: 'essay', form: 'example', mk: 2, pref: ['م', 'ت'] }, { kind: 'essay', form: 'define', mk: 2, pref: ['م', 'ت'] }] }] }] },
 };
 const SC_TMPL = { prim: 'القالب الابتدائي (٣ أسئلة)', auto: 'المتوسط — التصحيح الآلي (٤ أسئلة)', ac: 'نموذج التصحيح الآلي', guide: 'وفق دليل الوزارة (٤ × ١٠)', per: 'اختبار فتري (٢٠ درجة)' };
 Object.keys(SC_X).forEach((k) => { SC_TMPL[k] = SC_X[k].name; });
