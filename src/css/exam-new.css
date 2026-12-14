@@ -80,5 +80,5 @@ html,body{background:#fff}
 @media (max-width:700px){
   #setup .grid:has(#directorate){grid-template-columns:1fr 1fr;align-items:start}
   #setup .grid:has(#directorate)>*{grid-column:1/-1}
-  #setup .grid:has(#directorate)>label:has(#year),#setup .grid:has(#directorate)>label:has(#time){grid-column:auto}
+  #setup .grid:has(#directorate)>label:has(#school),#setup .grid:has(#directorate)>label:has(#teacher),#setup .grid:has(#directorate)>label:has(#year),#setup .grid:has(#directorate)>label:has(#time){grid-column:auto}
 }
