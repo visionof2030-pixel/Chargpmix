@@ -416,6 +416,37 @@ function mVisItem(spec) {
   } else if (kind === 'mpar') {
     let r1 = rnd(-3, 3); let r2 = rnd(-3, 3); while (r1 === r2 || r1 + r2 === 0 || (mMax5() && Math.abs(r1 - r2) > 4)) { r1 = rnd(-3, 3); r2 = rnd(-3, 3); } const lo = Math.min(r1, r2); const hi = Math.max(r1, r2); g = { type: 'plane', range: mMax5() ? [-5, 5, -5, 5] : [-6, 6, -9, 5], items: [{ k: 'parab', a: 1, b: -(r1 + r2), c: r1 * r2 }] };
     q = 'ما حلا المعادلة التربيعية الممثلة بالمنحنى في الرسم (نقطتا تقاطعه مع محور س)؟'; const f = (a, b) => `${sg(a)} ، ${sg(b)}`; const set = [f(lo, hi)]; [f(-hi, -lo), f(-lo, hi), f(lo, -hi), f(lo + 1, hi + 1)].forEach((z) => { if (set.length < 4 && !set.includes(z)) set.push(z); }); const o = shuffle(set); opts = o; ans = o.indexOf(f(lo, hi));
+  } else if (/^m6/.test(kind)) { // رسوم الثالث الثانوي: الدوال الأسية واللوغاريتمية والتحويلات والقطوع المخروطية
+    const mn = (v) => (v < 0 ? '−' : '') + ARD(Math.abs(v));
+    const SUB = { 2: '₂', 3: '₃', 4: '₄', 5: '₅', 10: '₁₀' };
+    const uniq = (arr) => { const o = []; arr.forEach((z) => { if (!o.includes(z)) o.push(z); }); return o; };
+    const sh = (h) => (h === 0 ? 'س' : `(س ${h > 0 ? '−' : '+'} ${ARD(Math.abs(h))})`);
+    if (kind === 'm6exp') {
+      if (Math.random() < 0.5) {
+        const b = rp([2, 3, 4]); const dec = Math.random() < 0.5;
+        g = { type: 'plane', range: [-4, 4, -2, 8], items: [{ k: 'exp', a: 1, base: dec ? 1 / b : b }, { k: 'pts', p: dec ? [[-1, b]] : [[1, b]], lab: true }] };
+        q = 'ما معادلة الدالة الأسية الممثلة في الشكل؟'; const f = (v, inv) => (inv ? `ص = (١/${ARD(v)})^س` : `ص = ${ARD(v)}^س`); const other = b === 2 ? 3 : 2;
+        const set = uniq([f(b, dec), f(b, !dec), f(other, dec), f(other, !dec)]); const o = shuffle(set); opts = o; ans = o.indexOf(f(b, dec));
+      } else {
+        const v = rp([-1, 1, 2, -2]); const b = rp([2, 3]);
+        g = { type: 'plane', range: [-4, 4, -4, 8], items: [{ k: 'exp', a: 1, base: b, v }, { k: 'hline', y: v }] };
+        q = 'ما معادلة الخط المقارب الأفقي لمنحنى الدالة الأسية الممثلة في الشكل (المستقيم المتقطع)؟'; const f = (n) => `ص = ${mn(n)}`; const set = uniq([f(v), f(-v), f(0), f(v + 1), f(v - 1)]).slice(0, 4); if (!set.includes(f(v))) set[0] = f(v); const o = shuffle(set); opts = o; ans = o.indexOf(f(v));
+      }
+    } else if (kind === 'm6log') {
+      const b = rp([2, 3, 4]); g = { type: 'plane', range: [-1, 9, -4, 4], items: [{ k: 'log', a: 1, base: b }, { k: 'pts', p: [[1, 0], [b, 1]], lab: true }] };
+      q = 'ما معادلة الدالة اللوغاريتمية الممثلة في الشكل؟'; const f = (v) => `ص = لو${SUB[v]} س`; const set = uniq([f(b), f(2), f(3), f(4), f(5)].filter((z, i, a) => a.indexOf(z) === i)).slice(0, 5); const rest = set.filter((z) => z !== f(b)); const o = shuffle([f(b), ...rest.slice(0, 3)]); opts = o; ans = o.indexOf(f(b));
+    } else if (kind === 'm6trans') {
+      const T = rp(['parab', 'abs']); let h = rnd(-3, 3); let v = rnd(-3, 3); while (!h || !v) { h = rnd(-3, 3); v = rnd(-3, 3); }
+      const a = 1; g = { type: 'plane', range: [-6, 6, -4, 6], items: [T === 'parab' ? { k: 'parab', a, b: -2 * a * h, c: a * h * h + v } : { k: 'abs', a, h, v }, { k: 'pts', p: [[h, v]], lab: true }] };
+      q = `الشكل يمثل انسحاباً للدالة الرئيسة ص = ${T === 'parab' ? 'س²' : '|س|'}. أي المعادلات الآتية تمثل الدالة الممثلة في الشكل؟`;
+      const eq = (hh, vv) => (T === 'parab' ? `ص = ${sh(hh)}² ${vv < 0 ? '−' : '+'} ${ARD(Math.abs(vv))}` : `ص = |${sh(hh).replace(/^\(|\)$/g, '')}| ${vv < 0 ? '−' : '+'} ${ARD(Math.abs(vv))}`);
+      const o = shuffle([eq(h, v), eq(-h, v), eq(h, -v), eq(-h, -v)]); opts = o; ans = o.indexOf(eq(h, v));
+    } else { // m6conic
+      const t = rp(['ell', 'hyp', 'par', 'circ']); const A = rp([3, 4]); const B = A === 4 ? rp([2, 3]) : 2;
+      const it = t === 'ell' ? { k: 'ell', c: [0, 0], a: A, b: B } : t === 'hyp' ? { k: 'hyp', c: [0, 0], a: 2, b: 2, ori: rp(['h', 'v']) } : t === 'par' ? { k: 'parab', a: rp([0.5, -0.5]), b: 0, c: 0 } : { k: 'circle', c: [0, 0], r: rp([2, 3]) };
+      g = { type: 'plane', range: [-6, 6, -6, 6], items: [it] }; q = 'ما نوع القطع المخروطي الممثل في الشكل؟';
+      const nm = { ell: 'قطع ناقص', hyp: 'قطع زائد', par: 'قطع مكافئ', circ: 'دائرة' }; const o = shuffle(Object.values(nm)); opts = o; ans = o.indexOf(nm[t]);
+    }
   } else if (/^m5/.test(kind)) {
     const mn = (v) => (v < 0 ? '−' : '') + ARD(Math.abs(v));
     const lin = (m, b) => { const t = m === 1 ? 'س' : m === -1 ? '−س' : mn(m) + 'س'; return b === 0 ? t : t + (b < 0 ? ' − ' : ' + ') + ARD(Math.abs(b)); };
@@ -494,7 +525,7 @@ function q3VisItem(spec) {
 // فقرة اختيار برسم تولّدها الأداة بنفسها: عدّ · مقارنة · جمع بالصور · قيمة منزلية
 function primVisItem(spec) {
   if (/^g[a-z]/.test(spec.vis)) return geoVisItem(spec);
-  if (/^m[a-z]/.test(spec.vis)) return mVisItem(spec);
+  if (/^m[a-z0-9]/.test(spec.vis)) return mVisItem(spec);
   if (/^q[a-z]/.test(spec.vis)) return q3VisItem(spec);
   const kind = spec.vis; const icons = Object.keys(OBJ_ICON); const rp = (a) => a[Math.floor(Math.random() * a.length)]; const ic = rp(icons); const T4 = (c, w) => { const out = new Set([c]); let g = 0; while (out.size < 4 && g++ < 60) { const v = c + rp([-2, -1, 1, 2, 3, -3]); if (v >= 0 && v <= w) out.add(v); } let k = 0; while (out.size < 4) out.add(c + 4 + k++); return shuffle([...out]); };
   const title = spec.chTitle || ''; let q; let opts; let ans; let g;

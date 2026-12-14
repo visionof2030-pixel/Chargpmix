@@ -4,7 +4,7 @@
 // وكل فقرة مرتبطة بدرس وهدف محددين — فالذكاء الاصطناعي لا يختار ما يُغطّى.
 /*@@include data/math_specs.js@@*/
 /*@@include data/math_specs_sec.js@@*/
-const MGRADES = [['p1', 'الأول الابتدائي'], ['p2', 'الثاني الابتدائي'], ['p3', 'الثالث الابتدائي'], ['g4', 'الرابع الابتدائي'], ['g5', 'الخامس الابتدائي'], ['g6', 'السادس الابتدائي'], ['m1', 'الأول المتوسط'], ['m2', 'الثاني المتوسط'], ['m3', 'الثالث المتوسط'], ['m4', 'الأول الثانوي'], ['m5', 'الثاني الثانوي']];
+const MGRADES = [['p1', 'الأول الابتدائي'], ['p2', 'الثاني الابتدائي'], ['p3', 'الثالث الابتدائي'], ['g4', 'الرابع الابتدائي'], ['g5', 'الخامس الابتدائي'], ['g6', 'السادس الابتدائي'], ['m1', 'الأول المتوسط'], ['m2', 'الثاني المتوسط'], ['m3', 'الثالث المتوسط'], ['m4', 'الأول الثانوي'], ['m5', 'الثاني الثانوي'], ['m6', 'الثالث الثانوي']];
 const MLV = ['م', 'ت', 'س']; const MLVN = { 'م': 'معرفة', 'ت': 'تطبيق', 'س': 'استدلال' };
 const MLET = ['أ', 'ب', 'جـ', 'د'];
 const ARD = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
@@ -50,7 +50,7 @@ function subjUI() {
   const sj = prefs().subject; const m = sj === 'math'; const a = sj === 'ar'; const sc = sj === 'sc'; const rtl = m || a || sc;
   $('gradeF').hidden = rtl; $('mgradeF').hidden = !m; $('agradeF').hidden = !a; $('sgradeF').hidden = !sc;
   $('unitsWrap').hidden = rtl; $('mchsWrap').hidden = !(m || sc); $('scWrap').hidden = !sc;
-  if (sc) { const pg = scPrimG($('sgrade').value); const tb = $('stmpl'); tb.querySelector('[data-v=prim]').hidden = !pg; tb.querySelector('[data-v=auto]').hidden = pg; tb.querySelector('[data-v=ac]').hidden = pg; tb.querySelector('[data-v=guide]').hidden = pg; const sx = /^[bcx]\d/.test($('sgrade').value); tb.querySelectorAll('[data-x]').forEach((b) => { b.hidden = !(sx && b.dataset.x.split(' ').includes($('sgrade').value)); }); if (sx) ['auto', 'ac', 'guide'].forEach((v) => { tb.querySelector('[data-v=' + v + ']').hidden = true; }); let want = pg ? 'prim' : (tb.querySelector('.on:not([hidden])') || {}).dataset?.v || (sx ? 'xb1' : 'auto'); if (sx && !tb.querySelector('[data-v=' + want + ']:not([hidden])')) want = tb.querySelector('[data-x]:not([hidden])').dataset.v; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === want)); $('stfBox').hidden = want !== 'guide'; renderChapters(); }
+  if (sc) { const pg = scPrimG($('sgrade').value); const tb = $('stmpl'); tb.querySelector('[data-v=prim]').hidden = !pg; tb.querySelector('[data-v=auto]').hidden = pg; tb.querySelector('[data-v=ac]').hidden = pg; tb.querySelector('[data-v=guide]').hidden = pg; const sx = /^[bcx]\d/.test($('sgrade').value) && [...tb.querySelectorAll('[data-x]')].some((b) => b.dataset.x.split(' ').includes($('sgrade').value)); tb.querySelectorAll('[data-x]').forEach((b) => { b.hidden = !(sx && b.dataset.x.split(' ').includes($('sgrade').value)); }); if (sx) ['auto', 'ac', 'guide'].forEach((v) => { tb.querySelector('[data-v=' + v + ']').hidden = true; }); let want = pg ? 'prim' : (tb.querySelector('.on:not([hidden])') || {}).dataset?.v || (sx ? 'xb1' : 'auto'); if (sx && !tb.querySelector('[data-v=' + want + ']:not([hidden])')) want = tb.querySelector('[data-x]:not([hidden])').dataset.v; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === want)); $('stfBox').hidden = want !== 'guide'; renderChapters(); }
   $('tmplWrap').hidden = rtl; $('gcountBox').hidden = rtl || prefs().tmpl !== 'auto'; $('cmodeBox').hidden = rtl;
   $('mathHint').hidden = !m; $('arWrap').hidden = !a; $('alsWrap').hidden = !a; if (a) renderArLessons();
   if (m) renderChapters(); else if (!a && !sc) tmplUI();
@@ -210,6 +210,12 @@ function mathBlueprint(chs, p) {
     const plan5 = [['m5lp', /البرمجة الخطية|أنظمة المتباينات/], ['m5ineq', /تمثيل المتباينات|المتباينات الخطية/], ['m5abs', /دوال خاصة/], ['m5func', /العلاقات والدوال|دوال خاصة/], ['m5poly', /دوال كثيرات الحدود|الجذور والأصفار|حل معادلات كثيرات/], ['m5sqrt', /الجذر التربيعي|الدوال والمتباينات/]];
     for (const [k, re] of shuffle(plan5)) { if (have5 >= want5) break; const c = shuffle(M.filter((z) => !z.graph && !z.vis && !usedK.has(z.ch) && re.test(z.lesson + ' ' + z.chTitle))); if (!c.length) continue; c[0].vis = k; c[0].grade = p.mgrade; usedK.add(c[0].ch); have5++; }
     for (const k of shuffle(['m5func', 'm5poly', 'm5abs', 'm5ineq'])) { if (have5 >= want5) break; const c = shuffle(M.filter((z) => !z.graph && !z.vis))[0]; if (!c) break; c.vis = k; c.grade = p.mgrade; have5++; }
+  }
+  if (p.mgrade === 'm6') { // رسوم الثالث الثانوي: الدوال الأسية واللوغاريتمية والتحويلات والقطوع المخروطية
+    const want6 = perOf(p) ? 1 : 4; let have6 = 0; const usedK6 = new Set();
+    const plan6 = [['m6conic', /القطوع|مخروطي|الزائدة|الناقصة|المكافئة/], ['m6exp', /الأسية|أسية/], ['m6log', /اللوغاريتم/], ['m6trans', /التحويلات|الدوال الرئيسة|الدوال الأم/]];
+    for (const [k, re] of shuffle(plan6)) { if (have6 >= want6) break; const c = shuffle(M.filter((z) => !z.graph && !z.vis && !usedK6.has(z.ch) && re.test(z.lesson + ' ' + z.chTitle))); if (!c.length) continue; c[0].vis = k; c[0].grade = p.mgrade; usedK6.add(c[0].ch); have6++; }
+    for (const k of shuffle(['m6trans', 'm6exp', 'm6conic', 'm6log'])) { if (have6 >= want6) break; const c = shuffle(M.filter((z) => !z.graph && !z.vis))[0]; if (!c) break; c.vis = k; c.grade = p.mgrade; have6++; }
   }
   if (/^g[456]/.test(p.mgrade)) {
     const nv = perOf(p) ? 1 : 3; let have = 0; const used = new Set();

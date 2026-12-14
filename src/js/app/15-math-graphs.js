@@ -215,6 +215,13 @@ function gSVG(g, opt = {}) {
       s += `<line x1="${X(px)}" y1="${Y(py)}" x2="${X(ex)}" y2="${Y(ey)}" stroke="${col}" stroke-width="2.2"/>${ah(X(px), Y(py), X(ex), Y(ey), col)}${dot(px, py, col, it.open)}`;
     } else if (it.k === 'seg') s += `<line x1="${X(it.p[0])}" y1="${Y(it.p[1])}" x2="${X(it.q[0])}" y2="${Y(it.q[1])}" stroke="${col}" stroke-width="2.2"/>${dot(it.p[0], it.p[1], col, it.op)}${dot(it.q[0], it.q[1], col, it.oq)}`;
     else if (it.k === 'pts') it.p.forEach((p) => { s += dot(p[0], p[1], col, false); if (it.lab) { const lx = X(p[0]) > W * 0.62 ? -6 : 6; s += `<text x="${X(p[0]) + lx}" y="${Y(p[1]) - 6}" font-size="10.5" font-weight="bold" font-family="Arial" text-anchor="${lx < 0 ? 'end' : 'start'}" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke" style="direction:ltr;unicode-bidi:isolate">(${p[0] < 0 ? '\u2212' + (-p[0]) : p[0]} , ${p[1] < 0 ? '\u2212' + (-p[1]) : p[1]})</text>`; } });
+    else if (it.k === 'exp') s += curve((x) => it.a * Math.pow(it.base, x - (it.h || 0)) + (it.v || 0), col);
+    else if (it.k === 'log') s += curve((x) => (x <= (it.h || 0) ? NaN : (it.a || 1) * Math.log(x - (it.h || 0)) / Math.log(it.base) + (it.v || 0)), col);
+    else if (it.k === 'hline') s += `<line x1="4" y1="${Y(it.y)}" x2="${W - 4}" y2="${Y(it.y)}" stroke="${col}" stroke-width="1.6" stroke-dasharray="6 4"/>`;
+    else if (it.k === 'ell') s += `<ellipse cx="${X(it.c[0])}" cy="${Y(it.c[1])}" rx="${it.a * u}" ry="${it.b * u}" fill="none" stroke="${col}" stroke-width="2.2"/>`;
+    else if (it.k === 'hyp') { // قطع زائد: ori='h' فرعاه يميناً ويساراً، 'v' أعلى وأسفل
+      for (const sg of [1, -1]) { const pts = []; for (let i = -30; i <= 30; i++) { const t = i / 12; const dx = sg * it.a * Math.cosh(t); const dy = it.b * Math.sinh(t); const x = it.c[0] + (it.ori === 'v' ? dy : dx); const y = it.c[1] + (it.ori === 'v' ? dx * (it.b / it.a) : dy); if (inb(x, y)) pts.push(X(x).toFixed(1) + ',' + Y(y).toFixed(1)); } if (pts.length > 1) s += `<polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="2.2"/>`; }
+    }
     else if (it.k === 'circle') s += `<circle cx="${X(it.c[0])}" cy="${Y(it.c[1])}" r="${it.r * u}" fill="none" stroke="${col}" stroke-width="2.2"/>`;
   });
   return `<svg class="mg" xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H.toFixed(1)}" viewBox="0 0 ${W} ${H.toFixed(1)}" style="direction:ltr">${s}</svg>`;
