@@ -116,7 +116,7 @@ function covData() {
       const pr = /^(wc1|wc2|wc3|tg1|tg2|tg3)$/.test(m.grade || ''); grade = pr ? peGrade(m).ar : (AR_GRADE_EN[m.grade] || ''); subj = 'اللغة الإنجليزية';
       secs = perOf(m) ? enPer(m).mk.filter((x, i) => enPer(m).pres[i]) : pr ? (m.tmpl === 'pC' ? PC_MK : PE_MK).slice() : m.tmpl === 'auto' ? [9, 5, 9, 9, 8] : [8, 9, 9, 9, 5];
     }
-    else if (sk === 'sc') { grade = (scSpecOf(m) || {}).grade; subj = 'العلوم'; secs = ex ? ((ex.sc && ex.sc.Q) || []).map((q) => +q.mk || 0) : []; }
+    else if (sk === 'sc') { grade = (scSpecOf(m) || {}).grade; subj = scSubjName(m); secs = ex ? ((ex.sc && ex.sc.Q) || []).map((q) => +q.mk || 0) : []; }
     else { grade = (MATH_SPECS[mspecKey(m)] || {}).grade; subj = 'رياضيات'; secs = ex && isMathF(ex) ? mSecOrder(ex).map((k) => sum(ex[k])) : []; }
   } catch {}
   if (!secs.length) secs = [25, 15];

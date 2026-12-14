@@ -2488,7 +2488,7 @@ function covData() {
       const pr = /^(wc1|wc2|wc3|tg1|tg2|tg3)$/.test(m.grade || ''); grade = pr ? peGrade(m).ar : (AR_GRADE_EN[m.grade] || ''); subj = 'اللغة الإنجليزية';
       secs = perOf(m) ? enPer(m).mk.filter((x, i) => enPer(m).pres[i]) : pr ? (m.tmpl === 'pC' ? PC_MK : PE_MK).slice() : m.tmpl === 'auto' ? [9, 5, 9, 9, 8] : [8, 9, 9, 9, 5];
     }
-    else if (sk === 'sc') { grade = (scSpecOf(m) || {}).grade; subj = 'العلوم'; secs = ex ? ((ex.sc && ex.sc.Q) || []).map((q) => +q.mk || 0) : []; }
+    else if (sk === 'sc') { grade = (scSpecOf(m) || {}).grade; subj = scSubjName(m); secs = ex ? ((ex.sc && ex.sc.Q) || []).map((q) => +q.mk || 0) : []; }
     else { grade = (MATH_SPECS[mspecKey(m)] || {}).grade; subj = 'رياضيات'; secs = ex && isMathF(ex) ? mSecOrder(ex).map((k) => sum(ex[k])) : []; }
   } catch {}
   if (!secs.length) secs = [25, 15];
@@ -7083,6 +7083,9 @@ function arDocx(D, ka) {
 const isScF = (f) => !!f && f.subj === 'sc';
 const isSc = () => (EXAM ? isScF(EXAM) : prefs().subject === 'sc');
 const SGRADES = [['p3', 'الثالث الابتدائي'], ['g4', 'الرابع الابتدائي'], ['g5', 'الخامس الابتدائي'], ['g6', 'السادس الابتدائي'], ['m1', 'الأول المتوسط'], ['m2', 'الثاني المتوسط'], ['m3', 'الثالث المتوسط']];
+// اسم المادة بحسب الصف: الثانوي (نظام المسارات) أحياء/كيمياء/فيزياء/علوم الأرض والفضاء، وغيره «العلوم»
+const SC_SUBJ = { b: 'الأحياء', c: 'الكيمياء', x: 'الفيزياء', e: 'علوم الأرض والفضاء' };
+const scSubjName = (p) => { const g = (p && (p.sgrade || p)) || ''; return /^[bcxe]\d$/.test(g) ? SC_SUBJ[g[0]] : 'العلوم'; };
 const scKey = (p) => `${p.sgrade}-${p.term}`;
 const scSpecOf = (p) => SC_SPECS[scKey(p)] || null;
 const scPrimG = (g) => /^[gp]/.test(g || '');
@@ -7483,7 +7486,7 @@ function scAltObj(it, p) {
 const SHIST_KEY = 'enjaz_sci_hist_v1';
 const scRecent = (p) => divStems(60);
 function scHistPush(f) { if (!isScF(f)) return; divRecord(scItems(f), scText); const h = lsGet(SHIST_KEY) || {}; h[scKey(f.meta)] = [...scItems(f).map(scText).filter(Boolean), ...(h[scKey(f.meta)] || [])].slice(0, 60); lsSet(SHIST_KEY, h); }
-function scSub(p, chs) { const s = scSpecOf(p); return `العلوم · ${s ? s.grade : ''} · الفصل ${p.term === '2' ? 'الثاني' : 'الأول'} · ${ARD(chs.length)} فصول · ${SC_TMPL[scTmplOf(p)]}`; }
+function scSub(p, chs) { const s = scSpecOf(p); return `${scSubjName(p)} · ${s ? s.grade : ''} · الفصل ${p.term === '2' ? 'الثاني' : 'الأول'} · ${ARD(chs.length)} فصول · ${SC_TMPL[scTmplOf(p)]}`; }
 function scNewExam(p, chs, letter) { const pl = scPlan(p, chs); return { v: 1, subj: 'sc', meta: { ...p, tmpl: 'sc', chs: chs.map((c) => c.n), form: letter }, sc: { Q: pl.Q }, bp: { cells: pl.cells }, mcq: [], tf: [], essay: [] }; }
 const scAvoid = (forms) => { const o = {}; forms.forEach((F) => F.sc && F.sc.Q.forEach((q) => q.parts.forEach((pt) => { (o[pt.kind] = o[pt.kind] || []).push(...pt.items.map(scText).filter(Boolean)); }))); return o; };
 async function scGenerate() {
@@ -7591,7 +7594,7 @@ function scHeaderHTML(m, ka) {
   return `${ka ? '<div class="mkey">نموذج الإجابة</div>' : ''}<table class="mh"><tr>
   <td style="width:36%">المملكة العربية السعودية<br>وزارة التعليم<br>${esc(mDir(m))}<br>${hasAr(m.school) ? esc(m.school) : 'مدرسة ..................'}</td>
   <td class="c" style="width:28%"><img src="${LOGO}" alt="" style="height:58px"></td>
-  <td style="width:36%">المادة : العلوم<br>الصف : ${esc(s.grade || '')}<br>الزمن : ${esc(tm)}<br>التاريخ : &nbsp;&nbsp; / &nbsp;&nbsp; / ${yr}هـ</td></tr>
+  <td style="width:36%">المادة : ${scSubjName(m)}<br>الصف : ${esc(s.grade || '')}<br>الزمن : ${esc(tm)}<br>التاريخ : &nbsp;&nbsp; / &nbsp;&nbsp; / ${yr}هـ</td></tr>
   <tr><td colspan="3" class="c">${perOf(m) ? `اختبار ${perName(m)} – الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} للعام الدراسي ${yr}هـ` : `اختبار نهاية الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} ( ${roundAr(m)} ) للعام الدراسي ${yr}هـ${isAltM(m) ? ' — الاختبار البديل' : ''}`}</td></tr></table>
     ${perOf(m) ? perStuHTML(m) : `<table class="mh mn"><tr><td style="width:14%">اسم الطالب :</td><td style="width:50%"></td><td style="width:14%">رقم الجلوس :</td><td></td></tr></table>
   <table class="mh ag"><tr><th style="width:8%">السؤال</th><th style="width:9%">الدرجة</th><th style="width:12%">الدرجة بالأرقام</th><th style="width:19%">الدرجة بالأحرف</th><th>المصحح</th><th>المراجع</th><th>المدقق</th></tr>
@@ -7670,7 +7673,7 @@ function scReference() {
   const req = {}; ((f.bp && f.bp.cells) || []).forEach((x) => { req[x.ch + x.lv] = x.req; });
   const fx = (x) => ARD((x || 0).toFixed(1)).replace('.', '٫'); const per = chs.reduce((a, c) => a + c.periods, 0);
   let h = `<div class="mref keypage"><h3>المرجعية : جدول الوزن النسبي ومصدر كل فقرة</h3>
-  <p>المرجع: ${s.book ? esc(s.book) + '، و' : ''}جدول مواصفات العلوم ${esc(s.grade || '')} للفصل الدراسي ${f.meta.term === '2' ? 'الثاني' : 'الأول'} (${ARD(per)} حصة). وُزّعت الدرجات على الفصول بنسبة حصصها، ثم على مستويات الأهداف بنسبة عددها في كل فصل.</p>
+  <p>المرجع: ${s.book ? esc(s.book) + '، و' : ''}جدول مواصفات ${scSubjName(f.meta)} ${esc(s.grade || '')} للفصل الدراسي ${f.meta.term === '2' ? 'الثاني' : 'الأول'} (${ARD(per)} حصة). وُزّعت الدرجات على الفصول بنسبة حصصها، ثم على مستويات الأهداف بنسبة عددها في كل فصل.</p>
   <table><tr><th rowspan="2">الفصل</th><th rowspan="2">الحصص</th>${MLV.map((l) => `<th colspan="2">${MLVN[l]}</th>`).join('')}<th colspan="2">المجموع</th></tr><tr>${'<th>المطلوب</th><th>المحقق</th>'.repeat(4)}</tr>`;
   chs.forEach((c) => { const r = MLV.map((l) => req[c.n + l] || 0); const a = MLV.map((l) => act[c.n + l] || 0); h += `<tr><td class="r">الفصل ${ARD(c.n)}: ${esc(c.title)}</td><td>${ARD(c.periods)}</td>${r.map((v, j) => `<td>${fx(v)}</td><td><b>${ARD(a[j])}</b></td>`).join('')}<td>${fx(r[0] + r[1] + r[2])}</td><td><b>${ARD(a[0] + a[1] + a[2])}</b></td></tr>`; });
   h += `</table><h3>المخطط التفصيلي: مصدر كل فقرة</h3><table><tr><th>الفقرة</th><th>الإجابة</th><th>الدرجة</th><th>المستوى</th><th>الفصل والدرس</th>${s.book ? '<th>الصفحة</th>' : ''}<th>الهدف (من جدول المواصفات)</th></tr>`;
@@ -7695,7 +7698,7 @@ function scDocx(D, ka) {
   if (ka) k.push(P([T('نموذج الإجابة', { b: true, red: true, size: 32 })], { align: CEN, after: 80 }));
   const lines = (arr) => arr.map((l) => P([T(l, { b: true })], { after: 0 }));
   k.push(Tb([3850, 3000, 3850], [
-    R([C(lines(['المملكة العربية السعودية', 'وزارة التعليم', mDir(m), hasAr(m.school) ? m.school : 'مدرسة ..................'])), C([new D.Paragraph({ alignment: CEN, children: [docxImgRun(D, LOGO, 116, 62)] })]), C(lines(['المادة : العلوم', `الصف : ${s.grade || ''}`, `الزمن : ${perOf(m) ? perTimeAr(m) : hasAr(m.time) ? m.time : 'ساعتان'}`, `التاريخ :      /      / ${yr}هـ`]))]),
+    R([C(lines(['المملكة العربية السعودية', 'وزارة التعليم', mDir(m), hasAr(m.school) ? m.school : 'مدرسة ..................'])), C([new D.Paragraph({ alignment: CEN, children: [docxImgRun(D, LOGO, 116, 62)] })]), C(lines([`المادة : ${scSubjName(m)}`, `الصف : ${s.grade || ''}`, `الزمن : ${perOf(m) ? perTimeAr(m) : hasAr(m.time) ? m.time : 'ساعتان'}`, `التاريخ :      /      / ${yr}هـ`]))]),
     R([C(P([T(perOf(m) ? `اختبار ${perName(m)} – الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} للعام الدراسي ${yr}هـ` : `اختبار نهاية الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} ( ${roundAr(m)} ) للعام الدراسي ${yr}هـ${isAltM(m) ? ' — الاختبار البديل' : ''}`, { b: true })], { align: CEN, after: 0 }), { span: 3 })]),
   ]));
   const Q = EXAM.sc.Q;
@@ -8766,7 +8769,7 @@ function mathFileBase() { // اسم الملف باسم المادة والصف 
   const m = EXAM.meta; const fs = FORMS.length > 1 || fLetter(EXAM) !== 'A' ? exportForms().map((f) => FORM_FILE[fLetter(f)]).join('_') : '';
   return safeName(mathTitle().replace(/^اختبار\s+/, '') + (fs ? ' ' + fs : '')) || 'اختبار';
 }
-const mathTitle = () => { const m = EXAM.meta; return `اختبار ${isScF(EXAM) ? 'العلوم ' + ((scSpecOf(m) || {}).grade || '') : isArF(EXAM) ? arSubjName(m.agrade) + ' ' + ((aspecOf(m) || {}).grade || '') : 'رياضيات ' + ((MATH_SPECS[mspecKey(m)] || {}).grade || '')} الفصل ${m.term === '2' ? 'الثاني' : 'الأول'}${$('withKey').checked ? ' مع نموذج الإجابة' : ''}`; };
+const mathTitle = () => { const m = EXAM.meta; return `اختبار ${isScF(EXAM) ? scSubjName(m) + ' ' + ((scSpecOf(m) || {}).grade || '') : isArF(EXAM) ? arSubjName(m.agrade) + ' ' + ((aspecOf(m) || {}).grade || '') : 'رياضيات ' + ((MATH_SPECS[mspecKey(m)] || {}).grade || '')} الفصل ${m.term === '2' ? 'الثاني' : 'الأول'}${$('withKey').checked ? ' مع نموذج الإجابة' : ''}`; };
 
 // ----- Word -----
 // الكسر وخط الأعداد صورٌ صغيرة (تظهر صحيحة في أي برنامج)، وبقية النص قابل للتعديل

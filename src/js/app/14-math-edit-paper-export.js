@@ -308,7 +308,7 @@ function mathFileBase() { // اسم الملف باسم المادة والصف 
   const m = EXAM.meta; const fs = FORMS.length > 1 || fLetter(EXAM) !== 'A' ? exportForms().map((f) => FORM_FILE[fLetter(f)]).join('_') : '';
   return safeName(mathTitle().replace(/^اختبار\s+/, '') + (fs ? ' ' + fs : '')) || 'اختبار';
 }
-const mathTitle = () => { const m = EXAM.meta; return `اختبار ${isScF(EXAM) ? 'العلوم ' + ((scSpecOf(m) || {}).grade || '') : isArF(EXAM) ? arSubjName(m.agrade) + ' ' + ((aspecOf(m) || {}).grade || '') : 'رياضيات ' + ((MATH_SPECS[mspecKey(m)] || {}).grade || '')} الفصل ${m.term === '2' ? 'الثاني' : 'الأول'}${$('withKey').checked ? ' مع نموذج الإجابة' : ''}`; };
+const mathTitle = () => { const m = EXAM.meta; return `اختبار ${isScF(EXAM) ? scSubjName(m) + ' ' + ((scSpecOf(m) || {}).grade || '') : isArF(EXAM) ? arSubjName(m.agrade) + ' ' + ((aspecOf(m) || {}).grade || '') : 'رياضيات ' + ((MATH_SPECS[mspecKey(m)] || {}).grade || '')} الفصل ${m.term === '2' ? 'الثاني' : 'الأول'}${$('withKey').checked ? ' مع نموذج الإجابة' : ''}`; };
 
 // ----- Word -----
 // الكسر وخط الأعداد صورٌ صغيرة (تظهر صحيحة في أي برنامج)، وبقية النص قابل للتعديل
