@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Audio, Easing, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, Easing, Img, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import "@fontsource/tajawal/arabic-700.css";
 import "@fontsource/tajawal/arabic-800.css";
 import "@fontsource/reem-kufi/arabic-700.css";
@@ -144,26 +144,52 @@ const Closing: React.FC<{ o: Orient }> = ({ o }) => {
 const EndCard: React.FC<{ o: Orient }> = ({ o }) => {
   const f = useCurrentFrame();
   const a = s(TL.endAt - 0.2);
+  const i0 = s(TL.introAt);
   const op = ip(f, [a, a + 20], [0, 1], (t) => t);
   const wide = o === "wide";
   if (op <= 0) return null;
-  const Row: React.FC<{ k: string; v: string; d: number }> = ({ k, v, d }) => (
-    <div style={{ opacity: ip(f, [a + d, a + d + 14], [0, 1], (t) => t), transform: `translateY(${ip(f, [a + d, a + d + 14], [14, 0])}px)`, textAlign: "center" }}>
-      <div style={{ fontFamily: TAJ, fontWeight: 700, fontSize: wide ? 30 : 28, color: GOLD }}>{k}</div>
-      <div style={{ fontFamily: TAJ, fontWeight: 800, fontSize: wide ? 46 : 42, color: "#fff", marginTop: 2 }}>{v}</div>
+  const Row: React.FC<{ k: string; v: string; at: number }> = ({ k, v, at }) => {
+    const d = i0 + s(at);
+    return (
+      <div style={{ opacity: ip(f, [d, d + 14], [0, 1], (t) => t), transform: `translateY(${ip(f, [d, d + 14], [14, 0])}px)`, textAlign: "center" }}>
+        <div style={{ fontFamily: TAJ, fontWeight: 700, fontSize: wide ? 30 : 28, color: GOLD }}>{k}</div>
+        <div style={{ fontFamily: TAJ, fontWeight: 800, fontSize: wide ? 46 : 40, color: "#fff", marginTop: 2, whiteSpace: "pre-line" }}>{v}</div>
+      </div>
+    );
+  };
+  const phOp = ip(f, [a + 10, a + 34], [0, 1], (t) => t);
+  const sway = Math.sin(f / 26) * 4;
+  const photoH = wide ? 900 : 760;
+  const photo = (
+    <div style={{ position: "relative", opacity: phOp, transform: `translateY(${sway}px) scale(${ip(f, [a + 10, a + 40], [0.94, 1])})` }}>
+      <div style={{ position: "absolute", left: "50%", top: "46%", width: photoH * 0.9, height: photoH * 0.9, transform: "translate(-50%,-50%)", borderRadius: "50%", background: "radial-gradient(circle, rgba(246,210,122,0.55) 0%, rgba(246,210,122,0) 68%)" }} />
+      <Img src={staticFile("arabic/taraf_cutout.png")} style={{ position: "relative", height: photoH, filter: "drop-shadow(0 12px 24px rgba(0,0,0,0.55))" }} />
+    </div>
+  );
+  const texts = (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: wide ? 22 : 24 }}>
+      <div style={{ fontFamily: KUFI, fontSize: wide ? 70 : 58, color: GOLD, textShadow: `0 0 30px rgba(246,210,122,.7)`, textAlign: "center" }}>لغتي العربية… هويتي وفخري</div>
+      <div style={{ width: 360, height: 3, background: GOLD, opacity: 0.7, borderRadius: 3 }} />
+      <Row k="إعداد وتقديم الطالبة" v="ترف فهد الخالدي" at={0} />
+      <Row k="الصف" v="ثالث/1 — تحفيظ قرآن" at={2.67} />
+      <Row k="المدرسة" v={wide ? "المدرسة الثالثة عشرة لتحفيظ القرآن الكريم" : "المدرسة الثالثة عشرة\nلتحفيظ القرآن الكريم"} at={5.83} />
+      <Row k="معلمة المادة" v="الأستاذة نورة الحسني" at={9.76} />
+      <div style={{ opacity: ip(f, [i0 + s(11.5), i0 + s(12.5)], [0, 1], (t) => t), fontFamily: TAJ, fontWeight: 700, fontSize: wide ? 32 : 30, color: "#fff", marginTop: 6 }}>بمناسبة اليوم العالمي للغة العربية</div>
     </div>
   );
   return (
-    <AbsoluteFill style={{ opacity: op, background: `radial-gradient(circle at 50% 35%, #1d3a86 0%, ${NAVY} 70%)`, justifyContent: "center", alignItems: "center", direction: "rtl" }}>
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: wide ? 20 : 30 }}>
-        <div style={{ fontFamily: KUFI, fontSize: wide ? 78 : 66, color: GOLD, textShadow: `0 0 30px rgba(246,210,122,.7)` }}>لغتي العربية… هويتي وفخري</div>
-        <div style={{ width: 360, height: 3, background: GOLD, opacity: 0.7, borderRadius: 3 }} />
-        <Row k="إعداد وتقديم الطالبة" v="ترف فهد الخالدي" d={10} />
-        <Row k="الصف" v="ثالث/1 — تحفيظ قرآن" d={24} />
-        <Row k="المدرسة" v="المدرسة الثالثة عشرة لتحفيظ القرآن الكريم" d={38} />
-        <Row k="معلمة المادة" v="الأستاذة نورة الحسني" d={52} />
-        <div style={{ opacity: ip(f, [a + 70, a + 86], [0, 1], (t) => t), fontFamily: TAJ, fontWeight: 700, fontSize: wide ? 32 : 30, color: "#fff", marginTop: 6 }}>بمناسبة اليوم العالمي للغة العربية</div>
-      </div>
+    <AbsoluteFill style={{ opacity: op, background: `radial-gradient(circle at 50% 35%, #1d3a86 0%, ${NAVY} 70%)`, direction: "rtl" }}>
+      {wide ? (
+        <AbsoluteFill style={{ flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 90, display: "flex" }}>
+          {texts}
+          {photo}
+        </AbsoluteFill>
+      ) : (
+        <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", display: "flex", flexDirection: "column", paddingTop: 90, gap: 30 }}>
+          {photo}
+          {texts}
+        </AbsoluteFill>
+      )}
     </AbsoluteFill>
   );
 };
@@ -173,6 +199,7 @@ export const ArabicVideo: React.FC<{ o: Orient }> = ({ o }) => {
     <AbsoluteFill style={{ background: NAVY }}>
       <Audio src={staticFile("arabic/music.mp3")} volume={0.32} />
       <Audio src={staticFile("arabic/narration.mp3")} volume={1} />
+      <Sequence from={s(TL.introAt)}><Audio src={staticFile("arabic/intro.mp3")} volume={1} /></Sequence>
       {Array.from({ length: 10 }, (_, i) => (
         <SceneImg key={i} i={i} o={o} />
       ))}

@@ -1,5 +1,5 @@
 import numpy as np, subprocess, json
-SR=44100; T=89.0
+SR=44100; T=98.2
 tl=json.load(open("src/arabic_timeline.json"))
 n=int(SR*T); t=np.arange(n)/SR
 def hz(m): return 440*2**((m-69)/12)
