@@ -346,7 +346,7 @@ function mathDocx(D, ka) {
   if (isArF(EXAM)) return arDocx(D, ka);
   if (isScF(EXAM)) return scDocx(D, ka);
   const RED = 'C00000'; const W = 10700; const SZ = 24;
-  const T = (t, o = {}) => new D.TextRun({ text: typeof t === 'string' ? t.replace(/(^|[\s(=،{[|×÷+;:<>≤≥])-([٠-٩٫]+)/g, '$1\u202A-$2\u202C') : t, font: 'Arial', size: o.size || SZ, sizeComplexScript: o.size || SZ, bold: o.b, boldComplexScript: o.b, color: o.red ? RED : undefined, rightToLeft: true, superScript: o.sup });
+  const T = (t, o = {}) => new D.TextRun({ text: typeof t === 'string' ? (mLat() ? mLatTxt : (x) => x)(t).replace(/(^|[\s(=،{[|×÷+;:<>≤≥])-([٠-٩٫]+)/g, '$1\u202A-$2\u202C') : t, font: 'Arial', size: o.size || SZ, sizeComplexScript: o.size || SZ, bold: o.b, boldComplexScript: o.b, color: o.red ? RED : undefined, rightToLeft: true, superScript: o.sup });
   // نص رياضي ← أجزاء: الكسر صورة، الأس مرتفع، والسالب يسار العدد (LRE…PDF)
   const runs = (s, o = {}) => {
     const out = []; const src = mfix(s); const re = /(-?)\\frac\{([^{}]*)\}\{([^{}]*)\}|\^\{([^{}]*)\}|\^([٠-٩a-zA-Zس-ي]+)|√\s*(?:\{([^{}]*)\}|\(([^()]*)\)|([٠-٩٫a-zA-Zء-ي]+))|(?<![٠-٩٫])(-?)([٠-٩]+)[ \u00a0]*\\frac\{([٠-٩]+)\}\{([٠-٩]+)\}/g; let last = 0; let mm;
@@ -355,14 +355,14 @@ function mathDocx(D, ka) {
       const pre = src.slice(last, mm.index); if (pre) out.push(T(txt(pre), o));
       if (mm[10] != null) {
         // عدد كسري: الصورة أولاً ثم العدد الصحيح فيظهر العدد على يسار الكسر في الفقرة العربية كما في الكتاب
-        const im = mFracImg(mm[11], mm[12], o.red); out.push(new D.ImageRun({ data: im.data, transformation: { width: Math.round(im.w * 0.85), height: Math.round(im.h * 0.85) } }));
+        const im = mFracImg(mLat() ? mLatTxt(mm[11]) : mm[11], mLat() ? mLatTxt(mm[12]) : mm[12], o.red); out.push(new D.ImageRun({ data: im.data, transformation: { width: Math.round(im.w * 0.85), height: Math.round(im.h * 0.85) } }));
         out.push(T((mm[9] ? '\u202A-' : '') + mm[10] + (mm[9] ? '\u202C' : ''), o));
       } else if (mm[2] != null || mm[3] != null) {
         if (mm[1]) out.push(T('‪-', o));
-        const im = mFracImg(mm[2], mm[3], o.red); out.push(new D.ImageRun({ data: im.data, transformation: { width: Math.round(im.w * 0.85), height: Math.round(im.h * 0.85) } }));
+        const im = mFracImg(mLat() ? mLatTxt(mm[2]) : mm[2], mLat() ? mLatTxt(mm[3]) : mm[3], o.red); out.push(new D.ImageRun({ data: im.data, transformation: { width: Math.round(im.w * 0.85), height: Math.round(im.h * 0.85) } }));
         if (mm[1]) out.push(T('‬', o));
       } else if (mm[6] != null || mm[7] != null || mm[8] != null) {
-        const im = mRootImg(mm[6] ?? mm[7] ?? mm[8], o.red); out.push(new D.ImageRun({ data: im.data, transformation: { width: Math.round(im.w * 0.85), height: Math.round(im.h * 0.85) } }));
+        const im = mRootImg(mLat() ? mLatTxt(mm[6] ?? mm[7] ?? mm[8]) : (mm[6] ?? mm[7] ?? mm[8]), o.red); out.push(new D.ImageRun({ data: im.data, transformation: { width: Math.round(im.w * 0.85), height: Math.round(im.h * 0.85) } }));
       } else out.push(T(mm[4] || mm[5], { ...o, sup: true }));
       last = re.lastIndex;
     }

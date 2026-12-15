@@ -242,6 +242,10 @@ function negFix(root) {
 // تطبيع: أرقام هندية، فاصلة عشرية «٫»، ×، ومسافات
 const mMax5 = () => { const e = document.getElementById('mMax5'); return !!(e && e.checked); };
 const mNoMul = () => { const e = document.getElementById('mNoMul'); return !!(e && e.checked); };
+// المرحلة الثانوية (الأول والثاني والثالث): المتغيرات والدوال بحروف لاتينية (x و y و f(x)) والأرقام غربية داخل المعادلات كما في الكتاب؛ المتوسطة والابتدائية لا تتأثران
+const mLat = () => { try { const m = (typeof EXAM !== 'undefined' && EXAM && EXAM.meta) || prefs(); return /^m[456]$/.test(m.mgrade || ''); } catch { return false; } };
+const M_LATRE = /<[^>]*>|[٠-٩]|٫|(?<![ء-ي])[سص](?![ء-ي])|(?<![ء-ي])د(?=\(|<sup)|(?<![ء-ي])هـ(?=\()/g;
+const mLatTxt = (t) => String(t).replace(M_LATRE, (m) => (m[0] === '<' ? m : m === '٫' ? '.' : /[٠-٩]/.test(m) ? '٠١٢٣٤٥٦٧٨٩'.indexOf(m) : m === 'س' ? 'x' : m === 'ص' ? 'y' : m === 'د' ? 'f' : m === 'هـ' ? 'h' : m));
 function mfix(s) {
   s = mfix0(s); try { if (document.getElementById('mgrade')?.value === 'm4') s = s.replace(/([A-Za-zℓ])\s*(?:\|\||[∥‖])\s*([A-Za-zℓ])/g, '$1 ∥ $2').replace(/\s*[∥‖]\s*/g, ' ∥ ').replace(/\bl(?=\s∥)|(?<=∥\s)l\b/g, 'ℓ'); } catch {} /* الأول الثانوي: رمز التوازي ∥ حصرًا (U+2225) وℓ لا l */ try { if (document.getElementById('mgrade')?.value === 'm6') s = s.replace(/(?<![ء-ي])ظتا(?=\(|\^|[ \u00a0]?[θαβ°])/g, 'cot').replace(/(?<![ء-ي])قتا(?=\(|\^|[ \u00a0]?[θαβ°])/g, 'csc').replace(/(?<![ء-ي])جتا(?=\(|\^|[ \u00a0]?[θαβ°])/g, 'cos').replace(/(?<![ء-ي])ظا(?=\(|\^|[ \u00a0]?[θαβ°])/g, 'tan').replace(/(?<![ء-ي])قا(?=\(|\^|[ \u00a0]?[θαβ°])/g, 'sec').replace(/(?<![ء-ي])جا(?=\(|\^|[ \u00a0]?[θαβ°])/g, 'sin').replace(/(?<![ء-ي])لو(?=_)/g, 'log'); } catch {} /* الثالث الثانوي: رموز لاتينية موحّدة (sin cos tan sec csc cot log ln) بدل خلطها بجا وجتا ولو */ return mNoMul() ? s.replace(/([٠-٩])[ \u00a0]*×[ \u00a0]*(?=(?<![A-Za-zء-ي])[س-يa-zA-Z](?![A-Za-zء-ي]))/g, '$1') : s;
 }
@@ -274,15 +278,15 @@ function mWrapLTR(h) {
     for (let g = 0; g < 4 && bal(t) > 0 && /\([ \u00a0]*$/.test(t); g++) { const k = t.match(/\([ \u00a0]*$/)[0]; post = k + post; t = t.slice(0, -k.length); }
     for (let g = 0; g < 4 && bal(t) < 0 && /\)[ \u00a0]*$/.test(t); g++) { const k = t.match(/\)[ \u00a0]*$/)[0]; post = k + post; t = t.slice(0, -k.length); }
     for (let g = 0; g < 4 && bal(t) > 0 && /^[ \u00a0]*\(/.test(t); g++) { const k = t.match(/^[ \u00a0]*\(/)[0]; pre += k; t = t.slice(k.length); }
-    return pre + (t.length > 2 ? `<span class="mqx${/(?:sin|cos|tan|sec|csc|cot|log|ln|θ)/.test(t.replace(/<[^>]*>/g, '')) ? ' mql' : ''}">${t}</span>` : t) + post;
+    return pre + (t.length > 2 ? `<span class="mqx${mLat() || /(?:sin|cos|tan|sec|csc|cot|log|ln|θ)/.test(t.replace(/<[^>]*>/g, '')) ? ' mql' : ''}">${t}</span>` : t) + post;
   });
 }
 const MP_I = String.raw`[-−]?(?:[٠-٩]+(?:٫[٠-٩]+)?[πθ]?|[π∞]|[س-يa-zA-Z](?![A-Za-zء-ي]))(?:\^\{?[-−]?[٠-٩]+\}?)?|\\frac\{[^{}]*\}\{[^{}]*\}|√\(?[٠-٩]+\)?`;
 const MP_RE = new RegExp(String.raw`([(\[])[ \u00a0]*((?:${MP_I})(?:[ \u00a0]*[،,][ \u00a0]*(?:${MP_I}))+)[ \u00a0]*([)\]])`, 'g');
 // الزوج المرتب والفترة ((٤ ، -٧) و[٠ ، ٢π)): كتلة واحدة من اليسار إلى اليمين كما في الكتاب فلا ينقلب ترتيب الإحداثيين
 function mHTML(s) {
-  const pairs = []; s = mfix(s).replace(MP_RE, (m, a, b, c) => { pairs.push(`<span class="mqx mql">${a}${mHTML(b).replace(/[ \u00a0]*،[ \u00a0]*/g, ' ، ').replace(/(<[^>]*>)|([٠-٩]+(?:٫[٠-٩]+)?)/g, (m0, t, n) => (t || `<bdi dir="ltr">${n}</bdi>`))}${c}</span>`); return `\uE000${String.fromCharCode(0xE100 + pairs.length - 1)}\uE001`; });
-  const out = mHTML0(s); return pairs.length ? out.replace(/\uE000(.)\uE001/g, (_, c) => pairs[c.charCodeAt(0) - 0xE100]) : out;
+  const pairs = []; s = (mLat() ? mfix(s).replace(/(?<![ء-ي])د(?=[(^])/g, 'f').replace(/(?<![ء-ي])هـ(?=[(^])/g, 'h') : mfix(s)).replace(MP_RE, (m, a, b, c) => { pairs.push(`<span class="mqx mql">${a}${mHTML(b).replace(/[ \u00a0]*،[ \u00a0]*/g, mLat() ? ', ' : ' ، ').replace(/(<[^>]*>)|([٠-٩]+(?:٫[٠-٩]+)?)/g, (m0, t, n) => (t || `<bdi dir="ltr">${n}</bdi>`))}${c}</span>`); return `\uE000${String.fromCharCode(0xE100 + pairs.length - 1)}\uE001`; });
+  const out = mHTML0(s); const r = pairs.length ? out.replace(/\uE000(.)\uE001/g, (_, c) => pairs[c.charCodeAt(0) - 0xE100]) : out; return mLat() ? mLatTxt(r) : r;
 }
 function mHTML0(s) {
   let h = esc(mfix(s)).replace(/[ \u00a0]*؟/g, '\u00a0\u2009؟'); // مسافة قبل علامة الاستفهام فلا تلتصق بالكلمة أو العدد أو الجذر
