@@ -222,12 +222,15 @@ async function mathRun(ex, bp, avoid, onProg) {
       if (k === 'essay' && isPrimP(p)) { // «أكمل» والمسألة اللفظية بالذكاء الاصطناعي، والجمع والطرح الرأسي تولّده الأداة
         const ai = bp.essay.filter((x) => x.kind !== 'calc'); const got = ai.length ? await gen(k, ai) : [];
         ex[k] = primFillCalc(bp.essay.map((x) => (x.kind === 'calc' ? { ...x } : got.shift())), p);
+      } else if (k === 'essay' && bp.essay.some((x) => x.gf)) { // «أكمل مع رسم»: تولّدها الأداة بإجاباتها، والبقية بالذكاء الاصطناعي
+        const ai = bp.essay.filter((x) => !x.gf); const got = ai.length ? await gen(k, ai) : [];
+        ex[k] = [...gfPlan(bp.essay), ...got];
       } else ex[k] = await gen(k, bp[k]);
       st[k] = 'ok';
     } catch (e) { st[k] = 'err'; errors.push(e.message); ex[k] = []; }
     onProg && onProg(st);
     // المراجعة تبدأ لكل قسم فور اكتمال توليده (دون انتظار بقية الأقسام)
-    if (ex[k].length) { st.review = 'rev'; onProg && onProg(st); try { await mathReview(ex[k], p); } catch (e) { console.error(e); } }
+    if (ex[k].length) { st.review = 'rev'; onProg && onProg(st); try { await mathReview(ex[k].filter((x) => x.kind !== 'gfill'), p); } catch (e) { console.error(e); } }
   }));
   st.review = 'rev'; onProg && onProg(st);
   const all = [...ex.mcq, ...ex.tf, ...ex.essay, ...(ex.mt || [])];
@@ -302,6 +305,11 @@ async function mathRegen(section, idx) {
       const used = new Set(list.filter((x, i) => x.kind === 'calc' && !ids.includes(i)).map((x) => x.a + x.op + x.b));
       ids.filter((i) => list[i].kind === 'calc').forEach((i) => { list[i] = primCalc(list[i], p, used); });
       ids = ids.filter((i) => list[i].kind !== 'calc'); if (!ids.length) { saveDraft(); renderEditor(); return; }
+    }
+    if (section === 'essay') { // «أكمل مع رسم»: رسم جديد من الأداة
+      const used = list.filter((x, i) => x.kind === 'gfill' && !ids.includes(i)).map((x) => x.gk);
+      ids.filter((i) => list[i].kind === 'gfill').forEach((i) => { list[i] = gfItem(list[i], [...used, list[i].gk]); used.push(list[i].gk); });
+      ids = ids.filter((i) => list[i].kind !== 'gfill'); if (!ids.length) { saveDraft(); renderEditor(); return; }
     }
     divAssign(ids.map((i) => list[i]), 'math', p, true);
     const specs = ids.map((i) => mspecOut(list[i]));

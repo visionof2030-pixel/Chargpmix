@@ -117,7 +117,7 @@ function covData() {
       secs = perOf(m) ? enPer(m).mk.filter((x, i) => enPer(m).pres[i]) : pr ? (m.tmpl === 'pC' ? PC_MK : PE_MK).slice() : m.tmpl === 'auto' ? [9, 5, 9, 9, 8] : [8, 9, 9, 9, 5];
     }
     else if (sk === 'sc') { grade = (scSpecOf(m) || {}).grade; subj = scSubjName(m); secs = ex ? ((ex.sc && ex.sc.Q) || []).map((q) => +q.mk || 0) : []; }
-    else { grade = (MATH_SPECS[mspecKey(m)] || {}).grade; subj = 'رياضيات'; secs = ex && isMathF(ex) ? mSecOrder(ex).map((k) => sum(ex[k])) : []; }
+    else { grade = (MATH_SPECS[mspecKey(m)] || {}).grade; subj = 'رياضيات'; secs = ex && isMathF(ex) ? mSecOrder(ex).map((k) => (k === 'gf' ? sum(ex.essay.filter((x) => x.kind === 'gfill')) : k === 'essay' ? sum(ex.essay.filter((x) => x.kind !== 'gfill')) : sum(ex[k]))) : []; }
   } catch {}
   if (!secs.length) secs = [25, 15];
   const hs = (s0) => (sk === 'en' ? String(s0 || '') : hasAr(s0) ? s0 : '');

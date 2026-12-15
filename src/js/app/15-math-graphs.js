@@ -195,11 +195,13 @@ function gSVG(g, opt = {}) {
   };
   const dot = (x, y, col, open) => `<circle cx="${X(x)}" cy="${Y(y)}" r="4" fill="${open ? '#fff' : col}" stroke="${col}" stroke-width="1.8"/>`;
   g.items.forEach((it, i) => {
-    const col = GCOL[i % GCOL.length];
+    const col = it.col != null ? GCOL[it.col % GCOL.length] : GCOL[i % GCOL.length];
     if (it.k === 'line') s += curve((x) => it.m * x + it.b, col);
     else if (it.k === 'parab') s += curve((x) => it.a * x * x + it.b * x + it.c, col);
     else if (it.k === 'abs') s += curve((x) => it.a * Math.abs(x - it.h) + it.v, col);
     else if (it.k === 'sqrt') { s += curve((x) => (x < it.h ? NaN : it.a * Math.sqrt(x - it.h) + it.v), col) + dot(it.h, it.v, col, false); }
+    else if (it.k === 'rat') s += curve((x) => (Math.abs(x - it.h) < 1e-6 ? NaN : it.a / (x - it.h) + (it.v || 0)), col);
+    else if (it.k === 'vdash') s += `<line x1="${X(it.x)}" y1="4" x2="${X(it.x)}" y2="${H - 4}" stroke="${col}" stroke-width="1.6" stroke-dasharray="6 4"/>`;
     else if (it.k === 'poly') s += curve((x) => it.co.reduce((a, c) => a * x + c, 0), col);
     else if (it.k === 'half') {
       const f = (x) => it.m * x + it.b; const ya = y0 - 0.5; const yb = y1 + 0.5; const edge = it.dir > 0 ? yb : ya; const cl = (y) => Math.max(ya, Math.min(yb, y)); const N = 60; const pts = [];

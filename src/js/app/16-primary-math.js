@@ -699,7 +699,8 @@ const MATH_SHEET_CSS = `
 .msheet table.mtf td.n{width:38px;text-align:center;font-weight:700}.msheet table.mtf td.a{width:60px;text-align:center;font-size:15pt;font-weight:700}
 .msheet .mes{border-top:1.2px solid #000;padding:8px 4px 6px;break-inside:avoid;page-break-inside:avoid}
 .msheet .mes:first-of-type{border-top:0}
-.msheet .mes .t{font-weight:700}.msheet .mes .t small{font-weight:400;font-size:10pt}
+.msheet .mes .t{font-weight:700}.msheet .gfx{display:flex;gap:14px;align-items:flex-start;margin:6px 8px}.msheet .gfx .gr{flex:0 0 auto}.msheet .gfx .gr svg{max-width:100%;height:auto;display:block}.msheet .gfx .bl{flex:1;min-width:0;font-size:13pt;line-height:2}.msheet .gfx .bl i{display:inline-block;width:90px;border-bottom:1.2px dotted #000;height:1em}.msheet .gfq{break-inside:avoid}
+.msheet .mes .t small{font-weight:400;font-size:10pt}
 .msheet .mes .ex{font-size:14pt;margin:8px 30px;line-height:1.8}
 .msheet .mes .sp{height:118px}.msheet .mes .sp.s{height:64px}
 .msheet .c23w .mh td{padding:2px 6px;font-size:10pt;line-height:1.35}.msheet .c23w .mh img{height:42px!important}

@@ -14,14 +14,15 @@ const mspecKey = (p) => `${p.mgrade}-${p.term}`;
 const mspecOf = (p) => MATH_SPECS[mspecKey(p)] || null;
 const MSECS = ['mcq', 'tf', 'essay', 'review'];
 // قوالب المرحلة المتوسطة: الأساسي، والتصحيح الآلي (١) و(٢) وفق نماذج المعلمين
-const MT_CFG = { per10: { ess: [3], tf: 2, mt: 0 }, per10m: { ess: [3], tf: 2, mt: 0 }, per: { ess: [3, 2], tf: 5, mt: 0 }, std: { ess: [3, 3, 2, 2], tf: 10, mt: 0 }, a1: { ess: [2], tf: 13, mt: 0, auto: 1 }, a2: { ess: [2], tf: 8, mt: 5, auto: 1 }, c3: { ess: [3, 3, 2, 2], tf: 10, mt: 0 }, c2: { ess: [4, 4, 4, 3, 4, 4], tf: 7, mt: 0 }, xm1: { ess: [3, 3], tf: 14, mt: 6 }, xm2: { ess: [3, 3, 3, 3, 3], tf: 10, mt: 5 }, xm3: { ess: [3, 3, 2, 2, 2], tf: 8, mt: 0 }, xm4: { ess: [], tf: 13, mt: 5 }, xm5: { ess: [5], tf: 10, mt: 5 }, xm6: { ess: [5, 5], tf: 0, mt: 0 }, xm7: { ess: [3], tf: 5, mt: 0 }, xm8: { ess: [2, 2, 2, 2, 2], tf: 0, mt: 0 }, xm9: { ess: [5, 5], tf: 5, mt: 5 }, xm10: { ess: [5], tf: 10, mt: 0 }, xm11: { ess: [5], tf: 5, mt: 0 } };
+const MT_CFG = { per10: { ess: [3], tf: 2, mt: 0 }, per10m: { ess: [3], tf: 2, mt: 0 }, per: { ess: [3, 2], tf: 5, mt: 0 }, std: { ess: [3, 3, 2, 2], tf: 10, mt: 0 }, a1: { ess: [2], tf: 13, mt: 0, auto: 1 }, a2: { ess: [2], tf: 8, mt: 5, auto: 1 }, c3: { ess: [3, 3, 2, 2], tf: 10, mt: 0 }, c2: { ess: [4, 4, 4, 3, 4, 4], tf: 7, mt: 0 }, xm1: { ess: [3, 3], tf: 14, mt: 6 }, xm2: { ess: [3, 3, 3, 3, 3], tf: 10, mt: 5 }, xm3: { ess: [3, 3, 2, 2, 2], tf: 8, mt: 0 }, xm4: { ess: [], tf: 13, mt: 5 }, xm5: { ess: [5], tf: 10, mt: 5 }, xm6: { ess: [5, 5], tf: 0, mt: 0 }, xm7: { ess: [3], tf: 5, mt: 0 }, xm8: { ess: [2, 2, 2, 2, 2], tf: 0, mt: 0 }, xm9: { ess: [5, 5], tf: 5, mt: 5 }, xm10: { ess: [5], tf: 10, mt: 0 }, xm11: { ess: [5], tf: 5, mt: 0 }, xm12: { ess: [2, 2, 2], gf: [2, 2, 2, 2], tf: 0, mt: 0 } };
 const isC23 = (m) => ['c2', 'c3'].includes(mtOf(m));
 const mtOf = (m) => (m && perOf(m) && !/^p\d/.test(m.mgrade || '') ? 'per' + perSfx(perK(m)) : m && MT_CFG[m.mtmpl] && /^m\d/.test(m.mgrade || '') ? m.mtmpl : 'std');
 const isAutoM = (m) => !!MT_CFG[mtOf(m)].auto;
 const mSecsOf = (p) => (MT_CFG[mtOf(p)].mt ? ['mcq', 'mt', 'tf', 'essay', 'review'] : MSECS);
 const MT_LET = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح'];
 const AR_ORDS = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'];
-const mSecOrder = (f) => [...((f.mcq || []).length || !(f.tf || []).length && !(f.essay || []).length ? ['mcq'] : []), ...((f.mt || []).length ? ['mt'] : []), ...((f.tf || []).length || !(f.essay || []).length ? ['tf'] : []), ...((f.essay || []).length || !(f.tf || []).length ? ['essay'] : [])];
+const mGfN = (f) => (f.essay || []).filter((x) => x.kind === 'gfill').length;
+const mSecOrder = (f) => { const gf = mGfN(f); const pl = (f.essay || []).length - gf; return [...((f.mcq || []).length || !(f.tf || []).length && !(f.essay || []).length ? ['mcq'] : []), ...((f.mt || []).length ? ['mt'] : []), ...((f.tf || []).length || !(f.essay || []).length ? ['tf'] : []), ...(gf ? ['gf'] : []), ...(pl || (!gf && !(f.tf || []).length) ? ['essay'] : [])]; };
 const mQName = (f, sec) => 'السؤال ' + AR_ORDS[mSecOrder(f).indexOf(sec)];
 const mQNo = (f, sec) => 'س' + ARD(mSecOrder(f).indexOf(sec) + 1);
 // ترتيب العمود (ب) في التوصيل: ثابت للاختبار (المعاينة وWord ونموذج الإجابة)
@@ -33,7 +34,7 @@ function mMatchPerm(f) {
 const mMatchLet = (f, i) => MT_LET[mMatchPerm(f).indexOf(i)];
 const MT_HINT = { per10: 'الاختبار الفتري (١٠ درجات): اختيار من متعدد (٥) · صح وخطأ (٢) · مقالي (٣). كل فقرة مرتبطة بدرس وهدف وتُولَّد من الأهداف.', per10m: 'الاختبار الفتري (١٠ درجات، نصف درجة للفقرة): اختيار من متعدد (٥) · صح وخطأ (٢) · مقالي (٣).', per: 'الاختبار الفتري (٢٠ درجة): السؤال الأول اختيار من متعدد (١٠) · الثاني صح وخطأ (٥) · الثالث مقالي (٥: ٣ + ٢). كل فقرة مرتبطة بدرس وهدف ومستوى من جدول المواصفات.', c3: 'نموذج ٣ صفحات (A3): الصفحة الأولى والثانية اختيار من متعدد (٢٠ درجة)، والثالثة صح وخطأ (١٠) ثم مقالي (١٠) في أربعة مربعات. التوزيع وفق جدول المواصفات.', c2: 'نموذج صفحتين: الصفحة الأولى اختيار من متعدد (١٠) وصح وخطأ (٧)، والثانية ثلاثة أسئلة مقالية (٢٣ درجة: ٤+٤ · ٤+٣ · ٤+٤) بمساحات إجابة منقّطة. التوزيع وفق جدول المواصفات.', a1: 'قالب التصحيح الآلي (١): السؤال الأول اختيار من متعدد (٢٥ درجة) · الثاني صح وخطأ (١٣ درجة) · الثالث مسألة (درجتان). الطالب يظلّل إجاباته في ورقة الإجابة، والتوزيع وفق جدول المواصفات.', a2: 'قالب التصحيح الآلي (٢): السؤال الأول اختيار من متعدد (٢٥ درجة) · الثاني توصيل (٥ درجات) · الثالث صح وخطأ (٨ درجات) · الرابع مسألة (درجتان). الطالب يظلّل إجاباته في ورقة الإجابة، والتوزيع وفق جدول المواصفات.' };
 function mtHint() {
-  const p = prefs(); const mid = /^m\d/.test(p.mgrade || ''); const w = $('mtmplWrap'); if (w) w.hidden = !mid || !!perOf(p); { const sec = /^m[456]$/.test(p.mgrade || ''); const tb = $('mtmpl'); if (tb) { tb.querySelectorAll('button').forEach((b) => { b.hidden = b.dataset.x ? b.dataset.x !== p.mgrade : sec; }); if (!tb.querySelector('button.on:not([hidden])')) { const f = tb.querySelector('button:not([hidden])'); tb.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === f)); } } }
+  const p = prefs(); const mid = /^m\d/.test(p.mgrade || ''); const w = $('mtmplWrap'); if (w) w.hidden = !mid || !!perOf(p); { const sec = /^m[456]$/.test(p.mgrade || ''); const tb = $('mtmpl'); if (tb) { tb.querySelectorAll('button').forEach((b) => { b.hidden = b.dataset.x ? !b.dataset.x.split(',').includes(p.mgrade) : sec; }); if (!tb.querySelector('button.on:not([hidden])')) { const f = tb.querySelector('button:not([hidden])'); tb.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === f)); } } }
   const mh = $('mathHint'); if (!mh || !(mid || (perOf(p) && !isPrimP(p)))) return; if (!mh.dataset.orig) mh.dataset.orig = mh.innerHTML;
   const t = MT_HINT[mtOf(p)] || mh.dataset.orig.split('<div')[0]; if (mh.firstChild.nodeValue !== t) mh.firstChild.nodeValue = t;
 }
@@ -141,12 +142,12 @@ function mathBlueprint(chs, p) {
   const cells = mathCells(chs, perTot(p)); let cfg = MT_CFG[mtOf(p)]; const custom = isMcnt(p); const W = custom ? mcWof(p) : { mc: 1, tf: 1 }; if (custom) cfg = { ...cfg, tf: Math.round(+p.mtf * W.tf), ess: (MC_ES[mtOf(p)] || {})[+p.mess] || cfg.ess };
   // الأسئلة المقالية (الأساسي ١٠ درجات: ٣ + ٣ + ٢ + ٢ · التصحيح الآلي: مسألة بدرجتين) من خلايا التطبيق ثم الاستدلال، كل فقرة من فصل مختلف ما أمكن
   const ess = []; const usedCh = new Set();
-  for (const m0 of cfg.ess) {
-    let m = m0;
+  for (const m0 of [...(cfg.gf || []).map((v) => ({ v, gf: 1 })), ...cfg.ess.map((v) => ({ v }))]) {
+    let m = m0.v;
     const pick = (lvs, uniq) => cells.filter((x) => lvs.includes(x.lv) && x.v >= m && (!uniq || !usedCh.has(x.ci))).sort((a, b) => b.v - a.v)[0];
     let c = pick(['ت'], true) || pick(['س'], true) || pick(['ت', 'س'], false) || pick(MLV, false);
     if (!c) { c = [...cells].sort((a, b) => b.v - a.v)[0]; if (!c || !c.v) break; m = c.v; }
-    c.v -= m; usedCh.add(c.ci); ess.push({ ci: c.ci, lv: c.lv, mk: m });
+    c.v -= m; usedCh.add(c.ci); ess.push({ ci: c.ci, lv: c.lv, mk: m, gf: m0.gf });
   }
   const toks = []; cells.forEach((x) => { for (let i = 0; i < x.v; i++) toks.push({ ci: x.ci, lv: x.lv }); });
   // صح وخطأ (١٠): المعرفة أولاً موزعة على الفصول، ثم التطبيق
@@ -224,7 +225,7 @@ function mathBlueprint(chs, p) {
   }
   return {
     cells: cells.map((x) => ({ ch: chs[x.ci].n, lv: x.lv, req: x.req, act: x.act })),
-    mcq: M, tf: wfy(tf, W.tf).map(mk('tf')).sort(byPos), essay: ess.map(mk('essay')).sort(byPos), mt: mt.map(mk('match')).sort(byPos), custom,
+    mcq: M, tf: wfy(tf, W.tf).map(mk('tf')).sort(byPos), essay: ess.map((t) => ({ ...mk('essay')(t), gf: !!t.gf })).sort(byPos).sort((a, b) => (b.gf ? 1 : 0) - (a.gf ? 1 : 0)), mt: mt.map(mk('match')).sort(byPos), custom,
   };
 }
 

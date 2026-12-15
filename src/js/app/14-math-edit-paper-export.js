@@ -92,6 +92,7 @@ function mathEditor() {
   if (EXAM.tf.length || !EXAM.bp || !EXAM.bp.custom) h += secCard('tf', mQName(EXAM, 'tf') + ' — صح أم خطأ', ARD(EXAM.tf.length), s2 || '<div class="muted">لم يُولَّد — اضغط «↻ القسم».</div>');
   let s3 = '';
   EXAM.essay.forEach((it, i) => {
+    if (it.kind === 'gfill') { s3 += `<div class="it" data-sec="essay" data-i="${i}"><div class="it-h">${tg(it)}<span class="tag" style="color:var(--acc)">✓ رسم وإجابات محسوبة</span>${rbtn('essay', i)}</div><div class="row" style="gap:10px;align-items:flex-start"><div style="flex:0 0 150px">${gSVG(it.g, { w: 130 })}</div><div style="flex:1">${it.fl.map((x, j) => `<div class="row" style="gap:6px;margin-top:4px"><div style="flex:1">${ar(`essay.${i}.fl.${j}.t`, x.t)}</div><div style="width:120px">${ar(`essay.${i}.fl.${j}.a`, x.a)}</div></div>`).join('')}</div></div></div>`; return; }
     if (it.kind === 'fill') { s3 += `<div class="it${it.warn ? ' warn' : ''}" data-sec="essay" data-i="${i}"><div class="it-h">${tg(it)}${rbtn('essay', i)}</div><label class="f">أكمل (الفراغ = ..........)${ar(`essay.${i}.q`, it.q)}${pvw(it.q)}</label><label class="f" style="margin-top:6px">الإجابة${ar(`essay.${i}.answer`, it.answer)}</label></div>`; return; }
     if (it.kind === 'calc') { s3 += `<div class="it" data-sec="essay" data-i="${i}"><div class="it-h">${tg(it)}<span class="tag" style="color:var(--acc)">✓ الإجابة محسوبة</span>${rbtn('essay', i)}</div><div class="row" style="gap:8px;align-items:center;direction:ltr;justify-content:flex-end"><input type="number" min="0" style="width:80px" data-calc="${i}.a" value="${it.a}"> <b>${it.op === '+' ? '+' : '−'}</b> <input type="number" min="0" style="width:80px" data-calc="${i}.b" value="${it.b}"> <b>= ${ARD(it.answer)}</b></div></div>`; return; }
     if (it.kind === 'word') { s3 += `<div class="it${it.warn ? ' warn' : ''}" data-sec="essay" data-i="${i}"><div class="it-h">${tg(it)}${it.gok ? '<span class="tag" style="color:var(--acc)">✓ الإجابة محسوبة</span>' : ''}${rbtn('essay', i)}</div><label class="f">نص المسألة${ar(`essay.${i}.q`, it.q)}</label><div class="row" style="gap:8px;align-items:center;margin-top:6px;direction:ltr;justify-content:flex-end"><input type="number" min="0" style="width:80px" data-calc="${i}.a" value="${it.a}"> <select data-calc="${i}.op"><option value="+"${it.op === '+' ? ' selected' : ''}>+</option><option value="-"${it.op === '-' ? ' selected' : ''}>−</option></select> <input type="number" min="0" style="width:80px" data-calc="${i}.b" value="${it.b}"> <b>= ${ARD(it.answer ?? '')}</b></div></div>`; return; }
@@ -102,7 +103,7 @@ function mathEditor() {
       ${it.steps.map((x, j) => `<div class="row" style="gap:6px;margin-top:4px"><div style="flex:1">${ar(`essay.${i}.steps.${j}.t`, x.t)}</div><input type="number" step="0.5" min="0" style="width:74px" data-num="essay.${i}.steps.${j}.mk" value="${x.mk}"></div>`).join('')}
       <label class="switch" style="margin-top:8px"><input type="checkbox" data-nl="${i}"${it.nl ? ' checked' : ''}><span class="tg"></span><span>إضافة خط أعداد للتمثيل</span></label></div>`;
   });
-  if (EXAM.essay.length || !EXAM.bp || !EXAM.bp.custom) h += secCard('essay', isPrimF(EXAM) ? 'أكمل · الجمع والطرح · المسألة اللفظية' : mQName(EXAM, 'essay') + ' — أسئلة مقالية', ARD(EXAM.essay.reduce((a, x) => a + x.mk, 0)), s3 || '<div class="muted">لم يُولَّد — اضغط «↻ القسم».</div>');
+  if (EXAM.essay.length || !EXAM.bp || !EXAM.bp.custom) h += secCard('essay', isPrimF(EXAM) ? 'أكمل · الجمع والطرح · المسألة اللفظية' : (mSecOrder(EXAM).includes('essay') ? mQName(EXAM, 'essay') + ' — أسئلة مقالية' : mQName(EXAM, 'gf') + ' — أكمل مع رسم'), ARD(EXAM.essay.reduce((a, x) => a + x.mk, 0)), s3 || '<div class="muted">لم يُولَّد — اضغط «↻ القسم».</div>');
   $('edBody').innerHTML = h;
   mathCoverage();
 }
@@ -224,11 +225,18 @@ function mathBody(ka) {
     if (ka) h += mathReference();
     return h + cl;
   }
-  if (EXAM.essay.length) {
-  h += mQH(`${mQName(EXAM, 'essay')} / أجب عمّا يلي :`, mDeg(sumMk(EXAM.essay)));
+  const ESG = EXAM.essay.filter((x) => x.kind === 'gfill'); const ESP = EXAM.essay.filter((x) => x.kind !== 'gfill');
+  if (ESG.length) {
+    h += mQH(`${mQName(EXAM, 'gf')} / من الرسم أكمل الفراغات${shade} :`, mDeg(sumMk(ESG)));
+    ESG.forEach((e, i) => {
+      h += `<div class="mes gfq"><div class="t">( ${MLET[i] || ARD(i + 1)} ) ${mHTML(e.q)} <small>( ${mDeg(e.mk)} )</small></div><div class="gfx"><div class="gr">${gSVG(e.g, { w: 190 })}</div><div class="bl">${e.fl.map((x, j) => `<div><b>${ARD(j + 1)}-</b> ${gfLine(x, ka)}</div>`).join('')}</div></div></div>`;
+    });
+  }
+  if (ESP.length) {
+  h += mQH(`${mQName(EXAM, 'essay')} / أجب عمّا يلي :`, mDeg(sumMk(ESP)));
   if (mtOf(m) === 'c3') h += '<div class="mgrid">';
-  EXAM.essay.forEach((e, i) => {
-    h += `<div class="mes"><div class="t">${EXAM.essay.length > 1 ? `( ${MLET[i] || ARD(i + 1)} ) ` : ''}${mHTML(e.q)} <small>( ${mDeg(e.mk)} )</small></div>${e.ex.length ? `<div class="ex">${e.ex.map(mHTML).join('<br>')}</div>` : ''}`;
+  ESP.forEach((e, i) => {
+    h += `<div class="mes"><div class="t">${ESP.length > 1 ? `( ${MLET[i] || ARD(i + 1)} ) ` : ''}${mHTML(e.q)} <small>( ${mDeg(e.mk)} )</small></div>${e.ex.length ? `<div class="ex">${e.ex.map(mHTML).join('<br>')}</div>` : ''}`;
     if (ka) h += `<div class="mka st">${e.steps.map((s) => `${mHTML(s.t)} ← ${ARD(s.mk).replace('.', '٫')} ${s.mk === 1 ? 'درجة' : ''}`).join('<br>')}</div>`;
     else h += `<div class="sp${e.nl ? ' s' : ''}"></div>`;
     if (e.nl) h += `<div class="c">${numberLineSVG(null, e.q + ' ' + (e.ex || []).join(' '))}</div>`;
@@ -243,7 +251,7 @@ function mathBody(ka) {
 // المرجعية: جدول المواصفات (المطلوب والمحقق) ومصدر كل فقرة (الدرس والصفحة والهدف والمستوى)
 function mathReference() {
   const f = EXAM; const s = MATH_SPECS[mspecKey(f.meta)]; const chs = s.chapters.filter((c) => f.meta.chs.includes(c.n));
-  const all = [...f.mcq.map((x, i) => ({ ...x, no: `س١ - ${ARD(i + 1)}`, a: `<span style="unicode-bidi:isolate;direction:rtl">${MLET[x.ans]})</span> <span style="unicode-bidi:isolate">${mHTML(x.options[x.ans])}</span>` })), ...(f.mt || []).map((x, i) => ({ ...x, no: `${mQNo(f, 'mt')} - ${ARD(i + 1)}`, a: `${mMatchLet(f, i)}) ${mHTML(x.b)}` })), ...f.tf.map((x, i) => ({ ...x, no: `${isPrimF(f) ? 'س٢' : mQNo(f, 'tf')} - ${ARD(i + 1)}`, a: x.ans ? '✓' : '✗' })), ...f.essay.map((x, i) => ({ ...x, no: isPrimF(f) ? ({ fill: 'أكمل', calc: x.op === '+' ? 'جمع رأسي' : 'طرح رأسي', word: 'مسألة' }[x.kind] || '') + ' ' + ARD(i + 1) : `${mQNo(f, 'essay')} - ${MLET[i] || ARD(i + 1)}`, a: x.kind === 'calc' || x.kind === 'word' ? ARD(`${x.a} ${x.op === '+' ? '+' : '−'} ${x.b} = ${x.answer}`) : mHTML(x.answer ?? '—') }))];
+  const all = [...f.mcq.map((x, i) => ({ ...x, no: `س١ - ${ARD(i + 1)}`, a: `<span style="unicode-bidi:isolate;direction:rtl">${MLET[x.ans]})</span> <span style="unicode-bidi:isolate">${mHTML(x.options[x.ans])}</span>` })), ...(f.mt || []).map((x, i) => ({ ...x, no: `${mQNo(f, 'mt')} - ${ARD(i + 1)}`, a: `${mMatchLet(f, i)}) ${mHTML(x.b)}` })), ...f.tf.map((x, i) => ({ ...x, no: `${isPrimF(f) ? 'س٢' : mQNo(f, 'tf')} - ${ARD(i + 1)}`, a: x.ans ? '✓' : '✗' })), ...f.essay.map((x, i) => ({ ...x, no: isPrimF(f) ? ({ fill: 'أكمل', calc: x.op === '+' ? 'جمع رأسي' : 'طرح رأسي', word: 'مسألة' }[x.kind] || '') + ' ' + ARD(i + 1) : `${mQNo(f, x.kind === 'gfill' ? 'gf' : 'essay')} - ${MLET[x.kind === 'gfill' ? i : i - mGfN(f)] || ARD(i + 1)}`, a: x.kind === 'calc' || x.kind === 'word' ? ARD(`${x.a} ${x.op === '+' ? '+' : '−'} ${x.b} = ${x.answer}`) : mHTML(x.answer ?? '—') }))];
   const act = {}; all.forEach((it) => { act[it.ch + it.lv] = (act[it.ch + it.lv] || 0) + it.mk; });
   const req = {}; (f.bp && f.bp.cells || []).forEach((x) => { req[x.ch + x.lv] = x.req; });
   const fx = (x) => ARD((x || 0).toFixed(2)).replace('.', '٫');
@@ -424,16 +432,25 @@ function mathDocx(D, ka) {
     Cc(P([T(ka ? (tfW ? (t.ans ? 'صح' : 'خطأ') : (t.ans ? '✓' : '✗')) : tfW ? '(            )' : '', { b: true, red: ka, size: tfW ? 22 : 28 })], { align: CEN, after: 0 })),
   ], { h: 540 }))));
   }
-  if (EXAM.essay.length) {
-  qhead(`${mQName(EXAM, 'essay')} / أجب عمّا يلي :`, mDeg(sum(EXAM.essay)));
+  const ESG = EXAM.essay.filter((x) => x.kind === 'gfill'); const ESP = EXAM.essay.filter((x) => x.kind !== 'gfill');
+  if (ESG.length) {
+    qhead(`${mQName(EXAM, 'gf')} / من الرسم أكمل الفراغات${shade} :`, mDeg(sum(ESG)));
+    ESG.forEach((e, n) => {
+      k.push(P([T(`( ${MLET[n] || ARD(n + 1)} ) `, { b: true }), ...runs(e.q, { b: true }), T(`  ( ${mDeg(e.mk)} )`, { size: 20 })], { before: 160, after: 60, keep: true }));
+      k.push(new D.Paragraph({ alignment: CEN, spacing: { before: 40, after: 60 }, keepNext: true, children: [gImg(e.g, 190)] }));
+      e.fl.forEach((x, j) => k.push(P([T(`${ARD(j + 1)}- `, { b: true }), ...runs(x.t, { size: 26 }), new D.TextRun({ text: '  ' + (x.e ? x.e + ' ' : '') + (ka ? x.a : '................'), rightToLeft: false, bold: ka, color: ka ? 'C00000' : undefined, size: 26, font: 'Arial' })], { indent: { right: 400 }, after: 50, keep: true })));
+    });
+  }
+  if (ESP.length) {
+  qhead(`${mQName(EXAM, 'essay')} / أجب عمّا يلي :`, mDeg(sum(ESP)));
   const line = { bottom: { style: D.BorderStyle.SINGLE, size: 6, color: '000000', space: 1 } };
-  EXAM.essay.forEach((e, n) => {
-    k.push(P([...(EXAM.essay.length > 1 ? [T(`( ${MLET[n] || ARD(n + 1)} ) `, { b: true })] : []), ...runs(e.q, { b: true }), T(`  ( ${mDeg(e.mk)} )`, { size: 20 })], { before: 160, after: 80, keep: true }));
+  ESP.forEach((e, n) => {
+    k.push(P([...(ESP.length > 1 ? [T(`( ${MLET[n] || ARD(n + 1)} ) `, { b: true })] : []), ...runs(e.q, { b: true }), T(`  ( ${mDeg(e.mk)} )`, { size: 20 })], { before: 160, after: 80, keep: true }));
     e.ex.forEach((x) => k.push(P(runs(x, { size: 28 }), { indent: { right: 600 }, after: 60, keep: true })));
     if (ka) e.steps.forEach((st) => k.push(P([...runs(st.t, { red: true, b: true }), T(`  ← ${ARD(st.mk).replace('.', '٫')}`, { red: true, b: true })], { indent: { right: 400 }, after: 40 })));
     else for (let i = 0; i < (e.nl ? 2 : 5); i++) k.push(P('', { after: 160 }));
     if (e.nl) { const im = mNumberLineImg(); k.push(new D.Paragraph({ alignment: CEN, spacing: { before: 80, after: 80 }, children: [new D.ImageRun({ data: im.data, transformation: { width: 470, height: 52 } })] })); }
-    if (n < EXAM.essay.length - 1) k.push(P('', { after: 60, border: line }));
+    if (n < ESP.length - 1) k.push(P('', { after: 60, border: line }));
   });
   }
   { const tch = m.teacher && hasAr(m.teacher) ? m.teacher : '';
@@ -445,7 +462,7 @@ function mathDocx(D, ka) {
 function docxImgRun(D, dataUrl, w, h) { return new D.ImageRun({ data: b64u8(dataUrl), transformation: { width: w, height: h } }); }
 function mathRefDocx(D, T, runs, P, Cc, Tb, R) {
   const f = EXAM; const s = MATH_SPECS[mspecKey(f.meta)]; const chs = s.chapters.filter((c) => f.meta.chs.includes(c.n)); const CEN = D.AlignmentType.CENTER;
-  const all = [...f.mcq.map((x, i) => ({ ...x, no: `س١ - ${ARD(i + 1)}`, a: [T(`${MLET[x.ans]}) `, { size: 18 }), ...runs(x.options[x.ans], { size: 18 })] })), ...(f.mt || []).map((x, i) => ({ ...x, no: `${mQNo(f, 'mt')} - ${ARD(i + 1)}`, a: [T(`${mMatchLet(f, i)}) `, { size: 18 }), ...runs(x.b, { size: 18 })] })), ...f.tf.map((x, i) => ({ ...x, no: `${isPrimF(f) ? 'س٢' : mQNo(f, 'tf')} - ${ARD(i + 1)}`, a: [T(x.ans ? '✓' : '✗', { size: 18 })] })), ...f.essay.map((x, i) => ({ ...x, no: isPrimF(f) ? ({ fill: 'أكمل', calc: x.op === '+' ? 'جمع رأسي' : 'طرح رأسي', word: 'مسألة' }[x.kind] || '') + ' ' + ARD(i + 1) : `${mQNo(f, 'essay')} - ${MLET[i] || ARD(i + 1)}`, a: x.kind === 'calc' || x.kind === 'word' ? [T(ARD(`${x.a} ${x.op === '+' ? '+' : '−'} ${x.b} = ${x.answer}`), { size: 18 })] : runs(String(x.answer ?? '—'), { size: 18 }) }))];
+  const all = [...f.mcq.map((x, i) => ({ ...x, no: `س١ - ${ARD(i + 1)}`, a: [T(`${MLET[x.ans]}) `, { size: 18 }), ...runs(x.options[x.ans], { size: 18 })] })), ...(f.mt || []).map((x, i) => ({ ...x, no: `${mQNo(f, 'mt')} - ${ARD(i + 1)}`, a: [T(`${mMatchLet(f, i)}) `, { size: 18 }), ...runs(x.b, { size: 18 })] })), ...f.tf.map((x, i) => ({ ...x, no: `${isPrimF(f) ? 'س٢' : mQNo(f, 'tf')} - ${ARD(i + 1)}`, a: [T(x.ans ? '✓' : '✗', { size: 18 })] })), ...f.essay.map((x, i) => ({ ...x, no: isPrimF(f) ? ({ fill: 'أكمل', calc: x.op === '+' ? 'جمع رأسي' : 'طرح رأسي', word: 'مسألة' }[x.kind] || '') + ' ' + ARD(i + 1) : `${mQNo(f, x.kind === 'gfill' ? 'gf' : 'essay')} - ${MLET[x.kind === 'gfill' ? i : i - mGfN(f)] || ARD(i + 1)}`, a: x.kind === 'calc' || x.kind === 'word' ? [T(ARD(`${x.a} ${x.op === '+' ? '+' : '−'} ${x.b} = ${x.answer}`), { size: 18 })] : runs(String(x.answer ?? '—'), { size: 18 }) }))];
   const act = {}; all.forEach((it) => { act[it.ch + it.lv] = (act[it.ch + it.lv] || 0) + it.mk; });
   const req = {}; (f.bp && f.bp.cells || []).forEach((x) => { req[x.ch + x.lv] = x.req; });
   const fx = (x) => ARD((x || 0).toFixed(2)).replace('.', '٫'); const per = chs.reduce((a, c) => a + c.periods, 0);
