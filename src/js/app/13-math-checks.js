@@ -127,9 +127,9 @@ function mCheckTrigDouble(it) { // cos θ = v ثم cos(2θ): 2v² − 1 يجب �
 function mCheckTrigStmt(it) { // عبارات تقارن قيماً مثلثية بالدرجات (sin 30° و cos 60°): تُحسب كل عبارة ويجب أن تصح واحدة فقط (أو تخطئ واحدة فقط في «لا»)
   if (it.kind !== 'mcq' || it.og || it.g) return;
   const q = mfix(it.q || ''); const N = (t) => parseFloat(String(t).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('٫', '.'));
-  const TR = /(sin|cos|tan|جا|جتا|ظا)\s*\(?\s*([٠-٩]+(?:٫[٠-٩]+)?)\s*°\s*\)?/g;
-  const ev = (f, d) => { const r = (N(d) * Math.PI) / 180; const k = { sin: 'sin', جا: 'sin', cos: 'cos', جتا: 'cos', tan: 'tan', ظا: 'tan' }[f]; return Math[k](r); };
-  const terms = (s) => [...s.matchAll(TR)].map((m) => ev(m[1], m[2]));
+  const TR = /(sin|cos|tan|جا|جتا|ظا)\s*\(?\s*(?:([٠-٩]+(?:٫[٠-٩]+)?)\s*°|\\frac\{([٠-٩]*)π\}\{([٠-٩]+)\}|([٠-٩]*)π(?:\s*\/\s*([٠-٩]+))?)\s*\)?/g;
+  const ev = (f, d, k1, k2, k3, k4) => { const r = d ? (N(d) * Math.PI) / 180 : k2 ? ((k1 ? N(k1) : 1) * Math.PI) / N(k2) : (k3 ? N(k3) : 1) * Math.PI / (k4 ? N(k4) : 1); const k = { sin: 'sin', جا: 'sin', cos: 'cos', جتا: 'cos', tan: 'tan', ظا: 'tan' }[f]; return Math[k](r); };
+  const terms = (s) => [...s.matchAll(TR)].map((m) => ev(m[1], m[2], m[3], m[4], m[5], m[6]));
   const qt = terms(q); if (qt.length !== 2 || !/(العلاقة|قيمتي|قيمة|تقارن)/.test(q)) return;
   const eq = (a, b) => Math.abs(a - b) < 1e-9; const num = (t) => { const s = mfix(t).replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/, '$1/$2').replace(/[−–]/g, '-').replace(/\s/g, ''); const p = s.split('/'); const a = N(p[0]); return p.length === 2 ? a / N(p[1]) : a; };
   const tv = it.options.map((o0) => {
