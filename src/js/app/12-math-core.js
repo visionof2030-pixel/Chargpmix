@@ -296,7 +296,7 @@ function mLatPre(s0) {
 }
 function mLatPre0(s) {
   return s.replace(/(?<![ء-ي])د(?=\s*[∘◦○°]\s*(?:هـ|[fgh]))/g, 'f').replace(/([fgh])\s*[◦○°]\s*(?=[fgh]|هـ)/g, '$1 ∘ ').replace(/(∘\s*)هـ/g, '$1h')
-    .replace(/(?<![ء-ي\u064B-\u065F])([أبجنك]|هـ)ـ?(?![ء-ي\u064B-\u065F])/g, (m, c, off, str) => { const e = off + m.length; const pv = str.slice(0, off).replace(/\s+$/, '').slice(-1); const nx = str.slice(e).replace(/^\s+/, '')[0] || ''; const adj = off > 0 && /[٠-٩]/.test(str[off - 1]); const alone = /^\s*(?:[أبجنك]|هـ)ـ?\s*$/.test(str); const aft = /(?:^|\s)(?:عند|حيث)\s*$/.test(str.slice(0, off)) && !/[ء-ي]/.test(str[e] || ''); return alone || aft || adj || /[([{،,^×·*+−\-=\/<>≠≤≥∘]/.test(pv) || /[)\]}،,^×·*+−\-=\/<>≠≤≥²]/.test(nx) ? ({ 'أ': 'a', 'ب': 'b', 'ج': 'c', 'ن': 'n', 'ك': 'k', 'هـ': 'h' })[c] : m; });
+    .replace(/(?<![ء-ي\u064B-\u065F])((?:[أبجنك]|هـ)ـ?(?:(?:[أبجنك]|هـ)ـ?)*)(?![ء-ي\u064B-\u065F])/g, (m, c, off, str) => { const e = off + m.length; const pv = str.slice(0, off).replace(/\s+$/, '').slice(-1); const nx = str.slice(e).replace(/^\s+/, '')[0] || ''; const adj = off > 0 && /[٠-٩]/.test(str[off - 1]); const alone = /^\s*(?:(?:[أبجنك]|هـ)ـ?)+\s*$/.test(str); const aft = /(?:^|\s)(?:عند|حيث)\s*$/.test(str.slice(0, off)) && !/[ء-ي]/.test(str[e] || ''); return alone || aft || adj || /[([{،,^×·*+−\-=\/<>≠≤≥∘]/.test(pv) || /[)\]}،,^×·*+−\-=\/<>≠≤≥²]/.test(nx) ? c.replace(/(هـ|[أبجنك])ـ?/g, (x, l) => ({ 'أ': 'a', 'ب': 'b', 'ج': 'c', 'ن': 'n', 'ك': 'k', 'هـ': 'h' })[l]) : m; });
 }
 // كل مقطع رياضي لاتيني (f(x) = 3x + 2، (1, 2)، lim…، −7/25) يُعزل في كتلة LTR واحدة داخل السطر العربي: لا تنقلب أقواسه ولا إشاراته ولا ترتيب أجزائه
 function mLatWrap(h) {
@@ -344,7 +344,7 @@ function mHTML0(s) {
   h = h.replace(/\b(log|ln)_\{?([٠-٩a-zA-Zر-ي]+)\}?/g, '$1<sub class="sb">$2</sub>'); // لوغاريتم بأساس: log₅ لا log_٥
   const ngIn = (x) => x.replace(/^-([٠-٩٫]+|[س-يa-zA-Z])$/, '<b class="ngi">$1<i class="sg">-</i></b>');
   h = h.replace(/√\s*(?:\{((?:[^{}]|\{[^{}]*\})*)\}|\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)|([٠-٩٫a-zA-Zء-ي]+))/g, (_, a, b, c) => `<span class="rt"><span>${a ?? b ?? c}</span><i class="rk">√</i></span>`);
-  for (let i = 0; i < 3; i++) h = h.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, a, b) => `<span class="fr"><span>${ngIn(a)}</span><span>${ngIn(b)}</span></span>`);
+  for (let i = 0; i < 3; i++) h = h.replace(/\\frac\{((?:[^{}]|\{[^{}]*\})*)\}\{((?:[^{}]|\{[^{}]*\})*)\}/g, (_, a, b) => `<span class="fr"><span>${ngIn(a)}</span><span>${ngIn(b)}</span></span>`);
   // العدد الكسري (٣ ٥/٦): العدد الصحيح على يسار الكسر كما في الكتاب، ويُعزل في فقاعة LTR حتى لا تقلبه خوارزمية الاتجاه في الصفحة العربية
   h = h.replace(/(^|[\s(=،{[|×÷+;:]|&lt;|&gt;|≤|≥)(-?)([٠-٩]+)[ \u00a0]*(<span class="fr"><span>[٠-٩]+<\/span><span>[٠-٩]+<\/span><\/span>)/g, (_, pre, sg, w, fr) => { const m = `<span class="mixn"><span class="mw">${w}</span>${fr}</span>`; return pre + (sg ? `<span class="ng ngf"><span class="nb">${m}</span><i class="sg">-</i></span>` : m); });
   h = h.replace(/(^|[\s(=،{[|×÷+;:]|&lt;|&gt;|≤|≥)[-−](<span class="rt">.*?<i class="rk">√<\/i><\/span>)/g, '$1<span class="ng"><span class="nb">$2</span><i class="sg">-</i></span>');

@@ -206,6 +206,7 @@ function gSVG(g, opt = {}) {
     flush(); return out;
   };
   const dot = (x, y, col, open) => `<circle cx="${X(x)}" cy="${Y(y)}" r="4" fill="${open ? '#fff' : col}" stroke="${col}" stroke-width="1.8"/>`;
+  const lbl = [];
   g.items.forEach((it, i) => {
     const col = it.col != null ? GCOL[it.col % GCOL.length] : GCOL[i % GCOL.length];
     if (it.k === 'line') s += curve((x) => it.m * x + it.b, col);
@@ -228,7 +229,15 @@ function gSVG(g, opt = {}) {
       const ex = px + t * vx; const ey = py + t * vy;
       s += `<line x1="${X(px)}" y1="${Y(py)}" x2="${X(ex)}" y2="${Y(ey)}" stroke="${col}" stroke-width="2.2"/>${ah(X(px), Y(py), X(ex), Y(ey), col)}${dot(px, py, col, it.open)}`;
     } else if (it.k === 'seg') s += `<line x1="${X(it.p[0])}" y1="${Y(it.p[1])}" x2="${X(it.q[0])}" y2="${Y(it.q[1])}" stroke="${col}" stroke-width="2.2"/>${dot(it.p[0], it.p[1], col, it.op)}${dot(it.q[0], it.q[1], col, it.oq)}`;
-    else if (it.k === 'pts') it.p.forEach((p) => { s += dot(p[0], p[1], col, false); if (it.lab) { const lx = X(p[0]) > W * 0.62 ? -6 : 6; s += `<text x="${X(p[0]) + lx}" y="${Y(p[1]) - 6}" font-size="10.5" font-weight="bold" font-family="Arial" text-anchor="${lx < 0 ? 'end' : 'start'}" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke" style="direction:ltr;unicode-bidi:isolate">(${p[0] < 0 ? '\u2212' + (-p[0]) : p[0]} , ${p[1] < 0 ? '\u2212' + (-p[1]) : p[1]})</text>`; } });
+    else if (it.k === 'pts') it.p.forEach((p) => {
+      s += dot(p[0], p[1], col, false);
+      if (!it.lab) return;
+      const nf = (v) => (v < 0 ? '\u2212' + (-v) : v); const txt = `(${nf(p[0])} , ${nf(p[1])})`; const w = txt.length * 5.6 + 4; const px = X(p[0]); const py = Y(p[1]);
+      const spots = [[1, -6], [1, 14], [-1, -6], [-1, 14]]; if (px > W * 0.62) spots.sort((a, b) => b[0] - a[0]);
+      let pick = spots[0]; for (const sp of spots) { const x0b = sp[0] > 0 ? px + 6 : px - 6 - w; const box = [x0b, x0b + w, py + sp[1] - 10, py + sp[1] + 2]; if (!lbl.some((q) => box[0] < q[1] && box[1] > q[0] && box[2] < q[3] && box[3] > q[2])) { pick = sp; break; } }
+      const x0b = pick[0] > 0 ? px + 6 : px - 6 - w; lbl.push([x0b, x0b + w, py + pick[1] - 10, py + pick[1] + 2]);
+      s += `<text x="${px + pick[0] * 6}" y="${py + pick[1]}" font-size="10.5" font-weight="bold" font-family="Arial" text-anchor="${pick[0] < 0 ? 'end' : 'start'}" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke" style="direction:ltr;unicode-bidi:isolate">${txt}</text>`;
+    });
     else if (it.k === 'exp') s += curve((x) => it.a * Math.pow(it.base, x - (it.h || 0)) + (it.v || 0), col);
     else if (it.k === 'log') s += curve((x) => (x <= (it.h || 0) ? NaN : (it.a || 1) * Math.log(x - (it.h || 0)) / Math.log(it.base) + (it.v || 0)), col);
     else if (it.k === 'hline') s += `<line x1="4" y1="${Y(it.y)}" x2="${W - 4}" y2="${Y(it.y)}" stroke="${col}" stroke-width="1.6" stroke-dasharray="6 4"/>`;

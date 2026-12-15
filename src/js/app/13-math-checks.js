@@ -113,7 +113,19 @@ function mCheckLogEq(it) { // معادلة لوغاريتمية «log_b(…) ± 
   const hits = vals.map((x, j) => (Math.abs(lhs(x) - k) < 1e-6 ? j : -1)).filter((j) => j >= 0);
   if (hits.length === 1) { it.ans = hits[0]; it.gok = true; it.warn = false; it.why = ''; } else { it.warn = true; it.why = hits.length ? 'أكثر من خيار يحقق المعادلة اللوغاريتمية' : 'لا يوجد خيار يحقق المعادلة اللوغاريتمية'; it.nocorrect = true; }
 }
+function mCheckTrigDouble(it) { // cos θ = v ثم cos(2θ): 2v² − 1 يجب أن يكون بين الخيارات
+  if (it.kind !== 'mcq' || it.og || it.g) return;
+  const q = mfix(it.q || ''); const m = q.match(/(?:cos|جتا)\s*θ\s*=\s*(-?[٠-٩]+(?:٫[٠-٩]+)?(?:\s*\/\s*[٠-٩]+)?|\\frac\{(-?[٠-٩]+)\}\{([٠-٩]+)\})/); if (!m || !/(?:cos|جتا)\s*\(?\s*٢\s*θ/.test(q)) return;
+  const num = (t) => parseFloat(String(t).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('٫', '.'));
+  const v = m[2] ? num(m[2]) / num(m[3]) : /\//.test(m[1]) ? num(m[1].split('/')[0]) / num(m[1].split('/')[1]) : num(m[1]); if (!Number.isFinite(v) || Math.abs(v) > 1) return;
+  const want = 2 * v * v - 1;
+  const val = (o) => { const s0 = mfix(o).replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/, '$1/$2').replace(/[−–]/g, '-').replace(/\s/g, ''); const p = s0.split('/'); const a = num(p[0]); return p.length === 2 ? a / num(p[1]) : a; };
+  const vals = it.options.map(val); if (!vals.every(Number.isFinite)) return;
+  const hits = vals.map((x, j) => (Math.abs(x - want) < 1e-6 ? j : -1)).filter((j) => j >= 0);
+  if (hits.length === 1) { it.ans = hits[0]; it.gok = true; it.warn = false; it.why = ''; } else { it.warn = true; it.nocorrect = true; it.why = hits.length ? 'أكثر من خيار يساوي cos 2θ' : 'لا يوجد خيار يساوي cos 2θ = ' + (+want.toFixed(4)); }
+}
 function mCompute(it) {
+  mCheckTrigDouble(it);
   mCheckIneq(it);
   mCheckLogIneq(it);
   mCheckLogEq(it);

@@ -1385,7 +1385,7 @@ html,body{background:#fff}
       <p class="th">شكرًا لثقتكم وصبركم وتفهّمكم.</p>
       <button type="button" id="maintRetry">إعادة المحاولة</button>
     </section></main>
-    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.4</span></footer>
+    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.5</span></footer>
   </div>
   <div id="gate" class="card gate">جارٍ التحقق من تسجيل الدخول…</div>
   <div id="auth" class="card auth" hidden>
@@ -1631,7 +1631,7 @@ html,body{background:#fff}
       <div class="cta"><div class="cta-in">
         <button class="btn go" id="genBtn">إعداد الاختبار</button>
         <button class="btn sec" id="backEdit" hidden style="justify-content:center"><i class="fas fa-pen-to-square"></i> متابعة تحرير الاختبار الحالي</button>
-        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6">التحديث رقم 1.2.4</div>
+        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6">التحديث رقم 1.2.5</div>
       </div></div>
       <div class="prog" id="prog"></div>
     </section>
@@ -8082,7 +8082,7 @@ function mLatPre(s0) {
 }
 function mLatPre0(s) {
   return s.replace(/(?<![ء-ي])د(?=\s*[∘◦○°]\s*(?:هـ|[fgh]))/g, 'f').replace(/([fgh])\s*[◦○°]\s*(?=[fgh]|هـ)/g, '$1 ∘ ').replace(/(∘\s*)هـ/g, '$1h')
-    .replace(/(?<![ء-ي\u064B-\u065F])([أبجنك]|هـ)ـ?(?![ء-ي\u064B-\u065F])/g, (m, c, off, str) => { const e = off + m.length; const pv = str.slice(0, off).replace(/\s+$/, '').slice(-1); const nx = str.slice(e).replace(/^\s+/, '')[0] || ''; const adj = off > 0 && /[٠-٩]/.test(str[off - 1]); const alone = /^\s*(?:[أبجنك]|هـ)ـ?\s*$/.test(str); const aft = /(?:^|\s)(?:عند|حيث)\s*$/.test(str.slice(0, off)) && !/[ء-ي]/.test(str[e] || ''); return alone || aft || adj || /[([{،,^×·*+−\-=\/<>≠≤≥∘]/.test(pv) || /[)\]}،,^×·*+−\-=\/<>≠≤≥²]/.test(nx) ? ({ 'أ': 'a', 'ب': 'b', 'ج': 'c', 'ن': 'n', 'ك': 'k', 'هـ': 'h' })[c] : m; });
+    .replace(/(?<![ء-ي\u064B-\u065F])((?:[أبجنك]|هـ)ـ?(?:(?:[أبجنك]|هـ)ـ?)*)(?![ء-ي\u064B-\u065F])/g, (m, c, off, str) => { const e = off + m.length; const pv = str.slice(0, off).replace(/\s+$/, '').slice(-1); const nx = str.slice(e).replace(/^\s+/, '')[0] || ''; const adj = off > 0 && /[٠-٩]/.test(str[off - 1]); const alone = /^\s*(?:(?:[أبجنك]|هـ)ـ?)+\s*$/.test(str); const aft = /(?:^|\s)(?:عند|حيث)\s*$/.test(str.slice(0, off)) && !/[ء-ي]/.test(str[e] || ''); return alone || aft || adj || /[([{،,^×·*+−\-=\/<>≠≤≥∘]/.test(pv) || /[)\]}،,^×·*+−\-=\/<>≠≤≥²]/.test(nx) ? c.replace(/(هـ|[أبجنك])ـ?/g, (x, l) => ({ 'أ': 'a', 'ب': 'b', 'ج': 'c', 'ن': 'n', 'ك': 'k', 'هـ': 'h' })[l]) : m; });
 }
 // كل مقطع رياضي لاتيني (f(x) = 3x + 2، (1, 2)، lim…، −7/25) يُعزل في كتلة LTR واحدة داخل السطر العربي: لا تنقلب أقواسه ولا إشاراته ولا ترتيب أجزائه
 function mLatWrap(h) {
@@ -8130,7 +8130,7 @@ function mHTML0(s) {
   h = h.replace(/\b(log|ln)_\{?([٠-٩a-zA-Zر-ي]+)\}?/g, '$1<sub class="sb">$2</sub>'); // لوغاريتم بأساس: log₅ لا log_٥
   const ngIn = (x) => x.replace(/^-([٠-٩٫]+|[س-يa-zA-Z])$/, '<b class="ngi">$1<i class="sg">-</i></b>');
   h = h.replace(/√\s*(?:\{((?:[^{}]|\{[^{}]*\})*)\}|\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)|([٠-٩٫a-zA-Zء-ي]+))/g, (_, a, b, c) => `<span class="rt"><span>${a ?? b ?? c}</span><i class="rk">√</i></span>`);
-  for (let i = 0; i < 3; i++) h = h.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, a, b) => `<span class="fr"><span>${ngIn(a)}</span><span>${ngIn(b)}</span></span>`);
+  for (let i = 0; i < 3; i++) h = h.replace(/\\frac\{((?:[^{}]|\{[^{}]*\})*)\}\{((?:[^{}]|\{[^{}]*\})*)\}/g, (_, a, b) => `<span class="fr"><span>${ngIn(a)}</span><span>${ngIn(b)}</span></span>`);
   // العدد الكسري (٣ ٥/٦): العدد الصحيح على يسار الكسر كما في الكتاب، ويُعزل في فقاعة LTR حتى لا تقلبه خوارزمية الاتجاه في الصفحة العربية
   h = h.replace(/(^|[\s(=،{[|×÷+;:]|&lt;|&gt;|≤|≥)(-?)([٠-٩]+)[ \u00a0]*(<span class="fr"><span>[٠-٩]+<\/span><span>[٠-٩]+<\/span><\/span>)/g, (_, pre, sg, w, fr) => { const m = `<span class="mixn"><span class="mw">${w}</span>${fr}</span>`; return pre + (sg ? `<span class="ng ngf"><span class="nb">${m}</span><i class="sg">-</i></span>` : m); });
   h = h.replace(/(^|[\s(=،{[|×÷+;:]|&lt;|&gt;|≤|≥)[-−](<span class="rt">.*?<i class="rk">√<\/i><\/span>)/g, '$1<span class="ng"><span class="nb">$2</span><i class="sg">-</i></span>');
@@ -8353,7 +8353,19 @@ function mCheckLogEq(it) { // معادلة لوغاريتمية «log_b(…) ± 
   const hits = vals.map((x, j) => (Math.abs(lhs(x) - k) < 1e-6 ? j : -1)).filter((j) => j >= 0);
   if (hits.length === 1) { it.ans = hits[0]; it.gok = true; it.warn = false; it.why = ''; } else { it.warn = true; it.why = hits.length ? 'أكثر من خيار يحقق المعادلة اللوغاريتمية' : 'لا يوجد خيار يحقق المعادلة اللوغاريتمية'; it.nocorrect = true; }
 }
+function mCheckTrigDouble(it) { // cos θ = v ثم cos(2θ): 2v² − 1 يجب أن يكون بين الخيارات
+  if (it.kind !== 'mcq' || it.og || it.g) return;
+  const q = mfix(it.q || ''); const m = q.match(/(?:cos|جتا)\s*θ\s*=\s*(-?[٠-٩]+(?:٫[٠-٩]+)?(?:\s*\/\s*[٠-٩]+)?|\\frac\{(-?[٠-٩]+)\}\{([٠-٩]+)\})/); if (!m || !/(?:cos|جتا)\s*\(?\s*٢\s*θ/.test(q)) return;
+  const num = (t) => parseFloat(String(t).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('٫', '.'));
+  const v = m[2] ? num(m[2]) / num(m[3]) : /\//.test(m[1]) ? num(m[1].split('/')[0]) / num(m[1].split('/')[1]) : num(m[1]); if (!Number.isFinite(v) || Math.abs(v) > 1) return;
+  const want = 2 * v * v - 1;
+  const val = (o) => { const s0 = mfix(o).replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/, '$1/$2').replace(/[−–]/g, '-').replace(/\s/g, ''); const p = s0.split('/'); const a = num(p[0]); return p.length === 2 ? a / num(p[1]) : a; };
+  const vals = it.options.map(val); if (!vals.every(Number.isFinite)) return;
+  const hits = vals.map((x, j) => (Math.abs(x - want) < 1e-6 ? j : -1)).filter((j) => j >= 0);
+  if (hits.length === 1) { it.ans = hits[0]; it.gok = true; it.warn = false; it.why = ''; } else { it.warn = true; it.nocorrect = true; it.why = hits.length ? 'أكثر من خيار يساوي cos 2θ' : 'لا يوجد خيار يساوي cos 2θ = ' + (+want.toFixed(4)); }
+}
 function mCompute(it) {
+  mCheckTrigDouble(it);
   mCheckIneq(it);
   mCheckLogIneq(it);
   mCheckLogEq(it);
@@ -9284,6 +9296,7 @@ function gSVG(g, opt = {}) {
     flush(); return out;
   };
   const dot = (x, y, col, open) => `<circle cx="${X(x)}" cy="${Y(y)}" r="4" fill="${open ? '#fff' : col}" stroke="${col}" stroke-width="1.8"/>`;
+  const lbl = [];
   g.items.forEach((it, i) => {
     const col = it.col != null ? GCOL[it.col % GCOL.length] : GCOL[i % GCOL.length];
     if (it.k === 'line') s += curve((x) => it.m * x + it.b, col);
@@ -9306,7 +9319,15 @@ function gSVG(g, opt = {}) {
       const ex = px + t * vx; const ey = py + t * vy;
       s += `<line x1="${X(px)}" y1="${Y(py)}" x2="${X(ex)}" y2="${Y(ey)}" stroke="${col}" stroke-width="2.2"/>${ah(X(px), Y(py), X(ex), Y(ey), col)}${dot(px, py, col, it.open)}`;
     } else if (it.k === 'seg') s += `<line x1="${X(it.p[0])}" y1="${Y(it.p[1])}" x2="${X(it.q[0])}" y2="${Y(it.q[1])}" stroke="${col}" stroke-width="2.2"/>${dot(it.p[0], it.p[1], col, it.op)}${dot(it.q[0], it.q[1], col, it.oq)}`;
-    else if (it.k === 'pts') it.p.forEach((p) => { s += dot(p[0], p[1], col, false); if (it.lab) { const lx = X(p[0]) > W * 0.62 ? -6 : 6; s += `<text x="${X(p[0]) + lx}" y="${Y(p[1]) - 6}" font-size="10.5" font-weight="bold" font-family="Arial" text-anchor="${lx < 0 ? 'end' : 'start'}" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke" style="direction:ltr;unicode-bidi:isolate">(${p[0] < 0 ? '\u2212' + (-p[0]) : p[0]} , ${p[1] < 0 ? '\u2212' + (-p[1]) : p[1]})</text>`; } });
+    else if (it.k === 'pts') it.p.forEach((p) => {
+      s += dot(p[0], p[1], col, false);
+      if (!it.lab) return;
+      const nf = (v) => (v < 0 ? '\u2212' + (-v) : v); const txt = `(${nf(p[0])} , ${nf(p[1])})`; const w = txt.length * 5.6 + 4; const px = X(p[0]); const py = Y(p[1]);
+      const spots = [[1, -6], [1, 14], [-1, -6], [-1, 14]]; if (px > W * 0.62) spots.sort((a, b) => b[0] - a[0]);
+      let pick = spots[0]; for (const sp of spots) { const x0b = sp[0] > 0 ? px + 6 : px - 6 - w; const box = [x0b, x0b + w, py + sp[1] - 10, py + sp[1] + 2]; if (!lbl.some((q) => box[0] < q[1] && box[1] > q[0] && box[2] < q[3] && box[3] > q[2])) { pick = sp; break; } }
+      const x0b = pick[0] > 0 ? px + 6 : px - 6 - w; lbl.push([x0b, x0b + w, py + pick[1] - 10, py + pick[1] + 2]);
+      s += `<text x="${px + pick[0] * 6}" y="${py + pick[1]}" font-size="10.5" font-weight="bold" font-family="Arial" text-anchor="${pick[0] < 0 ? 'end' : 'start'}" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke" style="direction:ltr;unicode-bidi:isolate">${txt}</text>`;
+    });
     else if (it.k === 'exp') s += curve((x) => it.a * Math.pow(it.base, x - (it.h || 0)) + (it.v || 0), col);
     else if (it.k === 'log') s += curve((x) => (x <= (it.h || 0) ? NaN : (it.a || 1) * Math.log(x - (it.h || 0)) / Math.log(it.base) + (it.v || 0)), col);
     else if (it.k === 'hline') s += `<line x1="4" y1="${Y(it.y)}" x2="${W - 4}" y2="${Y(it.y)}" stroke="${col}" stroke-width="1.6" stroke-dasharray="6 4"/>`;
