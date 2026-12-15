@@ -18,6 +18,7 @@ def expand(text, stack=()):
 
 def main():
     html = expand((SRC / 'template.html').read_text(encoding='utf-8'))
+    html = html.replace('{{UPDATE_NO}}', (SRC / 'UPDATE_NO').read_text().strip())  # رقم التحديث: عدّل src/UPDATE_NO فقط
     if '--check' in sys.argv:
         same = OUT.read_text(encoding='utf-8') == html
         print('مطابق' if same else 'غير مطابق'); sys.exit(0 if same else 1)
