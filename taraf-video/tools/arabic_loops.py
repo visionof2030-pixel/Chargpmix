@@ -2,7 +2,9 @@ import subprocess, os, sys
 A="public/arabic/anim"
 # scene -> (clips, seconds needed)
 NEED={2:(["c02"],9.1),3:(["c03"],8.1),5:(["c05"],6.9),8:(["c08"],7.2),9:(["c09","c09b"],15.4),10:(["c10","c10b"],12.5)}
+ONLY=[int(x) for x in sys.argv[1:]]
 for n,(clips,need) in NEED.items():
+    if ONLY and n not in ONLY: continue
     if not all(os.path.exists(f"{A}/{c}.mp4") for c in clips): print("skip",n); continue
     with open("/tmp/cc.txt","w") as f:
         for c in clips: f.write(f"file '{os.path.abspath(A)}/{c}.mp4'\n")
