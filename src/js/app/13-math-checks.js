@@ -124,7 +124,29 @@ function mCheckTrigDouble(it) { // cos θ = v ثم cos(2θ): 2v² − 1 يجب �
   const hits = vals.map((x, j) => (Math.abs(x - want) < 1e-6 ? j : -1)).filter((j) => j >= 0);
   if (hits.length === 1) { it.ans = hits[0]; it.gok = true; it.warn = false; it.why = ''; } else { it.warn = true; it.nocorrect = true; it.why = hits.length ? 'أكثر من خيار يساوي cos 2θ' : 'لا يوجد خيار يساوي cos 2θ = ' + (+want.toFixed(4)); }
 }
+function mCheckTrigStmt(it) { // عبارات تقارن قيماً مثلثية بالدرجات (sin 30° و cos 60°): تُحسب كل عبارة ويجب أن تصح واحدة فقط (أو تخطئ واحدة فقط في «لا»)
+  if (it.kind !== 'mcq' || it.og || it.g) return;
+  const q = mfix(it.q || ''); const N = (t) => parseFloat(String(t).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('٫', '.'));
+  const TR = /(sin|cos|tan|جا|جتا|ظا)\s*\(?\s*([٠-٩]+(?:٫[٠-٩]+)?)\s*°\s*\)?/g;
+  const ev = (f, d) => { const r = (N(d) * Math.PI) / 180; const k = { sin: 'sin', جا: 'sin', cos: 'cos', جتا: 'cos', tan: 'tan', ظا: 'tan' }[f]; return Math[k](r); };
+  const terms = (s) => [...s.matchAll(TR)].map((m) => ev(m[1], m[2]));
+  const qt = terms(q); if (qt.length !== 2 || !/(العلاقة|قيمتي|قيمة|تقارن)/.test(q)) return;
+  const eq = (a, b) => Math.abs(a - b) < 1e-9; const num = (t) => { const s = mfix(t).replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/, '$1/$2').replace(/[−–]/g, '-').replace(/\s/g, ''); const p = s.split('/'); const a = N(p[0]); return p.length === 2 ? a / N(p[1]) : a; };
+  const tv = it.options.map((o0) => {
+    const o = mfix(o0); const ts = terms(o);
+    const rel = o.match(/(تساوي|يساوي|أكبر من|أصغر من|أقل من)/);
+    if (ts.length === 2 && rel) return rel[1] === 'تساوي' || rel[1] === 'يساوي' ? eq(ts[0], ts[1]) : rel[1] === 'أكبر من' ? ts[0] > ts[1] + 1e-9 : ts[0] < ts[1] - 1e-9;
+    const op = o.match(/(مجموعهما|حاصل جمعهما|حاصل ضربهما|ضربهما|الفرق بينهما)[^٠-٩\-−]*(?:يساوي|=)\s*(-?[−]?[٠-٩٫]+(?:\s*\/\s*[٠-٩]+)?|\\frac\{[^{}]*\}\{[^{}]*\})/);
+    if (op) { const v = num(op[2]); const w = /جمع|مجموع/.test(op[1]) ? qt[0] + qt[1] : /ضرب/.test(op[1]) ? qt[0] * qt[1] : Math.abs(qt[0] - qt[1]); return Number.isFinite(v) ? eq(v, w) : null; }
+    if (/(غير موجودة|غير معرفة)/.test(o)) return false;
+    return null;
+  });
+  if (tv.some((x) => x === null)) return;
+  const neg = /(لا\s+(?:تصف|تمثل|تعبر)|ليس|غير صحيح|خاطئة)/.test(q); const hits = tv.map((x, j) => (x !== neg ? j : -1)).filter((j) => j >= 0);
+  if (hits.length === 1) { it.ans = hits[0]; it.gok = true; it.warn = false; it.why = ''; } else { it.warn = true; it.nocorrect = true; it.why = hits.length ? 'أكثر من خيار صحيح في المقارنة المثلثية (' + hits.length + ')' : 'لا يوجد خيار صحيح في المقارنة المثلثية'; }
+}
 function mCompute(it) {
+  mCheckTrigStmt(it);
   mCheckTrigDouble(it);
   mCheckIneq(it);
   mCheckLogIneq(it);
