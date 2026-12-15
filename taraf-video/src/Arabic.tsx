@@ -93,25 +93,21 @@ const FloatLetters: React.FC<{ from: number; to: number; mode: "sky" | "ribbon";
         const t = (f - a) / A_FPS;
         let x: number, y: number, rot: number, size: number;
         if (mode === "sky") {
-          // 28 letters on two arcs above/around the girl (girl at left-center, so arcs favour the upper area)
-          const ring = i % 2;
-          const k = Math.floor(i / 2);
-          const ang = Math.PI * (0.08 + 0.84 * (k / 13)) + Math.sin(t * 0.6 + i) * 0.03;
-          const rx = wide ? 0.46 : 0.46, ry = wide ? 0.36 + ring * 0.12 : 0.2 + ring * 0.07;
-          const cx = wide ? 0.5 : 0.5, cy = wide ? 0.62 : 0.42;
-          x = (cx - Math.cos(ang) * rx) * width;
-          y = (cy - Math.sin(ang) * ry * (1 + ring * 0.2)) * height + Math.sin(t * 1.1 + i * 1.7) * 12;
-          rot = Math.sin(t * 0.8 + i) * 14;
-          size = (wide ? 92 : 80) * (0.85 + 0.3 * ((i * 37) % 10) / 10);
+          // two flowing rows to the right of / above the girl (she stands left-center)
+          const row = i % 3, k = Math.floor(i / 3);
+          const ph = k / 9;
+          x = (wide ? 0.38 + 0.58 * ph : 0.1 + 0.8 * ph) * width + Math.sin(t * 0.7 + i) * 10;
+          const base = wide ? 0.11 + row * 0.15 : 0.18 + row * 0.07;
+          y = (base + 0.05 * Math.sin(ph * 6.3 + t * 0.9 + row * 2)) * height + Math.sin(t * 1.1 + i * 1.7) * 10;
+          rot = Math.sin(t * 0.8 + i) * 12;
+          size = (wide ? 92 : 78) * (0.85 + 0.3 * ((i * 37) % 10) / 10);
         } else {
-          // letters travelling along an infinity-shaped glowing ribbon
-          const u = ((t * 0.045 + i / LETTERS.length) % 1) * Math.PI * 2;
-          const cx = 0.5, cy = wide ? 0.4 : 0.34;
-          const denom = 1 + Math.sin(u) * Math.sin(u);
-          x = (cx + (0.42 * Math.cos(u)) / denom) * width;
-          y = (cy + (0.3 * Math.sin(u) * Math.cos(u)) / denom) * height;
-          rot = Math.cos(u) * 18;
-          size = (wide ? 78 : 66) * (0.8 + 0.35 * Math.abs(Math.sin(u + 0.5)));
+          // letters drifting in a figure-eight on the right side, clear of the girl's face
+          const u = ((t * 0.05 + i / LETTERS.length) % 1) * Math.PI * 2;
+          x = ((wide ? 0.7 : 0.62) + (wide ? 0.25 : 0.3) * Math.cos(u)) * width;
+          y = ((wide ? 0.38 : 0.3) + (wide ? 0.26 : 0.12) * Math.sin(2 * u)) * height;
+          rot = Math.cos(u) * 16;
+          size = (wide ? 80 : 66) * (0.8 + 0.3 * Math.abs(Math.sin(u + 0.5)));
         }
         const tw = 0.75 + 0.25 * Math.sin(t * 2 + i);
         const appear = ip(f, [a + i * 3, a + i * 3 + 18], [0, 1], (x2) => x2);
