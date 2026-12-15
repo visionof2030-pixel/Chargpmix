@@ -1,0 +1,190 @@
+import React from "react";
+import { AbsoluteFill, Audio, Easing, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import "@fontsource/tajawal/arabic-700.css";
+import "@fontsource/tajawal/arabic-800.css";
+import "@fontsource/reem-kufi/arabic-700.css";
+import "@fontsource/amiri/arabic-400.css";
+import "@fontsource/amiri/arabic-700.css";
+import TL from "./arabic_timeline.json";
+
+export const A_FPS = 30;
+export const A_TOTAL = Math.round(TL.total * A_FPS);
+const s = (x: number) => Math.round(x * A_FPS);
+const TAJ = "Tajawal, sans-serif";
+const KUFI = "'Reem Kufi', sans-serif";
+const AMIRI = "Amiri, serif";
+const GOLD = "#f6d27a";
+const NAVY = "#0f1f4d";
+
+const ip = (f: number, i: number[], o: number[], e: ((t: number) => number) | undefined = Easing.inOut(Easing.cubic)) =>
+  interpolate(f, i, o, { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: e });
+
+type Orient = "wide" | "tall";
+
+const SCENE_END = (i: number) => (i < 9 ? TL.scenes[i + 1] : TL.endAt + 0.6);
+const FADE = 0.6;
+
+// slow Ken Burns variants per scene
+const KB = [
+  { z0: 1.0, z1: 1.14, x0: 0, x1: -2, y0: 0, y1: -2 },
+  { z0: 1.12, z1: 1.0, x0: 2, x1: -1, y0: 0, y1: 0 },
+  { z0: 1.0, z1: 1.12, x0: -2, x1: 2, y0: 0, y1: -1 },
+  { z0: 1.05, z1: 1.2, x0: 0, x1: 0, y0: 1, y1: -1 },
+  { z0: 1.12, z1: 1.0, x0: -2, x1: 1, y0: 1, y1: 0 },
+  { z0: 1.0, z1: 1.14, x0: 0, x1: 0, y0: 0, y1: -2 },
+  { z0: 1.06, z1: 1.14, x0: 0, x1: 0, y0: 0, y1: 0 },
+  { z0: 1.0, z1: 1.12, x0: 2, x1: -2, y0: 0, y1: 0 },
+  { z0: 1.12, z1: 1.0, x0: 2, x1: -1, y0: 0, y1: 0 },
+  { z0: 1.12, z1: 1.0, x0: 0, x1: 0, y0: 0, y1: 0 },
+];
+
+const SceneImg: React.FC<{ i: number; o: Orient }> = ({ i, o }) => {
+  const f = useCurrentFrame();
+  const a = s(TL.scenes[i]);
+  const b = s(SCENE_END(i));
+  const k = KB[i];
+  const p = ip(f, [a, b], [0, 1], (t) => t);
+  const z = k.z0 + (k.z1 - k.z0) * p;
+  const x = k.x0 + (k.x1 - k.x0) * p;
+  const y = k.y0 + (k.y1 - k.y0) * p;
+  const fadeIn = i === 0 ? 1 : ip(f, [a - s(FADE), a], [0, 1], (t) => t);
+  const fadeOut = i === 9 ? 1 : ip(f, [b - s(FADE), b], [1, 0], (t) => t);
+  const op = Math.min(fadeIn, fadeOut);
+  const src = o === "wide" ? `arabic/wide/w${String(i + 1).padStart(2, "0")}.png` : `arabic/tall/a${String(i + 1).padStart(2, "0")}.png`;
+  return (
+    <AbsoluteFill style={{ opacity: op, overflow: "hidden" }}>
+      <Img src={staticFile(src)} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `translate(${x}%, ${y}%) scale(${z})` }} />
+    </AbsoluteFill>
+  );
+};
+
+const Dust: React.FC = () => {
+  const f = useCurrentFrame();
+  const { width, height } = useVideoConfig();
+  const items = Array.from({ length: 34 }, (_, i) => {
+    const sx = ((i * 7919) % 1000) / 1000;
+    const sp = 0.25 + (((i * 104729) % 100) / 100) * 0.6;
+    const sz = 3 + ((i * 31) % 6);
+    const ph = ((i * 53) % 100) / 100;
+    const yy = (((1 - ((f / 30) * sp * 0.06 + ph) % 1) % 1) + 1) % 1;
+    const xx = sx + Math.sin(f / 40 + i) * 0.015;
+    const tw = 0.35 + 0.45 * Math.abs(Math.sin(f / 18 + i));
+    return <div key={i} style={{ position: "absolute", left: xx * width, top: yy * height, width: sz, height: sz, borderRadius: "50%", background: GOLD, opacity: tw, boxShadow: `0 0 ${sz * 3}px ${GOLD}` }} />;
+  });
+  return <AbsoluteFill style={{ pointerEvents: "none" }}>{items}</AbsoluteFill>;
+};
+
+const Captions: React.FC<{ o: Orient }> = ({ o }) => {
+  const f = useCurrentFrame();
+  const idx = TL.caps.findIndex((c) => f >= s(c.a) && f <= s(c.b));
+  if (idx < 0) return null;
+  const cur = TL.caps[idx];
+  const a = s(cur.a), b = s(cur.b);
+  const op = Math.min(ip(f, [a, a + 6], [0, 1], Easing.out(Easing.cubic)), ip(f, [b - 5, b], [1, 0], (t) => t));
+  const wide = o === "wide";
+  return (
+    <div style={{ position: "absolute", left: wide ? 160 : 40, right: wide ? 160 : 40, ...(wide ? { bottom: 60 } : { top: 1420 }), height: wide ? 170 : 200, display: "flex", justifyContent: "center", alignItems: wide ? "flex-end" : "center", opacity: op }}>
+      <div style={{ direction: "rtl", fontFamily: TAJ, fontWeight: 800, fontSize: wide ? 56 : 52, lineHeight: 1.45, color: "#fff", textAlign: "center", padding: "10px 34px", borderRadius: 26, background: "rgba(15,31,77,0.72)", border: `2px solid rgba(246,210,122,0.55)`, textShadow: "0 2px 6px rgba(0,0,0,0.5)" }}>{cur.t}</div>
+    </div>
+  );
+};
+
+const Verse: React.FC<{ o: Orient }> = ({ o }) => {
+  const f = useCurrentFrame();
+  const a = s(TL.verse.a), b = s(TL.verse.b);
+  if (f < a - 5 || f > b + 20) return null;
+  const wide = o === "wide";
+  const op = Math.min(ip(f, [a, a + 24], [0, 1], Easing.out(Easing.cubic)), ip(f, [b, b + 15], [1, 0], (t) => t));
+  const words = TL.verse.t.split(" ");
+  const total = b - a - 30;
+  return (
+    <div style={{ position: "absolute", left: wide ? 200 : 50, right: wide ? 200 : 50, top: wide ? 90 : 300, opacity: op, display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
+      <div style={{ direction: "rtl", fontFamily: AMIRI, fontWeight: 700, fontSize: wide ? 82 : 72, lineHeight: 1.7, textAlign: "center", color: "#fff6d8", textShadow: `0 0 28px rgba(246,210,122,0.9), 0 3px 8px rgba(0,0,0,0.6)`, padding: "6px 36px", borderRadius: 30, background: "rgba(15,31,77,0.45)" }}>
+        <span style={{ color: GOLD }}>﴿ </span>
+        {words.map((w, i) => {
+          const wa = a + 10 + (i / words.length) * total;
+          const wo = ip(f, [wa, wa + 10], [0, 1], (t) => t);
+          return <span key={i} style={{ opacity: wo }}>{w}{i < words.length - 1 ? " " : ""}</span>;
+        })}
+        <span style={{ color: GOLD }}> ﴾</span>
+      </div>
+      <div style={{ fontFamily: TAJ, fontWeight: 700, fontSize: wide ? 36 : 32, color: GOLD, opacity: ip(f, [b - 60, b - 40], [0, 1], (t) => t) }}>{TL.verse.ref}</div>
+    </div>
+  );
+};
+
+const Title: React.FC<{ o: Orient }> = ({ o }) => {
+  const f = useCurrentFrame();
+  const wide = o === "wide";
+  const op = Math.min(ip(f, [s(0.2), s(1.0)], [0, 1], (t) => t), ip(f, [s(3.4), s(4.2)], [1, 0], (t) => t));
+  if (op <= 0) return null;
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top: wide ? 100 : 230, display: "flex", flexDirection: "column", alignItems: "center", opacity: op }}>
+      <div style={{ fontFamily: KUFI, fontSize: wide ? 38 : 34, color: "#fff", letterSpacing: 2, textShadow: "0 2px 8px rgba(0,0,0,.6)" }}>اليوم العالمي للغة العربية</div>
+      <div style={{ fontFamily: KUFI, fontSize: wide ? 98 : 80, color: GOLD, textShadow: `0 0 30px rgba(246,210,122,.8), 0 4px 10px rgba(0,0,0,.6)`, marginTop: 6 }}>لغتي العربية</div>
+      <div style={{ fontFamily: KUFI, fontSize: wide ? 56 : 46, color: "#fff", textShadow: "0 3px 8px rgba(0,0,0,.6)" }}>هويتي وفخري</div>
+    </div>
+  );
+};
+
+const Closing: React.FC<{ o: Orient }> = ({ o }) => {
+  const f = useCurrentFrame();
+  const a = s(77.3), b = s(TL.endAt);
+  const wide = o === "wide";
+  const op = Math.min(ip(f, [a, a + 18], [0, 1], (t) => t), ip(f, [b - 10, b + 8], [1, 0], (t) => t));
+  if (op <= 0) return null;
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top: wide ? 80 : 260, display: "flex", flexDirection: "column", alignItems: "center", opacity: op }}>
+      <div style={{ fontFamily: KUFI, fontSize: wide ? 92 : 74, color: GOLD, textShadow: `0 0 34px rgba(246,210,122,.9), 0 4px 10px rgba(0,0,0,.6)` }}>لغتي العربية… هويتي وفخري</div>
+      <div style={{ fontFamily: TAJ, fontWeight: 800, fontSize: wide ? 44 : 36, color: "#fff", marginTop: 10, textShadow: "0 3px 8px rgba(0,0,0,.6)" }}>كل عام ولغتنا العربية بخير</div>
+    </div>
+  );
+};
+
+const EndCard: React.FC<{ o: Orient }> = ({ o }) => {
+  const f = useCurrentFrame();
+  const a = s(TL.endAt - 0.2);
+  const op = ip(f, [a, a + 20], [0, 1], (t) => t);
+  const wide = o === "wide";
+  if (op <= 0) return null;
+  const Row: React.FC<{ k: string; v: string; d: number }> = ({ k, v, d }) => (
+    <div style={{ opacity: ip(f, [a + d, a + d + 14], [0, 1], (t) => t), transform: `translateY(${ip(f, [a + d, a + d + 14], [14, 0])}px)`, textAlign: "center" }}>
+      <div style={{ fontFamily: TAJ, fontWeight: 700, fontSize: wide ? 30 : 28, color: GOLD }}>{k}</div>
+      <div style={{ fontFamily: TAJ, fontWeight: 800, fontSize: wide ? 46 : 42, color: "#fff", marginTop: 2 }}>{v}</div>
+    </div>
+  );
+  return (
+    <AbsoluteFill style={{ opacity: op, background: `radial-gradient(circle at 50% 35%, #1d3a86 0%, ${NAVY} 70%)`, justifyContent: "center", alignItems: "center", direction: "rtl" }}>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: wide ? 20 : 30 }}>
+        <div style={{ fontFamily: KUFI, fontSize: wide ? 78 : 66, color: GOLD, textShadow: `0 0 30px rgba(246,210,122,.7)` }}>لغتي العربية… هويتي وفخري</div>
+        <div style={{ width: 360, height: 3, background: GOLD, opacity: 0.7, borderRadius: 3 }} />
+        <Row k="إعداد وتقديم الطالبة" v="ترف فهد الخالدي" d={10} />
+        <Row k="الصف" v="ثالث/1 — تحفيظ قرآن" d={24} />
+        <Row k="المدرسة" v="المدرسة الثالثة عشرة لتحفيظ القرآن الكريم" d={38} />
+        <Row k="معلمة المادة" v="الأستاذة نورة الحسني" d={52} />
+        <div style={{ opacity: ip(f, [a + 70, a + 86], [0, 1], (t) => t), fontFamily: TAJ, fontWeight: 700, fontSize: wide ? 32 : 30, color: "#fff", marginTop: 6 }}>بمناسبة اليوم العالمي للغة العربية</div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+export const ArabicVideo: React.FC<{ o: Orient }> = ({ o }) => {
+  return (
+    <AbsoluteFill style={{ background: NAVY }}>
+      <Audio src={staticFile("arabic/music.mp3")} volume={0.32} />
+      <Audio src={staticFile("arabic/narration.mp3")} volume={1} />
+      {Array.from({ length: 10 }, (_, i) => (
+        <SceneImg key={i} i={i} o={o} />
+      ))}
+      <Dust />
+      <Title o={o} />
+      <Verse o={o} />
+      <Closing o={o} />
+      <Captions o={o} />
+      <EndCard o={o} />
+    </AbsoluteFill>
+  );
+};
+
+export const ArabicWide: React.FC = () => <ArabicVideo o="wide" />;
+export const ArabicTall: React.FC = () => <ArabicVideo o="tall" />;
