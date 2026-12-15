@@ -77,6 +77,54 @@ const SceneImg: React.FC<{ i: number; o: Orient }> = ({ i, o }) => {
   );
 };
 
+
+const LETTERS = "أبتثجحخدذرزسشصضطظعغفقكلمنهوي".split("");
+// Real Arabic letters drawn in code (the video model garbles letters, so they are overlaid)
+const FloatLetters: React.FC<{ from: number; to: number; mode: "sky" | "ribbon"; o: Orient }> = ({ from, to, mode, o }) => {
+  const f = useCurrentFrame();
+  const { width, height } = useVideoConfig();
+  const a = s(from), b = s(to);
+  if (f < a || f > b) return null;
+  const op = Math.min(ip(f, [a, a + 20], [0, 1], (x) => x), ip(f, [b - 20, b], [1, 0], (x) => x));
+  const wide = o === "wide";
+  return (
+    <AbsoluteFill style={{ opacity: op, pointerEvents: "none" }}>
+      {LETTERS.map((ch, i) => {
+        const t = (f - a) / A_FPS;
+        let x: number, y: number, rot: number, size: number;
+        if (mode === "sky") {
+          // 28 letters on two arcs above/around the girl (girl at left-center, so arcs favour the upper area)
+          const ring = i % 2;
+          const k = Math.floor(i / 2);
+          const ang = Math.PI * (0.08 + 0.84 * (k / 13)) + Math.sin(t * 0.6 + i) * 0.03;
+          const rx = wide ? 0.46 : 0.46, ry = wide ? 0.36 + ring * 0.12 : 0.2 + ring * 0.07;
+          const cx = wide ? 0.5 : 0.5, cy = wide ? 0.62 : 0.42;
+          x = (cx - Math.cos(ang) * rx) * width;
+          y = (cy - Math.sin(ang) * ry * (1 + ring * 0.2)) * height + Math.sin(t * 1.1 + i * 1.7) * 12;
+          rot = Math.sin(t * 0.8 + i) * 14;
+          size = (wide ? 92 : 80) * (0.85 + 0.3 * ((i * 37) % 10) / 10);
+        } else {
+          // letters travelling along an infinity-shaped glowing ribbon
+          const u = ((t * 0.045 + i / LETTERS.length) % 1) * Math.PI * 2;
+          const cx = 0.5, cy = wide ? 0.4 : 0.34;
+          const denom = 1 + Math.sin(u) * Math.sin(u);
+          x = (cx + (0.42 * Math.cos(u)) / denom) * width;
+          y = (cy + (0.3 * Math.sin(u) * Math.cos(u)) / denom) * height;
+          rot = Math.cos(u) * 18;
+          size = (wide ? 78 : 66) * (0.8 + 0.35 * Math.abs(Math.sin(u + 0.5)));
+        }
+        const tw = 0.75 + 0.25 * Math.sin(t * 2 + i);
+        const appear = ip(f, [a + i * 3, a + i * 3 + 18], [0, 1], (x2) => x2);
+        return (
+          <div key={i} style={{ position: "absolute", left: x, top: y, transform: `translate(-50%,-50%) rotate(${rot}deg) scale(${0.8 + 0.2 * appear})`, opacity: appear * tw, fontFamily: KUFI, fontSize: size, lineHeight: 1, background: "linear-gradient(180deg,#fff6c9 0%,#f6d27a 45%,#c98a1d 100%)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", filter: "drop-shadow(0 0 10px rgba(255,214,120,0.85)) drop-shadow(0 3px 2px rgba(120,70,0,0.6))" }}>
+            {ch}
+          </div>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};
+
 const Dust: React.FC = () => {
   const f = useCurrentFrame();
   const { width, height } = useVideoConfig();
@@ -223,6 +271,8 @@ export const ArabicVideo: React.FC<{ o: Orient }> = ({ o }) => {
       {Array.from({ length: 10 }, (_, i) => (
         <SceneImg key={i} i={i} o={o} />
       ))}
+      <FloatLetters from={TL.scenes[2] + 0.4} to={TL.scenes[3] - 0.2} mode="sky" o={o} />
+      <FloatLetters from={TL.scenes[4] + 0.3} to={TL.scenes[5] - 0.2} mode="ribbon" o={o} />
       <Dust />
       <Title o={o} />
       <Verse o={o} />
