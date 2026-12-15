@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Audio, Easing, Img, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import "@fontsource/tajawal/arabic-700.css";
 import "@fontsource/tajawal/arabic-800.css";
 import "@fontsource/reem-kufi/arabic-700.css";
@@ -44,6 +44,9 @@ const KB = [
   { z0: 1.12, z1: 1.0, x0: 0, x1: 0, y0: 0, y1: 0 },
 ];
 
+// animated scenes (index -> horizontal focus % for the tall crop)
+const ANIM: Record<number, number> = { 1: 22, 2: 35, 4: 30, 7: 25, 8: 40, 9: 50 };
+
 const SceneImg: React.FC<{ i: number; o: Orient }> = ({ i, o }) => {
   const f = useCurrentFrame();
   const a = s(TL.scenes[i]);
@@ -57,6 +60,16 @@ const SceneImg: React.FC<{ i: number; o: Orient }> = ({ i, o }) => {
   const fadeOut = i === 9 ? 1 : ip(f, [b - s(FADE), b], [1, 0], (t) => t);
   const op = Math.min(fadeIn, fadeOut);
   const src = o === "wide" ? `arabic/wide/w${String(i + 1).padStart(2, "0")}.png` : `arabic/tall/a${String(i + 1).padStart(2, "0")}.png`;
+  const anim = ANIM[i];
+  if (anim) {
+    return (
+      <AbsoluteFill style={{ opacity: op, overflow: "hidden" }}>
+        <Sequence from={Math.max(0, a - s(FADE))} layout="none">
+          <OffthreadVideo src={staticFile(`arabic/anim/s${String(i + 1).padStart(2, "0")}.mp4`)} muted style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: o === "tall" ? `${anim}% 50%` : "50% 50%" }} />
+        </Sequence>
+      </AbsoluteFill>
+    );
+  }
   return (
     <AbsoluteFill style={{ opacity: op, overflow: "hidden" }}>
       <Img src={staticFile(src)} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `translate(${x}%, ${y}%) scale(${z})` }} />
