@@ -65,7 +65,7 @@ const SceneImg: React.FC<{ i: number; o: Orient }> = ({ i, o }) => {
     return (
       <AbsoluteFill style={{ opacity: op, overflow: "hidden" }}>
         <Sequence from={Math.max(0, a - s(FADE))} layout="none">
-          <OffthreadVideo src={staticFile(`arabic/anim/s${String(i + 1).padStart(2, "0")}.mp4`)} muted style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: o === "tall" ? `${anim}% 50%` : "50% 50%" }} />
+          <OffthreadVideo src={staticFile(`arabic/anim/s${String(i + 1).padStart(2, "0")}${i >= 8 ? "c" : ""}.mp4`)} muted style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: o === "tall" ? `${anim}% 50%` : "50% 50%" }} />
         </Sequence>
       </AbsoluteFill>
     );
@@ -80,7 +80,7 @@ const SceneImg: React.FC<{ i: number; o: Orient }> = ({ i, o }) => {
 
 const LETTERS = "أبتثجحخدذرزسشصضطظعغفقكلمنهوي".split("");
 // Real Arabic letters drawn in code (the video model garbles letters, so they are overlaid)
-const FloatLetters: React.FC<{ from: number; to: number; mode: "sky" | "ribbon"; o: Orient }> = ({ from, to, mode, o }) => {
+const FloatLetters: React.FC<{ from: number; to: number; mode: "sky" | "ribbon" | "halo"; o: Orient }> = ({ from, to, mode, o }) => {
   const f = useCurrentFrame();
   const { width, height } = useVideoConfig();
   const a = s(from), b = s(to);
@@ -101,6 +101,17 @@ const FloatLetters: React.FC<{ from: number; to: number; mode: "sky" | "ribbon";
           y = (base + 0.05 * Math.sin(ph * 6.3 + t * 0.9 + row * 2)) * height + Math.sin(t * 1.1 + i * 1.7) * 10;
           rot = Math.sin(t * 0.8 + i) * 12;
           size = (wide ? 92 : 78) * (0.85 + 0.3 * ((i * 37) % 10) / 10);
+        } else if (mode === "halo") {
+          // letters orbiting in an arch-shaped halo around the girl, leaving a gap above her head
+          const n = LETTERS.length;
+          const side = i % 2 === 0 ? -1 : 1;
+          const k = Math.floor(i / 2);
+          const th = 0.3 + (k / 14) * 1.15 + Math.sin(t * 0.5 + i) * 0.03; // radians from vertical gap
+          x = (0.5 + side * Math.sin(th) * (wide ? 0.27 : 0.4)) * width;
+          y = ((wide ? 0.6 : 0.5) - Math.cos(th) * (wide ? 0.52 : 0.3)) * height + Math.sin(t * 1.2 + i) * 8;
+          rot = side * th * 28 + Math.sin(t + i) * 6;
+          size = (wide ? 84 : 66) * (0.85 + 0.25 * ((i * 53) % 10) / 10);
+          void n;
         } else {
           // letters drifting in a figure-eight on the right side, clear of the girl's face
           const u = ((t * 0.05 + i / LETTERS.length) % 1) * Math.PI * 2;
@@ -269,6 +280,8 @@ export const ArabicVideo: React.FC<{ o: Orient }> = ({ o }) => {
       ))}
       <FloatLetters from={TL.scenes[2] + 0.4} to={TL.scenes[3] - 0.2} mode="sky" o={o} />
       <FloatLetters from={TL.scenes[4] + 0.3} to={TL.scenes[5] - 0.2} mode="ribbon" o={o} />
+      <FloatLetters from={TL.scenes[8] + 1.2} to={TL.scenes[9] - 0.3} mode="ribbon" o={o} />
+      <FloatLetters from={TL.scenes[9] + 0.5} to={TL.endAt - 0.4} mode="halo" o={o} />
       <Dust />
       <Title o={o} />
       <Verse o={o} />
