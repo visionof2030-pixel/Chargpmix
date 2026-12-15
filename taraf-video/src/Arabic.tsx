@@ -3,6 +3,7 @@ import { AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, interpolate
 import "@fontsource/tajawal/arabic-700.css";
 import "@fontsource/tajawal/arabic-800.css";
 import "@fontsource/reem-kufi/arabic-700.css";
+import "@fontsource/aref-ruqaa/arabic-700.css";
 import "@fontsource/amiri/arabic-400.css";
 import "@fontsource/amiri/arabic-700.css";
 import TL from "./arabic_timeline.json";
@@ -13,6 +14,7 @@ const s = (x: number) => Math.round(x * A_FPS);
 const TAJ = "Tajawal, sans-serif";
 const KUFI = "'Reem Kufi', sans-serif";
 const AMIRI = "Amiri, serif";
+const RUQAA = "'Aref Ruqaa', serif";
 const GOLD = "#f6d27a";
 const THEMES: Record<string, { bg: string; main: string; label: string; title: string; glow: string }> = {
   navy: { bg: `radial-gradient(circle at 50% 35%, #1d3a86 0%, #0f1f4d 70%)`, main: "#fff", label: "#f6d27a", title: "#f6d27a", glow: "rgba(246,210,122,0.55)" },
@@ -100,7 +102,7 @@ const FloatLetters: React.FC<{ from: number; to: number; mode: "sky" | "ribbon" 
           const base = wide ? 0.11 + row * 0.15 : 0.18 + row * 0.07;
           y = (base + 0.05 * Math.sin(ph * 6.3 + t * 0.9 + row * 2)) * height + Math.sin(t * 1.1 + i * 1.7) * 10;
           rot = Math.sin(t * 0.8 + i) * 12;
-          size = (wide ? 92 : 78) * (0.85 + 0.3 * ((i * 37) % 10) / 10);
+          size = (wide ? 120 : 100) * (0.85 + 0.3 * ((i * 37) % 10) / 10);
         } else if (mode === "halo") {
           // letters orbiting in an arch-shaped halo around the girl, leaving a gap above her head
           const n = LETTERS.length;
@@ -118,12 +120,12 @@ const FloatLetters: React.FC<{ from: number; to: number; mode: "sky" | "ribbon" 
           x = ((wide ? 0.87 : 0.8) + (wide ? 0.08 : 0.12) * Math.cos(u * 2)) * width;
           y = (0.5 + 0.38 * Math.sin(u)) * height;
           rot = Math.cos(u) * 16;
-          size = (wide ? 72 : 60) * (0.8 + 0.3 * Math.abs(Math.sin(u + 0.5)));
+          size = (wide ? 100 : 80) * (0.8 + 0.3 * Math.abs(Math.sin(u + 0.5)));
         }
-        const tw = 0.75 + 0.25 * Math.sin(t * 2 + i);
+        const tw = 0.9 + 0.1 * Math.sin(t * 2 + i);
         const appear = ip(f, [a + i * 3, a + i * 3 + 18], [0, 1], (x2) => x2);
         return (
-          <div key={i} style={{ position: "absolute", left: x, top: y, transform: `translate(-50%,-50%) rotate(${rot}deg) scale(${0.8 + 0.2 * appear})`, opacity: appear * tw, fontFamily: KUFI, fontSize: size, lineHeight: 1, background: "linear-gradient(180deg,#fff6c9 0%,#f6d27a 45%,#c98a1d 100%)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", filter: "drop-shadow(0 0 10px rgba(255,214,120,0.85)) drop-shadow(0 3px 2px rgba(120,70,0,0.6))" }}>
+          <div key={i} style={{ position: "absolute", left: x, top: y, transform: `translate(-50%,-50%) rotate(${rot}deg) scale(${0.8 + 0.2 * appear})`, opacity: appear * tw, fontFamily: RUQAA, fontSize: size, lineHeight: 1.2, background: "linear-gradient(180deg,#fff6c9 0%,#f6d27a 45%,#c98a1d 100%)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", filter: "drop-shadow(0 0 10px rgba(255,214,120,0.85)) drop-shadow(0 3px 2px rgba(120,70,0,0.6))" }}>
             {ch}
           </div>
         );
@@ -280,8 +282,6 @@ export const ArabicVideo: React.FC<{ o: Orient }> = ({ o }) => {
       ))}
       <FloatLetters from={TL.scenes[2] + 0.4} to={TL.scenes[3] - 0.2} mode="sky" o={o} />
       <FloatLetters from={TL.scenes[4] + 0.3} to={TL.scenes[5] - 0.2} mode="ribbon" o={o} />
-      <FloatLetters from={TL.scenes[8] + 1.2} to={TL.scenes[9] - 0.3} mode="ribbon" o={o} />
-      <FloatLetters from={TL.scenes[9] + 0.5} to={77.0} mode="halo" o={o} />
       <Dust />
       <Title o={o} />
       <Verse o={o} />
