@@ -253,6 +253,7 @@ function mfix(s) {
 // كسر مكتوب بشرطة مائلة: حدّه عدد أو متغير أو قوة (س^٢ و(س − ٣)^٢) أو مجموعة بين قوسين أو π وθ أو دالة مثلثية — فيصير كسراً عمودياً بدل أن يُفصل الأس عن قاعدته
 const MS_T = String.raw`(?:√\{?[٠-٩]+\}?|\([^()]*\)(?:\^\{?[٠-٩a-zA-Zر-ي]+\}?)?|(?:sin|cos|tan|sec|csc|cot|ln|log)(?:\^\{?[٠-٩]+\}?)?[ \u00a0]?[θαβ]?|[٠-٩]+(?:٫[٠-٩]+)?[πθ]?(?:\^\{?[٠-٩]+\}?)?|[πθ]|[ر-يa-zA-Z](?:\^\{?[٠-٩a-zA-Zر-ي]+\}?)?)`;
 const MSLASH_RE = new RegExp(String.raw`(?<![ء-يA-Za-z٠-٩٫\\}{/.^])(${MS_T})\s*/\s*(${MS_T})(?![ء-يA-Za-z٠-٩٫/^(])`, 'g');
+const MDIV_RE = new RegExp(String.raw`(?<![ء-يA-Za-z٠-٩٫\\}{/.^])(${MS_T})[ \u00a0]*÷[ \u00a0]*(${MS_T})(?![ء-يA-Za-z٠-٩٫/^(])`, 'g');
 function mfix0(s) {
   // ‎\f و‎\t داخل JSON رمزا تحكم: «\frac» تصل «rac{» و«\times» تصل «imes» — نعيدهما
   return String(s ?? '').replace(/\\?f?rac\s*\{/g, '\\frac{').replace(/(^|[\s\t])\\?t?imes(?=[\s\d٠-٩(]|$)/g, '$1×').replace(/[۰-۹]/g, (d) => '٠١٢٣٤٥٦٧٨٩'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)]).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d])
@@ -287,9 +288,15 @@ const MP_I = String.raw`[-−]?(?:[٠-٩]+(?:٫[٠-٩]+)?[πθ]?|[π∞]|[س-يa
 const MP_RE = new RegExp(String.raw`([(\[])[ \u00a0]*((?:${MP_I})(?:[ \u00a0]*[،,][ \u00a0]*(?:${MP_I}))+)[ \u00a0]*([)\]])`, 'g');
 // الزوج المرتب والفترة ((٤ ، -٧) و[٠ ، ٢π)): كتلة واحدة من اليسار إلى اليمين كما في الكتاب فلا ينقلب ترتيب الإحداثيين
 // أحرف الكتاب اللاتينية: تركيب الدوال (د ∘ هـ) ← f ∘ h، وأ ب ج ثوابت معادلة (y = أ × ب^x) ← a b c، وذلك في سياق رياضي فقط (بجوار رمز أو قوس أو فاصلة)
-function mLatPre(s) {
+function mLatPre(s0) {
+  const s = mLatPre0(s0); const fr = (m0, a, b) => `\\frac{${a.replace(/^\((.*)\)$/, '$1')}}{${b.replace(/^\((.*)\)$/, '$1')}}`; // القسمة بسط ومقام لا ÷
+  let r = s; for (let k = 0; k < 2; k++) r = r.replace(MDIV_RE, fr);
+  if (/sin|cos|tan|θ|جا|جتا/.test(r)) r = r.replace(/(?<![٠-٩٫])٠٫٥(?![٠-٩])/g, '\\frac{١}{٢}').replace(/(?<![٠-٩٫])٠٫٢٥(?![٠-٩])/g, '\\frac{١}{٤}').replace(/(?<![٠-٩٫])٠٫٧٥(?![٠-٩])/g, '\\frac{٣}{٤}');
+  return r;
+}
+function mLatPre0(s) {
   return s.replace(/(?<![ء-ي])د(?=\s*[∘◦○°]\s*(?:هـ|[fgh]))/g, 'f').replace(/([fgh])\s*[◦○°]\s*(?=[fgh]|هـ)/g, '$1 ∘ ').replace(/(∘\s*)هـ/g, '$1h')
-    .replace(/(?<![ء-ي\u064B-\u065F])([أبجن])ـ?(?![ء-ي\u064B-\u065F])/g, (m, c, off, str) => { const e = off + m.length; const pv = str.slice(0, off).replace(/\s+$/, '').slice(-1); const nx = str.slice(e).replace(/^\s+/, '')[0] || ''; const adj = off > 0 && /[٠-٩]/.test(str[off - 1]); const alone = /^\s*[أبجن]ـ?\s*$/.test(str); const aft = /(?:^|\s)(?:عند|حيث)\s*$/.test(str.slice(0, off)) && !/[ء-ي]/.test(str[e] || ''); return alone || aft || adj || /[([{،,^×·*+−\-=\/<>≠≤≥∘]/.test(pv) || /[)\]}،,^×·*+−\-=\/<>≠≤≥²]/.test(nx) ? ({ 'أ': 'a', 'ب': 'b', 'ج': 'c', 'ن': 'n' })[c] : m; });
+    .replace(/(?<![ء-ي\u064B-\u065F])([أبجنك]|هـ)ـ?(?![ء-ي\u064B-\u065F])/g, (m, c, off, str) => { const e = off + m.length; const pv = str.slice(0, off).replace(/\s+$/, '').slice(-1); const nx = str.slice(e).replace(/^\s+/, '')[0] || ''; const adj = off > 0 && /[٠-٩]/.test(str[off - 1]); const alone = /^\s*(?:[أبجنك]|هـ)ـ?\s*$/.test(str); const aft = /(?:^|\s)(?:عند|حيث)\s*$/.test(str.slice(0, off)) && !/[ء-ي]/.test(str[e] || ''); return alone || aft || adj || /[([{،,^×·*+−\-=\/<>≠≤≥∘]/.test(pv) || /[)\]}،,^×·*+−\-=\/<>≠≤≥²]/.test(nx) ? ({ 'أ': 'a', 'ب': 'b', 'ج': 'c', 'ن': 'n', 'ك': 'k', 'هـ': 'h' })[c] : m; });
 }
 // كل مقطع رياضي لاتيني (f(x) = 3x + 2، (1, 2)، lim…، −7/25) يُعزل في كتلة LTR واحدة داخل السطر العربي: لا تنقلب أقواسه ولا إشاراته ولا ترتيب أجزائه
 function mLatWrap(h) {
@@ -319,7 +326,7 @@ function mLatWrap(h) {
     trim();
     for (let g = 0; g < 6; g++) { let o = 0; let cl = 0; for (let x = lo; x < hi; x++) { if (U[x].s === '(') o++; else if (U[x].s === ')') cl++; } if (cl > o && U[hi - 1].s === ')') hi--; else if (o > cl && U[lo].s === '(') lo++; else break; trim(); }
     const run = U.slice(lo, hi); const worth = run.some((u) => isCore(u)) && !(run.every((u) => u.k === 'm' && /[0-9]/.test(u.s)) ) && !(run.length === 1 && run[0].k === 'e' && /class="[^"]*\bmql\b/.test(run[0].s));
-    out += U.slice(a, lo).map((u) => u.s).join('') + (worth ? `<bdi dir="ltr" class="mql">${run.map((u) => (u.s === '،' ? ',' : u.s)).join('')}</bdi>` : run.map((u) => u.s).join('')) + U.slice(hi, b).map((u) => u.s).join('');
+    out += U.slice(a, lo).map((u) => u.s).join('') + (worth ? `<bdi dir="ltr" class="mql${run.reduce((a, u) => a + u.s.length, 0) <= 70 ? ' nw' : ''}">${run.map((u) => (u.s === '،' ? ',' : u.s)).join('')}</bdi>` : run.map((u) => u.s).join('')) + U.slice(hi, b).map((u) => u.s).join('');
     a = b;
   }
   return out;
