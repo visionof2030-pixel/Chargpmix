@@ -119,10 +119,10 @@ const Title: React.FC<{ o: Orient }> = ({ o }) => {
   const op = Math.min(ip(f, [s(0.2), s(1.0)], [0, 1], (t) => t), ip(f, [s(3.4), s(4.2)], [1, 0], (t) => t));
   if (op <= 0) return null;
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: wide ? 100 : 230, display: "flex", flexDirection: "column", alignItems: "center", opacity: op }}>
-      <div style={{ fontFamily: KUFI, fontSize: wide ? 38 : 34, color: "#fff", letterSpacing: 2, textShadow: "0 2px 8px rgba(0,0,0,.6)" }}>اليوم العالمي للغة العربية</div>
-      <div style={{ fontFamily: KUFI, fontSize: wide ? 98 : 80, color: GOLD, textShadow: `0 0 30px rgba(246,210,122,.8), 0 4px 10px rgba(0,0,0,.6)`, marginTop: 6 }}>لغتي العربية</div>
-      <div style={{ fontFamily: KUFI, fontSize: wide ? 56 : 46, color: "#fff", textShadow: "0 3px 8px rgba(0,0,0,.6)" }}>هويتي وفخري</div>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: wide ? 250 : 520, opacity: op, background: "linear-gradient(180deg, rgba(10,20,60,0.88) 0%, rgba(10,20,60,0.7) 55%, rgba(10,20,60,0) 100%)", display: "flex", flexDirection: "column", alignItems: "center", paddingTop: wide ? 18 : 140 }}>
+      <div style={{ fontFamily: KUFI, fontSize: wide ? 32 : 32, color: "#fff", letterSpacing: 2 }}>اليوم العالمي للغة العربية</div>
+      <div style={{ fontFamily: KUFI, fontSize: wide ? 80 : 76, color: GOLD, textShadow: `0 0 26px rgba(246,210,122,.7)`, lineHeight: 1.25 }}>لغتي العربية</div>
+      <div style={{ fontFamily: KUFI, fontSize: wide ? 44 : 44, color: "#fff" }}>هويتي وفخري</div>
     </div>
   );
 };
