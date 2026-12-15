@@ -735,6 +735,7 @@ const MATH_SHEET_CSS = `
 .mpv .ng{display:inline-flex;flex-direction:row;direction:ltr;unicode-bidi:isolate;align-items:baseline}.mpv .ng .sg{font-style:normal}.mpv .ng .nb{direction:ltr;unicode-bidi:isolate}
 .msheet .mqx,.mpv .mqx{unicode-bidi:isolate;direction:rtl}
 .msheet .mql .rt,.mpv .mql .rt{display:inline-flex;flex-direction:row-reverse;align-items:flex-end}.msheet .mql .rt .rk,.mpv .mql .rt .rk{transform:none;margin:0 1px 0 0}.msheet .mql .rt>span,.mpv .mql .rt>span{direction:ltr;margin-right:0}
+.msheet em.lim,.mpv em.lim{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-style:normal;line-height:1.1;margin:0 2px;unicode-bidi:isolate;direction:ltr}.msheet em.lim i,.mpv em.lim i{font-style:normal}.msheet em.lim u,.mpv em.lim u{text-decoration:none;font-size:.72em}
 .msheet .mql,.mpv .mql,.msheet .mql .pw,.mpv .mql .pw{direction:ltr} /* دوال لاتينية وθ وπ والأزواج المرتبة: ترتيب يسار-يمين */
 .mixn{display:inline-flex;align-items:center;gap:3px;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
 .mixn .mw{font-weight:inherit}

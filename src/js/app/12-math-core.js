@@ -248,7 +248,7 @@ const mLat = () => { try { const m = (typeof EXAM !== 'undefined' && EXAM && EXA
 const M_LATRE = /<[^>]*>|[٠-٩]|٫|(?<![ء-ي])[سص](?![ء-ي])|(?<![ء-ي])د(?=\(|<sup)|(?<![ء-ي])هـ(?=\()/g;
 const mLatTxt = (t) => String(t).replace(M_LATRE, (m) => (m[0] === '<' ? m : m === '٫' ? '.' : /[٠-٩]/.test(m) ? '٠١٢٣٤٥٦٧٨٩'.indexOf(m) : m === 'س' ? 'x' : m === 'ص' ? 'y' : m === 'د' ? 'f' : m === 'هـ' ? 'h' : m));
 function mfix(s) {
-  s = mfix0(s); s = s.replace(/(^|[^ء-ي])لو(?=[_₀-₉٠-٩])/g, '$1log').replace(/\b(log|ln)([₀-₉]+)/g, (m, f, d) => f + '_' + d.replace(/[₀-₉]/g, (c) => '٠١٢٣٤٥٦٧٨٩'[c.charCodeAt(0) - 0x2080])).replace(/⁻¹/g, '^-١'); try { if (document.getElementById('mgrade')?.value === 'm4') s = s.replace(/([A-Za-zℓ])\s*(?:\|\||[∥‖])\s*([A-Za-zℓ])/g, '$1 ∥ $2').replace(/\s*[∥‖]\s*/g, ' ∥ ').replace(/\bl(?=\s∥)|(?<=∥\s)l\b/g, 'ℓ'); } catch {} /* الأول الثانوي: رمز التوازي ∥ حصرًا (U+2225) وℓ لا l */ try { if (document.getElementById('mgrade')?.value === 'm6') s = s.replace(/(?<![ء-ي])ظتا(?=\(|\^|[ \u00a0]?[θαβ°])/g, 'cot').replace(/(?<![ء-ي])قتا(?=\(|\^|[ \u00a0]?[θαβ°])/g, 'csc').replace(/(?<![ء-ي])جتا(?=\(|\^|[ \u00a0]?[θαβ°])/g, 'cos').replace(/(?<![ء-ي])ظا(?=\(|\^|[ \u00a0]?[θαβ°])/g, 'tan').replace(/(?<![ء-ي])قا(?=\(|\^|[ \u00a0]?[θαβ°])/g, 'sec').replace(/(?<![ء-ي])جا(?=\(|\^|[ \u00a0]?[θαβ°])/g, 'sin').replace(/(?<![ء-ي])لو(?=_)/g, 'log'); } catch {} /* الثالث الثانوي: رموز لاتينية موحّدة (sin cos tan sec csc cot log ln) بدل خلطها بجا وجتا ولو */ return mNoMul() ? s.replace(/([٠-٩])[ \u00a0]*×[ \u00a0]*(?=(?<![A-Za-zء-ي])[س-يa-zA-Z](?![A-Za-zء-ي]))/g, '$1') : s;
+  s = mfix0(s); s = s.replace(/(^|[^ء-ي])لو(?=[_₀-₉٠-٩])/g, '$1log').replace(/\b(log|ln)([₀-₉]+)/g, (m, f, d) => f + '_' + d.replace(/[₀-₉]/g, (c) => '٠١٢٣٤٥٦٧٨٩'[c.charCodeAt(0) - 0x2080])).replace(/⁻¹/g, '^-١'); try { if (document.getElementById('mgrade')?.value === 'm4') s = s.replace(/([A-Za-zℓ])\s*(?:\|\||[∥‖])\s*([A-Za-zℓ])/g, '$1 ∥ $2').replace(/\s*[∥‖]\s*/g, ' ∥ ').replace(/\bl(?=\s∥)|(?<=∥\s)l\b/g, 'ℓ'); } catch {} /* الأول الثانوي: رمز التوازي ∥ حصرًا (U+2225) وℓ لا l */ try { if (document.getElementById('mgrade')?.value === 'm6') s = s.replace(/(?<![ء-ي])ظتا(?=\(|\^|[ \u00a0]?[θαβ°]|[ \u00a0]?[٠-٩]+[θαβ])/g, 'cot').replace(/(?<![ء-ي])قتا(?=\(|\^|[ \u00a0]?[θαβ°]|[ \u00a0]?[٠-٩]+[θαβ])/g, 'csc').replace(/(?<![ء-ي])جتا(?=\(|\^|[ \u00a0]?[θαβ°]|[ \u00a0]?[٠-٩]+[θαβ])/g, 'cos').replace(/(?<![ء-ي])ظا(?=\(|\^|[ \u00a0]?[θαβ°]|[ \u00a0]?[٠-٩]+[θαβ])/g, 'tan').replace(/(?<![ء-ي])قا(?=\(|\^|[ \u00a0]?[θαβ°]|[ \u00a0]?[٠-٩]+[θαβ])/g, 'sec').replace(/(?<![ء-ي])جا(?=\(|\^|[ \u00a0]?[θαβ°]|[ \u00a0]?[٠-٩]+[θαβ])/g, 'sin').replace(/(?<![ء-ي])لو(?=_)/g, 'log'); } catch {} /* الثالث الثانوي: رموز لاتينية موحّدة (sin cos tan sec csc cot log ln) بدل خلطها بجا وجتا ولو */ return mNoMul() ? s.replace(/([٠-٩])[ \u00a0]*×[ \u00a0]*(?=(?<![A-Za-zء-ي])[س-يa-zA-Z](?![A-Za-zء-ي]))/g, '$1') : s;
 }
 // كسر مكتوب بشرطة مائلة: حدّه عدد أو متغير أو قوة (س^٢ و(س − ٣)^٢) أو مجموعة بين قوسين أو π وθ أو دالة مثلثية — فيصير كسراً عمودياً بدل أن يُفصل الأس عن قاعدته
 const MS_T = String.raw`(?:√\{?[٠-٩]+\}?|\([^()]*\)(?:\^\{?[٠-٩a-zA-Zر-ي]+\}?)?|(?:sin|cos|tan|sec|csc|cot|ln|log)(?:\^\{?[٠-٩]+\}?)?[ \u00a0]?[θαβ]?|[٠-٩]+(?:٫[٠-٩]+)?[πθ]?(?:\^\{?[٠-٩]+\}?)?|[πθ]|[ر-يa-zA-Z](?:\^\{?[٠-٩a-zA-Zر-ي]+\}?)?)`;
@@ -285,17 +285,57 @@ function mWrapLTR(h) {
 const MP_I = String.raw`[-−]?(?:[٠-٩]+(?:٫[٠-٩]+)?[πθ]?|[π∞]|[س-يa-zA-Z](?![A-Za-zء-ي]))(?:\^\{?[-−]?[٠-٩]+\}?)?|\\frac\{[^{}]*\}\{[^{}]*\}|√\(?[٠-٩]+\)?`;
 const MP_RE = new RegExp(String.raw`([(\[])[ \u00a0]*((?:${MP_I})(?:[ \u00a0]*[،,][ \u00a0]*(?:${MP_I}))+)[ \u00a0]*([)\]])`, 'g');
 // الزوج المرتب والفترة ((٤ ، -٧) و[٠ ، ٢π)): كتلة واحدة من اليسار إلى اليمين كما في الكتاب فلا ينقلب ترتيب الإحداثيين
+// أحرف الكتاب اللاتينية: تركيب الدوال (د ∘ هـ) ← f ∘ h، وأ ب ج ثوابت معادلة (y = أ × ب^x) ← a b c، وذلك في سياق رياضي فقط (بجوار رمز أو قوس أو فاصلة)
+function mLatPre(s) {
+  return s.replace(/(?<![ء-ي])د(?=\s*[∘◦○°]\s*(?:هـ|[fgh]))/g, 'f').replace(/([fgh])\s*[◦○°]\s*(?=[fgh]|هـ)/g, '$1 ∘ ').replace(/(∘\s*)هـ/g, '$1h')
+    .replace(/(?<![ء-ي\u064B-\u065F])([أبج])(?![ء-يـ\u064B-\u065F])/g, (m, c, off, str) => { const pv = str.slice(0, off).replace(/\s+$/, '').slice(-1); const nx = str.slice(off + 1).replace(/^\s+/, '')[0] || ''; const adj = off > 0 && /[٠-٩]/.test(str[off - 1]); return adj || /[([{،,^×·*+−\-=\/<>≠≤≥∘]/.test(pv) || /[)\]}،,^×·*+−\-=\/<>≠≤≥²]/.test(nx) ? ({ 'أ': 'a', 'ب': 'b', 'ج': 'c' })[c] : m; });
+}
+// كل مقطع رياضي لاتيني (f(x) = 3x + 2، (1, 2)، lim…، −7/25) يُعزل في كتلة LTR واحدة داخل السطر العربي: لا تنقلب أقواسه ولا إشاراته ولا ترتيب أجزائه
+function mLatWrap(h) {
+  const TAG = /<(\/?)([a-zA-Z0-9]+)[^>]*?(\/?)>/y; const VOID = /^(br|img|hr|wbr|input)$/i; const U = []; let i = 0; const n = h.length;
+  while (i < n) {
+    const c = h[i];
+    if (c === '<') {
+      TAG.lastIndex = i; const m = TAG.exec(h);
+      if (!m) { U.push({ k: 'o', s: c }); i++; continue; }
+      if (m[1] || VOID.test(m[2]) || m[3]) { U.push({ k: m[1] ? 'o' : VOID.test(m[2]) ? 'o' : 'e', s: m[0], ar: false }); i = TAG.lastIndex; continue; }
+      let d = 1; let j = TAG.lastIndex; const re = /<(\/?)([a-zA-Z0-9]+)[^>]*?(\/?)>/g; re.lastIndex = j; let mm;
+      while (d > 0 && (mm = re.exec(h))) { if (mm[1]) d--; else if (!VOID.test(mm[2]) && !mm[3]) d++; j = re.lastIndex; }
+      if (d > 0) { U.push({ k: 'o', s: h.slice(i) }); i = n; break; }
+      const el = h.slice(i, j); U.push({ k: /[ء-ي]/.test(el.replace(/<[^>]*>/g, '')) ? 'o' : 'e', s: el }); i = j; continue;
+    }
+    if (c === '&') { const e = /^&(?:lt|gt|amp|quot|#\d+);/.exec(h.slice(i, i + 8)); if (e) { U.push({ k: 'c', s: e[0] }); i += e[0].length; continue; } }
+    U.push({ k: /[A-Za-z0-9θπαβφ∞°ℝℤℕℚ∅]/.test(c) ? 'm' : /[ \u00a0\u2009=+\-−×÷·.,:;()\[\]{}|≤≥≠±≈→⟹⇒↔∘^_\/'’%!،…]/.test(c) ? 'c' : 'o', s: c }); i++;
+  }
+  let out = ''; let a = 0;
+  const isCore = (u) => u.k === 'm' || u.k === 'e';
+  while (a < U.length) {
+    if (U[a].k === 'o') { out += U[a].s; a++; continue; }
+    let b = a; while (b < U.length && U[b].k !== 'o') b++;
+    let lo = a; let hi = b;
+    const sign = (x) => /^[-−+]$/.test(U[x].s) && x + 1 < hi && isCore(U[x + 1]);
+    const trim = () => { while (lo < hi && U[lo].k === 'c' && !/^[(\[{|]$/.test(U[lo].s) && !sign(lo)) lo++; while (hi > lo && U[hi - 1].k === 'c' && !/^[)\]}|%'’!]$/.test(U[hi - 1].s)) hi--; };
+    trim();
+    for (let g = 0; g < 6; g++) { let o = 0; let cl = 0; for (let x = lo; x < hi; x++) { if (U[x].s === '(') o++; else if (U[x].s === ')') cl++; } if (cl > o && U[hi - 1].s === ')') hi--; else if (o > cl && U[lo].s === '(') lo++; else break; trim(); }
+    const run = U.slice(lo, hi); const worth = run.some((u) => isCore(u)) && !(run.every((u) => u.k === 'm' && /[0-9]/.test(u.s)) ) && !(run.length === 1 && run[0].k === 'e' && /class="[^"]*\bmql\b/.test(run[0].s));
+    out += U.slice(a, lo).map((u) => u.s).join('') + (worth ? `<bdi dir="ltr" class="mql">${run.map((u) => (u.s === '،' ? ',' : u.s)).join('')}</bdi>` : run.map((u) => u.s).join('')) + U.slice(hi, b).map((u) => u.s).join('');
+    a = b;
+  }
+  return out;
+}
 function mHTML(s) {
-  const pairs = []; s = (mLat() ? mfix(s).replace(/(?<![ء-ي])د(?=[(^])/g, 'f').replace(/(?<![ء-ي])هـ(?=[(^])/g, 'h') : mfix(s)).replace(MP_RE, (m, a, b, c) => { pairs.push(`<span class="mqx mql">${a}${mHTML(b).replace(/[ \u00a0]*،[ \u00a0]*/g, mLat() ? ', ' : ' ، ').replace(/(<[^>]*>)|([٠-٩]+(?:٫[٠-٩]+)?)/g, (m0, t, n) => (t || `<bdi dir="ltr">${n}</bdi>`))}${c}</span>`); return `\uE000${String.fromCharCode(0xE100 + pairs.length - 1)}\uE001`; });
-  const out = mHTML0(s); const r = pairs.length ? out.replace(/\uE000(.)\uE001/g, (_, c) => pairs[c.charCodeAt(0) - 0xE100]) : out; return mLat() ? mLatTxt(r) : r;
+  const pairs = []; s = (mLat() ? mLatPre(mfix(s)).replace(/(?<![ء-ي])د(?=[(^])/g, 'f').replace(/(?<![ء-ي])هـ(?=[(^])/g, 'h') : mfix(s)).replace(MP_RE, (m, a, b, c) => { pairs.push(`<span class="mqx mql">${a}${mHTML(b).replace(/[ \u00a0]*،[ \u00a0]*/g, mLat() ? ', ' : ' ، ').replace(/(<[^>]*>)|([٠-٩]+(?:٫[٠-٩]+)?)/g, (m0, t, n) => (t || `<bdi dir="ltr">${n}</bdi>`))}${c}</span>`); return `\uE000${String.fromCharCode(0xE100 + pairs.length - 1)}\uE001`; });
+  const out = mHTML0(s); const r = pairs.length ? out.replace(/\uE000(.)\uE001/g, (_, c) => pairs[c.charCodeAt(0) - 0xE100]) : out; return mLat() ? mLatWrap(mLatTxt(r.replace(/<span class="ng[^"]*"><span class="nb">(.*?)<\/span><i class="sg">-<\/i><\/span>/g, '\u2212$1').replace(/<b class="ngi">(.*?)<i class="sg">-<\/i><\/b>/g, '\u2212$1'))) : r;
 }
 function mHTML0(s) {
   let h = esc(mfix(s)).replace(/[ \u00a0]*؟/g, '\u00a0\u2009؟'); // مسافة قبل علامة الاستفهام فلا تلتصق بالكلمة أو العدد أو الجذر
+  h = h.replace(/([٠-٩a-zA-Zس-ي])(?:\^([+−-])|([⁺⁻]))(?![٠-٩a-zA-Z({])/g, (m, a, b, c) => `${a}<sup>${b || (c === '⁺' ? '+' : '−')}</sup>`); // x→2⁻ و٢^+: إشارة جهة النهاية أسّاً
+  h = h.replace(/\\?lim_\{([^{}]*)\}/g, (m, a) => `<em class="lim"><i>lim</i><u>${a.trim()}</u></em>`).replace(/\\?lim_([^\s{}()،]+→[^\s{}()،]+)/g, (m, a) => `<em class="lim"><i>lim</i><u>${a}</u></em>`);
   // الأس السالب ^-٢ و^(-٢) و^{-٢}: يصير أساً مرفوعاً وسالبه في فقاعة LTR (لا تتسرّب علامة ^ ولا ينقلب السالب)
   h = h.replace(/\^(?:\{|\()?[-−]([٠-٩]+(?:٫[٠-٩]+)?|[س-يa-zA-Z])(?:\}|\))?/g, '<sup>-$1</sup>');
   h = h.replace(/\b(log|ln)_\{?([٠-٩a-zA-Zر-ي]+)\}?/g, '$1<sub class="sb">$2</sub>'); // لوغاريتم بأساس: log₅ لا log_٥
   const ngIn = (x) => x.replace(/^-([٠-٩٫]+|[س-يa-zA-Z])$/, '<b class="ngi">$1<i class="sg">-</i></b>');
-  h = h.replace(/√\s*(?:\{([^{}]*)\}|\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)|([٠-٩٫a-zA-Zء-ي]+))/g, (_, a, b, c) => `<span class="rt"><span>${a ?? b ?? c}</span><i class="rk">√</i></span>`);
+  h = h.replace(/√\s*(?:\{((?:[^{}]|\{[^{}]*\})*)\}|\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)|([٠-٩٫a-zA-Zء-ي]+))/g, (_, a, b, c) => `<span class="rt"><span>${a ?? b ?? c}</span><i class="rk">√</i></span>`);
   for (let i = 0; i < 3; i++) h = h.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, a, b) => `<span class="fr"><span>${ngIn(a)}</span><span>${ngIn(b)}</span></span>`);
   // العدد الكسري (٣ ٥/٦): العدد الصحيح على يسار الكسر كما في الكتاب، ويُعزل في فقاعة LTR حتى لا تقلبه خوارزمية الاتجاه في الصفحة العربية
   h = h.replace(/(^|[\s(=،{[|×÷+;:]|&lt;|&gt;|≤|≥)(-?)([٠-٩]+)[ \u00a0]*(<span class="fr"><span>[٠-٩]+<\/span><span>[٠-٩]+<\/span><\/span>)/g, (_, pre, sg, w, fr) => { const m = `<span class="mixn"><span class="mw">${w}</span>${fr}</span>`; return pre + (sg ? `<span class="ng ngf"><span class="nb">${m}</span><i class="sg">-</i></span>` : m); });
