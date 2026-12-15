@@ -100,9 +100,9 @@ function mCheckLogIneq(it) { // متباينة لوغاريتمية «أي ال�
 function mCheckLogEq(it) { // معادلة لوغاريتمية «log_b(…) ± log_b(…) = k»: كل خيار يُعوَّض ويُشترط أن يطابق خيار واحد فقط (وإلا يُعلَّم السؤال)
   if (it.kind !== 'mcq' || it.og || it.g || it.gok) return;
   const q = mfix(it.q || ''); if (!/(قيمة|قيم|حل|تحقق)/.test(q)) return;
-  const m = q.match(/((?:[+−-]?\s*log_?\{?[٠-٩]+\}?\s*\([^()]+\)\s*)+)=\s*(-?[٠-٩]+(?:٫[٠-٩]+)?)/); if (!m) return;
+  const m = q.match(/((?:[+−-]?\s*log_?\{?[٠-٩]+\}?\s*(?:\([^()]+\)|[٠-٩]+(?:٫[٠-٩]+)?|[س-ي])\s*)+)=\s*(-?[٠-٩]+(?:٫[٠-٩]+)?)/); if (!m) return;
   const num = (t) => parseFloat(String(t).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('٫', '.'));
-  const terms = [...m[1].matchAll(/([+−-]?)\s*log_?\{?([٠-٩]+)\}?\s*\(([^()]+)\)/g)].map((t) => ({ sg: t[1] === '' || t[1] === '+' ? 1 : -1, b: num(t[2]), e: t[3] }));
+  const terms = [...m[1].matchAll(/([+−-]?)\s*log_?\{?([٠-٩]+)\}?\s*(?:\(([^()]+)\)|([٠-٩]+(?:٫[٠-٩]+)?|[س-ي]))/g)].map((t) => ({ sg: t[1] === '' || t[1] === '+' ? 1 : -1, b: num(t[2]), e: t[3] || t[4] }));
   if (!terms.length || terms.some((t) => !(t.b > 0) || t.b === 1)) return;
   const v = ((terms.map((t) => t.e).join('').match(new RegExp(`[${M_VAR}]`)) || [])[0]); if (!v) return;
   const fs = terms.map((t) => mLinParse(t.e, v)); if (fs.some((f) => !f)) return;
