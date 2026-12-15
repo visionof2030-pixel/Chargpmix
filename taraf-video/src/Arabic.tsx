@@ -113,12 +113,12 @@ const FloatLetters: React.FC<{ from: number; to: number; mode: "sky" | "ribbon" 
           size = (wide ? 84 : 66) * (0.85 + 0.25 * ((i * 53) % 10) / 10);
           void n;
         } else {
-          // letters drifting in a figure-eight on the right side, clear of the girl's face
+          // letters circulating on the far right edge only, clear of the girl's face
           const u = ((t * 0.05 + i / LETTERS.length) % 1) * Math.PI * 2;
-          x = ((wide ? 0.7 : 0.62) + (wide ? 0.25 : 0.3) * Math.cos(u)) * width;
-          y = ((wide ? 0.38 : 0.3) + (wide ? 0.26 : 0.12) * Math.sin(2 * u)) * height;
+          x = ((wide ? 0.87 : 0.8) + (wide ? 0.08 : 0.12) * Math.cos(u * 2)) * width;
+          y = (0.5 + 0.38 * Math.sin(u)) * height;
           rot = Math.cos(u) * 16;
-          size = (wide ? 80 : 66) * (0.8 + 0.3 * Math.abs(Math.sin(u + 0.5)));
+          size = (wide ? 72 : 60) * (0.8 + 0.3 * Math.abs(Math.sin(u + 0.5)));
         }
         const tw = 0.75 + 0.25 * Math.sin(t * 2 + i);
         const appear = ip(f, [a + i * 3, a + i * 3 + 18], [0, 1], (x2) => x2);
@@ -281,7 +281,7 @@ export const ArabicVideo: React.FC<{ o: Orient }> = ({ o }) => {
       <FloatLetters from={TL.scenes[2] + 0.4} to={TL.scenes[3] - 0.2} mode="sky" o={o} />
       <FloatLetters from={TL.scenes[4] + 0.3} to={TL.scenes[5] - 0.2} mode="ribbon" o={o} />
       <FloatLetters from={TL.scenes[8] + 1.2} to={TL.scenes[9] - 0.3} mode="ribbon" o={o} />
-      <FloatLetters from={TL.scenes[9] + 0.5} to={TL.endAt - 0.4} mode="halo" o={o} />
+      <FloatLetters from={TL.scenes[9] + 0.5} to={77.0} mode="halo" o={o} />
       <Dust />
       <Title o={o} />
       <Verse o={o} />
