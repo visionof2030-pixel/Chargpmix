@@ -728,8 +728,9 @@ const MATH_SHEET_CSS = `
 .mend.cmp,.pend.cmp,.endsig.cmp{font-size:.82em;margin-top:2px;margin-bottom:0;padding-top:0;padding-bottom:0}.mend.cmp br{display:none}
 .msheet sup.xn,.mpv sup.xn{direction:ltr;unicode-bidi:isolate}
 .msheet .ng{display:inline-flex;flex-direction:row;direction:ltr;unicode-bidi:isolate;align-items:baseline}.msheet .ng .sg{font-style:normal}.msheet .ng .nb{direction:ltr;unicode-bidi:isolate}
+.msheet sub.sb,.mpv sub.sb{font-size:.72em;vertical-align:baseline;position:relative;top:.28em;unicode-bidi:isolate;direction:ltr}
 .msheet .fr,.mpv .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;font-size:.92em;margin:0 2px}
-.msheet .fr span:first-child,.mpv .fr span:first-child{border-bottom:1.3px solid currentColor;padding:0 3px}
+.msheet .fr>span:first-child,.mpv .fr>span:first-child{border-bottom:1.3px solid currentColor;padding:0 3px}
 .mpv .ng{display:inline-flex;flex-direction:row;direction:ltr;unicode-bidi:isolate;align-items:baseline}.mpv .ng .sg{font-style:normal}.mpv .ng .nb{direction:ltr;unicode-bidi:isolate}
 .msheet .mqx,.mpv .mqx{unicode-bidi:isolate;direction:rtl}
 .mixn{display:inline-flex;align-items:center;gap:3px;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
@@ -740,7 +741,7 @@ const MATH_SHEET_CSS = `
 .msheet .rt,.mpv .rt{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}.msheet .rt>span,.mpv .rt>span{display:inline-block;direction:rtl;unicode-bidi:isolate;border-top:1.3px solid currentColor;padding:0 1px 0 2px;margin-right:-1px;line-height:1.25}
 .msheet table.mmt td,.msheet table.mmt th{height:32px}.msheet table.mmt th{background:#eef2f7}.msheet table.mmt .n{width:42px;text-align:center;font-weight:700}.msheet table.mmt .a{width:64px;text-align:center;font-weight:700}.msheet table.mmt tr{break-inside:avoid;page-break-inside:avoid}
 .msheet sup{font-size:.7em}
-.msheet .pw,.mpv .pw{unicode-bidi:isolate;direction:rtl;white-space:nowrap}.msheet .pb,.mpv .pb{unicode-bidi:isolate;direction:ltr}
+.msheet .pw,.mpv .pw{font-style:normal;unicode-bidi:isolate;direction:rtl;white-space:nowrap}.msheet .pb,.mpv .pb{unicode-bidi:isolate;direction:ltr}
 ${PRIM_CSS}
 .msheet .mref{break-before:page;page-break-before:always;padding-top:4px}
 .msheet .mref h3{text-align:center;font-size:14pt;margin:4px 0 8px}

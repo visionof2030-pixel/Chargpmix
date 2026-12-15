@@ -243,8 +243,11 @@ function negFix(root) {
 const mMax5 = () => { const e = document.getElementById('mMax5'); return !!(e && e.checked); };
 const mNoMul = () => { const e = document.getElementById('mNoMul'); return !!(e && e.checked); };
 function mfix(s) {
-  s = mfix0(s); try { if (document.getElementById('mgrade')?.value === 'm4') s = s.replace(/([A-Za-zℓ])\s*(?:\|\||[∥‖])\s*([A-Za-zℓ])/g, '$1 ∥ $2').replace(/\s*[∥‖]\s*/g, ' ∥ ').replace(/\bl(?=\s∥)|(?<=∥\s)l\b/g, 'ℓ'); } catch {} /* الأول الثانوي: رمز التوازي ∥ حصرًا (U+2225) وℓ لا l */ return mNoMul() ? s.replace(/([٠-٩])[ \u00a0]*×[ \u00a0]*(?=(?<![A-Za-zء-ي])[س-يa-zA-Z](?![A-Za-zء-ي]))/g, '$1') : s;
+  s = mfix0(s); try { if (document.getElementById('mgrade')?.value === 'm4') s = s.replace(/([A-Za-zℓ])\s*(?:\|\||[∥‖])\s*([A-Za-zℓ])/g, '$1 ∥ $2').replace(/\s*[∥‖]\s*/g, ' ∥ ').replace(/\bl(?=\s∥)|(?<=∥\s)l\b/g, 'ℓ'); } catch {} /* الأول الثانوي: رمز التوازي ∥ حصرًا (U+2225) وℓ لا l */ try { if (document.getElementById('mgrade')?.value === 'm6') s = s.replace(/(?<![ء-ي])ظتا(?=\(|\^|[ \u00a0]?[θαβ°])/g, 'cot').replace(/(?<![ء-ي])قتا(?=\(|\^|[ \u00a0]?[θαβ°])/g, 'csc').replace(/(?<![ء-ي])جتا(?=\(|\^|[ \u00a0]?[θαβ°])/g, 'cos').replace(/(?<![ء-ي])ظا(?=\(|\^|[ \u00a0]?[θαβ°])/g, 'tan').replace(/(?<![ء-ي])قا(?=\(|\^|[ \u00a0]?[θαβ°])/g, 'sec').replace(/(?<![ء-ي])جا(?=\(|\^|[ \u00a0]?[θαβ°])/g, 'sin').replace(/(?<![ء-ي])لو(?=_)/g, 'log'); } catch {} /* الثالث الثانوي: رموز لاتينية موحّدة (sin cos tan sec csc cot log ln) بدل خلطها بجا وجتا ولو */ return mNoMul() ? s.replace(/([٠-٩])[ \u00a0]*×[ \u00a0]*(?=(?<![A-Za-zء-ي])[س-يa-zA-Z](?![A-Za-zء-ي]))/g, '$1') : s;
 }
+// كسر مكتوب بشرطة مائلة: حدّه عدد أو متغير أو قوة (س^٢ و(س − ٣)^٢) أو مجموعة بين قوسين أو π وθ أو دالة مثلثية — فيصير كسراً عمودياً بدل أن يُفصل الأس عن قاعدته
+const MS_T = String.raw`(?:√\{?[٠-٩]+\}?|\([^()]*\)(?:\^\{?[٠-٩a-zA-Zر-ي]+\}?)?|(?:sin|cos|tan|sec|csc|cot|ln|log)(?:\^\{?[٠-٩]+\}?)?[ \u00a0]?[θαβ]?|[٠-٩]+(?:٫[٠-٩]+)?[πθ]?(?:\^\{?[٠-٩]+\}?)?|[πθ]|[ر-يa-zA-Z](?:\^\{?[٠-٩a-zA-Zر-ي]+\}?)?)`;
+const MSLASH_RE = new RegExp(String.raw`(?<![ء-يA-Za-z٠-٩٫\\}{/.^])(${MS_T})\s*/\s*(${MS_T})(?![ء-يA-Za-z٠-٩٫/^(])`, 'g');
 function mfix0(s) {
   // ‎\f و‎\t داخل JSON رمزا تحكم: «\frac» تصل «rac{» و«\times» تصل «imes» — نعيدهما
   return String(s ?? '').replace(/\\?f?rac\s*\{/g, '\\frac{').replace(/(^|[\s\t])\\?t?imes(?=[\s\d٠-٩(]|$)/g, '$1×').replace(/[۰-۹]/g, (d) => '٠١٢٣٤٥٦٧٨٩'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)]).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d])
@@ -254,17 +257,17 @@ function mfix0(s) {
     .replace(/(^|[\s(=،{[|;:])([٠-٩]+(?:٫[٠-٩]+)?)[-−](?=$|[\s)،}\]|.؟:؛])/g, '$1-$2')
     .replace(/(^|[\s(=<>≤≥،{[|×÷+;:])[−–—‐](?=[٠-٩\\√(]|[س-ي]|[a-zA-Z])/g, '$1-')
     // كسر مكتوب بشرطة مائلة (٧٥/٥ أو س/٨) يصير كسراً عمودياً: البسط فوق والمقام تحت (لا يُعاد ترتيبه في الصفحة العربية)
-    .replace(/(?<![ء-يA-Za-z٠-٩٫\\}{\/.])([٠-٩]+(?:٫[٠-٩]+)?|[س-يa-zA-Z])\s*\/\s*([٠-٩]+(?:٫[٠-٩]+)?|[س-يa-zA-Z])(?![ء-يA-Za-z٠-٩٫\/])/g, (m0, a, b) => (/[٠-٩]/.test(a + b) ? `\\frac{${a}}{${b}}` : m0)).trim();
+    .replace(MSLASH_RE, (m0, a, b) => (/[٠-٩πθ()√]|sin|cos|tan|sec|csc|cot|log|ln/.test(a + b) ? `\\frac{${a.replace(/^\((.*)\)$/, '$1')}}{${b.replace(/^\((.*)\)$/, '$1')}}` : m0)).trim();
 }
 // إلى HTML: الكسر \frac{a}{b} عمودي، الأس ^، والسالب يُكتب يسار العدد كما في الكتاب، والطرح «−»
 // المعادلات والعمليات (٥٦ ÷ ٤ = ١٤ ، ص = ٢س + ٤) تُكتب من اليسار إلى اليمين كما في الكتاب، فلا تنقلب في الصفحة العربية
-const MQ_T = String.raw`(?:<span class="mixn">.*?</span></span></span>|<span class="pw">.*?</sup></span>|<span class="fr">.*?</span></span>|<span class="ng">.*?<i class="sg">-</i></span>|<span class="rt">.*?<i class="rk">√</i></span>|<sup>(?:[^<]|<bdi[^>]*>[^<]*</bdi>)*</sup>|[²³¹⁰⁴-⁹]|[٠-٩]+(?:٫[٠-٩]+)?|(?<![A-Za-zء-ي])[س-يa-zA-Z](?![A-Za-zء-ي])|[=≤≥≠≈÷×+−\-٪%()|:]|&lt;|&gt;)`;
+const MQ_T = String.raw`(?:<span class="mixn">.*?</span></span></span>|<em class="pw">.*?</sup></em>|<span class="fr">.*?</span></span>|<span class="ng">.*?<i class="sg">-</i></span>|<span class="rt">.*?<i class="rk">√</i></span>|<sup>(?:[^<]|<bdi[^>]*>[^<]*</bdi>)*</sup>|(?:sin|cos|tan|sec|csc|cot|ln|log)(?:<sub[^>]*>[^<]*</sub>)?|[θπαβφ°∞]|[²³¹⁰⁴-⁹]|[٠-٩]+(?:٫[٠-٩]+)?|(?<![A-Za-zء-ي])[ر-يa-zA-Z](?![A-Za-zء-ي])|[=≤≥≠≈÷×+−\-٪%()|:,\[\]]|&lt;|&gt;)`;
 const MQ_RE = new RegExp(`${MQ_T}(?:[ \u00a0]*${MQ_T})*`, 'g');
 function mWrapLTR(h) {
   // الأقواس غير المتوازنة على طرفي المعادلة (مثل «٣٨ = ٤٩ − ١١ (السباحة فقط)») تبقى خارج الفقاعة اليسارية حتى لا ينفصل القوس عن قرينه
   const bal = (x) => { let d = 0; for (const c of x.replace(/<[^>]*>/g, '')) { if (c === '(') d++; else if (c === ')') d--; } return d; };
   return h.replace(MQ_RE, (m) => {
-    if (!(/[=≤≥≠≈÷×+]|&lt;|&gt;|class="fr"|class="rt"/.test(m) && m.length > 2)) return m;
+    if (!(/[=≤≥≠≈÷×+]|&lt;|&gt;|class="fr"|class="rt"|sin|cos|tan|sec|csc|cot|log|ln|[θπ]/.test(m) && m.length > 2)) return m;
     let t = m; let pre = ''; let post = '';
     for (let g = 0; g < 4 && bal(t) < 0 && /^[ \u00a0]*\)/.test(t); g++) { const k = t.match(/^[ \u00a0]*\)/)[0]; pre += k; t = t.slice(k.length); }
     for (let g = 0; g < 4 && bal(t) > 0 && /\([ \u00a0]*$/.test(t); g++) { const k = t.match(/\([ \u00a0]*$/)[0]; post = k + post; t = t.slice(0, -k.length); }
@@ -275,23 +278,24 @@ function mHTML(s) {
   let h = esc(mfix(s)).replace(/[ \u00a0]*؟/g, '\u00a0\u2009؟'); // مسافة قبل علامة الاستفهام فلا تلتصق بالكلمة أو العدد أو الجذر
   // الأس السالب ^-٢ و^(-٢) و^{-٢}: يصير أساً مرفوعاً وسالبه في فقاعة LTR (لا تتسرّب علامة ^ ولا ينقلب السالب)
   h = h.replace(/\^(?:\{|\()?[-−]([٠-٩]+(?:٫[٠-٩]+)?|[س-يa-zA-Z])(?:\}|\))?/g, '<sup>-$1</sup>');
+  h = h.replace(/\b(log|ln)_\{?([٠-٩a-zA-Zر-ي]+)\}?/g, '$1<sub class="sb">$2</sub>'); // لوغاريتم بأساس: log₅ لا log_٥
   const ngIn = (x) => x.replace(/^-([٠-٩٫]+|[س-يa-zA-Z])$/, '<b class="ngi">$1<i class="sg">-</i></b>');
+  h = h.replace(/√\s*(?:\{([^{}]*)\}|\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)|([٠-٩٫a-zA-Zء-ي]+))/g, (_, a, b, c) => `<span class="rt"><span>${a ?? b ?? c}</span><i class="rk">√</i></span>`);
   for (let i = 0; i < 3; i++) h = h.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, a, b) => `<span class="fr"><span>${ngIn(a)}</span><span>${ngIn(b)}</span></span>`);
   // العدد الكسري (٣ ٥/٦): العدد الصحيح على يسار الكسر كما في الكتاب، ويُعزل في فقاعة LTR حتى لا تقلبه خوارزمية الاتجاه في الصفحة العربية
   h = h.replace(/(^|[\s(=،{[|×÷+;:]|&lt;|&gt;|≤|≥)(-?)([٠-٩]+)[ \u00a0]*(<span class="fr"><span>[٠-٩]+<\/span><span>[٠-٩]+<\/span><\/span>)/g, (_, pre, sg, w, fr) => { const m = `<span class="mixn"><span class="mw">${w}</span>${fr}</span>`; return pre + (sg ? `<span class="ng ngf"><span class="nb">${m}</span><i class="sg">-</i></span>` : m); });
-  h = h.replace(/√\s*(?:\{([^{}]*)\}|\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)|([٠-٩٫a-zA-Zء-ي]+))/g, (_, a, b, c) => `<span class="rt"><span>${a ?? b ?? c}</span><i class="rk">√</i></span>`);
   h = h.replace(/(^|[\s(=،{[|×÷+;:]|&lt;|&gt;|≤|≥)[-−](<span class="rt">.*?<i class="rk">√<\/i><\/span>)/g, '$1<span class="ng"><span class="nb">$2</span><i class="sg">-</i></span>');
-  h = h.replace(/([٠-٩a-zA-Zس-ي])²/g, '$1^٢').replace(/([٠-٩a-zA-Zس-ي])³/g, '$1^٣');
+  h = h.replace(/([٠-٩a-zA-Zر-ي])²/g, '$1^٢').replace(/([٠-٩a-zA-Zر-ي])³/g, '$1^٣');
   h = h.replace(/\^\{([^{}]*)\}/g, '<sup>$1</sup>').replace(/\^([٠-٩a-zA-Zس-ي]+)/g, '<sup>$1</sup>');
   h = h.replace(/(^|[\s(=<>≤≥،{[|×÷+;:]|&lt;|&gt;)-(<span class="fr">.*?<\/span><\/span>)/g, '$1<span class="ng ngf"><span class="nb">$2</span><i class="sg">-</i></span>');
   h = h.replace(/(^|[\s(=،{[|×÷+;:]|&lt;|&gt;|≤|≥)-([٠-٩٫]+(?:\/[٠-٩٫]+)?)/g, '$1<span class="ng"><span class="nb">$2</span><i class="sg">-</i></span>');
   h = h.replace(/(^|[\s(=،{[|×÷+;:]|&lt;|&gt;|≤|≥)-([س-يa-zA-Z](?![س-يa-zA-Z])(?:<sup>[^<]*<\/sup>)?)/g, '$1<span class="ng"><span class="nb">$2</span><i class="sg">-</i></span>');
-  h = h.replace(/([٠-٩]+(?:٫[٠-٩]+)?|(?<![A-Za-zء-ي])[س-يa-zA-Z](?![A-Za-zء-ي]))<sup>([^<]*)<\/sup>/g, '<span class="pw"><bdi class="pb">$1</bdi><sup>$2</sup></span>');
+  h = h.replace(/([٠-٩]+(?:٫[٠-٩]+)?|(?<![A-Za-zء-ي])[س-يa-zA-Z](?![A-Za-zء-ي]))<sup>([^<]*)<\/sup>/g, '<em class="pw"><bdi class="pb">$1</bdi><sup>$2</sup></em>');
   h = h.replace(/(^|[\s(=،{[|×÷+;:]|&lt;|&gt;|≤|≥)-(<span class="rt">.*?<\/i><\/span>)/g, '$1<span class="ng"><span class="nb">$2</span><i class="sg">-</i></span>');
   h = h.replace(/<sup>([-−][^<]*)<\/sup>/g, '<sup><bdi class="pb">$1</bdi></sup>'); // سالب الأس في فقاعة LTR
   return mWrapLTR(h.replace(/ - /g, ' − ').replace(/\^/g, ''));
 }
-const mText = (s) => mfix(s).replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1/$2').replace(/\^\{?([^{}\s]+)\}?/g, '^$1');
+const mText = (s) => mfix(s).replace(/\b(log|ln)_\{?([٠-٩a-zA-Z]+)\}?/g, (_, f, b) => f + b.replace(/[٠-٩]/g, (d) => '₀₁₂₃₄₅₆₇₈₉'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)])).replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1/$2').replace(/\^\{?([^{}\s]+)\}?/g, '^$1');
 
 // ----- التوليد -----
 async function mathCall(section, items, ctx, p) {

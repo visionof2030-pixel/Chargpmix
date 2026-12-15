@@ -74,6 +74,7 @@ function mParseIneq(text) { // { v, f, op } لمتباينة خطية واحدة
 function mCheckIneq(it) { // أسئلة «أي القيم تحقق / لا تحقق المتباينة»: تُحسب كل قيمة بالتعويض ويجب أن يكون الجواب الصحيح واحدًا فقط
   if (it.kind !== 'mcq' || it.og || it.g || it.gok) return;
   const q = mfix(it.q || ''); if (!/(القيم|القيمة|العدد|الأعداد)/.test(q) || !/(تحقق|يحقق|حلًّا|حلا|تنتمي|تحققها)/.test(q)) return;
+  if (/log|ln|لو_|sin|cos|tan|sec|csc|cot|\^|√|\|/.test(q)) return; // متباينات غير خطية تُفحص في مواضع أخرى (مثل mCheckLogIneq)
   const neg = /(لا\s*(تحقق|يحقق|تُحقق|تنتمي)|ليس(ت)?\s*حل)/.test(q);
   const iq = [it.q, ...(it.ex || [])].map(mParseIneq).find(Boolean); if (!iq) return;
   const vals = it.options.map((o) => { const t = mfix(o).replace(new RegExp(`^${iq.v}\\s*=`), ''); const f = mLinParse(t, iq.v); const n = f ? f(0) : NaN; return n; });
@@ -82,8 +83,23 @@ function mCheckIneq(it) { // أسئلة «أي القيم تحقق / لا تحق
   const hits = vals.map((x, j) => ((neg ? !sat(x) : sat(x)) ? j : -1)).filter((j) => j >= 0);
   if (hits.length === 1) { it.ans = hits[0]; it.gok = true; it.warn = false; it.why = ''; } else { it.warn = true; it.why = hits.length ? 'أكثر من خيار يحقق صيغة السؤال' : 'لا يوجد خيار يحقق صيغة السؤال'; it.nocorrect = true; }
 }
+function mCheckLogIneq(it) { // متباينة لوغاريتمية «أي القيم لا تحقق / تحقق log_b(…) > k»: كل خيار يُحسب بالتعويض (مع شرط أن يكون ما داخل اللوغاريتم موجباً) ويجب أن يوافق خيار واحد فقط
+  if (it.kind !== 'mcq' || it.og || it.g || it.gok) return;
+  const q = mfix(it.q || ''); if (!/(القيم|القيمة|العدد|الأعداد)/.test(q) || !/(تحقق|يحقق|حلًّا|حلا|تنتمي)/.test(q)) return;
+  const m = q.match(/(?:log|لو)_?\{?([٠-٩]+(?:٫[٠-٩]+)?)\}?\s*\(([^()]+)\)\s*([<>≤≥])\s*(-?[٠-٩]+(?:٫[٠-٩]+)?)/); if (!m) return;
+  const num = (t) => parseFloat(String(t).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('٫', '.'));
+  const base = num(m[1]); const k = num(m[4]); const op = m[3]; if (!(base > 0) || base === 1 || !Number.isFinite(k)) return;
+  const v = (m[2].match(new RegExp(`[${M_VAR}]`)) || [])[0]; if (!v) return; const f = mLinParse(m[2], v); if (!f) return;
+  const neg = /(لا\s*(تحقق|يحقق|تُحقق|تنتمي)|ليس(ت)?\s*حل)/.test(q);
+  const vals = it.options.map((o) => { const t = mfix(o).replace(new RegExp(`^${v}\\s*=`), ''); const g = mLinParse(t, v); return g ? g(0) : NaN; });
+  if (!vals.every(Number.isFinite)) return;
+  const sat = (x) => { const a = f(x); if (!(a > 1e-12)) return false; const L = Math.log(a) / Math.log(base); return op === '>' ? L > k + 1e-9 : op === '<' ? L < k - 1e-9 : op === '≥' ? L > k - 1e-9 : L < k + 1e-9; };
+  const hits = vals.map((x, j) => ((neg ? !sat(x) : sat(x)) ? j : -1)).filter((j) => j >= 0);
+  if (hits.length === 1) { it.ans = hits[0]; it.gok = true; it.warn = false; it.why = ''; } else { it.warn = true; it.why = hits.length ? 'أكثر من خيار يحقق صيغة السؤال' : 'لا يوجد خيار يحقق صيغة السؤال'; it.nocorrect = true; }
+}
 function mCompute(it) {
   mCheckIneq(it);
+  mCheckLogIneq(it);
   mCheckSys(it);
   if (it.nocorrect) return;
   if (it.gok || !['mcq', 'essay'].includes(it.kind) || it.og || it.g) return;
