@@ -267,7 +267,8 @@ function mfix0(s) {
 }
 // إلى HTML: الكسر \frac{a}{b} عمودي، الأس ^، والسالب يُكتب يسار العدد كما في الكتاب، والطرح «−»
 // المعادلات والعمليات (٥٦ ÷ ٤ = ١٤ ، ص = ٢س + ٤) تُكتب من اليسار إلى اليمين كما في الكتاب، فلا تنقلب في الصفحة العربية
-const MQ_T = String.raw`(?:<span class="mixn">.*?</span></span></span>|<em class="pw">.*?</sup></em>|<span class="fr">.*?</span></span>|<span class="ng">.*?<i class="sg">-</i></span>|<span class="rt">.*?<i class="rk">√</i></span>|<sup>(?:[^<]|<bdi[^>]*>[^<]*</bdi>)*</sup>|(?:sin|cos|tan|sec|csc|cot|ln|log)(?:<sub[^>]*>[^<]*</sub>)?|[θπαβφ°∞]|[²³¹⁰⁴-⁹]|[٠-٩]+(?:٫[٠-٩]+)?|(?<![A-Za-zء-ي])[ر-يa-zA-Z](?![A-Za-zء-ي])|[=≤≥≠≈÷×+−\-٪%()|:,\[\]]|&lt;|&gt;)`;
+const FR_P = String.raw`(?:<span class="rt">.*?<i class="rk">√</i></span>|<em class="pw">.*?</sup></em>|<sup>.*?</sup>|<sub[^>]*>.*?</sub>|<(?:i|b|bdi)[^>]*>|</(?:i|b|bdi)>|[^<])*?`;
+const MQ_T = String.raw`(?:<span class="mixn">.*?</span></span></span>|<em class="pw">.*?</sup></em>|<span class="fr"><span>${FR_P}</span><span>${FR_P}</span></span>|<span class="ng">.*?<i class="sg">-</i></span>|<span class="rt">.*?<i class="rk">√</i></span>|<sup>(?:[^<]|<bdi[^>]*>[^<]*</bdi>)*</sup>|(?:sin|cos|tan|sec|csc|cot|ln|log)(?:<sub[^>]*>[^<]*</sub>)?|[θπαβφ°∞]|[²³¹⁰⁴-⁹]|[٠-٩]+(?:٫[٠-٩]+)?|(?<![A-Za-zء-ي])[ر-يa-zA-Z](?![A-Za-zء-ي])|[=≤≥≠≈÷×+−\-٪%()|:,\[\]]|&lt;|&gt;)`;
 const MQ_RE = new RegExp(`${MQ_T}(?:[ \u00a0]*${MQ_T})*`, 'g');
 function mWrapLTR(h) {
   // الأقواس غير المتوازنة على طرفي المعادلة (مثل «٣٨ = ٤٩ − ١١ (السباحة فقط)») تبقى خارج الفقاعة اليسارية حتى لا ينفصل القوس عن قرينه
@@ -288,7 +289,7 @@ const MP_RE = new RegExp(String.raw`([(\[])[ \u00a0]*((?:${MP_I})(?:[ \u00a0]*[�
 // أحرف الكتاب اللاتينية: تركيب الدوال (د ∘ هـ) ← f ∘ h، وأ ب ج ثوابت معادلة (y = أ × ب^x) ← a b c، وذلك في سياق رياضي فقط (بجوار رمز أو قوس أو فاصلة)
 function mLatPre(s) {
   return s.replace(/(?<![ء-ي])د(?=\s*[∘◦○°]\s*(?:هـ|[fgh]))/g, 'f').replace(/([fgh])\s*[◦○°]\s*(?=[fgh]|هـ)/g, '$1 ∘ ').replace(/(∘\s*)هـ/g, '$1h')
-    .replace(/(?<![ء-ي\u064B-\u065F])([أبج])(?![ء-يـ\u064B-\u065F])/g, (m, c, off, str) => { const pv = str.slice(0, off).replace(/\s+$/, '').slice(-1); const nx = str.slice(off + 1).replace(/^\s+/, '')[0] || ''; const adj = off > 0 && /[٠-٩]/.test(str[off - 1]); return adj || /[([{،,^×·*+−\-=\/<>≠≤≥∘]/.test(pv) || /[)\]}،,^×·*+−\-=\/<>≠≤≥²]/.test(nx) ? ({ 'أ': 'a', 'ب': 'b', 'ج': 'c' })[c] : m; });
+    .replace(/(?<![ء-ي\u064B-\u065F])([أبجن])ـ?(?![ء-ي\u064B-\u065F])/g, (m, c, off, str) => { const e = off + m.length; const pv = str.slice(0, off).replace(/\s+$/, '').slice(-1); const nx = str.slice(e).replace(/^\s+/, '')[0] || ''; const adj = off > 0 && /[٠-٩]/.test(str[off - 1]); const alone = /^\s*[أبجن]ـ?\s*$/.test(str); const aft = /(?:^|\s)(?:عند|حيث)\s*$/.test(str.slice(0, off)) && !/[ء-ي]/.test(str[e] || ''); return alone || aft || adj || /[([{،,^×·*+−\-=\/<>≠≤≥∘]/.test(pv) || /[)\]}،,^×·*+−\-=\/<>≠≤≥²]/.test(nx) ? ({ 'أ': 'a', 'ب': 'b', 'ج': 'c', 'ن': 'n' })[c] : m; });
 }
 // كل مقطع رياضي لاتيني (f(x) = 3x + 2، (1, 2)، lim…، −7/25) يُعزل في كتلة LTR واحدة داخل السطر العربي: لا تنقلب أقواسه ولا إشاراته ولا ترتيب أجزائه
 function mLatWrap(h) {
@@ -325,7 +326,7 @@ function mLatWrap(h) {
 }
 function mHTML(s) {
   const pairs = []; s = (mLat() ? mLatPre(mfix(s)).replace(/(?<![ء-ي])د(?=[(^])/g, 'f').replace(/(?<![ء-ي])هـ(?=[(^])/g, 'h') : mfix(s)).replace(MP_RE, (m, a, b, c) => { pairs.push(`<span class="mqx mql">${a}${mHTML(b).replace(/[ \u00a0]*،[ \u00a0]*/g, mLat() ? ', ' : ' ، ').replace(/(<[^>]*>)|([٠-٩]+(?:٫[٠-٩]+)?)/g, (m0, t, n) => (t || `<bdi dir="ltr">${n}</bdi>`))}${c}</span>`); return `\uE000${String.fromCharCode(0xE100 + pairs.length - 1)}\uE001`; });
-  const out = mHTML0(s); const r = pairs.length ? out.replace(/\uE000(.)\uE001/g, (_, c) => pairs[c.charCodeAt(0) - 0xE100]) : out; return mLat() ? mLatWrap(mLatTxt(r.replace(/<span class="ng[^"]*"><span class="nb">(.*?)<\/span><i class="sg">-<\/i><\/span>/g, '\u2212$1').replace(/<b class="ngi">(.*?)<i class="sg">-<\/i><\/b>/g, '\u2212$1'))) : r;
+  const out = mHTML0(s); const r = pairs.length ? out.replace(/\uE000(.)\uE001/g, (_, c) => pairs[c.charCodeAt(0) - 0xE100]) : out; return mLat() ? mLatWrap(mLatTxt(r.replace(/<span class="ng[^"]*"><span class="nb">(.*?)<\/span><i class="sg">-<\/i><\/span>/g, '\u2212$1').replace(/<b class="ngi">(.*?)<i class="sg">-<\/i><\/b>/g, '\u2212$1')).replace(/(>|^|[\s(=,:])-(?=[\dA-Za-z(√θπ])/g, '$1\u2212')) : r;
 }
 function mHTML0(s) {
   let h = esc(mfix(s)).replace(/[ \u00a0]*؟/g, '\u00a0\u2009؟'); // مسافة قبل علامة الاستفهام فلا تلتصق بالكلمة أو العدد أو الجذر

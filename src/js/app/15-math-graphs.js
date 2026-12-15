@@ -44,7 +44,7 @@ function gClean(g) {
   if (x1 - x0 < 4) { x0 = -5; x1 = 5; } if (y1 - y0 < 4) { y0 = -5; y1 = 5; }
   if (x0 > 0) x0 = 0; if (y0 > 0) y0 = 0; if (x1 < 0) x1 = 0; if (y1 < 0) y1 = 0; // المحوران ظاهران دائماً
   const clamp5 = mMax5() && (x0 < -5 || x1 > 5 || y0 < -5 || y1 > 5); if (clamp5) { x0 = -5; x1 = 5; y0 = -5; y1 = 5; }
-  const K = ['line', 'vline', 'parab', 'abs', 'ray', 'seg', 'pts', 'circle'];
+  const K = ['line', 'vline', 'parab', 'abs', 'ray', 'seg', 'pts', 'circle', 'exp', 'log', 'sqrt', 'rat', 'poly', 'hline'];
   const items = (Array.isArray(g.items) ? g.items : []).filter((it) => it && K.includes(it.k)).slice(0, 5).map((it) => {
     const P = (p) => (Array.isArray(p) ? [gNum(p[0]), gNum(p[1])] : [0, 0]);
     switch (it.k) {
@@ -54,6 +54,12 @@ function gClean(g) {
       case 'abs': return { k: 'abs', a: gNum(it.a, -10, 10) || 1, h: gNum(it.h), v: gNum(it.v) };
       case 'ray': { const v = Array.isArray(it.v) ? [gNum(it.v[0], -10, 10), gNum(it.v[1], -10, 10)] : [1, 0]; return { k: 'ray', p: P(it.p), v: v[0] || v[1] ? v : [1, 0], open: !!it.open }; }
       case 'seg': return { k: 'seg', p: P(it.p), q: P(it.q), op: !!it.op, oq: !!it.oq };
+      case 'exp': { const b = +it.base; return { k: 'exp', a: gNum(it.a, -20, 20) || 1, base: b > 0 && b !== 1 && b <= 20 ? b : 2, h: gNum(it.h), v: gNum(it.v) }; }
+      case 'log': { const b = +it.base; return { k: 'log', a: gNum(it.a, -10, 10) || 1, base: b > 0 && b !== 1 && b <= 20 ? b : 2, h: gNum(it.h), v: gNum(it.v) }; }
+      case 'sqrt': return { k: 'sqrt', a: gNum(it.a, -10, 10) || 1, h: gNum(it.h), v: gNum(it.v) };
+      case 'rat': return { k: 'rat', a: gNum(it.a, -20, 20) || 1, h: gNum(it.h), v: gNum(it.v) };
+      case 'poly': return { k: 'poly', co: (Array.isArray(it.co) ? it.co : []).slice(0, 5).map((c) => gNum(c, -50, 50)) };
+      case 'hline': return { k: 'hline', y: gNum(it.y) };
       case 'pts': return { k: 'pts', p: (Array.isArray(it.p) ? it.p : []).slice(0, 12).map(P), lab: !!it.lab };
       default: return { k: 'circle', c: P(it.c), r: Math.max(0.5, gNum(it.r, 0, 10)) };
     }
@@ -70,6 +76,12 @@ function gYs(it, x) {
     case 'vline': return Math.abs(x - it.x) < e ? [Infinity] : [];
     case 'parab': return [it.a * x * x + it.b * x + it.c];
     case 'abs': return [it.a * Math.abs(x - it.h) + it.v];
+    case 'exp': return [it.a * Math.pow(it.base, x - (it.h || 0)) + (it.v || 0)];
+    case 'log': return x > (it.h || 0) ? [it.a * Math.log(x - (it.h || 0)) / Math.log(it.base) + (it.v || 0)] : [];
+    case 'sqrt': return x >= it.h ? [it.a * Math.sqrt(x - it.h) + it.v] : [];
+    case 'rat': return Math.abs(x - it.h) < e ? [] : [it.a / (x - it.h) + (it.v || 0)];
+    case 'poly': return [it.co.reduce((a, c) => a * x + c, 0)];
+    case 'hline': return [it.y];
     case 'ray': {
       const [px, py] = it.p; const [vx, vy] = it.v;
       if (Math.abs(vx) < e) return Math.abs(x - px) < e ? [Infinity] : [];
