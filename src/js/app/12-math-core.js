@@ -257,6 +257,7 @@ function mfix0(s) {
     .replace(/(^|[\s(=،{[|;:])([٠-٩]+(?:٫[٠-٩]+)?)[-−](?=$|[\s)،}\]|.؟:؛])/g, '$1-$2')
     .replace(/(^|[\s(=<>≤≥،{[|×÷+;:])[−–—‐](?=[٠-٩\\√(]|[س-ي]|[a-zA-Z])/g, '$1-')
     // كسر مكتوب بشرطة مائلة (٧٥/٥ أو س/٨) يصير كسراً عمودياً: البسط فوق والمقام تحت (لا يُعاد ترتيبه في الصفحة العربية)
+    .replace(/√\(\(([^()]*)\)\s*÷\s*([٠-٩]+)\)/g, '√(\\frac{$1}{$2})').replace(/(?<![ء-يA-Za-z٠-٩\\}{])([٠-٩]*π)\s*÷\s*([٠-٩]+)(?![٠-٩٫])/g, '\\frac{$1}{$2}')
     .replace(MSLASH_RE, (m0, a, b) => (/[٠-٩πθ()√]|sin|cos|tan|sec|csc|cot|log|ln/.test(a + b) ? `\\frac{${a.replace(/^\((.*)\)$/, '$1')}}{${b.replace(/^\((.*)\)$/, '$1')}}` : m0)).trim();
 }
 // إلى HTML: الكسر \frac{a}{b} عمودي، الأس ^، والسالب يُكتب يسار العدد كما في الكتاب، والطرح «−»
@@ -271,10 +272,19 @@ function mWrapLTR(h) {
     let t = m; let pre = ''; let post = '';
     for (let g = 0; g < 4 && bal(t) < 0 && /^[ \u00a0]*\)/.test(t); g++) { const k = t.match(/^[ \u00a0]*\)/)[0]; pre += k; t = t.slice(k.length); }
     for (let g = 0; g < 4 && bal(t) > 0 && /\([ \u00a0]*$/.test(t); g++) { const k = t.match(/\([ \u00a0]*$/)[0]; post = k + post; t = t.slice(0, -k.length); }
-    return pre + (t.length > 2 ? `<span class="mqx">${t}</span>` : t) + post;
+    for (let g = 0; g < 4 && bal(t) < 0 && /\)[ \u00a0]*$/.test(t); g++) { const k = t.match(/\)[ \u00a0]*$/)[0]; post = k + post; t = t.slice(0, -k.length); }
+    for (let g = 0; g < 4 && bal(t) > 0 && /^[ \u00a0]*\(/.test(t); g++) { const k = t.match(/^[ \u00a0]*\(/)[0]; pre += k; t = t.slice(k.length); }
+    return pre + (t.length > 2 ? `<span class="mqx${/(?:sin|cos|tan|sec|csc|cot|log|ln|θ)/.test(t.replace(/<[^>]*>/g, '')) ? ' mql' : ''}">${t}</span>` : t) + post;
   });
 }
+const MP_I = String.raw`[-−]?(?:[٠-٩]+(?:٫[٠-٩]+)?[πθ]?|[π∞]|[س-يa-zA-Z](?![A-Za-zء-ي]))(?:\^\{?[-−]?[٠-٩]+\}?)?|\\frac\{[^{}]*\}\{[^{}]*\}|√\(?[٠-٩]+\)?`;
+const MP_RE = new RegExp(String.raw`([(\[])[ \u00a0]*((?:${MP_I})(?:[ \u00a0]*[،,][ \u00a0]*(?:${MP_I}))+)[ \u00a0]*([)\]])`, 'g');
+// الزوج المرتب والفترة ((٤ ، -٧) و[٠ ، ٢π)): كتلة واحدة من اليسار إلى اليمين كما في الكتاب فلا ينقلب ترتيب الإحداثيين
 function mHTML(s) {
+  const pairs = []; s = mfix(s).replace(MP_RE, (m, a, b, c) => { pairs.push(`<span class="mqx mql">${a}${mHTML(b).replace(/[ \u00a0]*،[ \u00a0]*/g, ' ، ').replace(/(<[^>]*>)|([٠-٩]+(?:٫[٠-٩]+)?)/g, (m0, t, n) => (t || `<bdi dir="ltr">${n}</bdi>`))}${c}</span>`); return `\uE000${String.fromCharCode(0xE100 + pairs.length - 1)}\uE001`; });
+  const out = mHTML0(s); return pairs.length ? out.replace(/\uE000(.)\uE001/g, (_, c) => pairs[c.charCodeAt(0) - 0xE100]) : out;
+}
+function mHTML0(s) {
   let h = esc(mfix(s)).replace(/[ \u00a0]*؟/g, '\u00a0\u2009؟'); // مسافة قبل علامة الاستفهام فلا تلتصق بالكلمة أو العدد أو الجذر
   // الأس السالب ^-٢ و^(-٢) و^{-٢}: يصير أساً مرفوعاً وسالبه في فقاعة LTR (لا تتسرّب علامة ^ ولا ينقلب السالب)
   h = h.replace(/\^(?:\{|\()?[-−]([٠-٩]+(?:٫[٠-٩]+)?|[س-يa-zA-Z])(?:\}|\))?/g, '<sup>-$1</sup>');

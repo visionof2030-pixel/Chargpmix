@@ -97,9 +97,26 @@ function mCheckLogIneq(it) { // متباينة لوغاريتمية «أي ال�
   const hits = vals.map((x, j) => ((neg ? !sat(x) : sat(x)) ? j : -1)).filter((j) => j >= 0);
   if (hits.length === 1) { it.ans = hits[0]; it.gok = true; it.warn = false; it.why = ''; } else { it.warn = true; it.why = hits.length ? 'أكثر من خيار يحقق صيغة السؤال' : 'لا يوجد خيار يحقق صيغة السؤال'; it.nocorrect = true; }
 }
+function mCheckLogEq(it) { // معادلة لوغاريتمية «log_b(…) ± log_b(…) = k»: كل خيار يُعوَّض ويُشترط أن يطابق خيار واحد فقط (وإلا يُعلَّم السؤال)
+  if (it.kind !== 'mcq' || it.og || it.g || it.gok) return;
+  const q = mfix(it.q || ''); if (!/(قيمة|قيم|حل|تحقق)/.test(q)) return;
+  const m = q.match(/((?:[+−-]?\s*log_?\{?[٠-٩]+\}?\s*\([^()]+\)\s*)+)=\s*(-?[٠-٩]+(?:٫[٠-٩]+)?)/); if (!m) return;
+  const num = (t) => parseFloat(String(t).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('٫', '.'));
+  const terms = [...m[1].matchAll(/([+−-]?)\s*log_?\{?([٠-٩]+)\}?\s*\(([^()]+)\)/g)].map((t) => ({ sg: t[1] === '' || t[1] === '+' ? 1 : -1, b: num(t[2]), e: t[3] }));
+  if (!terms.length || terms.some((t) => !(t.b > 0) || t.b === 1)) return;
+  const v = ((terms.map((t) => t.e).join('').match(new RegExp(`[${M_VAR}]`)) || [])[0]); if (!v) return;
+  const fs = terms.map((t) => mLinParse(t.e, v)); if (fs.some((f) => !f)) return;
+  const k = num(m[2]);
+  const vals = it.options.map((o) => { const g = mLinParse(mfix(o).replace(new RegExp(`^${v}\\s*=`), ''), v); return g ? g(0) : NaN; });
+  if (!vals.every(Number.isFinite)) return;
+  const lhs = (x) => { let a = 0; for (let i = 0; i < terms.length; i++) { const arg = fs[i](x); if (!(arg > 1e-12)) return NaN; a += terms[i].sg * Math.log(arg) / Math.log(terms[i].b); } return a; };
+  const hits = vals.map((x, j) => (Math.abs(lhs(x) - k) < 1e-6 ? j : -1)).filter((j) => j >= 0);
+  if (hits.length === 1) { it.ans = hits[0]; it.gok = true; it.warn = false; it.why = ''; } else { it.warn = true; it.why = hits.length ? 'أكثر من خيار يحقق المعادلة اللوغاريتمية' : 'لا يوجد خيار يحقق المعادلة اللوغاريتمية'; it.nocorrect = true; }
+}
 function mCompute(it) {
   mCheckIneq(it);
   mCheckLogIneq(it);
+  mCheckLogEq(it);
   mCheckSys(it);
   if (it.nocorrect) return;
   if (it.gok || !['mcq', 'essay'].includes(it.kind) || it.og || it.g) return;
