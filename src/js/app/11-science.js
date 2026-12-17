@@ -550,7 +550,7 @@ function scPartHTML(pt, ka) {
   switch (pt.kind) {
     case 'mcq': return arMcqTable(pt.items, 0, ka);
     case 'tf': if (scAcOf(EXAM.meta)) return `<table class="mtf sact"><tr><th class="n">الرقم</th><th>العبارة</th><th class="a">ص / خ</th></tr>${pt.items.map((t, i) => `<tr><td class="n">${ARD(i + 1)}</td><td>${esc(t.s)}${ka && !t.ans && t.fix ? ` <span class="mka">( الصواب: ${esc(t.fix)} )</span>` : ''}</td><td class="a${ka ? ' mka' : ''}">${ka ? (t.ans ? 'ص' : 'خ') : ''}</td></tr>`).join('')}</table>`;
-      return `<table class="mtf">${pt.items.map((t, i) => `<tr><td class="n">${ARD(i + 1)}-</td><td>${esc(t.s)}${ka && !t.ans && t.fix ? ` <span class="mka">( الصواب: ${esc(t.fix)} )</span>` : ''}</td><td class="a${ka ? ' mka' : ''}">${ka ? (t.ans ? '✓' : '✗') : '(&nbsp;&nbsp;&nbsp;&nbsp;)'}</td></tr>`).join('')}</table>`;
+      return `<table class="mtf">${pt.items.map((t, i) => `<tr><td class="n">${ARD((pt._o || 0) + i + 1)}-</td><td>${esc(t.s)}${ka && !t.ans && t.fix ? ` <span class="mka">( الصواب: ${esc(t.fix)} )</span>` : ''}</td><td class="a${ka ? ' mka' : ''}">${ka ? (t.ans ? '✓' : '✗') : '(&nbsp;&nbsp;&nbsp;&nbsp;)'}</td></tr>`).join('')}</table>`;
     case 'match': { const pm = pt.perm && pt.perm.length === pt.items.length ? pt.perm : pt.items.map((_, i) => i); const letOf = (i) => SC_LET[pm.indexOf(i)];
       if (scAcOf(EXAM.meta)) return `<table class="mmt sact"><tr><th class="n">الرقم</th><th>عمود ( أ )</th><th class="n">الحرف</th><th>عمود ( ب )</th><th class="a">الإجابة</th></tr>${pt.items.map((x, i) => `<tr><td class="n">${ARD(i + 1)}</td><td>${esc(x.a)}</td><td class="n">${SC_LET[i]}</td><td>${esc((pt.items[pm[i]] || {}).b || '')}</td><td class="a">${ka ? K(letOf(i)) : ''}</td></tr>`).join('')}</table>`;
       return `<table class="mmt"><tr><th class="n">م</th><th>العمود ( أ )</th><th class="a">الإجابة</th><th class="n">الحرف</th><th>العمود ( ب )</th></tr>${pt.items.map((x, i) => `<tr><td class="n">${ARD(i + 1)}</td><td>${esc(x.a)}</td><td class="a">${ka ? K(letOf(i)) : ''}</td><td class="n">${SC_LET[i]}</td><td>${esc((pt.items[pm[i]] || {}).b || '')}</td></tr>`).join('')}</table>`; }
@@ -580,7 +580,8 @@ function scBody(ka) {
       const mk = pt.items.reduce((a, x) => a + x.mk, 0);
       const hd = one ? '' : `<div class="ahd">${SC_LET[pi]}) ${pt.head} <small>( ${mDeg(mk)} )</small></div>`;
       // كل فقرة كتلة مستقلة، والعنوان مع أول فقرة حتى لا ينفصل عنها في آخر الصفحة
-      const blocks = pt.kind === 'mcq' ? pt.items.map((_, i) => arMcqTable([pt.items[i]], i, ka)) : pt.kind === 'essay' ? pt.items.map((_, i) => scPartHTML({ ...pt, items: [pt.items[i]] }, ka).replace(/^<div class="ado"><div>١-/, `<div class="ado"><div>${ARD(i + 1)}-`)) : [scPartHTML(pt, ka)];
+      const tfCh = pt.kind === 'tf' && !AC ? pt.items.reduce((a, _, i) => { if (i % 2 === 0) a.push(scPartHTML({ ...pt, items: pt.items.slice(i, i + 2), _o: i }, ka)); return a; }, []) : null; // صح/خطأ: كل صفّين كتلة، فتنساب الفقرة بين الصفحات بدل أن تُنقل كاملةً وتترك نصف صفحة فارغاً
+      const blocks = tfCh || (pt.kind === 'mcq' ? pt.items.map((_, i) => arMcqTable([pt.items[i]], i, ka)) : pt.kind === 'essay' ? pt.items.map((_, i) => scPartHTML({ ...pt, items: [pt.items[i]] }, ka).replace(/^<div class="ado"><div>١-/, `<div class="ado"><div>${ARD(i + 1)}-`)) : [scPartHTML(pt, ka)]);
       blocks.forEach((b, i) => { h += i ? (pt.kind === 'mcq' ? b : `<div class="keep">${b}</div>`) : `<div class="keep">${hd}${b}</div>`; });
     });
   });
