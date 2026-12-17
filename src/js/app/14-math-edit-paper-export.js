@@ -492,14 +492,14 @@ async function mathExportDOCX() {
   busyBtns(true);
   try {
     if (!window.docx) await loadScript('https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js');
-    const D = gzDocx(await dxLevel()); let kids = []; await bwPrep();
+    const D = gzDocx(await dxLevel()); await bwPrep();
     // الرسوم صورٌ في Word: نجهزها أولاً (بنفس مقاسات الورقة)
     const svgs = []; exportForms().forEach((f) => f.mcq.forEach((q) => { if (q.g) svgs.push(gSVG(q.g, { w: gW(q.g) })); (q.og || []).forEach((g) => svgs.push(gSVG(g, { w: gWo(g) }))); }));
     await Promise.all(exportForms().filter(isScF).flatMap((f) => scItems(f).filter((x) => x.kind === 'diag' && x.pic)).map((x) => scDiagPNG(scDiagSVG(x))));
     await Promise.all(svgs.map(gPNG));
-    exportParts().forEach((pt, i) => { if (i) kids.push(new D.Paragraph({ children: [new D.PageBreak()] })); kids = kids.concat(withForm(pt.f, () => mathDocx(D, pt.ka))); });
+    const kids = exportParts().map((pt) => ({ kids: withForm(pt.f, () => mathDocx(D, pt.ka)), cv: coverOn() && !pt.ka }));
     const bd = { style: D.BorderStyle.SINGLE, size: 12, color: '000000', space: 18 };
-    const doc = new D.Document({ styles: { default: { document: { run: { font: 'Arial', rightToLeft: true } } } }, sections: [{ properties: { titlePage: coverOn(), page: docxPg(D, { size: { width: 11906, height: 16838 }, margin: { top: 560, bottom: 560, left: 600, right: 600, footer: 180 }, borders: { pageBorders: { display: 'allPages', offsetFrom: 'page' }, pageBorderTop: bd, pageBorderBottom: bd, pageBorderLeft: bd, pageBorderRight: bd } }) }, footers: docxFoot(D), children: kids }] });
+    const doc = new D.Document({ styles: { default: { document: { run: { font: 'Arial', rightToLeft: true } } } }, sections: kids.map((x) => ({ properties: { titlePage: x.cv, page: docxPg(D, { size: { width: 11906, height: 16838 }, margin: { top: 560, bottom: 560, left: 600, right: 600, footer: 180 }, borders: { pageBorders: { display: 'allPages', offsetFrom: 'page' }, pageBorderTop: bd, pageBorderBottom: bd, pageBorderLeft: bd, pageBorderRight: bd } }, x.cv) }, footers: docxFoot(D, x.cv), children: x.kids })) });
     const blob = await D.Packer.toBlob(doc);
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = pdfLabel(mathFileBase()) + '.docx'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     toast('تم تنزيل ملف Word.');

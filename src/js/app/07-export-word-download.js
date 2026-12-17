@@ -127,11 +127,12 @@ function docxKit(D, base) {
 }
 // ترقيم الصفحات: يبدأ من صفحات الاختبار الفعلية (الكليشة مستثناة)؛ أرقام عربية لغير الإنجليزي ولاتينية للإنجليزي
 const pgNumTxt = (k) => (EXAM && isMathF(EXAM) ? ARD(k) : String(k));
-function docxFoot(D) { const ar = !!(EXAM && isMathF(EXAM)); const cv = coverOn(); const mk = () => new D.Footer({ children: [new D.Paragraph({ alignment: D.AlignmentType.CENTER, bidirectional: ar, children: [new D.TextRun({ children: [D.PageNumber.CURRENT], size: 26, color: '444444', font: 'Arial' })] })] });
+function docxFoot(D, cv) { const ar = !!(EXAM && isMathF(EXAM)); const mk = () => new D.Footer({ children: [new D.Paragraph({ alignment: D.AlignmentType.CENTER, bidirectional: ar, children: [new D.TextRun({ children: [D.PageNumber.CURRENT], size: 26, color: '444444', font: 'Arial' })] })] });
   return { default: mk(), first: cv ? new D.Footer({ children: [new D.Paragraph({ children: [] })] }) : undefined }; }
-function docxPg(D, o) { const cv = coverOn(); const pn = { start: cv ? 0 : 1 }; if (EXAM && isMathF(EXAM) && D.NumberFormat && D.NumberFormat.HINDI_NUMBERS) pn.formatType = D.NumberFormat.HINDI_NUMBERS; return { ...o, pageNumbers: pn }; }
-function docxSave(D, kids, margins, name) {
-  const doc = new D.Document({ sections: [{ properties: { titlePage: coverOn(), page: docxPg(D, { margin: { ...margins, footer: 200 } }) }, footers: docxFoot(D), children: kids }] });
+function docxPg(D, o, cv) { const pn = { start: cv ? 0 : 1 }; if (EXAM && isMathF(EXAM) && D.NumberFormat && D.NumberFormat.HINDI_NUMBERS) pn.formatType = D.NumberFormat.HINDI_NUMBERS; return { ...o, pageNumbers: pn }; }
+// secs: جزء لكل ورقة/نموذج إجابة في قسم مستقل، فيبدأ ترقيم كلٍّ من ١ (والكليشة بلا رقم)
+function docxSave(D, secs, margins, name) {
+  const doc = new D.Document({ sections: secs.map((x) => ({ properties: { titlePage: x.cv, page: docxPg(D, { margin: { ...margins, footer: 200 } }, x.cv) }, footers: docxFoot(D, x.cv), children: x.kids })) });
   return D.Packer.toBlob(doc).then((blob) => {
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = pdfLabel(name); document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -454,8 +455,7 @@ async function exportDOCX() {
     await preloadDims([LOGO, ...exportForms().flatMap((f) => peItems(f).map((x) => x.img))]);
     const pe = isPEnF(EXAM);
     const build = pe ? peDocx : isMgF(EXAM) ? mgDocx : auto ? autoDocx : ministryDocx;
-    let kids = [];
-    exportParts().forEach((pt, i) => { if (i) kids.push(new D.Paragraph({ children: [new D.PageBreak()] })); kids = kids.concat(withForm(pt.f, () => build(D, pt.ka))); });
+    const kids = exportParts().map((pt) => ({ kids: withForm(pt.f, () => build(D, pt.ka)), cv: coverOn() && !pt.ka }));
     await docxSave(D, kids, auto ? { top: 700, bottom: 700, left: 760, right: 760 } : { top: 720, bottom: 720, left: 800, right: 800 }, fileBase() + (auto ? ' تصحيح آلي' : pe ? ' ابتدائي' : '') + '.docx');
     toast('تم تنزيل ملف Word.');
   } catch (e) { console.error(e); toast('تعذّر إنشاء ملف Word.'); }
