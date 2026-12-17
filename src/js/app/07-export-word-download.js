@@ -125,9 +125,13 @@ function docxKit(D, base) {
   });
   return { F, FULLW, T, P, fixedW, nb, sb, noB, shade, TC, Rows, fracCell };
 }
-function docxFoot(D) { return new D.Footer({ children: [new D.Paragraph({ alignment: D.AlignmentType.CENTER, bidirectional: true, children: [new D.TextRun({ text: FOOT_TXT, size: 15, color: '8A8A8A', font: 'Arial', rightToLeft: true })] })] }); }
+// ترقيم الصفحات: يبدأ من صفحات الاختبار الفعلية (الكليشة مستثناة)؛ أرقام عربية لغير الإنجليزي ولاتينية للإنجليزي
+const pgNumTxt = (k) => (EXAM && isMathF(EXAM) ? ARD(k) : String(k));
+function docxFoot(D) { const ar = !!(EXAM && isMathF(EXAM)); const cv = coverOn(); const mk = () => new D.Footer({ children: [new D.Paragraph({ alignment: D.AlignmentType.CENTER, bidirectional: ar, children: [new D.TextRun({ children: [D.PageNumber.CURRENT], size: 20, color: '444444', font: 'Arial' })] })] });
+  return { default: mk(), first: cv ? new D.Footer({ children: [new D.Paragraph({ children: [] })] }) : undefined }; }
+function docxPg(D, o) { const cv = coverOn(); const pn = { start: cv ? 0 : 1 }; if (EXAM && isMathF(EXAM) && D.NumberFormat && D.NumberFormat.HINDI_NUMBERS) pn.formatType = D.NumberFormat.HINDI_NUMBERS; return { ...o, pageNumbers: pn }; }
 function docxSave(D, kids, margins, name) {
-  const doc = new D.Document({ sections: [{ properties: { page: { margin: { ...margins, footer: 200 } } }, footers: { default: docxFoot(D) }, children: kids }] });
+  const doc = new D.Document({ sections: [{ properties: { titlePage: coverOn(), page: docxPg(D, { margin: { ...margins, footer: 200 } }) }, footers: docxFoot(D), children: kids }] });
   return D.Packer.toBlob(doc).then((blob) => {
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = pdfLabel(name); document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -491,9 +495,11 @@ async function pgFit(g, N, make) {
   r.ok = false; return r;
 }
 const pgNote = (r, N) => (!N && r && r.auto && r.gz ? (r.gz.z < 1 ? ` — ضُغطت الورقة تلقائياً لتقلّ الصفحات (${Math.round(r.gz.z * 100)}٪)` : ' — ضُغطت المسافات تلقائياً لتقلّ الصفحات') : N && r && !r.ok ? ` — لا يتسع في ${N === 1 ? 'صفحة' : N === 2 ? 'صفحتين' : N + ' صفحات'} حتى بأصغر خط مقروء` : N && r && r.gz && r.gz.z < 1 ? ` — مضغوطة لتتسع (${Math.round(r.gz.z * 100)}٪)` : '');
+const pgNoTxt = (i, cv) => (cv && i === 0 ? '' : pgNumTxt(cv ? i : i + 1));
 // صفحات المعاينة: كل صفحة منفصلة بإطارها
 function pgPagesHTML(inner, n, g, gz, extra) {
-  return Array.from({ length: n }, (_, i) => `<div class="pvp"><div class="pg"><div class="pgin" style="top:${g.m[0]}mm;left:${g.m[3]}mm;width:${g.iw}px;height:${g.pageH}px"><div style="position:absolute;left:0;top:0;width:${gz.iw}px;height:${gz.pageH}px;overflow:hidden;transform:scale(${gz.z});transform-origin:0 0"><div style="position:absolute;top:${-i * gz.pageH}px;left:0;width:${gz.iw}px">${inner}</div></div>${extra && extra(i) || ''}</div><div class="pgft">${FOOT_TXT}</div></div></div><div class="pvn">صفحة ${i + 1} من ${n}</div>`).join('');
+  const extraCover = coverOn();
+  return Array.from({ length: n }, (_, i) => `<div class="pvp"><div class="pg"><div class="pgin" style="top:${g.m[0]}mm;left:${g.m[3]}mm;width:${g.iw}px;height:${g.pageH}px"><div style="position:absolute;left:0;top:0;width:${gz.iw}px;height:${gz.pageH}px;overflow:hidden;transform:scale(${gz.z});transform-origin:0 0"><div style="position:absolute;top:${-i * gz.pageH}px;left:0;width:${gz.iw}px">${inner}</div></div>${extra && extra(i) || ''}</div><div class="pgft">${FOOT_TXT}${pgNoTxt(i, extraCover)}</div></div></div><div class="pvn">صفحة ${i + 1} من ${n}</div>`).join('');
 }
 // مستوى الضغط المناسب لعدد الصفحات المطلوب: نقيسه في عنصر القياس نفسه الذي تستخدمه المعاينة، فيتطابق PDF مع ما تراه
 async function pgPick(html, N, nat) {
@@ -700,6 +706,7 @@ async function exportPDF() {
         else pdf.addPage('a4', 'portrait');
         pdf.addImage(img, 'JPEG', 0, 0, 210, 297);
         if (fi) pdf.addImage(fi, 'PNG', (210 - fh * 22.5) / 2, 297 - mg[2] + 0.9, fh * 22.5, fh);
+        { const t = pgNoTxt(i, coverOn()); if (t) { pdf.setFontSize(10); pdf.setTextColor(68); pdf.text(t, 105, 297 - Math.max(2.2, mg[2] / 2 - 0.5), { align: 'center' }); } }
       }
       { const lb = pdfLabel(fileBase()); pdfMeta(pdf, lb); pdf.save(lb + '.pdf'); }
     });

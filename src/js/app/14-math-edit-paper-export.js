@@ -283,7 +283,7 @@ async function mathPrint() {
     const parts = exportParts(); const g = pvGeom(); const SC = 2.2; const mm = 96 / 25.4;
     document.body.appendChild(wrap);
     const wait = async () => { await Promise.race([Promise.all([...wrap.querySelectorAll('img')].map((im) => (im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; })))), new Promise((r) => setTimeout(r, 4000))]); await Promise.all([...wrap.querySelectorAll('img')].map((im) => (im.decode ? im.decode().catch(() => 0) : 0))); await new Promise((r) => setTimeout(r, 250)); };
-    let pdf = null; const PW = Math.round(210 * mm * SC); const PH = Math.round(297 * mm * SC);
+    let pdf = null; let pgNo = 0; const PW = Math.round(210 * mm * SC); const PH = Math.round(297 * mm * SC);
     for (let pi = 0; pi < parts.length; pi++) {
       const pt = parts[pi];
       wrap.innerHTML = await bwS(`<div class="pmeas" style="width:${g.iw}px;background:#fff"><div class="msheet${isPrimF(pt.f) ? ' prim' : ''}">${withForm(pt.f, () => gz(mathBody(pt.ka))).replace(/class="pbreak keypage"/g, 'class="keypage"')}</div></div>`);
@@ -297,6 +297,7 @@ async function mathPrint() {
         const ox = Math.round(g.m[3] * mm * SC); const oy = Math.round(g.m[0] * mm * SC); const w = Math.round(g.iw * SC); const h = Math.round(g.pageH * SC);
         cx.drawImage(strip, 0, 0, strip.width, strip.height, ox, oy, w, h);
         cx.save(); cx.direction = 'rtl'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#8a8a8a'; cx.font = `${3.1 * mm * SC}px Arial, sans-serif`; cx.fillText(FOOT_TXT, PW / 2, PH - 4.6 * mm * SC); cx.restore();
+        { const isCov = i === 0 && !pt.ka && coverOn(); if (!isCov) { pgNo++; cx.save(); cx.direction = 'ltr'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#444'; cx.font = `bold ${3.4 * mm * SC}px Arial, sans-serif`; cx.fillText(pgNumTxt(pgNo), PW / 2, PH - 5.2 * mm * SC); cx.restore(); } }
         cx.strokeStyle = '#000';
         if (i === 0 && !pt.ka && coverOn()) { /* الكليشة بلا إطار */ }
         else if (isPrimF(pt.f)) { cx.lineWidth = 1 * SC; cx.strokeRect(ox + 0.5 * SC, oy + 0.5 * SC, w - SC, h - SC); cx.strokeRect(ox + 2.5 * SC, oy + 2.5 * SC, w - 5 * SC, h - 5 * SC); }
@@ -497,7 +498,7 @@ async function mathExportDOCX() {
     await Promise.all(svgs.map(gPNG));
     exportParts().forEach((pt, i) => { if (i) kids.push(new D.Paragraph({ children: [new D.PageBreak()] })); kids = kids.concat(withForm(pt.f, () => mathDocx(D, pt.ka))); });
     const bd = { style: D.BorderStyle.SINGLE, size: 12, color: '000000', space: 18 };
-    const doc = new D.Document({ styles: { default: { document: { run: { font: 'Arial', rightToLeft: true } } } }, sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 560, bottom: 560, left: 600, right: 600, footer: 180 }, borders: { pageBorders: { display: 'allPages', offsetFrom: 'page' }, pageBorderTop: bd, pageBorderBottom: bd, pageBorderLeft: bd, pageBorderRight: bd } } }, footers: { default: docxFoot(D) }, children: kids }] });
+    const doc = new D.Document({ styles: { default: { document: { run: { font: 'Arial', rightToLeft: true } } } }, sections: [{ properties: { titlePage: coverOn(), page: docxPg(D, { size: { width: 11906, height: 16838 }, margin: { top: 560, bottom: 560, left: 600, right: 600, footer: 180 }, borders: { pageBorders: { display: 'allPages', offsetFrom: 'page' }, pageBorderTop: bd, pageBorderBottom: bd, pageBorderLeft: bd, pageBorderRight: bd } }) }, footers: docxFoot(D), children: kids }] });
     const blob = await D.Packer.toBlob(doc);
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = pdfLabel(mathFileBase()) + '.docx'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     toast('تم تنزيل ملف Word.');
