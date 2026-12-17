@@ -321,7 +321,7 @@ function autoDocx(D, ka) {
     const k = q.options.length; const cw = Math.floor(W / k);
     return new D.Table({ ...fixedW(Array(k).fill(cw)), borders: noB, rows: [
       new D.TableRow({ cantSplit: true, children: [cellX([new D.Paragraph({ keepNext: true, keepLines: true, spacing: { before: 60, after: 0 }, children: [It(`${n}. ${stem}`, { bold: true })] })], { span: k, borders: NB })] }),
-      new D.TableRow({ cantSplit: true, children: q.options.map((x, j) => { const ok = ka && q.ans === j; return cellX([new D.Paragraph({ keepLines: true, spacing: { after: 60 }, indent: { left: 300 }, children: [ok ? red(`${LA[j]})  `) : T(`${LA[j]})  `, { bold: true }), ok ? red(x) : T(x)] })], { borders: { top: nb, left: nb, right: nb, bottom: lg }, fill: ok ? 'FDE8E8' : undefined }); }) }),
+      new D.TableRow({ cantSplit: true, children: q.options.map((x, j) => { const ok = ka && q.ans === j; return cellX([new D.Paragraph({ keepLines: true, spacing: { after: 60 }, indent: { left: 300 }, children: [ok ? red(`${LA[j]})  `) : T(`${LA[j]})  `, { bold: true }), ok ? red(x) : T(x)] })], { borders: { top: nb, left: nb, right: nb, bottom: ok ? { style: D.BorderStyle.SINGLE, size: 18, color: 'C00000' } : lg }, fill: ok ? 'FDE8E8' : undefined }); }) }),
     ] });
   };
   const head = (name, n, title, mark) => {

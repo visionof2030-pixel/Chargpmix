@@ -690,7 +690,7 @@ const MATH_SHEET_CSS = `
 .msheet .sdg{text-align:center;margin:4px 0}.msheet .sdg svg,.msheet .sdg img.bwsvg{width:100%;max-width:150mm;height:auto}
 .msheet table.dlb{width:100%;margin:4px 0 8px}.msheet table.dlb td{border:0;width:50%;padding:6px 8px;font-size:13pt;font-weight:700}.msheet table.dlb .dl{display:inline-block;width:70%;border-bottom:1.2px dotted #000;height:18px}
 .msheet table.mq td.o{width:25%;padding:4px 8px}.msheet table.mq td.o b{margin-left:5px}
-.msheet table.mq td.ok{background:#fde2e2;color:#c00000;font-weight:700}
+.msheet table.mq td.ok{background:#fde2e2;color:#c00000;font-weight:700;border-bottom:3px solid #c00000}
 .msheet table.mq td.gc{width:25%;text-align:center;padding:4px}
 .msheet .og{text-align:center;margin-top:3px}
 .msheet svg.mg,.mgp svg.mg{max-width:100%;height:auto}
