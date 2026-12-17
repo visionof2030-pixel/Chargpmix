@@ -1073,7 +1073,7 @@ ul.pts li.no{color:var(--warn)}
 .pvp{margin:0 auto 6px;position:relative;overflow:hidden;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 .pvp .pg{position:absolute;top:0;left:0;width:210mm;height:297mm;transform-origin:0 0;background:#fff;overflow:hidden}
 .pvp .pgin{position:absolute;overflow:hidden}
-.pvp .pgft{position:absolute;bottom:3mm;left:0;right:0;text-align:center;font:8.5px Arial,sans-serif;color:#8a8a8a;direction:rtl;z-index:3}.pvp .pgfr{position:absolute;inset:0;border:1.6px solid #000;pointer-events:none;z-index:2}.pvp .pgfr.dbl{border:3px double #000}
+.pvp .pgft{position:absolute;bottom:3mm;left:0;right:0;text-align:center;font:bold 12px Arial,sans-serif;color:#444;direction:rtl;z-index:3}.pvp .pgfr{position:absolute;inset:0;border:1.6px solid #000;pointer-events:none;z-index:2}.pvp .pgfr.dbl{border:3px double #000}
 .pvp .pgin > .sheet{position:absolute;top:0;left:0;margin:0}
 .pvn{text-align:center;color:#ece8dd;font-size:12.5px;font-weight:600;margin:0 0 18px}
 .pvmeasure{position:absolute;left:-10000px;top:0;visibility:hidden}
@@ -1385,7 +1385,7 @@ html,body{background:#fff}
       <p class="th">شكرًا لثقتكم وصبركم وتفهّمكم.</p>
       <button type="button" id="maintRetry">إعادة المحاولة</button>
     </section></main>
-    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.11</span></footer>
+    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.12</span></footer>
   </div>
   <div id="gate" class="card gate">جارٍ التحقق من تسجيل الدخول…</div>
   <div id="auth" class="card auth" hidden>
@@ -1631,7 +1631,7 @@ html,body{background:#fff}
       <div class="cta"><div class="cta-in">
         <button class="btn go" id="genBtn">إعداد الاختبار</button>
         <button class="btn sec" id="backEdit" hidden style="justify-content:center"><i class="fas fa-pen-to-square"></i> متابعة تحرير الاختبار الحالي</button>
-        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6">التحديث رقم 1.2.11</div>
+        <span class="muted" id="genHint">يستغرق عادةً أقل من دقيقة.</span><div class="muted" style="font-size:11px;margin-top:6px;opacity:.6">التحديث رقم 1.2.12</div>
       </div></div>
       <div class="prog" id="prog"></div>
     </section>
@@ -4127,7 +4127,7 @@ function docxKit(D, base) {
 }
 // ترقيم الصفحات: يبدأ من صفحات الاختبار الفعلية (الكليشة مستثناة)؛ أرقام عربية لغير الإنجليزي ولاتينية للإنجليزي
 const pgNumTxt = (k) => (EXAM && isMathF(EXAM) ? ARD(k) : String(k));
-function docxFoot(D) { const ar = !!(EXAM && isMathF(EXAM)); const cv = coverOn(); const mk = () => new D.Footer({ children: [new D.Paragraph({ alignment: D.AlignmentType.CENTER, bidirectional: ar, children: [new D.TextRun({ children: [D.PageNumber.CURRENT], size: 20, color: '444444', font: 'Arial' })] })] });
+function docxFoot(D) { const ar = !!(EXAM && isMathF(EXAM)); const cv = coverOn(); const mk = () => new D.Footer({ children: [new D.Paragraph({ alignment: D.AlignmentType.CENTER, bidirectional: ar, children: [new D.TextRun({ children: [D.PageNumber.CURRENT], size: 26, color: '444444', font: 'Arial' })] })] });
   return { default: mk(), first: cv ? new D.Footer({ children: [new D.Paragraph({ children: [] })] }) : undefined }; }
 function docxPg(D, o) { const cv = coverOn(); const pn = { start: cv ? 0 : 1 }; if (EXAM && isMathF(EXAM) && D.NumberFormat && D.NumberFormat.HINDI_NUMBERS) pn.formatType = D.NumberFormat.HINDI_NUMBERS; return { ...o, pageNumbers: pn }; }
 function docxSave(D, kids, margins, name) {
@@ -4495,11 +4495,13 @@ async function pgFit(g, N, make) {
   r.ok = false; return r;
 }
 const pgNote = (r, N) => (!N && r && r.auto && r.gz ? (r.gz.z < 1 ? ` — ضُغطت الورقة تلقائياً لتقلّ الصفحات (${Math.round(r.gz.z * 100)}٪)` : ' — ضُغطت المسافات تلقائياً لتقلّ الصفحات') : N && r && !r.ok ? ` — لا يتسع في ${N === 1 ? 'صفحة' : N === 2 ? 'صفحتين' : N + ' صفحات'} حتى بأصغر خط مقروء` : N && r && r.gz && r.gz.z < 1 ? ` — مضغوطة لتتسع (${Math.round(r.gz.z * 100)}٪)` : '');
-const pgNoTxt = (i, cv) => (cv && i === 0 ? '' : pgNumTxt(cv ? i : i + 1));
+// starts: أرقام الصفحات التي يبدأ عندها كل جزء (الأسئلة ثم نموذج الإجابة): الترقيم يبدأ من ١ في كل جزء
+const pgNoTxt = (i, cv, starts) => { let s0 = 0; (starts || [0]).forEach((x) => { if (x <= i) s0 = x; }); if (cv && i === 0) return ''; return pgNumTxt(i - s0 + (cv && s0 === 0 ? 0 : 1)); };
+const pgStartsOf = (root, pageH) => { const st = [0]; const host = root.firstElementChild && root.firstElementChild.children.length > 1 ? root.firstElementChild : root; const b0 = root.getBoundingClientRect().top; [...host.children].forEach((e) => { if (e.classList.contains('keypage') && e.textContent.trim()) { const k = Math.round((e.getBoundingClientRect().top - b0) / pageH); if (k > 0 && !st.includes(k)) st.push(k); } }); return st; };
 // صفحات المعاينة: كل صفحة منفصلة بإطارها
-function pgPagesHTML(inner, n, g, gz, extra) {
+function pgPagesHTML(inner, n, g, gz, extra, starts) {
   const extraCover = coverOn();
-  return Array.from({ length: n }, (_, i) => `<div class="pvp"><div class="pg"><div class="pgin" style="top:${g.m[0]}mm;left:${g.m[3]}mm;width:${g.iw}px;height:${g.pageH}px"><div style="position:absolute;left:0;top:0;width:${gz.iw}px;height:${gz.pageH}px;overflow:hidden;transform:scale(${gz.z});transform-origin:0 0"><div style="position:absolute;top:${-i * gz.pageH}px;left:0;width:${gz.iw}px">${inner}</div></div>${extra && extra(i) || ''}</div><div class="pgft">${FOOT_TXT}${pgNoTxt(i, extraCover)}</div></div></div><div class="pvn">صفحة ${i + 1} من ${n}</div>`).join('');
+  return Array.from({ length: n }, (_, i) => `<div class="pvp"><div class="pg"><div class="pgin" style="top:${g.m[0]}mm;left:${g.m[3]}mm;width:${g.iw}px;height:${g.pageH}px"><div style="position:absolute;left:0;top:0;width:${gz.iw}px;height:${gz.pageH}px;overflow:hidden;transform:scale(${gz.z});transform-origin:0 0"><div style="position:absolute;top:${-i * gz.pageH}px;left:0;width:${gz.iw}px">${inner}</div></div>${extra && extra(i) || ''}</div><div class="pgft">${FOOT_TXT}${pgNoTxt(i, extraCover, starts)}</div></div></div><div class="pvn">صفحة ${i + 1} من ${n}</div>`).join('');
 }
 // مستوى الضغط المناسب لعدد الصفحات المطلوب: نقيسه في عنصر القياس نفسه الذي تستخدمه المعاينة، فيتطابق PDF مع ما تراه
 async function pgPick(html, N, nat) {
@@ -4544,16 +4546,16 @@ async function renderPreview0() {
     try { negFix(meas); } catch (e) { console.error(e); }
     paginate(meas, gz.pageH);
     // هامش صغير: عبارة الختام أسفل الصفحة لا تفتح صفحة فارغة
-    const n = Math.max(1, Math.ceil((meas.scrollHeight - 24) / gz.pageH)); if (coverOn()) covFixPages(meas, n, gz.pageH); const inner = meas.innerHTML; meas.remove();
-    return { n, inner };
+    const n = Math.max(1, Math.ceil((meas.scrollHeight - 24) / gz.pageH)); if (coverOn()) covFixPages(meas, n, gz.pageH); const inner = meas.innerHTML; const starts = pgStartsOf(meas, gz.pageH); meas.remove();
+    return { n, inner, starts };
   };
   // حدّ الصفحات يخص الأسئلة فقط؛ صفحات نموذج الإجابة تُضاف بعدها ولا تُضغط
   let fit;
   if (htmlE) { const fe = await pgFit(g, N, measureOf(htmlE)); if (!fe) return; fit = await measureOf(html)(fe.gz); if (!fit) return; fit.gz = fe.gz; fit.ok = fe.ok; fit.nExam = fe.n; }
   else fit = await pgFit(g, N, measureOf(html));
   if (!fit) return;
-  const { n, inner, gz } = fit;
-  body.innerHTML = pgPagesHTML(inner, n, g, gz, (i) => (isMath() && !(i === 0 && coverOn()) ? `<div class="pgfr${isPrim() ? ' dbl' : ''}"></div>` : ''));
+  const { n, inner, gz, starts } = fit;
+  body.innerHTML = pgPagesHTML(inner, n, g, gz, (i) => (isMath() && !(i === 0 && coverOn()) ? `<div class="pgfr${isPrim() ? ' dbl' : ''}"></div>` : ''), starts);
   $('pvCount').classList.toggle('bad', !!(N && fit && !fit.ok)); const pgT = (k) => (k === 1 ? 'صفحة واحدة' : k === 2 ? 'صفحتان' : k <= 10 ? `${k} صفحات` : `${k} صفحة`);
   $('pvCount').textContent = (fit.nExam != null ? `${pgT(fit.nExam)} للأسئلة + ${pgT(Math.max(1, n - fit.nExam))} للإجابات` : pgT(n)) + pgNote(fit, N);
   fitPreview();
@@ -4676,7 +4678,7 @@ async function exportPDF() {
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
       pagebreak: { mode: [] }, // نتولى الفواصل بأنفسنا (paginate) في مرور واحد مرتب
     }).from(html, 'string');
-    let needPages = 0;
+    let needPages = 0; let pgSt = [0];
     // نوحّد ارتفاع الصفحة مع تقطيع الصورة (scale=2) حتى لا يتراكم فرق نصف بكسل في كل صفحة
     await worker.then(() => { const ps = worker.prop.pageSize; ps.inner.px.height = Math.floor(2 * ps.inner.px.width * ps.inner.ratio) / 2; });
     await worker.toContainer().get('container').then(async (c) => {
@@ -4684,7 +4686,7 @@ async function exportPDF() {
       const w0 = worker.prop.pageSize.inner.px.width; const ratio = worker.prop.pageSize.inner.ratio;
       { // تحديد عدد الصفحات: ضغط المسافات ثم عرض أكبر قليلاً (يُصغَّر الخط عند الإخراج)
         pgCmp(c, gp); const Wv = gp.iw; c.style.width = Wv + 'px'; const pageH = Math.floor(2 * Wv * ratio) / 2;
-        await pgImgs(c); paginate(c, pageH); needPages = Math.ceil((c.scrollHeight - 8) / pageH);
+        await pgImgs(c); paginate(c, pageH); needPages = Math.ceil((c.scrollHeight - 8) / pageH); pgSt = pgStartsOf(c, pageH);
       }
       if (coverOn()) covFixPages(c, needPages, Math.floor(2 * gp.iw * ratio) / 2);
       // كل صفحة تُرسم في لوحة صغيرة مستقلة وتُحرَّر فوراً: لوحة واحدة كبيرة لكل الصفحات تتجاوز حدّ ذاكرة آيفون فتخرج الصفحات بيضاء
@@ -4706,7 +4708,7 @@ async function exportPDF() {
         else pdf.addPage('a4', 'portrait');
         pdf.addImage(img, 'JPEG', 0, 0, 210, 297);
         if (fi) pdf.addImage(fi, 'PNG', (210 - fh * 22.5) / 2, 297 - mg[2] + 0.9, fh * 22.5, fh);
-        { const t = pgNoTxt(i, coverOn()); if (t) { pdf.setFontSize(10); pdf.setTextColor(68); pdf.text(t, 105, 297 - Math.max(2.2, mg[2] / 2 - 0.5), { align: 'center' }); } }
+        { const t = pgNoTxt(i, coverOn(), pgSt); if (t) { pdf.setFontSize(13); pdf.setTextColor(68); pdf.text(t, 105, 297 - Math.max(2.2, mg[2] / 2 - 0.5), { align: 'center' }); } }
       }
       { const lb = pdfLabel(fileBase()); pdfMeta(pdf, lb); pdf.save(lb + '.pdf'); }
     });
@@ -8909,6 +8911,7 @@ async function mathPrint() {
     let pdf = null; let pgNo = 0; const PW = Math.round(210 * mm * SC); const PH = Math.round(297 * mm * SC);
     for (let pi = 0; pi < parts.length; pi++) {
       const pt = parts[pi];
+      pgNo = 0; // نموذج الإجابة يبدأ ترقيمه من ١ كالأسئلة
       wrap.innerHTML = await bwS(`<div class="pmeas" style="width:${g.iw}px;background:#fff"><div class="msheet${isPrimF(pt.f) ? ' prim' : ''}">${withForm(pt.f, () => gz(mathBody(pt.ka))).replace(/class="pbreak keypage"/g, 'class="keypage"')}</div></div>`);
       await wait(); const m = wrap.firstElementChild; const gq = await pgPick(m.innerHTML, PGN, !!pt.ka); pgCmp(m, gq); m.style.width = gq.iw + 'px'; await pgImgs(m); negFix(m); paginate(m, gq.pageH);
       const n = Math.max(1, Math.ceil((m.scrollHeight - 24) / gq.pageH));
@@ -8920,7 +8923,7 @@ async function mathPrint() {
         const ox = Math.round(g.m[3] * mm * SC); const oy = Math.round(g.m[0] * mm * SC); const w = Math.round(g.iw * SC); const h = Math.round(g.pageH * SC);
         cx.drawImage(strip, 0, 0, strip.width, strip.height, ox, oy, w, h);
         cx.save(); cx.direction = 'rtl'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#8a8a8a'; cx.font = `${3.1 * mm * SC}px Arial, sans-serif`; cx.fillText(FOOT_TXT, PW / 2, PH - 4.6 * mm * SC); cx.restore();
-        { const isCov = i === 0 && !pt.ka && coverOn(); if (!isCov) { pgNo++; cx.save(); cx.direction = 'ltr'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#444'; cx.font = `bold ${3.4 * mm * SC}px Arial, sans-serif`; cx.fillText(pgNumTxt(pgNo), PW / 2, PH - 5.2 * mm * SC); cx.restore(); } }
+        { const isCov = i === 0 && !pt.ka && coverOn(); if (!isCov) { pgNo++; cx.save(); cx.direction = 'ltr'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#444'; cx.font = `bold ${4.6 * mm * SC}px Arial, sans-serif`; cx.fillText(pgNumTxt(pgNo), PW / 2, PH - 5.4 * mm * SC); cx.restore(); } }
         cx.strokeStyle = '#000';
         if (i === 0 && !pt.ka && coverOn()) { /* الكليشة بلا إطار */ }
         else if (isPrimF(pt.f)) { cx.lineWidth = 1 * SC; cx.strokeRect(ox + 0.5 * SC, oy + 0.5 * SC, w - SC, h - SC); cx.strokeRect(ox + 2.5 * SC, oy + 2.5 * SC, w - 5 * SC, h - 5 * SC); }

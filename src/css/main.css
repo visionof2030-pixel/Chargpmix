@@ -334,7 +334,7 @@ ul.pts li.no{color:var(--warn)}
 .pvp{margin:0 auto 6px;position:relative;overflow:hidden;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 .pvp .pg{position:absolute;top:0;left:0;width:210mm;height:297mm;transform-origin:0 0;background:#fff;overflow:hidden}
 .pvp .pgin{position:absolute;overflow:hidden}
-.pvp .pgft{position:absolute;bottom:3mm;left:0;right:0;text-align:center;font:8.5px Arial,sans-serif;color:#8a8a8a;direction:rtl;z-index:3}.pvp .pgfr{position:absolute;inset:0;border:1.6px solid #000;pointer-events:none;z-index:2}.pvp .pgfr.dbl{border:3px double #000}
+.pvp .pgft{position:absolute;bottom:3mm;left:0;right:0;text-align:center;font:bold 12px Arial,sans-serif;color:#444;direction:rtl;z-index:3}.pvp .pgfr{position:absolute;inset:0;border:1.6px solid #000;pointer-events:none;z-index:2}.pvp .pgfr.dbl{border:3px double #000}
 .pvp .pgin > .sheet{position:absolute;top:0;left:0;margin:0}
 .pvn{text-align:center;color:#ece8dd;font-size:12.5px;font-weight:600;margin:0 0 18px}
 .pvmeasure{position:absolute;left:-10000px;top:0;visibility:hidden}

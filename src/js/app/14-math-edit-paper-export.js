@@ -286,6 +286,7 @@ async function mathPrint() {
     let pdf = null; let pgNo = 0; const PW = Math.round(210 * mm * SC); const PH = Math.round(297 * mm * SC);
     for (let pi = 0; pi < parts.length; pi++) {
       const pt = parts[pi];
+      pgNo = 0; // نموذج الإجابة يبدأ ترقيمه من ١ كالأسئلة
       wrap.innerHTML = await bwS(`<div class="pmeas" style="width:${g.iw}px;background:#fff"><div class="msheet${isPrimF(pt.f) ? ' prim' : ''}">${withForm(pt.f, () => gz(mathBody(pt.ka))).replace(/class="pbreak keypage"/g, 'class="keypage"')}</div></div>`);
       await wait(); const m = wrap.firstElementChild; const gq = await pgPick(m.innerHTML, PGN, !!pt.ka); pgCmp(m, gq); m.style.width = gq.iw + 'px'; await pgImgs(m); negFix(m); paginate(m, gq.pageH);
       const n = Math.max(1, Math.ceil((m.scrollHeight - 24) / gq.pageH));
@@ -297,7 +298,7 @@ async function mathPrint() {
         const ox = Math.round(g.m[3] * mm * SC); const oy = Math.round(g.m[0] * mm * SC); const w = Math.round(g.iw * SC); const h = Math.round(g.pageH * SC);
         cx.drawImage(strip, 0, 0, strip.width, strip.height, ox, oy, w, h);
         cx.save(); cx.direction = 'rtl'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#8a8a8a'; cx.font = `${3.1 * mm * SC}px Arial, sans-serif`; cx.fillText(FOOT_TXT, PW / 2, PH - 4.6 * mm * SC); cx.restore();
-        { const isCov = i === 0 && !pt.ka && coverOn(); if (!isCov) { pgNo++; cx.save(); cx.direction = 'ltr'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#444'; cx.font = `bold ${3.4 * mm * SC}px Arial, sans-serif`; cx.fillText(pgNumTxt(pgNo), PW / 2, PH - 5.2 * mm * SC); cx.restore(); } }
+        { const isCov = i === 0 && !pt.ka && coverOn(); if (!isCov) { pgNo++; cx.save(); cx.direction = 'ltr'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#444'; cx.font = `bold ${4.6 * mm * SC}px Arial, sans-serif`; cx.fillText(pgNumTxt(pgNo), PW / 2, PH - 5.4 * mm * SC); cx.restore(); } }
         cx.strokeStyle = '#000';
         if (i === 0 && !pt.ka && coverOn()) { /* الكليشة بلا إطار */ }
         else if (isPrimF(pt.f)) { cx.lineWidth = 1 * SC; cx.strokeRect(ox + 0.5 * SC, oy + 0.5 * SC, w - SC, h - SC); cx.strokeRect(ox + 2.5 * SC, oy + 2.5 * SC, w - 5 * SC, h - 5 * SC); }
