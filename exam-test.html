@@ -1385,7 +1385,7 @@ html,body{background:#fff}
       <p class="th">شكرًا لثقتكم وصبركم وتفهّمكم.</p>
       <button type="button" id="maintRetry">إعادة المحاولة</button>
     </section></main>
-    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.19</span></footer>
+    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.20</span></footer>
   </div>
   <div id="gate" class="card gate">جارٍ التحقق من تسجيل الدخول…</div>
   <div id="auth" class="card auth" hidden>
@@ -1746,7 +1746,7 @@ html,body{background:#fff}
   <div id="fbDone" hidden style="text-align:center;padding:26px 8px"><i class="fas fa-circle-check" style="font-size:40px;color:var(--acc)"></i><h3 style="margin:10px 0 4px">شكراً لك</h3><p class="muted" style="margin:0 0 16px">وصلنا تقييمك وسنأخذه بالاعتبار في التطوير.</p><button class="btn" type="button" id="fbDoneClose">إغلاق</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
-<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.19</span></div>
+<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.20</span></div>
 
 <!-- الصفحة تظهر أولاً؛ مكتبة Supabase تُحمَّل دون حجب العرض ثم يُشغَّل كود التطبيق -->
 <script type="text/plain" class="app-src">
@@ -7250,7 +7250,22 @@ function scPlan(p, chs) {
   // كل فقرة تأخذ خلية (فصل × مستوى) فيها درجات كافية، بالمستوى المفضل لنوعها، والفصل الأكثر رصيدًا (فتتوزع على الفصول)
   const slots = []; L.forEach((q, qi) => q.parts.forEach((pt, pi) => pt.items.forEach((s, ii) => slots.push({ s, qi, pi, ii }))));
   const order = [...slots].sort((a, b) => b.s.mk - a.s.mk);
-  for (const sl of order) {
+  // جدول المواصفات المعتمد يحدد عدد كل نوع فقرة في كل فصل ومستواه (c.mix): يُفرض متى طابق مجموعه هيكل النموذج
+  const mixKinds = ['tf', 'mcq', 'match', 'essay'];
+  const mixOK = chs.length > 0 && chs.every((c) => c.mix) && mixKinds.every((k) => chs.reduce((a, c) => a + c.mix[k].reduce((x, y) => x + y, 0), 0) === slots.filter((sl) => sl.s.kind === k).length);
+  if (mixOK) {
+    const calcOk = (ci) => chs[ci].lessons.some((Lx) => SC_CALC_RE.test([...Lx.a, ...Lx.r, ...Lx.k].join(' ')));
+    mixKinds.forEach((k) => {
+      const tok = shuffle(chs.flatMap((c, ci) => c.mix[k].flatMap((n, j) => Array.from({ length: n }, () => ({ ci, lv: MLV[j] })))));
+      const sk = slots.filter((sl) => sl.s.kind === k).sort((a, b) => (b.s.form === 'calc') - (a.s.form === 'calc'));
+      sk.forEach((sl) => {
+        let j = sl.s.form === 'calc' ? tok.findIndex((t) => calcOk(t.ci)) : 0;
+        if (j < 0) { j = 0; sl.s.form = 'explain'; }
+        const t = tok.splice(j, 1)[0]; const cell = cells.find((x) => x.ci === t.ci && x.lv === t.lv); if (cell) cell.v -= sl.s.mk; sl.ci = t.ci; sl.lv = t.lv;
+      });
+    });
+  }
+  for (const sl of mixOK ? [] : order) {
     const calcOk = (ci) => chs[ci].lessons.some((Lx) => SC_CALC_RE.test([...Lx.a, ...Lx.r, ...Lx.k].join(' ')));
     // الرسم: في فصل له رسم، والأكثر رصيدًا (مجموع مستوياته)
     const chV = (ci) => cells.filter((x) => x.ci === ci).reduce((a, x) => a + x.v, 0);
@@ -7727,7 +7742,9 @@ Object.assign(SC_SPECS, {"b1-1": {"grade": "الأول الثانوي (المس�
   set('e3-1', [6, 6, 3, 9, 9, 15], [[1.5, 2, 1], [1.5, 2, 1], [1, 1, 1], [2.5, 3.5, 2.5], [2, 3, 2.5], [3.5, 4.5, 4]]);
   set('b1-1', [6, 5, 6, 6, 6, 6, 6, 6], [[1.5, 2, 1.5], [1, 2, 1], [1.5, 2, 1], [1.5, 2, 1.5], [1.5, 2, 1.5], [1.5, 2, 1.5], [2, 2.5, 2], [1.5, 2, 1.5]]);
   set('b2-1', [8, 4, 8, 4, 8, 8, 4, 8, 12], [[1.5, 2, 1.5], [1, 1, 0.5], [1.5, 2, 1.5], [1, 1, 0.5], [1.5, 2, 1.5], [1.5, 2, 1.5], [1, 1, 0.5], [1.5, 2, 1.5], [2, 3, 2.5]]);
-  set('c1-1', [9, 8, 9, 9, 14], [[2, 3, 3], [2, 3, 3], [2, 3, 2.5], [2, 4, 1.5], [2, 5, 2]]);
+  set('c1-1', [9, 8, 9, 9, 14], [[3, 3, 2], [3, 3, 2], [2.5, 3, 2], [1.5, 4, 2], [2, 5, 2]]);
+  // توزيع أنواع الفقرات لكل فصل وفق الجدول: [معرفة، تطبيق، استدلال] لكل نوع
+  { const s = SC_SPECS['c1-1']; const mx = [{ tf: [4, 0, 0], mcq: [0, 2, 2], match: [1, 1, 0], essay: [0, 0, 0] }, { tf: [4, 0, 0], mcq: [0, 2, 2], match: [1, 1, 0], essay: [0, 0, 0] }, { tf: [3, 0, 0], mcq: [0, 2, 2], match: [1, 1, 0], essay: [0, 0, 0] }, { tf: [3, 0, 0], mcq: [0, 3, 1], match: [0, 1, 0], essay: [0, 0, 1] }, { tf: [2, 0, 0], mcq: [0, 3, 1], match: [1, 2, 0], essay: [0, 0, 1] }]; if (s && s.chapters.length === 5) s.chapters.forEach((c, i) => { c.mix = mx[i]; }); }
   set('x2-1', [2, 3, 3, 2, 2, 5], [[2, 2, 1], [2, 3, 2], [2, 3, 2], [1, 2, 2], [1, 2, 2], [4, 4, 3]]);
 })();
 

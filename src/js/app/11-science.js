@@ -160,7 +160,22 @@ function scPlan(p, chs) {
   // كل فقرة تأخذ خلية (فصل × مستوى) فيها درجات كافية، بالمستوى المفضل لنوعها، والفصل الأكثر رصيدًا (فتتوزع على الفصول)
   const slots = []; L.forEach((q, qi) => q.parts.forEach((pt, pi) => pt.items.forEach((s, ii) => slots.push({ s, qi, pi, ii }))));
   const order = [...slots].sort((a, b) => b.s.mk - a.s.mk);
-  for (const sl of order) {
+  // جدول المواصفات المعتمد يحدد عدد كل نوع فقرة في كل فصل ومستواه (c.mix): يُفرض متى طابق مجموعه هيكل النموذج
+  const mixKinds = ['tf', 'mcq', 'match', 'essay'];
+  const mixOK = chs.length > 0 && chs.every((c) => c.mix) && mixKinds.every((k) => chs.reduce((a, c) => a + c.mix[k].reduce((x, y) => x + y, 0), 0) === slots.filter((sl) => sl.s.kind === k).length);
+  if (mixOK) {
+    const calcOk = (ci) => chs[ci].lessons.some((Lx) => SC_CALC_RE.test([...Lx.a, ...Lx.r, ...Lx.k].join(' ')));
+    mixKinds.forEach((k) => {
+      const tok = shuffle(chs.flatMap((c, ci) => c.mix[k].flatMap((n, j) => Array.from({ length: n }, () => ({ ci, lv: MLV[j] })))));
+      const sk = slots.filter((sl) => sl.s.kind === k).sort((a, b) => (b.s.form === 'calc') - (a.s.form === 'calc'));
+      sk.forEach((sl) => {
+        let j = sl.s.form === 'calc' ? tok.findIndex((t) => calcOk(t.ci)) : 0;
+        if (j < 0) { j = 0; sl.s.form = 'explain'; }
+        const t = tok.splice(j, 1)[0]; const cell = cells.find((x) => x.ci === t.ci && x.lv === t.lv); if (cell) cell.v -= sl.s.mk; sl.ci = t.ci; sl.lv = t.lv;
+      });
+    });
+  }
+  for (const sl of mixOK ? [] : order) {
     const calcOk = (ci) => chs[ci].lessons.some((Lx) => SC_CALC_RE.test([...Lx.a, ...Lx.r, ...Lx.k].join(' ')));
     // الرسم: في فصل له رسم، والأكثر رصيدًا (مجموع مستوياته)
     const chV = (ci) => cells.filter((x) => x.ci === ci).reduce((a, x) => a + x.v, 0);
