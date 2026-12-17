@@ -699,6 +699,7 @@ async function exportPDF() {
       const fi = footPNG(); const fh = Math.min(3.2, mg[2] - 1.6);
       let pdf = null;
       for (let i = 0; i < needPages; i++) {
+        toast(`جارٍ تجهيز ملف PDF… (صفحة ${isMathF(EXAM) ? ARD(i + 1) : i + 1} من ${isMathF(EXAM) ? ARD(needPages) : needPages})`, 20000);
         const strip = await window.html2canvas(c, { scale: SC, useCORS: true, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0, x: 0, y: i * pageH, width: Wv, height: pageH, windowWidth: Math.max(window.innerWidth, Wv + 40), windowHeight: Math.ceil(pageH * (needPages + 2)) });
         const pg = document.createElement('canvas'); pg.width = PW; pg.height = PH; const cx = pg.getContext('2d');
         cx.fillStyle = '#fff'; cx.fillRect(0, 0, PW, PH); cx.drawImage(strip, 0, 0, strip.width, strip.height, ox, oy, w, h);

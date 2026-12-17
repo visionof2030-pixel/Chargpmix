@@ -270,7 +270,7 @@ let GEN_LOCK = false;
 async function generate() {
   if (GEN_LOCK) return;
   GEN_LOCK = true; const gb = $('genBtn'); const t0 = gb && gb.textContent; if (gb) { gb.disabled = true; gb.textContent = 'جارٍ الإعداد…'; }
-  try { await picsWait(); await generate0(); } finally { GEN_LOCK = false; if (gb) { gb.textContent = t0; gb.disabled = false; } }
+  try { if (gb) gb.textContent = 'جارٍ تجهيز الصور…'; await picsWait(); if (gb) gb.textContent = 'جارٍ الإعداد…'; await generate0(); } finally { GEN_LOCK = false; if (gb) { gb.textContent = t0; gb.disabled = false; } }
 }
 async function generate0() {
   if (prefs().subject === 'math') return mathGenerate();

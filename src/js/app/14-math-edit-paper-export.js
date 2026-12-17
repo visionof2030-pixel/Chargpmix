@@ -280,7 +280,7 @@ async function mathPrint() {
   try {
     if (!window.html2pdf) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');
     if (!window.html2canvas) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
-    const parts = exportParts(); const g = pvGeom(); const SC = 2.2; const mm = 96 / 25.4;
+    const parts = exportParts(); const g = pvGeom(); const SC = 2; const mm = 96 / 25.4;
     document.body.appendChild(wrap);
     const wait = async () => { await Promise.race([Promise.all([...wrap.querySelectorAll('img')].map((im) => (im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; })))), new Promise((r) => setTimeout(r, 4000))]); await Promise.all([...wrap.querySelectorAll('img')].map((im) => (im.decode ? im.decode().catch(() => 0) : 0))); await new Promise((r) => setTimeout(r, 250)); };
     let pdf = null; let pgNo = 0; const PW = Math.round(210 * mm * SC); const PH = Math.round(297 * mm * SC);
@@ -292,6 +292,7 @@ async function mathPrint() {
       const n = Math.max(1, Math.ceil((m.scrollHeight - 24) / gq.pageH));
       if (coverOn()) covFixPages(m, n, gq.pageH);
       for (let i = 0; i < n; i++) {
+        toast(`جارٍ تجهيز ملف PDF… (${parts.length > 1 ? 'الجزء ' + ARD(pi + 1) + ' · ' : ''}صفحة ${ARD(i + 1)} من ${ARD(n)})`, 20000);
         const strip = await window.html2canvas(m, { scale: SC, useCORS: true, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0, x: 0, y: i * gq.pageH, width: gq.iw, height: gq.pageH, windowWidth: Math.max(window.innerWidth, gq.iw + 40), windowHeight: Math.ceil(gq.pageH * (n + 2)) });
         const pg = document.createElement('canvas'); pg.width = PW; pg.height = PH; const cx = pg.getContext('2d');
         cx.fillStyle = '#fff'; cx.fillRect(0, 0, PW, PH);
