@@ -690,7 +690,7 @@ const MATH_SHEET_CSS = `
 .msheet .sdg{text-align:center;margin:4px 0}.msheet .sdg svg,.msheet .sdg img.bwsvg{width:100%;max-width:150mm;height:auto}
 .msheet table.dlb{width:100%;margin:4px 0 8px}.msheet table.dlb td{border:0;width:50%;padding:6px 8px;font-size:13pt;font-weight:700}.msheet table.dlb .dl{display:inline-block;width:70%;border-bottom:1.2px dotted #000;height:18px}
 .msheet table.mq td.o{width:25%;padding:4px 8px}.msheet table.mq td.o b{margin-left:5px}
-.msheet table.mq td.ok{background:#fde2e2;color:#c00000;font-weight:700;border-bottom:3px solid #c00000}
+.msheet table.mq td.ok{background:#fde2e2;color:#c00000;font-weight:700;border:2px solid #c00000;border-bottom:3px solid #c00000}
 .msheet table.mq td.gc{width:25%;text-align:center;padding:4px}
 .msheet .og{text-align:center;margin-top:3px}
 .msheet svg.mg,.mgp svg.mg{max-width:100%;height:auto}
@@ -724,7 +724,7 @@ const MATH_SHEET_CSS = `
 .msheet .sacw table.sact td.a,.msheet .sacw table.sact th.a{width:78px;text-align:center}
 .msheet .sacw table.mtf.sact td{height:27px;font-size:11.5pt}.msheet .sacw table.mmt.sact td{height:31px}
 .msheet .sacw .ado{margin:5px 0 6px}.msheet .sacw .aln{height:28px}
-.msheet .mka{color:#c00000;font-weight:700}.msheet .mes .st{margin:4px 18px;line-height:1.9}
+.msheet .mka{color:#c00000;font-weight:700;border:1.5px solid #c00000;border-radius:2px;padding:0 3px}.msheet td.mka{padding:2px 6px}.msheet .mes .st{margin:4px 18px;line-height:1.9}
 .msheet .mend{text-align:center;font-weight:700;margin:16px 0 4px}
 .mend.cmp,.pend.cmp,.endsig.cmp{font-size:.82em;margin-top:2px;margin-bottom:0;padding-top:0;padding-bottom:0}.mend.cmp br{display:none}
 .msheet sup.xn,.mpv sup.xn{direction:ltr;unicode-bidi:isolate}

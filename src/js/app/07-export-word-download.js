@@ -103,7 +103,7 @@ function b64u8(dataUrl) { if (bwOn() && BWC.has(dataUrl)) dataUrl = BWC.get(data
 function docxKit(D, base) {
   const F = 'Arial';
   const FULLW = 10300;
-  const T = (text, o = {}) => new D.TextRun({ text: String(text ?? ''), font: F, size: o.size || base, bold: o.bold || o.red, italics: o.italics, color: o.red ? RED : o.color, rightToLeft: o.rtl, shading: o.fill ? { type: D.ShadingType.CLEAR, fill: o.fill, color: 'auto' } : undefined });
+  const T = (text, o = {}) => new D.TextRun({ text: String(text ?? ''), font: F, size: o.size || base, bold: o.bold || o.red, italics: o.italics, color: o.red ? RED : o.color, border: o.red && (o.size || base) < 28 ? { style: D.BorderStyle.SINGLE, size: 6, color: 'C00000', space: 1 } : undefined, rightToLeft: o.rtl, shading: o.fill ? { type: D.ShadingType.CLEAR, fill: o.fill, color: 'auto' } : undefined });
   const P = (runs, o = {}) => new D.Paragraph({ children: Array.isArray(runs) ? runs : [T(runs, o)], alignment: o.align, bidirectional: o.rtl, keepNext: !!o.keep, keepLines: true, spacing: { after: o.after ?? 40, before: o.before ?? 0 }, indent: o.indent ? { left: o.indent } : undefined, border: o.border });
   const fixedW = (cols) => ({ columnWidths: cols, layout: D.TableLayoutType.FIXED, width: { size: cols.reduce((a, b) => a + b, 0), type: D.WidthType.DXA } });
   const nb = { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' };

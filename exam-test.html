@@ -1120,7 +1120,7 @@ table.marks td{border:1px solid #000;padding:1px 4px;text-align:center;min-width
 .ash .asec{margin:0}
 /* نموذج الإجابة */
 .sheet .ka,.sheet .ka *,.sheet .art.red{color:#c00000 !important;font-weight:700}
-.sheet td.kc{background:#fde8e8 !important;border-bottom:3px solid #c00000 !important}
+.sheet td.kc{background:#fde8e8 !important;border:2px solid #c00000 !important;border-bottom:3px solid #c00000 !important}.sheet .ka{border:1.5px solid #c00000;border-radius:2px;padding:0 3px}.sheet td.kc .ka{border:0;padding:0}
 .keyban{text-align:center;font-weight:700;font-size:14pt;color:#c00000 !important;border:2px solid #c00000;border-radius:8px;padding:3px;margin-bottom:6px}
 .kline{min-height:22px;border-bottom:1px dotted #000;padding:1px 0}
 .kmodel{border:1px dashed #c00000;border-radius:6px;padding:5px 8px;margin:4px 0;line-height:1.6}
@@ -1153,7 +1153,7 @@ table.xq td{border:0;padding:1px 4px;vertical-align:top}
 table.xq td.st{font-weight:700;font-style:italic;padding-top:5px}
 table.xq tr.o td{border-bottom:1px solid #d6d6d6;padding:1px 4px 4px 34px}
 table.xq tr.o td b{display:inline-block;width:26px;margin-left:-26px}
-table.xq tr.o td.kc{background:#fde8e8 !important;border-bottom:3px solid #c00000 !important}
+table.xq tr.o td.kc{background:#fde8e8 !important;border:2px solid #c00000 !important;border-bottom:3px solid #c00000 !important}
 table.xv{width:100%;border-collapse:collapse;table-layout:fixed;break-inside:avoid;margin-top:8px}
 table.xv th{text-align:left;font-weight:700;padding:4px 6px;border-bottom:1.5px solid #9a9a9a}
 table.xv th.g,table.xv td.g{border:0 !important}
@@ -1170,7 +1170,7 @@ table.xr{width:100%;border-collapse:collapse;table-layout:fixed}
 table.xr td{border-bottom:1px solid #d6d6d6;height:34px;padding:2px 6px}
 table.xr td.c{font-weight:700;font-size:9.5pt;white-space:nowrap}
 table.xr td.c i{display:inline-block;width:13px;height:13px;border:1.2px solid #555;border-radius:2px;vertical-align:-2px;margin-right:6px;font-style:normal;text-align:center;line-height:12px;font-size:10pt}
-table.xr td.kc{background:#fde8e8 !important;border-bottom:3px solid #c00000 !important}
+table.xr td.kc{background:#fde8e8 !important;border:2px solid #c00000 !important;border-bottom:3px solid #c00000 !important}
 .xhr{border:0;border-top:1.2px solid #9a9a9a;margin:16px 0 4px}
 .xwl{font-family:Cambria,Georgia,serif;font-size:11.5pt;line-height:1.45;margin:2px 0 6px}
 .xdl{height:25px;border-bottom:1px dotted #666}
@@ -1385,7 +1385,7 @@ html,body{background:#fff}
       <p class="th">شكرًا لثقتكم وصبركم وتفهّمكم.</p>
       <button type="button" id="maintRetry">إعادة المحاولة</button>
     </section></main>
-    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.14</span></footer>
+    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.15</span></footer>
   </div>
   <div id="gate" class="card gate">جارٍ التحقق من تسجيل الدخول…</div>
   <div id="auth" class="card auth" hidden>
@@ -1746,7 +1746,7 @@ html,body{background:#fff}
   <div id="fbDone" hidden style="text-align:center;padding:26px 8px"><i class="fas fa-circle-check" style="font-size:40px;color:var(--acc)"></i><h3 style="margin:10px 0 4px">شكراً لك</h3><p class="muted" style="margin:0 0 16px">وصلنا تقييمك وسنأخذه بالاعتبار في التطوير.</p><button class="btn" type="button" id="fbDoneClose">إغلاق</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
-<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.14</span></div>
+<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.15</span></div>
 
 <!-- الصفحة تظهر أولاً؛ مكتبة Supabase تُحمَّل دون حجب العرض ثم يُشغَّل كود التطبيق -->
 <script type="text/plain" class="app-src">
@@ -4103,7 +4103,7 @@ function b64u8(dataUrl) { if (bwOn() && BWC.has(dataUrl)) dataUrl = BWC.get(data
 function docxKit(D, base) {
   const F = 'Arial';
   const FULLW = 10300;
-  const T = (text, o = {}) => new D.TextRun({ text: String(text ?? ''), font: F, size: o.size || base, bold: o.bold || o.red, italics: o.italics, color: o.red ? RED : o.color, rightToLeft: o.rtl, shading: o.fill ? { type: D.ShadingType.CLEAR, fill: o.fill, color: 'auto' } : undefined });
+  const T = (text, o = {}) => new D.TextRun({ text: String(text ?? ''), font: F, size: o.size || base, bold: o.bold || o.red, italics: o.italics, color: o.red ? RED : o.color, border: o.red && (o.size || base) < 28 ? { style: D.BorderStyle.SINGLE, size: 6, color: 'C00000', space: 1 } : undefined, rightToLeft: o.rtl, shading: o.fill ? { type: D.ShadingType.CLEAR, fill: o.fill, color: 'auto' } : undefined });
   const P = (runs, o = {}) => new D.Paragraph({ children: Array.isArray(runs) ? runs : [T(runs, o)], alignment: o.align, bidirectional: o.rtl, keepNext: !!o.keep, keepLines: true, spacing: { after: o.after ?? 40, before: o.before ?? 0 }, indent: o.indent ? { left: o.indent } : undefined, border: o.border });
   const fixedW = (cols) => ({ columnWidths: cols, layout: D.TableLayoutType.FIXED, width: { size: cols.reduce((a, b) => a + b, 0), type: D.WidthType.DXA } });
   const nb = { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' };
@@ -7028,7 +7028,7 @@ document.head.insertAdjacentHTML('beforeend', '<style>' + AR_SHEET_CSS + '</styl
 function arDocx(D, ka) {
   const sb = { style: D.BorderStyle.SINGLE, size: 8, color: '000000' }; const nb = { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' };
   const ALL = { top: sb, bottom: sb, left: sb, right: sb }; const NONE = { top: nb, bottom: nb, left: nb, right: nb };
-  const T = (t, o = {}) => new D.TextRun({ text: String(t ?? ''), font: 'Arial', size: o.size || 24, bold: o.b, color: o.red ? 'C00000' : undefined, rightToLeft: true });
+  const T = (t, o = {}) => new D.TextRun({ text: String(t ?? ''), font: 'Arial', size: o.size || 24, bold: o.b, color: o.red ? 'C00000' : undefined, border: o.red && (o.size || 24) < 28 ? { style: D.BorderStyle.SINGLE, size: 6, color: 'C00000', space: 1 } : undefined, rightToLeft: true });
   const P = (runs, o = {}) => new D.Paragraph({ bidirectional: true, alignment: o.align || D.AlignmentType.RIGHT, keepNext: !!o.keep, keepLines: true, spacing: { before: o.before || 0, after: o.after ?? 60 }, border: o.border, children: Array.isArray(runs) ? runs : [T(runs, o)] });
   const C = (ch, o = {}) => new D.TableCell({ children: Array.isArray(ch) ? ch : [ch], columnSpan: o.span, verticalAlign: D.VerticalAlign.CENTER, borders: o.borders || (/^FDE/.test(o.fill || '') ? { ...ALL, bottom: { style: D.BorderStyle.SINGLE, size: 18, color: 'C00000' } } : ALL), shading: o.fill ? { type: D.ShadingType.CLEAR, fill: o.fill, color: 'auto' } : undefined, margins: { top: 40, bottom: 40, left: 80, right: 80 } });
   const Tb = (cols, rows) => new D.Table({ visuallyRightToLeft: true, layout: D.TableLayoutType.FIXED, width: { size: cols.reduce((a, b) => a + b, 0), type: D.WidthType.DXA }, columnWidths: cols, rows });
@@ -7699,7 +7699,7 @@ function scReference() {
 function scDocx(D, ka) {
   const sb = { style: D.BorderStyle.SINGLE, size: 8, color: '000000' }; const nb = { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' };
   const ALL = { top: sb, bottom: sb, left: sb, right: sb }; const NONE = { top: nb, bottom: nb, left: nb, right: nb };
-  const T = (t, o = {}) => new D.TextRun({ text: String(t ?? ''), font: 'Sakkal Majalla', size: o.size || 28, sizeComplexScript: o.size || 28, bold: o.b, boldComplexScript: o.b, color: o.red ? 'C00000' : undefined, rightToLeft: true });
+  const T = (t, o = {}) => new D.TextRun({ text: String(t ?? ''), font: 'Sakkal Majalla', size: o.size || 28, sizeComplexScript: o.size || 28, bold: o.b, boldComplexScript: o.b, color: o.red ? 'C00000' : undefined, border: o.red && (o.size || 28) < 28 ? { style: D.BorderStyle.SINGLE, size: 6, color: 'C00000', space: 1 } : undefined, rightToLeft: true });
   const P = (runs, o = {}) => new D.Paragraph({ bidirectional: true, alignment: o.align || D.AlignmentType.RIGHT, keepNext: !!o.keep, keepLines: true, spacing: { before: o.before || 0, after: o.after ?? 40 }, children: Array.isArray(runs) ? runs : [T(runs, o)] });
   const C = (ch, o = {}) => new D.TableCell({ children: Array.isArray(ch) ? ch : [ch], columnSpan: o.span, verticalAlign: D.VerticalAlign.CENTER, borders: o.borders || (/^FDE/.test(o.fill || '') ? { ...ALL, bottom: { style: D.BorderStyle.SINGLE, size: 18, color: 'C00000' } } : ALL), shading: o.fill ? { type: D.ShadingType.CLEAR, fill: o.fill, color: 'auto' } : undefined, margins: { top: 30, bottom: 30, left: 80, right: 80 } });
   const Tb = (cols, rows) => new D.Table({ visuallyRightToLeft: true, layout: D.TableLayoutType.FIXED, width: { size: cols.reduce((a, b) => a + b, 0), type: D.WidthType.DXA }, columnWidths: cols, rows });
@@ -8981,7 +8981,7 @@ function mathDocx(D, ka) {
   if (isArF(EXAM)) return arDocx(D, ka);
   if (isScF(EXAM)) return scDocx(D, ka);
   const RED = 'C00000'; const W = 10700; const SZ = 24;
-  const T = (t, o = {}) => new D.TextRun({ text: typeof t === 'string' ? (mLat() ? mLatTxt : (x) => x)(t).replace(/(^|[\s(=،{[|×÷+;:<>≤≥])-([٠-٩٫]+)/g, '$1\u202A-$2\u202C') : t, font: 'Arial', size: o.size || SZ, sizeComplexScript: o.size || SZ, bold: o.b, boldComplexScript: o.b, color: o.red ? RED : undefined, rightToLeft: true, superScript: o.sup });
+  const T = (t, o = {}) => new D.TextRun({ text: typeof t === 'string' ? (mLat() ? mLatTxt : (x) => x)(t).replace(/(^|[\s(=،{[|×÷+;:<>≤≥])-([٠-٩٫]+)/g, '$1\u202A-$2\u202C') : t, font: 'Arial', size: o.size || SZ, sizeComplexScript: o.size || SZ, bold: o.b, boldComplexScript: o.b, color: o.red ? RED : undefined, border: o.red && (o.size || SZ) < 28 ? { style: D.BorderStyle.SINGLE, size: 6, color: 'C00000', space: 1 } : undefined, rightToLeft: true, superScript: o.sup });
   // نص رياضي ← أجزاء: الكسر صورة، الأس مرتفع، والسالب يسار العدد (LRE…PDF)
   const runs = (s, o = {}) => {
     const out = []; const src = mfix(s); const re = /(-?)\\frac\{([^{}]*)\}\{([^{}]*)\}|\^\{([^{}]*)\}|\^([٠-٩a-zA-Zس-ي]+)|√\s*(?:\{([^{}]*)\}|\(([^()]*)\)|([٠-٩٫a-zA-Zء-ي]+))|(?<![٠-٩٫])(-?)([٠-٩]+)[ \u00a0]*\\frac\{([٠-٩]+)\}\{([٠-٩]+)\}/g; let last = 0; let mm;
@@ -10190,7 +10190,7 @@ const MATH_SHEET_CSS = `
 .msheet .sdg{text-align:center;margin:4px 0}.msheet .sdg svg,.msheet .sdg img.bwsvg{width:100%;max-width:150mm;height:auto}
 .msheet table.dlb{width:100%;margin:4px 0 8px}.msheet table.dlb td{border:0;width:50%;padding:6px 8px;font-size:13pt;font-weight:700}.msheet table.dlb .dl{display:inline-block;width:70%;border-bottom:1.2px dotted #000;height:18px}
 .msheet table.mq td.o{width:25%;padding:4px 8px}.msheet table.mq td.o b{margin-left:5px}
-.msheet table.mq td.ok{background:#fde2e2;color:#c00000;font-weight:700;border-bottom:3px solid #c00000}
+.msheet table.mq td.ok{background:#fde2e2;color:#c00000;font-weight:700;border:2px solid #c00000;border-bottom:3px solid #c00000}
 .msheet table.mq td.gc{width:25%;text-align:center;padding:4px}
 .msheet .og{text-align:center;margin-top:3px}
 .msheet svg.mg,.mgp svg.mg{max-width:100%;height:auto}
@@ -10224,7 +10224,7 @@ const MATH_SHEET_CSS = `
 .msheet .sacw table.sact td.a,.msheet .sacw table.sact th.a{width:78px;text-align:center}
 .msheet .sacw table.mtf.sact td{height:27px;font-size:11.5pt}.msheet .sacw table.mmt.sact td{height:31px}
 .msheet .sacw .ado{margin:5px 0 6px}.msheet .sacw .aln{height:28px}
-.msheet .mka{color:#c00000;font-weight:700}.msheet .mes .st{margin:4px 18px;line-height:1.9}
+.msheet .mka{color:#c00000;font-weight:700;border:1.5px solid #c00000;border-radius:2px;padding:0 3px}.msheet td.mka{padding:2px 6px}.msheet .mes .st{margin:4px 18px;line-height:1.9}
 .msheet .mend{text-align:center;font-weight:700;margin:16px 0 4px}
 .mend.cmp,.pend.cmp,.endsig.cmp{font-size:.82em;margin-top:2px;margin-bottom:0;padding-top:0;padding-bottom:0}.mend.cmp br{display:none}
 .msheet sup.xn,.mpv sup.xn{direction:ltr;unicode-bidi:isolate}
