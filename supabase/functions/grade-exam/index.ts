@@ -21,7 +21,8 @@ for (let n = 1; n <= 10; n++) {
   const k = Deno.env.get("GEMINI_API_KEY_" + n);
   if (k) { GEMINI_KEYS.push(k); if (!KEY_SLOT.has(k)) KEY_SLOT.set(k, n); }
 }
-const GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+// النموذج الأول حصته اليومية أكبر بكثير (500 للمفتاح)؛ الآخران احتياطيان (حصة كل منهما 20 فقط).
+const GEMINI_MODELS = ["gemini-3.1-flash-lite", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
 
 const ALLOWED_MIME = new Set(["image/jpeg", "image/png", "image/webp", "application/pdf"]);
 const MAX_FILES = 8;
