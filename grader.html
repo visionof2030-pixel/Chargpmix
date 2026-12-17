@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مُصحِّح — تصحيح الاختبارات بالذكاء الاصطناعي</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f5f1e8;--card:#fffdf8;--ink:#22302a;--mut:#6f6a5e;--ln:#e3dccb;--g:#066d4d;--gd:#044e37;--gold:#a7782a;--bad:#b3261e;--warn:#b26a00;--ok:#1b7a3e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;line-height:1.7}
+header{background:var(--g);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:19px;flex:1}
+header a,header button{color:#fff;background:rgba(255,255,255,.15);border:0;border-radius:10px;padding:6px 12px;font:inherit;font-size:13.5px;text-decoration:none;cursor:pointer}
+main{max-width:980px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1.5px solid var(--ln);border-radius:16px;padding:16px;margin-bottom:16px}
+.card h2{margin:0 0 4px;font-size:17px;color:var(--g)}
+.card p.hint{margin:0 0 12px;color:var(--mut);font-size:13.5px}
+.step{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--g);color:#fff;align-items:center;justify-content:center;font-size:14px;margin-left:8px}
+label{display:block;font-size:13.5px;color:var(--mut);margin:8px 0 3px}
+input,textarea,select{width:100%;font:inherit;font-size:14.5px;padding:8px 10px;border:1.5px solid var(--ln);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--g);border-color:var(--g)}
+button.b{font:inherit;font-weight:600;font-size:14.5px;background:var(--g);color:#fff;border:0;border-radius:11px;padding:9px 18px;cursor:pointer}
+button.b:hover{background:var(--gd)} button.b:disabled{opacity:.5;cursor:not-allowed}
+button.b.sec{background:#fff;color:var(--g);border:1.5px solid var(--g)}
+button.b.sm{padding:4px 10px;font-size:13px;border-radius:8px}
+button.b.del{background:#fff;color:var(--bad);border:1.5px solid #e8b9b5}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.row>*{flex:1;min-width:140px}
+.row.fit>*{flex:0 0 auto}
+.drop{border:2px dashed var(--ln);border-radius:12px;padding:14px;text-align:center;color:var(--mut);cursor:pointer;background:#fff}
+.drop:hover,.drop.on{border-color:var(--g);color:var(--g)}
+.files{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:#eef6f2;border:1px solid #cfe4da;border-radius:20px;padding:2px 10px;font-size:12.5px}
+.chip b{cursor:pointer;color:var(--bad);margin-right:6px}
+.msg{margin-top:10px;font-size:14px;padding:8px 12px;border-radius:10px;display:none}
+.msg.err{display:block;background:#fdecea;color:var(--bad)}.msg.ok{display:block;background:#e7f5ec;color:var(--ok)}.msg.info{display:block;background:#fff4de;color:var(--warn)}
+.q{border:1.5px solid var(--ln);border-radius:12px;padding:10px;margin-bottom:10px;background:#fff}
+.q .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.q .top .no{font-weight:700;color:var(--g);min-width:34px}
+.q .top select{width:auto}.q .top input.ms{width:80px}
+.tag{font-size:11.5px;border-radius:8px;padding:1px 8px;background:#fff4de;color:var(--warn)}.tag.key{background:#e7f5ec;color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--ln);text-align:right;vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:13px}
+.num{white-space:nowrap;text-align:center}
+.st-wait{color:var(--mut)}.st-run{color:var(--warn)}.st-done{color:var(--ok)}.st-fail{color:var(--bad)}
+.det{background:#fbf9f2;padding:8px 12px}
+.det .a{border-bottom:1px dashed var(--ln);padding:8px 0}
+.det .a:last-child{border:0}
+.det input.sc{width:70px;display:inline-block;text-align:center}
+.low{background:#fff4de;border-radius:6px;padding:0 6px;font-size:12px;color:var(--warn)}
+.fb{color:var(--mut);font-size:13.5px}
+.sa{background:#f1efe8;border-radius:8px;padding:4px 8px;font-size:13.5px;white-space:pre-wrap}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.stat{flex:1;min-width:110px;background:#eef6f2;border-radius:12px;padding:8px 12px;text-align:center}
+.stat b{display:block;font-size:20px;color:var(--g)}.stat span{font-size:12.5px;color:var(--mut)}
+.hide{display:none!important}
+#auth{max-width:380px;margin:40px auto}
+@media print{header,.noprint,#s1,#s2{display:none!important}body{background:#fff}.card{border:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>مُصحِّح — تصحيح الاختبارات بالذكاء الاصطناعي</h1>
+  <a href="index.html?home">الرئيسية</a>
+  <button id="logout" class="hide">خروج</button>
+</header>
+<main>
+
+<div id="auth" class="card hide">
+  <h2>تسجيل الدخول</h2>
+  <p class="hint">بنفس حساب إنجاز / مِحَكّ.</p>
+  <label>البريد الإلكتروني أو اسم المستخدم</label><input id="aUser" autocomplete="username">
+  <label>كلمة المرور</label><input id="aPass" type="password" autocomplete="current-password">
+  <div style="margin-top:12px"><button class="b" id="aBtn">دخول</button></div>
+  <div id="aMsg" class="msg"></div>
+</div>
+
+<div id="app" class="hide">
+
+<section class="card" id="s1">
+  <h2><span class="step">1</span>ورقة الاختبار</h2>
+  <p class="hint">ارفع صورة أو PDF للاختبار (عربي أو إنجليزي، مطبوع أو بخط اليد)، أو الصق نصه. سيستخرج الذكاء الاصطناعي الأسئلة والدرجات والإجابات النموذجية، وتراجعها وتعدّلها قبل التصحيح. إن كان معك مفتاح إجابات فأرفقه مع الورقة.</p>
+  <div class="drop" id="examDrop">اضغط لاختيار الملفات أو اسحبها هنا (صور / PDF)</div>
+  <input type="file" id="examFile" accept="image/*,application/pdf" multiple class="hide">
+  <div class="files" id="examFiles"></div>
+  <label>أو الصق نص الاختبار</label>
+  <textarea id="examText" placeholder="Q1: What is the capital of France? (2 marks) ..."></textarea>
+  <div style="margin-top:10px"><button class="b" id="extractBtn">قراءة الاختبار واستخراج الأسئلة</button></div>
+  <div id="examMsg" class="msg"></div>
+</section>
+
+<section class="card hide" id="keyCard">
+  <h2>مفتاح التصحيح <span id="keyInfo" style="font-weight:400;color:var(--mut);font-size:14px"></span></h2>
+  <p class="hint">راجع الأسئلة والإجابات النموذجية، فهي المرجع الذي يُصحَّح عليه كل الطلاب. الإجابات الموسومة «استنتاجها الذكاء الاصطناعي» تحتاج تأكيدك.</p>
+  <div class="row"><div><label>عنوان الاختبار</label><input id="exTitle"></div><div><label>المادة</label><input id="exSubject"></div></div>
+  <div id="qList" style="margin-top:12px"></div>
+  <div class="row fit"><button class="b sec sm" id="addQ">+ إضافة سؤال</button><span id="keyTotal" style="align-self:center;font-weight:600"></span></div>
+</section>
+
+<section class="card hide" id="s2">
+  <h2><span class="step">2</span>أوراق الطلاب</h2>
+  <p class="hint">ارفع إجابات الطلاب (صور بخط اليد أو ملفات PDF أو نص مكتوب).</p>
+  <div class="row">
+    <div><label>طريقة الرفع</label>
+      <select id="stuMode"><option value="each">كل ملف = طالب مستقل</option><option value="all">كل الملفات = طالب واحد (صفحات ورقته)</option></select></div>
+    <div><label>مستوى التصحيح</label>
+      <select id="strict"><option value="balanced">متوازن</option><option value="strict">صارم</option><option value="lenient">متساهل</option></select></div>
+  </div>
+  <div class="drop" id="stuDrop" style="margin-top:10px">اضغط لاختيار أوراق الطلاب أو اسحبها هنا (صور / PDF)</div>
+  <input type="file" id="stuFile" accept="image/*,application/pdf" multiple class="hide">
+  <details style="margin-top:10px"><summary style="cursor:pointer;color:var(--g)">أو أضف طالباً بنص مكتوب</summary>
+    <label>اسم الطالب (اختياري)</label><input id="txtName">
+    <label>إجاباته (اكتب رقم السؤال ثم الإجابة)</label><textarea id="txtAns" placeholder="1) باريس&#10;2) صح&#10;3) ..."></textarea>
+    <div style="margin-top:8px"><button class="b sec sm" id="addTxt">إضافة الطالب</button></div>
+  </details>
+  <div id="stuMsg" class="msg"></div>
+</section>
+
+<section class="card hide" id="resCard">
+  <h2><span class="step">3</span>النتائج</h2>
+  <div class="stats" id="stats"></div>
+  <div class="row fit noprint" style="margin-bottom:10px">
+    <button class="b" id="gradeBtn">بدء التصحيح</button>
+    <button class="b sec" id="csvBtn">تصدير CSV</button>
+    <button class="b sec" id="printBtn">طباعة</button>
+    <button class="b del" id="clearBtn">مسح الطلاب</button>
+  </div>
+  <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>الطالب</th><th class="num">الدرجة</th><th class="num">النسبة</th><th>الحالة</th><th class="noprint"></th></tr></thead><tbody id="resBody"></tbody></table></div>
+  <p class="hint" style="margin-top:10px">الأوراق لا تُخزَّن على الخادم، وتبقى النتائج في هذه الصفحة فقط، فصدّرها قبل الإغلاق. الذكاء الاصطناعي قد يخطئ في قراءة الخط اليدوي، فراجع الإجابات الموسومة «تحتاج مراجعة».</p>
+</section>
+
+</div>
+</main>
+
+<script>
+(function () {
+'use strict';
+var SUPABASE_URL = 'https://exulmefyudxtvybadnds.supabase.co';
+var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV4dWxtZWZ5dWR4dHZ5YmFkbmRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5NTgyNTMsImV4cCI6MjEwNDUzNDI1M30.bsFEzJIcB622-THJzqTYi0rbr7GYO0iS1aAhR5khsLI';
+var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+var $ = function (id) { return document.getElementById(id); };
+var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+var TYPE_AR = { mcq: 'اختيار من متعدد', true_false: 'صح / خطأ', fill: 'إكمال', short: 'إجابة قصيرة', essay: 'مقالي', math: 'مسألة', matching: 'توصيل' };
+var KEY_LS = 'grader-key-v1';
+var S = { examFiles: [], questions: [], stuFiles: [], students: [], busy: false, running: false, open: {} };
+
+function msg(id, text, kind) { var e = $(id); e.textContent = text || ''; e.className = 'msg' + (text ? ' ' + (kind || 'info') : ''); }
+function fmt(n) { return (Math.round(n * 100) / 100).toLocaleString('en-US'); }
+
+/* ---------- الدخول ---------- */
+async function boot() {
+  var r = await sb.auth.getSession();
+  if (r.data && r.data.session) { showApp(); } else { $('auth').classList.remove('hide'); }
+}
+function showApp() { $('auth').classList.add('hide'); $('app').classList.remove('hide'); $('logout').classList.remove('hide'); loadKey(); }
+$('aBtn').onclick = async function () {
+  var u = $('aUser').value.trim(), p = $('aPass').value;
+  if (!u || !p) { msg('aMsg', 'أدخل البيانات', 'err'); return; }
+  $('aBtn').disabled = true; msg('aMsg', '');
+  try {
+    if (u.indexOf('@') < 0) {
+      var r = await sb.functions.invoke('login-username', { body: { username: u, password: p } });
+      if (r.error || !r.data || !r.data.ok || !r.data.session) throw new Error(r.data && r.data.code === 'too_many' ? 'محاولات كثيرة، انتظر ربع ساعة' : 'بيانات الدخول غير صحيحة');
+      var s = await sb.auth.setSession(r.data.session); if (s.error) throw new Error('بيانات الدخول غير صحيحة');
+    } else {
+      var r2 = await sb.auth.signInWithPassword({ email: u, password: p });
+      if (r2.error || !r2.data.session) throw new Error('بيانات الدخول غير صحيحة');
+    }
+    showApp();
+  } catch (e) { msg('aMsg', e.message || 'تعذّر الدخول', 'err'); }
+  $('aBtn').disabled = false;
+};
+$('logout').onclick = async function () { await sb.auth.signOut(); location.reload(); };
+
+/* ---------- تجهيز الملفات ---------- */
+function prepImage(file) {
+  return new Promise(function (resolve, reject) {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () {
+      var k = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight));
+      var c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve({ mime: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.85).split(',')[1] });
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('bad-image')); };
+    img.src = url;
+  });
+}
+function prepPdf(file) {
+  return new Promise(function (resolve, reject) {
+    if (file.size > 5 * 1024 * 1024) { reject(new Error('pdf-big')); return; }
+    var r = new FileReader();
+    r.onload = function () { resolve({ mime: 'application/pdf', data: String(r.result).split(',')[1] }); };
+    r.onerror = function () { reject(new Error('read')); };
+    r.readAsDataURL(file);
+  });
+}
+function prep(f) { return /pdf/i.test(f.type + f.name) ? prepPdf(f) : prepImage(f); }
+function errText(e, status) {
+  if (e && e.message === 'pdf-big') return 'ملف PDF كبير (أكثر من ٥ ميجابايت).';
+  if (e && e.message === 'bad-image') return 'تعذّر فتح إحدى الصور.';
+  if (status === 413) return 'حجم الملفات كبير، قلّل الصفحات أو الدقة.';
+  if (status === 401) return 'انتهت الجلسة، سجّل الدخول من جديد.';
+  if (status === 403) return 'لا تملك صلاحية استخدام الأداة (تحقق من اشتراكك).';
+  return 'تعذّرت العملية الآن، أعد المحاولة.';
+}
+async function callFn(body) {
+  var inv = sb.functions.invoke('grade-exam', { body: body });
+  var to = new Promise(function (res) { setTimeout(function () { res({ data: null, error: new Error('timeout') }); }, 150000); });
+  var r = await Promise.race([inv, to]);
+  var status = ''; try { status = r.error && r.error.context && r.error.context.status; } catch (_) {}
+  if (r.error || !r.data || r.data.failed) {
+    console.warn('grade-exam:', (r.data && r.data.reason) || status || (r.error && r.error.message));
+    var err = new Error((r.data && r.data.reason === 'not_configured') ? 'خدمة الذكاء الاصطناعي غير مفعّلة بعد.' : (r.data && r.data.reason === 'no_questions') ? 'لم أجد أسئلة واضحة في الملف.' : errText(null, status));
+    throw err;
+  }
+  return r.data;
+}
+
+/* ---------- اختيار الملفات ---------- */
+function wireDrop(dropId, inputId, list, render) {
+  var d = $(dropId), i = $(inputId);
+  d.onclick = function () { i.click(); };
+  d.ondragover = function (e) { e.preventDefault(); d.classList.add('on'); };
+  d.ondragleave = function () { d.classList.remove('on'); };
+  d.ondrop = function (e) { e.preventDefault(); d.classList.remove('on'); add(e.dataTransfer.files); };
+  i.onchange = function () { add(i.files); i.value = ''; };
+  function add(fl) { Array.prototype.forEach.call(fl, function (f) { if (/^image\//.test(f.type) || /pdf/i.test(f.type + f.name)) list().push(f); }); render(); }
+}
+function renderExamFiles() {
+  $('examFiles').innerHTML = S.examFiles.map(function (f, i) { return '<span class="chip">' + esc(f.name) + '<b data-i="' + i + '">×</b></span>'; }).join('');
+  Array.prototype.forEach.call($('examFiles').querySelectorAll('b'), function (b) { b.onclick = function () { S.examFiles.splice(+b.dataset.i, 1); renderExamFiles(); }; });
+}
+wireDrop('examDrop', 'examFile', function () { return S.examFiles; }, renderExamFiles);
+wireDrop('stuDrop', 'stuFile', function () { return S.stuFiles; }, addStudentsFromFiles);
+
+/* ---------- 1) استخراج الاختبار ---------- */
+$('extractBtn').onclick = async function () {
+  if (S.busy) return;
+  var text = $('examText').value.trim();
+  if (!S.examFiles.length && !text) { msg('examMsg', 'ارفع ملف الاختبار أو الصق نصه أولاً.', 'err'); return; }
+  if (!navigator.onLine) { msg('examMsg', 'لا يوجد اتصال بالإنترنت.', 'err'); return; }
+  S.busy = true; var b = $('extractBtn'), old = b.textContent; b.textContent = 'جارٍ قراءة الاختبار…'; b.disabled = true; msg('examMsg', '');
+  try {
+    var files = []; for (var i = 0; i < S.examFiles.length; i++) files.push(await prep(S.examFiles[i]));
+    var d = await callFn({ action: 'extract_exam', files: files, text: text });
+    S.questions = d.questions;
+    $('exTitle').value = d.title || ''; $('exSubject').value = d.subject || '';
+    S.students.forEach(function (s) { s.status = 'wait'; s.answers = null; });
+    renderKey(); saveKey();
+    var ai = d.questions.filter(function (q) { return q.answer_source === 'ai'; }).length;
+    msg('examMsg', 'تم استخراج ' + d.questions.length + ' سؤالاً' + (ai ? ' (استنتج الذكاء الاصطناعي إجابات ' + ai + ' منها، فراجعها).' : '.'), 'ok');
+    $('keyCard').classList.remove('hide'); $('s2').classList.remove('hide'); $('resCard').classList.remove('hide');
+    $('keyCard').scrollIntoView({ behavior: 'smooth' });
+  } catch (e) { msg('examMsg', errText(e) === 'تعذّرت العملية الآن، أعد المحاولة.' ? (e.message || errText(e)) : errText(e), 'err'); }
+  S.busy = false; b.textContent = old; b.disabled = false;
+};
+
+/* ---------- مفتاح التصحيح ---------- */
+function renderKey() {
+  $('qList').innerHTML = S.questions.map(function (q, i) {
+    return '<div class="q" data-i="' + i + '"><div class="top"><span class="no">' + esc(q.number) + '</span>' +
+      '<select data-f="type">' + Object.keys(TYPE_AR).map(function (t) { return '<option value="' + t + '"' + (t === q.type ? ' selected' : '') + '>' + TYPE_AR[t] + '</option>'; }).join('') + '</select>' +
+      '<label style="margin:0">الدرجة</label><input class="ms" data-f="max_score" type="number" min="0" step="any" value="' + q.max_score + '">' +
+      (q.answer_source === 'key' ? '<span class="tag key">من مفتاح الورقة</span>' : '<span class="tag">استنتجها الذكاء الاصطناعي</span>') +
+      '<span style="flex:1"></span><button class="b del sm" data-del="1">حذف</button></div>' +
+      '<label>السؤال</label><textarea data-f="text" style="min-height:60px">' + esc(q.text) + '</textarea>' +
+      '<label>الإجابة النموذجية</label><textarea data-f="model_answer" style="min-height:50px">' + esc(q.model_answer) + '</textarea>' +
+      '<label>معيار توزيع الدرجة (اختياري)</label><input data-f="rubric" value="' + esc(q.rubric) + '"></div>';
+  }).join('');
+  Array.prototype.forEach.call($('qList').querySelectorAll('.q'), function (el) {
+    var i = +el.dataset.i;
+    Array.prototype.forEach.call(el.querySelectorAll('[data-f]'), function (inp) {
+      inp.oninput = inp.onchange = function () {
+        var f = inp.dataset.f; S.questions[i][f] = f === 'max_score' ? Math.max(0, parseFloat(inp.value) || 0) : inp.value;
+        if (f === 'model_answer') S.questions[i].answer_source = 'key';
+        keyTotals(); saveKey();
+      };
+    });
+    el.querySelector('[data-del]').onclick = function () { S.questions.splice(i, 1); renderKey(); saveKey(); };
+  });
+  keyTotals();
+}
+function keyTotals() {
+  var t = S.questions.reduce(function (a, q) { return a + (+q.max_score || 0); }, 0);
+  $('keyTotal').textContent = 'المجموع: ' + fmt(t) + ' درجة';
+  $('keyInfo').textContent = '— ' + S.questions.length + ' سؤالاً';
+}
+$('addQ').onclick = function () {
+  var n = S.questions.length + 1, id = 'q' + n; while (S.questions.some(function (q) { return q.id === id; })) id += '_';
+  S.questions.push({ id: id, number: String(n), type: 'short', text: '', max_score: 1, model_answer: '', rubric: '', answer_source: 'key' });
+  renderKey(); saveKey();
+};
+function saveKey() { try { localStorage.setItem(KEY_LS, JSON.stringify({ q: S.questions, t: $('exTitle').value, s: $('exSubject').value })); } catch (_) {} }
+function loadKey() {
+  try {
+    var d = JSON.parse(localStorage.getItem(KEY_LS) || 'null');
+    if (d && d.q && d.q.length) {
+      S.questions = d.q; $('exTitle').value = d.t || ''; $('exSubject').value = d.s || '';
+      renderKey(); $('keyCard').classList.remove('hide'); $('s2').classList.remove('hide'); $('resCard').classList.remove('hide');
+      msg('examMsg', 'تم استرجاع آخر مفتاح تصحيح محفوظ على هذا الجهاز. ارفع اختباراً جديداً لاستبداله.', 'info');
+    }
+  } catch (_) {}
+}
+$('exTitle').oninput = $('exSubject').oninput = saveKey;
+
+/* ---------- 2) الطلاب ---------- */
+var sid = 0;
+function addStudent(o) { o.id = ++sid; o.status = 'wait'; o.answers = null; o.name = o.name || ''; S.students.push(o); renderRes(); }
+function addStudentsFromFiles() {
+  var fl = S.stuFiles.splice(0); if (!fl.length) return;
+  if ($('stuMode').value === 'all') addStudent({ files: fl, label: 'ورقة من ' + fl.length + ' ملف' });
+  else fl.forEach(function (f) { addStudent({ files: [f], label: f.name }); });
+  msg('stuMsg', 'تمت إضافة الأوراق. اضغط «بدء التصحيح» في قسم النتائج.', 'ok');
+}
+$('addTxt').onclick = function () {
+  var t = $('txtAns').value.trim(); if (!t) { msg('stuMsg', 'اكتب إجابات الطالب.', 'err'); return; }
+  addStudent({ text: t, name: $('txtName').value.trim(), label: 'نص مكتوب' });
+  $('txtAns').value = ''; $('txtName').value = ''; msg('stuMsg', 'تمت إضافة الطالب.', 'ok');
+};
+
+/* ---------- 3) التصحيح ---------- */
+function total(s) { return s.answers ? s.answers.reduce(function (a, x) { return a + (+x.score || 0); }, 0) : 0; }
+function maxTotal() { return S.questions.reduce(function (a, q) { return a + (+q.max_score || 0); }, 0); }
+async function gradeOne(s) {
+  s.status = 'run'; renderRes();
+  try {
+    var files = []; for (var i = 0; i < (s.files || []).length; i++) files.push(await prep(s.files[i]));
+    var d = await callFn({ action: 'grade', questions: S.questions, files: files, text: s.text || '', strictness: $('strict').value });
+    s.answers = d.answers; if (d.student_name && !s.name) s.name = d.student_name; s.status = 'done'; s.err = '';
+  } catch (e) { s.status = 'fail'; s.err = (e && e.message === 'bad-image') || (e && e.message === 'pdf-big') ? errText(e) : (e.message || errText(e)); }
+  renderRes();
+}
+$('gradeBtn').onclick = async function () {
+  if (S.running) return;
+  if (!S.questions.length) { msg('stuMsg', 'استخرج مفتاح التصحيح أولاً.', 'err'); return; }
+  if (S.questions.some(function (q) { return !q.model_answer.trim(); })) { msg('stuMsg', 'بعض الأسئلة بلا إجابة نموذجية، أكملها في مفتاح التصحيح أولاً.', 'err'); return; }
+  var todo = S.students.filter(function (s) { return s.status === 'wait' || s.status === 'fail'; });
+  if (!todo.length) { msg('stuMsg', 'لا توجد أوراق بانتظار التصحيح.', 'info'); return; }
+  S.running = true; $('gradeBtn').disabled = true; msg('stuMsg', '');
+  var next = 0;
+  async function worker() { while (next < todo.length) { var s = todo[next++]; await gradeOne(s); } }
+  await Promise.all([worker(), worker()]);
+  S.running = false; $('gradeBtn').disabled = false; renderRes();
+};
+$('clearBtn').onclick = function () { if (S.students.length && confirm('مسح كل الطلاب ونتائجهم؟')) { S.students = []; renderRes(); } };
+
+function renderRes() {
+  var mt = maxTotal(), done = S.students.filter(function (s) { return s.status === 'done'; });
+  var avg = done.length ? done.reduce(function (a, s) { return a + total(s); }, 0) / done.length : 0;
+  var hi = done.length ? Math.max.apply(null, done.map(total)) : 0, lo = done.length ? Math.min.apply(null, done.map(total)) : 0;
+  $('stats').innerHTML = [['الطلاب', S.students.length], ['تم تصحيحهم', done.length], ['المتوسط', done.length ? fmt(avg) + ' / ' + fmt(mt) : '—'], ['الأعلى', done.length ? fmt(hi) : '—'], ['الأدنى', done.length ? fmt(lo) : '—']]
+    .map(function (x) { return '<div class="stat"><b>' + x[1] + '</b><span>' + x[0] + '</span></div>'; }).join('');
+  var ST = { wait: 'بانتظار التصحيح', run: 'جارٍ التصحيح…', done: 'تم', fail: 'فشل' };
+  $('resBody').innerHTML = S.students.map(function (s, i) {
+    var t = total(s), low = s.answers ? s.answers.filter(function (a) { return a.confidence === 'low'; }).length : 0;
+    var row = '<tr><td>' + (i + 1) + '</td><td><input data-name="' + s.id + '" value="' + esc(s.name) + '" placeholder="' + esc(s.label || 'اسم الطالب') + '" style="min-width:130px"></td>' +
+      '<td class="num">' + (s.status === 'done' ? '<b>' + fmt(t) + '</b> / ' + fmt(mt) : '—') + '</td>' +
+      '<td class="num">' + (s.status === 'done' && mt ? Math.round(t / mt * 100) + '%' : '—') + '</td>' +
+      '<td class="st-' + s.status + '">' + ST[s.status] + (s.status === 'fail' ? '<div class="fb">' + esc(s.err) + '</div>' : '') + (low ? ' <span class="low">' + low + ' تحتاج مراجعة</span>' : '') + '</td>' +
+      '<td class="noprint">' + (s.status === 'done' ? '<button class="b sec sm" data-open="' + s.id + '">' + (S.open[s.id] ? 'إخفاء' : 'التفاصيل') + '</button> ' : '') +
+      (s.status === 'fail' ? '<button class="b sec sm" data-retry="' + s.id + '">إعادة</button> ' : '') +
+      '<button class="b del sm" data-rm="' + s.id + '">×</button></td></tr>';
+    if (s.status === 'done' && S.open[s.id]) row += '<tr><td colspan="6" class="det">' + detail(s) + '</td></tr>';
+    return row;
+  }).join('') || '<tr><td colspan="6" style="color:var(--mut);text-align:center;padding:18px">لم تُضف أوراق طلاب بعد.</td></tr>';
+  var by = function (s) { return S.students.filter(function (x) { return String(x.id) === s; })[0]; };
+  Array.prototype.forEach.call($('resBody').querySelectorAll('[data-name]'), function (e) { e.oninput = function () { by(e.dataset.name).name = e.value; }; });
+  Array.prototype.forEach.call($('resBody').querySelectorAll('[data-open]'), function (e) { e.onclick = function () { S.open[e.dataset.open] = !S.open[e.dataset.open]; renderRes(); }; });
+  Array.prototype.forEach.call($('resBody').querySelectorAll('[data-rm]'), function (e) { e.onclick = function () { S.students.splice(S.students.indexOf(by(e.dataset.rm)), 1); renderRes(); }; });
+  Array.prototype.forEach.call($('resBody').querySelectorAll('[data-retry]'), function (e) { e.onclick = function () { gradeOne(by(e.dataset.retry)); }; });
+  Array.prototype.forEach.call($('resBody').querySelectorAll('[data-sc]'), function (e) {
+    e.onchange = function () {
+      var p = e.dataset.sc.split('|'), s = by(p[0]), a = s.answers.filter(function (x) { return x.id === p[1]; })[0];
+      var v = parseFloat(e.value); a.score = isNaN(v) ? 0 : Math.min(a.max_score, Math.max(0, v)); a.confidence = 'high'; renderRes();
+    };
+  });
+}
+function detail(s) {
+  return s.answers.map(function (a) {
+    var q = S.questions.filter(function (x) { return x.id === a.id; })[0] || {};
+    return '<div class="a"><b>' + esc(q.number) + '.</b> ' + esc((q.text || '').slice(0, 140)) + (a.confidence === 'low' ? ' <span class="low">تحتاج مراجعة</span>' : '') +
+      '<div class="sa">إجابة الطالب: ' + esc(a.student_answer || '— لا توجد إجابة —') + '</div>' +
+      '<div>الدرجة: <input class="sc" type="number" step="any" min="0" max="' + a.max_score + '" value="' + a.score + '" data-sc="' + s.id + '|' + esc(a.id) + '"> / ' + fmt(a.max_score) +
+      (a.feedback ? ' <span class="fb">— ' + esc(a.feedback) + '</span>' : '') + '</div></div>';
+  }).join('');
+}
+
+/* ---------- التصدير ---------- */
+function csvCell(v) { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }
+$('csvBtn').onclick = function () {
+  var done = S.students.filter(function (s) { return s.status === 'done'; });
+  if (!done.length) { msg('stuMsg', 'لا توجد نتائج لتصديرها.', 'err'); return; }
+  var head = ['#', 'الطالب'].concat(S.questions.map(function (q) { return 'س' + q.number + ' (' + q.max_score + ')'; }), ['المجموع', 'من', 'النسبة %']);
+  var mt = maxTotal();
+  var rows = done.map(function (s, i) {
+    var m = {}; s.answers.forEach(function (a) { m[a.id] = a.score; });
+    var t = total(s);
+    return [i + 1, s.name || s.label].concat(S.questions.map(function (q) { return m[q.id] == null ? 0 : m[q.id]; }), [t, mt, mt ? Math.round(t / mt * 100) : 0]);
+  });
+  var csv = '\ufeff' + [head].concat(rows).map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = ($('exTitle').value.trim() || 'نتائج') + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+};
+$('printBtn').onclick = function () { S.students.forEach(function (s) { S.open[s.id] = true; }); renderRes(); window.print(); };
+
+renderRes();
+boot();
+})();
+</script>
+</body>
+</html>
