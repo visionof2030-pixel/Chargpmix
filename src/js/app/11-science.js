@@ -42,21 +42,22 @@ const SC_X = {
     { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(40, 'mcq', 0.5, ['م', 'ت', 'س']) }] },
     { skill: 'التوصيل', parts: [{ ...F.MT, items: R(5, 'match', 2, ['م', 'ت']) }] }] },
   // ---- الثاني الثانوي (٣٠ درجة): نسخ هياكل نماذج الاختبارات المعتمدة ----
-  xb4: { g: 'b2', name: 'نموذج ١ — خمسة أسئلة (٧ · ١٠ · ٥ · ٦ · ٢)', sub: 'مصطلحات ٥ وشكل ٢ · اختيار ١٠ · صح وخطأ ٥ · أكمل ٦ · علّل ٢', L: (R, F) => [
-    { skill: 'المصطلحات · الشكل', parts: [{ ...F.TERM, items: R(5, 'term', 1, ['م', 'ت']) }, { ...F.ES, head: 'أجب عن الأسئلة الآتية حسب الشكل:', items: [{ kind: 'essay', form: 'example', mk: 1, pref: ['م', 'ت'] }, { kind: 'essay', form: 'example', mk: 1, pref: ['م', 'ت'] }] }] },
+  // أحياء ٢ (٤٠ درجة) وفق جدول المواصفات: اختيار من متعدد ٢٠ فقرة (درجة) · صح وخطأ ١٦ فقرة (نصف درجة) · مزاوجة ١٠ فقرات (درجة) · مقالي فقرتان (درجة)
+  xb4: { g: 'b2', name: 'نموذج ١ — خمسة أسئلة (١٠ · ١٠ · ١٠ · ٨ · ٢)', sub: 'اختيار ١٠ · اختيار ١٠ · توصيل ١٠ · صح وخطأ ١٦ (نصف درجة) · مقالي ٢', L: (R, F) => [
     { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(10, 'mcq', 1, ['م', 'ت', 'س']) }] },
-    { skill: 'صح أم خطأ', parts: [{ ...F.TF, items: R(5, 'tf', 1, ['م', 'ت']) }] },
-    { skill: 'أكمل الفراغات', parts: [{ ...F.TERM, head: 'أكمل الفراغات الآتية:', items: R(6, 'term', 1, ['م', 'ت']) }] },
-    { skill: 'علّل لما يأتي', parts: [{ ...F.ES, head: 'علّل لما يأتي:', items: [{ kind: 'essay', form: 'explain', mk: 1, pref: ['ت', 'س'] }, { kind: 'essay', form: 'explain', mk: 1, pref: ['ت', 'س'] }] }] }] },
-  xb5: { g: 'b2', name: 'نموذج ٢ — ثلاثة أسئلة (١٠ · ١٠ · ١٠)', sub: 'مصطلحات ٤ وقارن ٣ وعلّل ٣ · اختيار ١٠ · صح وخطأ ٨ وشكل ٢', L: (R, F) => [
-    { skill: 'المصطلحات · قارن · علّل', parts: [{ ...F.TERM, items: R(4, 'term', 1, ['م', 'ت']) }, { ...F.ES, head: 'قارن بين كلٍّ مما يلي:', items: [{ kind: 'essay', form: 'compare', mk: 1, pref: ['ت', 'س'] }, { kind: 'essay', form: 'compare', mk: 1, pref: ['ت', 'س'] }, { kind: 'essay', form: 'compare', mk: 1, pref: ['ت', 'س'] }] }, { ...F.ES, head: 'علّل لما يأتي:', items: [{ kind: 'essay', form: 'explain', mk: 1, pref: ['ت', 'س'] }, { kind: 'essay', form: 'explain', mk: 1, pref: ['ت', 'س'] }, { kind: 'essay', form: 'explain', mk: 1, pref: ['ت', 'س'] }] }] },
     { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(10, 'mcq', 1, ['م', 'ت', 'س']) }] },
-    { skill: 'صح أم خطأ · الشكل', parts: [{ ...F.TF, items: R(8, 'tf', 1, ['م', 'ت']) }, { ...F.ES, head: 'أجب حسب المطلوب:', items: [{ kind: 'essay', form: 'example', mk: 1, pref: ['م', 'ت'] }, { kind: 'essay', form: 'example', mk: 1, pref: ['م', 'ت'] }] }] }] },
-  xb6: { g: 'b2', name: 'نموذج ٣ — أربعة أسئلة (٤ · ٧ · ١٠ · ٩)', sub: 'توصيل ٤ · صح وخطأ ٧ (نصف درجة) وشكل ٢ · اختيار ١٠ · مصطلحات ٥ وأكمل ٤', L: (R, F) => [
-    { skill: 'التوصيل', parts: [{ ...F.MT, items: R(4, 'match', 1, ['م', 'ت']) }] },
-    { skill: 'صح أم خطأ · الشكل', parts: [{ ...F.TF, items: R(10, 'tf', 0.5, ['م', 'ت']) }, { ...F.ES, head: 'أجب حسب المطلوب:', items: [{ kind: 'essay', form: 'example', mk: 1, pref: ['م', 'ت'] }, { kind: 'essay', form: 'example', mk: 1, pref: ['م', 'ت'] }] }] },
+    { skill: 'التوصيل', parts: [{ ...F.MT, items: R(10, 'match', 1, ['م', 'ت']) }] },
+    { skill: 'صح أم خطأ', parts: [{ ...F.TF, items: R(16, 'tf', 0.5, ['م', 'ت', 'س']) }] },
+    { skill: 'أجب حسب المطلوب', parts: [{ ...F.ES, head: 'أجب حسب المطلوب:', items: [{ kind: 'essay', form: 'example', mk: 1, pref: ['م', 'ت'] }, { kind: 'essay', form: 'example', mk: 1, pref: ['م', 'ت'] }] }] }] },
+  xb5: { g: 'b2', name: 'نموذج ٢ — أربعة أسئلة (١٠ · ١٠ · ١٠ · ١٠)', sub: 'اختيار ١٠ · اختيار ١٠ · توصيل ١٠ · صح وخطأ ١٦ (نصف درجة) ومقالي ٢', L: (R, F) => [
     { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(10, 'mcq', 1, ['م', 'ت', 'س']) }] },
-    { skill: 'المصطلحات · أكمل', parts: [{ ...F.TERM, items: R(5, 'term', 1, ['م', 'ت']) }, { ...F.TERM, head: 'أكمل الفراغات الآتية:', items: R(4, 'term', 1, ['م', 'ت']) }] }] },
+    { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(10, 'mcq', 1, ['م', 'ت', 'س']) }] },
+    { skill: 'التوصيل', parts: [{ ...F.MT, items: R(10, 'match', 1, ['م', 'ت']) }] },
+    { skill: 'صح أم خطأ · مقالي', parts: [{ ...F.TF, items: R(16, 'tf', 0.5, ['م', 'ت', 'س']) }, { ...F.ES, head: 'أجب حسب المطلوب:', items: [{ kind: 'essay', form: 'example', mk: 1, pref: ['م', 'ت'] }, { kind: 'essay', form: 'example', mk: 1, pref: ['م', 'ت'] }] }] }] },
+  xb6: { g: 'b2', name: 'نموذج ٣ — ثلاثة أسئلة (١٠ · ١٠ · ٢٠)', sub: 'توصيل ١٠ · صح وخطأ ١٦ (نصف درجة) ومقالي ٢ · اختيار ٢٠', L: (R, F) => [
+    { skill: 'التوصيل', parts: [{ ...F.MT, items: R(10, 'match', 1, ['م', 'ت']) }] },
+    { skill: 'صح أم خطأ · مقالي', parts: [{ ...F.TF, items: R(16, 'tf', 0.5, ['م', 'ت', 'س']) }, { ...F.ES, head: 'أجب حسب المطلوب:', items: [{ kind: 'essay', form: 'example', mk: 1, pref: ['م', 'ت'] }, { kind: 'essay', form: 'example', mk: 1, pref: ['م', 'ت'] }] }] },
+    { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(20, 'mcq', 1, ['م', 'ت', 'س']) }] }] },
   xc4: { g: 'c2', name: 'نموذج ١ — خمسة أسئلة (١٠ · ١٠ · ٣ · ٥ · ٢)', sub: 'اختيار ١٠ · صح وخطأ ١٠ · مسألة ٣ · مصطلحات ٥ · صف ٢', L: (R, F) => [
     { skill: 'اختر الإجابة الصحيحة', parts: [{ ...F.MCQ, nopts: 4, items: R(10, 'mcq', 1, ['م', 'ت', 'س']) }] },
     { skill: 'صح أم خطأ', parts: [{ ...F.TF, items: R(10, 'tf', 1, ['م', 'ت']) }] },
@@ -205,7 +206,7 @@ function scLayout(p, chs) {
   return isScCnt(p) ? L.filter((q) => q.parts.some((pt) => pt.items.length)).map((q) => ({ ...q, parts: q.parts.filter((pt) => pt.items.length) })) : L; }
 const SC_CALC_RE = /حساب|احسب|رياضي|قانون|الكثافة|الضغط|السرعة|التسارع|القوة|الشغل|القدرة|الطاقة الحركية|الزخم|الجهد|التيار|المقاومة/;
 function scPlan(p, chs) {
-  const L = scLayout(p, chs); const cells = mathCells(chs, perTot(p)).map((x) => ({ ...x })); const dch = scDiagChs(p, chs);
+  const L = scLayout(p, chs); const cells = mathCells(chs, perTot(p), SC_X[scTmplOf(p)] ? 0.5 : 1).map((x) => ({ ...x })); const dch = scDiagChs(p, chs);
   // كل فقرة تأخذ خلية (فصل × مستوى) فيها درجات كافية، بالمستوى المفضل لنوعها، والفصل الأكثر رصيدًا (فتتوزع على الفصول)
   const slots = []; L.forEach((q, qi) => q.parts.forEach((pt, pi) => pt.items.forEach((s, ii) => slots.push({ s, qi, pi, ii }))));
   const order = [...slots].sort((a, b) => b.s.mk - a.s.mk);

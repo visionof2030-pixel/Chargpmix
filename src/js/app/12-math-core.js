@@ -122,7 +122,8 @@ function selectedChapters() {
 }
 
 // ----- المخطط: توزيع الدرجات على الفصول والمستويات ثم على الدروس والأهداف -----
-function mathCells(chs, total = 40) {
+function mathCells(chs, total = 40, unit = 1) { // unit = ٠٫٥ يسمح بخلايا بنصف درجة (جداول المواصفات الثانوية)
+  total = total / unit;
   // أوزان رسمية (جداول مواصفات العلوم ١٤٤٨هـ): c.off = درجات [معرفة، تطبيق، استدلال] لكل فصل من ٤٠؛ وإلا فبنسبة الحصص والأهداف
   const wt = (c) => (c.off ? c.off[0] + c.off[1] + c.off[2] : c.periods); const cn = (c) => c.off || c.cnt;
   const per = chs.reduce((a, c) => a + wt(c), 0) || 1; const cells = [];
@@ -134,6 +135,7 @@ function mathCells(chs, total = 40) {
     const row = MLV.map((lv, j) => ({ ci, lv, req: (chT[ci].q * cc[j]) / s, q: (chT[ci].v * cc[j]) / s }));
     lr(row, chT[ci].v); cells.push(...row);
   });
+  if (unit !== 1) cells.forEach((x) => { x.v *= unit; x.req *= unit; });
   cells.forEach((x) => { x.act = x.v; });
   return cells;
 }
