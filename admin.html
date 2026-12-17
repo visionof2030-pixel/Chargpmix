@@ -205,6 +205,9 @@ select.type-select{
         <button class="tab-btn" data-tab="useTab" onclick="switchTab('useTab')">
             <i class="fas fa-chart-column"></i> استخدام محك
         </button>
+        <button class="tab-btn" data-tab="archTab" onclick="switchTab('archTab'); if(!window._archLoaded){ window._archLoaded=true; loadArchive(); }">
+            <i class="fas fa-folder-open"></i> مراجعة الاختبارات
+        </button>
     </div>
 
     <!-- Accounts tab -->
@@ -384,6 +387,42 @@ select.type-select{
     <div class="card" style="padding:12px;margin-bottom:12px"><b>أكثر المستخدمين</b><div id="useUser" style="margin-top:8px;overflow-x:auto"></div></div>
     <div class="card" style="padding:12px"><b>آخر التوليدات</b><div id="useRecent" style="margin-top:8px;overflow-x:auto"></div></div>
 </div>
+<div class="tab-panel" id="archTab">
+    <div class="stats-row">
+        <div class="stat-card"><div class="stat-value" id="arCount">—</div><div class="stat-label">اختبارات محفوظة</div></div>
+        <div class="stat-card"><div class="stat-value" id="arSize">—</div><div class="stat-label">حجم الأرشيف</div></div>
+        <div class="stat-card"><div class="stat-value" id="arPinned">—</div><div class="stat-label">مثبّتة (محمية من الحذف)</div></div>
+    </div>
+    <div class="card" style="padding:12px;margin-bottom:12px">
+        <b>سياسة الحذف</b>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px">
+            <span>حذف تلقائي يوميًا لما مضى عليه أكثر من</span>
+            <input id="arRet" type="number" min="1" max="3650" style="width:80px"> <span>يومًا (المثبّت محمي)</span>
+            <button class="btn" onclick="archSaveRet()">حفظ</button>
+            <span class="muted" id="arDb" style="margin-inline-start:auto"></span>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px">
+            <span>حذف يدوي لما قبل</span><input id="arPurgeDate" type="date">
+            <label><input type="checkbox" id="arPurgeFilter"> ضمن المرشّح الحالي فقط (المادة/الصف)</label>
+            <label><input type="checkbox" id="arPurgePinned"> يشمل المثبّت</label>
+            <button class="btn" style="background:#a8291f;color:#fff" onclick="archPurge()">حذف</button>
+        </div>
+    </div>
+    <div class="card" style="padding:12px;margin-bottom:12px">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <select id="arSubj" onchange="archFillGrades(); loadArchive()"><option value="">كل المواد</option></select>
+            <select id="arGrade" onchange="loadArchive()"><option value="">كل الصفوف</option></select>
+            <select id="arDays" onchange="loadArchive()"><option value="">كل المدة</option><option value="1">آخر يوم</option><option value="7">آخر ٧ أيام</option><option value="30">آخر ٣٠ يومًا</option></select>
+            <label><input type="checkbox" id="arWarn" onchange="loadArchive()"> فيها تحذيرات المدقق</label>
+            <label><input type="checkbox" id="arEdited" onchange="loadArchive()"> عدّلها المعلم</label>
+            <label><input type="checkbox" id="arPin" onchange="loadArchive()"> المثبّتة</label>
+            <button class="btn" onclick="loadArchive()">تحديث</button>
+            <button class="btn" style="background:#a8291f;color:#fff;margin-inline-start:auto" onclick="archDeleteSel()">حذف المحدد</button>
+        </div>
+        <div id="arList" style="margin-top:10px;overflow-x:auto"><div class="muted">جارِ التحميل...</div></div>
+    </div>
+</div>
+
 </div>
 
 <div class="toast" id="toast"></div>
@@ -785,6 +824,44 @@ async function loadMihakFb(){
 // ---------- استخدام محك ----------
 const USE_SUBJ = { en:'الإنجليزي', math:'الرياضيات', ar:'لغتي', sc:'العلوم' };
 const USE_TYPE = { final:'اختبار نهائي', short:'اختبار قصير/فتري', worksheet:'ورقة عمل (أول/ثاني ابتدائي)', lesson_worksheet:'ورقة عمل لدرس/وحدة' };
+
+// ---------- أسماء واضحة بدل رموز الصفوف والقوالب ----------
+const ORD3 = ['الأول','الثاني','الثالث'];
+const GR_AR = {}; // subject -> code -> [stage, name, order]
+(function(){
+    const prim = ['p1','p2','p3','g4','g5','g6'], pn = ['الأول','الثاني','الثالث','الرابع','الخامس','السادس'];
+    const put = (sub, code, stage, name, ord) => { (GR_AR[sub] = GR_AR[sub] || {})[code] = [stage, name, ord]; };
+    prim.forEach((c,i)=>{ ['math','ar','sc'].forEach(s=>put(s,c,'ابتدائي',pn[i]+' الابتدائي',i)); });
+    ['m1','m2','m3'].forEach((c,i)=>['math','ar','sc'].forEach(s=>put(s,c,'متوسط',ORD3[i]+' المتوسط',10+i)));
+    ['m4','m5','m6'].forEach((c,i)=>put('math',c,'ثانوي',ORD3[i]+' الثانوي',20+i));
+    put('ar','k1','ثانوي','الأول الثانوي — الكفايات اللغوية',20); put('ar','k2','ثانوي','الثاني الثانوي — الكفايات اللغوية',21);
+    ['wc1','wc2','wc3','tg1','tg2','tg3'].forEach((c,i)=>put('en',c,'ابتدائي',pn[i]+' الابتدائي',i));
+    ['sg1','sg2','sg3'].forEach((c,i)=>put('en',c,'متوسط',ORD3[i]+' المتوسط',10+i));
+    ['mg1','mg2','mg3'].forEach((c,i)=>put('en',c,'ثانوي',ORD3[i]+' الثانوي',20+i));
+})();
+const SC_BOOK = { b:'الأحياء', c:'الكيمياء', x:'الفيزياء', e:'علوم الأرض والفضاء' };
+function gradeInfo(subj, code){
+    code = String(code||'');
+    if(subj==='sc' && /^[bcxe]\d$/.test(code)){ const n = +code[1]; return ['ثانوي', SC_BOOK[code[0]]+' '+(code[0]==='e'?'':n)+' · '+ORD3[n-1]+' الثانوي (مسارات)', 20+n]; }
+    const g = (GR_AR[subj]||{})[code]; return g || ['أخرى', code || '—', 99];
+}
+const gradeName = (subj, code) => gradeInfo(subj, code)[1];
+const TMPL_AR = { ministry:'قالب الوزارة', auto:'التصحيح الآلي', per:'فتري / ورقة عمل', pW:'أوراق عمل (أول وثاني ابتدائي)', pC:'نموذج الثالث–السادس',
+    mg1:'نموذج ١ (ثانوي)', mg2:'نموذج ٢ (ثانوي)', mg3:'نموذج ٣ (ثانوي)', mg4:'نموذج ٤ (ثانوي)', mh1:'نموذج الثاني الثانوي', mi1:'نموذج الثالث الثانوي',
+    math:'رياضيات', sc:'علوم', ar:'لغتي', guide:'دليل المعلم', ac:'اختبار كفايات', prim:'علوم ابتدائي' };
+const tmplName = t => TMPL_AR[t] || (/^xm\d+$/.test(t||'') ? 'رياضيات ثانوي — نموذج '+(+t.slice(2)) : /^sx/.test(t||'') ? 'علوم ثانوي — '+t : (t ? String(t) : '—'));
+function gradeTree(arr){
+    const SUBJ = {}; // subject -> stage -> rows
+    (arr||[]).forEach(x=>{ const [s,...g]=String(x.k).split(' · '); const code=g.join(' · '); const [stage,name,ord]=gradeInfo(s,code);
+        const S=(SUBJ[s]=SUBJ[s]||{n:0,stages:{}}); S.n+=x.n; const T=(S.stages[stage]=S.stages[stage]||{n:0,rows:[]}); T.n+=x.n; T.rows.push({name,ord,n:x.n,u:x.u}); });
+    const SO = ['ابتدائي','متوسط','ثانوي','أخرى'];
+    const mx = Math.max(1, ...(arr||[]).map(x=>x.n));
+    const row = r => `<div style="display:flex;align-items:center;gap:8px;margin:4px 0;padding-inline-start:18px"><span style="min-width:230px">${esc(r.name)}</span><div style="flex:1;background:#e8eee9;border-radius:6px;height:12px"><div style="width:${Math.max(3,r.n*100/mx)}%;background:var(--green,#3f6150);height:12px;border-radius:6px"></div></div><b style="min-width:34px;text-align:left">${r.n}</b><span class="muted" style="min-width:70px;font-size:12px">${r.u} معلم</span></div>`;
+    return Object.keys(SUBJ).sort((a,b)=>SUBJ[b].n-SUBJ[a].n).map((s,i)=>{ const S=SUBJ[s];
+        const stages = SO.filter(k=>S.stages[k]).map(k=>{ const T=S.stages[k];
+            return `<details open style="margin:6px 0 6px 0"><summary style="cursor:pointer;font-weight:700;padding:4px 0">${k} <span class="muted" style="font-weight:400">· ${T.n}</span></summary>${T.rows.sort((a,b)=>a.ord-b.ord).map(row).join('')}</details>`; }).join('');
+        return `<details ${i<2?'open':''} style="border:1px solid #dfe5e1;border-radius:12px;padding:8px 12px;margin:8px 0"><summary style="cursor:pointer;font-weight:800;font-size:16px">${esc(USE_SUBJ[s]||s)} <span class="muted" style="font-weight:400">· ${S.n} توليد</span></summary>${stages}</details>`; }).join('');
+}
 async function loadUsage(){
     try{
         const r = await rpc('admin_exam_stats', { p_limit: 200 }) || {};
@@ -792,12 +869,76 @@ async function loadUsage(){
         set('useTotal', r.total ?? 0); set('useUsers', r.users ?? 0);
         set('useOk', r.total ? Math.round(r.ok*100/r.total)+'%' : '—');
         const bars = (arr, lab) => { const mx = Math.max(1, ...(arr||[]).map(x=>x.n)); return (arr||[]).length ? (arr||[]).map(x=>`<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><span style="min-width:170px">${esc(lab(x.k))}</span><div style="background:var(--primary);height:12px;border-radius:6px;width:${Math.max(4, Math.round(x.n*100/mx))}%;max-width:55%"></div><b>${x.n}</b><span class="muted">(${x.u} مستخدم)</span></div>`).join('') : '<div class="muted">لا بيانات بعد — تبدأ بالتجمّع من الاختبارات القادمة.</div>'; };
-        document.getElementById('useGrade').innerHTML = bars(r.by_grade, k => { const [s,...g] = String(k).split(' · '); return (USE_SUBJ[s]||s) + ' · ' + g.join(' · '); });
+        document.getElementById('useGrade').innerHTML = (r.by_grade||[]).length ? gradeTree(r.by_grade.map(x=>({k:x.k,n:x.n,u:x.u}))) : '<div class="muted">لا بيانات بعد.</div>';
         document.getElementById('useType').innerHTML = bars(r.by_type, k => USE_TYPE[k] || k || '—');
         const tbl = (head, rows) => `<table style="width:100%"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
         document.getElementById('useUser').innerHTML = (r.by_user||[]).length ? tbl(['الاسم','الإيميل','التوليدات','الناجحة','آخر استخدام'], (r.by_user||[]).map(u=>`<tr><td>${esc(u.name||'')}</td><td dir="ltr">${esc(u.email||'')}</td><td>${u.n}</td><td>${u.ok}</td><td>${fmtDate(u.last)}</td></tr>`)) : '<div class="muted">لا بيانات بعد.</div>';
-        document.getElementById('useRecent').innerHTML = (r.recent||[]).length ? tbl(['الوقت','المستخدم','المادة','الصف','النوع','الوحدات','النماذج','الفقرات','الحالة'], (r.recent||[]).map(x=>`<tr><td>${fmtDate(x.created_at)}</td><td>${esc(x.name||x.email||'')}<div class="muted" dir="ltr" style="font-size:11px">${esc(x.email||'')}</div></td><td>${esc(USE_SUBJ[x.subject]||x.subject||'')}</td><td>${esc(x.grade||'')}</td><td>${esc(USE_TYPE[x.doc_type]||x.doc_type||'')}</td><td>${esc(JSON.stringify(x.units||''))}</td><td>${x.forms||''}</td><td>${x.items||''}</td><td>${x.ok?'✓':'✗'}</td></tr>`)) : '<div class="muted">لا بيانات بعد.</div>';
+        document.getElementById('useRecent').innerHTML = (r.recent||[]).length ? tbl(['الوقت','المستخدم','المادة','الصف','النوع','القالب','الوحدات','النماذج','الفقرات','الحالة'], (r.recent||[]).map(x=>`<tr><td>${fmtDate(x.created_at)}</td><td>${esc(x.name||x.email||'')}<div class="muted" dir="ltr" style="font-size:11px">${esc(x.email||'')}</div></td><td>${esc(USE_SUBJ[x.subject]||x.subject||'')}</td><td>${esc(gradeName(x.subject,x.grade))}</td><td>${esc(USE_TYPE[x.doc_type]||x.doc_type||'')}</td><td>${esc(tmplName(x.template))}</td><td>${esc(Array.isArray(x.units)&&x.units.length?x.units.join('، '):'')}</td><td>${x.forms||''}</td><td>${x.items||''}</td><td>${x.ok?'✓':'✗'}</td></tr>`)) : '<div class="muted">لا بيانات بعد.</div>';
     }catch(e){ document.getElementById('useTotal').textContent = '—'; document.getElementById('useRecent').innerHTML = `<div class="empty-state">${esc(e.message)}</div>`; }
+}
+
+
+// ---------- مراجعة الاختبارات (الأرشيف) ----------
+const REVIEW_URL = 'exam-test.html'; // صفحة الأداة التي تفتح وضع المراجعة (?review=<id>)
+function fmtBytes(n){ n = +n||0; return n>=1048576 ? (n/1048576).toFixed(1)+' ميغا' : Math.round(n/1024)+' كيلو'; }
+function archFillGrades(){
+    const sub = document.getElementById('arSubj').value, g = document.getElementById('arGrade');
+    const set = new Set(); (window._archAll||[]).forEach(r=>{ if(!sub || r.subject===sub) set.add(r.subject+'|'+(r.grade||'')); });
+    const list = [...set].map(k=>{ const [s,c]=k.split('|'); const i=gradeInfo(s,c); return {s,c,name:(sub?'':(USE_SUBJ[s]||s)+' · ')+i[1],ord:i[2]}; }).sort((a,b)=>a.ord-b.ord);
+    g.innerHTML = '<option value="">كل الصفوف</option>' + list.map(x=>`<option value="${esc(x.c)}" data-s="${esc(x.s)}">${esc(x.name)}</option>`).join('');
+}
+async function loadArchive(){
+    const box = document.getElementById('arList');
+    try{
+        const st = await rpc('admin_archive_stats', {}) || {};
+        document.getElementById('arCount').textContent = st.count ?? 0; document.getElementById('arSize').textContent = fmtBytes(st.bytes);
+        document.getElementById('arPinned').textContent = st.pinned ?? 0;
+        const ret = document.getElementById('arRet'); if(document.activeElement!==ret) ret.value = st.retention_days ?? 60;
+        document.getElementById('arDb').textContent = 'قاعدة البيانات كلها: ' + fmtBytes(st.db_bytes);
+        const sel = document.getElementById('arSubj'); const gsel = document.getElementById('arGrade'); const gopt = gsel.selectedOptions[0];
+        const subj = sel.value || (gopt && gopt.dataset.s) || '';
+        const rows = await rpc('admin_archive_list', { p_subject: subj||null, p_grade: gsel.value||null, p_days: document.getElementById('arDays').value ? +document.getElementById('arDays').value : null,
+            p_warn_only: document.getElementById('arWarn').checked, p_edited_only: document.getElementById('arEdited').checked, p_pinned_only: document.getElementById('arPin').checked, p_limit: 200, p_offset: 0 }) || [];
+        if(!window._archAll){ // أول تحميل: نملأ المواد من كل الأرشيف
+            const all = await rpc('admin_archive_list', { p_limit: 500, p_offset: 0 }) || []; window._archAll = all;
+            const subs = [...new Set(all.map(r=>r.subject))]; sel.innerHTML = '<option value="">كل المواد</option>' + subs.map(s=>`<option value="${esc(s)}">${esc(USE_SUBJ[s]||s)}</option>`).join(''); archFillGrades();
+        }
+        window._archRows = rows;
+        box.innerHTML = rows.length ? `<table style="width:100%"><thead><tr><th></th><th>الوقت</th><th>المعلم</th><th>المادة · الصف</th><th>القالب</th><th>النموذج</th><th>الحجم</th><th>تحذيرات</th><th>الحالة</th><th>فتح</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr>
+            <td><input type="checkbox" class="arSel" value="${esc(r.id)}"></td>
+            <td>${fmtDate(r.created_at)}</td>
+            <td>${esc(r.name||'')}<div class="muted" dir="ltr" style="font-size:11px">${esc(r.email||'')}</div></td>
+            <td>${esc(USE_SUBJ[r.subject]||r.subject||'')} · ${esc(gradeName(r.subject,r.grade))}</td>
+            <td>${esc(tmplName(r.template))}<div class="muted" style="font-size:11px">${esc(USE_TYPE[r.doc_type]||'')}</div></td>
+            <td>${esc(r.form||'')}</td><td>${fmtBytes(r.size_bytes)}</td>
+            <td>${r.warns>0?`<b style="color:#a8291f">${r.warns}</b>`:'—'}</td>
+            <td>${r.edited?'<span title="عدّله المعلم قبل التصدير">✎ عُدِّل</span>':(r.has_final?'صُدِّر دون تعديل':'لم يُصدَّر')}${r.pinned?' 📌':''}${r.note?`<div class="muted" style="font-size:11px">${esc(r.note)}</div>`:''}</td>
+            <td style="white-space:nowrap"><a href="${REVIEW_URL}?review=${encodeURIComponent(r.id)}&v=gen" target="_blank">الأصلية</a>${r.has_final?` · <a href="${REVIEW_URL}?review=${encodeURIComponent(r.id)}&v=final" target="_blank">النهائية</a>`:''}</td>
+            <td style="white-space:nowrap"><button class="btn" onclick="archPinToggle('${esc(r.id)}', ${r.pinned?'false':'true'})">${r.pinned?'إلغاء التثبيت':'تثبيت 📌'}</button></td></tr>`).join('')}</tbody></table>` : '<div class="muted">لا اختبارات مطابقة بعد.</div>';
+    }catch(e){ box.innerHTML = `<div class="empty-state">${esc(e.message)}</div>`; }
+}
+async function archPinToggle(id, pin){
+    try{
+        let note = null; if(pin){ note = prompt('ملاحظة اختيارية على هذا الاختبار (اتركها فارغة لتثبيت بلا ملاحظة):', '') ; if(note===null) return; }
+        await rpc('admin_archive_pin', { p_id: id, p_pinned: pin, p_note: note ? note : null }); showToast(pin?'تم التثبيت':'أُلغي التثبيت','ok'); loadArchive();
+    }catch(e){ showToast(e.message,'err'); }
+}
+async function archDeleteSel(){
+    const ids = [...document.querySelectorAll('.arSel:checked')].map(x=>x.value);
+    if(!ids.length){ showToast('حدّد اختبارًا واحدًا على الأقل','err'); return; }
+    if(!confirm('حذف '+ids.length+' اختبار نهائيًا؟ لا يمكن التراجع.')) return;
+    try{ const n = await rpc('admin_archive_delete', { p_ids: ids }); showToast('تم حذف '+n,'ok'); window._archAll=null; loadArchive(); }catch(e){ showToast(e.message,'err'); }
+}
+async function archPurge(){
+    const d = document.getElementById('arPurgeDate').value; if(!d){ showToast('اختر التاريخ أولًا','err'); return; }
+    const useF = document.getElementById('arPurgeFilter').checked, incl = document.getElementById('arPurgePinned').checked;
+    const gsel = document.getElementById('arGrade'), gopt = gsel.selectedOptions[0]; const subj = useF ? (document.getElementById('arSubj').value || (gopt&&gopt.dataset.s) || null) : null; const grade = useF ? (gsel.value||null) : null;
+    if(!confirm('سيُحذف كل ما قبل '+d+(subj?' (المادة: '+(USE_SUBJ[subj]||subj)+(grade?' · '+gradeName(subj,grade):'')+')':' (كل المواد)')+(incl?' بما فيه المثبّت':' عدا المثبّت')+'. لا يمكن التراجع. متابعة؟')) return;
+    try{ const n = await rpc('admin_archive_purge', { p_before: new Date(d+'T00:00:00').toISOString(), p_subject: subj, p_grade: grade, p_include_pinned: incl }); showToast('تم حذف '+n,'ok'); window._archAll=null; loadArchive(); }catch(e){ showToast(e.message,'err'); }
+}
+async function archSaveRet(){
+    const v = +document.getElementById('arRet').value; if(!(v>=1)){ showToast('أدخل عدد أيام صحيحًا','err'); return; }
+    try{ await rpc('admin_archive_set_retention', { p_days: v }); showToast('حُفظت مدة الاحتفاظ: '+v+' يومًا','ok'); }catch(e){ showToast(e.message,'err'); }
 }
 
 async function deleteLogRow(id){

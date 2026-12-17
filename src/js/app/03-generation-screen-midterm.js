@@ -173,6 +173,7 @@ function gvFinish() {
   setTimeout(() => {
     $('gvRun').hidden = true; const d = $('gvDone'); d.hidden = false; d.classList.toggle('bad', bad);
     logGen(groupsForms[0] || EXAM, groupsForms.length, bad);
+    if (!bad && typeof archGen === 'function') archGen(groupsForms);
     const m = (groupsForms[0] || EXAM).meta;
     if (bad) {
       $('gvDoneT').textContent = GV.ws ? 'تعذّر إعداد ورقة العمل' : 'تعذّر إعداد الاختبار';

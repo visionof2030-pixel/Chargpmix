@@ -609,7 +609,7 @@ function initUI() {
   // «الرئيسية» = صفحة إعداد الاختبار (بداية محك نفسها) لا بوابة إنجليزي/إنجاز؛ المسوّدة تبقى محفوظة ويمكن متابعتها من زر «متابعة تحرير الاختبار الحالي»
   $('pvHome').href = location.pathname; $('pvHome').onclick = (e) => { e.preventDefault(); closePreview(); showStep(1); };
   $('pvCov').onchange = () => { const v = $('pvCov').value; if (v === 'up' && !coverGet()) { toast('ارفع كليشتك أولاً من خيارات «كليشة الغلاف» في صفحة الإعداد.', 4500); pvCovSync(); return; } CV.sel = v; saveCV(); covUI(); renderPreview(); };
-  const gated = (fn) => async () => { if (!(await coverGate())) return; try { await coverPrep(); } catch (e) { console.error(e); } fn(); };
+  const gated = (fn) => async () => { if (!(await coverGate())) return; try { await coverPrep(); } catch (e) { console.error(e); } try { archFinal(); } catch (e) {} fn(); };
   $('pdfBtn').onclick = $('pvPdf').onclick = gated(exportPDF);
   $('docBtn').onclick = $('pvDoc').onclick = gated(exportDOCX);
   $('copyBtn').onclick = $('pvCopy').onclick = copyExam;
