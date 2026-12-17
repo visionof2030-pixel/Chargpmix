@@ -102,7 +102,7 @@ th{color:var(--mut);font-weight:600;font-size:13px}
 
 <section class="card hide" id="s2">
   <h2><span class="step">2</span>أوراق الطلاب</h2>
-  <p class="hint">ارفع إجابات الطلاب (صور بخط اليد أو ملفات PDF أو نص مكتوب).</p>
+  <p class="hint">ارفع أوراق إجابات الطلاب (صور بخط اليد أو ملفات PDF).</p>
   <div class="row">
     <div><label>طريقة الرفع</label>
       <select id="stuMode"><option value="each">كل ملف = طالب مستقل</option><option value="all">كل الملفات = طالب واحد (صفحات ورقته)</option></select></div>
@@ -111,11 +111,6 @@ th{color:var(--mut);font-weight:600;font-size:13px}
   </div>
   <div class="drop" id="stuDrop" style="margin-top:10px">اضغط لاختيار أوراق الطلاب أو اسحبها هنا (صور / PDF)</div>
   <input type="file" id="stuFile" accept="image/*,application/pdf" multiple class="hide">
-  <details style="margin-top:10px"><summary style="cursor:pointer;color:var(--g)">أو أضف طالباً بنص مكتوب</summary>
-    <label>اسم الطالب (اختياري)</label><input id="txtName">
-    <label>إجاباته (اكتب رقم السؤال ثم الإجابة)</label><textarea id="txtAns" placeholder="1) باريس&#10;2) صح&#10;3) ..."></textarea>
-    <div style="margin-top:8px"><button class="b sec sm" id="addTxt">إضافة الطالب</button></div>
-  </details>
   <div id="stuMsg" class="msg"></div>
 </section>
 
@@ -318,11 +313,6 @@ function addStudentsFromFiles() {
   else fl.forEach(function (f) { addStudent({ files: [f], label: f.name }); });
   msg('stuMsg', 'تمت إضافة الأوراق. اضغط «بدء التصحيح» في قسم النتائج.', 'ok');
 }
-$('addTxt').onclick = function () {
-  var t = $('txtAns').value.trim(); if (!t) { msg('stuMsg', 'اكتب إجابات الطالب.', 'err'); return; }
-  addStudent({ text: t, name: $('txtName').value.trim(), label: 'نص مكتوب' });
-  $('txtAns').value = ''; $('txtName').value = ''; msg('stuMsg', 'تمت إضافة الطالب.', 'ok');
-};
 
 /* ---------- 3) التصحيح ---------- */
 function total(s) { return s.answers ? s.answers.reduce(function (a, x) { return a + (+x.score || 0); }, 0) : 0; }
