@@ -39,6 +39,7 @@ const SC_X = {
   ...SC40('c2', 'xc4', 'xc5', 'xc6', ['calc', 'explain'], 'xc7'),
   ...SC40('c3', 'xc8', 'xc9', 'xca', ['calc', 'explain']),
   ...SC40('x2', 'xp1', 'xp2', 'xp3', ['calc', 'explain'], 'xp4'),
+  ...SC40('x3', 'xq1', 'xq2', 'xq3', ['calc', 'explain'], 'xq4'),
 };
 const SC_TMPL = { prim: 'القالب الابتدائي (٣ أسئلة)', auto: 'المتوسط — التصحيح الآلي (٤ أسئلة)', ac: 'نموذج التصحيح الآلي', guide: 'وفق دليل الوزارة (٤ × ١٠)', per: 'اختبار فتري (٢٠ درجة)' 
 };
