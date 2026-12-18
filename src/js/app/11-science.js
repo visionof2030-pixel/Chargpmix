@@ -243,7 +243,7 @@ function scNorm(raw, spec) {
   }
   if (spec.kind === 'tf') { const a = r.answer === true || String(r.answer).toLowerCase() === 'true' || r.answer === 'صح'; return { ...base, s: arT(r.s), ans: a, fix: arT(r.fix), warn: !r.s }; }
   if (spec.kind === 'match') return { ...base, a: arT(r.a), b: arT(r.b), warn: !r.a || !r.b };
-  if (spec.kind === 'term') { const s = arT(r.s).replace(/_{2,}|\.{4,}|…+/, '..........'); return { ...base, s, answer: arT(r.answer), warn: !r.s || !r.answer || !/\.{10}/.test(s) }; }
+  if (spec.kind === 'term') { const s = arT(r.s).replace(/_{2,}|\.{4,}|…+/, '..........'); return { ...base, s, answer: arT(r.answer), warn: !r.s || !r.answer || !/\.{10}/.test(s) || (arT(r.s).match(/_{2,}|\.{4,}|…+/g) || []).length !== 1 }; }
   if (spec.kind === 'classify') {
     const cats = (Array.isArray(r.cats) ? r.cats : []).map(arT).filter(Boolean).slice(0, 3);
     const items = (Array.isArray(r.items) ? r.items : []).map((x) => ({ w: arT(x && x.w), cat: arT(x && x.cat) })).filter((x) => x.w && cats.includes(x.cat)).slice(0, spec.n || 4);

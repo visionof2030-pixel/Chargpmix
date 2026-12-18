@@ -124,7 +124,7 @@ function normGrammar(raw, spec) {
   return normMCQ(raw, spec);
 }
 function normVocab(raw, spec) {
-  if (spec.kind === 'fill') { const q = normMCQ(raw, spec); if (!/_{2,}/.test(q.stem)) { q.warn = true; q.why = 'تحقّق: لا يوجد فراغ ____ في الجملة'; } return q; }
+  if (spec.kind === 'fill') { const q = normMCQ(raw, spec); const nbk = (q.stem.match(/_{2,}/g) || []).length; if (nbk !== 1) { q.warn = true; q.why = nbk ? 'تحقّق: في الجملة أكثر من فراغ ____ والمطلوب فراغ واحد' : 'تحقّق: لا يوجد فراغ ____ في الجملة'; } return q; }
   if (spec.kind === 'match') return { ...spec, word: norm(raw?.word || spec.target), meaning: norm(raw?.meaning), warn: !raw?.meaning };
   if (spec.kind === 'opp') return { ...spec, word: norm(raw?.word || spec.target), opposite: norm(raw?.opposite), warn: !raw?.opposite };
   if (spec.kind === 'picture') {
@@ -211,10 +211,42 @@ function normReading(d, spec) {
   else paras = String(d?.passage || '').split(/\n+/).map((x) => norm(x).replace(/^line\s*\d+\s*[:.\-]\s*/i, '')).filter(Boolean);
   return { ...spec, title: norm(d?.title), passage: paras.join('\n'), numbered: false, mcq, tf, warn: auto ? tf.length < 9 : per ? mcq.length < EP.mcq || tf.length < EP.tf : mcq.length < 5 || tf.length < 4 };
 }
-function normComposition(d, spec) {
+// فقرة الفراغات: عدد الفراغات = عدد الإجابات = درجات السؤال (nb). إن اختلفت تُصلَح ما أمكن وإلا يُرمى خطأ فيُعاد الطلب
+function clozeFix(para, ans, nb, vocab) {
+  const BL = /_{2,}/g; let n = (para.match(BL) || []).length; ans = ans.slice();
+  if (!n) return { para, ans };
+  if (ans.length > n) ans.length = n; // إجابات زائدة لا فراغ لها
+  if (n > ans.length) throw new Error('عدد الفراغات في فقرة التعبير لا يطابق إجاباتها');
+  if (n > nb) { // فراغات زائدة: تُعاد كلماتها إلى الفقرة (من الأخير) ويُحذف جوابها
+    let drop = n - nb; const arr = para.split(BL); let out = arr[0];
+    for (let k = 0; k < n; k++) out += (k >= nb ? ans[k] : '____') + arr[k + 1];
+    para = out; ans.length = nb; n = nb; drop = 0;
+  }
+  if (n < nb) { // فراغات ناقصة: نحوّل كلمات من مفردات الوحدة الواردة في الفقرة إلى فراغات
+    const words = [...new Set((vocab || []).map((w) => String(w).trim()).filter((w) => /^[A-Za-z' -]{2,}$/.test(w)))];
+    const hits = [];
+    const arr = para.split(BL); let pos = 0; const segs = arr.map((t, k) => { const st = pos; pos += t.length + (k < arr.length - 1 ? 4 : 0); return { t, st }; });
+    segs.forEach((sg, k) => words.forEach((w) => { const re = new RegExp('(?<![A-Za-z])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-z])', 'i'); const m = re.exec(sg.t); if (m && !hits.some((h) => h.k === k && h.i < m.index + m[0].length && m.index < h.e)) hits.push({ k, i: m.index, e: m.index + m[0].length, w: m[0] }); }));
+    const need = nb - n; const pick = hits.filter((h, x) => hits.findIndex((y) => y.w.toLowerCase() === h.w.toLowerCase()) === x).slice(0, need);
+    if (pick.length < need) throw new Error('عدد الفراغات في فقرة التعبير أقل من درجاتها');
+    const items = []; arr.forEach((t, k) => { if (k < arr.length - 1) items.push({ k, i: t.length + 1e6, a: ans[k], blank: 1 }); });
+    pick.forEach((h) => items.push({ k: h.k, i: h.i, e: h.e, a: h.w }));
+    // نعيد بناء الفقرة: مقاطع الفقرة الأصلية مع الفراغات القديمة والجديدة بترتيبها
+    const out = []; const newAns = [];
+    arr.forEach((t, k) => {
+      const mine = pick.filter((h) => h.k === k).sort((x, y) => x.i - y.i); let last = 0;
+      mine.forEach((h) => { out.push(t.slice(last, h.i), '\u0001'); newAns.push(h.w); last = h.e; });
+      out.push(t.slice(last)); if (k < arr.length - 1) { out.push('\u0001'); newAns.push(ans[k]); }
+    });
+    para = out.join('').replace(/\u0001/g, '____'); ans = newAns;
+  }
+  if ((para.match(BL) || []).length !== nb || ans.length !== nb || ans.some((a) => !a)) throw new Error('عدد الفراغات في فقرة التعبير لا يطابق درجاتها');
+  return { para, ans };
+}
+function normComposition(d, spec, nb = 8) {
   if (d?.mode === 'words') return { ...spec, mode: 'words', title: norm(d.title), words: (d.words || []).map(norm).filter(Boolean).slice(0, 10), model: norm(d.model) };
   if (d?.mode === 'wordbox') {
-    let para = norm(d.paragraph); let ans = (d.answers || []).map(norm).slice(0, 8);
+    let para = norm(d.paragraph); let ans = (d.answers || []).map(norm).slice(0, 12);
     // إن أعاد النموذج الفقرة كاملة بلا فراغات: نحوّل كلمات الصندوق إلى فراغات بأنفسنا، وترتَّب الإجابات بحسب ظهورها في الفقرة
     if (para && ans.length && !/_{2,}/.test(para)) {
       const hits = []; const taken = [];
@@ -224,6 +256,7 @@ function normComposition(d, spec) {
       });
       if (hits.length >= 3) { hits.sort((x, y) => x.i - y.i); for (let k = hits.length - 1; k >= 0; k--) para = para.slice(0, hits[k].i) + '____' + para.slice(hits[k].e); ans = hits.map((h) => h.w); }
     }
+    { const f = clozeFix(para, ans, nb, spec && spec.words); para = f.para; ans = f.ans; }
     return { ...spec, mode: 'wordbox', title: norm(d.title), instructions: norm(d.instructions) || 'Fill in the blanks with a suitable word from the box below', paragraph: para, answers: ans, boxOrder: null };
   }
   return { ...spec, mode: 'guided', title: norm(d?.title), instructions: norm(d?.instructions), questions: (d?.questions || []).map(norm).filter(Boolean).slice(0, 6), model: norm(d?.model) };
@@ -357,7 +390,7 @@ async function regen(section, idx) {
       const cur = EXAM[section];
       const spec = cur ? { kind: section, unit: cur.unit, unitTitle: cur.unitTitle, target: cur.target, words: cur.words } : (EXAM.bp || buildBlueprint(units, p))[section];
       const r = await callSection(section, [spec], section === 'reading' ? { words: readingWords(p.diff), grammar: units.flatMap((u) => u.grammar).join('; '), tf9: p.tmpl === 'auto' } : { mode: p.tmpl === 'auto' ? (p.cmode === 'wordbox' ? 'wordbox' : 'words') : p.cmode, nwords: p.tmpl === 'auto' ? 8 : 0, nblanks: 8 }, p);
-      EXAM[section] = section === 'reading' ? normReading(r.data, spec) : normComposition(r.data, spec);
+      EXAM[section] = section === 'reading' ? normReading(r.data, spec) : normComposition(r.data, spec, /^p/.test(p.tmpl || '') ? 7 : 8);
     } else if (idx == null) {
       const src = EXAM[section] && EXAM[section].length ? EXAM[section] : (EXAM.bp || buildBlueprint(units, p))[section];
       const specs = src.map(({ kind, unit, unitTitle, target, words }) => ({ kind, unit, unitTitle, target, words }));
