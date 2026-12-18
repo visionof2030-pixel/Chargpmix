@@ -658,6 +658,26 @@ function markPos(a, s) {
   var cy = (a.box[0] + a.box[2]) / 2000, cx = (a.box[1] + a.box[3]) / 2000;
   return { page: pg, x: cx >= 0.5 ? 0.955 : 0.045, y: cy };
 }
+// أسئلة بلا موضع من الذكاء الاصطناعي: نضع علامتها بين السؤالين المجاورين (تقريبية، تظهر بحلقة متقطعة ويمكن سحبها)
+function posMap(s) {
+  var out = [], miss = [];
+  s.answers.forEach(function (a, i) { var p = markPos(a, s); if (p) out[i] = p; else miss.push(i); });
+  miss.forEach(function (i) {
+    var prev = null, next = null, j;
+    for (j = i - 1; j >= 0; j--) if (out[j] && !out[j].fb) { prev = out[j]; break; }
+    for (j = i + 1; j < s.answers.length; j++) if (out[j] && !out[j].fb) { next = out[j]; break; }
+    var base = prev || next; if (!base) return;
+    var pg = prev ? prev.page : next.page;
+    var y = prev && next && prev.page === next.page ? (prev.y + next.y) / 2 : Math.min(0.97, Math.max(0.03, base.y + (prev ? 0.03 : -0.03)));
+    var x = 0.955;
+    for (var k = 0; k < 40; k++) {
+      var clash = out.some(function (q) { return q && q.page === pg && (q.x >= 0.5) === (x >= 0.5) && Math.abs(q.y - y) < 0.018; });
+      if (!clash) break; y = Math.min(0.97, y + 0.02);
+    }
+    out[i] = { page: pg, x: x, y: y, fb: true };
+  });
+  return out;
+}
 async function fillViewer(s, host) {
   if (!s._pg && !s.files) { host.innerHTML = '<div class="pvh">صورة الورقة غير متاحة (تُحذف صور الأوراق عند إعادة تحميل الصفحة، وتبقى الدرجات).</div>'; return; }
   host.innerHTML = '<div class="pvh">جارٍ تجهيز صورة الورقة…</div>';
@@ -667,10 +687,11 @@ async function fillViewer(s, host) {
   var wraps = pages.map(function (u) { var w = document.createElement('div'); w.className = 'pvw'; var im = document.createElement('img'); im.src = u; w.appendChild(im); host.appendChild(w); return w; });
   var tt = total(s), mt2 = maxTotal(), bd = document.createElement('div');
   bd.className = 'tot ' + (mt2 && tt / mt2 >= 0.5 ? 'g' : 'r'); bd.textContent = 'الدرجة: ' + fmt(tt) + ' / ' + fmt(mt2); wraps[0].appendChild(bd);
-  s.answers.forEach(function (a) {
-    var ps = markPos(a, s); if (!ps || !wraps[ps.page]) return;
+  var pm = posMap(s);
+  s.answers.forEach(function (a, ai) {
+    var ps = pm[ai]; if (!ps || !wraps[ps.page]) return;
     var m = markOf(a), el = document.createElement('div');
-    el.className = 'mk ' + m.c + (a.confidence === 'low' ? ' low' : ''); el.textContent = m.t;
+    el.className = 'mk ' + m.c + (a.confidence === 'low' || ps.fb ? ' low' : ''); el.textContent = m.t;
     el.style.left = ps.x * 100 + '%'; el.style.top = ps.y * 100 + '%';
     var qn = (S.questions.filter(function (q) { return q.id === a.id; })[0] || {}).number || '';
     el.title = 'س' + qn + ': ' + a.score + '/' + a.max_score;
@@ -704,15 +725,15 @@ async function fillViewer(s, host) {
 async function downloadMarked(s, btn) {
   var old = btn.textContent; btn.textContent = 'جارٍ التجهيز…'; btn.disabled = true;
   try {
-    var pages = await getPages(s); await loadPdfLib();
+    var pages = await getPages(s); await loadPdfLib(); var pm2 = posMap(s);
     var pdf = await PDFLib.PDFDocument.create();
     for (var pi = 0; pi < pages.length; pi++) {
       var img = await new Promise(function (res, rej) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = rej; i.src = pages[pi]; });
       var c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
       var g = c.getContext('2d'); g.drawImage(img, 0, 0);
       var r = Math.max(7, c.width * 0.01);
-      s.answers.forEach(function (a) {
-        var ps = markPos(a, s); if (!ps || ps.page !== pi) return;
+      s.answers.forEach(function (a, ai) {
+        var ps = pm2[ai]; if (!ps || ps.page !== pi) return;
         var m = markOf(a), x = ps.x * c.width, y = ps.y * c.height;
         g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = m.col; g.fill(); g.lineWidth = r * 0.12; g.strokeStyle = '#fff'; g.stroke();
         g.fillStyle = m.c === 'blank' ? '#4a3700' : '#fff'; g.font = 'bold ' + (m.c === 'half' ? r * 0.85 : r * 1.25) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(m.t, x, y + r * 0.04);
