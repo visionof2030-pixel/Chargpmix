@@ -666,8 +666,8 @@ async function fillViewer(s, host) {
     el.title = 'س' + qn + ': ' + a.score + '/' + a.max_score;
     var lb = document.createElement('span'); lb.className = 'mkn ' + m.c; lb.textContent = qn;   // رقم السؤال بجانب العلامة نحو داخل الصفحة
     lb.style.top = ps.y * 100 + '%';
-    if (ps.x < 0.5) { lb.style.left = (ps.x * 100 + 2.6) + '%'; lb.style.transform = 'translate(0,-50%)'; }
-    else { lb.style.left = (ps.x * 100 - 2.6) + '%'; lb.style.transform = 'translate(-100%,-50%)'; }
+    if (ps.x < 0.5) { lb.style.left = (ps.x * 100 + 4.6) + '%'; lb.style.transform = 'translate(0,-50%)'; }
+    else { lb.style.left = (ps.x * 100 - 4.6) + '%'; lb.style.transform = 'translate(-100%,-50%)'; }
     wraps[ps.page].appendChild(lb);
     el.onclick = function () { a.score = a.score >= a.max_score ? 0 : a.max_score; a.confidence = 'high'; saveResults(); keepScroll(renderRes); };
     wraps[ps.page].appendChild(el);
@@ -690,7 +690,7 @@ async function downloadMarked(s, btn) {
         g.fillStyle = '#fff'; g.font = 'bold ' + (m.c === 'half' ? r * 0.85 : r * 1.25) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(m.t, x, y + r * 0.04);
         var qn = (S.questions.filter(function (q) { return q.id === a.id; })[0] || {}).number || '', left = ps.x < 0.5;
         g.font = 'bold ' + r * 1.2 + 'px sans-serif'; g.textAlign = left ? 'left' : 'right'; g.lineJoin = 'round'; g.lineWidth = r * 0.5; g.strokeStyle = '#fff';
-        g.strokeText(qn, x + (left ? r * 1.5 : -r * 1.5), y); g.fillStyle = m.col; g.fillText(qn, x + (left ? r * 1.5 : -r * 1.5), y);
+        g.strokeText(qn, x + (left ? r * 3.5 : -r * 3.5), y); g.fillStyle = m.col; g.fillText(qn, x + (left ? r * 3.5 : -r * 3.5), y);
       });
       if (pi === 0) {
         var tt = total(s), mt2 = maxTotal(), col = mt2 && tt / mt2 >= 0.5 ? '#117a36' : '#c62828', txt = fmt(tt) + ' / ' + fmt(mt2);
