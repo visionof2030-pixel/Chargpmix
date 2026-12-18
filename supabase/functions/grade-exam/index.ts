@@ -69,6 +69,17 @@ function gradePrompt(questions: unknown[], strictness: string): string {
   ].join("\n");
 }
 
+function gradeMultiPrompt(questions: unknown[], strictness: string): string {
+  return gradePrompt(questions, strictness).replace(
+    /^أنت معلّم[^\n]*\n/,
+    "أنت معلّم يصحح أوراق الطلاب بدقة وعدل. الملف المرفق يحتوي على أوراق **عدة طلاب** متتابعة (كل طالب ورقة أو أكثر) للاختبار التالي، وقد تكون بخط اليد بالعربية أو الإنجليزية.\n" +
+    "حدّد بداية كل طالب ونهايته: غالباً تبدأ ورقة طالب جديد برأس جديد (اسم/رقم/فصل) وتعود الأسئلة من أولها. ثم صحّح كل طالب على حدة، ولا تدمج طالبين ولا تتجاهل أي طالب.\n",
+  ).replace(
+    /أعد JSON فقط:[^\n]*$/,
+    'أعد JSON فقط بهذا الشكل، عنصر لكل طالب بترتيب ظهورهم في الملف: {"students":[{"student_name":string,"pages":string,"answers":[{"id":string,"student_answer":string,"score":number,"feedback":string,"confidence":"high"|"low"}]}]} حيث pages أرقام صفحات الطالب في الملف مثل "1-2".',
+  );
+}
+
 // ===== سجل استهلاك المفاتيح (لوحة المالك): رقم الخانة فقط =====
 const CALL_LOG: Array<Record<string, unknown>> = [];
 const CALL_LOG_PENDING: Promise<unknown>[] = [];
@@ -210,9 +221,9 @@ function buildParts(prompt: string, body: Record<string, unknown>): { parts?: un
 
 const TYPES = new Set(["mcq", "true_false", "fill", "short", "essay", "math", "matching"]);
 
-async function runJson(fn: string, parts: unknown[], thinking: number): Promise<Record<string, unknown> | null> {
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const raw = await callGemini(fn, parts, 60000, attempt === 0 ? 115000 : 30000, thinking);
+async function runJson(fn: string, parts: unknown[], thinking: number, multi = false): Promise<Record<string, unknown> | null> {
+  for (let attempt = 0; attempt < (multi ? 1 : 2); attempt++) {
+    const raw = await callGemini(fn, parts, multi ? 100000 : 60000, multi ? 125000 : (attempt === 0 ? 115000 : 30000), thinking);
     if (!raw) continue;
     const p = parseLooseJson(raw);
     if (p) return p;
@@ -236,11 +247,11 @@ const handleRequest = async (req: Request): Promise<Response> => {
   try { body = await req.json(); } catch { return jsonResponse({ detail: "Bad request", code: "bad_request" }, 400); }
   const action = body.action;
 
-  if (action !== "extract_exam" && action !== "grade") return jsonResponse({ detail: "Bad action", code: "bad_request" }, 400);
+  if (action !== "extract_exam" && action !== "grade" && action !== "grade_multi") return jsonResponse({ detail: "Bad action", code: "bad_request" }, 400);
 
   // مفتاح التصحيح (لعملية grade): نعيد بناءه من المدخلات بعد تنظيفه
   let key: Array<{ id: string; type: string; text: string; max_score: number; model_answer: string; rubric: string }> = [];
-  if (action === "grade") {
+  if (action === "grade" || action === "grade_multi") {
     const qs = Array.isArray(body.questions) ? (body.questions as Array<Record<string, unknown>>) : [];
     if (!qs.length || qs.length > MAX_QUESTIONS) return jsonResponse({ detail: "Questions required", code: "bad_request" }, 400);
     const seen = new Set<string>();
@@ -254,7 +265,7 @@ const handleRequest = async (req: Request): Promise<Response> => {
   }
 
   const strictness = str(body.strictness, 10);
-  const built = buildParts(action === "grade" ? gradePrompt(key, strictness) : EXTRACT_PROMPT, body);
+  const built = buildParts(action === "grade" ? gradePrompt(key, strictness) : action === "grade_multi" ? gradeMultiPrompt(key, strictness) : EXTRACT_PROMPT, body);
   if (built.error) return built.error;
 
   const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
@@ -290,24 +301,40 @@ const handleRequest = async (req: Request): Promise<Response> => {
     return jsonResponse({ title: str(parsed.title, 120), subject: str(parsed.subject, 80), language: str(parsed.language, 8), total_score: ts && ts > 0 ? ts : null, questions });
   }
 
+  const normAnswers = (rawAns: Array<Record<string, unknown>>) => {
+    const byId = new Map<string, Record<string, unknown>>();
+    for (const a of rawAns) { const id = str(a?.id, 30); if (id && !byId.has(id)) byId.set(id, a); }
+    return key.map((q) => {
+      const a = byId.get(q.id);
+      const s = a ? toNum(a.score) : null;
+      // الدرجة تُقيَّد بحدود السؤال من جهة الخادم دائماً
+      const score = s === null ? 0 : round2(Math.min(q.max_score, Math.max(0, s)));
+      return {
+        id: q.id, student_answer: a ? str(a.student_answer, 1500) : "", score, max_score: q.max_score,
+        feedback: a ? str(a.feedback, 500) : "", confidence: !a || s === null || a.confidence === "low" ? "low" : "high",
+      };
+    });
+  };
+
+  if (action === "grade_multi") {
+    const parsed = await runJson("grade-exam", built.parts!, 1024, true);
+    if (!parsed) return jsonResponse({ failed: true, reason: lastIssue || "unparsable" });
+    const rawStudents = Array.isArray(parsed.students) ? (parsed.students as Array<Record<string, unknown>>) : [];
+    const students = rawStudents.slice(0, 60).map((st) => ({
+      student_name: str(st?.student_name, 80), pages: str(st?.pages, 20),
+      answers: normAnswers(Array.isArray(st?.answers) ? (st.answers as Array<Record<string, unknown>>) : []),
+    }));
+    if (!students.length) return jsonResponse({ failed: true, reason: "no_students" });
+    console.log("grade-exam multi: questions=" + key.length + " students=" + students.length);
+    return jsonResponse({ students });
+  }
+
   // grade
   const parsed = await runJson("grade-exam", built.parts!, 1024);
   if (!parsed) return jsonResponse({ failed: true, reason: lastIssue || "unparsable" });
   const rawAns = Array.isArray(parsed.answers) ? (parsed.answers as Array<Record<string, unknown>>) : [];
-  const byId = new Map<string, Record<string, unknown>>();
-  for (const a of rawAns) { const id = str(a?.id, 30); if (id && !byId.has(id)) byId.set(id, a); }
-  const answers = key.map((q) => {
-    const a = byId.get(q.id);
-    const s = a ? toNum(a.score) : null;
-    // الدرجة تُقيَّد بحدود السؤال من جهة الخادم دائماً
-    const score = s === null ? 0 : round2(Math.min(q.max_score, Math.max(0, s)));
-    return {
-      id: q.id, student_answer: a ? str(a.student_answer, 1500) : "", score, max_score: q.max_score,
-      feedback: a ? str(a.feedback, 500) : "", confidence: !a || s === null || a.confidence === "low" ? "low" : "high",
-    };
-  });
-  console.log("grade-exam grade: questions=" + key.length + " returned=" + byId.size);
-  return jsonResponse({ student_name: str(parsed.student_name, 80), answers });
+  console.log("grade-exam grade: questions=" + key.length + " returned=" + rawAns.length);
+  return jsonResponse({ student_name: str(parsed.student_name, 80), answers: normAnswers(rawAns) });
 };
 
 Deno.serve(async (req: Request) => {

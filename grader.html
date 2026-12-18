@@ -125,10 +125,11 @@ th{color:var(--mut);font-weight:600;font-size:13px}
   <p class="hint">ارفع أوراق إجابات الطلاب (صور بخط اليد أو ملفات PDF).</p>
   <div class="row">
     <div><label>طريقة الرفع</label>
-      <select id="stuMode"><option value="each">كل ملف = طالب مستقل</option><option value="all">كل الملفات = طالب واحد (صفحات ورقته)</option></select></div>
+      <select id="stuMode"><option value="each">كل ملف = طالب مستقل</option><option value="all">كل الملفات = طالب واحد (صفحات ورقته)</option><option value="multi">ملف PDF فيه عدة طلاب</option></select></div>
     <div><label>مستوى التصحيح</label>
       <select id="strict"><option value="balanced">متوازن</option><option value="strict">صارم</option><option value="lenient">متساهل</option></select></div>
   </div>
+  <div id="multiBox" class="hide" style="margin-top:8px"><label>عدد صفحات ورقة كل طالب (اختياري)</label><input id="pagesPer" type="number" min="1" placeholder="مثال: 2 — اتركه فارغاً ليحدّد الذكاء الاصطناعي بداية كل طالب"><p class="hint" style="margin:4px 0 0">إن عرفت عدد الصفحات فالتقسيم يكون دقيقاً ويعمل مع الملفات الكبيرة ومئات الأوراق. وإن تركته فارغاً يقرأ الذكاء الاصطناعي الملف كاملاً ويفصل الطلاب (الأنسب لملفات صغيرة بحدود ٥ ميجابايت).</p></div>
   <div class="drop" id="stuDrop" style="margin-top:10px">اضغط لاختيار أوراق الطلاب أو اسحبها هنا (صور / PDF)</div>
   <input type="file" id="stuFile" accept="image/*,application/pdf" multiple class="hide">
   <div class="row fit" style="margin-top:10px"><button class="b" id="camBtn">📷 تصوير الأوراق بالكاميرا</button></div>
@@ -234,8 +235,8 @@ async function callFn(body) {
   var status = ''; try { status = r.error && r.error.context && r.error.context.status; } catch (_) {}
   if (r.error || !r.data || r.data.failed) {
     console.warn('grade-exam:', (r.data && r.data.reason) || status || (r.error && r.error.message));
-    var fatal = status === 401 || status === 403 || status === 413 || (r.data && (r.data.reason === 'not_configured' || r.data.reason === 'no_questions'));
-    var err = new Error((r.data && r.data.reason === 'not_configured') ? 'خدمة الذكاء الاصطناعي غير مفعّلة بعد.' : (r.data && r.data.reason === 'no_questions') ? 'لم أجد أسئلة واضحة في الملف.' : errText(null, status));
+    var fatal = status === 401 || status === 403 || status === 413 || (r.data && (r.data.reason === 'not_configured' || r.data.reason === 'no_questions' || r.data.reason === 'no_students'));
+    var err = new Error((r.data && r.data.reason === 'not_configured') ? 'خدمة الذكاء الاصطناعي غير مفعّلة بعد.' : (r.data && r.data.reason === 'no_questions') ? 'لم أجد أسئلة واضحة في الملف.' : (r.data && r.data.reason === 'no_students') ? 'لم أجد أوراق طلاب في الملف.' : errText(null, status));
     err.fatal = fatal; throw err;
   }
   return r.data;
@@ -331,8 +332,42 @@ $('exTitle').oninput = $('exSubject').oninput = saveKey;
 /* ---------- 2) الطلاب ---------- */
 var sid = 0;
 function addStudent(o) { o.id = ++sid; o.status = 'wait'; o.answers = null; o.name = o.name || ''; S.students.push(o); renderRes(); }
+$('stuMode').onchange = function () { $('multiBox').classList.toggle('hide', $('stuMode').value !== 'multi'); };
+function loadPdfLib() {
+  if (window.PDFLib) return Promise.resolve();
+  return new Promise(function (res, rej) {
+    var sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
+    sc.onload = res; sc.onerror = function () { rej(new Error('pdflib')); }; document.head.appendChild(sc);
+  });
+}
+async function splitPdf(file, per) {
+  await loadPdfLib();
+  var src = await PDFLib.PDFDocument.load(await file.arrayBuffer(), { ignoreEncryption: true }), n = src.getPageCount(), out = [];
+  for (var i = 0; i < n; i += per) {
+    var doc = await PDFLib.PDFDocument.create(), idx = [];
+    for (var j = i; j < Math.min(n, i + per); j++) idx.push(j);
+    (await doc.copyPages(src, idx)).forEach(function (pg) { doc.addPage(pg); });
+    out.push({ file: new File([await doc.save()], 'p.pdf', { type: 'application/pdf' }), from: i + 1, to: Math.min(n, i + per) });
+  }
+  return out;
+}
+async function addMulti(fl) {
+  var per = parseInt($('pagesPer').value, 10) || 0, added = 0;
+  for (var k = 0; k < fl.length; k++) {
+    var f = fl[k], isPdf = /pdf/i.test(f.type + f.name);
+    if (per > 0 && isPdf) {
+      try {
+        msg('stuMsg', 'جارٍ تقسيم الملف إلى أوراق الطلاب…', 'info');
+        var parts = await splitPdf(f, per);
+        parts.forEach(function (x) { addStudent({ files: [x.file], label: f.name + ' (ص ' + x.from + (x.to > x.from ? '-' + x.to : '') + ')' }); added++; });
+      } catch (e) { msg('stuMsg', 'تعذّر تقسيم الملف (قد يكون محمياً أو تالفاً). جرّب ترك عدد الصفحات فارغاً.', 'err'); return; }
+    } else { addStudent({ files: [f], multi: true, label: f.name + ' (عدة طلاب)' }); added++; }
+  }
+  msg('stuMsg', per > 0 ? 'قُسّم الملف إلى ' + added + ' ورقة طالب. اضغط «بدء التصحيح».' : 'تمت الإضافة. سيفصل الذكاء الاصطناعي الطلاب أثناء التصحيح.', 'ok');
+}
 function addStudentsFromFiles() {
   var fl = S.stuFiles.splice(0); if (!fl.length) return;
+  if ($('stuMode').value === 'multi') { addMulti(fl); return; }
   if ($('stuMode').value === 'all') addStudent({ files: fl, label: 'ورقة من ' + fl.length + ' ملف' });
   else fl.forEach(function (f) { addStudent({ files: [f], label: f.name }); });
   msg('stuMsg', 'تمت إضافة الأوراق. اضغط «بدء التصحيح» في قسم النتائج.', 'ok');
@@ -395,6 +430,15 @@ async function gradeOne(s) {
   for (var attempt = 0; attempt < 3; attempt++) {
     try {
       var files = []; for (var i = 0; i < (s.files || []).length; i++) files.push(await prep(s.files[i]));
+      if (s.multi) {
+        var m = await callFn({ action: 'grade_multi', questions: S.questions, files: files, strictness: $('strict').value });
+        var at = S.students.indexOf(s), made = m.students.map(function (x, i) {
+          fixObjective(x.answers);
+          return { id: ++sid, status: 'done', name: x.student_name || '', label: s.label.replace(' (عدة طلاب)', '') + (x.pages ? ' (ص ' + x.pages + ')' : ' #' + (i + 1)), answers: x.answers };
+        });
+        if (at >= 0) S.students.splice.apply(S.students, [at, 1].concat(made));
+        saveResults(); msg('stuMsg', 'فصل الذكاء الاصطناعي الملف إلى ' + made.length + ' طالباً. راجع العدد؛ إن لم يطابق الواقع فاستخدم «عدد صفحات كل طالب».', 'info'); renderRes(); return;
+      }
       var d = await callFn({ action: 'grade', questions: S.questions, files: files, text: s.text || '', strictness: $('strict').value });
       fixObjective(d.answers);
       s.answers = d.answers; if (d.student_name && !s.name) s.name = d.student_name; s.status = 'done'; s.err = '';
