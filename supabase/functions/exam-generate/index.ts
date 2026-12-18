@@ -109,7 +109,7 @@ Students: ${grade}${/primary/i.test(grade) ? " (primary stage), term " + term + 
 Difficulty: ${LEVEL[lvl(difficulty)]}
 Rules:
 - Use ONLY the grammar and vocabulary of the given units. Never test anything outside them, and never invent a grammar rule or structure that is not in the given points.
-- Natural, correct English; culturally appropriate for Saudi Arabia (Saudi names, places, food). No dating or inappropriate content; mention music or instruments only when it is a target unit word.
+- Natural, correct English; culturally appropriate for Saudi Arabia (Saudi names, places, food). Keep boys and girls apart in every passage, dialogue and sentence: if the speaker/main character has a boy's name, every friend, classmate or other person mentioned (except family members such as mother, sister, aunt) is a boy; if a girl's name, they are all girls. Never put a boy and a girl as classmates or friends. No dating or inappropriate content; mention music or instruments only when it is a target unit word.
 - Exactly one correct answer per item. Shuffle the position of the correct option.
 - Return JSON only, no markdown.`;
 }
