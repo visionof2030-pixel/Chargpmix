@@ -70,9 +70,10 @@ th{color:var(--mut);font-weight:600;font-size:13px}
 .pvw{position:relative;margin:8px 0;border:1px solid var(--ln);background:#fff;max-width:760px;container-type:inline-size}
 .pvw img{width:100%;display:block}
 /* حجم العلامة نسبة من عرض الصفحة (تصغر مع صفحة الجوال وتكبر على الشاشة الكبيرة) */
-.mk{position:absolute;transform:translate(-50%,-50%);width:max(12px,2.4%);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:8px;font-size:clamp(7px,1.7cqw,13px);cursor:pointer;border:1px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.45);user-select:none;line-height:1}
+.mk{position:absolute;transform:translate(-50%,-50%);width:max(10px,2%);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:7px;font-size:clamp(6px,1.4cqw,11px);cursor:pointer;border:1px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.45);user-select:none;line-height:1}
 .mk::after{content:"";position:absolute;inset:-9px;border-radius:50%}
-.mk.ok{background:#1b9e4b}.mk.bad{background:#d32f2f}.mk.half{background:#e08a00;font-size:6px;font-size:clamp(5px,1.2cqw,9px)}
+.mk.ok{background:#1b9e4b}.mk.bad{background:#d32f2f}.mk.half{background:#e08a00;font-size:5px;font-size:clamp(4.5px,1cqw,8px)}
+.mkn{position:absolute;pointer-events:none;font-weight:700;color:#222;font-size:7px;font-size:clamp(6px,1.4cqw,11px);line-height:1;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff}
 .mk.low{outline:2px dashed #e08a00;outline-offset:1px}
 .pvh{font-size:13px;color:var(--mut);margin:6px 0}
 .rv{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.rv label{display:flex;gap:6px;align-items:center;margin:0}.rv input{width:auto}
@@ -647,7 +648,13 @@ async function fillViewer(s, host) {
     var m = markOf(a), el = document.createElement('div');
     el.className = 'mk ' + m.c + (a.confidence === 'low' ? ' low' : ''); el.textContent = m.t;
     el.style.left = ps.x * 100 + '%'; el.style.top = ps.y * 100 + '%';
-    el.title = 'س' + ((S.questions.filter(function (q) { return q.id === a.id; })[0] || {}).number || '') + ': ' + a.score + '/' + a.max_score;
+    var qn = (S.questions.filter(function (q) { return q.id === a.id; })[0] || {}).number || '';
+    el.title = 'س' + qn + ': ' + a.score + '/' + a.max_score;
+    var lb = document.createElement('span'); lb.className = 'mkn'; lb.textContent = qn;   // رقم السؤال بجانب العلامة نحو داخل الصفحة
+    lb.style.top = ps.y * 100 + '%';
+    if (ps.x < 0.5) { lb.style.left = (ps.x * 100 + 2.6) + '%'; lb.style.transform = 'translate(0,-50%)'; }
+    else { lb.style.left = (ps.x * 100 - 2.6) + '%'; lb.style.transform = 'translate(-100%,-50%)'; }
+    wraps[ps.page].appendChild(lb);
     el.onclick = function () { a.score = a.score >= a.max_score ? 0 : a.max_score; a.confidence = 'high'; saveResults(); keepScroll(renderRes); };
     wraps[ps.page].appendChild(el);
   });
@@ -661,12 +668,15 @@ async function downloadMarked(s, btn) {
       var img = await new Promise(function (res, rej) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = rej; i.src = pages[pi]; });
       var c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
       var g = c.getContext('2d'); g.drawImage(img, 0, 0);
-      var r = Math.max(8, c.width * 0.012);
+      var r = Math.max(7, c.width * 0.01);
       s.answers.forEach(function (a) {
         var ps = markPos(a, s); if (!ps || ps.page !== pi) return;
         var m = markOf(a), x = ps.x * c.width, y = ps.y * c.height;
         g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = m.col; g.fill(); g.lineWidth = r * 0.12; g.strokeStyle = '#fff'; g.stroke();
         g.fillStyle = '#fff'; g.font = 'bold ' + (m.c === 'half' ? r * 0.85 : r * 1.25) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(m.t, x, y + r * 0.04);
+        var qn = (S.questions.filter(function (q) { return q.id === a.id; })[0] || {}).number || '', left = ps.x < 0.5;
+        g.font = 'bold ' + r * 1.2 + 'px sans-serif'; g.textAlign = left ? 'left' : 'right'; g.lineJoin = 'round'; g.lineWidth = r * 0.5; g.strokeStyle = '#fff';
+        g.strokeText(qn, x + (left ? r * 1.5 : -r * 1.5), y); g.fillStyle = '#222'; g.fillText(qn, x + (left ? r * 1.5 : -r * 1.5), y);
       });
       g.fillStyle = '#111'; g.font = 'bold ' + Math.max(18, c.width * 0.03) + 'px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top';
       if (pi === 0) g.fillText(fmt(total(s)) + ' / ' + fmt(maxTotal()), c.width * 0.03, c.height * 0.015);
