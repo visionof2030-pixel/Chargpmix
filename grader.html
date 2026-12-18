@@ -114,6 +114,14 @@ th{color:var(--mut);font-weight:600;font-size:13px}
 
 <div id="app" class="hide">
 
+<section class="card" id="myCard">
+  <h2>اختباراتي المحفوظة</h2>
+  <p class="hint">مفاتيح التصحيح المحفوظة في حسابك (لا يراها غيرك). اختر اختباراً وابدأ برفع أوراق الطلاب مباشرة دون قراءة الورقة من جديد.</p>
+  <div class="row"><div><label>اختر اختباراً</label><select id="myExams"><option value="">جارٍ التحميل…</option></select></div></div>
+  <div class="row fit" style="margin-top:10px"><button class="b" id="myUse">استخدام هذا الاختبار</button><button class="b sec" id="mySave">حفظ المفتاح الحالي في حسابي</button><button class="b del" id="myDel">حذف</button></div>
+  <div id="myMsg" class="msg"></div>
+</section>
+
 <section class="card" id="s1">
   <h2><span class="step">1</span>ورقة الاختبار</h2>
   <p class="hint">ارفع صورة أو PDF للاختبار (عربي أو إنجليزي، مطبوع أو بخط اليد)، أو الصق نصه. سيستخرج الذكاء الاصطناعي الأسئلة والدرجات والإجابات النموذجية، وتراجعها وتعدّلها قبل التصحيح. إن كان معك مفتاح إجابات فأرفقه مع الورقة.</p>
@@ -189,7 +197,7 @@ async function boot() {
   var r = await sb.auth.getSession();
   if (r.data && r.data.session) { showApp(); } else { $('auth').classList.remove('hide'); }
 }
-function showApp() { $('auth').classList.add('hide'); $('app').classList.remove('hide'); $('logout').classList.remove('hide'); loadKey(); }
+function showApp() { $('auth').classList.add('hide'); $('app').classList.remove('hide'); $('logout').classList.remove('hide'); loadKey(); loadMyExams(); }
 $('aBtn').onclick = async function () {
   var u = $('aUser').value.trim(), p = $('aPass').value;
   if (!u || !p) { msg('aMsg', 'أدخل البيانات', 'err'); return; }
@@ -274,6 +282,50 @@ function renderExamFiles() {
 wireDrop('examDrop', 'examFile', function () { return S.examFiles; }, renderExamFiles);
 wireDrop('stuDrop', 'stuFile', function () { return S.stuFiles; }, addStudentsFromFiles);
 
+/* ---------- اختباراتي المحفوظة (جدول grader_exams، مقصور على صاحب الحساب) ---------- */
+var MY = [];
+async function loadMyExams(keepId) {
+  var r = await sb.from('grader_exams').select('id,title,subject,grade,questions,updated_at').order('title', { ascending: true });
+  if (r.error) { $('myExams').innerHTML = '<option value="">تعذّر جلب الاختبارات</option>'; msg('myMsg', 'تعذّر جلب الاختبارات المحفوظة.', 'err'); return; }
+  MY = r.data || [];
+  $('myExams').innerHTML = MY.length ? MY.map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(e.title || 'بلا عنوان') + ' — ' + (e.questions || []).length + ' سؤالاً</option>'; }).join('') : '<option value="">لا توجد اختبارات محفوظة بعد</option>';
+  if (keepId) $('myExams').value = keepId;
+}
+function showWork() { $('keyCard').classList.remove('hide'); $('s2').classList.remove('hide'); $('resCard').classList.remove('hide'); }
+$('myUse').onclick = function () {
+  var e = MY.filter(function (x) { return x.id === $('myExams').value; })[0];
+  if (!e) { msg('myMsg', 'اختر اختباراً أولاً.', 'err'); return; }
+  if (S.students.some(function (s) { return s.status === 'run'; })) { msg('myMsg', 'انتظر انتهاء التصحيح الجاري أو أوقفه أولاً.', 'err'); return; }
+  S.questions = JSON.parse(JSON.stringify(e.questions)); S.examId = e.id;
+  $('exTitle').value = e.title || ''; $('exSubject').value = e.subject || '';
+  S.students = []; try { localStorage.removeItem(RES_LS); } catch (_) {}
+  renderKey(); saveKey(); renderRes(); showWork();
+  var warn = S.questions.filter(function (q) { return /^تنبيه/.test(q.rubric || ''); }).length;
+  msg('myMsg', 'تم تحميل «' + (e.title || '') + '» (' + S.questions.length + ' سؤالاً).' + (warn ? ' انتبه: فيه ' + warn + ' تنبيه في مفتاح التصحيح، راجعه في قسم المفتاح.' : '') + ' ارفع أوراق الطلاب في الخطوة 2.', 'ok');
+  $('s2').scrollIntoView({ behavior: 'smooth' });
+};
+$('mySave').onclick = async function () {
+  if (!S.questions.length) { msg('myMsg', 'لا يوجد مفتاح تصحيح لحفظه.', 'err'); return; }
+  var title = $('exTitle').value.trim() || 'اختبار بلا عنوان', row = { title: title, subject: $('exSubject').value.trim(), questions: S.questions, updated_at: new Date().toISOString() };
+  $('mySave').disabled = true;
+  var r = S.examId && MY.some(function (x) { return x.id === S.examId; })
+    ? await sb.from('grader_exams').update(row).eq('id', S.examId).select('id').single()
+    : await sb.from('grader_exams').insert(row).select('id').single();
+  $('mySave').disabled = false;
+  if (r.error || !r.data) { msg('myMsg', 'تعذّر الحفظ. تأكد من الاتصال وأعد المحاولة.', 'err'); return; }
+  S.examId = r.data.id; saveKey(); await loadMyExams(S.examId);
+  msg('myMsg', 'تم حفظ «' + title + '» في حسابك.', 'ok');
+};
+$('myDel').onclick = async function () {
+  var id = $('myExams').value, e = MY.filter(function (x) { return x.id === id; })[0];
+  if (!e) { msg('myMsg', 'اختر اختباراً أولاً.', 'err'); return; }
+  if (!confirm('حذف «' + (e.title || '') + '» من حسابك نهائياً؟')) return;
+  var r = await sb.from('grader_exams').delete().eq('id', id);
+  if (r.error) { msg('myMsg', 'تعذّر الحذف.', 'err'); return; }
+  if (S.examId === id) S.examId = null;
+  await loadMyExams(); msg('myMsg', 'تم الحذف.', 'ok');
+};
+
 /* ---------- 1) استخراج الاختبار ---------- */
 $('extractBtn').onclick = async function () {
   if (S.busy) return;
@@ -284,7 +336,7 @@ $('extractBtn').onclick = async function () {
   try {
     var files = []; for (var i = 0; i < S.examFiles.length; i++) files.push(await prep(S.examFiles[i]));
     var d = await callFn({ action: 'extract_exam', files: files, text: text });
-    S.questions = d.questions;
+    S.questions = d.questions; S.examId = null;
     $('exTitle').value = d.title || ''; $('exSubject').value = d.subject || '';
     S.students = []; try { localStorage.removeItem(RES_LS); } catch (_) {}
     renderKey(); saveKey();
@@ -331,12 +383,12 @@ $('addQ').onclick = function () {
   S.questions.push({ id: id, number: String(n), type: 'short', text: '', max_score: 1, model_answer: '', rubric: '', answer_source: 'key' });
   renderKey(); saveKey();
 };
-function saveKey() { try { localStorage.setItem(KEY_LS, JSON.stringify({ q: S.questions, t: $('exTitle').value, s: $('exSubject').value })); } catch (_) {} }
+function saveKey() { try { localStorage.setItem(KEY_LS, JSON.stringify({ q: S.questions, t: $('exTitle').value, s: $('exSubject').value, id: S.examId || null })); } catch (_) {} }
 function loadKey() {
   try {
     var d = JSON.parse(localStorage.getItem(KEY_LS) || 'null');
     if (d && d.q && d.q.length) {
-      S.questions = d.q; $('exTitle').value = d.t || ''; $('exSubject').value = d.s || '';
+      S.questions = d.q; S.examId = d.id || null; $('exTitle').value = d.t || ''; $('exSubject').value = d.s || '';
       renderKey(); $('keyCard').classList.remove('hide'); $('s2').classList.remove('hide'); $('resCard').classList.remove('hide'); restoreResults();
       msg('examMsg', 'تم استرجاع آخر مفتاح تصحيح محفوظ على هذا الجهاز. ارفع اختباراً جديداً لاستبداله.', 'info');
     }
@@ -404,9 +456,9 @@ function objToken(type, v) {
     return null;
   }
   if (type === 'mcq') {
-    var m = t.match(/^(?:الاجابه\s*)?([a-e1-5]|[ابجده])(?:\s|$|[).:-])/) || t.match(/^([a-e1-5]|[ابجده])$/);
+    var m = t.match(/^(?:الاجابه\s*)?([a-i1-5]|[ابجده])(?:\s|$|[).:-])/) || t.match(/^([a-i1-5]|[ابجده])$/);
     if (!m) return null;
-    return { a: 'a', b: 'b', c: 'c', d: 'd', e: 'e', 'ا': 'a', 'ب': 'b', 'ج': 'c', 'د': 'd', 'ه': 'e', 1: 'a', 2: 'b', 3: 'c', 4: 'd', 5: 'e' }[m[1]] || null;
+    return { a: 'a', b: 'b', c: 'c', d: 'd', e: 'e', f: 'f', g: 'g', h: 'h', i: 'i', 'ا': 'a', 'ب': 'b', 'ج': 'c', 'د': 'd', 'ه': 'e', 1: 'a', 2: 'b', 3: 'c', 4: 'd', 5: 'e' }[m[1]] || null;
   }
   return null;
 }
