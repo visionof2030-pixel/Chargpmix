@@ -285,8 +285,15 @@ async function runSections(ex, bp, units, avoid, onProg) {
   for (const [k, ok] of [['reading', bp.reading], ['grammar', bp.grammar.length], ['vocab', bp.vocab.length], ['spelling', bp.spelling.length]]) if (!ok) { delete jobs[k]; st[k] = 'ok'; }
   const errors = [];
   await Promise.all(Object.entries(jobs).map(async ([k, fn]) => {
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try { await fn(); st[k] = 'ok'; onProg && onProg(st); return; } catch (e) { if (attempt === 1) { st[k] = 'err'; onProg && onProg(st); errors.push(e.message); } }
+    const maxA = k === 'composition' && cmode === 'wordbox' ? 3 : 2; // فقرة الفراغات تُفحص بدقة (فراغات = درجات) فنمنحها محاولة إضافية
+    for (let attempt = 0; attempt < maxA; attempt++) {
+      try { await fn(); st[k] = 'ok'; onProg && onProg(st); return; } catch (e) {
+        if (attempt === maxA - 1) {
+          st[k] = 'err'; onProg && onProg(st); errors.push(e.message);
+          // لا نترك مخطط الوحدة الخام (قائمة كلمات الوحدة كلها) بدل التعبير: فقرة فارغة بصندوق كلمات تُعاد توليدها أو تُكتب يدوياً
+          if (k === 'composition' && cmode === 'wordbox' && bp.composition) ex.composition = { ...bp.composition, mode: 'wordbox', title: '', instructions: 'Fill in the blanks with a suitable word from the box below', paragraph: '', answers: [], boxOrder: null, warn: true };
+        }
+      }
     }
   }));
   GEN_META = null;
