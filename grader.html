@@ -444,15 +444,25 @@ async function gradeOne(s) {
   var lastErr;
   for (var attempt = 0; attempt < 3; attempt++) {
     try {
+      if (s.refine) {   // طالب فصله الذكاء الاصطناعي: نعيد قراءة صفحاته وحدها صوراً لتتحسن دقة مواضع العلامات
+        var prev = s.answers;
+        try {
+          var imgs = (await renderPdfPages(s.files[0], s.range[0], s.range[1])).map(function (u) { return { mime: 'image/jpeg', data: u.split(',')[1] }; });
+          var r2 = await callFn({ action: 'grade', questions: S.questions, files: imgs, text: '', strictness: $('strict').value });
+          fixObjective(r2.answers); s.answers = r2.answers; s.pgRel = true; if (r2.student_name && !s.name) s.name = r2.student_name;
+        } catch (e2) { s.answers = prev; }
+        s.refine = false; s.status = 'done'; s.err = ''; saveResults(); renderRes(); return;
+      }
       var files = []; for (var i = 0; i < (s.files || []).length; i++) files.push(await prep(s.files[i]));
       if (s.multi) {
         var m = await callFn({ action: 'grade_multi', questions: S.questions, files: files, strictness: $('strict').value });
         var at = S.students.indexOf(s), made = m.students.map(function (x, i) {
           fixObjective(x.answers);
-          return { id: ++sid, status: 'done', files: s.files, range: parseRange(x.pages), name: x.student_name || '', label: s.label.replace(' (عدة طلاب)', '') + (x.pages ? ' (ص ' + x.pages + ')' : ' #' + (i + 1)), answers: x.answers };
+          var rg = parseRange(x.pages);
+          return { id: ++sid, status: rg ? 'wait' : 'done', refine: !!rg, files: s.files, range: rg, name: x.student_name || '', label: s.label.replace(' (عدة طلاب)', '') + (x.pages ? ' (ص ' + x.pages + ')' : ' #' + (i + 1)), answers: x.answers };
         });
         if (at >= 0) S.students.splice.apply(S.students, [at, 1].concat(made));
-        saveResults(); msg('stuMsg', 'فصل الذكاء الاصطناعي الملف إلى ' + made.length + ' طالباً. راجع العدد؛ إن لم يطابق الواقع فاستخدم «عدد صفحات كل طالب».', 'info'); renderRes(); return;
+        saveResults(); msg('stuMsg', 'فصل الذكاء الاصطناعي الملف إلى ' + made.length + ' طالباً. راجع العدد؛ إن لم يطابق الواقع فاستخدم «عدد صفحات كل طالب». ثم تُعاد قراءة كل طالب على حدة لضبط مواضع العلامات.', 'info'); renderRes(); pump(); return;
       }
       var d = await callFn({ action: 'grade', questions: S.questions, files: files, text: s.text || '', strictness: $('strict').value });
       fixObjective(d.answers);
@@ -635,7 +645,7 @@ function markOf(a) {
 // رقم الصفحة قد يأتي من الذكاء الاصطناعي مرقّماً في الملف كله أو نسبةً لورقة الطالب؛ نكتشف أيّهما من مجمل أرقام الطالب.
 function pageIndex(a, s) {
   if (!a.page) return -1;
-  if (!s.range) return a.page - 1;
+  if (!s.range || s.pgRel) return a.page - 1;
   var f = s.range[0], t = s.range[1], n = t - f + 1;
   var pgs = s.answers.filter(function (x) { return x.page; }).map(function (x) { return x.page; });
   var allG = pgs.every(function (p) { return p >= f && p <= t; }), allR = pgs.every(function (p) { return p >= 1 && p <= n; });
