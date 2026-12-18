@@ -85,7 +85,7 @@ body{
     padding:12px 18px; cursor:pointer; color:var(--text-light); border-bottom:3px solid transparent; margin-bottom:-2px;
 }
 .tab-btn.active{color:var(--primary-dark); border-bottom-color:var(--primary);}
-.usub-bar{position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:8px 0; margin-bottom:10px; background:var(--bg,#fff); border-bottom:1px solid var(--border);}
+.usub-bar{position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:8px 0; margin-bottom:10px; background:var(--gray-light); border-bottom:1px solid var(--border);}
 .usub-btn{border:1px solid var(--border); background:#fff; border-radius:999px; padding:6px 16px; font:inherit; font-weight:700; cursor:pointer; color:var(--muted,#667);}
 .usub-btn.active{background:var(--primary); border-color:var(--primary); color:#fff;}
 .usub-panel{display:none;} .usub-panel.active{display:block;}
@@ -161,9 +161,33 @@ select.type-select{
 .log-title{max-width:340px; white-space:normal; font-weight:700; line-height:1.6;}
 .log-note{font-size:12px; color:var(--text-light); padding:10px 14px;}
 @media (max-width:640px){
-    body{padding:12px;}
-    .topbar h1{font-size:17px;}
-    th, td{font-size:12px; padding:9px 10px;}
+    body{padding:10px;}
+    .topbar{margin-bottom:12px;}
+    .topbar h1{font-size:16px;}
+    #gateScreen{margin:28px auto; padding:26px 18px;}
+    .tab-btn{padding:10px 12px; font-size:13.5px;}
+    .toolbar{gap:8px;} .toolbar > *{max-width:100%;}
+    .search-box{min-width:0; max-width:100%; flex:1 1 100%;}
+    .stats-row{grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;}
+    .stat-card{padding:10px 12px;} .stat-card .stat-value{font-size:19px;}
+    input, select, .btn{max-width:100%;}
+    input[type=text], input[type=date], input[type=number], select{min-height:40px; font-size:14px;}
+    .btn{min-height:40px;}
+    .card{border-radius:12px;}
+    .usub-bar{gap:6px;} .usub-btn{padding:6px 12px; font-size:13px; flex:1 1 auto; text-align:center;}
+    .log-title{max-width:none;}
+    .log-note{padding:8px 10px;}
+    /* الجداول تتحول إلى بطاقات: كل صف بطاقة وكل خلية سطر (عنوان العمود : القيمة) */
+    table.rc{min-width:0; display:block;}
+    table.rc thead{display:none;}
+    table.rc tbody{display:block;}
+    table.rc tr{display:block; border:1px solid var(--border); border-radius:12px; margin:8px; padding:4px 12px; background:#fff;}
+    table.rc td{display:flex; justify-content:space-between; align-items:center; gap:12px; white-space:normal; border-bottom:1px dashed var(--border); padding:7px 0; font-size:13px; word-break:break-word;}
+    table.rc tr td:last-child{border-bottom:0;}
+    table.rc td::before{content:attr(data-label); font-weight:800; color:var(--primary-dark); flex:0 0 34%; text-align:right; font-size:12px;}
+    table.rc td[data-label=""]::before{display:none;}
+    table.rc td[data-label=""]{justify-content:flex-start;}
+    .table-wrap{overflow-x:visible;}
 }
 </style>
 </head>
@@ -405,6 +429,7 @@ select.type-select{
             <label><input type="checkbox" id="arPurgeFilter"> ضمن المرشّح الحالي فقط (المادة/الصف)</label>
             <label><input type="checkbox" id="arPurgePinned"> يشمل المثبّت</label>
             <button class="btn" style="background:#a8291f;color:#fff" onclick="archPurge()">حذف</button>
+            <button class="btn" style="background:#6f1610;color:#fff;margin-inline-start:auto" onclick="archPurgeAll()"><i class="fas fa-trash"></i> حذف جميع المراجعات</button>
         </div>
     </div>
     <div class="card" style="padding:12px;margin-bottom:12px">
@@ -951,6 +976,19 @@ async function archDeleteSel(){
     if(!ids.length){ showToast('حدّد اختبارًا واحدًا على الأقل','err'); return; }
     if(!confirm('حذف '+ids.length+' اختبار نهائيًا؟ لا يمكن التراجع.')) return;
     try{ const n = await rpc('admin_archive_delete', { p_ids: ids }); showToast('تم حذف '+n,'ok'); window._archAll=null; loadArchive(); }catch(e){ showToast(e.message,'err'); }
+}
+// ---------- الجوال: وسم خلايا الجداول بعناوين أعمدتها لتُعرض كبطاقات ----------
+function mobLabel(){
+    document.querySelectorAll('#panel table').forEach(t=>{
+        const hs=[...t.querySelectorAll('thead th')].map(h=>h.textContent.trim()); if(!hs.length) return; t.classList.add('rc');
+        t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>{ if(td.dataset.label===undefined) td.dataset.label=hs[i]||''; }));
+    });
+}
+let _mobQ=false; new MutationObserver(()=>{ if(_mobQ) return; _mobQ=true; requestAnimationFrame(()=>{ _mobQ=false; mobLabel(); }); }).observe(document.getElementById('panel')||document.body,{childList:true,subtree:true});
+async function archPurgeAll(){
+    const n = document.getElementById('arCount').textContent, incl = document.getElementById('arPurgePinned').checked;
+    if(!confirm('سيُحذف جميع الاختبارات المحفوظة للمراجعة ('+n+')'+(incl?' بما فيها المثبّتة':' عدا المثبّتة')+'. لا يمكن التراجع. متابعة؟')) return;
+    try{ const t = new Date(Date.now()+86400000).toISOString(); const k = await rpc('admin_archive_purge', { p_before: t, p_subject: null, p_grade: null, p_include_pinned: incl }); showToast('تم حذف '+k,'ok'); window._archAll=null; loadArchive(); }catch(e){ showToast(e.message,'err'); }
 }
 async function archPurge(){
     const d = document.getElementById('arPurgeDate').value; if(!d){ showToast('اختر التاريخ أولًا','err'); return; }
