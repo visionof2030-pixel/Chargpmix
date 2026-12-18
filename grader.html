@@ -67,6 +67,13 @@ th{color:var(--mut);font-weight:600;font-size:13px}
 #cam .info{color:#fff;text-align:center;font-size:14px;padding:6px}
 #cam .thumbs{display:flex;gap:4px;overflow-x:auto;padding:4px 10px;background:#111}
 #cam .thumbs img{height:54px;border-radius:6px;border:2px solid #fff}
+.pvw{position:relative;margin:8px 0;border:1px solid var(--ln);background:#fff;max-width:760px}
+.pvw img{width:100%;display:block}
+.mk{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:19px;cursor:pointer;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);user-select:none;line-height:1}
+.mk.ok{background:#1b9e4b}.mk.bad{background:#d32f2f}.mk.half{background:#e08a00;font-size:12px}
+.mk.low{outline:3px dashed #e08a00;outline-offset:2px}
+.pvh{font-size:13px;color:var(--mut);margin:6px 0}
+.rv{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.rv label{display:flex;gap:6px;align-items:center;margin:0}.rv input{width:auto}
 @media print{header,.noprint,#s1,#s2{display:none!important}body{background:#fff}.card{border:0}}
 </style>
 </head>
@@ -147,6 +154,7 @@ th{color:var(--mut);font-weight:600;font-size:13px}
     <button class="b sec" id="printBtn">طباعة</button>
     <button class="b del" id="clearBtn">مسح الطلاب</button>
   </div>
+  <div class="rv noprint"><label><input type="checkbox" id="lowFirst" checked> الأوراق التي تحتاج مراجعة أولاً</label><label><input type="checkbox" id="onlyLow"> عرض ما يحتاج مراجعة فقط</label><span id="lowCount" class="low hide"></span></div>
   <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>الطالب</th><th class="num">الدرجة</th><th class="num">النسبة</th><th>الحالة</th><th class="noprint"></th></tr></thead><tbody id="resBody"></tbody></table></div>
   <p class="hint" style="margin-top:10px">الأوراق لا تُخزَّن على الخادم. تُحفظ النتائج (دون الصور) على هذا الجهاز فقط لتستكمل لاحقاً، ويمكنك مسحها بزر «مسح الطلاب». الذكاء الاصطناعي قد يخطئ في قراءة الخط اليدوي، فراجع الإجابات الموسومة «تحتاج مراجعة».</p>
 </section>
@@ -425,6 +433,7 @@ function restoreResults() {
     renderRes(); msg('stuMsg', 'استُرجعت نتائج ' + d.done.length + ' طالباً محفوظة على هذا الجهاز.', 'info');
   } catch (_) {}
 }
+function parseRange(t) { var m = String(t || '').match(/(\d+)(?:\D+(\d+))?/); return m ? [+m[1], +(m[2] || m[1])] : null; }
 async function gradeOne(s) {
   var lastErr;
   for (var attempt = 0; attempt < 3; attempt++) {
@@ -434,7 +443,7 @@ async function gradeOne(s) {
         var m = await callFn({ action: 'grade_multi', questions: S.questions, files: files, strictness: $('strict').value });
         var at = S.students.indexOf(s), made = m.students.map(function (x, i) {
           fixObjective(x.answers);
-          return { id: ++sid, status: 'done', name: x.student_name || '', label: s.label.replace(' (عدة طلاب)', '') + (x.pages ? ' (ص ' + x.pages + ')' : ' #' + (i + 1)), answers: x.answers };
+          return { id: ++sid, status: 'done', files: s.files, range: parseRange(x.pages), name: x.student_name || '', label: s.label.replace(' (عدة طلاب)', '') + (x.pages ? ' (ص ' + x.pages + ')' : ' #' + (i + 1)), answers: x.answers };
         });
         if (at >= 0) S.students.splice.apply(S.students, [at, 1].concat(made));
         saveResults(); msg('stuMsg', 'فصل الذكاء الاصطناعي الملف إلى ' + made.length + ' طالباً. راجع العدد؛ إن لم يطابق الواقع فاستخدم «عدد صفحات كل طالب».', 'info'); renderRes(); return;
@@ -534,7 +543,13 @@ function renderRes() {
   $('stats').innerHTML = [['الطلاب', S.students.length], ['تم تصحيحهم', done.length], ['المتوسط', done.length ? fmt(avg) + ' / ' + fmt(mt) : '—'], ['الأعلى', done.length ? fmt(hi) : '—'], ['الأدنى', done.length ? fmt(lo) : '—']]
     .map(function (x) { return '<div class="stat"><b>' + x[1] + '</b><span>' + x[0] + '</span></div>'; }).join('');
   var ST = { wait: 'بانتظار التصحيح', run: 'جارٍ التصحيح…', done: 'تم', fail: 'فشل' };
-  $('resBody').innerHTML = S.students.map(function (s, i) {
+  var ord = S.students.map(function (s, i) { return { s: s, i: i, pr: prio(s) }; });
+  var needN = ord.filter(function (o) { return o.pr < 2; }).length;
+  $('lowCount').textContent = needN + ' ورقة تحتاج مراجعة'; $('lowCount').classList.toggle('hide', !needN);
+  if ($('onlyLow').checked) ord = ord.filter(function (o) { return o.pr < 2; });
+  if ($('lowFirst').checked) ord.sort(function (a, b) { return a.pr - b.pr || a.i - b.i; });
+  $('resBody').innerHTML = ord.map(function (o) {
+    var s = o.s, i = o.i;
     var t = total(s), low = s.answers ? s.answers.filter(function (a) { return a.confidence === 'low'; }).length : 0;
     var row = '<tr><td>' + (i + 1) + '</td><td><input data-name="' + s.id + '" value="' + esc(s.name) + '" placeholder="' + esc(s.label || 'اسم الطالب') + '" style="min-width:130px"></td>' +
       '<td class="num">' + (s.status === 'done' ? '<b>' + fmt(t) + '</b> / ' + fmt(mt) : '—') + '</td>' +
@@ -554,12 +569,117 @@ function renderRes() {
   Array.prototype.forEach.call($('resBody').querySelectorAll('[data-sc]'), function (e) {
     e.onchange = function () {
       var p = e.dataset.sc.split('|'), s = by(p[0]), a = s.answers.filter(function (x) { return x.id === p[1]; })[0];
-      var v = parseFloat(e.value); a.score = isNaN(v) ? 0 : Math.min(a.max_score, Math.max(0, v)); a.confidence = 'high'; renderRes();
+      var v = parseFloat(e.value); a.score = isNaN(v) ? 0 : Math.min(a.max_score, Math.max(0, v)); a.confidence = 'high'; saveResults(); keepScroll(renderRes);
     };
   });
+  Array.prototype.forEach.call($('resBody').querySelectorAll('[data-reviewed]'), function (e) {
+    e.onclick = function () { by(e.dataset.reviewed).answers.forEach(function (a) { a.confidence = 'high'; }); saveResults(); keepScroll(renderRes); };
+  });
+  Array.prototype.forEach.call($('resBody').querySelectorAll('[data-dl]'), function (e) { e.onclick = function () { downloadMarked(by(e.dataset.dl), e); }; });
+  Array.prototype.forEach.call($('resBody').querySelectorAll('[data-pv]'), function (e) { fillViewer(by(e.dataset.pv), e); });
+}
+function keepScroll(fn) { var y = window.scrollY; fn(); window.scrollTo(0, y); }
+$('lowFirst').onchange = $('onlyLow').onchange = function () { renderRes(); };
+// أولوية العرض: 0 فشل، 1 تحتاج مراجعة، 2 عادي
+function prio(s) {
+  if (s.status === 'fail') return 0;
+  if (s.status === 'done' && s.answers && s.answers.some(function (a) { return a.confidence === 'low'; })) return 1;
+  return 2;
+}
+
+/* ---------- عارض الورقة والعلامات ---------- */
+function loadScript(src, test) {
+  if (test()) return Promise.resolve();
+  return new Promise(function (res, rej) { var sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = function () { rej(new Error('lib')); }; document.head.appendChild(sc); });
+}
+var PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/';
+async function renderPdfPages(file, from, to) {
+  await loadScript(PDFJS + 'pdf.min.js', function () { return window.pdfjsLib; });
+  pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js';
+  var doc = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise, out = [];
+  var a = from || 1, b = Math.min(doc.numPages, to || doc.numPages, a + 11);
+  for (var n = a; n <= b; n++) {
+    var pg = await doc.getPage(n), v1 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: Math.min(2.5, 1400 / v1.width) });
+    var c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+    await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    out.push(c.toDataURL('image/jpeg', 0.82));
+  }
+  return out;
+}
+// صفحات الطالب كصور (بنفس ترتيب ما أُرسل للذكاء الاصطناعي)، وتُخزَّن مؤقتاً في الذاكرة فقط
+function getPages(s) {
+  if (s._pg) return Promise.resolve(s._pg);
+  if (!s._pgp) s._pgp = (async function () {
+    var out = [];
+    for (var i = 0; i < (s.files || []).length; i++) {
+      var f = s.files[i];
+      if (/pdf/i.test(f.type + f.name)) out = out.concat(await renderPdfPages(f, s.range && s.range[0], s.range && s.range[1]));
+      else { var im = await prepImage(f); out.push('data:image/jpeg;base64,' + im.data); }
+    }
+    s._pg = out; return out;
+  })();
+  return s._pgp;
+}
+function markOf(a) {
+  if (a.score >= a.max_score && a.max_score > 0) return { c: 'ok', t: '✓', col: '#1b9e4b' };
+  if (a.score <= 0) return { c: 'bad', t: '✗', col: '#d32f2f' };
+  return { c: 'half', t: fmt(a.score), col: '#e08a00' };
+}
+// موضع العلامة: على حافة الصفحة بمحاذاة سطر الإجابة (يتسامح مع خطأ بسيط في المربع)
+function markPos(a, s) {
+  if (!a.box || !a.page) return null;
+  var pg = a.page - ((s.range && s.range[0]) ? s.range[0] - 1 : 0);
+  if (pg < 1) return null;
+  var cy = (a.box[0] + a.box[2]) / 2000, cx = (a.box[1] + a.box[3]) / 2000;
+  return { page: pg - 1, x: cx >= 0.5 ? 0.955 : 0.045, y: cy };
+}
+async function fillViewer(s, host) {
+  if (!s._pg && !s.files) { host.innerHTML = '<div class="pvh">صورة الورقة غير متاحة (تُحذف صور الأوراق عند إعادة تحميل الصفحة، وتبقى الدرجات).</div>'; return; }
+  host.innerHTML = '<div class="pvh">جارٍ تجهيز صورة الورقة…</div>';
+  var pages; try { pages = await getPages(s); } catch (e) { host.innerHTML = '<div class="pvh">تعذّر عرض صورة الورقة.</div>'; return; }
+  if (!pages.length) { host.innerHTML = ''; return; }
+  host.innerHTML = '<div class="pvh">المس أي علامة لتبديلها بين ✓ و✗. العلامات تقريبية، وتحقق من الإجابة قبل الاعتماد.</div>';
+  var wraps = pages.map(function (u) { var w = document.createElement('div'); w.className = 'pvw'; var im = document.createElement('img'); im.src = u; w.appendChild(im); host.appendChild(w); return w; });
+  s.answers.forEach(function (a) {
+    var ps = markPos(a, s); if (!ps || !wraps[ps.page]) return;
+    var m = markOf(a), el = document.createElement('div');
+    el.className = 'mk ' + m.c + (a.confidence === 'low' ? ' low' : ''); el.textContent = m.t;
+    el.style.left = ps.x * 100 + '%'; el.style.top = ps.y * 100 + '%';
+    el.title = 'س' + ((S.questions.filter(function (q) { return q.id === a.id; })[0] || {}).number || '') + ': ' + a.score + '/' + a.max_score;
+    el.onclick = function () { a.score = a.score >= a.max_score ? 0 : a.max_score; a.confidence = 'high'; saveResults(); keepScroll(renderRes); };
+    wraps[ps.page].appendChild(el);
+  });
+}
+async function downloadMarked(s, btn) {
+  var old = btn.textContent; btn.textContent = 'جارٍ التجهيز…'; btn.disabled = true;
+  try {
+    var pages = await getPages(s); await loadPdfLib();
+    var pdf = await PDFLib.PDFDocument.create();
+    for (var pi = 0; pi < pages.length; pi++) {
+      var img = await new Promise(function (res, rej) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = rej; i.src = pages[pi]; });
+      var c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+      var g = c.getContext('2d'); g.drawImage(img, 0, 0);
+      var r = Math.max(16, c.width * 0.022);
+      s.answers.forEach(function (a) {
+        var ps = markPos(a, s); if (!ps || ps.page !== pi) return;
+        var m = markOf(a), x = ps.x * c.width, y = ps.y * c.height;
+        g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = m.col; g.fill(); g.lineWidth = r * 0.12; g.strokeStyle = '#fff'; g.stroke();
+        g.fillStyle = '#fff'; g.font = 'bold ' + (m.c === 'half' ? r * 0.85 : r * 1.25) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(m.t, x, y + r * 0.04);
+      });
+      g.fillStyle = '#111'; g.font = 'bold ' + Math.max(18, c.width * 0.03) + 'px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top';
+      if (pi === 0) g.fillText(fmt(total(s)) + ' / ' + fmt(maxTotal()), c.width * 0.03, c.height * 0.015);
+      var jpg = await pdf.embedJpg(c.toDataURL('image/jpeg', 0.88));
+      var pg = pdf.addPage([jpg.width, jpg.height]); pg.drawImage(jpg, { x: 0, y: 0, width: jpg.width, height: jpg.height });
+    }
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([await pdf.save()], { type: 'application/pdf' }));
+    a.download = (s.name || s.label || 'ورقة') + ' - مصححة.pdf'; document.body.appendChild(a); a.click(); a.remove();
+  } catch (e) { msg('stuMsg', 'تعذّر تجهيز الورقة المصححة.', 'err'); }
+  btn.textContent = old; btn.disabled = false;
 }
 function detail(s) {
-  return s.answers.map(function (a) {
+  var low = s.answers.some(function (a) { return a.confidence === 'low'; });
+  var head = '<div class="noprint" style="margin-bottom:8px"><button class="b sec sm" data-dl="' + s.id + '">⬇ تنزيل الورقة المصححة (PDF)</button> ' + (low ? '<button class="b sm" data-reviewed="' + s.id + '">تمت المراجعة ✓</button>' : '') + '</div><div data-pv="' + s.id + '" class="noprint"></div>';
+  return head + s.answers.map(function (a) {
     var q = S.questions.filter(function (x) { return x.id === a.id; })[0] || {};
     return '<div class="a"><b>' + esc(q.number) + '.</b> ' + esc((q.text || '').slice(0, 140)) + (a.confidence === 'low' ? ' <span class="low">تحتاج مراجعة</span>' : '') +
       '<div class="sa">إجابة الطالب: ' + esc(a.student_answer || '— لا توجد إجابة —') + '</div>' +
