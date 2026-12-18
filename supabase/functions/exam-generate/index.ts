@@ -249,6 +249,17 @@ picfill: {"kind":"picfill","s":"... ____ ..."}
 opp: {"kind":"opp","word":"...","opposite":"..."}
 text: {"kind":"text","title":"...","lines":["...","..."],"mcq":[{"q":"This text is:","options":["","",""],"answer":"..."},{"q":"The text is about:","options":["","",""],"answer":"..."}]}`;
   }
+  if (section === "composition_review") {
+    const its = Array.isArray(ctx.review) ? (ctx.review as unknown[]).slice(0, 3).map((x) => txt(x, 2500)) : [];
+    return `You are a strict checker for a Saudi school English exam question: "Complete the paragraph with a suitable word from the box".
+Each numbered item shows the BOX, the PARAGRAPH with blanks (____) in order, and the INTENDED ANSWERS in blank order. Work like a careful student, then decide "ok":
+1) Put the intended answers into the blanks and read the whole paragraph. ok=false if ANY sentence is illogical, impossible in real life (for example a father who is 13 years old), contradicts another sentence, or is unnatural / incorrect English.
+2) For EACH blank try EVERY box word: ok=false if a second box word also makes a correct, logical sentence in that blank (each blank must have exactly ONE fitting word), or if the intended answer does not fit its blank.
+3) ok=false if a blank has no clue inside its own sentence and can only be guessed.
+Set ok=true only if all three tests pass.
+${its.map((x, i) => `${i + 1}. ${x}`).join("\n")}
+Return valid JSON: {"items":[{"ok":true,"why":""}, ...one per item, in order]} — "why" is a short reason (name the sentence or blank) when ok is false.`;
+  }
   if (section === "composition") {
     const s = specs[0];
     const mode = ctx.mode === "wordbox" ? "wordbox" : ctx.mode === "words" ? "words" : "guided";
@@ -262,6 +273,11 @@ JSON: {"data":{"mode":"words","title":"...","words":["",""],"model":"..."}}`;
       return `${h}
 Guided composition (word box). Topic from Unit ${s?.unit} "${s?.unitTitle}" (${s?.target}).
 Write a short first-person paragraph (60–90 words) with exactly ${nb} blanks written as "____". Give the ${nb} missing words/phrases (each 1–4 words) in order. Students fill the blanks from a box. Use unit words: ${(s?.words || []).join(", ")}.
+QUALITY RULES (strict — a wrong paragraph makes correct student answers count as mistakes):
+1) Every sentence must be natural English and possible in real life: ages, jobs, family roles, places and times must make sense (never write something like "My father is 13 years old"); keep the same speaker and the same facts through the whole paragraph; no contradictions.
+2) Each blank must have EXACTLY ONE logical answer among the box words: the sentence itself must contain a clear clue (grammar, collocation or meaning) that rules out every other box word. Do NOT put in the same box two words that could both fit one blank (for example two greetings, two family members or two times of day), unless the position and context make only one possible.
+3) Spread the ${nb} blanks over the paragraph (never two blanks side by side) and never blank a word that has a close synonym in the box.
+4) Before answering, re-read the finished paragraph with your answers filled in and fix any sentence that is illogical or unnatural.
 JSON: {"data":{"mode":"wordbox","title":"...","instructions":"Fill in the blanks with a suitable word from the box below","paragraph":"...","answers":${JSON.stringify(Array(nb).fill(""))}}}`;
     }
     return `${h}
@@ -821,7 +837,7 @@ const handleRequest = async (req: Request): Promise<Response> => {
   if (!GEMINI_KEYS.length && !DEEPSEEK_KEY) return jsonResponse({ failed: true, reason: "keys_exhausted" });
 
   // رد غير صالح؟ نعيد فوراً بمفتاح آخر (حتى ٣ محاولات ضمن المهلة)
-  const temp = section === "grammar_review" || section === "math_review" || section === "arabic_review" || section === "science_review" ? 0.1 : section === "math" || section === "arabic" || section === "science" ? 0.7 : section === "arabic_read" ? 0.8 : 0.95;
+  const temp = section === "grammar_review" || section === "composition_review" || section === "math_review" || section === "arabic_review" || section === "science_review" ? 0.1 : section === "math" || section === "arabic" || section === "science" ? 0.7 : section === "arabic_read" ? 0.8 : 0.95;
   const t0 = Date.now(); const used = new Set<string>();
   let v: any = null; let got = false; const kst: KeyState = { quota: 0, ok: 0 };
   // إن وُجد مفتاح DeepSeek نقصّر مهلة Gemini (٧٠ث) لنترك وقتًا كافيًا للاحتياطي

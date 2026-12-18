@@ -243,6 +243,32 @@ function clozeFix(para, ans, nb, vocab) {
   if ((para.match(BL) || []).length !== nb || ans.length !== nb || ans.some((a) => !a)) throw new Error('عدد الفراغات في فقرة التعبير لا يطابق درجاتها');
   return { para, ans };
 }
+// مراجعة ثانية لفقرة الفراغات (يحلّها الذكاء الاصطناعي كطالب): كل جملة منطقية، ولكل فراغ كلمة واحدة فقط من الصندوق
+let CLOZE_REV_OFF = 0; // إن تعذّر الفحص (الخادم لا يدعمه بعد/خطأ) نتجاوزه عشر دقائق ولا نبطئ التوليد
+async function clozeReview(c, p) {
+  if (Date.now() < CLOZE_REV_OFF) return { ok: true };
+  try {
+    const box = [...c.answers].sort((x, y) => x.localeCompare(y)).join(' | ');
+    const text = `BOX: ${box}\nPARAGRAPH: ${c.paragraph}\nINTENDED ANSWERS (in blank order): ${c.answers.join(' | ')}`;
+    const r = await callSection('composition_review', [{ kind: 'composition', unit: c.unit, unitTitle: c.unitTitle, target: c.target, words: [] }], { review: [text] }, p);
+    const x = (r.items || [])[0];
+    if (!x) { CLOZE_REV_OFF = Date.now() + 600000; return { ok: true }; }
+    return x.ok === false ? { ok: false, why: norm(x.why) } : { ok: true };
+  } catch { CLOZE_REV_OFF = Date.now() + 600000; return { ok: true }; }
+}
+// توليد فقرة الفراغات: حتى ٣ محاولات، كل واحدة تُراجَع؛ إن رُفضت الثلاث تُعتمد الأخيرة مع علامة «للمراجعة» ليعدّلها المعلم
+async function genCloze(spec, ctx, p, nb) {
+  let last = null; let lastErr = null;
+  for (let t = 0; t < 3; t++) {
+    let c;
+    try { const r = await callSection('composition', [spec], ctx, p); c = normComposition(r.data, spec, nb); } catch (e) { lastErr = e; continue; }
+    if (c.mode !== 'wordbox') return c;
+    const rv = await clozeReview(c, p);
+    if (rv.ok) return c;
+    c.warn = true; c.why = 'للمراجعة: ' + (rv.why || 'الفقرة غير منطقية أو لفراغ أكثر من إجابة'); last = c;
+  }
+  if (last) return last; throw lastErr || new Error('تعذّر توليد الفقرة');
+}
 function normComposition(d, spec, nb = 8) {
   if (d?.mode === 'words') return { ...spec, mode: 'words', title: norm(d.title), words: (d.words || []).map(norm).filter(Boolean).slice(0, 10), model: norm(d.model) };
   if (d?.mode === 'wordbox') {
@@ -275,7 +301,7 @@ async function runSections(ex, bp, units, avoid, onProg) {
   const av = (k) => (avoid && avoid[k] && avoid[k].length ? { avoid: avoid[k] } : {});
   const st = { composition: '', reading: '', grammar: '', vocab: '', spelling: '' }; onProg && onProg(st);
   const jobs = {
-    composition: () => callSection('composition', [bp.composition], { mode: cmode, nwords: p.tmpl === 'auto' ? 8 : 0, nblanks: 8, ...av('composition') }, p).then((r) => { ex.composition = normComposition(r.data, bp.composition); }),
+    composition: () => (cmode === 'wordbox' ? genCloze(bp.composition, { mode: cmode, nwords: 0, nblanks: 8, ...av('composition') }, p, 8).then((c) => { ex.composition = c; }) : callSection('composition', [bp.composition], { mode: cmode, nwords: p.tmpl === 'auto' ? 8 : 0, nblanks: 8, ...av('composition') }, p).then((r) => { ex.composition = normComposition(r.data, bp.composition); })),
     reading: () => callSection('reading', [bp.reading], { words: p.tmpl === 'per' ? Math.min(90, readingWords(p.diff)) : readingWords(p.diff), grammar: grammarCtx, tf9: p.tmpl === 'auto', ...av('reading') }, p).then((r) => { ex.reading = normReading(r.data, bp.reading); }),
     grammar: () => callSection('grammar', bp.grammar, av('grammar'), p).then((r) => checkGrammar(bp.grammar.map((s, i) => normGrammar((r.items || [])[i], s)), p, () => { st.grammar = 'rev'; onProg && onProg(st); })).then((l) => { ex.grammar = l; }),
     vocab: () => callSection('vocab', bp.vocab, av('vocab'), p).then((r) => checkVocab(bp.vocab.map((s, i) => normVocab((r.items || [])[i], s)), p)).then((l) => { ex.vocab = l; }),
@@ -396,8 +422,12 @@ async function regen(section, idx) {
     if (section === 'reading' || section === 'composition') {
       const cur = EXAM[section];
       const spec = cur ? { kind: section, unit: cur.unit, unitTitle: cur.unitTitle, target: cur.target, words: cur.words } : (EXAM.bp || buildBlueprint(units, p))[section];
-      const r = await callSection(section, [spec], section === 'reading' ? { words: readingWords(p.diff), grammar: units.flatMap((u) => u.grammar).join('; '), tf9: p.tmpl === 'auto' } : { mode: p.tmpl === 'auto' ? (p.cmode === 'wordbox' ? 'wordbox' : 'words') : p.cmode, nwords: p.tmpl === 'auto' ? 8 : 0, nblanks: 8 }, p);
-      EXAM[section] = section === 'reading' ? normReading(r.data, spec) : normComposition(r.data, spec, /^p/.test(p.tmpl || '') ? 7 : 8);
+      const cm = p.tmpl === 'auto' ? (p.cmode === 'wordbox' ? 'wordbox' : 'words') : p.cmode; const nbk = /^p/.test(p.tmpl || '') ? 7 : 8;
+      if (section === 'composition' && cm === 'wordbox') EXAM[section] = await genCloze(spec, { mode: cm, nwords: 0, nblanks: 8 }, p, nbk);
+      else {
+        const r = await callSection(section, [spec], section === 'reading' ? { words: readingWords(p.diff), grammar: units.flatMap((u) => u.grammar).join('; '), tf9: p.tmpl === 'auto' } : { mode: cm, nwords: p.tmpl === 'auto' ? 8 : 0, nblanks: 8 }, p);
+        EXAM[section] = section === 'reading' ? normReading(r.data, spec) : normComposition(r.data, spec, nbk);
+      }
     } else if (idx == null) {
       const src = EXAM[section] && EXAM[section].length ? EXAM[section] : (EXAM.bp || buildBlueprint(units, p))[section];
       const specs = src.map(({ kind, unit, unitTitle, target, words }) => ({ kind, unit, unitTitle, target, words }));

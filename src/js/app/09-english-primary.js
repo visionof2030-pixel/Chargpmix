@@ -126,7 +126,7 @@ async function runPE(ex, bp, units, avoid, onProg) {
   const st = { pread: '', pcomp: '', pgram: '', pvoc: '', pspell: '' }; onProg && onProg(st);
   const jobs = {
     pread: () => callSection('prim', bp.prim, av('prim'), p).then((r) => { ex.prim = peSplit(bp.prim.map((s, i) => normPE((r.items || [])[i], s))); }),
-    pcomp: () => callSection('composition', [bp.composition], { mode: A ? 'words' : 'wordbox', nwords: A ? 5 : 0, nblanks: 7, ...av('composition') }, p).then((r) => { ex.composition = normComposition(r.data, bp.composition, 7); if (p.tmpl === 'pC' && ex.composition && ex.composition.words) ex.composition.words = ex.composition.words.slice(0, 5); }),
+    pcomp: () => (A ? callSection('composition', [bp.composition], { mode: 'words', nwords: 5, nblanks: 7, ...av('composition') }, p).then((r) => normComposition(r.data, bp.composition, 7)) : genCloze(bp.composition, { mode: 'wordbox', nwords: 0, nblanks: 7, ...av('composition') }, p, 7)).then((c) => { ex.composition = c; if (p.tmpl === 'pC' && ex.composition && ex.composition.words) ex.composition.words = ex.composition.words.slice(0, 5); }),
     pgram: () => callSection('grammar', bp.grammar, av('grammar'), p).then((r) => checkGrammar(bp.grammar.map((s, i) => normGrammar((r.items || [])[i], s)), p, () => { st.pgram = 'rev'; onProg && onProg(st); })).then((l) => { ex.grammar = l.map(peRearr); }),
     pvoc: async () => {
       const m = bp.vocab.filter((x) => x.kind === 'match'); let got = [];
@@ -155,8 +155,8 @@ async function peRegen(section, idx) {
     GEN_META = p;
     if (section === 'composition') {
       const cur = EXAM.composition; const s = cur ? spec(cur) : buildBlueprintPE(units, p).composition;
-      const r = await callSection('composition', [s], { mode: A ? 'words' : 'wordbox', nwords: A ? 5 : 0, nblanks: 7 }, p);
-      EXAM.composition = normComposition(r.data, s, 7);
+      if (A) { const r = await callSection('composition', [s], { mode: 'words', nwords: 5, nblanks: 7 }, p); EXAM.composition = normComposition(r.data, s, 7); }
+      else EXAM.composition = await genCloze(s, { mode: 'wordbox', nwords: 0, nblanks: 7 }, p, 7);
       if (p.tmpl === 'pC' && EXAM.composition && EXAM.composition.words) EXAM.composition.words = EXAM.composition.words.slice(0, 5);
     } else if (section === 'prim') {
       const P = EXAM.prim; const flat = [...P.qa, ...P.ps, ...P.pf, ...P.opp, ...(P.text ? [P.text] : [])];
