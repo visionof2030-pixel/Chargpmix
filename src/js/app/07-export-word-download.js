@@ -592,7 +592,10 @@ function closePreview() { $('pv').classList.remove('open'); document.body.style.
 window.addEventListener('resize', () => { if ($('pv').classList.contains('open')) fitPreview(); });
 
 // ===================== التنزيل =====================
-function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+function loadScript(src) { // محاولتان: تعثّر الشبكة لحظياً على الجوال لا يُفشل التنزيل
+  const one = () => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => { s.remove(); rej(new Error('تعذّر تحميل مكتبة من الإنترنت')); }; document.head.appendChild(s); });
+  return one().catch(() => new Promise((r) => setTimeout(r, 800)).then(one));
+}
 function fileBase() {
   const m = EXAM.meta; const fs = FORMS.length > 1 || fLetter(EXAM) !== 'A' ? exportForms().map((f) => FORM_FILE[fLetter(f)]).join('_') : '';
   return safeName(`اللغة الإنجليزية ${C[m.grade].grade || C[m.grade].name} الفصل ${m.term === '2' ? 'الثاني' : 'الأول'}${fs ? ' ' + fs : ''}${$('withKey').checked ? ' مع نموذج الإجابة' : ''}`);

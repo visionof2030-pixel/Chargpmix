@@ -298,7 +298,9 @@ async function mathPrint() {
         if (!big || i >= bigBase + CH) {
           if (big) big.width = big.height = 0;
           bigBase = i; const kk = Math.min(CH, n - i);
-          big = await window.html2canvas(m, { scale: SC, useCORS: true, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0, x: 0, y: i * gq.pageH, width: gq.iw, height: kk * gq.pageH, windowWidth: Math.max(window.innerWidth, gq.iw + 40), windowHeight: Math.ceil(gq.pageH * (n + 2)), ignoreElements: (el) => !(el.tagName === 'HEAD' || el.tagName === 'STYLE' || el.tagName === 'LINK' || el.closest('head') || el.contains(m) || m.contains(el)) });
+          const hop = { scale: SC, useCORS: true, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0, x: 0, y: i * gq.pageH, width: gq.iw, height: kk * gq.pageH, windowWidth: Math.max(window.innerWidth, gq.iw + 40), windowHeight: Math.ceil(gq.pageH * (n + 2)) };
+          try { big = await window.html2canvas(m, { ...hop, ignoreElements: (el) => !(el.tagName === 'HEAD' || el.tagName === 'STYLE' || el.tagName === 'LINK' || el.closest('head') || el.contains(m) || m.contains(el)) }); }
+          catch (e1) { console.warn('html2canvas مع الاستثناء فشل، نعيد بلا استثناء', e1); big = await window.html2canvas(m, hop); } // احتياط: متصفح لا يقبل الاستثناء
         }
         const pg = document.createElement('canvas'); pg.width = PW; pg.height = PH; const cx = pg.getContext('2d');
         cx.fillStyle = '#fff'; cx.fillRect(0, 0, PW, PH);
@@ -319,7 +321,7 @@ async function mathPrint() {
     }
     { const lb = pdfLabel(mathFileBase()); pdfMeta(pdf, lb); pdf.save(lb + '.pdf'); }
     toast('تم تنزيل ملف PDF.');
-  } catch (e) { console.error(e); toast('تعذّر إنشاء ملف PDF.', 5000); }
+  } catch (e) { console.error(e); toast('تعذّر إنشاء ملف PDF' + (e && e.message ? ' — ' + String(e.message).slice(0, 90) : '') + '.', 7000); }
   finally { wrap.remove(); busyBtns(false); }
 }
 function mathFileBase() { // اسم الملف باسم المادة والصف والفصل
