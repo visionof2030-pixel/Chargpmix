@@ -40,7 +40,7 @@ function paperHTML(withKey) {
   ensureOrders();
   return bodyOf(false) + (withKey ? `<div class="pbreak keypage">${bodyOf(true)}</div>` : '');
 }
-// ما سيُنزَّل: النماذج المختارة ثم إجاباتها — كل جزء يبدأ بصفحة جديدة ولا يتداخل مع غيره
+// ما سيُنزَّل: كل نموذج يتبعه نموذج إجابته — كل جزء يبدأ بصفحة جديدة ولا يتداخل مع غيره
 function exportForms() {
   patAll();
   if (FORMS.length < 2) return [EXAM];
@@ -49,8 +49,8 @@ function exportForms() {
 }
 function exportParts() {
   const forms = exportForms(); const parts = [];
-  forms.forEach((f) => parts.push({ f, ka: false }));
-  if ($('withKey').checked) forms.forEach((f) => parts.push({ f, ka: true }));
+  const wk = $('withKey').checked; // الترتيب: الأساسي ثم إجابته، ثم البديل ثم إجابته
+  forms.forEach((f) => { parts.push({ f, ka: false }); if (wk) parts.push({ f, ka: true }); });
   return parts;
 }
 function exportHTML() {

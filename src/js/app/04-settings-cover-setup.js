@@ -172,9 +172,16 @@ function coverHTML() {
 }
 // عدد صفحات الأسئلة يُحدَّث بعد الترتيب (الكليشة صفحة مستقلة قبلها)
 function covFixPages(root, n, pageH) {
-  // صفحات نموذج الإجابة لا تُحسب: نقطع العدّ عند أول صفحة إجابة
-  try { const kp = [...root.querySelectorAll('.keypage')].find((e) => e.textContent.trim().length > 0); if (kp && pageH) { const off = kp.getBoundingClientRect().top - root.getBoundingClientRect().top; const qn = Math.round(off / pageH); if (qn >= 1 && qn < n) n = qn; } } catch (e) {}
-  window.__qp = Math.max(1, n - 1); root.querySelectorAll('.cvqp').forEach((e) => { e.textContent = ARD(window.__qp); }); }
+  // لكل كليشة عدد صفحات أسئلة نموذجها هو (الأساسي والبديل قد يختلفان)؛ صفحات نموذج الإجابة لا تُحسب: نقطع العدّ عند أول صفحة إجابة بعدها
+  try {
+    const b0 = root.getBoundingClientRect().top; const pg = (e) => Math.round((e.getBoundingClientRect().top - b0) / pageH);
+    const ks = pageH ? [...root.querySelectorAll('.keypage')].filter((e) => e.textContent.trim().length > 0).map(pg).sort((x, y) => x - y) : [];
+    root.querySelectorAll('.cvqp').forEach((e) => {
+      const cv = e.closest('.covpg'); const p0 = cv && pageH ? pg(cv) : 0; const nx = ks.find((k) => k >= p0 + 2);
+      const end = nx != null ? Math.min(nx, n) : n; const q = Math.max(1, end - p0 - 1); e.textContent = ARD(q); window.__qp = q;
+    });
+  } catch (e) {}
+}
 // ملف Word: الكليشة صورة تُرسَم مسبقاً (قبل بناء الملف)
 const COV_DX = { k: '', u: '', w: 0, h: 0, ua: '', wa: 0, ha: 0 };
 async function coverPrep() {

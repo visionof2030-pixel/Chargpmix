@@ -1385,7 +1385,7 @@ html,body{background:#fff}
       <p class="th">شكرًا لثقتكم وصبركم وتفهّمكم.</p>
       <button type="button" id="maintRetry">إعادة المحاولة</button>
     </section></main>
-    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.23</span></footer>
+    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.24</span></footer>
   </div>
   <div id="gate" class="card gate">جارٍ التحقق من تسجيل الدخول…</div>
   <div id="auth" class="card auth" hidden>
@@ -1746,7 +1746,7 @@ html,body{background:#fff}
   <div id="fbDone" hidden style="text-align:center;padding:26px 8px"><i class="fas fa-circle-check" style="font-size:40px;color:var(--acc)"></i><h3 style="margin:10px 0 4px">شكراً لك</h3><p class="muted" style="margin:0 0 16px">وصلنا تقييمك وسنأخذه بالاعتبار في التطوير.</p><button class="btn" type="button" id="fbDoneClose">إغلاق</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
-<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.23</span></div>
+<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.24</span></div>
 
 <!-- الصفحة تظهر أولاً؛ مكتبة Supabase تُحمَّل دون حجب العرض ثم يُشغَّل كود التطبيق -->
 <script type="text/plain" class="app-src">
@@ -2545,9 +2545,16 @@ function coverHTML() {
 }
 // عدد صفحات الأسئلة يُحدَّث بعد الترتيب (الكليشة صفحة مستقلة قبلها)
 function covFixPages(root, n, pageH) {
-  // صفحات نموذج الإجابة لا تُحسب: نقطع العدّ عند أول صفحة إجابة
-  try { const kp = [...root.querySelectorAll('.keypage')].find((e) => e.textContent.trim().length > 0); if (kp && pageH) { const off = kp.getBoundingClientRect().top - root.getBoundingClientRect().top; const qn = Math.round(off / pageH); if (qn >= 1 && qn < n) n = qn; } } catch (e) {}
-  window.__qp = Math.max(1, n - 1); root.querySelectorAll('.cvqp').forEach((e) => { e.textContent = ARD(window.__qp); }); }
+  // لكل كليشة عدد صفحات أسئلة نموذجها هو (الأساسي والبديل قد يختلفان)؛ صفحات نموذج الإجابة لا تُحسب: نقطع العدّ عند أول صفحة إجابة بعدها
+  try {
+    const b0 = root.getBoundingClientRect().top; const pg = (e) => Math.round((e.getBoundingClientRect().top - b0) / pageH);
+    const ks = pageH ? [...root.querySelectorAll('.keypage')].filter((e) => e.textContent.trim().length > 0).map(pg).sort((x, y) => x - y) : [];
+    root.querySelectorAll('.cvqp').forEach((e) => {
+      const cv = e.closest('.covpg'); const p0 = cv && pageH ? pg(cv) : 0; const nx = ks.find((k) => k >= p0 + 2);
+      const end = nx != null ? Math.min(nx, n) : n; const q = Math.max(1, end - p0 - 1); e.textContent = ARD(q); window.__qp = q;
+    });
+  } catch (e) {}
+}
 // ملف Word: الكليشة صورة تُرسَم مسبقاً (قبل بناء الملف)
 const COV_DX = { k: '', u: '', w: 0, h: 0, ua: '', wa: 0, ha: 0 };
 async function coverPrep() {
@@ -3739,7 +3746,7 @@ function paperHTML(withKey) {
   ensureOrders();
   return bodyOf(false) + (withKey ? `<div class="pbreak keypage">${bodyOf(true)}</div>` : '');
 }
-// ما سيُنزَّل: النماذج المختارة ثم إجاباتها — كل جزء يبدأ بصفحة جديدة ولا يتداخل مع غيره
+// ما سيُنزَّل: كل نموذج يتبعه نموذج إجابته — كل جزء يبدأ بصفحة جديدة ولا يتداخل مع غيره
 function exportForms() {
   patAll();
   if (FORMS.length < 2) return [EXAM];
@@ -3748,8 +3755,8 @@ function exportForms() {
 }
 function exportParts() {
   const forms = exportForms(); const parts = [];
-  forms.forEach((f) => parts.push({ f, ka: false }));
-  if ($('withKey').checked) forms.forEach((f) => parts.push({ f, ka: true }));
+  const wk = $('withKey').checked; // الترتيب: الأساسي ثم إجابته، ثم البديل ثم إجابته
+  forms.forEach((f) => { parts.push({ f, ka: false }); if (wk) parts.push({ f, ka: true }); });
   return parts;
 }
 function exportHTML() {
