@@ -70,7 +70,7 @@ th{color:var(--mut);font-weight:600;font-size:13px}
 .pvw{position:relative;margin:8px 0;border:1px solid var(--ln);background:#fff;max-width:760px;container-type:inline-size}
 .pvw img{width:100%;display:block}
 /* حجم العلامة نسبة من عرض الصفحة (تصغر مع صفحة الجوال وتكبر على الشاشة الكبيرة) */
-.mk{position:absolute;transform:translate(-50%,-50%);width:max(10px,2%);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:7px;font-size:clamp(6px,1.4cqw,11px);cursor:pointer;border:1px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.45);user-select:none;line-height:1}
+.mk{touch-action:none;position:absolute;transform:translate(-50%,-50%);width:max(10px,2%);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:7px;font-size:clamp(6px,1.4cqw,11px);cursor:pointer;border:1px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.45);user-select:none;line-height:1}
 .mk::after{content:"";position:absolute;inset:-9px;border-radius:50%}
 .mk.blank{background:#f5c400;color:#4a3700;font-size:clamp(7px,1.6cqw,12px)}.mkn.blank{color:#a87800}
 .mk.ok{background:#1b9e4b}.mk.bad{background:#d32f2f}.mk.half{background:#e08a00;font-size:5px;font-size:clamp(4.5px,1cqw,8px)}
@@ -445,25 +445,22 @@ async function gradeOne(s) {
   var lastErr;
   for (var attempt = 0; attempt < 3; attempt++) {
     try {
-      if (s.refine) {   // طالب فصله الذكاء الاصطناعي: نعيد قراءة صفحاته وحدها صوراً لتتحسن دقة مواضع العلامات
-        var prev = s.answers;
-        try {
-          var imgs = (await renderPdfPages(s.files[0], s.range[0], s.range[1])).map(function (u) { return { mime: 'image/jpeg', data: u.split(',')[1] }; });
-          var r2 = await callFn({ action: 'grade', questions: S.questions, files: imgs, text: '', strictness: $('strict').value });
-          fixObjective(r2.answers); s.answers = r2.answers; s.pgRel = true; if (r2.student_name && !s.name) s.name = r2.student_name;
-        } catch (e2) { s.answers = prev; }
+      if (s.refine) {   // طالب فصله الذكاء الاصطناعي: تُقرأ صفحاته وحدها كصور
+        var imgs = (await renderPdfPages(s.files[0], s.range[0], Math.min(s.range[1], s.range[0] + 7))).map(function (u) { return { mime: 'image/jpeg', data: u.split(',')[1] }; });
+        var r2 = await callFn({ action: 'grade', questions: S.questions, files: imgs, text: '', strictness: $('strict').value });
+        fixObjective(r2.answers); s.answers = r2.answers; s.pgRel = true; if (r2.student_name && !s.name) s.name = r2.student_name;
         s.refine = false; s.status = 'done'; s.err = ''; saveResults(); renderRes(); return;
       }
       var files = []; for (var i = 0; i < (s.files || []).length; i++) files.push(await prep(s.files[i]));
       if (s.multi) {
-        var m = await callFn({ action: 'grade_multi', questions: S.questions, files: files, strictness: $('strict').value });
+        var m = await callFn({ action: 'split_students', files: files });
         var at = S.students.indexOf(s), made = m.students.map(function (x, i) {
-          fixObjective(x.answers);
-          var rg = parseRange(x.pages);
-          return { id: ++sid, status: rg ? 'wait' : 'done', refine: !!rg, files: s.files, range: rg, name: x.student_name || '', label: s.label.replace(' (عدة طلاب)', '') + (x.pages ? ' (ص ' + x.pages + ')' : ' #' + (i + 1)), answers: x.answers };
-        });
+          var rg = parseRange(x.pages); if (!rg) return null;
+          return { id: ++sid, status: 'wait', refine: true, files: s.files, range: rg, name: x.student_name || '', label: s.label.replace(' (عدة طلاب)', '') + ' (ص ' + x.pages + ')', answers: [] };
+        }).filter(Boolean);
+        if (!made.length) { var ne = new Error('no_students'); ne.fatal = true; throw ne; }
         if (at >= 0) S.students.splice.apply(S.students, [at, 1].concat(made));
-        saveResults(); msg('stuMsg', 'فصل الذكاء الاصطناعي الملف إلى ' + made.length + ' طالباً. راجع العدد؛ إن لم يطابق الواقع فاستخدم «عدد صفحات كل طالب». ثم تُعاد قراءة كل طالب على حدة لضبط مواضع العلامات.', 'info'); renderRes(); pump(); return;
+        saveResults(); msg('stuMsg', 'فصل الذكاء الاصطناعي الملف إلى ' + made.length + ' طالباً، ويُصحَّح كل طالب على حدة الآن. راجع العدد؛ إن لم يطابق الواقع فاستخدم «عدد صفحات كل طالب».', 'info'); renderRes(); pump(); return;
       }
       var d = await callFn({ action: 'grade', questions: S.questions, files: files, text: s.text || '', strictness: $('strict').value });
       fixObjective(d.answers);
@@ -638,7 +635,7 @@ function getPages(s) {
   return s._pgp;
 }
 function markOf(a) {
-  if (a.score <= 0 && !String(a.student_answer || '').trim()) return { c: 'blank', t: '!', col: '#e0a800' };   // خانة متروكة
+  if (a.score <= 0 && a.blank === true) return { c: 'blank', t: '!', col: '#e0a800' };   // خانة متروكة
   if (a.score >= a.max_score && a.max_score > 0) return { c: 'ok', t: '✓', col: '#1b9e4b' };
   if (a.score <= 0) return { c: 'bad', t: '✗', col: '#d32f2f' };
   return { c: 'half', t: fmt(a.score), col: '#e08a00' };
@@ -655,6 +652,7 @@ function pageIndex(a, s) {
   return idx >= 0 && idx < n ? idx : -1;
 }
 function markPos(a, s) {
+  if (a.pos) return { page: a.pos.p, x: a.pos.x, y: a.pos.y };
   if (!a.box) return null;
   var pg = pageIndex(a, s); if (pg < 0) return null;
   var cy = (a.box[0] + a.box[2]) / 2000, cx = (a.box[1] + a.box[3]) / 2000;
@@ -665,7 +663,7 @@ async function fillViewer(s, host) {
   host.innerHTML = '<div class="pvh">جارٍ تجهيز صورة الورقة…</div>';
   var pages; try { pages = await getPages(s); } catch (e) { host.innerHTML = '<div class="pvh">تعذّر عرض صورة الورقة.</div>'; return; }
   if (!pages.length) { host.innerHTML = ''; return; }
-  host.innerHTML = '<div class="pvh">المس أي علامة لتبديلها بين ✓ و✗. العلامات تقريبية، وتحقق من الإجابة قبل الاعتماد.</div>';
+  host.innerHTML = '<div class="pvh">المس أي علامة لتبديلها بين ✓ و✗، واسحبها لتضعها بمحاذاة سطرها. العلامات تقريبية، وتحقق من الإجابة قبل الاعتماد.</div>';
   var wraps = pages.map(function (u) { var w = document.createElement('div'); w.className = 'pvw'; var im = document.createElement('img'); im.src = u; w.appendChild(im); host.appendChild(w); return w; });
   var tt = total(s), mt2 = maxTotal(), bd = document.createElement('div');
   bd.className = 'tot ' + (mt2 && tt / mt2 >= 0.5 ? 'g' : 'r'); bd.textContent = 'الدرجة: ' + fmt(tt) + ' / ' + fmt(mt2); wraps[0].appendChild(bd);
@@ -677,11 +675,29 @@ async function fillViewer(s, host) {
     var qn = (S.questions.filter(function (q) { return q.id === a.id; })[0] || {}).number || '';
     el.title = 'س' + qn + ': ' + a.score + '/' + a.max_score;
     var lb = document.createElement('span'); lb.className = 'mkn ' + m.c; lb.textContent = qn;   // رقم السؤال بجانب العلامة نحو داخل الصفحة
-    lb.style.top = ps.y * 100 + '%';
-    if (ps.x < 0.5) { lb.style.left = (ps.x * 100 + 4.6) + '%'; lb.style.transform = 'translate(0,-50%)'; }
-    else { lb.style.left = (ps.x * 100 - 4.6) + '%'; lb.style.transform = 'translate(-100%,-50%)'; }
+    var placeLb = function (x, y) {
+      lb.style.top = y * 100 + '%';
+      if (x < 0.5) { lb.style.left = (x * 100 + 4.6) + '%'; lb.style.transform = 'translate(0,-50%)'; }
+      else { lb.style.left = (x * 100 - 4.6) + '%'; lb.style.transform = 'translate(-100%,-50%)'; }
+    };
+    placeLb(ps.x, ps.y);
     wraps[ps.page].appendChild(lb);
-    el.onclick = function () { a.score = a.score >= a.max_score ? 0 : a.max_score; a.confidence = 'high'; saveResults(); keepScroll(renderRes); };
+    // لمسة قصيرة تبدّل ✓/✗، وسحبها ينقلها إلى سطرها الصحيح (يُحفظ الموضع)
+    el.onpointerdown = function (e) {
+      e.preventDefault();
+      var r = wraps[ps.page].getBoundingClientRect(), sx = e.clientX, sy = e.clientY, moved = false, nx = ps.x, ny = ps.y;
+      try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      el.onpointermove = function (ev) {
+        if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
+        moved = true; nx = Math.min(0.98, Math.max(0.02, (ev.clientX - r.left) / r.width)); ny = Math.min(0.99, Math.max(0.01, (ev.clientY - r.top) / r.height));
+        el.style.left = nx * 100 + '%'; el.style.top = ny * 100 + '%'; placeLb(nx, ny);
+      };
+      el.onpointerup = function () {
+        el.onpointermove = null; el.onpointerup = null;
+        if (moved) { a.pos = { p: ps.page, x: nx, y: ny }; saveResults(); return; }
+        a.score = a.score >= a.max_score ? 0 : a.max_score; a.confidence = 'high'; a.blank = false; saveResults(); keepScroll(renderRes);
+      };
+    };
     wraps[ps.page].appendChild(el);
   });
 }
