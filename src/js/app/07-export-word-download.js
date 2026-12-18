@@ -429,7 +429,7 @@ function autoDocx(D, ka) {
   } else if (c) {
     kids.push(new D.Paragraph({ keepNext: true, spacing: { before: 240, after: 0 }, border: { bottom: { style: D.BorderStyle.SINGLE, size: 8, color: '9A9A9A' } }, children: [T('', { size: 4 })] }));
     head('Writing', QN('-'), AUTO_TXT.w, MK.w);
-    kids.push(new D.Paragraph({ keepNext: true, keepLines: true, spacing: { after: 80 }, children: [new D.TextRun({ text: `(${(c.words || []).join(' – ')})`, font: 'Cambria', size: 23 })] }));
+    kids.push(new D.Paragraph({ keepNext: true, keepLines: true, spacing: { after: 80 }, children: [new D.TextRun({ text: `(${(c.words || []).slice(0, 10).join(' – ')})`, font: 'Cambria', size: 23 })] }));
     if (ka) { kids.push(P([red(c.model || '')], { keep: true })); kids.push(P([T('Marking: vocabulary & language accuracy (3) · punctuation (1) · coherence & sequence of ideas (2) · relevance to the topic (2).', { red: true, size: 18 })])); }
     else { // خمسة أسطر منقطة (صفوف جدول حتى لا يدمجها Word في حد واحد)
       const dl = { style: D.BorderStyle.DOTTED, size: 6, color: '666666' };

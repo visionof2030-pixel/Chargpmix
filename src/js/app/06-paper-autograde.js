@@ -293,7 +293,7 @@ function autoBody(ka) {
     const para = esc(c.paragraph || '').replace(/_{2,}/g, () => (ka ? `<u>${A(esc(c.answers[k++] || ''))}</u>` : '__________'));
     h += `<div class="keep"><hr class="xhr">${head('Writing', QN('-'), AUTO_TXT.wb, MK.w)}<div class="xwt">${esc(c.title || '')}</div><div class="box">${bo.map((i) => esc(c.answers[i])).join(' &nbsp;–&nbsp; ')}</div><div class="xwp">${para}</div></div>`;
   } else if (c) {
-    h += `<div class="keep"><hr class="xhr">${head('Writing', QN('-'), AUTO_TXT.w, MK.w)}<div class="xwl">(${(c.words || []).map(esc).join(' – ')})</div>`;
+    h += `<div class="keep"><hr class="xhr">${head('Writing', QN('-'), AUTO_TXT.w, MK.w)}<div class="xwl">(${(c.words || []).slice(0, 10).map(esc).join(' – ')})</div>`;
     h += ka ? `<div class="kmodel">${A(esc(c.model || ''))}</div><div class="k">${A('Marking: vocabulary &amp; language accuracy (3) · punctuation (1) · coherence &amp; sequence of ideas (2) · relevance to the topic (2).')}</div>` : '<div class="xdl"></div>'.repeat(5);
     h += '</div>';
   }
