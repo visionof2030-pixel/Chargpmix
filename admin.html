@@ -78,12 +78,17 @@ body{
 
 /* ---- Main panel ---- */
 #panel{display:none; max-width:1200px; margin:0 auto;}
-.tabs{display:flex; gap:8px; margin-bottom:18px; border-bottom:2px solid var(--border);}
+.tabs{display:flex; gap:8px; margin-bottom:18px; border-bottom:2px solid var(--border); overflow-x:auto; -webkit-overflow-scrolling:touch;}
+.tab-btn{white-space:nowrap; flex:0 0 auto;}
 .tab-btn{
     background:none; border:none; font-family:'Cairo',sans-serif; font-weight:700; font-size:14.5px;
     padding:12px 18px; cursor:pointer; color:var(--text-light); border-bottom:3px solid transparent; margin-bottom:-2px;
 }
 .tab-btn.active{color:var(--primary-dark); border-bottom-color:var(--primary);}
+.usub-bar{position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:8px 0; margin-bottom:10px; background:var(--bg,#fff); border-bottom:1px solid var(--border);}
+.usub-btn{border:1px solid var(--border); background:#fff; border-radius:999px; padding:6px 16px; font:inherit; font-weight:700; cursor:pointer; color:var(--muted,#667);}
+.usub-btn.active{background:var(--primary); border-color:var(--primary); color:#fff;}
+.usub-panel{display:none;} .usub-panel.active{display:block;}
 .tab-panel{display:none;}
 .tab-panel.active{display:block;}
 
@@ -203,7 +208,10 @@ select.type-select{
             <i class="fas fa-star"></i> آراء محك
         </button>
         <button class="tab-btn" data-tab="useTab" onclick="switchTab('useTab')">
-            <i class="fas fa-chart-column"></i> استخدام محك
+            <i class="fas fa-chart-column"></i> استخدام المستخدمين
+        </button>
+        <button class="tab-btn" data-tab="myTab" onclick="switchTab('myTab')">
+            <i class="fas fa-user-gear"></i> توليداتي (المالك)
         </button>
         <button class="tab-btn" data-tab="archTab" onclick="switchTab('archTab'); if(!window._archLoaded){ window._archLoaded=true; loadArchive(); }">
             <i class="fas fa-folder-open"></i> مراجعة الاختبارات
@@ -376,17 +384,8 @@ select.type-select{
     </div>
     <div class="card"><div id="mfbList" style="display:grid;gap:12px;padding:12px"><div class="muted">جارِ التحميل...</div></div></div>
 </div>
-<div class="tab-panel" id="useTab">
-    <div class="stats-row">
-        <div class="stat-card"><div class="stat-value" id="useTotal">—</div><div class="stat-label">عدد التوليدات</div></div>
-        <div class="stat-card"><div class="stat-value" id="useUsers">—</div><div class="stat-label">عدد المستخدمين</div></div>
-        <div class="stat-card"><div class="stat-value" id="useOk">—</div><div class="stat-label">نسبة النجاح</div></div>
-    </div>
-    <div class="card" style="padding:12px;margin-bottom:12px"><b>حسب المادة والصف</b><div id="useGrade" style="margin-top:8px"></div></div>
-    <div class="card" style="padding:12px;margin-bottom:12px"><b>حسب نوع المستند</b><div id="useType" style="margin-top:8px"></div></div>
-    <div class="card" style="padding:12px;margin-bottom:12px"><b>أكثر المستخدمين</b><div id="useUser" style="margin-top:8px;overflow-x:auto"></div></div>
-    <div class="card" style="padding:12px"><b>آخر التوليدات</b><div id="useRecent" style="margin-top:8px;overflow-x:auto"></div></div>
-</div>
+<div class="tab-panel" id="useTab"></div>
+<div class="tab-panel" id="myTab"></div>
 <div class="tab-panel" id="archTab">
     <div class="stats-row">
         <div class="stat-card"><div class="stat-value" id="arCount">—</div><div class="stat-label">اختبارات محفوظة</div></div>
@@ -518,7 +517,8 @@ function enterPanel(){
     loadCodes();
     loadLog();
     loadMihakFb();
-    loadUsage();
+    loadUsage('others','use');
+    loadUsage('mine','my');
 }
 
 function switchTab(id){
@@ -862,19 +862,42 @@ function gradeTree(arr){
             return `<details open style="margin:6px 0 6px 0"><summary style="cursor:pointer;font-weight:700;padding:4px 0">${k} <span class="muted" style="font-weight:400">· ${T.n}</span></summary>${T.rows.sort((a,b)=>a.ord-b.ord).map(row).join('')}</details>`; }).join('');
         return `<details ${i<2?'open':''} style="border:1px solid #dfe5e1;border-radius:12px;padding:8px 12px;margin:8px 0"><summary style="cursor:pointer;font-weight:800;font-size:16px">${esc(USE_SUBJ[s]||s)} <span class="muted" style="font-weight:400">· ${S.n} توليد</span></summary>${stages}</details>`; }).join('');
 }
-async function loadUsage(){
+// ---------- لوحة الاستخدام: نسختان (المستخدمون / المالك) بتبويبات فرعية ثابتة ----------
+function usePanelHTML(p, withUsers){
+    const T=(k,l)=>`<button class="usub-btn${k==='ov'?' active':''}" data-p="${p}" data-k="${k}" onclick="useSub('${p}','${k}')">${l}</button>`;
+    return `<div class="usub-bar">${T('ov','نظرة عامة')}${withUsers?T('us','أكثر المستخدمين'):''}${T('rc','آخر التوليدات')}${p==='use'?'<span class="muted" style="margin-inline-start:auto;font-size:12px">لا تشمل توليدات المالك (<b id="useBadgeMine">—</b>) — تجدها في «توليداتي»</span>':'<span class="muted" style="margin-inline-start:auto;font-size:12px">حسابات التجربة فقط</span>'}</div>
+    <div class="usub-panel active" data-p="${p}" data-k="ov">
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-value" id="${p}Total">—</div><div class="stat-label">عدد التوليدات</div></div>
+        <div class="stat-card"><div class="stat-value" id="${p}Users">—</div><div class="stat-label">عدد المستخدمين</div></div>
+        <div class="stat-card"><div class="stat-value" id="${p}Ok">—</div><div class="stat-label">نسبة النجاح</div></div>
+      </div>
+      <div class="card" style="padding:12px;margin-bottom:12px"><b>حسب المادة والصف</b><div id="${p}Grade" style="margin-top:8px"></div></div>
+      <div class="card" style="padding:12px;margin-bottom:12px"><b>حسب نوع المستند</b><div id="${p}Type" style="margin-top:8px"></div></div>
+    </div>
+    <div class="usub-panel" data-p="${p}" data-k="us"><div class="card" style="padding:12px"><b>أكثر المستخدمين</b><div id="${p}User" style="margin-top:8px;overflow-x:auto"></div></div></div>
+    <div class="usub-panel" data-p="${p}" data-k="rc"><div class="card" style="padding:12px"><b>آخر التوليدات</b><div id="${p}Recent" style="margin-top:8px;overflow-x:auto"></div></div></div>`;
+}
+function useSub(p,k){
+    document.querySelectorAll(`.usub-btn[data-p="${p}"]`).forEach(b=>b.classList.toggle('active', b.dataset.k===k));
+    document.querySelectorAll(`.usub-panel[data-p="${p}"]`).forEach(x=>x.classList.toggle('active', x.dataset.k===k));
+}
+document.getElementById('useTab').innerHTML = usePanelHTML('use', true);
+document.getElementById('myTab').innerHTML = usePanelHTML('my', false);
+async function loadUsage(scope, p){
     try{
-        const r = await rpc('admin_exam_stats', { p_limit: 200 }) || {};
+        const r = await rpc('admin_exam_stats', { p_limit: 200, p_scope: scope }) || {};
+        const bo=document.getElementById('useBadgeOthers'), bm=document.getElementById('useBadgeMine'); if(bo) bo.textContent=r.others_total??''; if(bm) bm.textContent=r.mine_total??'';
         const set = (id,v)=>{ document.getElementById(id).textContent = v; };
-        set('useTotal', r.total ?? 0); set('useUsers', r.users ?? 0);
-        set('useOk', r.total ? Math.round(r.ok*100/r.total)+'%' : '—');
+        set(p+'Total', r.total ?? 0); set(p+'Users', r.users ?? 0);
+        set(p+'Ok', r.total ? Math.round(r.ok*100/r.total)+'%' : '—');
         const bars = (arr, lab) => { const mx = Math.max(1, ...(arr||[]).map(x=>x.n)); return (arr||[]).length ? (arr||[]).map(x=>`<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><span style="min-width:170px">${esc(lab(x.k))}</span><div style="background:var(--primary);height:12px;border-radius:6px;width:${Math.max(4, Math.round(x.n*100/mx))}%;max-width:55%"></div><b>${x.n}</b><span class="muted">(${x.u} مستخدم)</span></div>`).join('') : '<div class="muted">لا بيانات بعد — تبدأ بالتجمّع من الاختبارات القادمة.</div>'; };
-        document.getElementById('useGrade').innerHTML = (r.by_grade||[]).length ? gradeTree(r.by_grade.map(x=>({k:x.k,n:x.n,u:x.u}))) : '<div class="muted">لا بيانات بعد.</div>';
-        document.getElementById('useType').innerHTML = bars(r.by_type, k => USE_TYPE[k] || k || '—');
+        document.getElementById(p+'Grade').innerHTML = (r.by_grade||[]).length ? gradeTree(r.by_grade.map(x=>({k:x.k,n:x.n,u:x.u}))) : '<div class="muted">لا بيانات بعد.</div>';
+        document.getElementById(p+'Type').innerHTML = bars(r.by_type, k => USE_TYPE[k] || k || '—');
         const tbl = (head, rows) => `<table style="width:100%"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
-        document.getElementById('useUser').innerHTML = (r.by_user||[]).length ? tbl(['الاسم','الإيميل','التوليدات','الناجحة','آخر استخدام'], (r.by_user||[]).map(u=>`<tr><td>${esc(u.name||'')}</td><td dir="ltr">${esc(u.email||'')}</td><td>${u.n}</td><td>${u.ok}</td><td>${fmtDate(u.last)}</td></tr>`)) : '<div class="muted">لا بيانات بعد.</div>';
-        document.getElementById('useRecent').innerHTML = (r.recent||[]).length ? tbl(['الوقت','المستخدم','المادة','الصف','النوع','القالب','الوحدات','النماذج','الفقرات','الحالة'], (r.recent||[]).map(x=>`<tr><td>${fmtDate(x.created_at)}</td><td>${esc(x.name||x.email||'')}<div class="muted" dir="ltr" style="font-size:11px">${esc(x.email||'')}</div></td><td>${esc(USE_SUBJ[x.subject]||x.subject||'')}</td><td>${esc(gradeName(x.subject,x.grade))}</td><td>${esc(USE_TYPE[x.doc_type]||x.doc_type||'')}</td><td>${esc(tmplName(x.template))}</td><td>${esc(Array.isArray(x.units)&&x.units.length?x.units.join('، '):'')}</td><td>${x.forms||''}</td><td>${x.items||''}</td><td>${x.ok?'✓':'✗'}</td></tr>`)) : '<div class="muted">لا بيانات بعد.</div>';
-    }catch(e){ document.getElementById('useTotal').textContent = '—'; document.getElementById('useRecent').innerHTML = `<div class="empty-state">${esc(e.message)}</div>`; }
+        document.getElementById(p+'User').innerHTML = (r.by_user||[]).length ? tbl(['الاسم','الإيميل','التوليدات','الناجحة','آخر استخدام'], (r.by_user||[]).map(u=>`<tr><td>${esc(u.name||'')}</td><td dir="ltr">${esc(u.email||'')}</td><td>${u.n}</td><td>${u.ok}</td><td>${fmtDate(u.last)}</td></tr>`)) : '<div class="muted">لا بيانات بعد.</div>';
+        document.getElementById(p+'Recent').innerHTML = (r.recent||[]).length ? tbl(['الوقت','المستخدم','المادة','الصف','النوع','القالب','الوحدات','النماذج','الفقرات','الحالة'], (r.recent||[]).map(x=>`<tr><td>${fmtDate(x.created_at)}</td><td>${esc(x.name||x.email||'')}<div class="muted" dir="ltr" style="font-size:11px">${esc(x.email||'')}</div></td><td>${esc(USE_SUBJ[x.subject]||x.subject||'')}</td><td>${esc(gradeName(x.subject,x.grade))}</td><td>${esc(USE_TYPE[x.doc_type]||x.doc_type||'')}</td><td>${esc(tmplName(x.template))}</td><td>${esc(Array.isArray(x.units)&&x.units.length?x.units.join('، '):'')}</td><td>${x.forms||''}</td><td>${x.items||''}</td><td>${x.ok?'✓':'✗'}</td></tr>`)) : '<div class="muted">لا بيانات بعد.</div>';
+    }catch(e){ document.getElementById(p+'Total').textContent = '—'; document.getElementById(p+'Recent').innerHTML = `<div class="empty-state">${esc(e.message)}</div>`; }
 }
 
 
