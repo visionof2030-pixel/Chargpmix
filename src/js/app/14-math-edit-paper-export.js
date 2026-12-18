@@ -291,7 +291,7 @@ async function mathPrint() {
       await wait(); const m = wrap.firstElementChild; const gq = await pgPick(m.innerHTML, PGN, !!pt.ka); pgCmp(m, gq); m.style.width = gq.iw + 'px'; await pgImgs(m); negFix(m); paginate(m, gq.pageH);
       const n = Math.max(1, Math.ceil((m.scrollHeight - 24) / gq.pageH));
       if (coverOn()) covFixPages(m, n, gq.pageH);
-      let big = null; let bigBase = 0; const CH = 2;
+      let big = null; let bigBase = 0; const CH = 1; // لقطة لكل صفحة (رفعها إلى ٢ يسرّع أكثر لكن لقطة أطول قد لا تناسب ذاكرة بعض الأجهزة)
       for (let i = 0; i < n; i++) {
         toast(`جارٍ تجهيز ملف PDF… (${parts.length > 1 ? 'الجزء ' + ARD(pi + 1) + ' · ' : ''}صفحة ${ARD(i + 1)} من ${ARD(n)})`, 20000);
         // تسريع بلا أي فقد للدقة: (١) html2canvas ينسخ الصفحة كلها لكل لقطة، فنستثني كل ما ليس ضمن الاختبار؛ (٢) لقطة واحدة لكل صفحتين ثم تُقصّ كل صفحة منها بنفس مقياس الجودة
