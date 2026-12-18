@@ -262,7 +262,7 @@ async function genCloze(spec, ctx, p, nb) {
   for (let t = 0; t < 3; t++) {
     let c;
     try { const r = await callSection('composition', [spec], ctx, p); c = normComposition(r.data, spec, nb); } catch (e) { lastErr = e; continue; }
-    if (c.mode !== 'wordbox') return c;
+    if (c.mode !== 'wordbox') { if (ctx && ctx.mode === 'wordbox') { lastErr = new Error('أعاد النموذج تعبيراً بنمط غير صندوق الكلمات'); continue; } return c; }
     const rv = await clozeReview(c, p);
     if (rv.ok) return c;
     c.warn = true; c.why = 'للمراجعة: ' + (rv.why || 'الفقرة غير منطقية أو لفراغ أكثر من إجابة'); last = c;
