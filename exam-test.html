@@ -1385,7 +1385,7 @@ html,body{background:#fff}
       <p class="th">شكرًا لثقتكم وصبركم وتفهّمكم.</p>
       <button type="button" id="maintRetry">إعادة المحاولة</button>
     </section></main>
-    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.26</span></footer>
+    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.27</span></footer>
   </div>
   <div id="gate" class="card gate">جارٍ التحقق من تسجيل الدخول…</div>
   <div id="auth" class="card auth" hidden>
@@ -1746,7 +1746,7 @@ html,body{background:#fff}
   <div id="fbDone" hidden style="text-align:center;padding:26px 8px"><i class="fas fa-circle-check" style="font-size:40px;color:var(--acc)"></i><h3 style="margin:10px 0 4px">شكراً لك</h3><p class="muted" style="margin:0 0 16px">وصلنا تقييمك وسنأخذه بالاعتبار في التطوير.</p><button class="btn" type="button" id="fbDoneClose">إغلاق</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
-<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.26</span></div>
+<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.27</span></div>
 
 <!-- الصفحة تظهر أولاً؛ مكتبة Supabase تُحمَّل دون حجب العرض ثم يُشغَّل كود التطبيق -->
 <script type="text/plain" class="app-src">
@@ -2503,8 +2503,8 @@ function cov1HTML(v) {
   const rh = (100 / (v.secs.length + 5.6)).toFixed(2) + '%';
   const rows = v.secs.map((mk, i) => `<tr style="height:${rh}"><td class="q">${ARD(i + 1)}<small>(${ARD(mk)})</small></td><td></td><td></td><td class="nm">${me}</td><td></td><td></td><td></td></tr>`).join('');
   return `<div class="cv cv1">
-  <div class="c1top"><div class="r">المملكة العربية السعودية<br>وزارة التعليم<br>${cvE(v.dir)}<br>الشؤون التعليمية<br>إدارة الاختبارات والقبول</div><div class="c"><img src="${LOGO}" alt=""></div><div class="l">${cvE(v.school) || 'مدرسة ....................'}<br>${v.alt ? '<b>اختبار بديل</b><br>' : ''}العام الدراسي ${v.yr}هـ<br>الفصل الدراسي (${v.term}) الدور (${v.round})</div></div>
-  <div class="c1band"><span class="a">اسم النموذج</span><span class="b">${v.period ? `البيانات الأولية لورقة أسئلة ${v.period === '2' ? 'الفترة الثانية' : 'الفترة الأولى'}` : 'البيانات الأولية لورقة الأسئلة'}</span><span class="a">رقم نموذج</span><span class="n">( ${v.form} )</span></div>
+  <div class="c1top"><div class="r">المملكة العربية السعودية<br>وزارة التعليم<br>${cvE(v.dir)}<br>الشؤون التعليمية<br>إدارة الاختبارات والقبول</div><div class="c"><img src="${LOGO}" alt=""></div><div class="l">${cvE(v.school) || 'مدرسة ....................'}<br>العام الدراسي ${v.yr}هـ<br>الفصل الدراسي (${v.term}) الدور (${v.round})</div></div>
+  <div class="c1band"><span class="a">اسم النموذج</span><span class="b">${v.period ? `البيانات الأولية لورقة أسئلة ${v.period === '2' ? 'الفترة الثانية' : 'الفترة الأولى'}` : (v.alt ? 'البيانات الأولية لورقة أسئلة الاختبار البديل' : 'البيانات الأولية لورقة الأسئلة')}</span><span class="a">رقم نموذج</span><span class="n">( ${v.form} )</span></div>
   <table class="c1t"><tr><td class="k">العام الدراسي</td><td>${v.yr}هـ</td></tr><tr><td class="k">الفصل الدراسي</td><td>${v.term}</td></tr><tr><td class="k">الدور</td><td>${v.round}</td></tr><tr><td class="k">الصف / المستوى</td><td><b>${cvE(v.grade)}</b></td></tr><tr><td class="k">المسار</td><td><b>انتظام</b></td></tr><tr><td class="k">المادة</td><td><b>${cvE(v.subj)}</b></td></tr><tr><td class="k">الزمن</td><td><b>${cvE(v.time)}</b></td></tr><tr><td class="k">عدد الأسئلة</td><td><b>${ARD(v.secs.length)}</b></td></tr><tr><td class="k">عدد الأوراق</td><td><b class="cvqp">${v.qp}</b></td></tr></table>
   <table class="c1n"><tr><td class="k">اسم الطالب</td><td></td><td class="k s">رقم الجلوس</td><td class="sv"></td></tr></table>
   <table class="c1m"><tr style="height:1px"><td colspan="7" class="h">بيان تقدير الدرجات</td></tr>
@@ -2520,10 +2520,10 @@ function cov2HTML(v) {
   const rows = v.secs.map((mk, i) => `<tr style="height:${rh}"><td class="q">${ord[i] || ARD(i + 1)}<small>(${ARD(mk)} درجة)</small></td><td></td><td></td><td class="nm">${me}</td><td></td></tr>`).join('');
   return `<div class="cv cv2">
   <div class="c2b"><img src="${COV_IMG.bsm}" alt=""></div>
-  <div class="c2box"><div class="r"><img class="kg" src="${COV_IMG.kg}" alt=""><br>وزارة التعليم<br>${cvE(v.dir)}<br><b>${cvE(v.school) || '....................'}</b>${v.alt ? '<br><b>اختبار بديل</b>' : ''}</div><div class="c"><img src="${LOGO}" alt=""></div><div class="l"><img src="${COV_IMG.v30}" alt=""></div></div>
+  <div class="c2box"><div class="r"><img class="kg" src="${COV_IMG.kg}" alt=""><br>وزارة التعليم<br>${cvE(v.dir)}<br><b>${cvE(v.school) || '....................'}</b></div><div class="c"><img src="${LOGO}" alt=""></div><div class="l"><img src="${COV_IMG.v30}" alt=""></div></div>
   <table class="c2n"><tr><td class="k">اسم الطالب</td><td></td></tr></table>
   <table class="c2i"><tr><td class="k">الصف الدراسي</td><td class="k">المادة</td><td class="k">عدد صفحات الأسئلة</td><td class="k">زمن الاختبار</td><td class="k">التاريخ</td></tr><tr><td>${cvE(v.grade)}</td><td>${cvE(v.subj)}</td><td class="cvqp">${v.qp}</td><td>${cvE(v.time)}</td><td>&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;/ ${v.yr}هـ</td></tr></table>
-  <div class="c2m"><div class="t">${v.period ? `أسئلة اختبار ${v.period === '2' ? 'الفترة الثانية' : 'الفترة الأولى'} – الفصل الدراسي ${v.term} لعام ${v.yr}هـ` : `أسئلة اختبار الفصل الدراسي ${v.term} (الدور ${v.round}) لعام ${v.yr}هـ`}</div>
+  <div class="c2m"><div class="t">${v.period ? `أسئلة اختبار ${v.period === '2' ? 'الفترة الثانية' : 'الفترة الأولى'} – الفصل الدراسي ${v.term} لعام ${v.yr}هـ` : v.alt ? `أسئلة الاختبار البديل للدور ${v.round} – الفصل الدراسي ${v.term} لعام ${v.yr}هـ` : `أسئلة اختبار الفصل الدراسي ${v.term} (الدور ${v.round}) لعام ${v.yr}هـ`}</div>
   <div class="bd"><table><tr style="height:1px"><td rowspan="2" class="k">الأسئلة</td><td colspan="2" class="k">الدرجة</td><td rowspan="2" class="k">المعلم المصحح وتوقيعه</td><td rowspan="2" class="k">المراجع وتوقيعه</td></tr><tr style="height:1px"><td class="k">رقماً</td><td class="k">كتابة</td></tr>${rows}<tr style="height:${rh}"><td class="q">المجموع<small>(${ARD(v.total)})</small></td><td></td><td></td><td></td><td></td></tr></table>
   <ul><li>استفتح بالبسملة والدعاء بالتيسير والتوفيق من الله.</li><li>ثق بنفسك وعقلك وأنك قادر على الحل.</li><li>الكتابة بالقلم لون أزرق في ورقة الإجابة.</li></ul></div></div></div>`;
 }
