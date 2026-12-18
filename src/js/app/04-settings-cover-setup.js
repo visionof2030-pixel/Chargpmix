@@ -625,7 +625,9 @@ function initUI() {
   $('pvHome').href = location.pathname; $('pvHome').onclick = (e) => { e.preventDefault(); closePreview(); showStep(1); };
   $('pvCov').onchange = () => { const v = $('pvCov').value; if (v === 'up' && !coverGet()) { toast('ارفع كليشتك أولاً من خيارات «كليشة الغلاف» في صفحة الإعداد.', 4500); pvCovSync(); return; } CV.sel = v; saveCV(); covUI(); renderPreview(); };
   const gated = (fn) => async () => { if (!(await coverGate())) return; try { await coverPrep(); } catch (e) { console.error(e); } fn(); setTimeout(() => { try { archFinal(); } catch (e) {} }, 5000); };
-  $('pdfBtn').onclick = $('pvPdf').onclick = gated(exportPDF);
+  // PDF: لا يحتاج صورة الكليشة (تُرسم نصاً مع الصفحة)، فنبدأ فوراً بإشعار وتعطيل الزر ثم نترك المتصفح يرسمهما قبل العمل الثقيل؛ صورة الكليشة لملف Word فقط
+  const gatedPdf = async () => { if (!EXAM) return; busyBtns(true); toast('جارٍ تجهيز ملف PDF…', 8000); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 30))); let ok = true; try { ok = await coverGate(); } catch (e) { ok = false; } if (!ok) { busyBtns(false); return; } try { await exportPDF(); } finally { busyBtns(false); } setTimeout(() => { try { archFinal(); } catch (e) {} }, 5000); };
+  $('pdfBtn').onclick = $('pvPdf').onclick = gatedPdf;
   $('docBtn').onclick = $('pvDoc').onclick = gated(exportDOCX);
   $('copyBtn').onclick = $('pvCopy').onclick = copyExam;
   $('withKey').onchange = () => { $('pvKey').checked = $('withKey').checked; if ($('pv').classList.contains('open')) renderPreview(); };
