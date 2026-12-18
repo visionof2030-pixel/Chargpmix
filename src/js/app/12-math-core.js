@@ -297,7 +297,27 @@ function mLatPre(s0) {
   if (/sin|cos|tan|θ|جا|جتا/.test(r)) r = r.replace(/(?<![٠-٩٫])٠٫٥(?![٠-٩])/g, '\\frac{١}{٢}').replace(/(?<![٠-٩٫])٠٫٢٥(?![٠-٩])/g, '\\frac{١}{٤}').replace(/(?<![٠-٩٫])٠٫٧٥(?![٠-٩])/g, '\\frac{٣}{٤}');
   return r;
 }
+// ===== منع الرموز العربية في مسائل الثانوي (الأول والثاني والثالث) =====
+// كل رمز عربي مفرد في سياق رياضي (متغير أو اسم دالة أو معامل) يصير لاتينياً: س x ، ص y ، ع z ، ل l ، م m ، ن n ، ك k ، ر r ، ق q ، د f ، هـ h ، أ a ، ب b ، ج c ، نق r
+const M_SYM = { 'س': 'x', 'ص': 'y', 'ع': 'z', 'ل': 'l', 'م': 'm', 'ن': 'n', 'ك': 'k', 'ر': 'r', 'ق': 'q', 'د': 'f', 'هـ': 'h', 'أ': 'a', 'ب': 'b', 'ج': 'c', 'نق': 'r' };
+function mSecSym(s) {
+  s = String(s ?? '');
+  // عمليات الدوال وتركيبها: (د ÷ ر)(س) و(د ∘ هـ)(س) ← (f ÷ g)(x): الدالة الأولى f والثانية g أو h
+  s = s.replace(/\(\s*(?<![ء-ي])(هـ|[ء-ي]|[a-zA-Z])\s*([÷×+\-−∘◦○])\s*(هـ|[ء-ي]|[a-zA-Z])\s*\)(?=\s*\()/g, (m, a, op, b) => { const L = (x, i) => (x === 'د' ? 'f' : x === 'هـ' ? 'h' : /[a-zA-Z]/.test(x) ? x : i ? 'g' : 'f'); return `(${L(a, 0)} ${/[◦○]/.test(op) ? '∘' : op} ${L(b, 1)})`; });
+  // اسم دالة قبل القوس: د(س) f ، هـ(س) h ، ق(س) q ، ر(س) r (إن وُجد q) وإلا g ، ع(س) g
+  const hasQ = /(?<![ء-ي])ق(?=\()|\bq\(/.test(s);
+  s = s.replace(/(?<![ء-ي\u064B-\u065F])(هـ|[دقرعمنكلأبج])(?=\()/g, (m, c) => (c === 'ر' ? (hasQ ? 'r' : 'g') : c === 'ع' ? 'g' : M_SYM[c]));
+  // متغيرات ومعاملات: حرف عربي مفرد بجوار رمز أو عدد أو قوس أو علامة
+  return s.replace(/(?<![ء-ي\u064B-\u065F])(نق|هـ|[سصعلمنكرقدأبج])ـ?(?![ء-ي\u064B-\u065F])/g, (m, c, off, str) => {
+    const e = off + m.length; const pv = str.slice(0, off).replace(/\s+$/, '').slice(-1); const nx = str.slice(e).replace(/^\s+/, '')[0] || '';
+    const adj = off > 0 && /[٠-٩]/.test(str[off - 1]); const alone = /^\s*(?:(?:نق|هـ|[سصعلمنكرقدأبج])ـ?)+\s*$/.test(str); const aft = /(?:^|\s)(?:عند|حيث|بدلالة)\s*$/.test(str.slice(0, off)) && !/[ء-ي]/.test(str[e] || '');
+    if (c === 'م' && /[٠-٩]/.test(pv)) return m; // «٥ م»: وحدة المتر لا رمزاً
+    return alone || aft || adj || /[([{،,^×·*+−\-=\/<>≠≤≥∘÷]/.test(pv) || /[)\]}،,^×·*+−\-=\/<>≠≤≥²÷(]/.test(nx) ? M_SYM[c] : m;
+  });
+}
+const mSubDigits = (t) => String(t).replace(/(<[^>]*>)|(?<![A-Za-z])([A-Za-z])([0-9])(?![0-9A-Za-z])/g, (m, tag, l, d) => tag || `${l}<sub class="sb">${d}</sub>`); // x1 ← x₁ (الرقم أسفل الرمز لا بجانبه)
 function mLatPre0(s) {
+  s = mSecSym(s);
   s = s.replace(/(?<![ء-ي])د(?=[(^])/g, 'f').replace(/(?<![ء-ي])هـ(?=[(^])/g, 'h'); // د(س) ← f(س) قبل تحويل القسمة إلى كسر: f(x) ÷ h(x)
   // عمليات الدوال: (د ÷ هـ)(س) و(د + هـ)(س) و(د × هـ)(س) و(د − هـ)(س) ← (f ÷ h)(x) بحروف لاتينية كلها
   s = s.replace(/\(\s*(?<![ء-ي])(د|هـ|[fgh])\s*([÷×+\-−])\s*(د|هـ|[fgh])\s*\)(?=\s*\()/g, (m, a, op, b) => { const L = (x) => (x === 'د' ? 'f' : x === 'هـ' ? 'h' : x); return `(${L(a)} ${op} ${L(b)})`; });
@@ -339,7 +359,7 @@ function mLatWrap(h) {
 }
 function mHTML(s) {
   const pairs = []; s = (mLat() ? mLatPre(mfix(s)).replace(/(?<![ء-ي])د(?=[(^])/g, 'f').replace(/(?<![ء-ي])هـ(?=[(^])/g, 'h') : mfix(s)).replace(MP_RE, (m, a, b, c) => { pairs.push(`<span class="mqx mql">${a}${mHTML(b).replace(/[ \u00a0]*،[ \u00a0]*/g, mLat() ? ', ' : ' ، ').replace(/(<[^>]*>)|([٠-٩]+(?:٫[٠-٩]+)?)/g, (m0, t, n) => (t || `<bdi dir="ltr">${n}</bdi>`))}${c}</span>`); return `\uE000${String.fromCharCode(0xE100 + pairs.length - 1)}\uE001`; });
-  const out = mHTML0(s); const r = pairs.length ? out.replace(/\uE000(.)\uE001/g, (_, c) => pairs[c.charCodeAt(0) - 0xE100]) : out; return mLat() ? mLatWrap(mLatTxt(r.replace(/<span class="ng[^"]*"><span class="nb">(.*?)<\/span><i class="sg">-<\/i><\/span>/g, '\u2212$1').replace(/<b class="ngi">(.*?)<i class="sg">-<\/i><\/b>/g, '\u2212$1')).replace(/(>|^|[\s(=,:])-(?=[\dA-Za-z(√θπ])/g, '$1\u2212')) : r;
+  const out = mHTML0(s); const r = pairs.length ? out.replace(/\uE000(.)\uE001/g, (_, c) => pairs[c.charCodeAt(0) - 0xE100]) : out; return mLat() ? mLatWrap(mSubDigits(mLatTxt(r.replace(/<span class="ng[^"]*"><span class="nb">(.*?)<\/span><i class="sg">-<\/i><\/span>/g, '\u2212$1').replace(/<b class="ngi">(.*?)<i class="sg">-<\/i><\/b>/g, '\u2212$1')).replace(/(>|^|[\s(=,:])-(?=[\dA-Za-z(√θπ])/g, '$1\u2212'))) : r;
 }
 function mHTML0(s) {
   let h = esc(mfix(s)).replace(/[ \u00a0]*؟/g, '\u00a0\u2009؟'); // مسافة قبل علامة الاستفهام فلا تلتصق بالكلمة أو العدد أو الجذر
