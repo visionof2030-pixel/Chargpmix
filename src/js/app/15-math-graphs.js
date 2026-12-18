@@ -265,7 +265,8 @@ function gNumberLineSVG(g, opt = {}) {
 
 // تدريج مناسب للمحور الرأسي (١ ، ٢ ، ٥ ، ١٠ …)
 function gStep(max) { const r = max / 6; const p = 10 ** Math.floor(Math.log10(Math.max(r, 1e-9))); for (const m of [1, 2, 5, 10]) if (m * p >= r) return m * p; return 10 * p; }
-const gT = (x, y, t, o = {}) => `<text x="${x}" y="${y}" font-size="${o.fs || 10}" font-family="Arial" text-anchor="${o.a || 'middle'}"${o.b ? ' font-weight="700"' : ''}${o.rot ? ` transform="rotate(-90 ${x} ${y})"` : ''} direction="rtl">${esc(String(t))}</text>`;
+// نص الرسم: لا نستعمل direction="rtl" (يزيح المحاذاة ويقصّ الكلمات في سفاري على الجوال)؛ يُضمَّن النص العربي بعلامتي RLE/PDF فتبقى المحاذاة (start/middle/end) بصرية في كل المتصفحات
+const gT = (x, y, t, o = {}) => { const s0 = String(t); const ar = /[\u0600-\u06FF]/.test(s0); return `<text x="${x}" y="${y}" font-size="${o.fs || 10}" font-family="Arial" text-anchor="${o.a || 'middle'}"${o.b ? ' font-weight="700"' : ''}${o.rot ? ` transform="rotate(-90 ${x} ${y})"` : ''}>${ar ? '\u202B' : ''}${esc(s0)}${ar ? '\u202C' : ''}</text>`; };
 function gChartSVG(g, opt = {}) {
   const W = opt.w || 300; const H = Math.round(W * 0.62); const L = 40; const R = 8; const T = g.title ? 22 : 10; const B = 40;
   const max = Math.max(...g.vals, 1); const st = gStep(max); const top = Math.ceil(max / st) * st || st;
@@ -360,7 +361,7 @@ function gPNG(svg) {
     const m = svg.match(/width="([\d.]+)" height="([\d.]+)"/); const w = +m[1]; const h = +m[2];
     const im = new Image(); im.onload = () => { const s = 4; const cv = document.createElement('canvas'); cv.width = w * s; cv.height = h * s; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height); const r = { data: b64u8(bwCv(cv).toDataURL('image/png')), w, h }; GPNG.set(svg, r); res(r); };
     im.onerror = () => res(null);
-    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(bwOn() ? bwLines(svg) : svg);
   });
 }
 

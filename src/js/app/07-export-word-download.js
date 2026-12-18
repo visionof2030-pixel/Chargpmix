@@ -70,6 +70,18 @@ function bwCv(cv) { // تحويل لوحة رسم إلى رمادي (متزام�
     cx.putImageData(d, 0, 0); } catch {}
   return cv;
 }
+// أبيض وأسود: خطوط الرسوم (الشبكة الفاتحة وخطوط البيانات الملوّنة) تُظلَّم وتُسمَّك حتى لا تختفي أو تبهت عند الطباعة
+function bwLines(svg) {
+  const lum = (c) => { let r, g, b; c = String(c).trim(); const h = c.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i); if (h) { let x = h[1]; if (x.length === 3) x = x.replace(/./g, '$&$&'); r = parseInt(x.slice(0, 2), 16); g = parseInt(x.slice(2, 4), 16); b = parseInt(x.slice(4, 6), 16); } else { const m = c.match(/^rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)/i); if (!m) return -1; r = +m[1]; g = +m[2]; b = +m[3]; } return 0.299 * r + 0.587 * g + 0.114 * b; };
+  return String(svg).replace(/<(line|polyline|polygon|path|rect|circle|ellipse)\b[^>]*>/g, (tag) => {
+    const m = tag.match(/\sstroke="([^"]+)"/); if (!m) return tag; const L = lum(m[1]); if (L < 0 || L >= 245) return tag; // بلا لون محسوب أو أبيض (فواصل) = كما هو
+    let t = tag.replace(/(\sstroke=")[^"]+(")/, `$1${L >= 170 ? '#777' : '#000'}$2`);
+    const w = t.match(/\sstroke-width="([\d.]+)"/);
+    const minW = L >= 170 ? 1 : 0; // الشبكة الفاتحة لا تقل عن بكسل واحد
+    if (w) { if (+w[1] < minW) t = t.replace(/(\sstroke-width=")[\d.]+(")/, `$1${minW}$2`); } else if (minW) t = t.replace(/^<(\w+)/, `<$1 stroke-width="${minW}"`);
+    return t.replace(/\sstroke-opacity="[^"]*"/, '');
+  });
+}
 async function bwInSvg(svg) { // الصورة المضمَّنة داخل SVG تُحوَّل (رمادي أو خطوط) قبل الرسم
   if (!bwOn()) return svg;
   const urls = [...new Set(String(svg).match(BW_RE) || [])]; for (const u of urls) await bwGray(u);
@@ -79,7 +91,7 @@ async function bwSvg(svg) { // رسم SVG مضمَّن ← صورة رمادية
   const m = svg.match(/<svg[^>]*?\swidth="([\d.]+)(?:px)?"[^>]*?\sheight="([\d.]+)(?:px)?"/); if (!m) return svg;
   const w = +m[1], h = +m[2]; if (!w || !h) return svg;
   const st = (svg.match(/^<svg[^>]*?\sstyle="([^"]*)"/) || [])[1] || '';
-  let src = await bwInSvg(svg); if (!/xmlns=/.test(src.slice(0, 200))) src = src.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+  let src = await bwInSvg(bwLines(svg)); if (!/xmlns=/.test(src.slice(0, 200))) src = src.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
   const url = await new Promise((res) => { const im = new Image(); im.onload = () => { try { const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h * 2; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height); res(cv.toDataURL('image/png')); } catch { res(null); } }; im.onerror = () => res(null); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src); });
   if (url && lnOn() && [...SC_DG_SET()].some((u) => svg.includes(u))) BWC.set(url, url); // رسم مرقَّم: الناتج لا يُحوَّل خطياً ثانية (يمحو الأرقام)
   return url ? `<img class="bwsvg" src="${url}" width="${w}" height="${h}" style="${st}">` : svg;
