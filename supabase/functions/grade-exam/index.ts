@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 // ونفس تسجيل الدخول وفحص الصلاحية المستخدمين في بقية دوال إنجاز. لا تُخزَّن الملفات ولا الإجابات.
 //   action="extract_exam": يقرأ ورقة الاختبار (صور/PDF/نص) ويُرجع الأسئلة ودرجاتها وإجاباتها النموذجية.
 //   action="grade":        يصحّح إجابات طالب واحد (صور/PDF/نص) وفق مفتاح التصحيح المعتمد.
+//   action="split_students": يحدّد صفحات كل طالب في ملف فيه عدة طلاب (بلا تصحيح)، ثم يُصحّح كل طالب بطلب grade منفصل.
 
 const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
