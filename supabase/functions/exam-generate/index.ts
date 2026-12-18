@@ -256,7 +256,9 @@ Each numbered item shows the BOX, the PARAGRAPH with blanks (____) in order, and
 1) Put the intended answers into the blanks and read the whole paragraph. ok=false if ANY sentence is illogical, impossible in real life (for example a father who is 13 years old), contradicts another sentence, or is unnatural / incorrect English.
 2) For EACH blank try EVERY box word: ok=false if a second box word also makes a correct, logical sentence in that blank (each blank must have exactly ONE fitting word), or if the intended answer does not fit its blank.
 3) ok=false if a blank has no clue inside its own sentence and can only be guessed.
-Set ok=true only if all three tests pass.
+4) ok=false if any sentence with a blank is filler or vague (it says almost nothing, e.g. "It is a very big day today"), or if a blank is solvable only by eliminating the other box words instead of by the meaning/clue of its own sentence.
+5) ok=false if the paragraph is culturally inappropriate for Saudi schools: a boy speaker with a girl friend/classmate (or a girl speaker with a boy), dating or romance, or any immodest content.
+Set ok=true only if all five tests pass.
 ${its.map((x, i) => `${i + 1}. ${x}`).join("\n")}
 Return valid JSON: {"items":[{"ok":true,"why":""}, ...one per item, in order]} — "why" is a short reason (name the sentence or blank) when ok is false.`;
   }
@@ -277,7 +279,9 @@ QUALITY RULES (strict — a wrong paragraph makes correct student answers count 
 1) Every sentence must be natural English and possible in real life: ages, jobs, family roles, places and times must make sense (never write something like "My father is 13 years old"); keep the same speaker and the same facts through the whole paragraph; no contradictions.
 2) Each blank must have EXACTLY ONE logical answer among the box words: the sentence itself must contain a clear clue (grammar, collocation or meaning) that rules out every other box word. Do NOT put in the same box two words that could both fit one blank (for example two greetings, two family members or two times of day), unless the position and context make only one possible.
 3) Spread the ${nb} blanks over the paragraph (never two blanks side by side) and never blank a word that has a close synonym in the box.
-4) Before answering, re-read the finished paragraph with your answers filled in and fix any sentence that is illogical or unnatural.
+4) EVERY sentence that contains a blank must carry real meaning and a real clue: no filler or vague sentences (never write things like "It is a very big day today"). Tie each blank to concrete, ordinary content (name, age, family, school, class, hobby, food, place) so the meaning of the sentence itself decides the answer — a word must not be the answer only because the other box words are used elsewhere. An adjective blank needs a noun that clearly asks for it (for example "My school is very big").
+5) Culture (Saudi schools): keep boys and girls apart. If the speaker has a boy's name, every friend/classmate/person mentioned (other than family members) is a boy (he/him, boy's names); if the speaker has a girl's name, they are girls (she/her, girls' names). Use Saudi-appropriate names and modest, family-friendly content only.
+6) Before answering, re-read the finished paragraph with your answers filled in and fix any sentence that is illogical, filler, unnatural or culturally inappropriate.
 JSON: {"data":{"mode":"wordbox","title":"...","instructions":"Fill in the blanks with a suitable word from the box below","paragraph":"...","answers":${JSON.stringify(Array(nb).fill(""))}}}`;
     }
     return `${h}
