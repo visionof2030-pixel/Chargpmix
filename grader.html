@@ -72,6 +72,7 @@ th{color:var(--mut);font-weight:600;font-size:13px}
 /* حجم العلامة نسبة من عرض الصفحة (تصغر مع صفحة الجوال وتكبر على الشاشة الكبيرة) */
 .mk{position:absolute;transform:translate(-50%,-50%);width:max(10px,2%);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:7px;font-size:clamp(6px,1.4cqw,11px);cursor:pointer;border:1px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.45);user-select:none;line-height:1}
 .mk::after{content:"";position:absolute;inset:-9px;border-radius:50%}
+.mk.blank{background:#f5c400;color:#4a3700;font-size:clamp(7px,1.6cqw,12px)}.mkn.blank{color:#a87800}
 .mk.ok{background:#1b9e4b}.mk.bad{background:#d32f2f}.mk.half{background:#e08a00;font-size:5px;font-size:clamp(4.5px,1cqw,8px)}
 .mkn{position:absolute;pointer-events:none;font-weight:700;color:#222;font-size:7px;font-size:clamp(6px,1.4cqw,11px);line-height:1;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff}
 .mkn.ok{color:#117a36}.mkn.bad{color:#c62828}.mkn.half{color:#a85f00}
@@ -637,6 +638,7 @@ function getPages(s) {
   return s._pgp;
 }
 function markOf(a) {
+  if (a.score <= 0 && !String(a.student_answer || '').trim()) return { c: 'blank', t: '!', col: '#e0a800' };   // خانة متروكة
   if (a.score >= a.max_score && a.max_score > 0) return { c: 'ok', t: '✓', col: '#1b9e4b' };
   if (a.score <= 0) return { c: 'bad', t: '✗', col: '#d32f2f' };
   return { c: 'half', t: fmt(a.score), col: '#e08a00' };
@@ -697,7 +699,7 @@ async function downloadMarked(s, btn) {
         var ps = markPos(a, s); if (!ps || ps.page !== pi) return;
         var m = markOf(a), x = ps.x * c.width, y = ps.y * c.height;
         g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = m.col; g.fill(); g.lineWidth = r * 0.12; g.strokeStyle = '#fff'; g.stroke();
-        g.fillStyle = '#fff'; g.font = 'bold ' + (m.c === 'half' ? r * 0.85 : r * 1.25) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(m.t, x, y + r * 0.04);
+        g.fillStyle = m.c === 'blank' ? '#4a3700' : '#fff'; g.font = 'bold ' + (m.c === 'half' ? r * 0.85 : r * 1.25) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(m.t, x, y + r * 0.04);
         var qn = (S.questions.filter(function (q) { return q.id === a.id; })[0] || {}).number || '', left = ps.x < 0.5;
         g.font = 'bold ' + r * 1.2 + 'px sans-serif'; g.textAlign = left ? 'left' : 'right'; g.lineJoin = 'round'; g.lineWidth = r * 0.5; g.strokeStyle = '#fff';
         g.strokeText(qn, x + (left ? r * 3.5 : -r * 3.5), y); g.fillStyle = m.col; g.fillText(qn, x + (left ? r * 3.5 : -r * 3.5), y);
