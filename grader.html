@@ -74,6 +74,9 @@ th{color:var(--mut);font-weight:600;font-size:13px}
 .mk::after{content:"";position:absolute;inset:-9px;border-radius:50%}
 .mk.ok{background:#1b9e4b}.mk.bad{background:#d32f2f}.mk.half{background:#e08a00;font-size:5px;font-size:clamp(4.5px,1cqw,8px)}
 .mkn{position:absolute;pointer-events:none;font-weight:700;color:#222;font-size:7px;font-size:clamp(6px,1.4cqw,11px);line-height:1;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff}
+.mkn.ok{color:#117a36}.mkn.bad{color:#c62828}.mkn.half{color:#a85f00}
+.tot{position:absolute;top:1%;left:1.5%;padding:.2em .6em;border-radius:999px;background:rgba(255,255,255,.93);border:1.5px solid;font-weight:700;font-size:10px;font-size:clamp(9px,2.8cqw,17px);line-height:1.4;box-shadow:0 1px 3px rgba(0,0,0,.3);pointer-events:none;direction:rtl}
+.tot.g{color:#117a36;border-color:#1b9e4b}.tot.r{color:#c62828;border-color:#d32f2f}
 .mk.low{outline:2px dashed #e08a00;outline-offset:1px}
 .pvh{font-size:13px;color:var(--mut);margin:6px 0}
 .rv{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.rv label{display:flex;gap:6px;align-items:center;margin:0}.rv input{width:auto}
@@ -629,12 +632,21 @@ function markOf(a) {
   return { c: 'half', t: fmt(a.score), col: '#e08a00' };
 }
 // موضع العلامة: على حافة الصفحة بمحاذاة سطر الإجابة (يتسامح مع خطأ بسيط في المربع)
+// رقم الصفحة قد يأتي من الذكاء الاصطناعي مرقّماً في الملف كله أو نسبةً لورقة الطالب؛ نكتشف أيّهما من مجمل أرقام الطالب.
+function pageIndex(a, s) {
+  if (!a.page) return -1;
+  if (!s.range) return a.page - 1;
+  var f = s.range[0], t = s.range[1], n = t - f + 1;
+  var pgs = s.answers.filter(function (x) { return x.page; }).map(function (x) { return x.page; });
+  var allG = pgs.every(function (p) { return p >= f && p <= t; }), allR = pgs.every(function (p) { return p >= 1 && p <= n; });
+  var idx = (allR && !allG) ? a.page - 1 : a.page - f;
+  return idx >= 0 && idx < n ? idx : -1;
+}
 function markPos(a, s) {
-  if (!a.box || !a.page) return null;
-  var pg = a.page - ((s.range && s.range[0]) ? s.range[0] - 1 : 0);
-  if (pg < 1) return null;
+  if (!a.box) return null;
+  var pg = pageIndex(a, s); if (pg < 0) return null;
   var cy = (a.box[0] + a.box[2]) / 2000, cx = (a.box[1] + a.box[3]) / 2000;
-  return { page: pg - 1, x: cx >= 0.5 ? 0.955 : 0.045, y: cy };
+  return { page: pg, x: cx >= 0.5 ? 0.955 : 0.045, y: cy };
 }
 async function fillViewer(s, host) {
   if (!s._pg && !s.files) { host.innerHTML = '<div class="pvh">صورة الورقة غير متاحة (تُحذف صور الأوراق عند إعادة تحميل الصفحة، وتبقى الدرجات).</div>'; return; }
@@ -643,6 +655,8 @@ async function fillViewer(s, host) {
   if (!pages.length) { host.innerHTML = ''; return; }
   host.innerHTML = '<div class="pvh">المس أي علامة لتبديلها بين ✓ و✗. العلامات تقريبية، وتحقق من الإجابة قبل الاعتماد.</div>';
   var wraps = pages.map(function (u) { var w = document.createElement('div'); w.className = 'pvw'; var im = document.createElement('img'); im.src = u; w.appendChild(im); host.appendChild(w); return w; });
+  var tt = total(s), mt2 = maxTotal(), bd = document.createElement('div');
+  bd.className = 'tot ' + (mt2 && tt / mt2 >= 0.5 ? 'g' : 'r'); bd.textContent = 'الدرجة: ' + fmt(tt) + ' / ' + fmt(mt2); wraps[0].appendChild(bd);
   s.answers.forEach(function (a) {
     var ps = markPos(a, s); if (!ps || !wraps[ps.page]) return;
     var m = markOf(a), el = document.createElement('div');
@@ -650,7 +664,7 @@ async function fillViewer(s, host) {
     el.style.left = ps.x * 100 + '%'; el.style.top = ps.y * 100 + '%';
     var qn = (S.questions.filter(function (q) { return q.id === a.id; })[0] || {}).number || '';
     el.title = 'س' + qn + ': ' + a.score + '/' + a.max_score;
-    var lb = document.createElement('span'); lb.className = 'mkn'; lb.textContent = qn;   // رقم السؤال بجانب العلامة نحو داخل الصفحة
+    var lb = document.createElement('span'); lb.className = 'mkn ' + m.c; lb.textContent = qn;   // رقم السؤال بجانب العلامة نحو داخل الصفحة
     lb.style.top = ps.y * 100 + '%';
     if (ps.x < 0.5) { lb.style.left = (ps.x * 100 + 2.6) + '%'; lb.style.transform = 'translate(0,-50%)'; }
     else { lb.style.left = (ps.x * 100 - 2.6) + '%'; lb.style.transform = 'translate(-100%,-50%)'; }
@@ -676,10 +690,17 @@ async function downloadMarked(s, btn) {
         g.fillStyle = '#fff'; g.font = 'bold ' + (m.c === 'half' ? r * 0.85 : r * 1.25) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(m.t, x, y + r * 0.04);
         var qn = (S.questions.filter(function (q) { return q.id === a.id; })[0] || {}).number || '', left = ps.x < 0.5;
         g.font = 'bold ' + r * 1.2 + 'px sans-serif'; g.textAlign = left ? 'left' : 'right'; g.lineJoin = 'round'; g.lineWidth = r * 0.5; g.strokeStyle = '#fff';
-        g.strokeText(qn, x + (left ? r * 1.5 : -r * 1.5), y); g.fillStyle = '#222'; g.fillText(qn, x + (left ? r * 1.5 : -r * 1.5), y);
+        g.strokeText(qn, x + (left ? r * 1.5 : -r * 1.5), y); g.fillStyle = m.col; g.fillText(qn, x + (left ? r * 1.5 : -r * 1.5), y);
       });
-      g.fillStyle = '#111'; g.font = 'bold ' + Math.max(18, c.width * 0.03) + 'px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top';
-      if (pi === 0) g.fillText(fmt(total(s)) + ' / ' + fmt(maxTotal()), c.width * 0.03, c.height * 0.015);
+      if (pi === 0) {
+        var tt = total(s), mt2 = maxTotal(), col = mt2 && tt / mt2 >= 0.5 ? '#117a36' : '#c62828', txt = fmt(tt) + ' / ' + fmt(mt2);
+        var fs = Math.max(16, c.width * 0.032), bx = c.width * 0.015, by2 = c.height * 0.008;
+        g.font = 'bold ' + fs + 'px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+        var tw = g.measureText(txt).width, ph = fs * 1.6, pw = tw + fs * 1.2;
+        g.beginPath(); g.moveTo(bx + ph / 2, by2); g.arcTo(bx + pw, by2, bx + pw, by2 + ph, ph / 2); g.arcTo(bx + pw, by2 + ph, bx, by2 + ph, ph / 2); g.arcTo(bx, by2 + ph, bx, by2, ph / 2); g.arcTo(bx, by2, bx + pw, by2, ph / 2); g.closePath();
+        g.fillStyle = 'rgba(255,255,255,.95)'; g.fill(); g.lineWidth = Math.max(2, fs * 0.1); g.strokeStyle = col; g.stroke();
+        g.fillStyle = col; g.fillText(txt, bx + fs * 0.6, by2 + ph / 2 + fs * 0.04);
+      }
       var jpg = await pdf.embedJpg(c.toDataURL('image/jpeg', 0.88));
       var pg = pdf.addPage([jpg.width, jpg.height]); pg.drawImage(jpg, { x: 0, y: 0, width: jpg.width, height: jpg.height });
     }

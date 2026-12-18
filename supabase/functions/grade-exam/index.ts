@@ -78,7 +78,7 @@ function gradeMultiPrompt(questions: unknown[], strictness: string): string {
     "حدّد بداية كل طالب ونهايته: غالباً تبدأ ورقة طالب جديد برأس جديد (اسم/رقم/فصل) وتعود الأسئلة من أولها. ثم صحّح كل طالب على حدة، ولا تدمج طالبين ولا تتجاهل أي طالب.\n",
   ).replace(
     /أعد JSON فقط:[^\n]*$/,
-    'أعد JSON فقط بهذا الشكل، عنصر لكل طالب بترتيب ظهورهم في الملف: {"students":[{"student_name":string,"pages":string,"answers":[{"id":string,"student_answer":string,"score":number,"feedback":string,"confidence":"high"|"low","page":number|null,"box":[number,number,number,number]|null}]}]} حيث pages أرقام صفحات الطالب في الملف مثل "1-2"، وpage في كل إجابة هو رقم الصفحة في الملف كله (لا بالنسبة للطالب).',
+    'أعد JSON فقط بهذا الشكل، عنصر لكل طالب بترتيب ظهورهم في الملف: {"students":[{"student_name":string,"pages":string,"answers":[{"id":string,"student_answer":string,"score":number,"feedback":string,"confidence":"high"|"low","page":number|null,"box":[number,number,number,number]|null}]}]} حيث pages أرقام صفحات الطالب في الملف مثل "1-2"، وpage في كل إجابة هو رقم الصفحة في الملف كله (الصفحة الأولى من الملف = 1) وليس بالنسبة لورقة الطالب؛ فطالب تبدأ ورقته من الصفحة 3 تكون صفحته الأولى page=3. أعطِ page وbox لكل سؤال عند **كل** طالب، لا للطالب الأخير فقط.',
   );
 }
 
