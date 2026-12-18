@@ -106,6 +106,7 @@ const coverOn = () => coverBuilt() || (CV.sel === 'up' && !!coverGet());
 const coverNone = () => !coverOn() && CV.sel === 'none';
 const coverAny = () => coverOn() || coverNone();
 // بيانات الكليشة من الاختبار (أو من الإعدادات الحالية قبل التوليد)
+let COV_ALT = null; // null: يُحدَّد من النموذج الحالي؛ true/false: لتجهيز صورة كليشة Word لكل نوع
 function covData() {
   const ex = EXAM; const m = ex ? ex.meta : prefs(); const sk = ex ? (ex.subj || 'en') : (document.querySelector('#subj .on')?.dataset.v || 'math');
   const sum = (l) => (l || []).reduce((a, x) => a + (+x.mk || 0), 0);
@@ -121,7 +122,7 @@ function covData() {
   } catch {}
   if (!secs.length) secs = [25, 15];
   const hs = (s0) => (sk === 'en' ? String(s0 || '') : hasAr(s0) ? s0 : '');
-  return { school: hs(m.school), teacher: hs(m.teacher), dir: mDir(m), yr: ARD(String(m.year || '').trim() || '١٤٤٨'), period: perOf(m), term: m.term === '2' ? 'الثاني' : 'الأول', round: roundAr(m).replace('الدور ', ''), grade: grade || '', subj, time: perOf(m) ? perTimeAr(m) : hasAr(m.time) ? m.time : (sk === 'math' ? 'ساعتان ونصف' : sk === 'en' ? (/^\s*(2|two)\b/i.test(m.time || '') ? 'ساعتان' : /^\s*1\b(?!\.5)/.test(m.time || '') ? 'ساعة' : 'ساعة ونصف') : 'ساعتان'), secs, total: secs.reduce((a, b) => a + b, 0), form: ARD({ A: 1, B: 2, C: 3, D: 4 }[(m.form || 'A')] || 1), qp: window.__qp ? ARD(window.__qp) : '٤' };
+  return { alt: COV_ALT == null ? isAltM(m) : COV_ALT, school: hs(m.school), teacher: hs(m.teacher), dir: mDir(m), yr: ARD(String(m.year || '').trim() || '١٤٤٨'), period: perOf(m), term: m.term === '2' ? 'الثاني' : 'الأول', round: roundAr(m).replace('الدور ', ''), grade: grade || '', subj, time: perOf(m) ? perTimeAr(m) : hasAr(m.time) ? m.time : (sk === 'math' ? 'ساعتان ونصف' : sk === 'en' ? (/^\s*(2|two)\b/i.test(m.time || '') ? 'ساعتان' : /^\s*1\b(?!\.5)/.test(m.time || '') ? 'ساعة' : 'ساعة ونصف') : 'ساعتان'), secs, total: secs.reduce((a, b) => a + b, 0), form: ARD({ A: 1, B: 2, C: 3, D: 4 }[(m.form || 'A')] || 1), qp: window.__qp ? ARD(window.__qp) : '٤' };
 }
 const cvE = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function cov1HTML(v) {
@@ -129,7 +130,7 @@ function cov1HTML(v) {
   const rh = (100 / (v.secs.length + 5.6)).toFixed(2) + '%';
   const rows = v.secs.map((mk, i) => `<tr style="height:${rh}"><td class="q">${ARD(i + 1)}<small>(${ARD(mk)})</small></td><td></td><td></td><td class="nm">${me}</td><td></td><td></td><td></td></tr>`).join('');
   return `<div class="cv cv1">
-  <div class="c1top"><div class="r">المملكة العربية السعودية<br>وزارة التعليم<br>${cvE(v.dir)}<br>الشؤون التعليمية<br>إدارة الاختبارات والقبول</div><div class="c"><img src="${LOGO}" alt=""></div><div class="l">${cvE(v.school) || 'مدرسة ....................'}<br>العام الدراسي ${v.yr}هـ<br>الفصل الدراسي (${v.term}) الدور (${v.round})</div></div>
+  <div class="c1top"><div class="r">المملكة العربية السعودية<br>وزارة التعليم<br>${cvE(v.dir)}<br>الشؤون التعليمية<br>إدارة الاختبارات والقبول</div><div class="c"><img src="${LOGO}" alt=""></div><div class="l">${cvE(v.school) || 'مدرسة ....................'}<br>${v.alt ? '<b>اختبار بديل</b><br>' : ''}العام الدراسي ${v.yr}هـ<br>الفصل الدراسي (${v.term}) الدور (${v.round})</div></div>
   <div class="c1band"><span class="a">اسم النموذج</span><span class="b">${v.period ? `البيانات الأولية لورقة أسئلة ${v.period === '2' ? 'الفترة الثانية' : 'الفترة الأولى'}` : 'البيانات الأولية لورقة الأسئلة'}</span><span class="a">رقم نموذج</span><span class="n">( ${v.form} )</span></div>
   <table class="c1t"><tr><td class="k">العام الدراسي</td><td>${v.yr}هـ</td></tr><tr><td class="k">الفصل الدراسي</td><td>${v.term}</td></tr><tr><td class="k">الدور</td><td>${v.round}</td></tr><tr><td class="k">الصف / المستوى</td><td><b>${cvE(v.grade)}</b></td></tr><tr><td class="k">المسار</td><td><b>انتظام</b></td></tr><tr><td class="k">المادة</td><td><b>${cvE(v.subj)}</b></td></tr><tr><td class="k">الزمن</td><td><b>${cvE(v.time)}</b></td></tr><tr><td class="k">عدد الأسئلة</td><td><b>${ARD(v.secs.length)}</b></td></tr><tr><td class="k">عدد الأوراق</td><td><b class="cvqp">${v.qp}</b></td></tr></table>
   <table class="c1n"><tr><td class="k">اسم الطالب</td><td></td><td class="k s">رقم الجلوس</td><td class="sv"></td></tr></table>
@@ -146,7 +147,7 @@ function cov2HTML(v) {
   const rows = v.secs.map((mk, i) => `<tr style="height:${rh}"><td class="q">${ord[i] || ARD(i + 1)}<small>(${ARD(mk)} درجة)</small></td><td></td><td></td><td class="nm">${me}</td><td></td></tr>`).join('');
   return `<div class="cv cv2">
   <div class="c2b"><img src="${COV_IMG.bsm}" alt=""></div>
-  <div class="c2box"><div class="r"><img class="kg" src="${COV_IMG.kg}" alt=""><br>وزارة التعليم<br>${cvE(v.dir)}<br><b>${cvE(v.school) || '....................'}</b></div><div class="c"><img src="${LOGO}" alt=""></div><div class="l"><img src="${COV_IMG.v30}" alt=""></div></div>
+  <div class="c2box"><div class="r"><img class="kg" src="${COV_IMG.kg}" alt=""><br>وزارة التعليم<br>${cvE(v.dir)}<br><b>${cvE(v.school) || '....................'}</b>${v.alt ? '<br><b>اختبار بديل</b>' : ''}</div><div class="c"><img src="${LOGO}" alt=""></div><div class="l"><img src="${COV_IMG.v30}" alt=""></div></div>
   <table class="c2n"><tr><td class="k">اسم الطالب</td><td></td></tr></table>
   <table class="c2i"><tr><td class="k">الصف الدراسي</td><td class="k">المادة</td><td class="k">عدد صفحات الأسئلة</td><td class="k">زمن الاختبار</td><td class="k">التاريخ</td></tr><tr><td>${cvE(v.grade)}</td><td>${cvE(v.subj)}</td><td class="cvqp">${v.qp}</td><td>${cvE(v.time)}</td><td>&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;/ ${v.yr}هـ</td></tr></table>
   <div class="c2m"><div class="t">${v.period ? `أسئلة اختبار ${v.period === '2' ? 'الفترة الثانية' : 'الفترة الأولى'} – الفصل الدراسي ${v.term} لعام ${v.yr}هـ` : `أسئلة اختبار الفصل الدراسي ${v.term} (الدور ${v.round}) لعام ${v.yr}هـ`}</div>
@@ -175,24 +176,31 @@ function covFixPages(root, n, pageH) {
   try { const kp = [...root.querySelectorAll('.keypage')].find((e) => e.textContent.trim().length > 0); if (kp && pageH) { const off = kp.getBoundingClientRect().top - root.getBoundingClientRect().top; const qn = Math.round(off / pageH); if (qn >= 1 && qn < n) n = qn; } } catch (e) {}
   window.__qp = Math.max(1, n - 1); root.querySelectorAll('.cvqp').forEach((e) => { e.textContent = ARD(window.__qp); }); }
 // ملف Word: الكليشة صورة تُرسَم مسبقاً (قبل بناء الملف)
-const COV_DX = { k: '', u: '', w: 0, h: 0 };
+const COV_DX = { k: '', u: '', w: 0, h: 0, ua: '', wa: 0, ha: 0 };
 async function coverPrep() {
   if (!coverOn()) return;
-  if (CV.sel === 'up') { const c = coverGet(); COV_DX.u = c.img; COV_DX.w = c.w; COV_DX.h = c.h; COV_DX.k = ''; return; }
-  const g = pvGeom(); const html = coverHTML(); const key = html + g.iw;
+  if (CV.sel === 'up') { const c = coverGet(); COV_DX.u = c.img; COV_DX.w = c.w; COV_DX.h = c.h; COV_DX.k = ''; COV_DX.ua = ''; return; }
+  const g = pvGeom(); const key = coverHTML() + g.iw;
   if (COV_DX.k === key) return;
   if (!window.html2canvas) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
-  const host = document.createElement('div'); host.style.cssText = `position:fixed;left:0;top:0;z-index:-1;background:#fff;width:${g.iw}px`; host.innerHTML = `<div class="msheet">${html}</div>`; document.body.appendChild(host);
-  try {
-    await Promise.race([Promise.all([...host.querySelectorAll('img')].map((im) => (im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; })))), new Promise((r) => setTimeout(r, 3000))]);
-    const cv = await window.html2canvas(host.firstElementChild.firstElementChild, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
-    COV_DX.u = cv.toDataURL('image/jpeg', 0.93); COV_DX.w = cv.width; COV_DX.h = cv.height; COV_DX.k = key;
-  } finally { host.remove(); }
+  const shot = async (alt) => { // كليشة الاختبار الأساسي والبديل (يُكتب عليها «اختبار بديل» تحت اسم المدرسة)
+    COV_ALT = alt; let html; try { html = coverHTML(); } finally { COV_ALT = null; }
+    const host = document.createElement('div'); host.style.cssText = `position:fixed;left:0;top:0;z-index:-1;background:#fff;width:${g.iw}px`; host.innerHTML = `<div class="msheet">${html}</div>`; document.body.appendChild(host);
+    try {
+      await Promise.race([Promise.all([...host.querySelectorAll('img')].map((im) => (im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; })))), new Promise((r) => setTimeout(r, 3000))]);
+      const cv = await window.html2canvas(host.firstElementChild.firstElementChild, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+      return { u: cv.toDataURL('image/jpeg', 0.93), w: cv.width, h: cv.height };
+    } finally { host.remove(); }
+  };
+  const n = await shot(false); COV_DX.u = n.u; COV_DX.w = n.w; COV_DX.h = n.h;
+  const a = await shot(true); COV_DX.ua = a.u; COV_DX.wa = a.w; COV_DX.ha = a.h;
+  COV_DX.k = key;
 }
 function coverDocx(D, k) {
   if (!coverOn() || !COV_DX.u) return;
-  const u8 = b64u8(COV_DX.u); const mw = 640, mh = 930; const r = Math.min(mw / COV_DX.w, mh / COV_DX.h);
-  k.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, spacing: { before: 0, after: 0 }, children: [new D.ImageRun({ data: u8, transformation: { width: Math.round(COV_DX.w * r), height: Math.round(COV_DX.h * r) } }), new D.PageBreak()] }));
+  const alt = !!(COV_DX.ua && CV.sel !== 'up' && typeof EXAM !== 'undefined' && EXAM && isAltM(EXAM.meta)); const U = alt ? COV_DX.ua : COV_DX.u; const W = alt ? COV_DX.wa : COV_DX.w; const H = alt ? COV_DX.ha : COV_DX.h;
+  const u8 = b64u8(U); const mw = 640, mh = 930; const r = Math.min(mw / W, mh / H);
+  k.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, spacing: { before: 0, after: 0 }, children: [new D.ImageRun({ data: u8, transformation: { width: Math.round(W * r), height: Math.round(H * r) } }), new D.PageBreak()] }));
 }
 function covImgToDataUrl(src, maxW) {
   return new Promise((res, rej) => { const im = new Image(); im.onload = () => { const k = Math.min(1, maxW / im.naturalWidth); const cv = document.createElement('canvas'); cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k); const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height); res({ img: cv.toDataURL('image/jpeg', 0.9), w: cv.width, h: cv.height }); }; im.onerror = rej; im.src = src; });

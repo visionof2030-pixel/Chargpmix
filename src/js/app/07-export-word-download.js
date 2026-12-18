@@ -52,7 +52,7 @@ async function bwGray(url) {
     const im = new Image(); im.onload = () => {
       try {
         if (lnOn() && (window.SC_PIC_L || window.SC_PIC_LB) && SC_L_SET().has(url)) return res(url);
-        if (lnOn() && url !== LOGO && !COV_SET().has(url) && !SC_DG_SET().has(url) && !(typeof COV_DX !== 'undefined' && COV_DX && url === COV_DX.u)) return res(laRun(im, { maxW: Math.min(900, im.naturalWidth), detail: 0.4, thick: 1 }).toDataURL('image/png'));
+        if (lnOn() && url !== LOGO && !COV_SET().has(url) && !SC_DG_SET().has(url) && !(typeof COV_DX !== 'undefined' && COV_DX && (url === COV_DX.u || (COV_DX.ua && url === COV_DX.ua)))) return res(laRun(im, { maxW: Math.min(900, im.naturalWidth), detail: 0.4, thick: 1 }).toDataURL('image/png'));
         const w = im.naturalWidth; const h = im.naturalHeight; if (!w || !h) return res(url);
         const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(im, 0, 0);
         const d = cx.getImageData(0, 0, w, h); const a = d.data;
@@ -93,7 +93,7 @@ async function bwS(h) { // يحوّل كل صور data: داخل نص HTML
 async function bwPrep() { // لـ Word: نجهّز نسخ الصور الرمادية مسبقاً ثم يختار b64u8 النسخة الرمادية
   if (!bwOn() || !EXAM) return;
   try {
-    const strs = [JSON.stringify(EXAM)]; try { if (COV_DX && COV_DX.u) strs.push(COV_DX.u); } catch {}
+    const strs = [JSON.stringify(EXAM)]; try { if (COV_DX && COV_DX.u) strs.push(COV_DX.u); if (COV_DX && COV_DX.ua) strs.push(COV_DX.ua); } catch {}
     try { if (isMathF(EXAM)) exportParts().forEach((pt) => strs.push(withForm(pt.f, () => mathBody(pt.ka)))); else strs.push(exportHTML()); } catch {}
     for (const t of strs) { const urls = [...new Set(String(t).match(BW_RE) || [])]; for (const u of urls) await bwGray(u); }
   } catch (e) { console.error(e); }
@@ -496,8 +496,15 @@ async function pgFit(g, N, make) {
 }
 const pgNote = (r, N) => (!N && r && r.auto && r.gz ? (r.gz.z < 1 ? ` — ضُغطت الورقة تلقائياً لتقلّ الصفحات (${Math.round(r.gz.z * 100)}٪)` : ' — ضُغطت المسافات تلقائياً لتقلّ الصفحات') : N && r && !r.ok ? ` — لا يتسع في ${N === 1 ? 'صفحة' : N === 2 ? 'صفحتين' : N + ' صفحات'} حتى بأصغر خط مقروء` : N && r && r.gz && r.gz.z < 1 ? ` — مضغوطة لتتسع (${Math.round(r.gz.z * 100)}٪)` : '');
 // starts: أرقام الصفحات التي يبدأ عندها كل جزء (الأسئلة ثم نموذج الإجابة): الترقيم يبدأ من ١ في كل جزء
-const pgNoTxt = (i, cv, starts) => { let s0 = 0; (starts || [0]).forEach((x) => { if (x <= i) s0 = x; }); if (cv && i === 0) return ''; return pgNumTxt(i - s0 + (cv && s0 === 0 ? 0 : 1)); };
-const pgStartsOf = (root, pageH) => { const st = [0]; const host = root.firstElementChild && root.firstElementChild.children.length > 1 ? root.firstElementChild : root; const b0 = root.getBoundingClientRect().top; [...host.children].forEach((e) => { if (e.classList.contains('keypage') && e.textContent.trim()) { const k = Math.round((e.getBoundingClientRect().top - b0) / pageH); if (k > 0 && !st.includes(k)) st.push(k); } }); return st; };
+// starts = بدايات الأجزاء (ورقة أسئلة كل نموذج وكل نموذج إجابة)؛ starts.cv[k] = الجزء الذي يبدأ بصفحة كليشة (بلا رقم، والترقيم يبدأ بعدها من ١)
+const pgNoTxt = (i, cv, starts) => { let s0 = 0; (starts || [0]).forEach((x) => { if (x <= i) s0 = x; }); const hc = s0 === 0 ? !!cv : !!(starts && starts.cv && starts.cv[s0]); if (hc && i === s0) return ''; return pgNumTxt(i - s0 + (hc ? 0 : 1)); };
+const pgStartsOf = (root, pageH) => {
+  const st = [0]; st.cv = {};
+  let host = root; while (host.children.length === 1 && !host.firstElementChild.classList.contains('keypage')) host = host.firstElementChild; // حاويات التغليف (html2pdf وغيرها)
+  const b0 = root.getBoundingClientRect().top;
+  [...host.children].forEach((e) => { if (e.classList.contains('keypage') && e.textContent.trim()) { const k = Math.round((e.getBoundingClientRect().top - b0) / pageH); if (k > 0 && !st.includes(k)) { st.push(k); const f = e.firstElementChild; if (f && f.classList.contains('covpg')) st.cv[k] = true; } } });
+  return st;
+};
 // صفحات المعاينة: كل صفحة منفصلة بإطارها
 function pgPagesHTML(inner, n, g, gz, extra, starts) {
   const extraCover = coverOn();
