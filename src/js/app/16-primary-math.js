@@ -238,8 +238,12 @@ function gGeoSVG(g) {
     return wrap();
   }
   if (g.type === 'rtri') { // مثلث قائم: الضلعان القائمان أ ، ب والوتر ج (المجهول ؟)
-    W = 210; H = 130; const k = Math.min(140 / g.a, 85 / g.b); const x0 = 40; const y1 = 112; const B = [x0 + g.a * k, y1]; const C = [x0, y1 - g.b * k]; const lab = (key, v) => (g.unk === key ? '؟' : U(v));
-    s += `<polygon points="${x0},${y1} ${B} ${C}" ${F} ${K}/>` + ra(x0, y1 - 11, 11, 1, 1) + gT((x0 + B[0]) / 2, y1 + 15, lab('a', g.a), { fs: 13, b: 1 }) + gT(x0 - 6, (y1 + C[1]) / 2 + 4, lab('b', g.b), { fs: 13, b: 1, a: 'start' }) + gT((B[0] + C[0]) / 2 + 8, (B[1] + C[1]) / 2 - 4, lab('c', g.c), { fs: 13, b: 1, a: 'end' });
+    W = 236; H = 134; const k = Math.min(140 / g.a, 85 / g.b); const x0 = 62; const y1 = 114; const B = [x0 + g.a * k, y1]; const C = [x0, y1 - g.b * k]; const lab = (key, v) => (g.unk === key ? '؟' : U(v));
+    const fsOf = (t) => (t === '؟' ? 17 : 13);
+    // الوتر: يُوضع نصّه خارج المثلث على العمود الموازي للوتر حتى لا يقطعه الخط
+    const dx = B[0] - C[0]; const dy = B[1] - C[1]; const L = Math.hypot(dx, dy); const nx = dy / L; const ny = -dx / L; const tc = lab('c', g.c); const off = 12 + (tc === '؟' ? 4 : 22) * Math.abs(nx);
+    const mx = (B[0] + C[0]) / 2 + nx * off; const my = (B[1] + C[1]) / 2 + ny * off + 5;
+    s += `<polygon points="${x0},${y1} ${B} ${C}" ${F} ${K}/>` + ra(x0, y1 - 11, 11, 1, 1) + gT((x0 + B[0]) / 2, y1 + 17, lab('a', g.a), { fs: fsOf(lab('a', g.a)), b: 1 }) + gT(x0 - 8, (y1 + C[1]) / 2 + 5, lab('b', g.b), { fs: fsOf(lab('b', g.b)), b: 1, a: 'end' }) + gT(mx, my, tc, { fs: fsOf(tc), b: 1 });
     return wrap();
   }
   if (g.type === 'apair') { // زاويتان على مستقيم (متكاملتان) أو عند زاوية قائمة (متتامتان)
