@@ -237,6 +237,9 @@ select.type-select{
         <button class="tab-btn" data-tab="myTab" onclick="switchTab('myTab')">
             <i class="fas fa-user-gear"></i> توليداتي (المالك)
         </button>
+        <button class="tab-btn" data-tab="rptTab" onclick="switchTab('rptTab')">
+            <i class="fas fa-flag"></i> بلاغات الأسئلة <span id="rptBadge" class="badge-typed" style="display:none;margin-inline-start:4px"></span>
+        </button>
         <button class="tab-btn" data-tab="archTab" onclick="switchTab('archTab'); if(!window._archLoaded){ window._archLoaded=true; loadArchive(); }">
             <i class="fas fa-folder-open"></i> مراجعة الاختبارات
         </button>
@@ -410,6 +413,16 @@ select.type-select{
 </div>
 <div class="tab-panel" id="useTab"></div>
 <div class="tab-panel" id="myTab"></div>
+<div class="tab-panel" id="rptTab">
+    <div class="card" style="padding:12px;margin-bottom:12px">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <select id="rptFilter" onchange="loadReports()"><option value="new">الجديدة</option><option value="fixed">تم إصلاحها</option><option value="ignored">المتجاهَلة</option><option value="">الكل</option></select>
+            <button class="btn" onclick="loadReports()">تحديث</button>
+            <span class="muted" id="rptCount"></span>
+        </div>
+    </div>
+    <div id="rptList" style="display:grid;gap:10px"><div class="muted">جارِ التحميل...</div></div>
+</div>
 <div class="tab-panel" id="archTab">
     <div class="stats-row">
         <div class="stat-card"><div class="stat-value" id="arCount">—</div><div class="stat-label">اختبارات محفوظة</div></div>
@@ -544,6 +557,7 @@ function enterPanel(){
     loadMihakFb();
     loadUsage('others','use');
     loadUsage('mine','my');
+    loadReports();
 }
 
 function switchTab(id){
@@ -925,6 +939,35 @@ async function loadUsage(scope, p){
     }catch(e){ document.getElementById(p+'Total').textContent = '—'; document.getElementById(p+'Recent').innerHTML = `<div class="empty-state">${esc(e.message)}</div>`; }
 }
 
+
+// ---------- بلاغات الأسئلة ----------
+async function loadReports(){
+    const box = document.getElementById('rptList'); const st = document.getElementById('rptFilter').value;
+    try{
+        const r = await rpc('admin_list_question_reports', { p_status: st || null, p_limit: 300 }) || {};
+        const b = document.getElementById('rptBadge'); b.textContent = r.new || ''; b.style.display = r.new ? 'inline-block' : 'none';
+        const rows = r.rows || []; document.getElementById('rptCount').textContent = rows.length ? rows.length + ' بلاغ' : '';
+        const lbl = { new:'جديد', fixed:'تم الإصلاح', ignored:'متجاهَل' };
+        box.innerHTML = rows.length ? rows.map(x=>`<div class="card" style="padding:12px;margin:0">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
+                <b style="color:#a8291f">${esc(x.reason)}</b>
+                <span class="muted">${esc(USE_SUBJ[x.subject]||x.subject||'')} · ${esc(gradeName(x.subject,x.grade))}${x.term?' · ف'+esc(x.term):''}${x.section?' · '+esc(x.section):''}</span>
+                <span class="badge-typed" style="margin-inline-start:auto">${lbl[x.status]||x.status}</span>
+            </div>
+            <div style="background:#faf9f5;border:1px dashed #cfc8b3;border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.8;white-space:pre-wrap;word-break:break-word">${esc(x.q_text)}</div>
+            ${x.note?`<div style="margin-top:6px;font-size:13px"><b>ملاحظة المعلم:</b> ${esc(x.note)}</div>`:''}
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">
+                <span class="muted" style="font-size:12px">${fmtDate(x.created_at)}${x.app_version?' · إصدار '+esc(x.app_version):''}</span>
+                <span style="margin-inline-start:auto;display:flex;gap:6px;flex-wrap:wrap">
+                    ${x.status!=='fixed'?`<button class="btn btn-primary btn-sm" onclick="setReport('${x.id}','fixed')">تم الإصلاح</button>`:`<button class="btn btn-outline btn-sm" onclick="setReport('${x.id}','new')">إعادة فتح</button>`}
+                    ${x.status!=='ignored'?`<button class="btn btn-outline btn-sm" onclick="setReport('${x.id}','ignored')">تجاهل</button>`:''}
+                    <button class="btn btn-danger btn-sm" onclick="delReport('${x.id}')">حذف</button>
+                </span>
+            </div></div>`).join('') : '<div class="card"><div class="empty-state">لا بلاغات في هذا القسم.</div></div>';
+    }catch(e){ box.innerHTML = `<div class="empty-state">${esc(e.message)}</div>`; }
+}
+async function setReport(id, st){ try{ await rpc('admin_set_question_report', { p_id:id, p_status:st }); loadReports(); }catch(e){ showToast(e.message,'err'); } }
+async function delReport(id){ if(!confirm('حذف هذا البلاغ نهائيًا؟')) return; try{ await rpc('admin_delete_question_report', { p_id:id }); loadReports(); }catch(e){ showToast(e.message,'err'); } }
 
 // ---------- مراجعة الاختبارات (الأرشيف) ----------
 const REVIEW_URL = 'exam-test.html'; // صفحة الأداة التي تفتح وضع المراجعة (?review=<id>)

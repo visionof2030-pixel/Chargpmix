@@ -1275,6 +1275,13 @@ table.mgo{width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0 5p
 .mgbox{border-radius:12px}.mgtf{display:flex;justify-content:space-between;gap:12px}.mgtf .br{white-space:nowrap;margin-right:30px}
 table.mgm{margin:4px 0;width:100%}table.mgm td{border:1px solid #888;padding:1px 6px}table.mgm td.mh{font-weight:700;text-align:center;background:#e8eef6}
 .mgend{text-align:center;margin:14px 0 4px}.mgend span{display:inline-block;border:1px solid #000;border-radius:3px;padding:3px 14px;box-shadow:2px 2px 0 #999}
+
+/* زر «أبلغ عن خطأ» (محرر الأسئلة فقط، لا يدخل الطباعة ولا التصدير) */
+.rpbar{display:flex;margin-top:8px;padding-top:6px;border-top:1px dashed var(--line2)}
+.rpbtn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12.5px;font-weight:700;border:1px solid #d6cdb4;background:#faf6ea;color:#7a5c1e;border-radius:999px;padding:6px 14px;cursor:pointer}
+.rpbtn:hover{filter:brightness(.97)}
+.rppv{max-height:84px;overflow:auto;background:var(--card2);border:1px dashed var(--line2);border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:10px;white-space:pre-wrap;word-break:break-word}
+#rpReasons button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 </style>
 <style id="exam-new-css">/* exam-New — تصميم «طوبة فوق طوبة» (تجريبي): مبني على لبنات شعار محك */
 :root{--g:#3f6150;--gd:#2b4639;--gold:#c9a45c;--tint:#e8eee9;--bg:#fff;--card:#fff;--ink:#1d2b24;--line:#dfe5e1;--line2:#b6c4bc;--acc:#3f6150;--acc-h:#2b4639;--accs:#e8eee9}
@@ -1385,7 +1392,7 @@ html,body{background:#fff}
       <p class="th">شكرًا لثقتكم وصبركم وتفهّمكم.</p>
       <button type="button" id="maintRetry">إعادة المحاولة</button>
     </section></main>
-    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.39</span></footer>
+    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.40</span></footer>
   </div>
   <div id="gate" class="card gate">جارٍ التحقق من تسجيل الدخول…</div>
   <div id="auth" class="card auth" hidden>
@@ -1745,8 +1752,21 @@ html,body{background:#fff}
   </div>
   <div id="fbDone" hidden style="text-align:center;padding:26px 8px"><i class="fas fa-circle-check" style="font-size:40px;color:var(--acc)"></i><h3 style="margin:10px 0 4px">شكراً لك</h3><p class="muted" style="margin:0 0 16px">وصلنا تقييمك وسنأخذه بالاعتبار في التطوير.</p><button class="btn" type="button" id="fbDoneClose">إغلاق</button></div>
 </div></div>
+<div class="fbm" id="rpModal" hidden role="dialog" aria-modal="true" aria-labelledby="rpT"><div class="fbc">
+  <div id="rpForm">
+    <div class="fbh"><b id="rpT">أبلغ عن خطأ في هذا السؤال</b><button type="button" id="rpClose" aria-label="إغلاق">×</button></div>
+    <p class="muted" style="margin:0 0 8px;font-size:13px">يُرسل السؤال تلقائياً مع المادة والصف، ولا تحتاج لكتابة شيء.</p>
+    <div class="rppv" id="rpPv"></div>
+    <div class="fbch" id="rpReasons"><button type="button" data-v="الإجابة الصحيحة خاطئة">الإجابة الصحيحة خاطئة</button><button type="button" data-v="أكثر من إجابة صحيحة">أكثر من إجابة صحيحة</button><button type="button" data-v="خطأ علمي في السؤال">خطأ علمي في السؤال</button><button type="button" data-v="رمز أو شكل غير صحيح">رمز أو شكل غير صحيح</button><button type="button" data-v="خارج المنهج">خارج المنهج</button><button type="button" data-v="صياغة ضعيفة">صياغة ضعيفة</button><button type="button" data-v="أخرى">أخرى</button></div>
+    <div class="fbq" style="margin-top:10px"><textarea id="rpNote" rows="2" maxlength="1500" placeholder="ملاحظة إضافية (اختياري)"></textarea></div>
+    <div class="fbmsg" id="rpMsg"></div>
+    <button class="btn" type="button" id="rpSend" style="width:100%"><i class="fas fa-paper-plane"></i> إرسال البلاغ</button>
+    <p class="muted" style="margin:8px 0 0;font-size:12px">البلاغ مجهول: لا نرسل اسمك ولا بريدك.</p>
+  </div>
+  <div id="rpDone" hidden style="text-align:center;padding:26px 8px"><i class="fas fa-circle-check" style="font-size:40px;color:var(--acc)"></i><h3 style="margin:10px 0 4px">شكراً لك</h3><p class="muted" style="margin:0 0 16px">وصل البلاغ وسنراجعه.</p><button class="btn" type="button" id="rpDoneClose">إغلاق</button></div>
+</div></div>
 <div class="toast" id="toast"></div>
-<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.39</span></div>
+<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.40</span></div>
 
 <!-- الصفحة تظهر أولاً؛ مكتبة Supabase تُحمَّل دون حجب العرض ثم يُشغَّل كود التطبيق -->
 <script type="text/plain" class="app-src">
@@ -10491,6 +10511,54 @@ async function archReviewBoot() {
   } catch (e) { console.error(e); say('وضع المراجعة: حدث خطأ.'); }
 }
 archReviewBoot();
+/* ===== بلاغات الأسئلة: زر «أبلغ عن خطأ في هذا السؤال» في محرر الأسئلة (مجهول) ===== */
+(function reportQuestion() {
+  const SKIP = '.rpbar, button, .iconbtn, .tg, .tag';
+  let CUR = null;
+  function qText(card) {
+    const c = card.cloneNode(true); c.querySelectorAll(SKIP).forEach((x) => x.remove());
+    c.querySelectorAll('input,textarea,select').forEach((el) => { const v = el.tagName === 'SELECT' ? (el.selectedOptions[0] || {}).textContent : el.value; el.replaceWith(document.createTextNode(' ' + (v || '') + ' ')); });
+    return (c.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 3800);
+  }
+  function addBars() {
+    document.querySelectorAll('#edBody .it[data-sec]:not([data-rp])').forEach((card) => {
+      card.dataset.rp = '1';
+      const b = document.createElement('div'); b.className = 'rpbar';
+      b.innerHTML = '<button type="button" class="rpbtn" data-rp-open="1"><i class="fas fa-flag"></i> أبلغ عن خطأ في هذا السؤال</button>';
+      card.appendChild(b);
+    });
+  }
+  let q = false;
+  new MutationObserver(() => { if (q) return; q = true; requestAnimationFrame(() => { q = false; try { addBars(); } catch {} }); }).observe(document.body, { childList: true, subtree: true });
+  function ctx(card) {
+    const m = (typeof EXAM !== 'undefined' && EXAM && EXAM.meta) || {}; const sj = m.subject || 'en';
+    const grade = sj === 'math' ? m.mgrade : sj === 'ar' ? m.agrade : sj === 'sc' ? m.sgrade : m.grade;
+    const sec = card.dataset.sec; const i = +card.dataset.i; let js = null;
+    try { const arr = typeof EXAM !== 'undefined' && EXAM && EXAM[sec]; const it = Array.isArray(arr) ? arr[i] : null; if (it) js = JSON.parse(JSON.stringify(it, (k, v) => (typeof v === 'string' && v.length > 600 && /^data:/.test(v) ? undefined : v))); } catch {}
+    return { subject: sj, grade: grade || '', term: String(m.term || ''), section: String(sec || ''), form: typeof fLetter === 'function' && EXAM ? fLetter(EXAM) : '', json: js };
+  }
+  function openRp(card) {
+    CUR = { card, text: qText(card), c: ctx(card), reason: '' };
+    $('rpPv').textContent = CUR.text; $('rpNote').value = ''; $('rpMsg').textContent = ''; $('rpSend').disabled = false;
+    document.querySelectorAll('#rpReasons button').forEach((b) => b.classList.remove('on'));
+    $('rpForm').hidden = false; $('rpDone').hidden = true; $('rpModal').hidden = false;
+  }
+  document.addEventListener('click', (e) => {
+    const o = e.target.closest('[data-rp-open]'); if (o) { const card = o.closest('.it[data-sec]'); if (card) openRp(card); return; }
+    const r = e.target.closest('#rpReasons button'); if (r) { CUR && (CUR.reason = r.dataset.v); document.querySelectorAll('#rpReasons button').forEach((b) => b.classList.toggle('on', b === r)); return; }
+    if (e.target === $('rpModal') || e.target.closest('#rpClose') || e.target.closest('#rpDoneClose')) $('rpModal').hidden = true;
+  });
+  $('rpSend').onclick = async () => {
+    if (!CUR) return; if (!CUR.reason) { $('rpMsg').textContent = 'اختر سبب البلاغ أولاً.'; return; }
+    $('rpSend').disabled = true; $('rpMsg').textContent = '';
+    try {
+      const { error } = await sb.rpc('report_question', { p_reason: CUR.reason, p_note: $('rpNote').value.trim() || null, p_subject: CUR.c.subject, p_grade: CUR.c.grade, p_term: CUR.c.term, p_section: CUR.c.section, p_form: CUR.c.form, p_q_text: CUR.text, p_q_json: CUR.c.json, p_app_version: ((document.querySelector('footer span') || {}).textContent || '').replace(/[^\d.]/g, '').slice(0, 20) });
+      if (error) throw error;
+      $('rpForm').hidden = true; $('rpDone').hidden = false;
+    } catch (e) { $('rpSend').disabled = false; $('rpMsg').textContent = /rate limit/.test(String(e && e.message)) ? 'أرسلت بلاغات كثيرة خلال الساعة الأخيرة، حاول لاحقاً.' : 'تعذّر إرسال البلاغ، حاول مرة أخرى.'; }
+  };
+})();
+
 </script>
 <script type="text/plain" class="app-src" id="exam-new-js">/* exam-New: تحسينات واجهة فقط — لا تغيّر منطق التطبيق */
 (function(){

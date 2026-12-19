@@ -396,6 +396,19 @@
   </div>
   <div id="fbDone" hidden style="text-align:center;padding:26px 8px"><i class="fas fa-circle-check" style="font-size:40px;color:var(--acc)"></i><h3 style="margin:10px 0 4px">شكراً لك</h3><p class="muted" style="margin:0 0 16px">وصلنا تقييمك وسنأخذه بالاعتبار في التطوير.</p><button class="btn" type="button" id="fbDoneClose">إغلاق</button></div>
 </div></div>
+<div class="fbm" id="rpModal" hidden role="dialog" aria-modal="true" aria-labelledby="rpT"><div class="fbc">
+  <div id="rpForm">
+    <div class="fbh"><b id="rpT">أبلغ عن خطأ في هذا السؤال</b><button type="button" id="rpClose" aria-label="إغلاق">×</button></div>
+    <p class="muted" style="margin:0 0 8px;font-size:13px">يُرسل السؤال تلقائياً مع المادة والصف، ولا تحتاج لكتابة شيء.</p>
+    <div class="rppv" id="rpPv"></div>
+    <div class="fbch" id="rpReasons"><button type="button" data-v="الإجابة الصحيحة خاطئة">الإجابة الصحيحة خاطئة</button><button type="button" data-v="أكثر من إجابة صحيحة">أكثر من إجابة صحيحة</button><button type="button" data-v="خطأ علمي في السؤال">خطأ علمي في السؤال</button><button type="button" data-v="رمز أو شكل غير صحيح">رمز أو شكل غير صحيح</button><button type="button" data-v="خارج المنهج">خارج المنهج</button><button type="button" data-v="صياغة ضعيفة">صياغة ضعيفة</button><button type="button" data-v="أخرى">أخرى</button></div>
+    <div class="fbq" style="margin-top:10px"><textarea id="rpNote" rows="2" maxlength="1500" placeholder="ملاحظة إضافية (اختياري)"></textarea></div>
+    <div class="fbmsg" id="rpMsg"></div>
+    <button class="btn" type="button" id="rpSend" style="width:100%"><i class="fas fa-paper-plane"></i> إرسال البلاغ</button>
+    <p class="muted" style="margin:8px 0 0;font-size:12px">البلاغ مجهول: لا نرسل اسمك ولا بريدك.</p>
+  </div>
+  <div id="rpDone" hidden style="text-align:center;padding:26px 8px"><i class="fas fa-circle-check" style="font-size:40px;color:var(--acc)"></i><h3 style="margin:10px 0 4px">شكراً لك</h3><p class="muted" style="margin:0 0 16px">وصل البلاغ وسنراجعه.</p><button class="btn" type="button" id="rpDoneClose">إغلاق</button></div>
+</div></div>
 <div class="toast" id="toast"></div>
 <div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم {{UPDATE_NO}}</span></div>
 
