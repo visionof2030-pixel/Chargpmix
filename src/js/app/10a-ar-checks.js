@@ -145,8 +145,37 @@ function arChkQuoted(it) {
   return sent.includes(t[0]) ? '' : 'الكلمة «' + m[2].trim() + '» المسؤول عنها ليست بنصّها في الجملة المقتبسة؛ اكتبها كما وردت في الجملة';
 }
 
+// 11) «صوّب/صحّح الخطأ»: المفتاح لا يساوي الجملة المقتبسة نفسها، والخيارات تصوّب تلك الجملة لا شيئًا آخر
+const arAskFix = (it) => /صوب|صحح|تصويب/.test(arTash(it.stem || it.ins || ''));
+function arQuotedSent(txt) {
+  const all = []; const re = /«([^»]+)»|\(([^)]+)\)/g; let m;
+  while ((m = re.exec(String(txt || '')))) { const q = m[1] || m[2]; if (arTok(q).length >= 3) all.push(q); }
+  return all.length ? all[0] : '';
+}
+function arChkFix(it) {
+  if (it.kind === 'do') {
+    if (!/صوب|صحح|تصويب/.test(arTash(it.ins || ''))) return '';
+    const a = String(it.answer || '').trim(); const t = String(it.s || '').trim();
+    return a && t && a.replace(/[.\s]+$/g, '') === t.replace(/[.\s]+$/g, '') ? 'إجابة التصويب هي الجملة نفسها بلا أي تغيير' : '';
+  }
+  if (it.kind !== 'mcq' || !arAskFix(it)) return '';
+  const S = arQuotedSent(it.stem); if (!S || /_{2,}|ـ|\.{3}|…/.test(S)) return '';
+  const norm = (x) => String(x).replace(/[.؟?!،\s]+$/g, '').replace(/\s+/g, ' ').trim(); const sN = norm(S);
+  const key = norm(it.options[it.ans] || '');
+  if (key === sN) return 'المفتاح هو الجملة المقتبسة نفسها بلا تصويب؛ اجعل المفتاح هو الجملة بعد إصلاح الخطأ';
+  const toks = arTok(S).map(arLoose);
+  const overlap = (o) => { const ot = arTok(o).map(arLoose); return toks.filter((w) => ot.includes(w)).length / toks.length; };
+  if (it.options.some((o) => /تصحيح|تصويب|لا يوجد|لتصبح|تصبح/.test(arTash(o)))) return '';
+  const avgT = it.options.reduce((a, o) => a + arTok(o).length, 0) / it.options.length;
+  if (Math.max(...it.options.map(overlap)) < (avgT >= 4 ? 0.6 : 0.01)) return 'الخيارات لا تصوّب الجملة المقتبسة (ليست صيغًا منها)؛ اجعل كل خيار الجملة نفسها بتصويب مختلف';
+  const same = it.options.filter((o) => norm(o) === sN).length; if (same >= 2) return 'أكثر من خيار يطابق الجملة المقتبسة';
+  return '';
+}
+
 function arDetCheck(it, passage) {
-  if (!it || it.kind !== 'mcq' || !Array.isArray(it.options)) return '';
-  for (const f of [arChkGround, arChkFrag, arChkHamza, arChkNomNeg, arChkQuoted, arChkSpell, arChk5n, arChkNeg, arChkJazm, arChkZarf, arChkFa3il, arChkDup]) { try { const w = f(it, passage); if (w) return w; } catch (e) { /* لا يُعطِّل التوليد */ } }
+  if (!it) return '';
+  if (it.kind === 'do') { try { return arChkFix(it); } catch (e) { return ''; } }
+  if (it.kind !== 'mcq' || !Array.isArray(it.options)) return '';
+  for (const f of [arChkGround, arChkFix, arChkFrag, arChkHamza, arChkNomNeg, arChkQuoted, arChkSpell, arChk5n, arChkNeg, arChkJazm, arChkZarf, arChkFa3il, arChkDup]) { try { const w = f(it, passage); if (w) return w; } catch (e) { /* لا يُعطِّل التوليد */ } }
   return '';
 }
