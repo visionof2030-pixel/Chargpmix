@@ -1392,7 +1392,7 @@ html,body{background:#fff}
       <p class="th">شكرًا لثقتكم وصبركم وتفهّمكم.</p>
       <button type="button" id="maintRetry">إعادة المحاولة</button>
     </section></main>
-    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.62</span></footer>
+    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.63</span></footer>
   </div>
   <div id="gate" class="card gate">جارٍ التحقق من تسجيل الدخول…</div>
   <div id="auth" class="card auth" hidden>
@@ -1766,7 +1766,7 @@ html,body{background:#fff}
   <div id="rpDone" hidden style="text-align:center;padding:26px 8px"><i class="fas fa-circle-check" style="font-size:40px;color:var(--acc)"></i><h3 style="margin:10px 0 4px">شكراً لك</h3><p class="muted" style="margin:0 0 16px">وصل البلاغ وسنراجعه.</p><button class="btn" type="button" id="rpDoneClose">إغلاق</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
-<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.62</span></div>
+<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.63</span></div>
 
 <!-- الصفحة تظهر أولاً؛ مكتبة Supabase تُحمَّل دون حجب العرض ثم يُشغَّل كود التطبيق -->
 <script type="text/plain" class="app-src">
@@ -7544,7 +7544,55 @@ function arChkBias(it) {
   return k >= 28 && k > 1.8 * Math.max(...others) ? 'المفتاح أطول من بقية الخيارات بكثير (يكشف الإجابة)' : '';
 }
 
-const AR_EXTRA = [arChkHamzaVocab, arChkFit, arChkTash, arChkBias];
+// ---------- ١٠) فاحص قواعد رسم الهمزة (للكلمات المشكَّلة) ----------
+// يحسب الرسم الصحيح لكل همزة من حركتها وحركة ما قبلها: كسرة > ضمة > فتحة > سكون، مع أحكام الألف/الواو/الياء الساكنة.
+function arHmzParse(w) {
+  const L = []; for (const ch of String(w)) { const c = ch.charCodeAt(0); if (c === 0x640) continue; if ((c >= 0x64B && c <= 0x652) || c === 0x670) { if (L.length) L[L.length - 1].m.push(ch); } else if (c >= 0x621 && c <= 0x64A) L.push({ c: ch, m: [] }); }
+  return L;
+}
+const arHVow = (m) => (m.some((x) => '\u064E\u064B'.includes(x)) ? 'a' : m.some((x) => '\u064F\u064C'.includes(x)) ? 'u' : m.some((x) => '\u0650\u064D'.includes(x)) ? 'i' : m.includes('\u0652') ? 's' : '');
+const arHRank = { i: 3, u: 2, a: 1 };
+// يعيد قائمة {w, exp, got} لكل همزة قابلة للحكم عليها (غير القابلة تُهمَل)
+function arHmzVerify(word) {
+  const L = arHmzParse(word); const out = [];
+  for (let i = 1; i < L.length; i++) {
+    const h = L[i]; if (!'أئؤء'.includes(h.c)) continue;
+    let hv = arHVow(h.m); let last = i === L.length - 1;
+    const nx = L[i + 1]; if (i === L.length - 2 && nx.c === 'ا' && (h.m.includes('\u064B') || nx.m.includes('\u064B'))) { last = true; hv = 'a'; } // ‎ءً + ألف التنوين
+    if (!last && i + 1 < L.length && !hv) continue; // همزة وسطية بلا حركة معلومة
+    const pr = L[i - 1]; const pv = arHVow(pr.m); let prev;
+    if (pr.c === 'ا') prev = 'long'; else if ((pr.c === 'و' || pr.c === 'ي') && !pr.m.includes('\u0651') && (pv === 's' || pv === '')) prev = pr.c === 'ي' ? 'yaS' : 'waS'; else if (pv === 's') prev = 'sukun'; else if (pv) prev = pv; else continue;
+    let exp = '';
+    if (last) { exp = prev === 'long' || prev === 'waS' || prev === 'yaS' || prev === 'sukun' ? 'ء' : prev === 'i' ? 'ئ' : prev === 'u' ? 'ؤ' : 'أ'; }
+    else if (hv === 's') { if (prev === 'i') exp = 'ئ'; else if (prev === 'u') exp = 'ؤ'; else if (prev === 'a') exp = 'أ'; else continue; }
+    else if (prev === 'yaS') exp = 'ئ';
+    else if (prev === 'long') exp = hv === 'a' ? 'ء' : hv === 'u' ? 'ؤ' : 'ئ';
+    else if (prev === 'waS') exp = hv === 'i' ? 'ئ' : 'ء';
+    else if (prev === 'sukun') exp = hv === 'a' ? 'أ' : hv === 'u' ? 'ؤ' : 'ئ';
+    else { const r = Math.max(arHRank[prev] || 0, arHRank[hv] || 0); exp = r === 3 ? 'ئ' : r === 2 ? 'ؤ' : 'أ'; }
+    out.push({ w: arTash(word), exp, got: h.c === 'إ' ? 'أ' : h.c });
+  }
+  return out;
+}
+function arHmzOpt(text) { let ok = 0; const bad = []; String(text || '').split(/[\s،,؛.؟!:«»()\[\]\-–—\/]+/).filter(Boolean).forEach((w) => { arHmzVerify(w).forEach((r) => { if (r.exp === r.got) ok++; else bad.push(r.w); }); }); return { ok, bad }; }
+function arChkHmzRule(it) {
+  if (it.kind !== 'mcq' || !Array.isArray(it.options) || it.options.length < 3) return '';
+  const st = arTash(it.stem || ''); if (!/الهمز|همزة/.test(st + ' ' + arTash(it.lesson || ''))) return '';
+  if (!/كتب|رسم|إملائ|خطأ|خاطئ|صحيح|سليم/.test(st) || /ضبط|تشكيل|إعراب|لماذا|سبب|قاعدة|صوب|صويب|صحح|مرادف|معنى|ضد/.test(st)) return '';
+  const wrongAsk = /خاطئ|خطأ|غير صحيح|غير سليم/.test(st); const seat = /على\s*(ياء|واو|ألف|السطر)|نبرة|مفردة/.test(st);
+  const R = it.options.map((o) => arHmzOpt(o)); const K = R[it.ans]; if (!K) return '';
+  if (wrongAsk) {
+    if (!K.bad.length && K.ok) return 'لا خطأ في رسم الهمزة في الجواب «' + arTash(it.options[it.ans]) + '» وفق القاعدة (كل همزاته صحيحة)';
+    const hasH = /[أإئؤء]/.test(arTash(it.options[it.ans])); const othersOk = R.filter((r, i) => i !== it.ans && r.ok && !r.bad.length).length;
+    if (!K.ok && !K.bad.length && hasH && othersOk >= 2) return 'الجواب «' + arTash(it.options[it.ans]) + '» غير مضبوط بالشكل فلا يتبيّن فيه خطأ الهمزة، بينما بقية الخيارات صحيحة؛ اجعل الخطأ ظاهراً في كلمة مشكّلة';
+    const other = R.filter((r, i) => i !== it.ans && r.bad.length); if (other.length && K.bad.length) return 'أكثر من خيار فيه خطأ همزة (' + K.bad[0] + ' و' + other[0].bad[0] + ')';
+    return '';
+  }
+  if (K.bad.length) return 'الجواب «' + arTash(it.options[it.ans]) + '» فيه همزة مرسومة خطأً (' + K.bad[0] + ')، والمطلوب كتابة صحيحة';
+  return '';
+}
+
+const AR_EXTRA = [arChkHamzaVocab, arChkFit, arChkTash, arChkBias, arChkHmzRule];
 
 // ---------- ١٠) عدم تكرار الكلمة/المفهوم نفسه في الاختبار ----------
 function arExamDup(list) {
