@@ -89,6 +89,7 @@ function arHmzVerify(word) {
   const L = arHmzParse(word); const out = [];
   for (let i = 1; i < L.length; i++) {
     const h = L[i]; if (!'أئؤء'.includes(h.c)) continue;
+    if ('أإ'.includes(h.c)) { const pre = L.slice(0, i).map((x) => x.c).join(''); if (/^(?:[وفبك]?ال|[وف]?لل|[وفبكلس])$/.test(pre)) continue; } // همزة أول الكلمة بعد «ال» أو حرف زائد: همزة قطع ابتدائية
     let hv = arHVow(h.m); let last = i === L.length - 1;
     const nx = L[i + 1]; if (i === L.length - 2 && nx.c === 'ا' && (h.m.includes('\u064B') || nx.m.includes('\u064B'))) { last = true; hv = 'a'; } // ‎ءً + ألف التنوين
     if (!last && i + 1 < L.length && !hv) continue; // همزة وسطية بلا حركة معلومة
