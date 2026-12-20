@@ -363,7 +363,15 @@ async function arReview(ex, p) {
   const passTxt = passage[0] ? [passage[0].title, ...(passage[0].paras || [])].join('\n') : '';
   // فاحص لغتي الآلي: قواعد قطعية تُضاف إلى ما رفضه المراجِعون، فتُعاد الفقرة المعيبة بتلميح السبب
   const detAdd = (pairs, base) => { const have = new Set(base.map(([x]) => x)); pairs.forEach((x) => { const it = x[0].items[x[1]]; const w = arDetCheck(it, x[2] ? passTxt : ''); if (w && !have.has(x)) { it.why = w; base.push([x, { ok: false, why: w }]); have.add(x); } else if (w && have.has(x)) { it.why = it.why || w; } }); return base; };
-  let bad = detAdd(list, apply(await check2(list)));
+  // طبقة ما بعد المراجعة: الفاحص الآلي ثم حلّال مستقل أعمى بتصويت (لا يُقبل السؤال إن خالف الحلّالان مفتاحه)
+  const post = async (pairs) => {
+    const r = detAdd(pairs, apply(await check2(pairs))); const inBad = new Set(r.map(([x]) => x));
+    let sf = []; try { sf = await arSolveFail(pairs.filter((x) => !inBad.has(x)), passTxt, p); } catch (e) { /* يستمر بلا حلّال */ }
+    sf.forEach(([x, why]) => { x[0].items[x[1]].why = why; r.push([x, { ok: false, why }]); }); return r;
+  };
+  if (passage[0] && !passage[0].book) { const sus = arPassageSuspects(passTxt); if (sus.length) toast('تنبيه: كلمات مشتبه بإملائها في نص القراءة: ' + sus.join('، '), 12000); }
+  let bad = await post(list);
+  arExamDup(list).forEach(([x, k]) => { if (!bad.some(([y]) => y === x)) { const it = x[0].items[x[1]]; it.why = 'تكرار الكلمة «' + k.split('|')[0] + '» في سؤال آخر من الاختبار'; bad.push([x, { ok: false, why: it.why }]); } });
   for (let round = 0; round < 3 && bad.length; round++) {
     const regen = bad.filter(([[pt]]) => pt.kind !== 'read');
     const rbad = bad.filter(([[pt]]) => pt.kind === 'read');
@@ -379,9 +387,11 @@ async function arReview(ex, p) {
         regen.forEach(([[pt, j]], k) => { const n = arNorm((r.items || [])[k], pt.items[j]); if (!n.warn) pt.items[j] = n; });
       } catch { break; }
     }
-    const rx = bad.map(([x]) => x); bad = detAdd(rx, apply(await check2(rx)));
+    const rx = bad.map(([x]) => x); bad = await post(rx);
     if (!regen.length && !rbad.length) break;
   }
+  // توليد برمجي احتياطي (صحيح بالبناء) للأنواع الشكلية التي بقيت معيبة، فيبقى الاختبار بكامل عناصره
+  bad = bad.filter(([[pt, j]]) => { const g = pt.kind === 'read' ? null : arFallback(pt.items[j]); if (g && !arDetCheck(g, '')) { pt.items[j] = g; return false; } return true; });
   bad.forEach(([[pt, j]]) => { const it = pt.items[j]; it.warn = true; it.why = 'راجِع هذه الفقرة: ' + (it.why || 'لم تجتز المراجعة الثانية'); });
 }
 const arText = (it) => it.stem || it.s || it.q || it.text || it.word || '';

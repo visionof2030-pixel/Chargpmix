@@ -218,8 +218,8 @@ function arChkWrongAsk(it) {
 
 function arDetCheck(it, passage) {
   if (!it) return '';
-  if (it.kind === 'do') { try { return arChkFix(it); } catch (e) { return ''; } }
+  if (it.kind === 'do') { for (const f of [arChkFix, (typeof arChkDo === 'function' ? arChkDo : () => '')]) { try { const w = f(it); if (w) return w; } catch (e) { /* لا شيء */ } } return ''; }
   if (it.kind !== 'mcq' || !Array.isArray(it.options)) return '';
-  for (const f of [arChkGround, arChkWrongAsk, arChkFix, arChkSeat, arChkHamzaPos, arChkFrag, arChkHamza, arChkNomNeg, arChkQuoted, arChkSpell, arChk5n, arChkNeg, arChkJazm, arChkZarf, arChkFa3il, arChkDup]) { try { const w = f(it, passage); if (w) return w; } catch (e) { /* لا يُعطِّل التوليد */ } }
+  for (const f of [arChkGround, arChkWrongAsk, arChkFix, arChkSeat, arChkHamzaPos, arChkFrag, arChkHamza, arChkNomNeg, arChkQuoted, arChkSpell, arChk5n, arChkNeg, arChkJazm, arChkZarf, arChkFa3il, arChkDup, ...(typeof AR_EXTRA === 'undefined' ? [] : AR_EXTRA)]) { try { const w = f(it, passage); if (w) return w; } catch (e) { /* لا يُعطِّل التوليد */ } }
   return '';
 }

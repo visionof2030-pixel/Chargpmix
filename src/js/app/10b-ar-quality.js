@@ -1,0 +1,183 @@
+// ===== جودة لغتي (٢): قواعد إضافية، حلّال مستقل، توليد برمجي احتياطي، فحص النص =====
+
+// ---------- مفردات الكتب (للإملاء وفحص النص) ----------
+let AR_VOC = null;
+function arVocab() {
+  if (AR_VOC) return AR_VOC; const s = new Set(); const add = (t) => arTok(t).forEach((w) => s.add(w));
+  try { Object.values(AR_BOOK).forEach((a) => a.forEach((l) => { add(l.n); (l.t || []).forEach(add); (l.dict || []).forEach(add); })); } catch (e) { /* لا بيانات */ }
+  Object.values(AR_HAMZA).forEach((w) => s.add(w)); AR_VOC = s; return s;
+}
+const AR_HSEAT = ['أ', 'إ', 'ؤ', 'ئ', 'ء'];
+function arHVariants(w) {
+  const out = new Set(); [...w].forEach((c, i) => { if (AR_HSEAT.includes(c)) AR_HSEAT.forEach((d) => { if (d !== c) out.add(w.slice(0, i) + d + w.slice(i + 1)); }); });
+  return out;
+}
+const arBases = (w) => { const b = new Set([w]); [w.replace(/^(وال|فال|بال|كال|لل|ال|و|ف|ب|ل|ك)(?=.{3,})/, ''), w.replace(/(ها|هم|هما|كم|نا|ه|ك)$/, ''), w.replace(/^(وال|فال|بال|كال|لل|ال|و|ف|ب|ل|ك)(?=.{3,})/, '').replace(/(ها|هم|هما|كم|نا|ه|ك)$/, '')].forEach((x) => { if (x.length >= 3) b.add(x); }); return [...b]; };
+// كلمة ليست في المفردات لكن صورة منها بمقعد همزة آخر موجودة فيها: خطأ إملائي مرجَّح
+function arHamzaMisspelt(w) {
+  if (!/[أإؤئء]/.test(w)) return false; const V = arVocab(); const bs = arBases(w);
+  if (bs.some((b) => V.has(b))) return false;
+  return bs.some((b) => [...arHVariants(b)].some((v) => V.has(v)));
+}
+function arChkHamzaVocab(it) {
+  if (it.kind !== 'mcq' || it.comp !== 'spell' || arStemHas(it, /خاطئ|خطأ|غير صحيح|غير سليم|صوب|صحح/)) return '';
+  const bad = arTok(it.options[it.ans] || '').filter(arHamzaMisspelt);
+  return bad.length ? 'المفتاح فيه كلمة «' + bad[0] + '» بمقعد همزة يخالف صورتها المعروفة في كتب لغتي' : '';
+}
+
+// ---------- ٤) اتساق التعليمة والإجابة في «أجب حسب المطلوب» ----------
+const AR_IRAB = /مرفوع|منصوب|مجرور|مجزوم|مبتدأ|خبر|فاعل|مفعول|نائب|نعت|مضاف|توكيد|بدل|معطوف|حال|تمييز|اسم|فعل|حرف|ضمير|علامة/;
+function arChkDo(it) {
+  if (it.kind !== 'do') return '';
+  const ins = arTash(it.ins || ''); const a = arTash(it.answer || ''); const s = arTash(it.s || ''); const at = arTok(it.answer || ''); const st = arTok(it.s || '');
+  if (!a.trim()) return 'لا إجابة نموذجية';
+  if (/أعرب/.test(ins) && !AR_IRAB.test(a)) return 'التعليمة «أعرب» لكن الإجابة ليس فيها مصطلحات إعراب';
+  if (/استخرج/.test(ins) && !at.some((w) => w.length >= 3 && st.includes(w))) return 'التعليمة «استخرج» لكن الإجابة ليست من الجملة المعروضة';
+  if (/(انف|اجعل.*منفي|حول.*منفي)/.test(ins) && !/(^|\s)(لا|لم|لن|ما|ليس|ليست|ليسوا|ليسا)(\s|$)/.test(a)) return 'التعليمة تطلب النفي لكن الإجابة ليس فيها أداة نفي';
+  const w = ins.match(/(?:ضع|وظف|استعمل|استخدم|مثل\s+ب|اكتب|ادخل|أدخل)[^()]{0,30}\(([^)]{2,20})\)/);
+  if (w) { const t = arTok(w[1]); if (t.length === 1 && !at.map(arLoose).includes(arLoose(t[0])) && !arTash(it.answer || '').includes(t[0])) return 'الكلمة المطلوب توظيفها «' + w[1] + '» غير موجودة في الإجابة'; }
+  if (/اضبط\s+(الجملة|الجمل)/.test(ins) && !/مع|علل|سبب|بين/.test(ins) && st.length && at.filter((x) => st.includes(x)).length / st.length < 0.5) return 'التعليمة «اضبط الجملة» لكن الإجابة لا تعيد الجملة مضبوطة';
+  if (it.s && it.answer && !/اضبط|شكل/.test(ins) && String(it.s).trim() === String(it.answer).trim()) return 'الإجابة هي الجملة نفسها';
+  return '';
+}
+
+// ---------- ٥) ملاءمة السؤال للدرس ----------
+const AR_FIT = [
+  [/الأسماء الخمسة/, /(^|\s)(أبو|أبا|أبي|أخو|أخا|أخي|حمو|حما|حمي|ذو|ذا|ذي|فوك|فاك|فيك|فوه|فاه|فيه)(ك|ه|ها|هم|هما|كم|نا)?(\s|$)/],
+  [/المثنى/, /[\u0621-\u064A]{3,}(ان|ين|تان|تين)(\s|$)/],
+  [/جمع المذكر السالم/, /[\u0621-\u064A]{3,}(ون|ين)(\s|$)/],
+  [/جمع المؤنث السالم/, /[\u0621-\u064A]{3,}ات(\s|$)/],
+  [/التوكيد/, /(نفس|عين|كل|جميع|كلا|كلتا|أجمع|أكتع)|(^|\s)(\S+)\s+\4(\s|$)/],
+  [/الحروف الناسخة|إن وأخواتها/, /(^|\s)(إن|أن|كأن|لكن|ليت|لعل)(\s|$)/],
+  [/الأفعال الناسخة|كان وأخواتها/, /(كان|كانت|أصبح|أضحى|أمسى|ظل|بات|صار|ليس|يكون|يصبح|مازال|ما زال)/],
+  [/المنفية/, /(^|\s)(لا|لم|لن|ما|ليس|ليست|ليسوا|ليسا)(\s|$)/],
+  [/النداء/, /(^|\s)(يا|أيا|هيا|أي)(\s|$)/],
+  [/القسم/, /(والله|بالله|تالله|لعمرك)/],
+];
+function arChkFit(it) {
+  if (it.kind !== 'mcq' || it.comp === 'read' || !it.lesson) return '';
+  const text = arTash([it.stem, ...it.options].join(' ')).replace(/[^\u0621-\u064A\s]/g, ' ');
+  for (const [lr, fr] of AR_FIT) if (lr.test(it.lesson)) return fr.test(text) ? '' : 'السؤال لا يحوي ما يقيس درس «' + String(it.lesson).replace(/\s+/g, ' ').slice(0, 40) + '»';
+  return '';
+}
+
+// ---------- ٦) اكتمال التشكيل حيث يعتمد السؤال على الحركة ----------
+function arChkTash(it) {
+  if (it.kind !== 'mcq' || it.comp === 'read') return '';
+  if (!arStemHas(it, /نائب\s*(ال)?فاعل|المبني للمجهول|للمجهول/) || arStemHas(it, /ما إعراب|موقع/)) return '';
+  const key = it.options[it.ans] || ''; if (arTok(key).length < 2) return '';
+  return /[\u064B-\u0652]/.test(key) ? '' : 'السؤال يعتمد على الحركة (مبني للمجهول/نائب فاعل) لكن المفتاح غير مشكول';
+}
+
+// ---------- ٩) انحياز الخيارات: المفتاح أطول من البقية بكثير ----------
+function arChkBias(it) {
+  if (it.kind !== 'mcq' || it.options.length < 3) return '';
+  const L = it.options.map((o) => arTash(o).replace(/\s/g, '').length); const k = L[it.ans]; const others = L.filter((_, i) => i !== it.ans);
+  return k >= 28 && k > 1.8 * Math.max(...others) ? 'المفتاح أطول من بقية الخيارات بكثير (يكشف الإجابة)' : '';
+}
+
+const AR_EXTRA = [arChkHamzaVocab, arChkFit, arChkTash, arChkBias];
+
+// ---------- ١٠) عدم تكرار الكلمة/المفهوم نفسه في الاختبار ----------
+function arExamDup(list) {
+  const seen = new Map(); const out = [];
+  list.forEach((x) => {
+    const it = x[0].items[x[1]]; if (!it || !['mcq', 'do'].includes(it.kind)) return;
+    const txt = (it.stem || it.s || '') + ' ' + (it.ins || ''); const re = /[«"(]\s*([^»")\d]{3,22}?)\s*[»")]/g; let m; const own = new Set();
+    while ((m = re.exec(txt))) { const t = arTok(m[1]); if (t.length === 1 && t[0].length >= 5) own.add(arLoose(t[0]) + '|' + (it.comp === 'read' ? 'r' : 'l')); }
+    own.forEach((k) => { if (seen.has(k) && seen.get(k) !== it) { out.push([x, k]); } else if (!seen.has(k)) seen.set(k, it); });
+  });
+  return out;
+}
+
+// ---------- ٧) كلمات مشتبه بإملائها في نص القراءة (تنبيه للمعلم) ----------
+const arEd1 = (a, b) => {
+  if (a === b) return false; const la = a.length; const lb = b.length; if (Math.abs(la - lb) > 1) return false;
+  let i = 0; while (i < la && i < lb && a[i] === b[i]) i++;
+  if (la === lb) { if (a.slice(i + 1) === b.slice(i + 1)) return true; return a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2); }
+  return la > lb ? a.slice(i + 1) === b.slice(i) : b.slice(i + 1) === a.slice(i);
+};
+function arPassageSuspects(text) {
+  const V = arVocab(); const words = [...V]; const out = []; const seen = new Set();
+  arTok(text).forEach((w) => {
+    if (w.length < 5 || seen.has(w)) return; seen.add(w); if (arBases(w).some((b) => V.has(b))) return;
+    const near = words.find((v) => v.length >= 5 && Math.abs(v.length - w.length) <= 1 && v[0] === w[0] && arEd1(v, w));
+    if (near) out.push('«' + w + '» (قريبة من «' + near + '»)');
+  });
+  return out.slice(0, 6);
+}
+
+// ---------- ١ و٣) حلّال مستقل أعمى + تصويت ----------
+const arSolveLine = (it, order) => `[اختيار من متعدد] ${it.stem} | الخيارات: ${order.map((j, k) => `${MLET[k]}) ${it.options[j]}`).join(' ، ')}`;
+async function arSolveRound(pairs, passTxt, p) {
+  const res = new Map();
+  for (let i = 0; i < pairs.length; i += 12) {
+    const part = pairs.slice(i, i + 12); const orders = part.map(([pt, j]) => shuffle(pt.items[j].options.map((_, k) => k)));
+    try {
+      const r = await arCall('arabic_solve', part.map(([pt, j]) => arSpecOut(pt.items[j])), { solve: part.map(([pt, j], k) => arSolveLine(pt.items[j], orders[k])), passage: part.some((x) => x[2]) ? passTxt : '' }, p);
+      part.forEach((x, k) => { const v = (r.items || [])[k] || {}; const pick = arT(v.pick); const it = x[0].items[x[1]]; const idx = it.options.findIndex((o) => arT(o) === pick); res.set(x, { pick, idx, why: arT(v.why), ok: !!pick && idx === it.ans, none: !pick }); });
+    } catch (e) { part.forEach((x) => res.set(x, { ok: true, skip: true })); }
+  }
+  return res;
+}
+async function arSolveFail(pairs, passTxt, p) {
+  const pr = pairs.filter(([pt, j]) => { const it = pt.items[j]; return it && it.kind === 'mcq' && Array.isArray(it.options) && it.options.length >= 3; });
+  if (!pr.length) return [];
+  const r1 = await arSolveRound(pr, passTxt, p); const miss = pr.filter((x) => !r1.get(x).ok);
+  if (!miss.length) return [];
+  const r2 = await arSolveRound(miss, passTxt, p); // تصويت ثانٍ بترتيب خيارات مختلف: يُرفض السؤال إن خالف الحلّالان المفتاح معاً
+  return miss.filter((x) => !r2.get(x).ok).map((x) => { const a = r1.get(x); const b = r2.get(x); const it = x[0].items[x[1]];
+    const why = a.none || b.none ? 'الحلّال المستقل لم يجد إجابة واحدة قاطعة' + ((a.why || b.why) ? ': ' + (a.why || b.why) : '') : 'الحلّال المستقل اختار «' + (a.pick || b.pick) + '» بدل مفتاحك «' + it.options[it.ans] + '»';
+    return [x, why]; });
+}
+
+// ---------- ٢) توليد برمجي احتياطي (صحيح بالبناء) لأنواع الأسئلة الشكلية ----------
+const arPick = (a, n) => shuffle(a.slice()).slice(0, n);
+const AR_FIVE = [
+  { n: 'أَبُو', a: 'أَبَا', j: 'أَبِي', s: 'كَ' }, { n: 'أَخُو', a: 'أَخَا', j: 'أَخِي', s: 'كَ' },
+  { n: 'حَمُو', a: 'حَمَا', j: 'حَمِي', s: 'كَ' }, { n: 'ذُو', a: 'ذَا', j: 'ذِي', s: '' },
+];
+function arGenFive(it) {
+  const fixed = (c, w) => { const s = w.s; const f = c === 'n' ? w.n : c === 'a' ? w.a : w.j; const tail = w.s ? '' : ' العِلْمِ'; const body = { n: `جَاءَ ${f}${s}${tail} فِي الصَّبَاحِ.`, a: `رَأَيْتُ ${f}${s}${tail} فِي السُّوقِ.`, j: `سَلَّمْتُ عَلَى ${f}${s}${tail} بِحَرَارَةٍ.` }[c]; return body; };
+  const ws = arPick(AR_FIVE, 4); const cases = ['n', 'a', 'j']; const wrongAsk = arStemHas(it, /خاطئ|خطأ|غير صحيح|غير سليم/);
+  const mk = (w, c, good) => { if (good) return fixed(c, w); const other = shuffle(cases.filter((x) => x !== c))[0]; const f = other === 'n' ? w.n : other === 'a' ? w.a : w.j; const sx = w.s; const tail = w.s ? '' : ' العِلْمِ'; return { n: `جَاءَ ${f}${sx}${tail} فِي الصَّبَاحِ.`, a: `رَأَيْتُ ${f}${sx}${tail} فِي السُّوقِ.`, j: `سَلَّمْتُ عَلَى ${f}${sx}${tail} بِحَرَارَةٍ.` }[c]; };
+  const goodIdx = 0; const opts = ws.map((w, i) => mk(w, shuffle(cases)[0], wrongAsk ? i !== goodIdx : i === goodIdx));
+  const key = opts[goodIdx]; const sh = shuffle(opts.slice());
+  return { ...it, stem: wrongAsk ? 'أَيُّ الجُمَلِ الآتِيَةِ اسْتُعْمِلَ فِيهَا اسْمٌ مِنَ الأَسْمَاءِ الخَمْسَةِ اسْتِعْمَالًا غَيْرَ صَحِيحٍ؟' : 'أَيُّ الجُمَلِ الآتِيَةِ اسْتُعْمِلَ فِيهَا اسْمٌ مِنَ الأَسْمَاءِ الخَمْسَةِ اسْتِعْمَالًا صَحِيحًا؟', options: sh, ans: sh.indexOf(key), warn: false, why: '', gen: 'local' };
+}
+const AR_JV = [['يَكْتُبُ', 'يَكْتُبْ', 'يَكْتُبَ', 'يَكْتُبِ', 'الطَّالِبُ الدَّرْسَ'], ['يَلْعَبُ', 'يَلْعَبْ', 'يَلْعَبَ', 'يَلْعَبِ', 'الوَلَدُ فِي المَلْعَبِ'], ['يَقْرَأُ', 'يَقْرَأْ', 'يَقْرَأَ', 'يَقْرَأِ', 'سَعْدٌ القِصَّةَ'], ['يَحْضُرُ', 'يَحْضُرْ', 'يَحْضُرَ', 'يَحْضُرِ', 'المُعَلِّمُ مُبَكِّرًا'], ['يَسْمَعُ', 'يَسْمَعْ', 'يَسْمَعَ', 'يَسْمَعِ', 'فَهْدٌ النَّصِيحَةَ']];
+function arGenJazm(it) {
+  const v = arPick(AR_JV, 1)[0]; const lam = Math.random() < 0.6; const part = lam ? 'لَمْ' : 'لَنْ';
+  const f = lam ? v[1] : v[2]; const forms = [v[0], v[1], v[2], v[3]]; const opts = shuffle(forms.map((x) => `${part} ${x} ${v[4]}.`)); const key = `${part} ${f} ${v[4]}.`;
+  return { ...it, stem: `أَيُّ الجُمَلِ الآتِيَةِ اسْتُعْمِلَ فِيهَا الفِعْلُ بَعْدَ (${part}) اسْتِعْمَالًا صَحِيحًا؟`, options: opts, ans: opts.indexOf(key), warn: false, why: '', gen: 'local' };
+}
+const AR_TNW = [
+  ['قَرَأْتُ ____ مِنَ الكِتَابِ.', 'جُزْءًا', ['جُزْأً', 'جُزْءً', 'جُزْءَن']], ['شَرِبْتُ ____ بَارِدًا بَعْدَ الجَرْيِ.', 'مَاءً', ['مَاءًا', 'مَاءَن', 'مَائًا']],
+  ['سَادَ ____ فِي القَاعَةِ.', 'هُدُوءًا', ['هُدُوءً', 'هُدُوأً', 'هُدُوئً']], ['نَظَرْتُ إِلَى ____ صَافِيَةٍ.', 'سَمَاءً', ['سَمَاءًا', 'سَمَائً', 'سَمَاءَن']],
+  ['خَرَجَ الطَّبِيبُ ____ مِنَ الغُرْفَةِ.', 'بَطِيئًا', ['بَطِيءً', 'بَطِيأً', 'بَطِيئً']], ['كَانَ الطَّقْسُ ____ فِي الصَّبَاحِ.', 'دَافِئًا', ['دَافِئً', 'دَافِءً', 'دَافِأً']],
+  ['وَجَدَ اللَّاجِئُ ____ آمِنًا.', 'مَلْجَأً', ['مَلْجَأَن', 'مَلْجَئً', 'مَلْجَءً']], ];
+function arGenTnw(it) {
+  const e = arPick(AR_TNW, 1)[0]; const opts = shuffle([e[1], ...e[2]]);
+  return { ...it, stem: `اخْتَرِ الكَلِمَةَ الَّتِي كُتِبَتْ بِتَنْوِينِ النَّصْبِ كِتَابَةً صَحِيحَةً فِي الجُمْلَةِ: «${e[0]}»`, options: opts, ans: opts.indexOf(e[1]), warn: false, why: '', gen: 'local' };
+}
+const AR_HMZ = [
+  ['تَفَاؤُل', ['تَفَائُل', 'تَفَاءُل', 'تَفَأُل']], ['هُدُوء', ['هُدُوؤ', 'هُدُوأ', 'هُدُوئ']], ['بُطْء', ['بُطْئ', 'بُطْؤ', 'بُطْأ']], ['شَاطِئ', ['شَاطِء', 'شَاطِأ', 'شَاطِؤ']],
+  ['مَبْدَأ', ['مَبْدَء', 'مَبْدَئ', 'مَبْدَؤ']], ['يَقْرَأ', ['يَقْرَئ', 'يَقْرَؤ', 'يَقْرَء']], ['قِرَاءَة', ['قِرَائَة', 'قِرَاأَة', 'قِرَاؤَة']], ['سُؤَال', ['سُوَال', 'سُئَال', 'سُءَال']],
+  ['مَسْؤُول', ['مَسْؤُل', 'مَسْأُول', 'مَسْوُول']], ['جُرْأَة', ['جُرْءَة', 'جُرْئَة', 'جُرْؤَة']], ['لُؤْلُؤ', ['لُؤْلُأ', 'لُؤْلُء', 'لُؤْلُئ']], ['رَئِيس', ['رَأِيس', 'رَؤِيس', 'رَءِيس']],
+];
+function arGenHmz(it) {
+  const wrongAsk = arStemHas(it, /خاطئ|خطأ|غير صحيح|غير سليم/); const es = arPick(AR_HMZ, 4);
+  let opts; let key;
+  if (wrongAsk) { key = arPick(es[0][1], 1)[0]; opts = shuffle([key, es[1][0], es[2][0], es[3][0]]); } else { key = es[0][0]; opts = shuffle([key, ...arPick(es[0][1], 3)]); }
+  return { ...it, stem: wrongAsk ? 'أَيُّ الكَلِمَاتِ الآتِيَةِ كُتِبَتْ كِتَابَةً إِمْلَائِيَّةً خَاطِئَةً؟' : 'أَيُّ الكَلِمَاتِ الآتِيَةِ كُتِبَتْ كِتَابَةً إِمْلَائِيَّةً صَحِيحَةً؟', options: opts, ans: opts.indexOf(key), warn: false, why: '', gen: 'local' };
+}
+function arFallback(it) {
+  if (!it || it.kind !== 'mcq' || !Array.isArray(it.options)) return null; const L = String(it.lesson || '');
+  try {
+    if (/الأسماء الخمسة/.test(L)) return arGenFive(it);
+    if (it.comp === 'style' && /المنفية/.test(L)) return arGenJazm(it);
+    if (it.comp === 'spell' && /تنوين|المنونة/.test(L)) return arGenTnw(it);
+    if (it.comp === 'spell' && /الهمزة/.test(L)) return arGenHmz(it);
+  } catch (e) { /* لا شيء */ }
+  return null;
+}
