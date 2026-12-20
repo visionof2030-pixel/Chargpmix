@@ -154,7 +154,9 @@ function arQuotedSent(txt) {
 }
 function arChkFix(it) {
   if (it.kind === 'do') {
-    if (!/صوب|صحح|تصويب/.test(arTash(it.ins || ''))) return '';
+    const sT = arTash(it.s || ''); const iT = arTash(it.ins || '');
+    if (/(^|\s)(صوب|صحح)\s/.test(sT) && !/صوب|صحح|تصويب/.test(iT)) return 'نص الفقرة يقول «صوّب/صحّح» لكن المطلوب (' + (it.ins || '') + ') شيء آخر؛ اجعل التعليمة واحدة والجملة المعروضة هي المعيبة فقط';
+    if (!/صوب|صحح|تصويب/.test(iT)) return '';
     const a = String(it.answer || '').trim(); const t = String(it.s || '').trim();
     return a && t && a.replace(/[.\s]+$/g, '') === t.replace(/[.\s]+$/g, '') ? 'إجابة التصويب هي الجملة نفسها بلا أي تغيير' : '';
   }
