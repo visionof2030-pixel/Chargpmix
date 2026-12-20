@@ -392,7 +392,7 @@ async function arReview(ex, p) {
     if (!regen.length && !rbad.length) break;
   }
   // توليد برمجي احتياطي (صحيح بالبناء) للأنواع الشكلية التي بقيت معيبة، فيبقى الاختبار بكامل عناصره
-  bad = bad.filter(([[pt, j]]) => { const g = pt.kind === 'read' ? null : arFallback(pt.items[j]); if (g && !arDetCheck(g, '')) { pt.items[j] = g; return false; } return true; });
+  bad = bad.filter(([[pt, j]]) => { const g = pt.kind === 'read' ? null : arFallback(pt.items[j]); if (g && !arDetCheck(g, '')) { g.fbWhy = (it0 => (it0.why || '') + ' ‖ ' + (it0.stem || ''))(pt.items[j]); pt.items[j] = g; return false; } return true; });
   bad.forEach(([[pt, j]]) => { const it = pt.items[j]; it.warn = true; it.why = 'راجِع هذه الفقرة: ' + (it.why || 'لم تجتز المراجعة الثانية'); });
 }
 const arText = (it) => it.stem || it.s || it.q || it.text || it.word || '';
