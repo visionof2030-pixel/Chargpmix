@@ -115,7 +115,7 @@ async function arSolveRound(pairs, passTxt, p) {
     const part = pairs.slice(i, i + 12); const orders = part.map(([pt, j]) => shuffle(pt.items[j].options.map((_, k) => k)));
     try {
       const r = await arCall('arabic_solve', part.map(([pt, j]) => arSpecOut(pt.items[j])), { solve: part.map(([pt, j], k) => arSolveLine(pt.items[j], orders[k])), passage: part.some((x) => x[2]) ? passTxt : '' }, p);
-      part.forEach((x, k) => { const v = (r.items || [])[k] || {}; const pick = arT(v.pick); const it = x[0].items[x[1]]; const idx = it.options.findIndex((o) => arT(o) === pick); res.set(x, { pick, idx, why: arT(v.why), ok: !!pick && idx === it.ans, none: !pick }); });
+      part.forEach((x, k) => { const v = (r.items || [])[k] || {}; const pick = arT(v.pick).replace(/^\s*(?:أ|ب|جـ|ج|د|هـ|ه)\s*[)）\-.:]\s*/, ''); const it = x[0].items[x[1]]; const idx = it.options.findIndex((o) => arT(o) === pick); res.set(x, { pick, idx, why: arT(v.why), ok: !!pick && idx === it.ans, none: !pick }); });
     } catch (e) { part.forEach((x) => res.set(x, { ok: true, skip: true })); }
   }
   return res;
