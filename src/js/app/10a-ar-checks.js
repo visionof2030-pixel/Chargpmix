@@ -184,10 +184,30 @@ function arChkSeat(it) {
   return new RegExp(need[0]).test(key) ? '' : 'السؤال عن همزة مكتوبة على ' + need[1] + ' لكن المفتاح «' + (it.options[it.ans] || '') + '» ليس فيه ذلك؛ اجعل المفتاح كلمة همزتها على ' + need[1];
 }
 
+// 13) الهمزة: (أ) أكثر من كلمة مختلفة تحقق مقعد الهمزة المطلوب، (ب) المفتاح يحوي همزة في الموضع المسؤول عنه (متطرفة/متوسطة)
+const arSkel = (o) => arTash(o).replace(/[أإؤئء]/g, 'ء').replace(/[آا]/g, 'ا').replace(/[^\u0621-\u064A]/g, '');
+const arHamEnd = (w) => /[ءأإؤئ](ا)?$/.test(w.replace(/[ةهي]$/, (m) => m === 'ة' ? '' : m).replace(/ً/g, ''));
+function arChkHamzaPos(it) {
+  if (it.comp !== 'spell' || it.kind !== 'mcq') return '';
+  const st = arTash(it.stem || ''); if (!/الهمزة/.test(st) || /إذا كانت|لأن|متى|ما قبلها|ما حركة/.test(st)) return '';
+  const key = arTok(it.options[it.ans] || '').filter((w) => /[ءأإؤئ]/.test(w));
+  const ex = it.options.map(arSkel); const distinct = new Set(ex).size === ex.length;
+  const end = /المتطرفة/.test(st); const mid = /المتوسطة/.test(st);
+  if ((end || mid) && key.length) {
+    const ok = key.some((w) => { const h = [...w].map((c, i) => (/[ءأإؤئ]/.test(c) ? i : -1)).filter((i) => i >= 0); return h.some((i) => { const tail = w.slice(i + 1); const atEnd = tail === '' || tail === 'ا'; return end ? atEnd : !atEnd; }); });
+    if (!ok) return 'السؤال عن الهمزة ' + (end ? 'المتطرفة' : 'المتوسطة') + ' لكن المفتاح «' + (it.options[it.ans] || '') + '» همزته ليست ' + (end ? 'في آخر الكلمة' : 'وسط الكلمة');
+  }
+  if (distinct && !/خاطئ|خطأ|غير صحيح|غير سليم|صوب|صحح/.test(st)) {
+    const need = /على\s+(ال)?(ياء|نبرة)/.test(st) ? /ئ/ : /على\s+(ال)?واو/.test(st) ? /ؤ/ : /على\s+(ال)?ألف/.test(st) ? /[أإ]/ : /على\s+السطر/.test(st) ? /ء/ : null;
+    if (need) { const g = it.options.filter((o) => need.test(arTash(o))); if (g.length >= 2) return 'أكثر من خيار تتحقق فيه الصفة المطلوبة للهمزة: ' + g.map((x) => '«' + x + '»').join(' و'); }
+  }
+  return '';
+}
+
 function arDetCheck(it, passage) {
   if (!it) return '';
   if (it.kind === 'do') { try { return arChkFix(it); } catch (e) { return ''; } }
   if (it.kind !== 'mcq' || !Array.isArray(it.options)) return '';
-  for (const f of [arChkGround, arChkFix, arChkSeat, arChkFrag, arChkHamza, arChkNomNeg, arChkQuoted, arChkSpell, arChk5n, arChkNeg, arChkJazm, arChkZarf, arChkFa3il, arChkDup]) { try { const w = f(it, passage); if (w) return w; } catch (e) { /* لا يُعطِّل التوليد */ } }
+  for (const f of [arChkGround, arChkFix, arChkSeat, arChkHamzaPos, arChkFrag, arChkHamza, arChkNomNeg, arChkQuoted, arChkSpell, arChk5n, arChkNeg, arChkJazm, arChkZarf, arChkFa3il, arChkDup]) { try { const w = f(it, passage); if (w) return w; } catch (e) { /* لا يُعطِّل التوليد */ } }
   return '';
 }
