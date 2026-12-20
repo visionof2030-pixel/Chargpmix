@@ -74,7 +74,7 @@ function arChkZarf(it) {
   if (it.kind !== 'mcq') return '';
   const z = arStemHas(it, /ظرف\s*(الزمان|زمان)/); const m = arStemHas(it, /ظرف\s*(المكان|مكان)/);
   if (!z && !m) return '';
-  if (arStemHas(it, /غير|ليس|عدا|ما عدا/)) return '';
+  if (arStemHas(it, /غير|ليس|عدا|(^|\s)لا\s|لم\s/)) return '';
   const k = arTok(it.options[it.ans] || '').map((w) => w.replace(/[ًٌٍ]/g, ''));
   const hasZ = k.some((w) => AR_ZMN.has(w)); const hasM = k.some((w) => AR_MKN.has(w));
   if (z && !m && !hasZ) return 'المفتاح لا يحوي ظرف زمان معروفًا';
@@ -85,6 +85,12 @@ function arChkFa3il(it) {
   if (it.kind !== 'mcq' || !arStemHas(it, /اسم\s+فاعل|اسم الفاعل/) || arStemHas(it, /ليس|غير|خاطئ|ما عدا/)) return '';
   const hit = (s) => arTok(s).some((w) => { const x = w.replace(/^(ال|وال|بال)/, '').replace(/(ون|ين|ان|ات|ة)$/, ''); return /^[\u0621-\u064A]ا[\u0621-\u064A][\u0621-\u064A]$/.test(x) || /^م[\u0621-\u064A]{3,6}$/.test(x); });
   return hit(it.options[it.ans] || '') ? '' : 'المفتاح لا يحوي اسم فاعل';
+}
+
+// 6أ) إملاء بفراغ جزئي: خيارات حروف أو أشلاء كلمات لا كلمات كاملة (صياغة مشوّهة)
+function arChkFrag(it) {
+  if (it.comp !== 'spell' || it.kind !== 'mcq' || !/ـ/.test(it.stem || '')) return '';
+  return it.options.every((o) => arTash(o).replace(/[^\u0621-\u064A]/g, '').length <= 3) ? 'الخيارات حروف أو أشلاء كلمات لا كلمات كاملة، فصياغة السؤال مشوّهة؛ اجعل الخيارات كلمات كاملة' : '';
 }
 
 // 6) خيارات متكررة عمومًا بعد حذف التشكيل (ما عدا الإعراب/الحركات)
@@ -113,6 +119,6 @@ function arChkGround(it, passage) {
 
 function arDetCheck(it, passage) {
   if (!it || it.kind !== 'mcq' || !Array.isArray(it.options)) return '';
-  for (const f of [arChkGround, arChkSpell, arChk5n, arChkNeg, arChkJazm, arChkZarf, arChkFa3il, arChkDup]) { try { const w = f(it, passage); if (w) return w; } catch (e) { /* لا يُعطِّل التوليد */ } }
+  for (const f of [arChkGround, arChkFrag, arChkSpell, arChk5n, arChkNeg, arChkJazm, arChkZarf, arChkFa3il, arChkDup]) { try { const w = f(it, passage); if (w) return w; } catch (e) { /* لا يُعطِّل التوليد */ } }
   return '';
 }
