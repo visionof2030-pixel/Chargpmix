@@ -132,5 +132,5 @@ function arbTnw(spec) {
 const ARB = [
   [/الهمزة المتوسطة على ياء والمفردة على السطر/, arbHmzMid], [/الهمزة المتطرفة/, arbHmzEnd], [/تنوين نصب|المنونة/, arbTnw],
 ];
-function arBuild(spec) { const L = String(spec.lesson || ''); const b = ARB.find(([re]) => re.test(L)); if (!b || !['mcq', 'do'].includes(spec.kind)) return null; try { return b[1](spec); } catch (e) { return null; } }
-const arBuildable = (spec) => !!ARB.find(([re]) => re.test(String(spec.lesson || ''))) && ['mcq', 'do'].includes(spec.kind);
+function arBuild(spec) { const L = String(spec.lesson || '').trim(); const b = ARB.find(([re]) => re.test(L)); if (!b || !['mcq', 'do'].includes(spec.kind)) return null; try { return b[1](spec); } catch (e) { return null; } }
+const arBuildable = (spec) => !!ARB.find(([re]) => re.test(String(spec.lesson || '').trim())) && ['mcq', 'do'].includes(spec.kind);
