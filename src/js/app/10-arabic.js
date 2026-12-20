@@ -134,6 +134,7 @@ const DIV_ANG = {
 function divAssign(items, subj, p, re) {
   const c = divCur(); const hard = !['veasy', 'easy'].includes(p.diff); const loc = {};
   items.forEach((it) => {
+    if (subj === 'ar' && it.comp === 'read') { it.angle = ''; return; } // أسئلة الفهم تُبنى على النص نفسه: لا «زاوية» موضوعية تُخرج السؤال عنه
     const L = (DIV_ANG[subj] || {})[it.kind]; if (!L) return;
     let pool = L.filter((a) => hard || a[0] !== '*').map((a) => a.replace(/^\*/, ''));
     if (re && it.angle && pool.length > 1) pool = pool.filter((a) => a !== it.angle);
@@ -358,11 +359,19 @@ async function arReview(ex, p) {
     const m = new Map((await check(rej.map(([x]) => x))).map(([x, v]) => [x, v]));
     return r1.map(([x, v]) => { if (v.ok) return [x, v]; const w = m.get(x) || { ok: true }; if (w.ok) return [x, { ok: true }]; const f1 = arT(v.fix); const f2 = arT(w.fix); return [x, { ok: false, why: w.why || v.why, fix: f1 && f2 ? (f1 === f2 ? f1 : '') : f1 || f2 }]; });
   };
+  const passTxt = passage[0] ? [passage[0].title, ...(passage[0].paras || [])].join('\n') : '';
   // فاحص لغتي الآلي: قواعد قطعية تُضاف إلى ما رفضه المراجِعون، فتُعاد الفقرة المعيبة بتلميح السبب
-  const detAdd = (pairs, base) => { const have = new Set(base.map(([x]) => x)); pairs.forEach((x) => { const it = x[0].items[x[1]]; const w = arDetCheck(it); if (w && !have.has(x)) { it.why = w; base.push([x, { ok: false, why: w }]); have.add(x); } else if (w && have.has(x)) { it.why = it.why || w; } }); return base; };
+  const detAdd = (pairs, base) => { const have = new Set(base.map(([x]) => x)); pairs.forEach((x) => { const it = x[0].items[x[1]]; const w = arDetCheck(it, x[2] ? passTxt : ''); if (w && !have.has(x)) { it.why = w; base.push([x, { ok: false, why: w }]); have.add(x); } else if (w && have.has(x)) { it.why = it.why || w; } }); return base; };
   let bad = detAdd(list, apply(await check2(list)));
   for (let round = 0; round < 3 && bad.length; round++) {
     const regen = bad.filter(([[pt]]) => pt.kind !== 'read');
+    const rbad = bad.filter(([[pt]]) => pt.kind === 'read');
+    if (rbad.length && passTxt) { // أسئلة الفهم المعيبة: تُعاد على النص نفسه
+      try {
+        const r = await arCall('arabic_read', rbad.map(([[pt, j]]) => arSpecOut(pt.items[j])), { nq: rbad.length, nopts: rbad[0][0][0].nopts, passage: passTxt, curr: arCurr(p), avoid: rbad.map(([[pt, j]]) => pt.items[j].stem || '') }, p);
+        const d = r.data || {}; rbad.forEach(([[pt, j]], k) => { const n = arNorm((d.mcq || [])[k], pt.items[j]); if (!n.warn) pt.items[j] = n; });
+      } catch { /* تبقى الفقرة معلَّمة */ }
+    }
     if (regen.length) {
       try {
         const r = await arCall('arabic', regen.map(([[pt, j]]) => arSpecOut(pt.items[j])), { avoid: regen.map(([[pt, j]]) => pt.items[j].stem || pt.items[j].s || '') }, p);
@@ -370,7 +379,7 @@ async function arReview(ex, p) {
       } catch { break; }
     }
     const rx = bad.map(([x]) => x); bad = detAdd(rx, apply(await check2(rx)));
-    if (!regen.length) break;
+    if (!regen.length && !rbad.length) break;
   }
   bad.forEach(([[pt, j]]) => { const it = pt.items[j]; it.warn = true; it.why = 'راجِع هذه الفقرة: ' + (it.why || 'لم تجتز المراجعة الثانية'); });
 }

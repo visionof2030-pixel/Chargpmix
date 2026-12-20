@@ -1392,7 +1392,7 @@ html,body{background:#fff}
       <p class="th">شكرًا لثقتكم وصبركم وتفهّمكم.</p>
       <button type="button" id="maintRetry">إعادة المحاولة</button>
     </section></main>
-    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.48</span></footer>
+    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.49</span></footer>
   </div>
   <div id="gate" class="card gate">جارٍ التحقق من تسجيل الدخول…</div>
   <div id="auth" class="card auth" hidden>
@@ -1766,7 +1766,7 @@ html,body{background:#fff}
   <div id="rpDone" hidden style="text-align:center;padding:26px 8px"><i class="fas fa-circle-check" style="font-size:40px;color:var(--acc)"></i><h3 style="margin:10px 0 4px">شكراً لك</h3><p class="muted" style="margin:0 0 16px">وصل البلاغ وسنراجعه.</p><button class="btn" type="button" id="rpDoneClose">إغلاق</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
-<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.48</span></div>
+<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.49</span></div>
 
 <!-- الصفحة تظهر أولاً؛ مكتبة Supabase تُحمَّل دون حجب العرض ثم يُشغَّل كود التطبيق -->
 <script type="text/plain" class="app-src">
@@ -6579,6 +6579,7 @@ const DIV_ANG = {
 function divAssign(items, subj, p, re) {
   const c = divCur(); const hard = !['veasy', 'easy'].includes(p.diff); const loc = {};
   items.forEach((it) => {
+    if (subj === 'ar' && it.comp === 'read') { it.angle = ''; return; } // أسئلة الفهم تُبنى على النص نفسه: لا «زاوية» موضوعية تُخرج السؤال عنه
     const L = (DIV_ANG[subj] || {})[it.kind]; if (!L) return;
     let pool = L.filter((a) => hard || a[0] !== '*').map((a) => a.replace(/^\*/, ''));
     if (re && it.angle && pool.length > 1) pool = pool.filter((a) => a !== it.angle);
@@ -6803,11 +6804,19 @@ async function arReview(ex, p) {
     const m = new Map((await check(rej.map(([x]) => x))).map(([x, v]) => [x, v]));
     return r1.map(([x, v]) => { if (v.ok) return [x, v]; const w = m.get(x) || { ok: true }; if (w.ok) return [x, { ok: true }]; const f1 = arT(v.fix); const f2 = arT(w.fix); return [x, { ok: false, why: w.why || v.why, fix: f1 && f2 ? (f1 === f2 ? f1 : '') : f1 || f2 }]; });
   };
+  const passTxt = passage[0] ? [passage[0].title, ...(passage[0].paras || [])].join('\n') : '';
   // فاحص لغتي الآلي: قواعد قطعية تُضاف إلى ما رفضه المراجِعون، فتُعاد الفقرة المعيبة بتلميح السبب
-  const detAdd = (pairs, base) => { const have = new Set(base.map(([x]) => x)); pairs.forEach((x) => { const it = x[0].items[x[1]]; const w = arDetCheck(it); if (w && !have.has(x)) { it.why = w; base.push([x, { ok: false, why: w }]); have.add(x); } else if (w && have.has(x)) { it.why = it.why || w; } }); return base; };
+  const detAdd = (pairs, base) => { const have = new Set(base.map(([x]) => x)); pairs.forEach((x) => { const it = x[0].items[x[1]]; const w = arDetCheck(it, x[2] ? passTxt : ''); if (w && !have.has(x)) { it.why = w; base.push([x, { ok: false, why: w }]); have.add(x); } else if (w && have.has(x)) { it.why = it.why || w; } }); return base; };
   let bad = detAdd(list, apply(await check2(list)));
   for (let round = 0; round < 3 && bad.length; round++) {
     const regen = bad.filter(([[pt]]) => pt.kind !== 'read');
+    const rbad = bad.filter(([[pt]]) => pt.kind === 'read');
+    if (rbad.length && passTxt) { // أسئلة الفهم المعيبة: تُعاد على النص نفسه
+      try {
+        const r = await arCall('arabic_read', rbad.map(([[pt, j]]) => arSpecOut(pt.items[j])), { nq: rbad.length, nopts: rbad[0][0][0].nopts, passage: passTxt, curr: arCurr(p), avoid: rbad.map(([[pt, j]]) => pt.items[j].stem || '') }, p);
+        const d = r.data || {}; rbad.forEach(([[pt, j]], k) => { const n = arNorm((d.mcq || [])[k], pt.items[j]); if (!n.warn) pt.items[j] = n; });
+      } catch { /* تبقى الفقرة معلَّمة */ }
+    }
     if (regen.length) {
       try {
         const r = await arCall('arabic', regen.map(([[pt, j]]) => arSpecOut(pt.items[j])), { avoid: regen.map(([[pt, j]]) => pt.items[j].stem || pt.items[j].s || '') }, p);
@@ -6815,7 +6824,7 @@ async function arReview(ex, p) {
       } catch { break; }
     }
     const rx = bad.map(([x]) => x); bad = detAdd(rx, apply(await check2(rx)));
-    if (!regen.length) break;
+    if (!regen.length && !rbad.length) break;
   }
   bad.forEach(([[pt, j]]) => { const it = pt.items[j]; it.warn = true; it.why = 'راجِع هذه الفقرة: ' + (it.why || 'لم تجتز المراجعة الثانية'); });
 }
@@ -7318,9 +7327,24 @@ function arChkDup(it) {
   return '';
 }
 
-function arDetCheck(it) {
+// 7) ربط أسئلة الفهم بالنص: الكلمة أو العبارة المقتبسة في السؤال بعد «كلمة/عبارة/يقول/ورد…» لا بد أن تكون من النص
+const arLoose = (w) => arTash(w).replace(/^(وال|فال|بال|كال|لل|ال|و|ف|ب|ل|ك|س)(?=.{3,})/, '').replace(/(ها|هم|هما|هن|كم|نا|ون|ين|ان|ات|ة|ه|ي|ا)$/, '');
+function arChkGround(it, passage) {
+  if (it.comp !== 'read' || it.kind !== 'mcq' || !passage) return '';
+  const P = arTok(passage).map(arLoose); const has = (w) => { const l = arLoose(w); return l.length >= 2 && P.some((x) => x === l || (l.length >= 4 && (x.startsWith(l) || l.startsWith(x)) && Math.abs(x.length - l.length) <= 2)); };
+  const stem = it.stem || ''; const lead = '(?:كلمة|كلمات|عبارة|لفظ|لفظة|جملة|قول|يقول|ورد|وردت|جاءت|جاء|الفعل|الاسم|التعبير|قوله)';
+  const re = new RegExp(lead + '[^«»"()]{0,14}(?:«([^»]+)»|"([^"]+)"|\\(([^)]+)\\))', 'g'); let m;
+  while ((m = re.exec(stem))) {
+    const term = m[1] || m[2] || m[3]; const ws = arTok(term); if (!ws.length || ws.length > 8 || /[،,]/.test(term)) continue;
+    const hit = ws.filter(has).length;
+    if (hit / ws.length < 0.7) return 'الكلمة أو العبارة «' + arTash(term).trim() + '» التي يسأل عنها السؤال لم ترد في النص؛ اجعل السؤال عن كلمة أو جملة وردت في النص نفسه';
+  }
+  return '';
+}
+
+function arDetCheck(it, passage) {
   if (!it || it.kind !== 'mcq' || !Array.isArray(it.options)) return '';
-  for (const f of [arChkSpell, arChk5n, arChkNeg, arChkJazm, arChkZarf, arChkFa3il, arChkDup]) { try { const w = f(it); if (w) return w; } catch (e) { /* لا يُعطِّل التوليد */ } }
+  for (const f of [arChkGround, arChkSpell, arChk5n, arChkNeg, arChkJazm, arChkZarf, arChkFa3il, arChkDup]) { try { const w = f(it, passage); if (w) return w; } catch (e) { /* لا يُعطِّل التوليد */ } }
   return '';
 }
 // ===================== العلوم: اختبار وفق جدول المواصفات =====================

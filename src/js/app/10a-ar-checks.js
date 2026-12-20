@@ -96,8 +96,23 @@ function arChkDup(it) {
   return '';
 }
 
-function arDetCheck(it) {
+// 7) ربط أسئلة الفهم بالنص: الكلمة أو العبارة المقتبسة في السؤال بعد «كلمة/عبارة/يقول/ورد…» لا بد أن تكون من النص
+const arLoose = (w) => arTash(w).replace(/^(وال|فال|بال|كال|لل|ال|و|ف|ب|ل|ك|س)(?=.{3,})/, '').replace(/(ها|هم|هما|هن|كم|نا|ون|ين|ان|ات|ة|ه|ي|ا)$/, '');
+function arChkGround(it, passage) {
+  if (it.comp !== 'read' || it.kind !== 'mcq' || !passage) return '';
+  const P = arTok(passage).map(arLoose); const has = (w) => { const l = arLoose(w); return l.length >= 2 && P.some((x) => x === l || (l.length >= 4 && (x.startsWith(l) || l.startsWith(x)) && Math.abs(x.length - l.length) <= 2)); };
+  const stem = it.stem || ''; const lead = '(?:كلمة|كلمات|عبارة|لفظ|لفظة|جملة|قول|يقول|ورد|وردت|جاءت|جاء|الفعل|الاسم|التعبير|قوله)';
+  const re = new RegExp(lead + '[^«»"()]{0,14}(?:«([^»]+)»|"([^"]+)"|\\(([^)]+)\\))', 'g'); let m;
+  while ((m = re.exec(stem))) {
+    const term = m[1] || m[2] || m[3]; const ws = arTok(term); if (!ws.length || ws.length > 8 || /[،,]/.test(term)) continue;
+    const hit = ws.filter(has).length;
+    if (hit / ws.length < 0.7) return 'الكلمة أو العبارة «' + arTash(term).trim() + '» التي يسأل عنها السؤال لم ترد في النص؛ اجعل السؤال عن كلمة أو جملة وردت في النص نفسه';
+  }
+  return '';
+}
+
+function arDetCheck(it, passage) {
   if (!it || it.kind !== 'mcq' || !Array.isArray(it.options)) return '';
-  for (const f of [arChkSpell, arChk5n, arChkNeg, arChkJazm, arChkZarf, arChkFa3il, arChkDup]) { try { const w = f(it); if (w) return w; } catch (e) { /* لا يُعطِّل التوليد */ } }
+  for (const f of [arChkGround, arChkSpell, arChk5n, arChkNeg, arChkJazm, arChkZarf, arChkFa3il, arChkDup]) { try { const w = f(it, passage); if (w) return w; } catch (e) { /* لا يُعطِّل التوليد */ } }
   return '';
 }
