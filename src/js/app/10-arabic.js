@@ -372,18 +372,19 @@ async function arReview(ex, p) {
   if (passage[0] && !passage[0].book) { const sus = arPassageSuspects(passTxt); if (sus.length) toast('تنبيه: كلمات مشتبه بإملائها في نص القراءة: ' + sus.join('، '), 12000); }
   let bad = await post(list);
   arExamDup(list).forEach(([x, k]) => { if (!bad.some(([y]) => y === x)) { const it = x[0].items[x[1]]; it.why = 'تكرار الكلمة «' + k.split('|')[0] + '» في سؤال آخر من الاختبار'; bad.push([x, { ok: false, why: it.why }]); } });
-  for (let round = 0; round < 3 && bad.length; round++) {
+  const hint = (it, why) => ({ ...arSpecOut(it), obj: ((it.obj || '') + ' — عيب السؤال السابق (تجنّبه): ' + String(why || it.why || '').slice(0, 150)).slice(0, 295) });
+  for (let round = 0; round < 4 && bad.length; round++) {
     const regen = bad.filter(([[pt]]) => pt.kind !== 'read');
     const rbad = bad.filter(([[pt]]) => pt.kind === 'read');
     if (rbad.length && passTxt) { // أسئلة الفهم المعيبة: تُعاد على النص نفسه
       try {
-        const r = await arCall('arabic_read', rbad.map(([[pt, j]]) => arSpecOut(pt.items[j])), { nq: rbad.length, nopts: rbad[0][0][0].nopts, passage: passTxt, curr: arCurr(p), avoid: rbad.map(([[pt, j]]) => pt.items[j].stem || '') }, p);
+        const r = await arCall('arabic_read', rbad.map(([[pt, j], v]) => hint(pt.items[j], v && v.why)), { nq: rbad.length, nopts: rbad[0][0][0].nopts, passage: passTxt, curr: arCurr(p), avoid: rbad.map(([[pt, j]]) => pt.items[j].stem || '') }, p);
         const d = r.data || {}; rbad.forEach(([[pt, j]], k) => { const n = arNorm((d.mcq || [])[k], pt.items[j]); if (!n.warn) pt.items[j] = n; });
       } catch { /* تبقى الفقرة معلَّمة */ }
     }
     if (regen.length) {
       try {
-        const r = await arCall('arabic', regen.map(([[pt, j]]) => arSpecOut(pt.items[j])), { avoid: regen.map(([[pt, j]]) => pt.items[j].stem || pt.items[j].s || '') }, p);
+        const r = await arCall('arabic', regen.map(([[pt, j], v]) => hint(pt.items[j], v && v.why)), { avoid: regen.map(([[pt, j]]) => pt.items[j].stem || pt.items[j].s || '') }, p);
         regen.forEach(([[pt, j]], k) => { const n = arNorm((r.items || [])[k], pt.items[j]); if (!n.warn) pt.items[j] = n; });
       } catch { break; }
     }

@@ -1392,7 +1392,7 @@ html,body{background:#fff}
       <p class="th">شكرًا لثقتكم وصبركم وتفهّمكم.</p>
       <button type="button" id="maintRetry">إعادة المحاولة</button>
     </section></main>
-    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.59</span></footer>
+    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.60</span></footer>
   </div>
   <div id="gate" class="card gate">جارٍ التحقق من تسجيل الدخول…</div>
   <div id="auth" class="card auth" hidden>
@@ -1766,7 +1766,7 @@ html,body{background:#fff}
   <div id="rpDone" hidden style="text-align:center;padding:26px 8px"><i class="fas fa-circle-check" style="font-size:40px;color:var(--acc)"></i><h3 style="margin:10px 0 4px">شكراً لك</h3><p class="muted" style="margin:0 0 16px">وصل البلاغ وسنراجعه.</p><button class="btn" type="button" id="rpDoneClose">إغلاق</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
-<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.59</span></div>
+<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.60</span></div>
 
 <!-- الصفحة تظهر أولاً؛ مكتبة Supabase تُحمَّل دون حجب العرض ثم يُشغَّل كود التطبيق -->
 <script type="text/plain" class="app-src">
@@ -6817,18 +6817,19 @@ async function arReview(ex, p) {
   if (passage[0] && !passage[0].book) { const sus = arPassageSuspects(passTxt); if (sus.length) toast('تنبيه: كلمات مشتبه بإملائها في نص القراءة: ' + sus.join('، '), 12000); }
   let bad = await post(list);
   arExamDup(list).forEach(([x, k]) => { if (!bad.some(([y]) => y === x)) { const it = x[0].items[x[1]]; it.why = 'تكرار الكلمة «' + k.split('|')[0] + '» في سؤال آخر من الاختبار'; bad.push([x, { ok: false, why: it.why }]); } });
-  for (let round = 0; round < 3 && bad.length; round++) {
+  const hint = (it, why) => ({ ...arSpecOut(it), obj: ((it.obj || '') + ' — عيب السؤال السابق (تجنّبه): ' + String(why || it.why || '').slice(0, 150)).slice(0, 295) });
+  for (let round = 0; round < 4 && bad.length; round++) {
     const regen = bad.filter(([[pt]]) => pt.kind !== 'read');
     const rbad = bad.filter(([[pt]]) => pt.kind === 'read');
     if (rbad.length && passTxt) { // أسئلة الفهم المعيبة: تُعاد على النص نفسه
       try {
-        const r = await arCall('arabic_read', rbad.map(([[pt, j]]) => arSpecOut(pt.items[j])), { nq: rbad.length, nopts: rbad[0][0][0].nopts, passage: passTxt, curr: arCurr(p), avoid: rbad.map(([[pt, j]]) => pt.items[j].stem || '') }, p);
+        const r = await arCall('arabic_read', rbad.map(([[pt, j], v]) => hint(pt.items[j], v && v.why)), { nq: rbad.length, nopts: rbad[0][0][0].nopts, passage: passTxt, curr: arCurr(p), avoid: rbad.map(([[pt, j]]) => pt.items[j].stem || '') }, p);
         const d = r.data || {}; rbad.forEach(([[pt, j]], k) => { const n = arNorm((d.mcq || [])[k], pt.items[j]); if (!n.warn) pt.items[j] = n; });
       } catch { /* تبقى الفقرة معلَّمة */ }
     }
     if (regen.length) {
       try {
-        const r = await arCall('arabic', regen.map(([[pt, j]]) => arSpecOut(pt.items[j])), { avoid: regen.map(([[pt, j]]) => pt.items[j].stem || pt.items[j].s || '') }, p);
+        const r = await arCall('arabic', regen.map(([[pt, j], v]) => hint(pt.items[j], v && v.why)), { avoid: regen.map(([[pt, j]]) => pt.items[j].stem || pt.items[j].s || '') }, p);
         regen.forEach(([[pt, j]], k) => { const n = arNorm((r.items || [])[k], pt.items[j]); if (!n.warn) pt.items[j] = n; });
       } catch { break; }
     }
@@ -7627,13 +7628,16 @@ function arGenTnw(it) {
   const e = arPick(AR_TNW, 1)[0]; const opts = shuffle([e[1], ...e[2]]);
   return { ...it, stem: `اخْتَرِ الكَلِمَةَ الَّتِي كُتِبَتْ بِتَنْوِينِ النَّصْبِ كِتَابَةً صَحِيحَةً فِي الجُمْلَةِ: «${e[0]}»`, options: opts, ans: opts.indexOf(e[1]), warn: false, why: '', gen: 'local' };
 }
-const AR_HMZ = [
-  ['تَفَاؤُل', ['تَفَائُل', 'تَفَاءُل', 'تَفَأُل']], ['هُدُوء', ['هُدُوؤ', 'هُدُوأ', 'هُدُوئ']], ['بُطْء', ['بُطْئ', 'بُطْؤ', 'بُطْأ']], ['شَاطِئ', ['شَاطِء', 'شَاطِأ', 'شَاطِؤ']],
-  ['مَبْدَأ', ['مَبْدَء', 'مَبْدَئ', 'مَبْدَؤ']], ['يَقْرَأ', ['يَقْرَئ', 'يَقْرَؤ', 'يَقْرَء']], ['قِرَاءَة', ['قِرَائَة', 'قِرَاأَة', 'قِرَاؤَة']], ['سُؤَال', ['سُوَال', 'سُئَال', 'سُءَال']],
-  ['مَسْؤُول', ['مَسْؤُل', 'مَسْأُول', 'مَسْوُول']], ['جُرْأَة', ['جُرْءَة', 'جُرْئَة', 'جُرْؤَة']], ['لُؤْلُؤ', ['لُؤْلُأ', 'لُؤْلُء', 'لُؤْلُئ']], ['رَئِيس', ['رَأِيس', 'رَؤِيس', 'رَءِيس']],
+const AR_HMZ = [ // [الكلمة الصحيحة، [كتابات خاطئة]، موضع الهمزة: y ياء، w واو، a ألف، l سطر]
+  ['تَفَاؤُل', ['تَفَائُل', 'تَفَاءُل', 'تَفَأُل'], 'w'], ['هُدُوء', ['هُدُوؤ', 'هُدُوأ', 'هُدُوئ'], 'l'], ['بُطْء', ['بُطْئ', 'بُطْؤ', 'بُطْأ'], 'l'], ['شَاطِئ', ['شَاطِء', 'شَاطِأ', 'شَاطِؤ'], 'y'],
+  ['مَبْدَأ', ['مَبْدَء', 'مَبْدَئ', 'مَبْدَؤ'], 'a'], ['يَقْرَأ', ['يَقْرَئ', 'يَقْرَؤ', 'يَقْرَء'], 'a'], ['قِرَاءَة', ['قِرَائَة', 'قِرَاأَة', 'قِرَاؤَة'], 'l'], ['سُؤَال', ['سُوَال', 'سُئَال', 'سُءَال'], 'w'],
+  ['مَسْؤُول', ['مَسْؤُل', 'مَسْأُول', 'مَسْوُول'], 'w'], ['جُرْأَة', ['جُرْءَة', 'جُرْئَة', 'جُرْؤَة'], 'a'], ['لُؤْلُؤ', ['لُؤْلُأ', 'لُؤْلُء', 'لُؤْلُئ'], 'w'], ['رَئِيس', ['رَأِيس', 'رَؤِيس', 'رَءِيس'], 'y'],
+  ['مَلْجَأ', ['مَلْجَء', 'مَلْجَئ', 'مَلْجَؤ'], 'a'], ['جُزْء', ['جُزْئ', 'جُزْؤ', 'جُزْأ'], 'l'], ['مَاء', ['مَائ', 'مَاؤ', 'مَاأ'], 'l'], ['فَائِدَة', ['فَاأِدَة', 'فَاؤِدَة', 'فَاءِدَة'], 'y'], ['مَائِدَة', ['مَاأِدَة', 'مَاؤِدَة', 'مَاءِدَة'], 'y'],
 ];
 function arGenHmz(it) {
-  const wrongAsk = arStemHas(it, /خاطئ|خطأ|غير صحيح|غير سليم/); const es = arPick(AR_HMZ, 4);
+  const L = String(it.lesson || ''); const want = new Set(); if (/ياء|نبرة/.test(L)) want.add('y'); if (/واو/.test(L)) want.add('w'); if (/ألف|الألف/.test(L)) want.add('a'); if (/السطر|مفردة/.test(L)) want.add('l');
+  const pool = want.size ? AR_HMZ.filter((e) => want.has(e[2])) : AR_HMZ; if (pool.length < 4) return null;
+  const wrongAsk = arStemHas(it, /خاطئ|خطأ|غير صحيح|غير سليم/); const es = arPick(pool, 4);
   let opts; let key;
   if (wrongAsk) { key = arPick(es[0][1], 1)[0]; opts = shuffle([key, es[1][0], es[2][0], es[3][0]]); } else { key = es[0][0]; opts = shuffle([key, ...arPick(es[0][1], 3)]); }
   return { ...it, stem: wrongAsk ? 'أَيُّ الكَلِمَاتِ الآتِيَةِ كُتِبَتْ كِتَابَةً إِمْلَائِيَّةً خَاطِئَةً؟' : 'أَيُّ الكَلِمَاتِ الآتِيَةِ كُتِبَتْ كِتَابَةً إِمْلَائِيَّةً صَحِيحَةً؟', options: opts, ans: opts.indexOf(key), warn: false, why: '', gen: 'local' };
