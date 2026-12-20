@@ -28,7 +28,7 @@ function mEqs2(text) { // كل معادلة خطية (بمتغير س و/أو ص
 function mSolve2(e1, e2) { const d = e1.a * e2.b - e2.a * e1.b; if (Math.abs(d) < 1e-9) return null; return { x: (e1.c * e2.b - e2.c * e1.b) / d, y: (e1.a * e2.c - e2.a * e1.c) / d }; }
 function mCanonEq(e) { const m = Math.abs(e.a) > 1e-12 ? e.a : e.b; const k = m < 0 ? -1 : 1; const d = Math.abs(m); return [e.a / d * k, e.b / d * k, e.c / d * k].map((z) => Math.round(z * 1e6) / 1e6).join('|'); }
 function mCheckSys(it) {
-  if (!['mcq', 'essay'].includes(it.kind) || it.og || it.g) return;
+  if (!['mcq', 'essay'].includes(it.kind) || it.og || it.g || it.alg) return;
   const q = mfix(it.q || ''); const all = [it.q, ...(it.ex || [])].join(' ، ');
   // ١) أي فقرة فيها نظام معادلتين في سياق واقعي: يجب أن يكون الحل (س ، ص) موجبًا من أعداد صحيحة أو أنصاف
   const eqsAll = mEqs2([all, ...(it.sys || [])].join(' ، ')).filter((e) => Math.abs(e.a) > 1e-12 && Math.abs(e.b) > 1e-12);
@@ -146,6 +146,7 @@ function mCheckTrigStmt(it) { // عبارات تقارن قيماً مثلثية
   if (hits.length === 1) { it.ans = hits[0]; it.gok = true; it.warn = false; it.why = ''; } else { it.warn = true; it.nocorrect = true; it.why = hits.length ? 'أكثر من خيار صحيح في المقارنة المثلثية (' + hits.length + ')' : 'لا يوجد خيار صحيح في المقارنة المثلثية'; }
 }
 function mCompute(it) {
+  mCheckAlg(it);
   mCheckTrigStmt(it);
   mCheckTrigDouble(it);
   mCheckIneq(it);
