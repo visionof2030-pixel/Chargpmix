@@ -1,0 +1,103 @@
+// ===== فاحص لغتي الآلي (قواعد قطعية فقط؛ لا يعتمد على الذكاء الاصطناعي) =====
+// يُرجع نصّ السبب إن كانت الفقرة معيبة، وإلا ''. كل قاعدة هنا تُطلق فقط حين يكون العيب مؤكَّدًا.
+const arTash = (s) => String(s || '').replace(/[\u064B-\u065F\u0670\u0640]/g, '');
+const arTok = (s) => arTash(s).replace(/[^\u0621-\u064A\s]/g, ' ').split(/\s+/).filter(Boolean);
+const arStemHas = (it, re) => re.test(arTash(it.stem || ''));
+
+// 1) إملاء: خياران لا يختلفان إلا في موضع علامة التنوين/التشكيل، أو بدائل مختلَقة لا يكتبها طالب
+function arChkSpell(it) {
+  if (it.comp !== 'spell' || it.kind !== 'mcq') return '';
+  if (!arStemHas(it, /ضبط|حرك|تشكيل|الشكل الصحيح للحرك/)) {
+    const seen = new Set();
+    for (const o of it.options) { const k = arTash(o).trim(); if (seen.has(k)) return 'خياران لا يختلفان إلا في التشكيل أو موضع علامة التنوين، فهما الكلمة نفسها'; seen.add(k); }
+  }
+  for (const o of it.options) if (/أء|ءأ|أأ|أا|ئئ|ؤؤ|ئء|ءئ|ءء/.test(arTash(o))) return 'خيار «' + o + '» كلمة مختلَقة لا يقع فيها الطلاب (همزتان متجاورتان)';
+  return '';
+}
+
+// 2) الأسماء الخمسة: عدّ الخيارات التي استُعمل فيها الاسم بالحرف الصحيح حسب ما قبله
+const AR_5N = { 'أبو': 'و', 'أبا': 'ا', 'أبي': 'ي', 'أخو': 'و', 'أخا': 'ا', 'أخي': 'ي', 'ذو': 'و', 'ذا': 'ا', 'ذي': 'ي', 'حمو': 'و', 'حما': 'ا', 'حمي': 'ي' };
+const AR_JAR = new Set(['على', 'إلى', 'من', 'عن', 'في', 'ب', 'ل', 'ك', 'مع', 'عند', 'نحو', 'حتى']);
+const AR_NASB = new Set(['إن', 'أن', 'لكن', 'كأن', 'ليت', 'لعل', 'لن', 'كي', 'لقد']);
+function ar5nUse(opt) {
+  const t = arTok(opt); const out = [];
+  for (let i = 0; i < t.length; i++) {
+    const m5 = t[i].match(/^(أبو|أبا|أبي|أخو|أخا|أخي|حمو|حما|حمي|ذو|ذا|ذي)(ك|ه|ها|هم|هما|كم|كما|نا)?$/);
+    if (!m5) continue; const base = m5[1];
+    const prev = t[i - 1] || ''; let need = '';
+    if (AR_JAR.has(prev)) need = 'ي';
+    else if (AR_NASB.has(prev) || /^(رأيت|شاهدت|سمعت|أكرمت|زرت|قابلت|أحببت|احترمت|ناديت|عرفت|رأينا|زرنا|قابلنا)$/.test(prev)) need = 'ا';
+    else if (!prev || /^(جاء|حضر|وصل|قام|وقف|قال|يزور|يحب|يساعد|ساعد|هذا|هذه|ها|هو|و|ف)$/.test(prev)) need = 'و';
+    if (need) out.push(AR_5N[base] === need);
+  }
+  return out;
+}
+function arChk5n(it) {
+  if (it.kind !== 'mcq' || !/الأسماء الخمسة/.test(it.lesson || '')) return '';
+  const ask = arStemHas(it, /(بشكل|بصورة|بصيغة)?\s*(صحيح|صحيحة|سليم|سليمة)/) && !arStemHas(it, /خاطئ|خطأ|غير صحيح|غير سليم/);
+  if (!ask) return '';
+  const good = it.options.filter((o) => { const u = ar5nUse(o); return u.length && u.every(Boolean); });
+  return good.length >= 2 ? 'أكثر من خيار صحيح: ' + good.map((g) => '«' + g + '»').join(' و') + ' (الأسماء الخمسة مستعملة فيها استعمالًا صحيحًا)' : '';
+}
+
+// 3) النفي: «أي صياغة خاطئة؟» لا تقبل أكثر من خيار واحد خاطئ
+function arNegBad(o) {
+  const t = arTok(o); if (!t.length) return false;
+  if (t[0] === 'ليس' && t[1] && /ة$/.test(t[1])) return true; // ليس سارةُ… (تأنيث: ليست)
+  if (t[0] === 'لا' && t[1] && !/^ال/.test(t[1]) && /^[\u0621-\u064A]+$/.test(t[1]) && /(ة|ه)$/.test(t[1])) return true;
+  return false;
+}
+function arChkNeg(it) {
+  if (it.kind !== 'mcq' || !/المنفية/.test(it.lesson || '')) return '';
+  if (!arStemHas(it, /خاطئ|خطأ|غير صحيح|غير سليم/)) return '';
+  const bad = it.options.filter(arNegBad);
+  return bad.length >= 2 ? 'أكثر من خيار خاطئ: ' + bad.map((g) => '«' + g + '»').join(' و') : '';
+}
+
+// 4) الجزم بـ«لم» والنصب بـ«لن»: علامة آخر الفعل في المفتاح
+function arChkJazm(it) {
+  if (it.kind !== 'mcq') return '';
+  const raw = String(it.options[it.ans] || '').split(/\s+/).filter(Boolean);
+  const i = raw.findIndex((w) => /^(لم|لن)$/.test(arTash(w))); if (i < 0 || !raw[i + 1]) return '';
+  const jaz = arTash(raw[i]) === 'لم'; const v = raw[i + 1]; const plain = arTash(v);
+  if (!/^[يتنأ]/.test(plain) || /[وياى]$/.test(plain) || /(ان|ون|ين)$/.test(plain)) return '';
+  const tail = v.replace(/[^\u0621-\u064A\u064B-\u0652]/g, '').match(/[\u0621-\u064A]([\u064B-\u0652]*)$/); if (!tail || !tail[1]) return '';
+  if (jaz && !/\u0652/.test(tail[1])) return 'الفعل بعد «لم» في المفتاح غير مجزوم (علامته ليست السكون)';
+  if (!jaz && !/\u064E/.test(tail[1])) return 'الفعل بعد «لن» في المفتاح غير منصوب';
+  return '';
+}
+
+// 5) ظروف الزمان والمكان، واسم الفاعل: المفتاح لا بد أن يحوي ما يُسأل عنه
+const AR_ZMN = new Set(['صباحا', 'صباح', 'مساء', 'ليلا', 'نهارا', 'ظهرا', 'عصرا', 'فجرا', 'أمس', 'غدا', 'اليوم', 'يوما', 'حين', 'حينئذ', 'إذ', 'إذا', 'بعد', 'قبل', 'أثناء', 'خلال', 'أبدا', 'دائما', 'عام', 'عاما', 'شهرا', 'سنة', 'أسبوعا', 'ساعة', 'ساعات', 'مساءً', 'صباحً']);
+const AR_MKN = new Set(['فوق', 'تحت', 'أمام', 'خلف', 'وراء', 'يمين', 'يسار', 'شمال', 'حول', 'بين', 'دون', 'عند', 'لدى', 'هنا', 'هناك', 'ثم', 'قرب', 'بجانب', 'جانب', 'مكان', 'مكانا', 'داخل', 'خارج', 'أسفل', 'أعلى', 'وسط', 'إزاء', 'تجاه', 'قدام']);
+function arChkZarf(it) {
+  if (it.kind !== 'mcq') return '';
+  const z = arStemHas(it, /ظرف\s*(الزمان|زمان)/); const m = arStemHas(it, /ظرف\s*(المكان|مكان)/);
+  if (!z && !m) return '';
+  if (arStemHas(it, /غير|ليس|عدا|ما عدا/)) return '';
+  const k = arTok(it.options[it.ans] || '').map((w) => w.replace(/[ًٌٍ]/g, ''));
+  const hasZ = k.some((w) => AR_ZMN.has(w)); const hasM = k.some((w) => AR_MKN.has(w));
+  if (z && !m && !hasZ) return 'المفتاح لا يحوي ظرف زمان معروفًا';
+  if (m && !z && !hasM) return 'المفتاح لا يحوي ظرف مكان معروفًا';
+  return '';
+}
+function arChkFa3il(it) {
+  if (it.kind !== 'mcq' || !arStemHas(it, /اسم\s+فاعل|اسم الفاعل/) || arStemHas(it, /ليس|غير|خاطئ|ما عدا/)) return '';
+  const hit = (s) => arTok(s).some((w) => { const x = w.replace(/^(ال|وال|بال)/, '').replace(/(ون|ين|ان|ات|ة)$/, ''); return /^[\u0621-\u064A]ا[\u0621-\u064A][\u0621-\u064A]$/.test(x) || /^م[\u0621-\u064A]{3,6}$/.test(x); });
+  return hit(it.options[it.ans] || '') ? '' : 'المفتاح لا يحوي اسم فاعل';
+}
+
+// 6) خيارات متكررة عمومًا بعد حذف التشكيل (ما عدا الإعراب/الحركات)
+function arChkDup(it) {
+  if (it.kind !== 'mcq' || it.comp === 'spell') return '';
+  const ex = it.comp === 'gram' || it.comp === 'style' || it.comp === 'cls' || arStemHas(it, /ضبط|حرك|تشكيل|الإعراب|علامة/);
+  if (ex) return '';
+  const s = new Set(); for (const o of it.options) { const k = arTash(o).trim(); if (k && s.has(k)) return 'خياران متطابقان بعد حذف التشكيل'; s.add(k); }
+  return '';
+}
+
+function arDetCheck(it) {
+  if (!it || it.kind !== 'mcq' || !Array.isArray(it.options)) return '';
+  for (const f of [arChkSpell, arChk5n, arChkNeg, arChkJazm, arChkZarf, arChkFa3il, arChkDup]) { try { const w = f(it); if (w) return w; } catch (e) { /* لا يُعطِّل التوليد */ } }
+  return '';
+}

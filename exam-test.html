@@ -1392,7 +1392,7 @@ html,body{background:#fff}
       <p class="th">شكرًا لثقتكم وصبركم وتفهّمكم.</p>
       <button type="button" id="maintRetry">إعادة المحاولة</button>
     </section></main>
-    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.47</span></footer>
+    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.48</span></footer>
   </div>
   <div id="gate" class="card gate">جارٍ التحقق من تسجيل الدخول…</div>
   <div id="auth" class="card auth" hidden>
@@ -1766,7 +1766,7 @@ html,body{background:#fff}
   <div id="rpDone" hidden style="text-align:center;padding:26px 8px"><i class="fas fa-circle-check" style="font-size:40px;color:var(--acc)"></i><h3 style="margin:10px 0 4px">شكراً لك</h3><p class="muted" style="margin:0 0 16px">وصل البلاغ وسنراجعه.</p><button class="btn" type="button" id="rpDoneClose">إغلاق</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
-<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.47</span></div>
+<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.48</span></div>
 
 <!-- الصفحة تظهر أولاً؛ مكتبة Supabase تُحمَّل دون حجب العرض ثم يُشغَّل كود التطبيق -->
 <script type="text/plain" class="app-src">
@@ -6803,7 +6803,9 @@ async function arReview(ex, p) {
     const m = new Map((await check(rej.map(([x]) => x))).map(([x, v]) => [x, v]));
     return r1.map(([x, v]) => { if (v.ok) return [x, v]; const w = m.get(x) || { ok: true }; if (w.ok) return [x, { ok: true }]; const f1 = arT(v.fix); const f2 = arT(w.fix); return [x, { ok: false, why: w.why || v.why, fix: f1 && f2 ? (f1 === f2 ? f1 : '') : f1 || f2 }]; });
   };
-  let bad = apply(await check2(list));
+  // فاحص لغتي الآلي: قواعد قطعية تُضاف إلى ما رفضه المراجِعون، فتُعاد الفقرة المعيبة بتلميح السبب
+  const detAdd = (pairs, base) => { const have = new Set(base.map(([x]) => x)); pairs.forEach((x) => { const it = x[0].items[x[1]]; const w = arDetCheck(it); if (w && !have.has(x)) { it.why = w; base.push([x, { ok: false, why: w }]); have.add(x); } else if (w && have.has(x)) { it.why = it.why || w; } }); return base; };
+  let bad = detAdd(list, apply(await check2(list)));
   for (let round = 0; round < 3 && bad.length; round++) {
     const regen = bad.filter(([[pt]]) => pt.kind !== 'read');
     if (regen.length) {
@@ -6812,7 +6814,7 @@ async function arReview(ex, p) {
         regen.forEach(([[pt, j]], k) => { const n = arNorm((r.items || [])[k], pt.items[j]); if (!n.warn) pt.items[j] = n; });
       } catch { break; }
     }
-    bad = apply(await check2(bad.map(([x]) => x)));
+    const rx = bad.map(([x]) => x); bad = detAdd(rx, apply(await check2(rx)));
     if (!regen.length) break;
   }
   bad.forEach(([[pt, j]]) => { const it = pt.items[j]; it.warn = true; it.why = 'راجِع هذه الفقرة: ' + (it.why || 'لم تجتز المراجعة الثانية'); });
@@ -7218,6 +7220,109 @@ function arDocx(D, ka) {
   return k;
 }
 
+// ===== فاحص لغتي الآلي (قواعد قطعية فقط؛ لا يعتمد على الذكاء الاصطناعي) =====
+// يُرجع نصّ السبب إن كانت الفقرة معيبة، وإلا ''. كل قاعدة هنا تُطلق فقط حين يكون العيب مؤكَّدًا.
+const arTash = (s) => String(s || '').replace(/[\u064B-\u065F\u0670\u0640]/g, '');
+const arTok = (s) => arTash(s).replace(/[^\u0621-\u064A\s]/g, ' ').split(/\s+/).filter(Boolean);
+const arStemHas = (it, re) => re.test(arTash(it.stem || ''));
+
+// 1) إملاء: خياران لا يختلفان إلا في موضع علامة التنوين/التشكيل، أو بدائل مختلَقة لا يكتبها طالب
+function arChkSpell(it) {
+  if (it.comp !== 'spell' || it.kind !== 'mcq') return '';
+  if (!arStemHas(it, /ضبط|حرك|تشكيل|الشكل الصحيح للحرك/)) {
+    const seen = new Set();
+    for (const o of it.options) { const k = arTash(o).trim(); if (seen.has(k)) return 'خياران لا يختلفان إلا في التشكيل أو موضع علامة التنوين، فهما الكلمة نفسها'; seen.add(k); }
+  }
+  for (const o of it.options) if (/أء|ءأ|أأ|أا|ئئ|ؤؤ|ئء|ءئ|ءء/.test(arTash(o))) return 'خيار «' + o + '» كلمة مختلَقة لا يقع فيها الطلاب (همزتان متجاورتان)';
+  return '';
+}
+
+// 2) الأسماء الخمسة: عدّ الخيارات التي استُعمل فيها الاسم بالحرف الصحيح حسب ما قبله
+const AR_5N = { 'أبو': 'و', 'أبا': 'ا', 'أبي': 'ي', 'أخو': 'و', 'أخا': 'ا', 'أخي': 'ي', 'ذو': 'و', 'ذا': 'ا', 'ذي': 'ي', 'حمو': 'و', 'حما': 'ا', 'حمي': 'ي' };
+const AR_JAR = new Set(['على', 'إلى', 'من', 'عن', 'في', 'ب', 'ل', 'ك', 'مع', 'عند', 'نحو', 'حتى']);
+const AR_NASB = new Set(['إن', 'أن', 'لكن', 'كأن', 'ليت', 'لعل', 'لن', 'كي', 'لقد']);
+function ar5nUse(opt) {
+  const t = arTok(opt); const out = [];
+  for (let i = 0; i < t.length; i++) {
+    const m5 = t[i].match(/^(أبو|أبا|أبي|أخو|أخا|أخي|حمو|حما|حمي|ذو|ذا|ذي)(ك|ه|ها|هم|هما|كم|كما|نا)?$/);
+    if (!m5) continue; const base = m5[1];
+    const prev = t[i - 1] || ''; let need = '';
+    if (AR_JAR.has(prev)) need = 'ي';
+    else if (AR_NASB.has(prev) || /^(رأيت|شاهدت|سمعت|أكرمت|زرت|قابلت|أحببت|احترمت|ناديت|عرفت|رأينا|زرنا|قابلنا)$/.test(prev)) need = 'ا';
+    else if (!prev || /^(جاء|حضر|وصل|قام|وقف|قال|يزور|يحب|يساعد|ساعد|هذا|هذه|ها|هو|و|ف)$/.test(prev)) need = 'و';
+    if (need) out.push(AR_5N[base] === need);
+  }
+  return out;
+}
+function arChk5n(it) {
+  if (it.kind !== 'mcq' || !/الأسماء الخمسة/.test(it.lesson || '')) return '';
+  const ask = arStemHas(it, /(بشكل|بصورة|بصيغة)?\s*(صحيح|صحيحة|سليم|سليمة)/) && !arStemHas(it, /خاطئ|خطأ|غير صحيح|غير سليم/);
+  if (!ask) return '';
+  const good = it.options.filter((o) => { const u = ar5nUse(o); return u.length && u.every(Boolean); });
+  return good.length >= 2 ? 'أكثر من خيار صحيح: ' + good.map((g) => '«' + g + '»').join(' و') + ' (الأسماء الخمسة مستعملة فيها استعمالًا صحيحًا)' : '';
+}
+
+// 3) النفي: «أي صياغة خاطئة؟» لا تقبل أكثر من خيار واحد خاطئ
+function arNegBad(o) {
+  const t = arTok(o); if (!t.length) return false;
+  if (t[0] === 'ليس' && t[1] && /ة$/.test(t[1])) return true; // ليس سارةُ… (تأنيث: ليست)
+  if (t[0] === 'لا' && t[1] && !/^ال/.test(t[1]) && /^[\u0621-\u064A]+$/.test(t[1]) && /(ة|ه)$/.test(t[1])) return true;
+  return false;
+}
+function arChkNeg(it) {
+  if (it.kind !== 'mcq' || !/المنفية/.test(it.lesson || '')) return '';
+  if (!arStemHas(it, /خاطئ|خطأ|غير صحيح|غير سليم/)) return '';
+  const bad = it.options.filter(arNegBad);
+  return bad.length >= 2 ? 'أكثر من خيار خاطئ: ' + bad.map((g) => '«' + g + '»').join(' و') : '';
+}
+
+// 4) الجزم بـ«لم» والنصب بـ«لن»: علامة آخر الفعل في المفتاح
+function arChkJazm(it) {
+  if (it.kind !== 'mcq') return '';
+  const raw = String(it.options[it.ans] || '').split(/\s+/).filter(Boolean);
+  const i = raw.findIndex((w) => /^(لم|لن)$/.test(arTash(w))); if (i < 0 || !raw[i + 1]) return '';
+  const jaz = arTash(raw[i]) === 'لم'; const v = raw[i + 1]; const plain = arTash(v);
+  if (!/^[يتنأ]/.test(plain) || /[وياى]$/.test(plain) || /(ان|ون|ين)$/.test(plain)) return '';
+  const tail = v.replace(/[^\u0621-\u064A\u064B-\u0652]/g, '').match(/[\u0621-\u064A]([\u064B-\u0652]*)$/); if (!tail || !tail[1]) return '';
+  if (jaz && !/\u0652/.test(tail[1])) return 'الفعل بعد «لم» في المفتاح غير مجزوم (علامته ليست السكون)';
+  if (!jaz && !/\u064E/.test(tail[1])) return 'الفعل بعد «لن» في المفتاح غير منصوب';
+  return '';
+}
+
+// 5) ظروف الزمان والمكان، واسم الفاعل: المفتاح لا بد أن يحوي ما يُسأل عنه
+const AR_ZMN = new Set(['صباحا', 'صباح', 'مساء', 'ليلا', 'نهارا', 'ظهرا', 'عصرا', 'فجرا', 'أمس', 'غدا', 'اليوم', 'يوما', 'حين', 'حينئذ', 'إذ', 'إذا', 'بعد', 'قبل', 'أثناء', 'خلال', 'أبدا', 'دائما', 'عام', 'عاما', 'شهرا', 'سنة', 'أسبوعا', 'ساعة', 'ساعات', 'مساءً', 'صباحً']);
+const AR_MKN = new Set(['فوق', 'تحت', 'أمام', 'خلف', 'وراء', 'يمين', 'يسار', 'شمال', 'حول', 'بين', 'دون', 'عند', 'لدى', 'هنا', 'هناك', 'ثم', 'قرب', 'بجانب', 'جانب', 'مكان', 'مكانا', 'داخل', 'خارج', 'أسفل', 'أعلى', 'وسط', 'إزاء', 'تجاه', 'قدام']);
+function arChkZarf(it) {
+  if (it.kind !== 'mcq') return '';
+  const z = arStemHas(it, /ظرف\s*(الزمان|زمان)/); const m = arStemHas(it, /ظرف\s*(المكان|مكان)/);
+  if (!z && !m) return '';
+  if (arStemHas(it, /غير|ليس|عدا|ما عدا/)) return '';
+  const k = arTok(it.options[it.ans] || '').map((w) => w.replace(/[ًٌٍ]/g, ''));
+  const hasZ = k.some((w) => AR_ZMN.has(w)); const hasM = k.some((w) => AR_MKN.has(w));
+  if (z && !m && !hasZ) return 'المفتاح لا يحوي ظرف زمان معروفًا';
+  if (m && !z && !hasM) return 'المفتاح لا يحوي ظرف مكان معروفًا';
+  return '';
+}
+function arChkFa3il(it) {
+  if (it.kind !== 'mcq' || !arStemHas(it, /اسم\s+فاعل|اسم الفاعل/) || arStemHas(it, /ليس|غير|خاطئ|ما عدا/)) return '';
+  const hit = (s) => arTok(s).some((w) => { const x = w.replace(/^(ال|وال|بال)/, '').replace(/(ون|ين|ان|ات|ة)$/, ''); return /^[\u0621-\u064A]ا[\u0621-\u064A][\u0621-\u064A]$/.test(x) || /^م[\u0621-\u064A]{3,6}$/.test(x); });
+  return hit(it.options[it.ans] || '') ? '' : 'المفتاح لا يحوي اسم فاعل';
+}
+
+// 6) خيارات متكررة عمومًا بعد حذف التشكيل (ما عدا الإعراب/الحركات)
+function arChkDup(it) {
+  if (it.kind !== 'mcq' || it.comp === 'spell') return '';
+  const ex = it.comp === 'gram' || it.comp === 'style' || it.comp === 'cls' || arStemHas(it, /ضبط|حرك|تشكيل|الإعراب|علامة/);
+  if (ex) return '';
+  const s = new Set(); for (const o of it.options) { const k = arTash(o).trim(); if (k && s.has(k)) return 'خياران متطابقان بعد حذف التشكيل'; s.add(k); }
+  return '';
+}
+
+function arDetCheck(it) {
+  if (!it || it.kind !== 'mcq' || !Array.isArray(it.options)) return '';
+  for (const f of [arChkSpell, arChk5n, arChkNeg, arChkJazm, arChkZarf, arChkFa3il, arChkDup]) { try { const w = f(it); if (w) return w; } catch (e) { /* لا يُعطِّل التوليد */ } }
+  return '';
+}
 // ===================== العلوم: اختبار وفق جدول المواصفات =====================
 // كل فقرة مرتبطة بفصل ودرس وهدف ومستوى من جدول المواصفات، والأسئلة مبنية على ملخص الدرس ومفرداته من كتاب الطالب.
 // ثلاثة قوالب: الابتدائي (٣ أسئلة)، المتوسط للتصحيح الآلي (٤ أسئلة)، ودليل الوزارة (٤ أسئلة × ١٠).

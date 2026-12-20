@@ -358,7 +358,9 @@ async function arReview(ex, p) {
     const m = new Map((await check(rej.map(([x]) => x))).map(([x, v]) => [x, v]));
     return r1.map(([x, v]) => { if (v.ok) return [x, v]; const w = m.get(x) || { ok: true }; if (w.ok) return [x, { ok: true }]; const f1 = arT(v.fix); const f2 = arT(w.fix); return [x, { ok: false, why: w.why || v.why, fix: f1 && f2 ? (f1 === f2 ? f1 : '') : f1 || f2 }]; });
   };
-  let bad = apply(await check2(list));
+  // فاحص لغتي الآلي: قواعد قطعية تُضاف إلى ما رفضه المراجِعون، فتُعاد الفقرة المعيبة بتلميح السبب
+  const detAdd = (pairs, base) => { const have = new Set(base.map(([x]) => x)); pairs.forEach((x) => { const it = x[0].items[x[1]]; const w = arDetCheck(it); if (w && !have.has(x)) { it.why = w; base.push([x, { ok: false, why: w }]); have.add(x); } else if (w && have.has(x)) { it.why = it.why || w; } }); return base; };
+  let bad = detAdd(list, apply(await check2(list)));
   for (let round = 0; round < 3 && bad.length; round++) {
     const regen = bad.filter(([[pt]]) => pt.kind !== 'read');
     if (regen.length) {
@@ -367,7 +369,7 @@ async function arReview(ex, p) {
         regen.forEach(([[pt, j]], k) => { const n = arNorm((r.items || [])[k], pt.items[j]); if (!n.warn) pt.items[j] = n; });
       } catch { break; }
     }
-    bad = apply(await check2(bad.map(([x]) => x)));
+    const rx = bad.map(([x]) => x); bad = detAdd(rx, apply(await check2(rx)));
     if (!regen.length) break;
   }
   bad.forEach(([[pt, j]]) => { const it = pt.items[j]; it.warn = true; it.why = 'راجِع هذه الفقرة: ' + (it.why || 'لم تجتز المراجعة الثانية'); });
