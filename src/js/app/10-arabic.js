@@ -280,7 +280,7 @@ function arNorm(raw, spec) {
     return { ...base, stem: arT(r.q || r.stem), options, ans: Math.max(0, ans), warn: ans0 < 0 || dup || !r.q, why: ans0 < 0 ? 'لم تُحدَّد الإجابة الصحيحة' : dup ? 'خياران متطابقان' : '' };
   }
   if (spec.kind === 'tf') { const a = r.answer === true || String(r.answer).toLowerCase() === 'true' || r.answer === 'صح'; return { ...base, s: arT(r.s), ans: a, fix: arT(r.fix), warn: !r.s }; }
-  if (spec.kind === 'do') return { ...base, s: arT(r.s), ins: arT(r.ins || r.instruction).replace(/^\(|\)$/g, ''), answer: arT(r.answer), warn: !r.s || !r.ins };
+  if (spec.kind === 'do') return arUlFix({ ...base, s: arT(r.s), ins: arT(r.ins || r.instruction).replace(/^\(|\)$/g, ''), answer: arT(r.answer), warn: !r.s || !r.ins }, r.ul);
   if (spec.kind === 'hand') { // عبارة تُنسخ بالخط فقط: لا سؤال ولا مطلوب ولا فراغ
     const got = arT(typeof raw === 'string' ? raw : (r.s || r.text || r.sentence || r.phrase || r.q || r.answer || ''));
     const n = got.split(/\s+/).filter(Boolean).length;

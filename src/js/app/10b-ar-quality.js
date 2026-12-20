@@ -124,6 +124,34 @@ function arChkHmzRule(it) {
   return '';
 }
 
+// ---------- ١١) تسطير ما تشير إليه التعليمة برمجياً (بدل الاعتماد على وسم الذكاء الاصطناعي) ----------
+const AR_UL_RE = /تحته\s*خط|تحتها\s*خط|تحتهما\s*خط|المسطَّر|المسطّر|المسطر|الذي\s*تحته|المخطوط|ما\s*تحته\s*خط/;
+function arUlLocate(s, frag) { // موضع الجزء في الجملة مع تجاهل التشكيل: [بداية، نهاية) أو null إن غاب أو تكرّر
+  const map = []; let plain = ''; for (let i = 0; i < s.length; i++) { if (/[\u064B-\u065F\u0670\u0640]/.test(s[i])) continue; plain += s[i]; map.push(i); }
+  const f = arTash(frag).replace(/\s+/g, ' ').trim(); if (!f) return null; const a = plain.indexOf(f); if (a < 0 || plain.indexOf(f, a + 1) >= 0) return null;
+  const b = a + f.length - 1; let e = map[b] + 1; while (e < s.length && /[\u064B-\u065F\u0670]/.test(s[e])) e++; return [map[a], e];
+}
+function arUlInfer(it) { // من الجواب: الإعراب/الاستخراج يبدأ بالمطلوب، والاستبدال يغيّر جزءاً من الجملة
+  const s = String(it.s || ''); const ans = String(it.answer || '');
+  const q = /[(（«“"]([^()（）«»“”"]{2,40})[)）»”"]/.exec(String(it.ins || '')); if (q) { const r0 = arUlLocate(s, q[1]); if (r0) return r0; }
+  const lead = ans.split(/[:：،,\-–—(]/)[0].trim(); if (lead && lead.split(/\s+/).length <= 3) { const r = arUlLocate(s, lead); if (r) return r; }
+  const one = arTash(ans).replace(/[^\u0621-\u064A\s]/g, ' ').trim().split(/\s+/);
+  if (one.length === 1 && one[0].length >= 3) { const lev = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
+    const c = s.split(/\s+/).filter(Boolean).map((w) => [w, arTash(w).replace(/[^\u0621-\u064A]/g, '')]).filter(([, k]) => k && k !== one[0] && lev(k, one[0]) <= 2); if (c.length === 1) return arUlLocate(s, c[0][0].replace(/[^\u0621-\u064A\u064B-\u065F]/g, '')); }
+  const T = s.split(/\s+/).filter(Boolean); const A = ans.split(/\s+/).filter(Boolean); const k = (w) => arTash(w).replace(/[^\u0621-\u064A]/g, '');
+  let pre = 0; while (pre < T.length && pre < A.length && k(T[pre]) === k(A[pre])) pre++;
+  let suf = 0; while (suf < T.length - pre && suf < A.length - pre && k(T[T.length - 1 - suf]) === k(A[A.length - 1 - suf])) suf++;
+  const run = T.slice(pre, T.length - suf); if (run.length >= 1 && run.length <= 3 && pre + suf >= Math.ceil(T.length / 2) && A.length >= T.length - 1) return arUlLocate(s, run.join(' '));
+  return null;
+}
+function arUlFix(it, ul) { // يضيف <u> للجملة إن أشارت التعليمة إلى مسطَّر ولم يوجد
+  if (!it || it.kind !== 'do' || !AR_UL_RE.test(arTash(it.ins || '')) || /<u>/.test(it.s || '')) return it;
+  const s = String(it.s || ''); let r = ul ? arUlLocate(s, arT(ul)) : null; if (!r) r = arUlInfer(it);
+  if (r) it.s = s.slice(0, r[0]) + '<u>' + s.slice(r[0], r[1]) + '</u>' + s.slice(r[1]);
+  return it;
+}
+function arChkUl(it) { return it.kind === 'do' && AR_UL_RE.test(arTash(it.ins || '')) && !/<u>/.test(it.s || '') ? 'التعليمة تشير إلى «ما تحته خط» ولا يوجد في الجملة ما تحته خط؛ ضع <u> حول الجزء المقصود أو غيّر التعليمة' : ''; }
+
 const AR_EXTRA = [arChkHamzaVocab, arChkFit, arChkTash, arChkBias, arChkHmzRule];
 
 // ---------- ١٠) عدم تكرار الكلمة/المفهوم نفسه في الاختبار ----------
