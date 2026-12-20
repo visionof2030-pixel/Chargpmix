@@ -107,7 +107,7 @@ const arLoose = (w) => arTash(w).replace(/^(وال|فال|بال|كال|لل|ا�
 function arChkGround(it, passage) {
   if (it.comp !== 'read' || it.kind !== 'mcq' || !passage) return '';
   const P = arTok(passage).map(arLoose); const has = (w) => { const l = arLoose(w); return l.length >= 2 && P.some((x) => x === l || (l.length >= 4 && (x.startsWith(l) || l.startsWith(x)) && Math.abs(x.length - l.length) <= 2)); };
-  const stem = it.stem || ''; const lead = '(?:كلمة|كلمات|عبارة|لفظ|لفظة|جملة|قول|يقول|ورد|وردت|جاءت|جاء|الفعل|الاسم|التعبير|قوله)';
+  const stem = arTash(it.stem || ''); const lead = '(?:كلمة|كلمات|عبارة|لفظ|لفظة|جملة|قول|يقول|ورد|وردت|جاءت|جاء|الفعل|الاسم|التعبير|قوله)';
   const re = new RegExp(lead + '[^«»"()]{0,14}(?:«([^»]+)»|"([^"]+)"|\\(([^)]+)\\))', 'g'); let m;
   while ((m = re.exec(stem))) {
     const term = m[1] || m[2] || m[3]; const ws = arTok(term); if (!ws.length || ws.length > 8 || /[،,]/.test(term)) continue;
