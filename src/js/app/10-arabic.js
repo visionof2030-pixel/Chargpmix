@@ -266,7 +266,8 @@ async function arCall(section, items, ctx, p) {
   const body = { section, grade: spec ? spec.grade : '', term: p.term === '2' ? 'الثاني' : 'الأول', difficulty: p.diff, items, ctx: { simple: !!p.simple, names: pick(['محمد', 'خالد', 'فهد', 'سعد', 'عبدالله', 'فيصل', 'تركي', 'ناصر', 'سلمان', 'يوسف', 'نورة', 'سارة', 'هند', 'ريم', 'لمى'], 4), scenes: divScenes('ar', 4), diff: p.diff, ...(ctx || {}) } };
   return genInvoke(body);
 }
-const arT = (s) => String(s ?? '').replace(new RegExp('\u0645\u0648\u0642\u0639\\s*\u0645\u0646\u0647\u062c\u064a|\u0645\u0646\u0647\u062c\u064a\\.?\u0643\u0648\u0645|\u006d\u006e\u0068\u0061\u006a\u0069(\\.com)?', 'gi'), '').replace(/يربوع/g, 'جربوع').replace(/يرابيع/g, 'جرابيع').replace(/\s+/g, ' ').trim(); // لا أسماء مواقع في الورقة، وإملاء الكتاب (الجربوع)
+const escU = (s) => esc(s).replace(/&lt;u&gt;/g, '<u>').replace(/&lt;\/u&gt;/g, '</u>');
+const arT = (s) => String(s ?? '').replace(/<(?!\/?u>)[^>]{0,40}>/g, '').replace(new RegExp('\u0645\u0648\u0642\u0639\\s*\u0645\u0646\u0647\u062c\u064a|\u0645\u0646\u0647\u062c\u064a\\.?\u0643\u0648\u0645|\u006d\u006e\u0068\u0061\u006a\u0069(\\.com)?', 'gi'), '').replace(/يربوع/g, 'جربوع').replace(/يرابيع/g, 'جرابيع').replace(/\s+/g, ' ').trim(); // لا أسماء مواقع في الورقة، وإملاء الكتاب (الجربوع)
 const AR_HAND = ['الْعِلْمُ نُورٌ وَالْجَهْلُ ظَلَامٌ', 'مَنْ جَدَّ وَجَدَ وَمَنْ زَرَعَ حَصَدَ', 'الصِّدْقُ مَنْجَاةٌ وَالْكَذِبُ مَهْلَكَةٌ', 'الْوَقْتُ كَالسَّيْفِ إِنْ لَمْ تَقْطَعْهُ قَطَعَكَ', 'الْأَمَانَةُ أَسَاسُ الثِّقَةِ بَيْنَ النَّاسِ', 'بِالْعِلْمِ وَالْعَمَلِ تَرْتَقِي الْأُمَمُ', 'الْوَطَنُ غَالٍ وَحُبُّهُ فِي الْقَلْبِ', 'الصَّبْرُ مِفْتَاحُ الْفَرَجِ', 'خَيْرُ الْكَلَامِ مَا قَلَّ وَدَلَّ', 'الْعَمَلُ الصَّالِحُ يَرْفَعُ صَاحِبَهُ'];
 function arNorm(raw, spec) {
   if (AR_AI_P.has(spec.kind)) return arNormP(raw, spec);
@@ -505,7 +506,7 @@ function arMcqTable(items, n0, ka) {
     const cells = it.options.map((_, j) => arOptCell(it, j, ka));
     const rows = long && n === 4 ? `<tr>${cells[0]}${cells[1]}</tr><tr>${cells[2]}${cells[3]}</tr>` : `<tr>${cells.join('')}</tr>`;
     const pic = it.pic && typeof SC_PIC !== 'undefined' && SC_PIC.img[it.pic] ? `<img class="qpic" src="${scImg(it)}" alt="">` : '';
-    return `<table class="mq"><tr><td class="st" colspan="${long && n === 4 ? 2 : n}">${pic}${ARD(n0 + i + 1)}- ${esc(it.stem)}</td></tr>${rows}</table>`;
+    return `<table class="mq"><tr><td class="st" colspan="${long && n === 4 ? 2 : n}">${pic}${ARD(n0 + i + 1)}- ${escU(it.stem)}</td></tr>${rows}</table>`;
   }).join('');
 }
 function arBody(ka) {
@@ -521,7 +522,7 @@ function arBody(ka) {
         h += arMcqTable(pt.items, n0, ka); n0 += pt.items.length;
       } else if (pt.kind === 'mcq') { h += `<div class="ahd">${L}${pt.head}</div>${arMcqTable(pt.items, n0, ka)}`; n0 += pt.items.length; }
       else if (pt.kind === 'tf') h += `<div class="ahd">${L}${pt.head}</div><table class="mtf">${pt.items.map((t, i) => `<tr><td class="n">${ARD(i + 1)}-</td><td>${esc(t.s)}${ka && !t.ans && t.fix ? ` <span class="mka">( الصواب: ${esc(t.fix)} )</span>` : ''}</td><td class="a${ka ? ' mka' : ''}">${ka ? (t.ans ? '✓' : '✗') : ''}</td></tr>`).join('')}</table>`;
-      else if (pt.kind === 'do') h += `<div class="ahd">${L}${pt.head}</div>${pt.items.map((it, i) => `<div class="ado"><div>${ARD(i + 1)}- ${esc(it.s)} <b class="ains">( ${esc(it.ins)} )</b></div>${ka ? `<div class="mka">${esc(it.answer)}</div>` : '<div class="aln"></div>'}</div>`).join('')}`;
+      else if (pt.kind === 'do') h += `<div class="ahd">${L}${pt.head}</div>${pt.items.map((it, i) => `<div class="ado"><div>${ARD(i + 1)}- ${escU(it.s)} <b class="ains">( ${esc(it.ins)} )</b></div>${ka ? `<div class="mka">${esc(it.answer)}</div>` : '<div class="aln"></div>'}</div>`).join('')}`;
       else if (pt.kind === 'dict') h += `<div class="keep"><div class="ahd">${L}${pt.head}</div>${ka ? `<div class="mka adict">${esc(pt.items[0].text)}</div>` : '<div class="aln"></div>'.repeat(5)}</div>`;
       else if (pt.kind === 'hand') h += `<div class="keep"><div class="ahd">${L}${pt.head}</div><div class="ahand">${esc(pt.items[0].s)}</div>${'<div class="aln"></div>'.repeat(3)}</div>`;
       else { const x = arPartHTML(pt, ka); if (x != null) h += `<div class="keep"><div class="ahd">${L}${pt.head}</div>${x}</div>`; }

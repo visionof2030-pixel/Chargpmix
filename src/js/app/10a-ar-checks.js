@@ -206,10 +206,20 @@ function arChkHamzaPos(it) {
   return '';
 }
 
+// 14) «اختر الخطأ»: المفتاح لا يكون استعمالًا صحيحًا معروفًا (أسماء خمسة، توكيد لفظي، نفي مؤنث…)
+function arChkWrongAsk(it) {
+  if (it.kind !== 'mcq' || !arStemHas(it, /خاطئ|خطأ|غير صحيح|غير سليم|لا تعد صحيح/) || arStemHas(it, /صوب|صحح|تصويب/)) return '';
+  const key = it.options[it.ans] || ''; const kt = arTok(key);
+  if (/التوكيد/.test(it.lesson || '')) { for (let i = 1; i < kt.length; i++) if (kt[i] === kt[i - 1] && kt[i].length >= 3) return 'المفتاح «' + key + '» فيه توكيد لفظي صحيح (تكرار الكلمة نفسها)، فليس خطأً'; }
+  if (/الأسماء الخمسة/.test(it.lesson || '')) { const u = ar5nUse(key); if (u.length && u.every(Boolean)) return 'المفتاح «' + key + '» يستعمل الاسم من الأسماء الخمسة استعمالًا صحيحًا، فليس خطأً'; }
+  if (/المنفية/.test(it.lesson || '') && /^(ليس|لم|لن)$/.test(kt[0] || '') && !arNegBad(key) && kt[0] !== 'ليس') return 'المفتاح «' + key + '» صياغة نفي صحيحة، فليس خطأً';
+  return '';
+}
+
 function arDetCheck(it, passage) {
   if (!it) return '';
   if (it.kind === 'do') { try { return arChkFix(it); } catch (e) { return ''; } }
   if (it.kind !== 'mcq' || !Array.isArray(it.options)) return '';
-  for (const f of [arChkGround, arChkFix, arChkSeat, arChkHamzaPos, arChkFrag, arChkHamza, arChkNomNeg, arChkQuoted, arChkSpell, arChk5n, arChkNeg, arChkJazm, arChkZarf, arChkFa3il, arChkDup]) { try { const w = f(it, passage); if (w) return w; } catch (e) { /* لا يُعطِّل التوليد */ } }
+  for (const f of [arChkGround, arChkWrongAsk, arChkFix, arChkSeat, arChkHamzaPos, arChkFrag, arChkHamza, arChkNomNeg, arChkQuoted, arChkSpell, arChk5n, arChkNeg, arChkJazm, arChkZarf, arChkFa3il, arChkDup]) { try { const w = f(it, passage); if (w) return w; } catch (e) { /* لا يُعطِّل التوليد */ } }
   return '';
 }
