@@ -1392,7 +1392,7 @@ html,body{background:#fff}
       <p class="th">شكرًا لثقتكم وصبركم وتفهّمكم.</p>
       <button type="button" id="maintRetry">إعادة المحاولة</button>
     </section></main>
-    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.61</span></footer>
+    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.62</span></footer>
   </div>
   <div id="gate" class="card gate">جارٍ التحقق من تسجيل الدخول…</div>
   <div id="auth" class="card auth" hidden>
@@ -1766,7 +1766,7 @@ html,body{background:#fff}
   <div id="rpDone" hidden style="text-align:center;padding:26px 8px"><i class="fas fa-circle-check" style="font-size:40px;color:var(--acc)"></i><h3 style="margin:10px 0 4px">شكراً لك</h3><p class="muted" style="margin:0 0 16px">وصل البلاغ وسنراجعه.</p><button class="btn" type="button" id="rpDoneClose">إغلاق</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
-<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.61</span></div>
+<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.62</span></div>
 
 <!-- الصفحة تظهر أولاً؛ مكتبة Supabase تُحمَّل دون حجب العرض ثم يُشغَّل كود التطبيق -->
 <script type="text/plain" class="app-src">
@@ -7628,15 +7628,17 @@ function arGenTnw(it) {
   const e = arPick(AR_TNW, 1)[0]; const opts = shuffle([e[1], ...e[2]]);
   return { ...it, stem: `اخْتَرِ الكَلِمَةَ الَّتِي كُتِبَتْ بِتَنْوِينِ النَّصْبِ كِتَابَةً صَحِيحَةً فِي الجُمْلَةِ: «${e[0]}»`, options: opts, ans: opts.indexOf(e[1]), warn: false, why: '', gen: 'local' };
 }
-const AR_HMZ = [ // [الكلمة الصحيحة، [كتابات خاطئة]، موضع الهمزة: y ياء، w واو، a ألف، l سطر]
-  ['تَفَاؤُل', ['تَفَائُل', 'تَفَاءُل', 'تَفَأُل'], 'w'], ['هُدُوء', ['هُدُوؤ', 'هُدُوأ', 'هُدُوئ'], 'l'], ['بُطْء', ['بُطْئ', 'بُطْؤ', 'بُطْأ'], 'l'], ['شَاطِئ', ['شَاطِء', 'شَاطِأ', 'شَاطِؤ'], 'y'],
-  ['مَبْدَأ', ['مَبْدَء', 'مَبْدَئ', 'مَبْدَؤ'], 'a'], ['يَقْرَأ', ['يَقْرَئ', 'يَقْرَؤ', 'يَقْرَء'], 'a'], ['قِرَاءَة', ['قِرَائَة', 'قِرَاأَة', 'قِرَاؤَة'], 'l'], ['سُؤَال', ['سُوَال', 'سُئَال', 'سُءَال'], 'w'],
-  ['مَسْؤُول', ['مَسْؤُل', 'مَسْأُول', 'مَسْوُول'], 'w'], ['جُرْأَة', ['جُرْءَة', 'جُرْئَة', 'جُرْؤَة'], 'a'], ['لُؤْلُؤ', ['لُؤْلُأ', 'لُؤْلُء', 'لُؤْلُئ'], 'w'], ['رَئِيس', ['رَأِيس', 'رَؤِيس', 'رَءِيس'], 'y'],
-  ['مَلْجَأ', ['مَلْجَء', 'مَلْجَئ', 'مَلْجَؤ'], 'a'], ['جُزْء', ['جُزْئ', 'جُزْؤ', 'جُزْأ'], 'l'], ['مَاء', ['مَائ', 'مَاؤ', 'مَاأ'], 'l'], ['فَائِدَة', ['فَاأِدَة', 'فَاؤِدَة', 'فَاءِدَة'], 'y'], ['مَائِدَة', ['مَاأِدَة', 'مَاؤِدَة', 'مَاءِدَة'], 'y'],
+const AR_HMZ = [ // [الصحيحة، [الخاطئة]، موضع الرسم: y ياء، w واو، a ألف، l سطر، الموقع: m متوسطة، f متطرفة]
+  ['تَفَاؤُل', ['تَفَائُل', 'تَفَاءُل', 'تَفَأُل'], 'w', 'm'], ['هُدُوء', ['هُدُوؤ', 'هُدُوأ', 'هُدُوئ'], 'l', 'f'], ['بُطْء', ['بُطْئ', 'بُطْؤ', 'بُطْأ'], 'l', 'f'], ['شَاطِئ', ['شَاطِء', 'شَاطِأ', 'شَاطِؤ'], 'y', 'f'],
+  ['مَبْدَأ', ['مَبْدَء', 'مَبْدَئ', 'مَبْدَؤ'], 'a', 'f'], ['يَقْرَأ', ['يَقْرَئ', 'يَقْرَؤ', 'يَقْرَء'], 'a', 'f'], ['قِرَاءَة', ['قِرَائَة', 'قِرَاأَة', 'قِرَاؤَة'], 'l', 'm'], ['سُؤَال', ['سُوَال', 'سُئَال', 'سُءَال'], 'w', 'm'],
+  ['مَسْؤُول', ['مَسْؤُل', 'مَسْأُول', 'مَسْوُول'], 'w', 'm'], ['جُرْأَة', ['جُرْءَة', 'جُرْئَة', 'جُرْؤَة'], 'a', 'm'], ['لُؤْلُؤ', ['لُؤْلُأ', 'لُؤْلُء', 'لُؤْلُئ'], 'w', 'f'], ['رَئِيس', ['رَأِيس', 'رَؤِيس', 'رَءِيس'], 'y', 'm'],
+  ['مَلْجَأ', ['مَلْجَء', 'مَلْجَئ', 'مَلْجَؤ'], 'a', 'f'], ['جُزْء', ['جُزْئ', 'جُزْؤ', 'جُزْأ'], 'l', 'f'], ['مَاء', ['مَائ', 'مَاؤ', 'مَاأ'], 'l', 'f'], ['فَائِدَة', ['فَاأِدَة', 'فَاؤِدَة', 'فَاءِدَة'], 'y', 'm'], ['مَائِدَة', ['مَاأِدَة', 'مَاؤِدَة', 'مَاءِدَة'], 'y', 'm'],
+  ['رُؤُوس', ['رُءُوس', 'رُأُوس', 'رُئُوس'], 'w', 'm'], ['مُرُوءَة', ['مُرُؤَة', 'مُرُوئَة', 'مُرُوأَة'], 'l', 'm'],
 ];
 function arGenHmz(it) {
   const L = String(it.lesson || ''); const want = new Set(); if (/ياء|نبرة/.test(L)) want.add('y'); if (/واو/.test(L)) want.add('w'); if (/ألف|الألف/.test(L)) want.add('a'); if (/السطر|مفردة/.test(L)) want.add('l');
-  const pool = want.size ? AR_HMZ.filter((e) => want.has(e[2])) : AR_HMZ; if (pool.length < 4) return null;
+  const pos = /المتطرفة/.test(L) ? 'f' : /المتوسطة/.test(L) ? 'm' : ''; if (!want.size && !pos) return null; // درس غير محدّد الموضع: لا بديل برمجي آمن
+  const pool = AR_HMZ.filter((e) => (!want.size || want.has(e[2])) && (!pos || e[3] === pos)); if (pool.length < 4) return null;
   const wrongAsk = arStemHas(it, /خاطئ|خطأ|غير صحيح|غير سليم/); const es = arPick(pool, 4);
   let opts; let key;
   if (wrongAsk) { key = arPick(es[0][1], 1)[0]; opts = shuffle([key, es[1][0], es[2][0], es[3][0]]); } else { key = es[0][0]; opts = shuffle([key, ...arPick(es[0][1], 3)]); }
@@ -7646,7 +7648,7 @@ function arFallback(it) {
   if (!it || it.kind !== 'mcq' || !Array.isArray(it.options)) return null; const L = String(it.lesson || '');
   try {
     if (/الأسماء الخمسة/.test(L)) return arGenFive(it);
-    if (it.comp === 'style' && /المنفية/.test(L)) return arGenJazm(it);
+    if (it.comp === 'style' && /المنفية/.test(L) && /الفعلية/.test(L)) return arGenJazm(it);
     if (it.comp === 'spell' && /تنوين|المنونة/.test(L)) return arGenTnw(it);
     if (it.comp === 'spell' && /الهمزة/.test(L)) return arGenHmz(it);
   } catch (e) { /* لا شيء */ }
