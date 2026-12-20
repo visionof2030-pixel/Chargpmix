@@ -283,7 +283,7 @@ QUALITY RULES (strict — a wrong paragraph makes correct student answers count 
 2) Each blank must have EXACTLY ONE logical answer among the box words: the sentence itself must contain a clear clue (grammar, collocation or meaning) that rules out every other box word. Do NOT put in the same box two words that could both fit one blank (for example two greetings, two family members or two times of day), unless the position and context make only one possible.
 3) Spread the ${nb} blanks over the paragraph (never two blanks side by side) and never blank a word that has a close synonym in the box.
 4) EVERY sentence that contains a blank must carry real meaning and a real clue: no filler or vague sentences (never write things like "It is a very big day today"). Tie each blank to concrete, ordinary content (name, age, family, school, class, hobby, food, place) so the meaning of the sentence itself decides the answer — a word must not be the answer only because the other box words are used elsewhere. An adjective blank needs a noun that clearly asks for it (for example "My school is very big").
-5) Culture (Saudi schools): keep boys and girls apart. If the speaker has a boy's name, every friend/classmate/person mentioned (other than family members) is a boy (he/him, boy's names); if the speaker has a girl's name, they are girls (she/her, girls' names). Use Saudi-appropriate names and modest, family-friendly content only.
+5) Culture (Saudi schools): keep boys and girls apart. If the speaker has a boy's name, every friend/classmate/person mentioned (other than family members) is a boy (he/him, boys' names); if the speaker has a girl's name, they are girls (she/her, girls' names). Use Saudi-appropriate names and modest, family-friendly content only.
 6) Before answering, re-read the finished paragraph with your answers filled in and fix any sentence that is illogical, filler, unnatural or culturally inappropriate.
 JSON: {"data":{"mode":"wordbox","title":"...","instructions":"Fill in the blanks with a suitable word from the box below","paragraph":"...","answers":${JSON.stringify(Array(nb).fill(""))}}}`;
     }
@@ -647,7 +647,6 @@ ${its.map((x, i) => `${i + 1}. ${x}`).join("\n")}
   }
   return null;
 }
-
 // قراءة متسامحة لرد النموذج: أسوار الكود، مصفوفة في الأعلى، فواصل زائدة، علامات اقتباس ذكية، وفاصل «|» بين الكائنات
 function parseLoose(raw: string): any {
   let c = raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/i, "").trim();
