@@ -295,7 +295,7 @@ function arBookPick(p, avoidT) { const b = arBookOf(p); if (!b) return null; con
 function arCurr(p) { const b = arBookOf(p); if (!b) return ''; const u = (k) => [...new Set(b.flatMap((l) => l[k]))].join('؛ '); return 'الظواهر اللغوية المدروسة: ' + u('ph') + '. الأساليب والتراكيب المدروسة: ' + u('st') + '.'; }
 function arBookDict(p) { const b = arBookOf(p); if (!b) return null; const s = b.flatMap((l) => l.dict); if (!s.length) return null; const a = shuffle(s.slice()); return a.slice(0, 2).join(' '); }
 async function arRun(ex, avoid, onProg) {
-  const p = ex.meta; const Q = ex.ar.Q; const st = { aread: '', alang: '', aext: '', areview: '' }; onProg && onProg(st);
+  const p = ex.meta; const Q = ex.ar.Q; const st = { aread: '', alang: '', aext: '', areview: '' }; onProg && onProg(st); arbReset();
   divAssign(Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)), 'ar', p);
   const theme = shuffle(AR_THEMES[p.agrade] || ['قيم ومعارف عامة'])[0];
   const errors = [];
@@ -316,7 +316,8 @@ async function arRun(ex, avoid, onProg) {
       const d = r.data || {}; pt.title = arT(d.title); pt.paras = (Array.isArray(d.paragraphs) ? d.paragraphs : String(d.text || '').split(/\n+/)).map(arT).filter(Boolean);
       pt.items = pt.items.map((s, j) => arNorm((d.mcq || [])[j], s));
     } }),
-    job('alang', async () => { await Promise.all(lang.map(async (pt) => { for (let i = 0; i < pt.items.length; i += 10) { const part = pt.items.slice(i, i + 10); const r = await arCall('arabic', part.map(arPSpecOut), { curr: arCurr(p), avoid: [...((avoid && avoid[pt.kind]) || []), ...divStems(50)].slice(0, 90) }, p); part.forEach((s, j) => { pt.items[i + j] = arNorm((r.items || [])[j], s); }); } })); }),
+    job('alang', async () => { await Promise.all(lang.map(async (pt) => { pt.items = pt.items.map((sp) => (sp.comp !== 'read' && arBuildable(sp) ? arBuild(sp) || sp : sp)); // دروس القواعد: تُبنى برمجياً (الصحة بالبناء)
+      const idx = pt.items.map((it, k) => (it.gen === 'build' ? -1 : k)).filter((k) => k >= 0); for (let i = 0; i < idx.length; i += 10) { const part = idx.slice(i, i + 10).map((k) => pt.items[k]); const r = await arCall('arabic', part.map(arPSpecOut), { curr: arCurr(p), avoid: [...((avoid && avoid[pt.kind]) || []), ...divStems(50)].slice(0, 90) }, p); part.forEach((s, j) => { pt.items[idx[i + j]] = arNorm((r.items || [])[j], s); }); } })); }),
     job('aext', async () => { await Promise.all(ext.map(async (pt) => { const r = await arCall('arabic', pt.items.map(arPSpecOut), { theme, curr: arCurr(p) }, p); fill(pt, r); pt.items.forEach((it) => { if (it.kind === 'dict') { const t = arBookDict(p); if (t) { it.text = t; it.warn = false; } } }); })); }),
   ]);
   if (deps.length) { const ps = rd[0] ? [rd[0].title, ...(rd[0].paras || [])].join('\n') : ''; await job('alang', async () => { await Promise.all(deps.map(async (pt) => { const r = await arCall('arabic', pt.items.map(arPSpecOut), { passage: ps, curr: arCurr(p) }, p); fill(pt, r); })); }); }
@@ -335,7 +336,7 @@ const arReviewLine = (it) => (it.kind === 'mcq' ? `[اختيار من متعدد
   : it.kind === 'tf' ? `[صح أم خطأ] ${it.s} | الحكم المعلَّم: ${it.ans ? 'صح (true)' : 'خطأ (false)'}`
     : `[أجب حسب المطلوب] ${it.s} (${it.ins}) | الإجابة المعلَّمة: ${it.answer}`) + ` | المكوّن: ${AR_COMP[it.comp]} | الدرس: ${it.lesson}`;
 async function arReview(ex, p) {
-  const list = []; ex.ar.Q.forEach((q) => q.parts.forEach((pt) => { if (['mcq', 'tf', 'do'].includes(pt.kind)) pt.items.forEach((it, j) => list.push([pt, j])); }));
+  const list = []; ex.ar.Q.forEach((q) => q.parts.forEach((pt) => { if (['mcq', 'tf', 'do'].includes(pt.kind)) pt.items.forEach((it, j) => { if (it.gen !== 'build') list.push([pt, j]); }); })); // المبنيّ برمجياً صحيح بالبناء فلا يُراجَع ولا يُعاد
   const passage = ex.ar.Q.flatMap((q) => q.parts.filter((pt) => pt.kind === 'read'));
   passage.forEach((pt) => pt.items.forEach((it, j) => list.push([pt, j, pt])));
   const check = async (pairs) => {
@@ -391,8 +392,6 @@ async function arReview(ex, p) {
     const rx = bad.map(([x]) => x); bad = await post(rx);
     if (!regen.length && !rbad.length) break;
   }
-  // توليد برمجي احتياطي (صحيح بالبناء) للأنواع الشكلية التي بقيت معيبة، فيبقى الاختبار بكامل عناصره
-  bad = bad.filter(([[pt, j]]) => { const g = pt.kind === 'read' ? null : arFallback(pt.items[j]); if (g && !arDetCheck(g, '')) { g.fbWhy = (it0 => (it0.why || '') + ' ‖ ' + (it0.stem || ''))(pt.items[j]); pt.items[j] = g; return false; } return true; });
   bad.forEach(([[pt, j]]) => { const it = pt.items[j]; it.warn = true; it.why = 'راجِع هذه الفقرة: ' + (it.why || 'لم تجتز المراجعة الثانية'); });
 }
 const arText = (it) => it.stem || it.s || it.q || it.text || it.word || '';

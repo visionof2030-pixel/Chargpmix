@@ -32,6 +32,7 @@ const arxR = (a) => a[Math.floor(Math.random() * a.length)];
 const arxS = (...w) => w.filter(Boolean).join(' ') + '.';
 const arxQ = (spec, stem, key, wrongs) => { const n = spec.nopts || 4; const o = shuffle([key, ...wrongs.slice(0, n - 1)]); return { ...spec, stem, options: o, ans: o.indexOf(key), warn: false, why: '', gen: 'build' }; };
 const arxDo = (spec, s, ins, answer) => ({ ...spec, s, ins, answer, warn: false, why: '', gen: 'build' });
+const arxSigV = (x) => String(x).split(' ').find((w) => ARX_VERBS.some((v) => v.p === w || v.pr === w) || ARX_INTR.some((t) => t[0] === w)) || x; // تنويع الأفعال بين الخيارات
 const arxDistinct = (gen, n, sig) => { const out = []; const seen = new Set(); for (let t = 0; t < 60 && out.length < n; t++) { const x = gen(); const k = sig(x); if (!seen.has(k)) { seen.add(k); out.push(x); } } return out; };
 const arxObj = (v) => arxR(v.obj);
 const arxVerbFor = (o, past) => (o[1] === 'f' ? (past ? 'تْ' : '') : ''); // تاء التأنيث للماضي
@@ -54,7 +55,7 @@ function arxFa3il(spec) {
   if (mode === 1) {
     const t = arxR(['d', 'p', 'h']); const tl = { d: 'مُثَنًّى', p: 'جَمْعَ مُذَكَّرٍ سَالِمًا', h: 'ضَمِيرًا مُسْتَتِرًا' }[t];
     const mk = (k) => { const v = arxR(ARX_VERBS); const o = arxObj(v); if (k === 'h') { const nm = Math.random() < 0.5 ? arxDef(arxR(ARX_PEOPLE), 'n') : arxName(arxR(ARX_NAMES), 'n'); return arxS(nm, v.pr, arxDef(o[0], 'a')); } return arxS(v.p, arxAgent(k).w, arxDef(o[0], 'a')); };
-    const others = ['s', 'd', 'p'].filter((k) => k !== t); const ws = arxDistinct(() => mk(arxR(others)), 3, (x) => x);
+    const others = ['s', 'd', 'p'].filter((k) => k !== t); const ws = arxDistinct(() => mk(arxR(others)), 3, arxSigV);
     return arxQ(spec, `أَيُّ الْجُمَلِ الْآتِيَةِ جَاءَ فِيهَا الْفَاعِلُ ${tl}؟`, mk(t), ws);
   }
   const rows = arxDistinct(() => { const v = arxR(ARX_VERBS); const o = arxObj(v); const a = arxAgent(arxR(['s', 'd', 'p'])); return { v, o, a }; }, 4, (x) => x.a.st);
@@ -88,7 +89,7 @@ function arxMaf3ul(spec) {
   if (mode === 0) { const v = arxR(ARX_VERBS); const o = arxObj(v); const a = arxName(arxR(ARX_NAMES), 'n'); const jr = arxR(ARX_JAR); return arxQ(spec, `مَا الْمَفْعُولُ بِهِ فِي جُمْلَةِ: (${v.p} ${a} ${arxDef(o[0], 'a')} ${jr.join(' ')})؟`, arxDef(o[0], 'a'), shuffle([a, v.p, jr[1]])); }
   if (mode === 1) {
     const v = arxR(ARX_VERBS); const o = arxObj(v); const key = arxS(v.p, arxName(arxR(ARX_NAMES), 'n'), arxDef(o[0], 'a'));
-    const ws = arxDistinct(() => (Math.random() < 0.7 ? (() => { const it = arxR(ARX_INTR); return arxS(it[0], arxDef(arxR(ARX_PEOPLE), 'n'), it[1]); })() : arxS(arxDef(arxR(ARX_PEOPLE), 'n'), arxR(['مُجْتَهِدٌ', 'نَشِيطٌ', 'مُبْدِعٌ']))), 3, (x) => x);
+    const ws = arxDistinct(() => (Math.random() < 0.7 ? (() => { const it = arxR(ARX_INTR); return arxS(it[0], arxDef(arxR(ARX_PEOPLE), 'n'), it[1]); })() : arxS(arxDef(arxR(ARX_PEOPLE), 'n'), arxR(['مُجْتَهِدٌ', 'نَشِيطٌ', 'مُبْدِعٌ']))), 3, arxSigV);
     return arxQ(spec, 'أَيُّ الْجُمَلِ الْآتِيَةِ اشْتَمَلَتْ عَلَى مَفْعُولٍ بِهِ؟', key, ws);
   }
   const st = arxR(ARX_PEOPLE); const t = arxR(['s', 'd', 'p', 'f']); const w = t === 'd' ? arxDual(st, 'a') : t === 'p' ? arxPlM(st, 'a') : t === 'f' ? arxPlF(st, 'a') : arxDef(st, 'a');
@@ -122,7 +123,7 @@ function arxZarf(spec) {
   }
   if (mode === 1) {
     const place = Math.random() < 0.5; const key = place ? (() => { const pl = arxR(ARX_PLACE); return arxS(pl[0], nm(), pl[1], pl[2]); })() : (() => { const it = arxR(ARX_INTR); return arxS(it[0], nm(), it[1], arxR(ARX_TIME)); })();
-    const ws = arxDistinct(() => { const it = arxR(ARX_INTR); return place ? arxS(it[0], nm(), it[1], Math.random() < 0.5 ? arxR(ARX_TIME) : '') : arxS(it[0], nm(), it[1]); }, 3, (x) => x);
+    const ws = arxDistinct(() => { const it = arxR(ARX_INTR); return place ? arxS(it[0], nm(), it[1], Math.random() < 0.5 ? arxR(ARX_TIME) : '') : arxS(it[0], nm(), it[1]); }, 3, arxSigV);
     return arxQ(spec, `أَيُّ الْجُمَلِ الْآتِيَةِ فِيهَا ظَرْفُ ${place ? 'مَكَانٍ' : 'زَمَانٍ'}؟`, key, ws);
   }
   const r = arxR(ARX_PUT); const a = arxName(arxR(ARX_NAMES), 'n'); const t = arxR(ARX_TIME); const which = arxR(['t', 'p', 'o', 'f']);
