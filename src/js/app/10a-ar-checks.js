@@ -172,10 +172,22 @@ function arChkFix(it) {
   return '';
 }
 
+// 12) مقعد الهمزة: ما يذكره السؤال («على ياء/نبرة، على واو، على ألف، على السطر») يوافق الحرف في المفتاح
+function arChkSeat(it) {
+  if (it.comp !== 'spell' || it.kind !== 'mcq') return '';
+  const st = arTash(it.stem || ''); if (/خاطئ|خطأ|غير صحيح|غير سليم|صوب|صحح/.test(st) || !/الهمزة/.test(st)) return '';
+  if (/إذا كانت|اذا كانت|لأن|متى|ما قبلها|ما حركة/.test(st)) return ''; // أسئلة قاعدة أو تعليل لا كلمات
+  const key = arTash(it.options[it.ans] || '');
+  const need = /على\s+(ال)?(ياء|نبرة)/.test(st) ? ['ئ', 'ياء'] : /على\s+(ال)?واو/.test(st) ? ['ؤ', 'واو'] : /على\s+(ال)?ألف/.test(st) ? ['[أإآ]', 'ألف'] : /على\s+السطر/.test(st) ? ['ء', 'السطر'] : null;
+  if (!need) return '';
+  if (!it.options.some((o) => /[ءأإؤئ]/.test(arTash(o)))) return ''; // خيارات تعليلات لا كلمات
+  return new RegExp(need[0]).test(key) ? '' : 'السؤال عن همزة مكتوبة على ' + need[1] + ' لكن المفتاح «' + (it.options[it.ans] || '') + '» ليس فيه ذلك؛ اجعل المفتاح كلمة همزتها على ' + need[1];
+}
+
 function arDetCheck(it, passage) {
   if (!it) return '';
   if (it.kind === 'do') { try { return arChkFix(it); } catch (e) { return ''; } }
   if (it.kind !== 'mcq' || !Array.isArray(it.options)) return '';
-  for (const f of [arChkGround, arChkFix, arChkFrag, arChkHamza, arChkNomNeg, arChkQuoted, arChkSpell, arChk5n, arChkNeg, arChkJazm, arChkZarf, arChkFa3il, arChkDup]) { try { const w = f(it, passage); if (w) return w; } catch (e) { /* لا يُعطِّل التوليد */ } }
+  for (const f of [arChkGround, arChkFix, arChkSeat, arChkFrag, arChkHamza, arChkNomNeg, arChkQuoted, arChkSpell, arChk5n, arChkNeg, arChkJazm, arChkZarf, arChkFa3il, arChkDup]) { try { const w = f(it, passage); if (w) return w; } catch (e) { /* لا يُعطِّل التوليد */ } }
   return '';
 }
