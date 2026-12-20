@@ -567,6 +567,12 @@ function arabicHeader(grade: string, term: string, difficulty: string) {
 - قبل الكتابة: حلّ كل فقرة بنفسك وتحقق من الإجابة مرتين؛ يجب أن تكون صحيحة نحوياً وإملائياً بلا خلاف بين النحاة.
 - لا آيات قرآنية ولا أحاديث نبوية ما لم تكن مشهورة ونصّها دقيق تماماً.
 - في الأول والثاني والثالث الابتدائي: اشكل كل الكلمات شكلاً تاماً، واجعل الجمل قصيرة جداً وسهلة.
+- في أسئلة «اختر الخطأ/الجملة الخاطئة»: يجب أن يكون الخيار المطلوب خطأً حقيقياً، وبقية الخيارات صحيحة تماماً. وفي أسئلة «اختر الصحيح»: خيار واحد فقط صحيح وبقية الخيارات خاطئة خطأً واضحاً لا يُحتمل.
+- لا تكتب أسئلة قاعدة نحوية أو إملائية مدرسية خارج الدرس المحدد، ولا تكرر الكلمة نفسها أو الجملة نفسها في سؤالين.
+- في أسئلة «أجب حسب المطلوب»: اجعل التعليمة (ins) تطابق نوع الإجابة تماماً (أعرب ← إعراب بمصطلحاته، استخرج ← كلمة من الجملة نفسها، ضع في جملة ← جملة تحوي الكلمة المطلوبة)، ولا تكتب «صوّب الخطأ» في نص الجملة إلا إذا كان المطلوب التصويب فعلاً وفي الجملة خطأ.
+- اجعل الخيارات الإملائية كلمات كاملة حقيقية يخطئ فيها الطلاب فعلاً، ولا تختلق صوراً مشوّهة، ولا تجعل خيارين يختلفان في موضع علامة التنوين فقط.
+- لا تستعمل أي وسم HTML في نصوص الأسئلة سوى <u>…</u> لما تحته خط.
+- في نص القراءة: دقّق إملاء كل كلمة مرتين قبل الإرسال، فلا خطأ طباعياً ولا كلمة مبتورة.
 - أعد JSON فقط بلا أي نص آخر.`;
 }
 const aLines = (specs: ASpec[]) => specs.map((s, i) => `${i + 1}. [${s.kind}${s.kind === "mcq" ? `، ${s.nopts} خيارات` : ""}${s.cats.length ? `، الفئات: ${s.cats.join(" | ")}` : ""}${["sty", "cl", "seq", "ext"].includes(s.kind) ? `، العدد: ${s.kind === "ext" ? s.cats.length : (s.n || s.mk)}` : ""}${s.letters.length ? `، بحروف مدروسة فقط: ${s.letters.join(" ")} (مع ا و ي للمد)` : ""}] المكوّن: ${s.comp} — الدرس: ${s.lesson} — الهدف: ${s.obj} — المستوى: ${ALV[s.lv] || s.lv}${s.angle ? " — الزاوية المطلوبة (غيّر بها صيغة السؤال وسياقه عن المعتاد): " + s.angle : ""}`).join("\n");
@@ -617,6 +623,15 @@ ext: {"kind":"ext","s":"","answers":["",""]}
 seq: {"kind":"seq","sents":["",""]}
 sty: {"kind":"sty","rows":[{"s":"...","style":"..."}]}
 cl: {"kind":"cl","words":[{"w":"...","cat":"..."}]}`;
+  }
+  if (section === "arabic_solve") {
+    const its = Array.isArray(ctx.solve) ? (ctx.solve as unknown[]).slice(0, 14).map((x) => txt(x, 1200)) : [];
+    const passage = txt(ctx.passage, 3000);
+    return `أنت معلم لغة عربية خبير تحلّ أسئلة اختبار لمقرر «لغتي» (${txt(ctx.grade, 40)}) كأنك طالب متفوق، دون أن تعرف الإجابة المقصودة.
+${passage ? "نص القراءة الذي تقوم عليه أسئلة الفهم:\n" + passage + "\n" : ""}لكل سؤال مرقم أدناه: حلّه بنفسك من البداية بتأنٍّ (طبّق القاعدة النحوية أو الإملائية خطوة بخطوة، وفي أسئلة الفهم ارجع إلى النص)، ثم اكتب في "pick" نص الخيار الصحيح حرفياً كما ورد.
+إن وجدت أكثر من خيار صحيح، أو لم تجد أي خيار صحيح، أو كان السؤال ملتبساً أو بلا إجابة واحدة قاطعة، فاكتب "pick":"" واذكر السبب في "why".
+${its.map((x, i) => `${i + 1}. ${x}`).join("\n")}
+أعد JSON: {"items":[{"pick":"...","why":""}, ...واحد لكل سؤال بالترتيب]}`;
   }
   if (section === "arabic_review") {
     const its = Array.isArray(ctx.review) ? (ctx.review as unknown[]).slice(0, 30).map((x) => txt(x, 1200)) : [];
@@ -822,7 +837,7 @@ const handleRequest = async (req: Request): Promise<Response> => {
     return jsonResponse(await dsStats());
   }
   let prompt: string | null = null;
-  if (section === "arabic" || section === "arabic_read" || section === "arabic_review") {
+  if (section === "arabic" || section === "arabic_read" || section === "arabic_review" || section === "arabic_solve") {
     const as = readASpecs(body.items);
     const ah = arabicHeader(txt(body.grade, 40) || "المتوسط", txt(body.term, 10) || "الأول", txt(body.difficulty, 10));
     prompt = as.length ? buildArabicPrompt(section, ah, as, { ...ctx, grade: txt(body.grade, 40) }) : null;
@@ -845,7 +860,7 @@ const handleRequest = async (req: Request): Promise<Response> => {
   if (!GEMINI_KEYS.length && !DEEPSEEK_KEY) return jsonResponse({ failed: true, reason: "keys_exhausted" });
 
   // رد غير صالح؟ نعيد فوراً بمفتاح آخر (حتى ٣ محاولات ضمن المهلة)
-  const temp = section === "grammar_review" || section === "composition_review" || section === "math_review" || section === "arabic_review" || section === "science_review" ? 0.1 : section === "math" || section === "arabic" || section === "science" ? 0.7 : section === "arabic_read" ? 0.8 : 0.95;
+  const temp = section === "grammar_review" || section === "composition_review" || section === "math_review" || section === "arabic_review" || section === "arabic_solve" || section === "science_review" ? 0.1 : section === "math" || section === "arabic" || section === "science" ? 0.7 : section === "arabic_read" ? 0.8 : 0.95;
   const t0 = Date.now(); const used = new Set<string>();
   let v: any = null; let got = false; const kst: KeyState = { quota: 0, ok: 0 };
   // إن وُجد مفتاح DeepSeek نقصّر مهلة Gemini (٧٠ث) لنترك وقتًا كافيًا للاحتياطي
