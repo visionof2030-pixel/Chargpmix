@@ -117,8 +117,36 @@ function arChkGround(it, passage) {
   return '';
 }
 
+// 8) النفي الاسمي: لا يصح أكثر من خيار اسمي منفي (ليس/ليست، أو «ما» بعدها اسم معرَّف)
+function arNomNeg(o) { const t = arTok(o); if (!t.length) return false; if (/^(ليس|ليست|ليسا|ليسوا)$/.test(t[0])) return true; return t[0] === 'ما' && !!t[1] && /^ال/.test(t[1]) && !(t.includes('إلا')); }
+function arChkNomNeg(it) {
+  if (it.kind !== 'mcq' || !/المنفية/.test(it.lesson || '') || !arStemHas(it, /اسمية/) || arStemHas(it, /فعلية|خاطئ|خطأ|غير صحيح|غير سليم|ليست|لا تعد|لا تعبر/)) return '';
+  const g = it.options.filter(arNomNeg); return g.length >= 2 ? 'أكثر من خيار يصح أن يكون جملة اسمية منفية: ' + g.map((x) => '«' + x + '»').join(' و') : '';
+}
+
+// 9) إملاء: صور خاطئة شائعة معروفة بصوابها. المفتاح في «اختر الصحيح» لا يكون صورة خاطئة، ولا يكون في «اختر الخطأ» صورة صحيحة إذا وُجدت فيها صورة خاطئة
+const AR_HAMZA = { شئون: 'شؤون', شئونه: 'شؤونه', شئونهم: 'شؤونهم', مسئول: 'مسؤول', مسئولية: 'مسؤولية', مسؤل: 'مسؤول', مسئولين: 'مسؤولين', هادء: 'هادئ', بطئ: 'بطيء', تفائل: 'تفاؤل', تفائلا: 'تفاؤلا', شيأ: 'شيئا', جزأ: 'جزءا', مبدئ: 'مبدأ', متأخرا: 'متأخرا', قرائة: 'قراءة', بناْ: 'بناء', سماْ: 'سماء', جزاْ: 'جزاء', هدوْ: 'هدوء', يتبوء: 'يتبوأ', ملئ: 'ملء' };
+const AR_HAMZA_OK = new Set(Object.values(AR_HAMZA));
+function arChkHamza(it) {
+  if (it.kind !== 'mcq' || it.comp !== 'spell') return '';
+  const wrongIn = (o) => arTok(o).filter((w) => w in AR_HAMZA && AR_HAMZA[w] !== w && !AR_HAMZA_OK.has(w));
+  const askWrong = arStemHas(it, /خاطئ|خطأ|غير صحيح|غير سليم/) && !arStemHas(it, /صوب|صحح/); const key = it.options[it.ans] || '';
+  const wk = wrongIn(key);
+  if (!askWrong && wk.length && !arStemHas(it, /صوب|صحح/)) return 'المفتاح «' + key + '» يحوي صورة إملائية خاطئة معروفة «' + wk[0] + '» والصواب «' + AR_HAMZA[wk[0]] + '»';
+  if (askWrong && !wk.length && it.options.some((o, i) => i !== it.ans && wrongIn(o).length)) return 'السؤال عن الصورة الخاطئة لكن في الخيارات الأخرى صورة خاطئة أيضًا';
+  return '';
+}
+
+// 10) مطابقة الكلمة المسؤول عنها للجملة المقتبسة في السؤال (إعراب/صنف/أسلوب)
+function arChkQuoted(it) {
+  if (it.kind !== 'mcq' || it.comp === 'read' || it.comp === 'spell') return '';
+  const m = (it.stem || '').match(/[«"]([^»"]{8,})[»"].*?(?:كلمة|لفظ|الكلمة)\s*[«"(]([^»")]+)[»")]/); if (!m) return '';
+  const sent = arTok(m[1]); const t = arTok(m[2]); if (t.length !== 1 || sent.length < 2) return '';
+  return sent.includes(t[0]) ? '' : 'الكلمة «' + m[2].trim() + '» المسؤول عنها ليست بنصّها في الجملة المقتبسة؛ اكتبها كما وردت في الجملة';
+}
+
 function arDetCheck(it, passage) {
   if (!it || it.kind !== 'mcq' || !Array.isArray(it.options)) return '';
-  for (const f of [arChkGround, arChkFrag, arChkSpell, arChk5n, arChkNeg, arChkJazm, arChkZarf, arChkFa3il, arChkDup]) { try { const w = f(it, passage); if (w) return w; } catch (e) { /* لا يُعطِّل التوليد */ } }
+  for (const f of [arChkGround, arChkFrag, arChkHamza, arChkNomNeg, arChkQuoted, arChkSpell, arChk5n, arChkNeg, arChkJazm, arChkZarf, arChkFa3il, arChkDup]) { try { const w = f(it, passage); if (w) return w; } catch (e) { /* لا يُعطِّل التوليد */ } }
   return '';
 }
