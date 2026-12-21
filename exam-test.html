@@ -868,9 +868,13 @@ table.cov{width:100%;border-collapse:collapse;font-size:12.5px}table.cov td,tabl
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .muted{color:var(--mut);font-size:13px}
 .gate{text-align:center;padding:48px 16px;font-weight:600}
-.auth{max-width:440px;margin:28px auto;padding:22px 20px;display:flex;flex-direction:column;gap:12px}
+.auth{max-width:440px;margin:8px auto 28px;padding:22px 20px;display:flex;flex-direction:column;gap:12px}
 .auth-h{display:flex;gap:12px;align-items:center}.auth-h b{display:block;font-size:17px}.auth-h small{display:block;color:var(--mute,#666);font-size:12.5px;line-height:1.6}
 .auth form{display:flex;flex-direction:column;gap:10px}.auth .seg{display:flex}.auth .seg button{flex:1}
+.auth-h{justify-content:center;text-align:center}.auth-h small{font-size:14px;color:#6f6a5e;margin-bottom:4px}
+.auth .seg{background:none;border:0;border-bottom:2px solid #e6dfcf;border-radius:0;padding:0;gap:0}
+.auth .seg button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:#6f6a5e;font-weight:700;padding:10px 0;margin-bottom:-2px;box-shadow:none}
+.auth .seg button.on{color:#24624b;border-bottom-color:#24624b}
 .auth .pw{display:flex;gap:6px;align-items:center}.auth .pw input{flex:1}.auth .eye{border:1px solid var(--line2);background:var(--card);border-radius:8px;padding:8px 10px;cursor:pointer;color:var(--ink)}
 .auth .linkbtn{background:none;border:0;color:var(--acc);font:inherit;font-size:13px;cursor:pointer;align-self:flex-start;padding:0}
 .auth .or{display:flex;align-items:center;gap:10px;color:var(--mute,#777);font-size:12px}.auth .or::before,.auth .or::after{content:"";flex:1;border-top:1px solid var(--line2)}
@@ -1393,12 +1397,12 @@ html,body{background:#fff}
       <p class="th">شكرًا لثقتكم وصبركم وتفهّمكم.</p>
       <button type="button" id="maintRetry">إعادة المحاولة</button>
     </section></main>
-    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.86</span></footer>
+    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.87</span></footer>
   </div>
   <div id="gate" class="card gate">جارٍ التحقق من تسجيل الدخول…</div>
   <div id="auth" class="card auth" hidden>
-    <div class="auth-h"><div><b class="mlw"><svg class="mlogo" role="img" aria-label="محك الاختبارات"><use href="#mhk-logo"/></svg></b><small>ادخل بحسابك أو أنشئ حساباً جديداً.</small></div></div>
-    <div class="seg" id="authTabs"><button type="button" data-v="login" class="on">تسجيل الدخول</button><button type="button" data-v="signup">إنشاء حساب</button></div>
+    <div class="auth-h"><div><small>ادخل بحسابك أو أنشئ حساباً جديداً.</small></div></div>
+    <div class="seg" id="authTabs"><button type="button" data-v="login" class="on">لدي حساب</button><button type="button" data-v="signup">حساب جديد</button></div>
     <form id="loginF" autocomplete="on">
       <label class="f">البريد الإلكتروني أو اسم المستخدم<input type="text" id="aId" autocomplete="username" dir="auto" required></label>
       <label class="f">كلمة المرور<span class="pw"><input type="password" id="aPw" autocomplete="current-password" required><button type="button" class="eye" data-eye="aPw" aria-label="إظهار كلمة المرور"><i class="fas fa-eye"></i></button></span></label>
@@ -1767,7 +1771,7 @@ html,body{background:#fff}
   <div id="rpDone" hidden style="text-align:center;padding:26px 8px"><i class="fas fa-circle-check" style="font-size:40px;color:var(--acc)"></i><h3 style="margin:10px 0 4px">شكراً لك</h3><p class="muted" style="margin:0 0 16px">وصل البلاغ وسنراجعه.</p><button class="btn" type="button" id="rpDoneClose">إغلاق</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
-<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.86</span></div>
+<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.87</span></div>
 
 <!-- الصفحة تظهر أولاً؛ مكتبة Supabase تُحمَّل دون حجب العرض ثم يُشغَّل كود التطبيق -->
 <script type="text/plain" class="app-src">
