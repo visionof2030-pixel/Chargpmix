@@ -543,3 +543,4 @@ table.mgm{margin:4px 0;width:100%}table.mgm td{border:1px solid #888;padding:1px
 .rpbtn:hover{filter:brightness(.97)}
 .rppv{max-height:84px;overflow:auto;background:var(--card2);border:1px dashed var(--line2);border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:10px;white-space:pre-wrap;word-break:break-word}
 #rpReasons button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.alu{background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;margin-top:8px}.aluh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:2px}.aluh b{font-size:13.5px;color:var(--acc)}.alub{font:inherit;font-size:12px;border:1px solid var(--line2);border-radius:8px;background:transparent;color:var(--mut);padding:3px 8px;cursor:pointer}.lsx small{color:var(--mut);font-size:11px;font-weight:400}

@@ -67,22 +67,46 @@ function subjUI() {
 }
 // ----- دروس لغتي: مهارات الأول–الثالث المتوسط (حسب المكوّن) ونصوص الكتاب للابتدائي -----
 function renderArLessons() {
-  const box = $('alBox'); if (!box) return; const p = prefs(); const key = aspecKey(p); const sig = key + '|' + arLsKey();
-  const spec = AR_SPECS[key]; const book = AR_BOOK[key]; const sk = lsSkip(arLsKey());
-  const groups = []; if (spec) Object.keys(spec.comps).forEach((c) => { if (spec.comps[c].lessons.length > 1 && c !== 'hand') groups.push([c, AR_COMP[c], spec.comps[c].lessons.map((L) => L.n)]); });
-  if (book) groups.push(['book', 'نصوص الكتاب', book.map((L) => L.n)]);
-  $('alsWrap').hidden = !groups.length;
-  box.innerHTML = groups.map(([g, t, names]) => `<div class="algt">${esc(t)}</div><div class="lsp" data-g="${g}">${names.map((n, i) => `<button type="button" class="lsx${(sk[g] || []).includes(i) ? '' : ' on'}" data-g="${g}" data-li="${i}"><bdi>${esc(n)}</bdi></button>`).join('')}</div>`).join('');
+  const box = $('alBox'); if (!box) return; const p = prefs(); const key = aspecKey(p); const raw = aspecRaw(p);
+  const spec = AR_SPECS[key]; const book = AR_BOOK[raw]; const sk = lsSkip(arLsKey()); const units = AR_UNITS[raw];
+  const chip = (g, i, n, pre) => `<button type="button" class="lsx${(sk[g] || []).includes(i) ? '' : ' on'}" data-g="${g}" data-li="${i}">${pre && !n.replace(/\s/g, '').startsWith(pre.replace(/\s/g, '').slice(0, 5)) ? `<small>${esc(pre)}</small> ` : ''}<bdi>${esc(n)}</bdi></button>`;
+  const comps = spec ? Object.keys(spec.comps).filter((c) => spec.comps[c].lessons.length > 1 && c !== 'hand') : [];
+  if (spec && spec.comps.hand && spec.comps.hand.lessons.length > 1) comps.push('hand');
+  let html = '';
+  if (units && (spec || book)) {
+    const used = {}; const usedB = new Set();
+    units.forEach((u, ui) => {
+      let ch = ''; (u.book || []).forEach((i) => { if (book && book[i]) { usedB.add(i); ch += chip('book', i, book[i].n, 'نص'); } });
+      for (const c of Object.keys(u.les || {})) (u.les[c] || []).forEach((i) => { const L = spec && spec.comps[c] && spec.comps[c].lessons[i]; if (L) { (used[c] = used[c] || new Set()).add(i); ch += chip(c, i, L.n, AR_COMP[c]); } });
+      if (ch) html += `<div class="alu"><div class="aluh"><b>${esc(u.t)}</b><button type="button" class="alub" data-u="${ui}">تحديد الوحدة / إلغاؤها</button></div><div class="lsp" data-u="${ui}">${ch}</div></div>`;
+    });
+    let gen = '';
+    comps.forEach((c) => spec.comps[c].lessons.forEach((L, i) => { if (!(used[c] && used[c].has(i))) gen += chip(c, i, L.n, AR_COMP[c]); }));
+    if (book) book.forEach((L, i) => { if (!usedB.has(i)) gen += chip('book', i, L.n, 'نص'); });
+    if (gen) html += `<div class="alu"><div class="aluh"><b>دروس عامة (غير مرتبطة بوحدة)</b></div><div class="lsp">${gen}</div></div>`;
+  } else {
+    const groups = []; comps.filter((c) => c !== 'hand').forEach((c) => groups.push([c, AR_COMP[c], spec.comps[c].lessons.map((L) => L.n)]));
+    if (book) groups.push(['book', 'نصوص الكتاب', book.map((L) => L.n)]);
+    html = groups.map(([g, t, names]) => `<div class="algt">${esc(t)}</div><div class="lsp" data-g="${g}">${names.map((n, i) => chip(g, i, n)).join('')}</div>`).join('');
+  }
+  $('alsWrap').hidden = !html; box.innerHTML = html;
   arLsCount();
 }
 function arLsCount() { const all = document.querySelectorAll('#alBox .lsx'); const on = document.querySelectorAll('#alBox .lsx.on'); const c = $('alCount'); if (c) c.textContent = all.length ? `(${ARD(on.length)} من ${ARD(all.length)})` : ''; const a = $('alAll'); if (a) a.textContent = on.length === all.length ? 'إلغاء الكل' : 'تحديد الكل'; }
+function arLsSaveAll() { const gs = new Set([...document.querySelectorAll('#alBox .lsx')].map((x) => x.dataset.g)); gs.forEach((g) => lsSave(g, [...document.querySelectorAll(`#alBox .lsx[data-g="${g}"]:not(.on)`)].map((x) => +x.dataset.li), arLsKey())); arLsCount(); savePrefs(); }
 function arLsInit() {
   $('alBox').addEventListener('click', (e) => {
-    const b = e.target.closest('.lsx'); if (!b) return; const g = b.dataset.g; const pn = b.closest('.lsp');
-    if (b.classList.contains('on') && pn.querySelectorAll('.lsx.on').length <= 1) { toast('اترك درساً واحداً على الأقل في كل مجموعة.'); return; }
-    b.classList.toggle('on'); lsSave(g, [...pn.querySelectorAll('.lsx:not(.on)')].map((x) => +x.dataset.li), arLsKey()); arLsCount(); savePrefs();
+    const ub = e.target.closest('.alub');
+    if (ub) {
+      const items = [...ub.closest('.alu').querySelectorAll('.lsx')]; const allOn = items.every((x) => x.classList.contains('on'));
+      items.forEach((x) => { if (!allOn) x.classList.add('on'); else if (document.querySelectorAll(`#alBox .lsx.on[data-g="${x.dataset.g}"]`).length > 1) x.classList.remove('on'); });
+      arLsSaveAll(); return;
+    }
+    const b = e.target.closest('.lsx'); if (!b) return;
+    if (b.classList.contains('on') && document.querySelectorAll(`#alBox .lsx.on[data-g="${b.dataset.g}"]`).length <= 1) { toast('اترك درساً واحداً على الأقل في كل مجموعة.'); return; }
+    b.classList.toggle('on'); arLsSaveAll();
   });
-  $('alAll').onclick = () => { const all = document.querySelectorAll('#alBox .lsx'); const allOn = [...all].every((x) => x.classList.contains('on')); document.querySelectorAll('#alBox .lsp').forEach((pn) => { const items = [...pn.querySelectorAll('.lsx')]; items.forEach((x, i) => x.classList.toggle('on', allOn ? i === 0 : true)); lsSave(pn.dataset.g, [...pn.querySelectorAll('.lsx:not(.on)')].map((x) => +x.dataset.li), arLsKey()); }); arLsCount(); savePrefs(); };
+  $('alAll').onclick = () => { const all = [...document.querySelectorAll('#alBox .lsx')]; const allOn = all.every((x) => x.classList.contains('on')); const seen = new Set(); all.forEach((x) => { const first = !seen.has(x.dataset.g); seen.add(x.dataset.g); x.classList.toggle('on', allOn ? first : true); }); arLsSaveAll(); };
   for (const id of ['agrade', 'term']) $(id)?.addEventListener('change', () => setTimeout(() => { if (prefs().subject === 'ar') renderArLessons(); }, 0));
 }
 function renderChapters() {
