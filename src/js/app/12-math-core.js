@@ -413,7 +413,7 @@ const mText = (s) => mfix(s).replace(/\b(log|ln)_\{?([٠-٩a-zA-Z]+)\}?/g, (_, f
 // ----- التوليد -----
 async function mathCall(section, items, ctx, p) {
   const s = MATH_SPECS[mspecKey(p)];
-  const body = { section, grade: s ? s.grade : '', term: p.term === '2' ? 'الثاني' : 'الأول', difficulty: p.diff, items, ctx: { simple: !!p.simple, names: [...pick(['محمد', 'خالد', 'فهد', 'سعد', 'عبدالله', 'فيصل', 'تركي', 'ناصر', 'سلمان', 'يوسف'], 3), ...pick(['سارة', 'نورة', 'ريم', 'هند', 'لمى', 'جود', 'مها', 'أمل'], 3)], nums: divNums(p), scenes: divScenes('math', 4), diff: p.diff, ...(ctx || {}) } };
+  const body = { section, grade: s ? s.grade : '', term: p.term === '2' ? 'الثاني' : 'الأول', difficulty: p.diff, items, ctx: { simple: !!p.simple && p.diff === 'veasy', names: [...pick(['محمد', 'خالد', 'فهد', 'سعد', 'عبدالله', 'فيصل', 'تركي', 'ناصر', 'سلمان', 'يوسف'], 3), ...pick(['سارة', 'نورة', 'ريم', 'هند', 'لمى', 'جود', 'مها', 'أمل'], 3)], nums: divNums(p), scenes: divScenes('math', 4), diff: p.diff, ...(ctx || {}) } };
   return genInvoke(body);
 }
 const mspecOut = (it) => ({ kind: it.kind, ch: it.ch, chTitle: it.chTitle, lesson: it.lesson, obj: it.obj, lv: it.lv, mk: it.mk, graph: !!it.graph, ref: it.ref || '', angle: it.angle || '', want: it.want || '' });

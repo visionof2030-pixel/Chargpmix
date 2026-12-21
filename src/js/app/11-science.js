@@ -218,7 +218,7 @@ const scSpecOut = (it) => ({ kind: it.kind, form: it.form || '', n: it.n || 0, c
 // ----- التوليد -----
 async function scCall(section, items, ctx, p) {
   const s = scSpecOf(p);
-  const body = { section, grade: s ? s.grade : '', term: p.term === '2' ? 'الثاني' : 'الأول', difficulty: p.diff, items, ctx: { simple: !!p.simple, names: pick(['محمد', 'خالد', 'فهد', 'سعد', 'عبدالله', 'فيصل', 'تركي', 'ناصر', 'نورة', 'سارة', 'هند', 'ريم'], 4), scenes: divScenes('sc', 3), diff: p.diff, ...(ctx || {}) } };
+  const body = { section, grade: s ? s.grade : '', term: p.term === '2' ? 'الثاني' : 'الأول', difficulty: p.diff, items, ctx: { simple: !!p.simple && p.diff === 'veasy', names: pick(['محمد', 'خالد', 'فهد', 'سعد', 'عبدالله', 'فيصل', 'تركي', 'ناصر', 'نورة', 'سارة', 'هند', 'ريم'], 4), scenes: divScenes('sc', 3), diff: p.diff, ...(ctx || {}) } };
   return genInvoke(body);
 }
 // قانون من الذكاء الاصطناعي (حروف لاتينية) يُحسب هنا: لا يُقبل إلا أرقام ومتغيرات وعمليات

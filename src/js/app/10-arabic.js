@@ -266,7 +266,7 @@ const arSpecOut = (it) => ({ kind: it.kind, comp: AR_COMP[it.comp], lesson: it.l
 // ----- التوليد -----
 async function arCall(section, items, ctx, p) {
   const spec = aspecOf(p);
-  const body = { section, grade: spec ? spec.grade : '', term: p.term === '2' ? 'الثاني' : 'الأول', difficulty: p.diff, items, ctx: { simple: !!p.simple, names: pick(['محمد', 'خالد', 'فهد', 'سعد', 'عبدالله', 'فيصل', 'تركي', 'ناصر', 'سلمان', 'يوسف', 'نورة', 'سارة', 'هند', 'ريم', 'لمى'], 4), scenes: divScenes('ar', 4), diff: p.diff, ...(ctx || {}) } };
+  const body = { section, grade: spec ? spec.grade : '', term: p.term === '2' ? 'الثاني' : 'الأول', difficulty: p.diff, items, ctx: { simple: !!p.simple && p.diff === 'veasy', names: pick(['محمد', 'خالد', 'فهد', 'سعد', 'عبدالله', 'فيصل', 'تركي', 'ناصر', 'سلمان', 'يوسف', 'نورة', 'سارة', 'هند', 'ريم', 'لمى'], 4), scenes: divScenes('ar', 4), diff: p.diff, ...(ctx || {}) } };
   return genInvoke(body);
 }
 const escU = (s) => esc(s).replace(/&lt;u&gt;/g, '<u>').replace(/&lt;\/u&gt;/g, '</u>');

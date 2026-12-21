@@ -1393,7 +1393,7 @@ html,body{background:#fff}
       <p class="th">شكرًا لثقتكم وصبركم وتفهّمكم.</p>
       <button type="button" id="maintRetry">إعادة المحاولة</button>
     </section></main>
-    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.82</span></footer>
+    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.83</span></footer>
   </div>
   <div id="gate" class="card gate">جارٍ التحقق من تسجيل الدخول…</div>
   <div id="auth" class="card auth" hidden>
@@ -1595,7 +1595,7 @@ html,body{background:#fff}
         <div style="margin-top:16px">
           <div class="lbl2"><span>مستوى الصعوبة</span><span class="muted" id="diffHint"></span></div>
           <div class="lvls" id="diff"></div>
-          <label class="fchk" id="simpleWrap" hidden style="margin-top:10px"><input type="checkbox" id="simpleMode"><span><b>تبسيط شديد جداً</b><small>أسئلة بسيطة للغاية: خطوة واحدة وجمل قصيرة وإجابة واضحة ومشتتات بعيدة، ليسهل حلها على جميع الطلاب، ويُخفَّف فيه بعض قيود الصياغة والمنهج. يظهر مع مستوى «سهل جداً» ويعمل مع كل المواد.</small></span></label>
+          <label class="fchk" id="simpleWrap" style="margin-top:10px"><input type="checkbox" id="simpleMode"><span><b>إضافة نمط</b><small>يفعّل نمط ترتيب الإجابات الصحيحة (أ ب ج د، أو نمطًا تحدده بنفسك) ويضبط الأسئلة وفقه. متاح مع كل مستويات الصعوبة، ومع «سهل جداً» تُبسَّط الأسئلة أيضًا (خطوة واحدة وجمل قصيرة ومشتتات بعيدة).</small></span></label>
           <div id="patBox" hidden style="margin-top:8px;display:none;gap:8px;flex-wrap:wrap;align-items:center">
             <select id="patMcq" style="flex:1;min-width:150px"><option value="">نمط الإجابات: عشوائي</option><option value="abcd">أ ب ج د (تكرار)</option><option value="a5c">أ أ أ أ أ ج (تكرار)</option><option value="custom">نمط يحدده المعلم</option></select>
             <input id="patCustom" placeholder="مثال: أ ب ب ج د" style="flex:1;min-width:130px" hidden>
@@ -1629,7 +1629,7 @@ html,body{background:#fff}
       </div>
 
       <div class="card fcard" id="formsCard">
-        <div class="lbl2">الاختبارات المطلوبة <small class="muted">(كلها بنفس التوزيع والوحدات، وبأسئلة ونصوص وكلمات مختلفة)</small></div>
+        <div class="lbl2"><span><i class="fas fa-layer-group"></i> نوع الاختبار المطلوب</span><small class="muted">اختر واحدًا أو أكثر — كلها بنفس التوزيع والوحدات، وبأسئلة ونصوص وكلمات مختلفة</small></div>
         <label class="fchk on"><input type="checkbox" checked disabled><span><b>اختبار الدور الأول</b><small>الاختبار الأساسي — يُنشأ دائماً</small></span></label>
         <label class="fchk"><input type="checkbox" id="fB"><span><b>الاختبار البديل للدور الأول</b><small>اختبار احتياطي يُعتمد عليه إن تسرّب اختبار الدور الأول</small></span></label>
         <label class="fchk"><input type="checkbox" id="fC"><span><b>اختبار الدور الثاني</b><small>للمعيدين ولمن تغيّب عن الدور الأول</small></span></label>
@@ -1767,7 +1767,7 @@ html,body{background:#fff}
   <div id="rpDone" hidden style="text-align:center;padding:26px 8px"><i class="fas fa-circle-check" style="font-size:40px;color:var(--acc)"></i><h3 style="margin:10px 0 4px">شكراً لك</h3><p class="muted" style="margin:0 0 16px">وصل البلاغ وسنراجعه.</p><button class="btn" type="button" id="rpDoneClose">إغلاق</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
-<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.82</span></div>
+<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.83</span></div>
 
 <!-- الصفحة تظهر أولاً؛ مكتبة Supabase تُحمَّل دون حجب العرض ثم يُشغَّل كود التطبيق -->
 <script type="text/plain" class="app-src">
@@ -2452,7 +2452,7 @@ function distReset(which) {
 function prefs() {
   return {
     grade: $('grade').value, term: $('term').value, dirCity: dirCity($('directorate').value), directorate: dirPhrase(dirCity($('directorate').value), document.querySelector('#subj .on')?.dataset.v || 'en'), school: $('school').value.trim(), teacher: $('teacher').value.trim(),
-    year: $('year').value.trim(), time: $('time').value.trim(), simple: !!$('simpleMode')?.checked && (document.querySelector('#diff .on')?.dataset.v === 'veasy'), pat: { m: $('patMcq') ? $('patMcq').value : '', c: $('patCustom') ? $('patCustom').value : '', tf: !!$('patTf')?.checked, p: $('patPic') ? $('patPic').value : '' },
+    year: $('year').value.trim(), time: $('time').value.trim(), simple: !!$('simpleMode')?.checked, pat: { m: $('patMcq') ? $('patMcq').value : '', c: $('patCustom') ? $('patCustom').value : '', tf: !!$('patTf')?.checked, p: $('patPic') ? $('patPic').value : '' },
     diff: document.querySelector('#diff .on')?.dataset.v || 'medium', cmode: document.querySelector('#cmode .on')?.dataset.v || 'guided',
     tmpl: ((v) => (v === 'autoL' ? 'auto' : v))(document.querySelector('#tmpl .on')?.dataset.v || 'ministry'), bigHead: document.querySelector('#tmpl .on')?.dataset.v === 'autoL', gcount: +(document.querySelector('#gcount .on')?.dataset.v || 9),
     forms: ['A', ...['B', 'C', 'D'].filter((l) => $('f' + l)?.checked)], twoForms: !!$('fB')?.checked, gender: document.querySelector('#gender .on')?.dataset.v || 'm', gman: !!($('gender') && $('gender').dataset.man === '1'),
@@ -3034,7 +3034,7 @@ function initUI() {
 }
 function savePrefs() { lsSet(PREF_KEY, prefs()); diffUI(); try { mcntUI(); scntUI(); ecntUI(); acntUI(); } catch (e) { console.error(e); } }
 const DIFF_HINT = { veasy: 'جمل قصيرة جداً وكلمات مألوفة ومشتتات واضحة، ونص قراءة نحو ٧٠ كلمة.', easy: 'جمل قصيرة ومشتتات واضحة، ونص قراءة نحو ٩٠ كلمة.', medium: 'مستوى نهاية الفصل المعتاد، ونص قراءة نحو ١٢٠ كلمة.', mhard: 'جمل أطول ومشتتات قريبة وسؤال استنتاج، ونص نحو ١٤٠ كلمة.', hard: 'جمل مركّبة ومشتتات قريبة جداً واستنتاج ومعنى من السياق، ونص نحو ١٦٠ كلمة.', vhard: 'أصعب ما يسمح به المنهج: مشتتات من عائلة الكلمة نفسها واستنتاج وفكرة رئيسة، ونص نحو ١٨٠ كلمة.' };
-function diffUI() { const d = document.querySelector('#diff .on')?.dataset.v || 'medium'; if ($('simpleWrap')) $('simpleWrap').hidden = d !== 'veasy'; if ($('patBox')) { const on = d === 'veasy' && !!$('simpleMode').checked; $('patBox').hidden = !on; $('patBox').style.display = on ? 'flex' : 'none'; $('patCustom').hidden = $('patMcq').value !== 'custom'; } const h = $('diffNote') || Object.assign(document.createElement('div'), { id: 'diffNote', className: 'hint' }); h.textContent = DIFF_HINT[d] + ' والأسئلة كلها من المنهج في كل المستويات.'; $('diff').after(h); }
+function diffUI() { const d = document.querySelector('#diff .on')?.dataset.v || 'medium'; if ($('simpleWrap')) $('simpleWrap').hidden = false; if ($('patBox')) { const on = !!$('simpleMode').checked; $('patBox').hidden = !on; $('patBox').style.display = on ? 'flex' : 'none'; $('patCustom').hidden = $('patMcq').value !== 'custom'; } const h = $('diffNote') || Object.assign(document.createElement('div'), { id: 'diffNote', className: 'hint' }); h.textContent = DIFF_HINT[d] + ' والأسئلة كلها من المنهج في كل المستويات.'; $('diff').after(h); }
 function tmplUI() {
   const prim = isPrimG($('grade').value); const tb = $('tmpl');
   const g34 = isG34($('grade').value);
@@ -3213,7 +3213,7 @@ async function genInvoke(body, tries = 4) {
 async function callSection(section, items, ctx, meta) {
   const p = meta || (EXAM ? EXAM.meta : prefs());
   items = Array.isArray(items) ? items.map((x) => (x && x.kind === 'fill' ? { ...x, kind: 'mcq' } : x)) : items; // «إكمال من الصندوق» يُولَّد كسؤال اختيار بفراغ
-  const body = { section, grade: C[p.grade].name + ' (' + GRADE_EN[p.grade] + ')', term: p.term, difficulty: p.diff, items, ctx: { simple: !!p.simple, ...extraCtx(section, p), ...(ctx || {}), nopts: opts3(p.tmpl) ? 3 : 4 } };
+  const body = { section, grade: C[p.grade].name + ' (' + GRADE_EN[p.grade] + ')', term: p.term, difficulty: p.diff, items, ctx: { simple: !!p.simple && p.diff === 'veasy', ...extraCtx(section, p), ...(ctx || {}), nopts: opts3(p.tmpl) ? 3 : 4 } };
   return genInvoke(body);
 }
 const norm = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
@@ -6747,7 +6747,7 @@ const arSpecOut = (it) => ({ kind: it.kind, comp: AR_COMP[it.comp], lesson: it.l
 // ----- التوليد -----
 async function arCall(section, items, ctx, p) {
   const spec = aspecOf(p);
-  const body = { section, grade: spec ? spec.grade : '', term: p.term === '2' ? 'الثاني' : 'الأول', difficulty: p.diff, items, ctx: { simple: !!p.simple, names: pick(['محمد', 'خالد', 'فهد', 'سعد', 'عبدالله', 'فيصل', 'تركي', 'ناصر', 'سلمان', 'يوسف', 'نورة', 'سارة', 'هند', 'ريم', 'لمى'], 4), scenes: divScenes('ar', 4), diff: p.diff, ...(ctx || {}) } };
+  const body = { section, grade: spec ? spec.grade : '', term: p.term === '2' ? 'الثاني' : 'الأول', difficulty: p.diff, items, ctx: { simple: !!p.simple && p.diff === 'veasy', names: pick(['محمد', 'خالد', 'فهد', 'سعد', 'عبدالله', 'فيصل', 'تركي', 'ناصر', 'سلمان', 'يوسف', 'نورة', 'سارة', 'هند', 'ريم', 'لمى'], 4), scenes: divScenes('ar', 4), diff: p.diff, ...(ctx || {}) } };
   return genInvoke(body);
 }
 const escU = (s) => esc(s).replace(/&lt;u&gt;/g, '<u>').replace(/&lt;\/u&gt;/g, '</u>');
@@ -9951,7 +9951,7 @@ const scSpecOut = (it) => ({ kind: it.kind, form: it.form || '', n: it.n || 0, c
 // ----- التوليد -----
 async function scCall(section, items, ctx, p) {
   const s = scSpecOf(p);
-  const body = { section, grade: s ? s.grade : '', term: p.term === '2' ? 'الثاني' : 'الأول', difficulty: p.diff, items, ctx: { simple: !!p.simple, names: pick(['محمد', 'خالد', 'فهد', 'سعد', 'عبدالله', 'فيصل', 'تركي', 'ناصر', 'نورة', 'سارة', 'هند', 'ريم'], 4), scenes: divScenes('sc', 3), diff: p.diff, ...(ctx || {}) } };
+  const body = { section, grade: s ? s.grade : '', term: p.term === '2' ? 'الثاني' : 'الأول', difficulty: p.diff, items, ctx: { simple: !!p.simple && p.diff === 'veasy', names: pick(['محمد', 'خالد', 'فهد', 'سعد', 'عبدالله', 'فيصل', 'تركي', 'ناصر', 'نورة', 'سارة', 'هند', 'ريم'], 4), scenes: divScenes('sc', 3), diff: p.diff, ...(ctx || {}) } };
   return genInvoke(body);
 }
 // قانون من الذكاء الاصطناعي (حروف لاتينية) يُحسب هنا: لا يُقبل إلا أرقام ومتغيرات وعمليات
@@ -10816,7 +10816,7 @@ const mText = (s) => mfix(s).replace(/\b(log|ln)_\{?([٠-٩a-zA-Z]+)\}?/g, (_, f
 // ----- التوليد -----
 async function mathCall(section, items, ctx, p) {
   const s = MATH_SPECS[mspecKey(p)];
-  const body = { section, grade: s ? s.grade : '', term: p.term === '2' ? 'الثاني' : 'الأول', difficulty: p.diff, items, ctx: { simple: !!p.simple, names: [...pick(['محمد', 'خالد', 'فهد', 'سعد', 'عبدالله', 'فيصل', 'تركي', 'ناصر', 'سلمان', 'يوسف'], 3), ...pick(['سارة', 'نورة', 'ريم', 'هند', 'لمى', 'جود', 'مها', 'أمل'], 3)], nums: divNums(p), scenes: divScenes('math', 4), diff: p.diff, ...(ctx || {}) } };
+  const body = { section, grade: s ? s.grade : '', term: p.term === '2' ? 'الثاني' : 'الأول', difficulty: p.diff, items, ctx: { simple: !!p.simple && p.diff === 'veasy', names: [...pick(['محمد', 'خالد', 'فهد', 'سعد', 'عبدالله', 'فيصل', 'تركي', 'ناصر', 'سلمان', 'يوسف'], 3), ...pick(['سارة', 'نورة', 'ريم', 'هند', 'لمى', 'جود', 'مها', 'أمل'], 3)], nums: divNums(p), scenes: divScenes('math', 4), diff: p.diff, ...(ctx || {}) } };
   return genInvoke(body);
 }
 const mspecOut = (it) => ({ kind: it.kind, ch: it.ch, chTitle: it.chTitle, lesson: it.lesson, obj: it.obj, lv: it.lv, mk: it.mk, graph: !!it.graph, ref: it.ref || '', angle: it.angle || '', want: it.want || '' });

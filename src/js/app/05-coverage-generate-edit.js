@@ -105,7 +105,7 @@ async function genInvoke(body, tries = 4) {
 async function callSection(section, items, ctx, meta) {
   const p = meta || (EXAM ? EXAM.meta : prefs());
   items = Array.isArray(items) ? items.map((x) => (x && x.kind === 'fill' ? { ...x, kind: 'mcq' } : x)) : items; // «إكمال من الصندوق» يُولَّد كسؤال اختيار بفراغ
-  const body = { section, grade: C[p.grade].name + ' (' + GRADE_EN[p.grade] + ')', term: p.term, difficulty: p.diff, items, ctx: { simple: !!p.simple, ...extraCtx(section, p), ...(ctx || {}), nopts: opts3(p.tmpl) ? 3 : 4 } };
+  const body = { section, grade: C[p.grade].name + ' (' + GRADE_EN[p.grade] + ')', term: p.term, difficulty: p.diff, items, ctx: { simple: !!p.simple && p.diff === 'veasy', ...extraCtx(section, p), ...(ctx || {}), nopts: opts3(p.tmpl) ? 3 : 4 } };
   return genInvoke(body);
 }
 const norm = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
