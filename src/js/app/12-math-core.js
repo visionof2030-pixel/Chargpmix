@@ -49,6 +49,7 @@ const MSEC_META = {
 // ----- الإعداد -----
 function subjUI() {
   const sj = prefs().subject; const m = sj === 'math'; const a = sj === 'ar'; const sc = sj === 'sc'; const rtl = m || a || sc;
+  try { fixTerm(); } catch (e) {}
   $('gradeF').hidden = rtl; $('mgradeF').hidden = !m; $('agradeF').hidden = !a; $('sgradeF').hidden = !sc;
   $('unitsWrap').hidden = rtl; $('mchsWrap').hidden = !(m || sc); $('scWrap').hidden = !sc;
   if (sc) { const pg = scPrimG($('sgrade').value); const tb = $('stmpl'); tb.querySelector('[data-v=prim]').hidden = !pg; tb.querySelector('[data-v=auto]').hidden = pg; tb.querySelector('[data-v=ac]').hidden = pg; tb.querySelector('[data-v=guide]').hidden = pg; const sx = /^[bcxe]\d/.test($('sgrade').value) && [...tb.querySelectorAll('[data-x]')].some((b) => b.dataset.x.split(' ').includes($('sgrade').value)); tb.querySelectorAll('[data-x]').forEach((b) => { b.hidden = !(sx && b.dataset.x.split(' ').includes($('sgrade').value)); }); if (sx) ['auto', 'ac', 'guide'].forEach((v) => { tb.querySelector('[data-v=' + v + ']').hidden = true; }); let want = pg ? 'prim' : (tb.querySelector('.on:not([hidden])') || {}).dataset?.v || (sx ? 'xb1' : 'auto'); if (sx && !tb.querySelector('[data-v=' + want + ']:not([hidden])')) want = tb.querySelector('[data-x]:not([hidden])').dataset.v; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === want)); $('stfBox').hidden = want !== 'guide'; renderChapters(); }

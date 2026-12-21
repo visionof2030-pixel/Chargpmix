@@ -67,7 +67,7 @@ function prefs() {
 }
 function termUnits(g, t) { const b = C[g]; const r = b.terms[t] || b.terms[1]; const [a, z] = r; return b.units.filter((u) => u.u >= a && u.u <= z); }
 // الصفان الأول والثاني: الفصل الأول فقط حالياً (الجزء الثاني من الكتاب يُضاف لاحقاً)
-function fixTerm() { const g = $('grade').value; const has2 = !!(C[g] && C[g].terms[2]); const o = $('term').querySelector('option[value="2"]'); if (o) o.disabled = !has2; if (!has2 && $('term').value === '2') $('term').value = '1'; }
+function fixTerm() { const g = $('grade').value; const sj = (typeof prefs === 'function' && prefs().subject) || ''; const has2 = ['ar', 'math', 'sc'].includes(sj) || !!(C[g] && C[g].terms[2]); const o = $('term').querySelector('option[value="2"]'); if (o) o.disabled = !has2; if (!has2 && $('term').value === '2') $('term').value = '1'; }
 function renderUnits() {
   const p = prefs(); const box = $('units'); box.innerHTML = '';
   for (const u of termUnits(p.grade, p.term).slice().sort((a, b) => a.u - b.u)) {
