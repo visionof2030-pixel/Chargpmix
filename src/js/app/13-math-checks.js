@@ -234,7 +234,7 @@ async function mathReview(list, p) {
 async function mathRun(ex, bp, avoid, onProg) {
   const p = ex.meta; const st = { mcq: '', mt: '', tf: '', essay: '', review: '' }; onProg && onProg(st);
   ['mcq', 'tf', 'essay'].forEach((k) => divAssign(bp[k] || [], 'math', p));
-  { const tfs = bp.tf || []; const w = shuffle(tfs.map((_, i) => (i % 2 === 0 ? 'true' : 'false'))); tfs.forEach((x, i) => { if (!x.want) x.want = w[i]; }); } // نصف العبارات صحيح ونصفها خاطئ بالضبط (تحدده الأداة لا النموذج)
+  { const tfs = bp.tf || []; if (tfAssign(tfs, p)) tfs.forEach(() => {}); else { const w = shuffle(tfs.map((_, i) => (i % 2 === 0 ? 'true' : 'false'))); tfs.forEach((x, i) => { if (!x.want) x.want = w[i]; }); } } // نصف العبارات صحيح ونصفها خاطئ بالضبط (تحدده الأداة لا النموذج)
   const av = (k) => ({ avoid: [...((avoid && avoid[k]) || []), ...mRecent(p)].slice(0, 90) });
   const gen = async (kind, specs) => {
     const out = []; const chunks = []; for (let i = 0; i < specs.length; i += 10) chunks.push(specs.slice(i, i + 10));

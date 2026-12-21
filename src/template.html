@@ -243,7 +243,9 @@
             <select id="patMcq" style="flex:1;min-width:150px"><option value="">نمط الإجابات: عشوائي</option><option value="abcd">أ ب ج د (تكرار)</option><option value="a5c">أ أ أ أ أ ج (تكرار)</option><option value="custom">نمط يحدده المعلم</option></select>
             <input id="patCustom" placeholder="مثال: أ ب ب ج د" style="flex:1;min-width:130px" hidden>
             <select id="patPic" style="flex:1;min-width:150px" title="ترتيب إجابات مطابقة الصور (المفردات)"><option value="">مطابقة الصور: عشوائي</option><option value="asc">مطابقة الصور: تصاعدي (١=A ٢=B … ٩=I)</option><option value="desc">مطابقة الصور: تنازلي (١=I ٢=H … ٩=A)</option></select>
-            <label class="fchk" style="margin:0"><input type="checkbox" id="patTf"><span><b>تناوب صح وخطأ</b></span></label>
+            <select id="patTf" style="flex:1;min-width:150px" title="ترتيب إجابات أسئلة الصح والخطأ"><option value="">نمط الصح والخطأ: عشوائي</option><option value="alt">تناوب: صح، خطأ، صح، خطأ…</option><option value="t1">الأول صح والباقي خطأ</option><option value="f1">الأول خطأ والباقي صح</option><option value="custom">نمط يحدده المعلم</option></select>
+            <input id="patTfC" placeholder="مثال: ص خ خ خ خ" style="flex:1;min-width:130px" hidden>
+            <label class="fchk" id="patTfRw" style="margin:0" hidden><input type="checkbox" id="patTfR"><span><b>كرّر النمط</b><small>وإلا يتكرر آخر رمز حتى النهاية</small></span></label>
           </div>
         </div>
         <div class="grid" style="margin-top:16px">

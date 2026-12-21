@@ -75,7 +75,7 @@ function kxFail() {
   KX.timer = setTimeout(() => { KX.timer = null; if (KX.fails >= 2 && KX.ok < t0) maintOn(10); KX.fails = 0; KX.t = 0; }, 8000);
 }
 async function genInvoke(body, tries = 4) {
-  { const P = prefs(); if (body && body.ctx && P.simple && P.pat && P.pat.tf) body.ctx.tfAlt = true; }
+  { const P = prefs(); if (body && body.ctx && body.section === 'reading' && P.simple && P.pat && P.pat.tf) { const sq = tfWantSeq(P.pat, 12); if (sq) body.ctx.tfSeq = sq; } }
   let last = null;
   for (let a = 0; a < tries; a++) {
     if (a) await new Promise((r) => setTimeout(r, 1500 * a + Math.random() * 1500)); // مهلة قصيرة قبل الإعادة
@@ -479,6 +479,22 @@ function patSeq(P) {
   if (P.m === 'a5c') return [0, 0, 0, 0, 0, 2];
   if (P.m === 'custom') { const q = [...String(P.c || '')].filter((ch) => ch in PAT_L).map((ch) => PAT_L[ch]); return q.length ? q : null; }
   return null;
+}
+// نمط أجوبة الصح والخطأ: يعيد مصفوفة (true/false) بطول n بحسب الاختيار، أو null إن كان عشوائيًا
+function tfWantSeq(P, n) {
+  const m = P && (P.tf === true ? 'alt' : P.tf); if (!m) return null;
+  let base;
+  if (m === 'alt') base = [true, false]; else if (m === 't1') base = [true, false]; else if (m === 'f1') base = [false, true];
+  else if (m === 'custom') { base = [...String(P.tc || '')].map((ch) => ('صت✓tT1').includes(ch) ? true : ('خغ✗fF0').includes(ch) ? false : null).filter((x) => x !== null); if (!base.length) return null; }
+  else return null;
+  const cyc = m === 'alt' || (m === 'custom' && P.tr);
+  return Array.from({ length: n }, (_, i) => (i < base.length ? base[i] : cyc ? base[i % base.length] : base[base.length - 1]));
+}
+// يضيف «want» لعبارات الصح والخطأ بترتيب ظهورها في الاختبار (تحدده الأداة لا النموذج)
+function tfAssign(items, P) {
+  const tfs = items.filter((x) => x && x.kind === 'tf'); if (!tfs.length) return false;
+  const sq = P && P.simple ? tfWantSeq(P.pat, tfs.length) : null; if (!sq) return false;
+  tfs.forEach((x, i) => { x.want = sq[i] ? 'true' : 'false'; }); return true;
 }
 const PAT_ALL = /كل\s*(ما|ذلك)|جميع\s*(ما|الإجابات|الاجابات)|لا\s*شيء\s*مما|لا\s*أحد|all of the|none of the|both\b|\band\b\s*[abc]\b/i;
 function patOrdered(opts) {

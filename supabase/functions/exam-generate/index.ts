@@ -480,7 +480,7 @@ function scienceHeader(grade: string, term: string, difficulty: string) {
 - أعد JSON فقط بلا أي نص آخر.`;
 }
 function sciLines(specs: SSpec[]) {
-  return specs.map((s, i) => `${i + 1}. [${s.kind}${s.form ? "/" + s.form : ""}${s.kind === "essay" ? `، ${s.mk} درجات` : ""}${s.n ? `، العدد: ${s.n}` : ""}] الفصل ${s.ch} «${s.chTitle}» — الدرس: ${s.lesson} — الهدف: ${s.obj} — المستوى: ${LVTXT[s.lv] || s.lv}${s.ref ? " — من الكتاب: " + s.ref : ""}${s.pic ? ` — مع الفقرة صورة تُظهر: «${s.pic}»` : ""}${s.angle ? " — الزاوية المطلوبة (غيّر بها صيغة السؤال وسياقه عن المعتاد): " + s.angle : ""}`).join("\n");
+  return specs.map((s, i) => `${i + 1}. [${s.kind}${s.form ? "/" + s.form : ""}${s.kind === "essay" ? `، ${s.mk} درجات` : ""}${s.n ? `، العدد: ${s.n}` : ""}${s.kind === "tf" && s.want ? (s.want === "true" ? "، المطلوب: عبارة صحيحة" : "، المطلوب: عبارة خاطئة (خطؤها حقيقي وواضح)") : ""}] الفصل ${s.ch} «${s.chTitle}» — الدرس: ${s.lesson} — الهدف: ${s.obj} — المستوى: ${LVTXT[s.lv] || s.lv}${s.ref ? " — من الكتاب: " + s.ref : ""}${s.pic ? ` — مع الفقرة صورة تُظهر: «${s.pic}»` : ""}${s.angle ? " — الزاوية المطلوبة (غيّر بها صيغة السؤال وسياقه عن المعتاد): " + s.angle : ""}`).join("\n");
 }
 function buildSciencePrompt(section: string, h0: string, specs: SSpec[], ctx: Record<string, unknown>): string | null {
   const avoid = Array.isArray(ctx.avoid) ? (ctx.avoid as unknown[]).slice(0, 90).map((x) => txt(x, 150)).filter(Boolean) : [];
@@ -534,13 +534,13 @@ ${its.map((x, i) => `${i + 1}. ${x}`).join("\n")}
 
 // ===================== لغتي (وفق جدول المواصفات) =====================
 // كل فقرة مرتبطة بمكوّن (فهم المقروء، الصنف اللغوي، الوظيفة النحوية، الأسلوب اللغوي، الرسم الإملائي، الرسم الكتابي) ودرس وهدف ومستوى.
-type ASpec = { kind: string; comp: string; lesson: string; obj: string; lv: string; mk: number; n: number; nopts: number; cats: string[]; letters: string[]; own: boolean; angle: string };
+type ASpec = { kind: string; comp: string; lesson: string; obj: string; lv: string; mk: number; n: number; nopts: number; cats: string[]; letters: string[]; own: boolean; angle: string; want?: string };
 function readASpecs(v: unknown): ASpec[] {
   if (!Array.isArray(v)) return [];
   return v.slice(0, 30).map((s) => {
     const o = (s && typeof s === "object" ? s : {}) as Record<string, unknown>;
     const arr = (x: unknown, n: number, m: number) => (Array.isArray(x) ? x.slice(0, n).map((y) => txt(y, m)).filter(Boolean) : []);
-    return { kind: txt(o.kind, 10), comp: txt(o.comp, 40), lesson: txt(o.lesson, 120), obj: txt(o.obj, 300), lv: txt(o.lv, 4), mk: Math.min(12, Number(o.mk) || 1), n: Math.min(10, Number(o.n) || 0), nopts: [2, 3].includes(Number(o.nopts)) ? Number(o.nopts) : 4, cats: arr(o.cats, 12, 40), letters: arr(o.letters, 30, 2), own: !!o.own, angle: txt(o.angle, 160) };
+    return { kind: txt(o.kind, 10), comp: txt(o.comp, 40), lesson: txt(o.lesson, 120), obj: txt(o.obj, 300), lv: txt(o.lv, 4), mk: Math.min(12, Number(o.mk) || 1), n: Math.min(10, Number(o.n) || 0), nopts: [2, 3].includes(Number(o.nopts)) ? Number(o.nopts) : 4, cats: arr(o.cats, 12, 40), letters: arr(o.letters, 30, 2), own: !!o.own, angle: txt(o.angle, 160), want: o.want === "true" || o.want === "false" ? String(o.want) : "" };
   });
 }
 const ALV: Record<string, string> = { k: "معرفة (تذكّر القاعدة أو تحديد المطلوب مباشرة)", a: "تطبيق (توظيف القاعدة في جملة جديدة)", r: "استدلال (تعليل أو تصويب خطأ أو إعراب أو تمييز دقيق)" };
@@ -578,7 +578,7 @@ function arabicHeader(grade: string, term: string, difficulty: string) {
 - في نص القراءة: دقّق إملاء كل كلمة مرتين قبل الإرسال، فلا خطأ طباعياً ولا كلمة مبتورة.
 - أعد JSON فقط بلا أي نص آخر.`;
 }
-const aLines = (specs: ASpec[]) => specs.map((s, i) => `${i + 1}. [${s.kind}${s.kind === "mcq" ? `، ${s.nopts} خيارات` : ""}${s.cats.length ? `، الفئات: ${s.cats.join(" | ")}` : ""}${["sty", "cl", "seq", "ext"].includes(s.kind) ? `، العدد: ${s.kind === "ext" ? s.cats.length : (s.n || s.mk)}` : ""}${s.letters.length ? `، بحروف مدروسة فقط: ${s.letters.join(" ")} (مع ا و ي للمد)` : ""}] المكوّن: ${s.comp} — الدرس: ${s.lesson} — الهدف: ${s.obj} — المستوى: ${ALV[s.lv] || s.lv}${s.angle ? " — الزاوية المطلوبة (غيّر بها صيغة السؤال وسياقه عن المعتاد): " + s.angle : ""}`).join("\n");
+const aLines = (specs: ASpec[]) => specs.map((s, i) => `${i + 1}. [${s.kind}${s.kind === "mcq" ? `، ${s.nopts} خيارات` : ""}${s.kind === "tf" && s.want ? (s.want === "true" ? "، المطلوب: عبارة صحيحة" : "، المطلوب: عبارة خاطئة (خطؤها حقيقي وواضح)") : ""}${s.cats.length ? `، الفئات: ${s.cats.join(" | ")}` : ""}${["sty", "cl", "seq", "ext"].includes(s.kind) ? `، العدد: ${s.kind === "ext" ? s.cats.length : (s.n || s.mk)}` : ""}${s.letters.length ? `، بحروف مدروسة فقط: ${s.letters.join(" ")} (مع ا و ي للمد)` : ""}] المكوّن: ${s.comp} — الدرس: ${s.lesson} — الهدف: ${s.obj} — المستوى: ${ALV[s.lv] || s.lv}${s.angle ? " — الزاوية المطلوبة (غيّر بها صيغة السؤال وسياقه عن المعتاد): " + s.angle : ""}`).join("\n");
 function buildArabicPrompt(section: string, h0: string, specs: ASpec[], ctx: Record<string, unknown>): string | null {
   const avoid = Array.isArray(ctx.avoid) ? (ctx.avoid as unknown[]).slice(0, 90).map((x) => txt(x, 150)).filter(Boolean) : [];
   const names = Array.isArray(ctx.names) ? (ctx.names as unknown[]).slice(0, 8).map((x) => txt(x, 30)).filter(Boolean) : [];
@@ -858,7 +858,7 @@ const handleRequest = async (req: Request): Promise<Response> => {
   }
   if (!prompt) return jsonResponse({ detail: "Bad request", code: "bad_request" }, 400);
   if (ctx.simple === true) prompt += /_review$/.test(section) ? SIMPLE_REV : SIMPLE_GEN;
-  if (ctx.simple === true && ctx.tfAlt === true && !/_review$/.test(section)) prompt += "\nعبارات «صح أم خطأ» (tf) في ردّك: اجعل إجاباتها بالتناوب بحسب ترتيب ظهورها: الأولى صحيحة (true)، الثانية خاطئة (false)، الثالثة صحيحة، وهكذا. العبارة الخاطئة يكون خطؤها حقيقيًا وواضحًا، وليس مجرد نفي لعبارة صحيحة.";
+  if (ctx.simple === true && Array.isArray(ctx.tfSeq) && section === "reading") { const sq = (ctx.tfSeq as unknown[]).slice(0, 14).map((x) => (x === true ? "صح" : "خطأ")); if (sq.length) prompt += "\nعبارات «صح أم خطأ» (tf) في ردّك: رتّب إجاباتها بحسب ظهورها في المصفوفة حرفيًا، كل عبارة بحسب موضعها: " + sq.join("، ") + " (وإن زادت العبارات عن هذا العدد فاجعل الزائد كآخر قيمة). العبارة الخاطئة يكون خطؤها حقيقيًا وواضحًا يناقض ما ورد في النص، وليس مجرد نفي لعبارة صحيحة."; }
   if (!GEMINI_KEYS.length && !DEEPSEEK_KEY) return jsonResponse({ failed: true, reason: "keys_exhausted" });
 
   // رد غير صالح؟ نعيد فوراً بمفتاح آخر (حتى ٣ محاولات ضمن المهلة)

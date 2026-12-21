@@ -1397,7 +1397,7 @@ html,body{background:#fff}
       <p class="th">شكرًا لثقتكم وصبركم وتفهّمكم.</p>
       <button type="button" id="maintRetry">إعادة المحاولة</button>
     </section></main>
-    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.88</span></footer>
+    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.89</span></footer>
   </div>
   <div id="gate" class="card gate">جارٍ التحقق من تسجيل الدخول…</div>
   <div id="auth" class="card auth" hidden>
@@ -1604,7 +1604,9 @@ html,body{background:#fff}
             <select id="patMcq" style="flex:1;min-width:150px"><option value="">نمط الإجابات: عشوائي</option><option value="abcd">أ ب ج د (تكرار)</option><option value="a5c">أ أ أ أ أ ج (تكرار)</option><option value="custom">نمط يحدده المعلم</option></select>
             <input id="patCustom" placeholder="مثال: أ ب ب ج د" style="flex:1;min-width:130px" hidden>
             <select id="patPic" style="flex:1;min-width:150px" title="ترتيب إجابات مطابقة الصور (المفردات)"><option value="">مطابقة الصور: عشوائي</option><option value="asc">مطابقة الصور: تصاعدي (١=A ٢=B … ٩=I)</option><option value="desc">مطابقة الصور: تنازلي (١=I ٢=H … ٩=A)</option></select>
-            <label class="fchk" style="margin:0"><input type="checkbox" id="patTf"><span><b>تناوب صح وخطأ</b></span></label>
+            <select id="patTf" style="flex:1;min-width:150px" title="ترتيب إجابات أسئلة الصح والخطأ"><option value="">نمط الصح والخطأ: عشوائي</option><option value="alt">تناوب: صح، خطأ، صح، خطأ…</option><option value="t1">الأول صح والباقي خطأ</option><option value="f1">الأول خطأ والباقي صح</option><option value="custom">نمط يحدده المعلم</option></select>
+            <input id="patTfC" placeholder="مثال: ص خ خ خ خ" style="flex:1;min-width:130px" hidden>
+            <label class="fchk" id="patTfRw" style="margin:0" hidden><input type="checkbox" id="patTfR"><span><b>كرّر النمط</b><small>وإلا يتكرر آخر رمز حتى النهاية</small></span></label>
           </div>
         </div>
         <div class="grid" style="margin-top:16px">
@@ -1771,7 +1773,7 @@ html,body{background:#fff}
   <div id="rpDone" hidden style="text-align:center;padding:26px 8px"><i class="fas fa-circle-check" style="font-size:40px;color:var(--acc)"></i><h3 style="margin:10px 0 4px">شكراً لك</h3><p class="muted" style="margin:0 0 16px">وصل البلاغ وسنراجعه.</p><button class="btn" type="button" id="rpDoneClose">إغلاق</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
-<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.88</span></div>
+<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.89</span></div>
 
 <!-- الصفحة تظهر أولاً؛ مكتبة Supabase تُحمَّل دون حجب العرض ثم يُشغَّل كود التطبيق -->
 <script type="text/plain" class="app-src">
@@ -2456,7 +2458,7 @@ function distReset(which) {
 function prefs() {
   return {
     grade: $('grade').value, term: $('term').value, dirCity: dirCity($('directorate').value), directorate: dirPhrase(dirCity($('directorate').value), document.querySelector('#subj .on')?.dataset.v || 'en'), school: $('school').value.trim(), teacher: $('teacher').value.trim(),
-    year: $('year').value.trim(), time: $('time').value.trim(), simple: !!$('simpleMode')?.checked, pat: { m: $('patMcq') ? $('patMcq').value : '', c: $('patCustom') ? $('patCustom').value : '', tf: !!$('patTf')?.checked, p: $('patPic') ? $('patPic').value : '' },
+    year: $('year').value.trim(), time: $('time').value.trim(), simple: !!$('simpleMode')?.checked, pat: { m: $('patMcq') ? $('patMcq').value : '', c: $('patCustom') ? $('patCustom').value : '', tf: $('patTf') ? $('patTf').value : '', tc: $('patTfC') ? $('patTfC').value : '', tr: !!$('patTfR')?.checked, p: $('patPic') ? $('patPic').value : '' },
     diff: document.querySelector('#diff .on')?.dataset.v || 'medium', cmode: document.querySelector('#cmode .on')?.dataset.v || 'guided',
     tmpl: ((v) => (v === 'autoL' ? 'auto' : v))(document.querySelector('#tmpl .on')?.dataset.v || 'ministry'), bigHead: document.querySelector('#tmpl .on')?.dataset.v === 'autoL', gcount: +(document.querySelector('#gcount .on')?.dataset.v || 9),
     forms: ['A', ...['B', 'C', 'D'].filter((l) => $('f' + l)?.checked)], twoForms: !!$('fB')?.checked, gender: document.querySelector('#gender .on')?.dataset.v || 'm', gman: !!($('gender') && $('gender').dataset.man === '1'),
@@ -2926,8 +2928,8 @@ function initUI() {
   const sp = lsGet(PREF_KEY) || {};
   covInit();
   $('simpleMode').checked = !!sp.simple; $('simpleMode').onchange = savePrefs;
-  if (sp.pat) { $('patMcq').value = sp.pat.m || ''; $('patCustom').value = sp.pat.c || ''; $('patTf').checked = !!sp.pat.tf; $('patPic').value = sp.pat.p || ''; }
-  ['patMcq', 'patCustom', 'patTf', 'patPic'].forEach((k) => { $(k).onchange = savePrefs; $(k).oninput = savePrefs; });
+  if (sp.pat) { $('patMcq').value = sp.pat.m || ''; $('patCustom').value = sp.pat.c || ''; $('patTf').value = sp.pat.tf === true ? 'alt' : (sp.pat.tf || ''); $('patTfC').value = sp.pat.tc || ''; $('patTfR').checked = !!sp.pat.tr; $('patPic').value = sp.pat.p || ''; }
+  ['patMcq', 'patCustom', 'patTf', 'patTfC', 'patTfR', 'patPic'].forEach((k) => { $(k).onchange = savePrefs; $(k).oninput = savePrefs; });
   for (const k of ['grade', 'term', 'directorate', 'school', 'teacher', 'year', 'time', 'mgrade']) if (sp[k]) $(k).value = sp[k];
   if (sp.subject) document.querySelectorAll('#subj button').forEach((b) => b.classList.toggle('on', b.dataset.v === sp.subject));
   if (sp.ptot) document.querySelectorAll('#ptot button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(sp.ptot)));
@@ -3038,7 +3040,7 @@ function initUI() {
 }
 function savePrefs() { lsSet(PREF_KEY, prefs()); diffUI(); try { mcntUI(); scntUI(); ecntUI(); acntUI(); } catch (e) { console.error(e); } }
 const DIFF_HINT = { veasy: 'جمل قصيرة جداً وكلمات مألوفة ومشتتات واضحة، ونص قراءة نحو ٧٠ كلمة.', easy: 'جمل قصيرة ومشتتات واضحة، ونص قراءة نحو ٩٠ كلمة.', medium: 'مستوى نهاية الفصل المعتاد، ونص قراءة نحو ١٢٠ كلمة.', mhard: 'جمل أطول ومشتتات قريبة وسؤال استنتاج، ونص نحو ١٤٠ كلمة.', hard: 'جمل مركّبة ومشتتات قريبة جداً واستنتاج ومعنى من السياق، ونص نحو ١٦٠ كلمة.', vhard: 'أصعب ما يسمح به المنهج: مشتتات من عائلة الكلمة نفسها واستنتاج وفكرة رئيسة، ونص نحو ١٨٠ كلمة.' };
-function diffUI() { const d = document.querySelector('#diff .on')?.dataset.v || 'medium'; if ($('simpleWrap')) $('simpleWrap').hidden = false; if ($('patBox')) { const on = !!$('simpleMode').checked; $('patBox').hidden = !on; $('patBox').style.display = on ? 'flex' : 'none'; $('patCustom').hidden = $('patMcq').value !== 'custom'; } const h = $('diffNote') || Object.assign(document.createElement('div'), { id: 'diffNote', className: 'hint' }); h.textContent = DIFF_HINT[d] + ' والأسئلة كلها من المنهج في كل المستويات.'; $('diff').after(h); }
+function diffUI() { const d = document.querySelector('#diff .on')?.dataset.v || 'medium'; if ($('simpleWrap')) $('simpleWrap').hidden = false; if ($('patBox')) { const on = !!$('simpleMode').checked; $('patBox').hidden = !on; $('patBox').style.display = on ? 'flex' : 'none'; $('patCustom').hidden = $('patMcq').value !== 'custom'; $('patTfC').hidden = $('patTf').value !== 'custom'; $('patTfRw').hidden = $('patTf').value !== 'custom'; } const h = $('diffNote') || Object.assign(document.createElement('div'), { id: 'diffNote', className: 'hint' }); h.textContent = DIFF_HINT[d] + ' والأسئلة كلها من المنهج في كل المستويات.'; $('diff').after(h); }
 function tmplUI() {
   const prim = isPrimG($('grade').value); const tb = $('tmpl');
   const g34 = isG34($('grade').value);
@@ -3187,7 +3189,7 @@ function kxFail() {
   KX.timer = setTimeout(() => { KX.timer = null; if (KX.fails >= 2 && KX.ok < t0) maintOn(10); KX.fails = 0; KX.t = 0; }, 8000);
 }
 async function genInvoke(body, tries = 4) {
-  { const P = prefs(); if (body && body.ctx && P.simple && P.pat && P.pat.tf) body.ctx.tfAlt = true; }
+  { const P = prefs(); if (body && body.ctx && body.section === 'reading' && P.simple && P.pat && P.pat.tf) { const sq = tfWantSeq(P.pat, 12); if (sq) body.ctx.tfSeq = sq; } }
   let last = null;
   for (let a = 0; a < tries; a++) {
     if (a) await new Promise((r) => setTimeout(r, 1500 * a + Math.random() * 1500)); // مهلة قصيرة قبل الإعادة
@@ -3591,6 +3593,22 @@ function patSeq(P) {
   if (P.m === 'a5c') return [0, 0, 0, 0, 0, 2];
   if (P.m === 'custom') { const q = [...String(P.c || '')].filter((ch) => ch in PAT_L).map((ch) => PAT_L[ch]); return q.length ? q : null; }
   return null;
+}
+// نمط أجوبة الصح والخطأ: يعيد مصفوفة (true/false) بطول n بحسب الاختيار، أو null إن كان عشوائيًا
+function tfWantSeq(P, n) {
+  const m = P && (P.tf === true ? 'alt' : P.tf); if (!m) return null;
+  let base;
+  if (m === 'alt') base = [true, false]; else if (m === 't1') base = [true, false]; else if (m === 'f1') base = [false, true];
+  else if (m === 'custom') { base = [...String(P.tc || '')].map((ch) => ('صت✓tT1').includes(ch) ? true : ('خغ✗fF0').includes(ch) ? false : null).filter((x) => x !== null); if (!base.length) return null; }
+  else return null;
+  const cyc = m === 'alt' || (m === 'custom' && P.tr);
+  return Array.from({ length: n }, (_, i) => (i < base.length ? base[i] : cyc ? base[i % base.length] : base[base.length - 1]));
+}
+// يضيف «want» لعبارات الصح والخطأ بترتيب ظهورها في الاختبار (تحدده الأداة لا النموذج)
+function tfAssign(items, P) {
+  const tfs = items.filter((x) => x && x.kind === 'tf'); if (!tfs.length) return false;
+  const sq = P && P.simple ? tfWantSeq(P.pat, tfs.length) : null; if (!sq) return false;
+  tfs.forEach((x, i) => { x.want = sq[i] ? 'true' : 'false'; }); return true;
 }
 const PAT_ALL = /كل\s*(ما|ذلك)|جميع\s*(ما|الإجابات|الاجابات)|لا\s*شيء\s*مما|لا\s*أحد|all of the|none of the|both\b|\band\b\s*[abc]\b/i;
 function patOrdered(opts) {
@@ -6746,7 +6764,7 @@ function arPlan(p) {
   return Q;
 }
 const arItems = (f) => (f.ar ? f.ar.Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)) : []);
-const arSpecOut = (it) => ({ kind: it.kind, comp: AR_COMP[it.comp], lesson: it.lesson, obj: it.obj, lv: it.lv, mk: it.mk, nopts: it.nopts || 0, angle: it.angle || '' });
+const arSpecOut = (it) => ({ kind: it.kind, comp: AR_COMP[it.comp], lesson: it.lesson, obj: it.obj, lv: it.lv, mk: it.mk, nopts: it.nopts || 0, want: it.want || '', angle: it.angle || '' });
 
 // ----- التوليد -----
 async function arCall(section, items, ctx, p) {
@@ -6767,7 +6785,7 @@ function arNorm(raw, spec) {
     while (options.length < n) options.push('');
     return { ...base, stem: arT(r.q || r.stem), options, ans: Math.max(0, ans), warn: ans0 < 0 || dup || !r.q, why: ans0 < 0 ? 'لم تُحدَّد الإجابة الصحيحة' : dup ? 'خياران متطابقان' : '' };
   }
-  if (spec.kind === 'tf') { const a = r.answer === true || String(r.answer).toLowerCase() === 'true' || r.answer === 'صح'; return { ...base, s: arT(r.s), ans: a, fix: arT(r.fix), warn: !r.s }; }
+  if (spec.kind === 'tf') { const a = r.answer === true || String(r.answer).toLowerCase() === 'true' || r.answer === 'صح'; return { ...base, s: arT(r.s), ans: a, fix: arT(r.fix), warn: !r.s || (!!spec.want && a !== (spec.want === 'true')) }; }
   if (spec.kind === 'do') return arUlFix({ ...base, s: arT(r.s), ins: arT(r.ins || r.instruction).replace(/^\(|\)$/g, ''), answer: arT(r.answer), warn: !r.s || !r.ins }, r.ul);
   if (spec.kind === 'hand') { // عبارة تُنسخ بالخط فقط: لا سؤال ولا مطلوب ولا فراغ
     const got = arT(typeof raw === 'string' ? raw : (r.s || r.text || r.sentence || r.phrase || r.q || r.answer || ''));
@@ -6784,7 +6802,7 @@ function arCurr(p) { const b = arBookOf(p); if (!b) return ''; const u = (k) => 
 function arBookDict(p) { const b = arBookOf(p); if (!b) return null; const s = b.flatMap((l) => l.dict); if (!s.length) return null; const a = shuffle(s.slice()); return a.slice(0, 2).join(' '); }
 async function arRun(ex, avoid, onProg) {
   const p = ex.meta; const Q = ex.ar.Q; const st = { aread: '', alang: '', aext: '', areview: '' }; onProg && onProg(st); arbReset();
-  divAssign(Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)), 'ar', p);
+  divAssign(Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)), 'ar', p); tfAssign(Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)), p);
   const theme = shuffle(AR_THEMES[p.agrade] || ['قيم ومعارف عامة'])[0];
   const errors = [];
   const rd = Q.flatMap((q) => q.parts.filter((pt) => pt.kind === 'read'));
@@ -9962,7 +9980,7 @@ function scPlacePics(Q, p, chs) {
   }
 }
 const scItems = (f) => (f.sc ? f.sc.Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)) : []);
-const scSpecOut = (it) => ({ kind: it.kind, form: it.form || '', n: it.n || 0, ch: it.ch, chTitle: it.chTitle, lesson: it.lesson, obj: it.obj, lv: it.lv, mk: it.mk, ref: it.ref || '', pic: it.picName || '', angle: (it.kind === 'essay' && SC_FORM_HINT[it.form]) || it.angle || '' });
+const scSpecOut = (it) => ({ kind: it.kind, form: it.form || '', n: it.n || 0, ch: it.ch, chTitle: it.chTitle, lesson: it.lesson, obj: it.obj, lv: it.lv, mk: it.mk, ref: it.ref || '', pic: it.picName || '', want: it.want || '', angle: (it.kind === 'essay' && SC_FORM_HINT[it.form]) || it.angle || '' });
 
 // ----- التوليد -----
 async function scCall(section, items, ctx, p) {
@@ -9991,7 +10009,7 @@ function scNorm(raw, spec) {
     const stem = arT(r.q || r.stem); const nopic = !!spec.pic && !/الصور[ةه]/.test(stem);
     return { ...base, stem, options, ans: Math.max(0, ans), warn: ans0 < 0 || dup || !r.q || nopic, why: ans0 < 0 ? 'لم تُحدَّد الإجابة الصحيحة' : dup ? 'خياران متطابقان' : nopic ? 'السؤال لا يشير إلى الصورة' : '' };
   }
-  if (spec.kind === 'tf') { const a = r.answer === true || String(r.answer).toLowerCase() === 'true' || r.answer === 'صح'; return { ...base, s: arT(r.s), ans: a, fix: arT(r.fix), warn: !r.s }; }
+  if (spec.kind === 'tf') { const a = r.answer === true || String(r.answer).toLowerCase() === 'true' || r.answer === 'صح'; return { ...base, s: arT(r.s), ans: a, fix: arT(r.fix), warn: !r.s || (!!spec.want && a !== (spec.want === 'true')) }; }
   if (spec.kind === 'match') return { ...base, a: arT(r.a), b: arT(r.b), warn: !r.a || !r.b };
   if (spec.kind === 'term') { const s = arT(r.s).replace(/_{2,}|\.{4,}|…+/, '..........'); return { ...base, s, answer: arT(r.answer), warn: !r.s || !r.answer || !/\.{10}/.test(s) || (arT(r.s).match(/_{2,}|\.{4,}|…+/g) || []).length !== 1 }; }
   if (spec.kind === 'classify') {
@@ -10027,7 +10045,7 @@ const scText = (it) => it.stem || it.s || it.q || (it.a ? it.a + ' ← ' + it.b 
 async function scRun(ex, avoid, onProg) {
   const p = ex.meta; const st = { sobj: '', sess: '', sreview: '' }; onProg && onProg(st);
   const errors = []; const Q = ex.sc.Q;
-  divAssign(Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)), 'sc', p);
+  divAssign(Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)), 'sc', p); tfAssign(Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)), p);
   const parts = Q.flatMap((q) => q.parts);
   const obj = parts.filter((pt) => ['mcq', 'tf', 'match', 'term'].includes(pt.kind)); const es = parts.filter((pt) => !['mcq', 'tf', 'match', 'term', 'diag'].includes(pt.kind));
   const gen = async (pt) => {
@@ -11338,7 +11356,7 @@ async function mathReview(list, p) {
 async function mathRun(ex, bp, avoid, onProg) {
   const p = ex.meta; const st = { mcq: '', mt: '', tf: '', essay: '', review: '' }; onProg && onProg(st);
   ['mcq', 'tf', 'essay'].forEach((k) => divAssign(bp[k] || [], 'math', p));
-  { const tfs = bp.tf || []; const w = shuffle(tfs.map((_, i) => (i % 2 === 0 ? 'true' : 'false'))); tfs.forEach((x, i) => { if (!x.want) x.want = w[i]; }); } // نصف العبارات صحيح ونصفها خاطئ بالضبط (تحدده الأداة لا النموذج)
+  { const tfs = bp.tf || []; if (tfAssign(tfs, p)) tfs.forEach(() => {}); else { const w = shuffle(tfs.map((_, i) => (i % 2 === 0 ? 'true' : 'false'))); tfs.forEach((x, i) => { if (!x.want) x.want = w[i]; }); } } // نصف العبارات صحيح ونصفها خاطئ بالضبط (تحدده الأداة لا النموذج)
   const av = (k) => ({ avoid: [...((avoid && avoid[k]) || []), ...mRecent(p)].slice(0, 90) });
   const gen = async (kind, specs) => {
     const out = []; const chunks = []; for (let i = 0; i < specs.length; i += 10) chunks.push(specs.slice(i, i + 10));
@@ -11506,8 +11524,46 @@ function qTotBanner() {
   const old = document.getElementById('qTot'); if (old) old.remove();
   const d0 = Math.round((cur - EXAM.tot0) * 100) / 100; if (!d0) return;
   const d = document.createElement('div'); d.id = 'qTot'; d.className = 'mcsum no'; d.style.cssText = 'margin-bottom:10px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap';
-  d.innerHTML = `<span><i class="fas fa-triangle-exclamation"></i> مجموع الدرجات الآن ${qFmt(cur)} بدل ${qFmt(EXAM.tot0)} (${d0 > 0 ? 'زاد' : 'نقص'} ${qFmt(Math.abs(d0))}). يمكنك المتابعة، لكن تأكد أن ذلك مقصود.</span><button class="btn sec sm" id="qTotOk" type="button">اعتبر هذا المجموع صحيحًا</button>`;
-  $('edBody').prepend(d); $('qTotOk').onclick = () => { EXAM.tot0 = cur; saveDraft(); d.remove(); };
+  d.innerHTML = `<span><i class="fas fa-triangle-exclamation"></i> مجموع الدرجات الآن ${qFmt(cur)} بدل ${qFmt(EXAM.tot0)} (${d0 > 0 ? 'زاد' : 'نقص'} ${qFmt(Math.abs(d0))}). يمكنك توزيع ${d0 < 0 ? 'الدرجات الناقصة' : 'الدرجات الزائدة'} على أسئلة أخرى لإبقاء المجموع كما هو.</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" id="qTotDist" type="button">وزّع الدرجات</button><button class="btn sec sm" id="qTotOk" type="button">اعتبر هذا المجموع صحيحًا</button></span>`;
+  $('edBody').prepend(d); $('qTotOk').onclick = () => { EXAM.tot0 = cur; QD_OPEN = false; saveDraft(); renderEditor(); };
+  $('qTotDist').onclick = () => { QD_OPEN = !QD_OPEN; renderEditor(); };
+  if (QD_OPEN) qDistPanel(d);
+}
+// ===== توزيع الدرجات بعد حذف سؤال أو إضافته =====
+let QD_OPEN = false;
+const qIsEss = (it) => it.kind === 'essay' || (Array.isArray(it.steps) && it.steps.length > 0);
+function qMarkTargets() {
+  const strip = (x) => String(x == null ? '' : x).replace(/<[^>]*>/g, '').replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '$1/$2').replace(/\s+/g, ' ').trim();
+  const lab = (it) => { const t = strip(it.stem || it.s || it.q || (it.a ? it.a + ' ← ' + (it.b || '') : '') || it.title || (Array.isArray(it.items) ? it.items[0] : '') || it.lesson || it.kind); return t.length > 46 ? t.slice(0, 46) + '…' : t; };
+  const out = [];
+  if (isArF(EXAM) || isScF(EXAM)) { (isArF(EXAM) ? EXAM.ar : EXAM.sc).Q.forEach((q, qi) => q.parts.forEach((pt) => pt.items.forEach((it, i) => out.push({ g: `${q.t || 'السؤال ' + ARD(qi + 1)}${q.skill ? ' : ' + q.skill : ''}`, n: i + 1, it, t: lab(it) })))); }
+  else [['mcq', 'اختيار من متعدد'], ['mt', 'التوصيل'], ['tf', 'صح وخطأ'], ['essay', 'المقالي']].forEach(([k, nm]) => (EXAM[k] || []).forEach((it, i) => out.push({ g: nm, n: i + 1, it, t: lab(it) })));
+  return out;
+}
+function qSetMk(it, v) {
+  v = Math.max(0.5, Math.round(v * 2) / 2); it.mk = v;
+  if (Array.isArray(it.steps) && it.steps.length) { const n = it.steps.length; const each = Math.floor((v / n) * 2) / 2; it.steps.forEach((x) => { x.mk = each; }); it.steps[n - 1].mk = Math.round((v - each * (n - 1)) * 2) / 2; }
+}
+function qResyncQ() { if (isArF(EXAM) || isScF(EXAM)) (isArF(EXAM) ? EXAM.ar : EXAM.sc).Q.forEach((q) => { q.mk = Math.round(q.parts.reduce((a, pt) => a + pt.items.reduce((b, x) => b + (+x.mk || 0), 0), 0) * 100) / 100; }); }
+function qAutoDist(only) {
+  let T = qMarkTargets(); if (only === 'ess') T = T.filter((x) => qIsEss(x.it)); if (!T.length) { toast('لا توجد أسئلة مناسبة لهذا التوزيع.', 3500); return; }
+  let rem = Math.round((EXAM.tot0 - qSum(EXAM)) * 2) / 2; const sg = rem > 0 ? 1 : -1; let guard = 0, k = 0, stuck = 0;
+  while (Math.abs(rem) >= 0.5 && guard++ < 600 && stuck < T.length) { const t = T[k % T.length]; k++; if (sg < 0 && t.it.mk <= 0.5) { stuck++; continue; } stuck = 0; qSetMk(t.it, t.it.mk + 0.5 * sg); rem -= 0.5 * sg; }
+  qResyncQ(); saveDraft(); renderEditor();
+}
+function qDistPanel(banner) {
+  const old = document.getElementById('qDist'); if (old) old.remove();
+  const rem = Math.round((EXAM.tot0 - qSum(EXAM)) * 100) / 100; const T = qMarkTargets(); const hasEss = T.some((x) => qIsEss(x.it));
+  let last = ''; const rows = T.map((x, i) => { const g = x.g !== last ? `<div class="muted" style="margin:8px 0 2px;font-weight:700">${esc(x.g)}</div>` : ''; last = x.g; return `${g}<div style="display:flex;align-items:center;gap:8px;padding:3px 0;border-bottom:1px dashed var(--line2,#ddd)"><span style="flex:1;font-size:13px">${ARD(x.n)}) ${esc(x.t)}</span><button class="btn sec sm" type="button" data-qd="${i}" data-d="-0.5" aria-label="نقص نصف درجة">−</button><b style="min-width:44px;text-align:center">${qFmt(x.it.mk)}</b><button class="btn sec sm" type="button" data-qd="${i}" data-d="0.5" aria-label="زيادة نصف درجة">+</button></div>`; }).join('');
+  const d = document.createElement('div'); d.id = 'qDist'; d.className = 'card'; d.style.cssText = 'margin-bottom:10px;padding:12px';
+  d.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>توزيع الدرجات</b><span id="qDrem" class="tag" style="font-weight:700">${rem === 0 ? 'تم التوزيع كاملًا ✓' : (rem > 0 ? 'المتبقي للتوزيع: ' : 'الزائد عن المجموع: ') + mDeg(Math.abs(rem))}</span></div>
+    <div class="muted" style="margin:6px 0">اختر توزيعًا تلقائيًا، أو غيّر درجة كل سؤال بنصف درجة (٠٫٥) من الأزرار.</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><button class="btn sm" type="button" id="qdAll">وزّع بالتساوي على كل الأسئلة</button>${hasEss ? '<button class="btn sm" type="button" id="qdEss">ضعها على الأسئلة المقالية</button>' : ''}<button class="btn sec sm" type="button" id="qdClose">إغلاق</button></div>
+    <div style="max-height:320px;overflow:auto">${rows}</div>`;
+  banner.after(d);
+  d.querySelector('#qdAll').onclick = () => qAutoDist('all'); const e = d.querySelector('#qdEss'); if (e) e.onclick = () => qAutoDist('ess');
+  d.querySelector('#qdClose').onclick = () => { QD_OPEN = false; renderEditor(); };
+  d.onclick = (ev) => { const b = ev.target.closest('[data-qd]'); if (!b) return; const x = T[+b.dataset.qd]; if (!x) return; const nv = x.it.mk + +b.dataset.d; if (nv < 0.5) return; qSetMk(x.it, nv); qResyncQ(); saveDraft(); const sc = d.querySelector('div[style*="max-height"]').scrollTop; const bn = document.getElementById('qTot'); if (qSum(EXAM) === EXAM.tot0) { QD_OPEN = false; renderEditor(); return; } qDistPanel(bn); const l = document.querySelector('#qDist div[style*="max-height"]'); if (l) l.scrollTop = sc; };
 }
 function qFix(sec, L) {
   if (L.pt) { if (L.pt.kind === 'match') L.pt.perm = scPerm(L.arr.length); if (L.pt.kind === 'term') L.pt.bank = shuffle(L.arr.map((x) => x.answer).filter(Boolean)); }
@@ -11517,7 +11573,7 @@ function qDel(sec, i) {
   const L = qListOf(sec); if (!L || !L.arr[i]) return;
   if (L.arr.length < 2) { toast('لا يمكن حذف آخر سؤال في القسم — استبدله بزر ↻ أو أضف سؤالًا أولًا.', 4500); return; }
   if (!confirm('حذف هذا السؤال؟ سيتغيّر مجموع الدرجات.')) return;
-  L.arr.splice(i, 1); qFix(sec, L); patApply(EXAM, true); saveDraft(); renderEditor();
+  L.arr.splice(i, 1); qFix(sec, L); qResyncQ(); patApply(EXAM, true); saveDraft(); renderEditor();
 }
 async function qAdd(sec) {
   const L = qListOf(sec); if (!L || !L.arr.length) return;

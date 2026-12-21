@@ -36,8 +36,46 @@ function qTotBanner() {
   const old = document.getElementById('qTot'); if (old) old.remove();
   const d0 = Math.round((cur - EXAM.tot0) * 100) / 100; if (!d0) return;
   const d = document.createElement('div'); d.id = 'qTot'; d.className = 'mcsum no'; d.style.cssText = 'margin-bottom:10px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap';
-  d.innerHTML = `<span><i class="fas fa-triangle-exclamation"></i> مجموع الدرجات الآن ${qFmt(cur)} بدل ${qFmt(EXAM.tot0)} (${d0 > 0 ? 'زاد' : 'نقص'} ${qFmt(Math.abs(d0))}). يمكنك المتابعة، لكن تأكد أن ذلك مقصود.</span><button class="btn sec sm" id="qTotOk" type="button">اعتبر هذا المجموع صحيحًا</button>`;
-  $('edBody').prepend(d); $('qTotOk').onclick = () => { EXAM.tot0 = cur; saveDraft(); d.remove(); };
+  d.innerHTML = `<span><i class="fas fa-triangle-exclamation"></i> مجموع الدرجات الآن ${qFmt(cur)} بدل ${qFmt(EXAM.tot0)} (${d0 > 0 ? 'زاد' : 'نقص'} ${qFmt(Math.abs(d0))}). يمكنك توزيع ${d0 < 0 ? 'الدرجات الناقصة' : 'الدرجات الزائدة'} على أسئلة أخرى لإبقاء المجموع كما هو.</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" id="qTotDist" type="button">وزّع الدرجات</button><button class="btn sec sm" id="qTotOk" type="button">اعتبر هذا المجموع صحيحًا</button></span>`;
+  $('edBody').prepend(d); $('qTotOk').onclick = () => { EXAM.tot0 = cur; QD_OPEN = false; saveDraft(); renderEditor(); };
+  $('qTotDist').onclick = () => { QD_OPEN = !QD_OPEN; renderEditor(); };
+  if (QD_OPEN) qDistPanel(d);
+}
+// ===== توزيع الدرجات بعد حذف سؤال أو إضافته =====
+let QD_OPEN = false;
+const qIsEss = (it) => it.kind === 'essay' || (Array.isArray(it.steps) && it.steps.length > 0);
+function qMarkTargets() {
+  const strip = (x) => String(x == null ? '' : x).replace(/<[^>]*>/g, '').replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '$1/$2').replace(/\s+/g, ' ').trim();
+  const lab = (it) => { const t = strip(it.stem || it.s || it.q || (it.a ? it.a + ' ← ' + (it.b || '') : '') || it.title || (Array.isArray(it.items) ? it.items[0] : '') || it.lesson || it.kind); return t.length > 46 ? t.slice(0, 46) + '…' : t; };
+  const out = [];
+  if (isArF(EXAM) || isScF(EXAM)) { (isArF(EXAM) ? EXAM.ar : EXAM.sc).Q.forEach((q, qi) => q.parts.forEach((pt) => pt.items.forEach((it, i) => out.push({ g: `${q.t || 'السؤال ' + ARD(qi + 1)}${q.skill ? ' : ' + q.skill : ''}`, n: i + 1, it, t: lab(it) })))); }
+  else [['mcq', 'اختيار من متعدد'], ['mt', 'التوصيل'], ['tf', 'صح وخطأ'], ['essay', 'المقالي']].forEach(([k, nm]) => (EXAM[k] || []).forEach((it, i) => out.push({ g: nm, n: i + 1, it, t: lab(it) })));
+  return out;
+}
+function qSetMk(it, v) {
+  v = Math.max(0.5, Math.round(v * 2) / 2); it.mk = v;
+  if (Array.isArray(it.steps) && it.steps.length) { const n = it.steps.length; const each = Math.floor((v / n) * 2) / 2; it.steps.forEach((x) => { x.mk = each; }); it.steps[n - 1].mk = Math.round((v - each * (n - 1)) * 2) / 2; }
+}
+function qResyncQ() { if (isArF(EXAM) || isScF(EXAM)) (isArF(EXAM) ? EXAM.ar : EXAM.sc).Q.forEach((q) => { q.mk = Math.round(q.parts.reduce((a, pt) => a + pt.items.reduce((b, x) => b + (+x.mk || 0), 0), 0) * 100) / 100; }); }
+function qAutoDist(only) {
+  let T = qMarkTargets(); if (only === 'ess') T = T.filter((x) => qIsEss(x.it)); if (!T.length) { toast('لا توجد أسئلة مناسبة لهذا التوزيع.', 3500); return; }
+  let rem = Math.round((EXAM.tot0 - qSum(EXAM)) * 2) / 2; const sg = rem > 0 ? 1 : -1; let guard = 0, k = 0, stuck = 0;
+  while (Math.abs(rem) >= 0.5 && guard++ < 600 && stuck < T.length) { const t = T[k % T.length]; k++; if (sg < 0 && t.it.mk <= 0.5) { stuck++; continue; } stuck = 0; qSetMk(t.it, t.it.mk + 0.5 * sg); rem -= 0.5 * sg; }
+  qResyncQ(); saveDraft(); renderEditor();
+}
+function qDistPanel(banner) {
+  const old = document.getElementById('qDist'); if (old) old.remove();
+  const rem = Math.round((EXAM.tot0 - qSum(EXAM)) * 100) / 100; const T = qMarkTargets(); const hasEss = T.some((x) => qIsEss(x.it));
+  let last = ''; const rows = T.map((x, i) => { const g = x.g !== last ? `<div class="muted" style="margin:8px 0 2px;font-weight:700">${esc(x.g)}</div>` : ''; last = x.g; return `${g}<div style="display:flex;align-items:center;gap:8px;padding:3px 0;border-bottom:1px dashed var(--line2,#ddd)"><span style="flex:1;font-size:13px">${ARD(x.n)}) ${esc(x.t)}</span><button class="btn sec sm" type="button" data-qd="${i}" data-d="-0.5" aria-label="نقص نصف درجة">−</button><b style="min-width:44px;text-align:center">${qFmt(x.it.mk)}</b><button class="btn sec sm" type="button" data-qd="${i}" data-d="0.5" aria-label="زيادة نصف درجة">+</button></div>`; }).join('');
+  const d = document.createElement('div'); d.id = 'qDist'; d.className = 'card'; d.style.cssText = 'margin-bottom:10px;padding:12px';
+  d.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>توزيع الدرجات</b><span id="qDrem" class="tag" style="font-weight:700">${rem === 0 ? 'تم التوزيع كاملًا ✓' : (rem > 0 ? 'المتبقي للتوزيع: ' : 'الزائد عن المجموع: ') + mDeg(Math.abs(rem))}</span></div>
+    <div class="muted" style="margin:6px 0">اختر توزيعًا تلقائيًا، أو غيّر درجة كل سؤال بنصف درجة (٠٫٥) من الأزرار.</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><button class="btn sm" type="button" id="qdAll">وزّع بالتساوي على كل الأسئلة</button>${hasEss ? '<button class="btn sm" type="button" id="qdEss">ضعها على الأسئلة المقالية</button>' : ''}<button class="btn sec sm" type="button" id="qdClose">إغلاق</button></div>
+    <div style="max-height:320px;overflow:auto">${rows}</div>`;
+  banner.after(d);
+  d.querySelector('#qdAll').onclick = () => qAutoDist('all'); const e = d.querySelector('#qdEss'); if (e) e.onclick = () => qAutoDist('ess');
+  d.querySelector('#qdClose').onclick = () => { QD_OPEN = false; renderEditor(); };
+  d.onclick = (ev) => { const b = ev.target.closest('[data-qd]'); if (!b) return; const x = T[+b.dataset.qd]; if (!x) return; const nv = x.it.mk + +b.dataset.d; if (nv < 0.5) return; qSetMk(x.it, nv); qResyncQ(); saveDraft(); const sc = d.querySelector('div[style*="max-height"]').scrollTop; const bn = document.getElementById('qTot'); if (qSum(EXAM) === EXAM.tot0) { QD_OPEN = false; renderEditor(); return; } qDistPanel(bn); const l = document.querySelector('#qDist div[style*="max-height"]'); if (l) l.scrollTop = sc; };
 }
 function qFix(sec, L) {
   if (L.pt) { if (L.pt.kind === 'match') L.pt.perm = scPerm(L.arr.length); if (L.pt.kind === 'term') L.pt.bank = shuffle(L.arr.map((x) => x.answer).filter(Boolean)); }
@@ -47,7 +85,7 @@ function qDel(sec, i) {
   const L = qListOf(sec); if (!L || !L.arr[i]) return;
   if (L.arr.length < 2) { toast('لا يمكن حذف آخر سؤال في القسم — استبدله بزر ↻ أو أضف سؤالًا أولًا.', 4500); return; }
   if (!confirm('حذف هذا السؤال؟ سيتغيّر مجموع الدرجات.')) return;
-  L.arr.splice(i, 1); qFix(sec, L); patApply(EXAM, true); saveDraft(); renderEditor();
+  L.arr.splice(i, 1); qFix(sec, L); qResyncQ(); patApply(EXAM, true); saveDraft(); renderEditor();
 }
 async function qAdd(sec) {
   const L = qListOf(sec); if (!L || !L.arr.length) return;

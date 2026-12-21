@@ -261,7 +261,7 @@ function arPlan(p) {
   return Q;
 }
 const arItems = (f) => (f.ar ? f.ar.Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)) : []);
-const arSpecOut = (it) => ({ kind: it.kind, comp: AR_COMP[it.comp], lesson: it.lesson, obj: it.obj, lv: it.lv, mk: it.mk, nopts: it.nopts || 0, angle: it.angle || '' });
+const arSpecOut = (it) => ({ kind: it.kind, comp: AR_COMP[it.comp], lesson: it.lesson, obj: it.obj, lv: it.lv, mk: it.mk, nopts: it.nopts || 0, want: it.want || '', angle: it.angle || '' });
 
 // ----- التوليد -----
 async function arCall(section, items, ctx, p) {
@@ -282,7 +282,7 @@ function arNorm(raw, spec) {
     while (options.length < n) options.push('');
     return { ...base, stem: arT(r.q || r.stem), options, ans: Math.max(0, ans), warn: ans0 < 0 || dup || !r.q, why: ans0 < 0 ? 'لم تُحدَّد الإجابة الصحيحة' : dup ? 'خياران متطابقان' : '' };
   }
-  if (spec.kind === 'tf') { const a = r.answer === true || String(r.answer).toLowerCase() === 'true' || r.answer === 'صح'; return { ...base, s: arT(r.s), ans: a, fix: arT(r.fix), warn: !r.s }; }
+  if (spec.kind === 'tf') { const a = r.answer === true || String(r.answer).toLowerCase() === 'true' || r.answer === 'صح'; return { ...base, s: arT(r.s), ans: a, fix: arT(r.fix), warn: !r.s || (!!spec.want && a !== (spec.want === 'true')) }; }
   if (spec.kind === 'do') return arUlFix({ ...base, s: arT(r.s), ins: arT(r.ins || r.instruction).replace(/^\(|\)$/g, ''), answer: arT(r.answer), warn: !r.s || !r.ins }, r.ul);
   if (spec.kind === 'hand') { // عبارة تُنسخ بالخط فقط: لا سؤال ولا مطلوب ولا فراغ
     const got = arT(typeof raw === 'string' ? raw : (r.s || r.text || r.sentence || r.phrase || r.q || r.answer || ''));
@@ -299,7 +299,7 @@ function arCurr(p) { const b = arBookOf(p); if (!b) return ''; const u = (k) => 
 function arBookDict(p) { const b = arBookOf(p); if (!b) return null; const s = b.flatMap((l) => l.dict); if (!s.length) return null; const a = shuffle(s.slice()); return a.slice(0, 2).join(' '); }
 async function arRun(ex, avoid, onProg) {
   const p = ex.meta; const Q = ex.ar.Q; const st = { aread: '', alang: '', aext: '', areview: '' }; onProg && onProg(st); arbReset();
-  divAssign(Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)), 'ar', p);
+  divAssign(Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)), 'ar', p); tfAssign(Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)), p);
   const theme = shuffle(AR_THEMES[p.agrade] || ['قيم ومعارف عامة'])[0];
   const errors = [];
   const rd = Q.flatMap((q) => q.parts.filter((pt) => pt.kind === 'read'));

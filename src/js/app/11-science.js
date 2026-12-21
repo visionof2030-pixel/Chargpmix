@@ -213,7 +213,7 @@ function scPlacePics(Q, p, chs) {
   }
 }
 const scItems = (f) => (f.sc ? f.sc.Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)) : []);
-const scSpecOut = (it) => ({ kind: it.kind, form: it.form || '', n: it.n || 0, ch: it.ch, chTitle: it.chTitle, lesson: it.lesson, obj: it.obj, lv: it.lv, mk: it.mk, ref: it.ref || '', pic: it.picName || '', angle: (it.kind === 'essay' && SC_FORM_HINT[it.form]) || it.angle || '' });
+const scSpecOut = (it) => ({ kind: it.kind, form: it.form || '', n: it.n || 0, ch: it.ch, chTitle: it.chTitle, lesson: it.lesson, obj: it.obj, lv: it.lv, mk: it.mk, ref: it.ref || '', pic: it.picName || '', want: it.want || '', angle: (it.kind === 'essay' && SC_FORM_HINT[it.form]) || it.angle || '' });
 
 // ----- التوليد -----
 async function scCall(section, items, ctx, p) {
@@ -242,7 +242,7 @@ function scNorm(raw, spec) {
     const stem = arT(r.q || r.stem); const nopic = !!spec.pic && !/الصور[ةه]/.test(stem);
     return { ...base, stem, options, ans: Math.max(0, ans), warn: ans0 < 0 || dup || !r.q || nopic, why: ans0 < 0 ? 'لم تُحدَّد الإجابة الصحيحة' : dup ? 'خياران متطابقان' : nopic ? 'السؤال لا يشير إلى الصورة' : '' };
   }
-  if (spec.kind === 'tf') { const a = r.answer === true || String(r.answer).toLowerCase() === 'true' || r.answer === 'صح'; return { ...base, s: arT(r.s), ans: a, fix: arT(r.fix), warn: !r.s }; }
+  if (spec.kind === 'tf') { const a = r.answer === true || String(r.answer).toLowerCase() === 'true' || r.answer === 'صح'; return { ...base, s: arT(r.s), ans: a, fix: arT(r.fix), warn: !r.s || (!!spec.want && a !== (spec.want === 'true')) }; }
   if (spec.kind === 'match') return { ...base, a: arT(r.a), b: arT(r.b), warn: !r.a || !r.b };
   if (spec.kind === 'term') { const s = arT(r.s).replace(/_{2,}|\.{4,}|…+/, '..........'); return { ...base, s, answer: arT(r.answer), warn: !r.s || !r.answer || !/\.{10}/.test(s) || (arT(r.s).match(/_{2,}|\.{4,}|…+/g) || []).length !== 1 }; }
   if (spec.kind === 'classify') {
@@ -278,7 +278,7 @@ const scText = (it) => it.stem || it.s || it.q || (it.a ? it.a + ' ← ' + it.b 
 async function scRun(ex, avoid, onProg) {
   const p = ex.meta; const st = { sobj: '', sess: '', sreview: '' }; onProg && onProg(st);
   const errors = []; const Q = ex.sc.Q;
-  divAssign(Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)), 'sc', p);
+  divAssign(Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)), 'sc', p); tfAssign(Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)), p);
   const parts = Q.flatMap((q) => q.parts);
   const obj = parts.filter((pt) => ['mcq', 'tf', 'match', 'term'].includes(pt.kind)); const es = parts.filter((pt) => !['mcq', 'tf', 'match', 'term', 'diag'].includes(pt.kind));
   const gen = async (pt) => {
