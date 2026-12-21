@@ -546,9 +546,11 @@ function arBody(ka) {
   if (ka) h += arReference();
   return h;
 }
+// رقم الفقرة في جدول المرجعية: يُميَّز الجزء (أ/ب…) إذا كان في السؤال أكثر من جزء حتى لا تتكرر الأرقام
+const arRefNo = (q, qi, pt, i) => { const pj = q.parts.indexOf(pt); return `س${ARD(qi + 1)} - ${q.parts.length > 1 ? ['أ', 'ب', 'ج', 'د'][pj] || '' : ''}${ARD(i + 1)}`; };
 function arReference() {
   const rows = []; let n = 0;
-  EXAM.ar.Q.forEach((q, qi) => q.parts.forEach((pt) => pt.items.forEach((it, i) => { n++; rows.push(`<tr><td class="c">س${ARD(qi + 1)} - ${ARD(i + 1)}</td><td>${esc(AR_COMP[it.comp])}</td><td>${esc(it.lesson)}</td><td class="c">${AR_LVN[it.lv] || ''}</td><td class="c">${ARD(it.mk)}</td><td>${esc(it.obj)}</td></tr>`); })));
+  EXAM.ar.Q.forEach((q, qi) => q.parts.forEach((pt) => pt.items.forEach((it, i) => { n++; rows.push(`<tr><td class="c">${arRefNo(q, qi, pt, i)}</td><td>${esc(AR_COMP[it.comp])}</td><td>${esc(it.lesson)}</td><td class="c">${AR_LVN[it.lv] || ''}</td><td class="c">${ARD(it.mk)}</td><td>${esc(it.obj)}</td></tr>`); })));
   return `<div class="mref"><div class="mreft">المرجعية : جدول المواصفات ومصدر كل فقرة</div><table class="mrt"><tr><th>الفقرة</th><th>المكوّن</th><th>الدرس</th><th>المستوى</th><th>الدرجة</th><th>الهدف (من جدول المواصفات)</th></tr>${rows.join('')}</table></div>`;
 }
 // ===================== لغتي: الأول والثاني والثالث الابتدائي =====================
@@ -794,7 +796,7 @@ function arDocx(D, ka) {
     k.push(P([T('المرجعية : جدول المواصفات ومصدر كل فقرة', { b: true, size: 28 })], { align: CEN, after: 100 }));
     const S = (t, o = {}) => C(P([T(String(t), { size: 18, b: o.b })], { align: o.al || CEN, after: 0 }), { fill: o.fill });
     const rows = [R(['الفقرة', 'المكوّن', 'الدرس', 'المستوى', 'الدرجة', 'الهدف'].map((x) => S(x, { b: true, fill: 'EEEEEE' })))];
-    Q.forEach((q, qi) => q.parts.forEach((pt) => pt.items.forEach((it, i) => rows.push(R([S(`س${ARD(qi + 1)} - ${ARD(i + 1)}`), S(AR_COMP[it.comp]), S(it.lesson, { al: D.AlignmentType.RIGHT }), S(AR_LVN[it.lv] || ''), S(ARD(it.mk)), S(it.obj, { al: D.AlignmentType.RIGHT })])))));
+    Q.forEach((q, qi) => q.parts.forEach((pt) => pt.items.forEach((it, i) => rows.push(R([S(arRefNo(q, qi, pt, i)), S(AR_COMP[it.comp]), S(it.lesson, { al: D.AlignmentType.RIGHT }), S(AR_LVN[it.lv] || ''), S(ARD(it.mk)), S(it.obj, { al: D.AlignmentType.RIGHT })])))));
     k.push(Tb([1000, 1500, 2600, 900, 700, 4000], rows));
   }
   return k;

@@ -201,11 +201,20 @@ async function arSolveFail(pairs, passTxt, p) {
   const pr = pairs.filter(([pt, j]) => { const it = pt.items[j]; return it && it.kind === 'mcq' && Array.isArray(it.options) && it.options.length >= 3; });
   if (!pr.length) return [];
   const r1 = await arSolveRound(pr, passTxt, p); const miss = pr.filter((x) => !r1.get(x).ok);
-  if (!miss.length) return [];
-  const r2 = await arSolveRound(miss, passTxt, p); // تصويت ثانٍ بترتيب خيارات مختلف: يُرفض السؤال إن خالف الحلّالان المفتاح معاً
-  return miss.filter((x) => !r2.get(x).ok).map((x) => { const a = r1.get(x); const b = r2.get(x); const it = x[0].items[x[1]];
-    const why = a.none || b.none ? 'الحلّال المستقل لم يجد إجابة واحدة قاطعة' + ((a.why || b.why) ? ': ' + (a.why || b.why) : '') : 'الحلّال المستقل اختار «' + (a.pick || b.pick) + '» بدل مفتاحك «' + it.options[it.ans] + '»';
-    return [x, why]; });
+  let out = [];
+  if (miss.length) {
+    const r2 = await arSolveRound(miss, passTxt, p); // تصويت ثانٍ بترتيب خيارات مختلف: يُرفض السؤال إن خالف الحلّالان المفتاح معاً
+    out = miss.filter((x) => !r2.get(x).ok).map((x) => { const a = r1.get(x); const b = r2.get(x); const it = x[0].items[x[1]];
+      const why = a.none || b.none ? 'الحلّال المستقل لم يجد إجابة واحدة قاطعة' + ((a.why || b.why) ? ': ' + (a.why || b.why) : '') : 'الحلّال المستقل اختار «' + (a.pick || b.pick) + '» بدل مفتاحك «' + it.options[it.ans] + '»';
+      return [x, why]; });
+  }
+  // أسئلة النص (الاستنتاج والأفضل والأنسب) قد يصلح فيها خياران: جولة ثالثة بترتيب مختلف على ما نجح في الأولى، ويُرفض السؤال إن تبدّل اختيار الحلّال بين الترتيبين (علامة غموض)
+  const chk = pr.filter((x) => x[2] && r1.get(x).ok && !r1.get(x).skip);
+  if (chk.length) {
+    const r3 = await arSolveRound(chk, passTxt, p);
+    chk.filter((x) => !r3.get(x).ok && !r3.get(x).skip).forEach((x) => { const it = x[0].items[x[1]]; out.push([x, 'اختلف اختيار الحلّال المستقل بتغيّر ترتيب الخيارات («' + (r3.get(x).pick || '—') + '» بدل مفتاحك «' + it.options[it.ans] + '») فيُحتمل أن يصلح خياران']); });
+  }
+  return out;
 }
 
 // ---------- ٢) توليد برمجي احتياطي (صحيح بالبناء) لأنواع الأسئلة الشكلية ----------

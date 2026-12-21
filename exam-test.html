@@ -1393,7 +1393,7 @@ html,body{background:#fff}
       <p class="th">شكرًا لثقتكم وصبركم وتفهّمكم.</p>
       <button type="button" id="maintRetry">إعادة المحاولة</button>
     </section></main>
-    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.85</span></footer>
+    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.86</span></footer>
   </div>
   <div id="gate" class="card gate">جارٍ التحقق من تسجيل الدخول…</div>
   <div id="auth" class="card auth" hidden>
@@ -1767,7 +1767,7 @@ html,body{background:#fff}
   <div id="rpDone" hidden style="text-align:center;padding:26px 8px"><i class="fas fa-circle-check" style="font-size:40px;color:var(--acc)"></i><h3 style="margin:10px 0 4px">شكراً لك</h3><p class="muted" style="margin:0 0 16px">وصل البلاغ وسنراجعه.</p><button class="btn" type="button" id="rpDoneClose">إغلاق</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
-<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.85</span></div>
+<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.86</span></div>
 
 <!-- الصفحة تظهر أولاً؛ مكتبة Supabase تُحمَّل دون حجب العرض ثم يُشغَّل كود التطبيق -->
 <script type="text/plain" class="app-src">
@@ -7027,9 +7027,11 @@ function arBody(ka) {
   if (ka) h += arReference();
   return h;
 }
+// رقم الفقرة في جدول المرجعية: يُميَّز الجزء (أ/ب…) إذا كان في السؤال أكثر من جزء حتى لا تتكرر الأرقام
+const arRefNo = (q, qi, pt, i) => { const pj = q.parts.indexOf(pt); return `س${ARD(qi + 1)} - ${q.parts.length > 1 ? ['أ', 'ب', 'ج', 'د'][pj] || '' : ''}${ARD(i + 1)}`; };
 function arReference() {
   const rows = []; let n = 0;
-  EXAM.ar.Q.forEach((q, qi) => q.parts.forEach((pt) => pt.items.forEach((it, i) => { n++; rows.push(`<tr><td class="c">س${ARD(qi + 1)} - ${ARD(i + 1)}</td><td>${esc(AR_COMP[it.comp])}</td><td>${esc(it.lesson)}</td><td class="c">${AR_LVN[it.lv] || ''}</td><td class="c">${ARD(it.mk)}</td><td>${esc(it.obj)}</td></tr>`); })));
+  EXAM.ar.Q.forEach((q, qi) => q.parts.forEach((pt) => pt.items.forEach((it, i) => { n++; rows.push(`<tr><td class="c">${arRefNo(q, qi, pt, i)}</td><td>${esc(AR_COMP[it.comp])}</td><td>${esc(it.lesson)}</td><td class="c">${AR_LVN[it.lv] || ''}</td><td class="c">${ARD(it.mk)}</td><td>${esc(it.obj)}</td></tr>`); })));
   return `<div class="mref"><div class="mreft">المرجعية : جدول المواصفات ومصدر كل فقرة</div><table class="mrt"><tr><th>الفقرة</th><th>المكوّن</th><th>الدرس</th><th>المستوى</th><th>الدرجة</th><th>الهدف (من جدول المواصفات)</th></tr>${rows.join('')}</table></div>`;
 }
 // ===================== لغتي: الأول والثاني والثالث الابتدائي =====================
@@ -7275,7 +7277,7 @@ function arDocx(D, ka) {
     k.push(P([T('المرجعية : جدول المواصفات ومصدر كل فقرة', { b: true, size: 28 })], { align: CEN, after: 100 }));
     const S = (t, o = {}) => C(P([T(String(t), { size: 18, b: o.b })], { align: o.al || CEN, after: 0 }), { fill: o.fill });
     const rows = [R(['الفقرة', 'المكوّن', 'الدرس', 'المستوى', 'الدرجة', 'الهدف'].map((x) => S(x, { b: true, fill: 'EEEEEE' })))];
-    Q.forEach((q, qi) => q.parts.forEach((pt) => pt.items.forEach((it, i) => rows.push(R([S(`س${ARD(qi + 1)} - ${ARD(i + 1)}`), S(AR_COMP[it.comp]), S(it.lesson, { al: D.AlignmentType.RIGHT }), S(AR_LVN[it.lv] || ''), S(ARD(it.mk)), S(it.obj, { al: D.AlignmentType.RIGHT })])))));
+    Q.forEach((q, qi) => q.parts.forEach((pt) => pt.items.forEach((it, i) => rows.push(R([S(arRefNo(q, qi, pt, i)), S(AR_COMP[it.comp]), S(it.lesson, { al: D.AlignmentType.RIGHT }), S(AR_LVN[it.lv] || ''), S(ARD(it.mk)), S(it.obj, { al: D.AlignmentType.RIGHT })])))));
     k.push(Tb([1000, 1500, 2600, 900, 700, 4000], rows));
   }
   return k;
@@ -7709,11 +7711,20 @@ async function arSolveFail(pairs, passTxt, p) {
   const pr = pairs.filter(([pt, j]) => { const it = pt.items[j]; return it && it.kind === 'mcq' && Array.isArray(it.options) && it.options.length >= 3; });
   if (!pr.length) return [];
   const r1 = await arSolveRound(pr, passTxt, p); const miss = pr.filter((x) => !r1.get(x).ok);
-  if (!miss.length) return [];
-  const r2 = await arSolveRound(miss, passTxt, p); // تصويت ثانٍ بترتيب خيارات مختلف: يُرفض السؤال إن خالف الحلّالان المفتاح معاً
-  return miss.filter((x) => !r2.get(x).ok).map((x) => { const a = r1.get(x); const b = r2.get(x); const it = x[0].items[x[1]];
-    const why = a.none || b.none ? 'الحلّال المستقل لم يجد إجابة واحدة قاطعة' + ((a.why || b.why) ? ': ' + (a.why || b.why) : '') : 'الحلّال المستقل اختار «' + (a.pick || b.pick) + '» بدل مفتاحك «' + it.options[it.ans] + '»';
-    return [x, why]; });
+  let out = [];
+  if (miss.length) {
+    const r2 = await arSolveRound(miss, passTxt, p); // تصويت ثانٍ بترتيب خيارات مختلف: يُرفض السؤال إن خالف الحلّالان المفتاح معاً
+    out = miss.filter((x) => !r2.get(x).ok).map((x) => { const a = r1.get(x); const b = r2.get(x); const it = x[0].items[x[1]];
+      const why = a.none || b.none ? 'الحلّال المستقل لم يجد إجابة واحدة قاطعة' + ((a.why || b.why) ? ': ' + (a.why || b.why) : '') : 'الحلّال المستقل اختار «' + (a.pick || b.pick) + '» بدل مفتاحك «' + it.options[it.ans] + '»';
+      return [x, why]; });
+  }
+  // أسئلة النص (الاستنتاج والأفضل والأنسب) قد يصلح فيها خياران: جولة ثالثة بترتيب مختلف على ما نجح في الأولى، ويُرفض السؤال إن تبدّل اختيار الحلّال بين الترتيبين (علامة غموض)
+  const chk = pr.filter((x) => x[2] && r1.get(x).ok && !r1.get(x).skip);
+  if (chk.length) {
+    const r3 = await arSolveRound(chk, passTxt, p);
+    chk.filter((x) => !r3.get(x).ok && !r3.get(x).skip).forEach((x) => { const it = x[0].items[x[1]]; out.push([x, 'اختلف اختيار الحلّال المستقل بتغيّر ترتيب الخيارات («' + (r3.get(x).pick || '—') + '» بدل مفتاحك «' + it.options[it.ans] + '») فيُحتمل أن يصلح خياران']); });
+  }
+  return out;
 }
 
 // ---------- ٢) توليد برمجي احتياطي (صحيح بالبناء) لأنواع الأسئلة الشكلية ----------
