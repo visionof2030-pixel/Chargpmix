@@ -1392,7 +1392,7 @@ html,body{background:#fff}
       <p class="th">شكرًا لثقتكم وصبركم وتفهّمكم.</p>
       <button type="button" id="maintRetry">إعادة المحاولة</button>
     </section></main>
-    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.78</span></footer>
+    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.79</span></footer>
   </div>
   <div id="gate" class="card gate">جارٍ التحقق من تسجيل الدخول…</div>
   <div id="auth" class="card auth" hidden>
@@ -1766,7 +1766,7 @@ html,body{background:#fff}
   <div id="rpDone" hidden style="text-align:center;padding:26px 8px"><i class="fas fa-circle-check" style="font-size:40px;color:var(--acc)"></i><h3 style="margin:10px 0 4px">شكراً لك</h3><p class="muted" style="margin:0 0 16px">وصل البلاغ وسنراجعه.</p><button class="btn" type="button" id="rpDoneClose">إغلاق</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
-<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.78</span></div>
+<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.79</span></div>
 
 <!-- الصفحة تظهر أولاً؛ مكتبة Supabase تُحمَّل دون حجب العرض ثم يُشغَّل كود التطبيق -->
 <script type="text/plain" class="app-src">
@@ -6484,7 +6484,9 @@ const arModelOf = (p) => (arKG(p.agrade) ? ((p.agrade === 'k2' ? ['K4', 'K5'] : 
 const AR_ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع'];
 const isArF = (f) => !!f && f.subj === 'ar';
 const isAr = () => (EXAM ? isArF(EXAM) : prefs().subject === 'ar');
-const aspecKey = (p) => `${p.agrade}-${p.term}`;
+// الفصل الثاني للأول والثاني المتوسط: يُطبَّق جدول مواصفات الفصل الأول (بطلب المستخدم) حتى يتوفر جدول خاص
+const aspecRaw = (p) => `${p.agrade}-${p.term}`;
+const aspecKey = (p) => { const k = `${p.agrade}-${p.term}`; return (!AR_SPECS[k] && /^m[12]-2$/.test(k) && AR_SPECS[`${p.agrade}-1`]) ? `${p.agrade}-1` : k; };
 // الفتري: درجات المكوّنات تُقلَّص إلى ٢٠ بأكبر باقٍ (مع بقاء درجة واحدة على الأقل لكل مكوّن)
 const AR_PER_CACHE = {};
 const aspec0 = (p) => {
@@ -6735,7 +6737,7 @@ function arNorm(raw, spec) {
   if (spec.kind === 'dict') return { ...base, text: arT(r.text), warn: !r.text };
   return base;
 }
-const arBookOf = (p) => { const b = AR_BOOK[aspecKey(p)] || null; const off = ((p && p.alsk) || {}).book || []; if (!b || !off.length) return b; const k = b.filter((_, i) => !off.includes(i)); return k.length ? k : b; };
+const arBookOf = (p) => { const b = AR_BOOK[aspecRaw(p)] || null; const off = ((p && p.alsk) || {}).book || []; if (!b || !off.length) return b; const k = b.filter((_, i) => !off.includes(i)); return k.length ? k : b; };
 function arBookPick(p, avoidT) { const b = arBookOf(p); if (!b) return null; const av = (avoidT || []).map((x) => String(x || '')); const fresh = b.filter((l) => !av.some((a) => a.includes(l.n))); const pool = fresh.length ? fresh : b; return pool[Math.floor(Math.random() * pool.length)]; }
 function arCurr(p) { const b = arBookOf(p); if (!b) return ''; const u = (k) => [...new Set(b.flatMap((l) => l[k]))].join('؛ '); if (!u('ph') && !u('st')) return ''; return 'الظواهر اللغوية المدروسة: ' + u('ph') + '. الأساليب والتراكيب المدروسة: ' + u('st') + '.'; }
 function arBookDict(p) { const b = arBookOf(p); if (!b) return null; const s = b.flatMap((l) => l.dict); if (!s.length) return null; const a = shuffle(s.slice()); return a.slice(0, 2).join(' '); }
