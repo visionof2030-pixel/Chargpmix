@@ -292,7 +292,7 @@ function arNorm(raw, spec) {
 }
 const arBookOf = (p) => { const b = AR_BOOK[aspecKey(p)] || null; const off = ((p && p.alsk) || {}).book || []; if (!b || !off.length) return b; const k = b.filter((_, i) => !off.includes(i)); return k.length ? k : b; };
 function arBookPick(p, avoidT) { const b = arBookOf(p); if (!b) return null; const av = (avoidT || []).map((x) => String(x || '')); const fresh = b.filter((l) => !av.some((a) => a.includes(l.n))); const pool = fresh.length ? fresh : b; return pool[Math.floor(Math.random() * pool.length)]; }
-function arCurr(p) { const b = arBookOf(p); if (!b) return ''; const u = (k) => [...new Set(b.flatMap((l) => l[k]))].join('؛ '); return 'الظواهر اللغوية المدروسة: ' + u('ph') + '. الأساليب والتراكيب المدروسة: ' + u('st') + '.'; }
+function arCurr(p) { const b = arBookOf(p); if (!b) return ''; const u = (k) => [...new Set(b.flatMap((l) => l[k]))].join('؛ '); if (!u('ph') && !u('st')) return ''; return 'الظواهر اللغوية المدروسة: ' + u('ph') + '. الأساليب والتراكيب المدروسة: ' + u('st') + '.'; }
 function arBookDict(p) { const b = arBookOf(p); if (!b) return null; const s = b.flatMap((l) => l.dict); if (!s.length) return null; const a = shuffle(s.slice()); return a.slice(0, 2).join(' '); }
 async function arRun(ex, avoid, onProg) {
   const p = ex.meta; const Q = ex.ar.Q; const st = { aread: '', alang: '', aext: '', areview: '' }; onProg && onProg(st); arbReset();
@@ -309,7 +309,7 @@ async function arRun(ex, avoid, onProg) {
   await Promise.all([
     job('aread', async () => { const used = []; for (const pt of rd) {
       const bl = arBookPick(p, [...((avoid && avoid.read) || []), ...divCur().titles.slice(0, 20), ...used]);
-      if (bl) { used.push(bl.n); pt.title = bl.n; pt.paras = bl.t.slice(); pt.book = true;
+      if (bl && Math.random() < 0.5) { used.push(bl.n); pt.title = bl.n; pt.paras = bl.t.slice(); pt.book = true;
         const r = await arCall('arabic_read', pt.items.map(arSpecOut), { theme, nq: pt.items.length, nopts: pt.nopts, passage: [bl.n, ...bl.t].join('\n'), curr: arCurr(p) }, p);
         const d = r.data || {}; pt.items = pt.items.map((s, j) => arNorm((d.mcq || [])[j], s)); continue; }
       const r = await arCall('arabic_read', pt.items.map(arSpecOut), { theme, nq: pt.items.length, nopts: pt.nopts, avoid: [...((avoid && avoid.read) || []), ...divCur().titles.slice(0, 20)] }, p);
