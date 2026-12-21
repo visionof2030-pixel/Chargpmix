@@ -653,14 +653,14 @@ function arabicToImages(html) {
 // تقسيم الصفحات: يمر على وحدات الورقة بالترتيب؛ أي وحدة (سؤال مع خياراته، كتلة توصيل/صور، عنوان مع أول فقرة)
 // تعبر حدّ الصفحة تُنقل كاملة للصفحة التالية، وصفحة نموذج الإجابة تبدأ دائماً بصفحة جديدة.
 function paginate(root, pageH) {
-  const sel = '.keypage, .keep, .pi, table.at, table.xq, table.xr, .mqh, table.mq, table.mtf, .mes, .mend, .match, .passage, .box, .qhead, .ash, table.ak, .kmodel, .endsig, .pend, .pq, .pqh, table.ptf, .pfl, .pvs, .pwd';
+  const sel = '.keypage, .keep, .pi, .ado, .ahd, table.at, table.xq, table.xr, .mqh, table.mq, table.mtf, .mes, .mend, .match, .passage, .box, .qhead, .ash, table.ak, .kmodel, .endsig, .pend, .pq, .pqh, table.ptf, .pfl, .pvs, .pwd';
   const base = () => root.getBoundingClientRect().top;
   root.querySelectorAll(sel).forEach((el) => {
     const r = el.getBoundingClientRect(); const b0 = base();
     const top = r.top - b0; let bot = r.bottom - b0; const rem = top % pageH;
     // عنوان السؤال لا يبقى وحده أسفل الصفحة: يُحسب مع أول كتلة بعده
     // (كل العناوين تلازم ما بعدها: إن لم تتسع أول كتلة تحتها في الصفحة انتقل العنوان معها)
-    if (el.matches('.pqh, .mqh, .qhead, .ash')) {
+    if (el.matches('.pqh, .mqh, .qhead, .ash, .ahd')) {
       let nx = el.nextElementSibling;
       for (let k = 0; nx && k < 2; k++) {
         const nb = nx.getBoundingClientRect(); if (nb.bottom - b0 - top > pageH - 14) break;

@@ -316,7 +316,7 @@ async function arRun(ex, avoid, onProg) {
         const r = await arCall('arabic_read', pt.items.map(arSpecOut), { theme, nq: pt.items.length, nopts: pt.nopts, passage: [bl.n, ...bl.t].join('\n'), curr: arCurr(p) }, p);
         const d = r.data || {}; pt.items = pt.items.map((s, j) => arNorm((d.mcq || [])[j], s)); continue; }
       const r = await arCall('arabic_read', pt.items.map(arSpecOut), { theme, nq: pt.items.length, nopts: pt.nopts, avoid: [...((avoid && avoid.read) || []), ...divCur().titles.slice(0, 20)] }, p);
-      const d = r.data || {}; pt.title = arT(d.title); pt.paras = (Array.isArray(d.paragraphs) ? d.paragraphs : String(d.text || '').split(/\n+/)).map(arT).filter(Boolean);
+      const d = r.data || {}; pt.title = arPT(d.title); pt.paras = (Array.isArray(d.paragraphs) ? d.paragraphs : String(d.text || '').split(/\n+/)).map(arT).filter(Boolean);
       pt.items = pt.items.map((s, j) => arNorm((d.mcq || [])[j], s));
     } }),
     job('alang', async () => { await Promise.all(lang.map(async (pt) => { pt.items = pt.items.map((sp) => (sp.comp !== 'read' && arBuildable(sp) ? arBuild(sp) || sp : sp)); // دروس القواعد: تُبنى برمجياً (الصحة بالبناء)
@@ -443,7 +443,7 @@ async function arRegen(section, idx) {
     if (pt.items[0] && pt.items[0].local) { pt.items = pt.items.map((x) => ({ ...x, ...p1Local(x.kind, x.n) })); }
     else if (pt.kind === 'read') {
       const theme = shuffle(AR_THEMES[p.agrade] || ['قيم ومعارف عامة'])[0];
-      if (idx == null) { const r = await arCall('arabic_read', pt.items.map(arSpecOut), { theme, nq: pt.items.length, nopts: pt.nopts, avoid: [pt.title] }, p); const d = r.data || {}; pt.title = arT(d.title); pt.paras = (d.paragraphs || []).map(arT).filter(Boolean); pt.items = pt.items.map((s, j) => arNorm((d.mcq || [])[j], s)); }
+      if (idx == null) { const r = await arCall('arabic_read', pt.items.map(arSpecOut), { theme, nq: pt.items.length, nopts: pt.nopts, avoid: [pt.title] }, p); const d = r.data || {}; pt.title = arPT(d.title); pt.paras = (d.paragraphs || []).map(arT).filter(Boolean); pt.items = pt.items.map((s, j) => arNorm((d.mcq || [])[j], s)); }
       else { const r = await arCall('arabic_read', [arSpecOut(pt.items[idx])], { theme, nq: 1, nopts: pt.nopts, passage: [pt.title, ...pt.paras].join('\n'), avoid: [pt.items[idx].stem] }, p); const d = r.data || {}; pt.items[idx] = arNorm((d.mcq || [])[0], pt.items[idx]); }
     } else {
       const which = idx == null ? pt.items.map((_, i) => i) : [idx];
@@ -717,6 +717,8 @@ function arPartDocx(D, pt, ka, h) {
   return null;
 }
 
+// عنوان النص لا يكون عنوان الاختبار (يحدث أحياناً أن يعيد النموذج عنوان الورقة بدل عنوان النص)
+const arPT = (t) => { const x = arT(t); return /اختبار|نهاية الفصل|الفصل الدراسي|الصف\s+(?:الأول|الثاني|الثالث)\s+المتوسط/.test(x) ? '' : x; };
 const AR_SHEET_CSS = `
 .msheet table.ag{margin-top:8px}.msheet table.ag th,.msheet table.ag td{font-size:11pt;height:26px;text-align:right}.msheet table.ag th{background:#eee;text-align:center}
 .msheet .ahd{font-weight:700;margin:8px 0 6px}

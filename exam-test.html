@@ -1393,7 +1393,7 @@ html,body{background:#fff}
       <p class="th">شكرًا لثقتكم وصبركم وتفهّمكم.</p>
       <button type="button" id="maintRetry">إعادة المحاولة</button>
     </section></main>
-    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.84</span></footer>
+    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.85</span></footer>
   </div>
   <div id="gate" class="card gate">جارٍ التحقق من تسجيل الدخول…</div>
   <div id="auth" class="card auth" hidden>
@@ -1767,7 +1767,7 @@ html,body{background:#fff}
   <div id="rpDone" hidden style="text-align:center;padding:26px 8px"><i class="fas fa-circle-check" style="font-size:40px;color:var(--acc)"></i><h3 style="margin:10px 0 4px">شكراً لك</h3><p class="muted" style="margin:0 0 16px">وصل البلاغ وسنراجعه.</p><button class="btn" type="button" id="rpDoneClose">إغلاق</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
-<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.84</span></div>
+<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.85</span></div>
 
 <!-- الصفحة تظهر أولاً؛ مكتبة Supabase تُحمَّل دون حجب العرض ثم يُشغَّل كود التطبيق -->
 <script type="text/plain" class="app-src">
@@ -4762,14 +4762,14 @@ function arabicToImages(html) {
 // تقسيم الصفحات: يمر على وحدات الورقة بالترتيب؛ أي وحدة (سؤال مع خياراته، كتلة توصيل/صور، عنوان مع أول فقرة)
 // تعبر حدّ الصفحة تُنقل كاملة للصفحة التالية، وصفحة نموذج الإجابة تبدأ دائماً بصفحة جديدة.
 function paginate(root, pageH) {
-  const sel = '.keypage, .keep, .pi, table.at, table.xq, table.xr, .mqh, table.mq, table.mtf, .mes, .mend, .match, .passage, .box, .qhead, .ash, table.ak, .kmodel, .endsig, .pend, .pq, .pqh, table.ptf, .pfl, .pvs, .pwd';
+  const sel = '.keypage, .keep, .pi, .ado, .ahd, table.at, table.xq, table.xr, .mqh, table.mq, table.mtf, .mes, .mend, .match, .passage, .box, .qhead, .ash, table.ak, .kmodel, .endsig, .pend, .pq, .pqh, table.ptf, .pfl, .pvs, .pwd';
   const base = () => root.getBoundingClientRect().top;
   root.querySelectorAll(sel).forEach((el) => {
     const r = el.getBoundingClientRect(); const b0 = base();
     const top = r.top - b0; let bot = r.bottom - b0; const rem = top % pageH;
     // عنوان السؤال لا يبقى وحده أسفل الصفحة: يُحسب مع أول كتلة بعده
     // (كل العناوين تلازم ما بعدها: إن لم تتسع أول كتلة تحتها في الصفحة انتقل العنوان معها)
-    if (el.matches('.pqh, .mqh, .qhead, .ash')) {
+    if (el.matches('.pqh, .mqh, .qhead, .ash, .ahd')) {
       let nx = el.nextElementSibling;
       for (let k = 0; nx && k < 2; k++) {
         const nb = nx.getBoundingClientRect(); if (nb.bottom - b0 - top > pageH - 14) break;
@@ -6797,7 +6797,7 @@ async function arRun(ex, avoid, onProg) {
         const r = await arCall('arabic_read', pt.items.map(arSpecOut), { theme, nq: pt.items.length, nopts: pt.nopts, passage: [bl.n, ...bl.t].join('\n'), curr: arCurr(p) }, p);
         const d = r.data || {}; pt.items = pt.items.map((s, j) => arNorm((d.mcq || [])[j], s)); continue; }
       const r = await arCall('arabic_read', pt.items.map(arSpecOut), { theme, nq: pt.items.length, nopts: pt.nopts, avoid: [...((avoid && avoid.read) || []), ...divCur().titles.slice(0, 20)] }, p);
-      const d = r.data || {}; pt.title = arT(d.title); pt.paras = (Array.isArray(d.paragraphs) ? d.paragraphs : String(d.text || '').split(/\n+/)).map(arT).filter(Boolean);
+      const d = r.data || {}; pt.title = arPT(d.title); pt.paras = (Array.isArray(d.paragraphs) ? d.paragraphs : String(d.text || '').split(/\n+/)).map(arT).filter(Boolean);
       pt.items = pt.items.map((s, j) => arNorm((d.mcq || [])[j], s));
     } }),
     job('alang', async () => { await Promise.all(lang.map(async (pt) => { pt.items = pt.items.map((sp) => (sp.comp !== 'read' && arBuildable(sp) ? arBuild(sp) || sp : sp)); // دروس القواعد: تُبنى برمجياً (الصحة بالبناء)
@@ -6924,7 +6924,7 @@ async function arRegen(section, idx) {
     if (pt.items[0] && pt.items[0].local) { pt.items = pt.items.map((x) => ({ ...x, ...p1Local(x.kind, x.n) })); }
     else if (pt.kind === 'read') {
       const theme = shuffle(AR_THEMES[p.agrade] || ['قيم ومعارف عامة'])[0];
-      if (idx == null) { const r = await arCall('arabic_read', pt.items.map(arSpecOut), { theme, nq: pt.items.length, nopts: pt.nopts, avoid: [pt.title] }, p); const d = r.data || {}; pt.title = arT(d.title); pt.paras = (d.paragraphs || []).map(arT).filter(Boolean); pt.items = pt.items.map((s, j) => arNorm((d.mcq || [])[j], s)); }
+      if (idx == null) { const r = await arCall('arabic_read', pt.items.map(arSpecOut), { theme, nq: pt.items.length, nopts: pt.nopts, avoid: [pt.title] }, p); const d = r.data || {}; pt.title = arPT(d.title); pt.paras = (d.paragraphs || []).map(arT).filter(Boolean); pt.items = pt.items.map((s, j) => arNorm((d.mcq || [])[j], s)); }
       else { const r = await arCall('arabic_read', [arSpecOut(pt.items[idx])], { theme, nq: 1, nopts: pt.nopts, passage: [pt.title, ...pt.paras].join('\n'), avoid: [pt.items[idx].stem] }, p); const d = r.data || {}; pt.items[idx] = arNorm((d.mcq || [])[0], pt.items[idx]); }
     } else {
       const which = idx == null ? pt.items.map((_, i) => i) : [idx];
@@ -7198,6 +7198,8 @@ function arPartDocx(D, pt, ka, h) {
   return null;
 }
 
+// عنوان النص لا يكون عنوان الاختبار (يحدث أحياناً أن يعيد النموذج عنوان الورقة بدل عنوان النص)
+const arPT = (t) => { const x = arT(t); return /اختبار|نهاية الفصل|الفصل الدراسي|الصف\s+(?:الأول|الثاني|الثالث)\s+المتوسط/.test(x) ? '' : x; };
 const AR_SHEET_CSS = `
 .msheet table.ag{margin-top:8px}.msheet table.ag th,.msheet table.ag td{font-size:11pt;height:26px;text-align:right}.msheet table.ag th{background:#eee;text-align:center}
 .msheet .ahd{font-weight:700;margin:8px 0 6px}
