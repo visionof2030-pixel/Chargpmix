@@ -343,7 +343,7 @@ async function mathPrint() {
         const pg = document.createElement('canvas'); pg.width = PW; pg.height = PH; const cx = pg.getContext('2d');
         cx.fillStyle = '#fff'; cx.fillRect(0, 0, PW, PH);
         const ox = Math.round(g.m[3] * mm * SC); const oy = Math.round(g.m[0] * mm * SC); const w = Math.round(g.iw * SC); const h = Math.round(g.pageH * SC);
-        { const sy = Math.round((i - bigBase) * g.pageH * SC); const sh = Math.min(h, big.height - sy); cx.drawImage(big, 0, sy, big.width, sh, ox, oy, w, Math.round(h * sh / h)); }
+        { const ph = gq.pageH * SC; const sy = Math.round((i - bigBase) * ph); const sh = Math.min(Math.round(ph), big.height - sy); cx.drawImage(big, 0, sy, big.width, sh, ox, oy, w, Math.round(h * sh / ph)); } // بمقاس الصفحة المضغوطة (gq) لا الأصلية، وإلا قُصّ أسفلها
         cx.save(); cx.direction = 'rtl'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#8a8a8a'; cx.font = `${3.1 * mm * SC}px Arial, sans-serif`; cx.fillText(FOOT_TXT, PW / 2, PH - 4.6 * mm * SC); cx.restore();
         { const isCov = i === 0 && !pt.ka && coverOn(); if (!isCov) { pgNo++; cx.save(); cx.direction = 'ltr'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#444'; cx.font = `bold ${4.6 * mm * SC}px Arial, sans-serif`; cx.fillText(pgNumTxt(pgNo), PW / 2, PH - 5.4 * mm * SC); cx.restore(); } }
         cx.strokeStyle = '#000';
