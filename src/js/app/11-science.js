@@ -240,19 +240,66 @@ function scEvalFormula(f, vars) {
 }
 const scNum = (x) => { const v = typeof x === 'number' ? x : parseFloat(String(x ?? '').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g, '.')); return Number.isFinite(v) ? v : NaN; };
 const scFmt = (v) => ARD(String(Math.round(v * 1000) / 1000)).replace('.', '٫');
+// فحص المصطلح: الإجابة ظاهرة في نص الفقرة، أو تخص درسًا آخر لا درس الفقرة
+const scStem = (w) => arNorm0(w).replace(/^(?:[وفبكل]?ال|لل)/, '');
+const arNorm0 = (t) => String(t || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[^\u0621-\u064Aa-zA-Z\s]/g, ' ').replace(/\s+/g, ' ').trim();
+const SC_GENW = new Set(['قوه', 'قانون', 'طاقه', 'جهاز', 'عمليه', 'ماده', 'مواد', 'مقياس', 'مبدا', 'نظريه', 'ظاهره', 'حاله', 'مرحله', 'نوع']);
+function scTermBad(s, answer, spec) {
+  const aw = arNorm0(answer).split(' ').map(scStem).filter((w) => w.length > 2); if (!aw.length) return '';
+  const core = aw.filter((w) => !SC_GENW.has(w)); const sw = new Set(arNorm0(s).split(' ').map(scStem));
+  if ((core.length ? core : aw).every((w) => sw.has(w))) return 'الإجابة ظاهرة في نص الفقرة';
+  const a = aw.join(' '); const has = (t) => ` ${arNorm0(t).split(' ').map(scStem).join(' ')} `.includes(` ${a} `);
+  if (!spec.ref || has(spec.ref) || has(spec.lesson) || has(spec.obj)) return '';
+  const book = Object.values(SC_SPECS).find((b) => b.chapters.some((c) => c.lessons.some((l) => l.nt === spec.ref)));
+  return book && book.chapters.some((c) => c.n !== spec.ch && c.lessons.some((l) => l.nt && has(l.nt))) ? 'المصطلح من درس آخر' : '';
+}
+// انتماء الفقرة إلى فصلها: تُقارن كلماتها بملخصات دروس الكتاب، ويُرفض ما هو ألصق بفصل آخر بفارق واضح
+const scTok = (t) => [...new Set(arNorm0(t).split(' ').map((w) => scStem(w).replace(/(?:ات|ين|ون|ها|هم|ه|ا)$/, '')).filter((w) => w.length > 2))];
+const SC_LEX = new Map();
+function scLexOf(spec) {
+  if (!spec.ref) return null; if (SC_LEX.has(spec.ref)) return SC_LEX.get(spec.ref);
+  const book = Object.values(SC_SPECS).find((b) => b.chapters.some((c) => c.n === spec.ch && c.lessons.some((l) => l.nt === spec.ref))); let lex = null;
+  if (book && book.chapters.length > 1 && book.chapters.every((c) => c.lessons.every((l) => l.nt))) {
+    const chs = book.chapters.map((c) => ({ n: c.n, w: new Set(scTok(c.title + ' ' + c.lessons.map((l) => [l.name, l.nt, ...l.k, ...l.a, ...l.r].join(' ')).join(' '))) }));
+    const df = {}; chs.forEach((c) => c.w.forEach((w) => { df[w] = (df[w] || 0) + 1; })); lex = { chs, df, N: chs.length };
+  }
+  SC_LEX.set(spec.ref, lex); return lex;
+}
+function scOff(text, spec) {
+  const L = scLexOf(spec); if (!L) return ''; const tk = scTok(text);
+  const sc = L.chs.map((c) => ({ n: c.n, v: tk.reduce((a, w) => a + (c.w.has(w) ? Math.log(L.N / L.df[w]) : 0), 0) }));
+  const own = (sc.find((x) => x.n === spec.ch) || { v: 0 }).v; const o = Math.max(...sc.filter((x) => x.n !== spec.ch).map((x) => x.v));
+  return o >= SC_OFF[0] && o > own * SC_OFF[1] ? 'الفقرة من فصل آخر' : '';
+}
+const SC_OFF = [3.2, 2.2];
+// الابتدائي والمتوسط: أرقام عربية في نص الفقرة، وتبقى أرقام الصيغ الكيميائية (2H₂O) كما هي
+function scDig(it, spec) {
+  if (!spec.ref || !Object.entries(SC_SPECS).some(([k, b]) => /^(?:p|g|m[1-3])/.test(k) && b.chapters.some((c) => c.n === spec.ch && c.lessons.some((l) => l.nt === spec.ref)))) return it;
+  const f = (t) => (typeof t === 'string' ? t.replace(/(?<![A-Za-z0-9₀-₉.])(\d+)(?:\.(\d+))?(?![A-Za-z0-9])/g, (_, a, b) => ARD(a) + (b ? '٫' + ARD(b) : '')) : t);
+  ['stem', 's', 'fix', 'a', 'b', 'q', 'answer', 'head2'].forEach((k) => { if (it[k]) it[k] = f(it[k]); });
+  ['options', 'items', 'cats'].forEach((k) => { if (Array.isArray(it[k])) it[k] = it[k].map(f); });
+  if (it.words) it.words.forEach((w) => { w.w = f(w.w); w.cat = f(w.cat); }); if (it.steps) it.steps.forEach((x) => { x.t = f(x.t); });
+  if (it.table) { it.table.cols = it.table.cols.map(f); it.table.rows.forEach((x) => { x.aspect = f(x.aspect); x.a = f(x.a); x.b = f(x.b); }); }
+  return it;
+}
 function scNorm(raw, spec) {
+  const it = scDig(scNormBase(raw, spec), spec); if (it.warn || !['mcq', 'tf', 'match', 'term', 'essay'].includes(it.kind)) return it;
+  const why = scOff([it.stem, it.s, it.q, it.a, it.b, it.kind === 'tf' ? it.fix : it.answer, it.kind === 'mcq' ? it.options[it.ans] : ''].filter(Boolean).join(' '), spec);
+  return why ? { ...it, warn: true, why } : it;
+}
+function scNormBase(raw, spec) {
   const r = raw || {}; const base = { ...spec, warn: false, why: '', gok: false };
   if (spec.kind === 'mcq') {
     const n = spec.nopts || 4; let options = (Array.isArray(r.options) ? r.options : []).map(arT).filter(Boolean).slice(0, n);
     const ans0 = options.findIndex((o) => o === arT(r.answer)); const dup = new Set(options).size !== options.length;
     let ans = ans0; if (ans0 >= 0) { const c = options[ans0]; options = shuffle(options); ans = options.indexOf(c); }
     while (options.length < n) options.push('');
-    const stem = arT(r.q || r.stem); const nopic = !!spec.pic && !/الصور[ةه]/.test(stem);
-    return { ...base, stem, options, ans: Math.max(0, ans), warn: ans0 < 0 || dup || !r.q || nopic, why: ans0 < 0 ? 'لم تُحدَّد الإجابة الصحيحة' : dup ? 'خياران متطابقان' : nopic ? 'السؤال لا يشير إلى الصورة' : '' };
+    const stem = arT(r.q || r.stem); const allp = options.some((o) => /(?:ما سبق|ما ذكر|مما سبق|مما ذكر|الخيارات (?:السابقة|صحيحة))/.test(o)); const nopic = !!spec.pic && !/الصور[ةه]/.test(stem);
+    return { ...base, stem, options, ans: Math.max(0, ans), warn: ans0 < 0 || dup || !r.q || nopic || allp, why: allp ? 'خيار «جميع ما سبق» لا يصلح مع خلط الخيارات' : ans0 < 0 ? 'لم تُحدَّد الإجابة الصحيحة' : dup ? 'خياران متطابقان' : nopic ? 'السؤال لا يشير إلى الصورة' : '' };
   }
   if (spec.kind === 'tf') { const a = r.answer === true || String(r.answer).toLowerCase() === 'true' || r.answer === 'صح'; return { ...base, s: arT(r.s), ans: a, fix: arT(r.fix), warn: !r.s || (!!spec.want && a !== (spec.want === 'true')) }; }
   if (spec.kind === 'match') return { ...base, a: arT(r.a), b: arT(r.b), warn: !r.a || !r.b };
-  if (spec.kind === 'term') { const s = arT(r.s).replace(/_{2,}|\.{4,}|…+/, '..........'); return { ...base, s, answer: arT(r.answer), warn: !r.s || !r.answer || !/\.{10}/.test(s) || (arT(r.s).match(/_{2,}|\.{4,}|…+/g) || []).length !== 1 }; }
+  if (spec.kind === 'term') { const s = arT(r.s).replace(/_{2,}|\.{4,}|…+/, '..........'); const why = scTermBad(s, arT(r.answer), spec); return { ...base, s, answer: arT(r.answer), why, warn: !!why || !r.s || !r.answer || !/\.{10}/.test(s) || (arT(r.s).match(/_{2,}|\.{4,}|…+/g) || []).length !== 1 }; }
   if (spec.kind === 'classify') {
     const cats = (Array.isArray(r.cats) ? r.cats : []).map(arT).filter(Boolean).slice(0, 3);
     const items = (Array.isArray(r.items) ? r.items : []).map((x) => ({ w: arT(x && x.w), cat: arT(x && x.cat) })).filter((x) => x.w && cats.includes(x.cat)).slice(0, spec.n || 4);
@@ -261,7 +308,9 @@ function scNorm(raw, spec) {
   if (spec.kind === 'order') {
     const items = (Array.isArray(r.items) ? r.items : []).map(arT).filter(Boolean).slice(0, spec.n || 4);
     let perm = shuffle(items.map((_, i) => i)); if (perm.every((x, i) => x === i) && perm.length > 1) perm = [...perm.slice(1), perm[0]];
-    return { ...base, head2: arT(r.head), items, perm, warn: items.length < 3 };
+    const h = arNorm0(r.head); // الترتيب لتسلسل حقيقي (خطوات، مراحل، من الأكبر إلى الأصغر)، لا لخصائص أو أمثلة
+    const noSeq = /خصائص|صفات|امثله|انواع|مميزات/.test(h) && !/خطوات|مراحل|اطوار|تسلسل|تصاعدي|تنازلي|من ال\S+ الي/.test(h);
+    return { ...base, head2: arT(r.head), items, perm, warn: items.length < 3 || noSeq, why: noSeq ? 'لا يوجد تسلسل حقيقي للترتيب' : '' };
   }
   // مقالي
   const steps0 = (Array.isArray(r.steps) ? r.steps : []).map((x) => ({ t: arT(x && (x.t || x)), mk: Math.max(0, +(x && x.mk) || 0) })).filter((x) => x.t).slice(0, 6);
@@ -278,6 +327,7 @@ function scNorm(raw, spec) {
     it.calc = { formula: String(r.calc.formula).slice(0, 40), vars, result: Number.isFinite(got) ? got : said, unit: arT(r.calc.unit) };
     if (Number.isFinite(got)) { it.gok = true; if (!Number.isFinite(said) || Math.abs(got - said) > 1e-6 * Math.max(1, Math.abs(got))) it.answer = `${scFmt(got)} ${it.calc.unit}`.trim(); }
   }
+  if (!it.steps.length && it.table) it.steps = it.table.rows.map((x) => ({ t: 'المقارنة من حيث: ' + x.aspect, mk: spec.mk / it.table.rows.length }));
   const sum = it.steps.reduce((a, x) => a + x.mk, 0);
   if (it.steps.length && Math.abs(sum - spec.mk) > 0.01) { const each = Math.floor((spec.mk / it.steps.length) * 2) / 2; it.steps.forEach((x) => { x.mk = each; }); it.steps[it.steps.length - 1].mk = spec.mk - each * (it.steps.length - 1); }
   it.warn = !it.q || (!it.answer && !it.table);
@@ -322,10 +372,25 @@ async function scRunAI(ex, avoid, onProg) {
   const job = async (k, list) => { try { await Promise.all(list.map(gen)); st[k] = 'ok'; } catch (e) { st[k] = 'err'; errors.push(e.message); } onProg && onProg(st); };
   await Promise.all([job('sobj', obj), job('sess', es)]);
   st.sreview = 'rev'; onProg && onProg(st);
+  await scDedup(parts, p);
   await scReview(ex, p);
   parts.forEach((pt) => { if (pt.kind === 'match') pt.perm = scPerm(pt.items.length); if (pt.kind === 'term') pt.bank = shuffle(pt.items.map((x) => x.answer).filter(Boolean)); });
   st.sreview = 'ok'; onProg && onProg(st);
   return errors;
+}
+// المفهوم نفسه في التوصيل والمصطلحات معًا (أو مرتين): تُستبدل الفقرة المتأخرة
+async function scDedup(parts, p) {
+  for (let round = 0; round < 2; round++) {
+    const seen = new Set(); const dup = []; const key = (it) => scTok(it.kind === 'term' ? it.answer : it.a).sort().join(' ');
+    ['match', 'term'].forEach((k) => parts.filter((pt) => pt.kind === k).forEach((pt) => pt.items.forEach((it, j) => { const x = key(it); if (!x) return; if (seen.has(x)) dup.push([pt, j]); else seen.add(x); })));
+    if (!dup.length) return;
+    try {
+      const base = dup.map(([pt, j]) => (round ? scAltObj(pt.items[j], p) : pt.items[j]));
+      const all = parts.filter((pt) => ['match', 'term'].includes(pt.kind)).flatMap((pt) => pt.items); const avoid = [...all.map((x) => (x.kind === 'term' ? x.answer : x.a)), ...dup.map(([pt, j]) => scText(pt.items[j]))].filter(Boolean);
+      const r = await scCall('science', base.map(scSpecOut), { avoid }, p);
+      dup.forEach(([pt, j], k) => { const n = scNorm((r.items || [])[k], { ...base[k] }); if (!n.warn && !seen.has(key(n))) { pt.items[j] = n; seen.add(key(n)); } });
+    } catch { return; }
+  }
 }
 function scPerm(n) { let p; for (let t = 0; t < 20; t++) { p = shuffle(Array.from({ length: n }, (_, i) => i)); if (n < 2 || p.every((x, i) => x !== i)) break; } return p; }
 const scReviewLine = (it) => (it.kind === 'mcq' ? `[اختيار من متعدد]${it.picName ? ` [مع الفقرة صورة تُظهر: ${it.picName}]` : ''} ${it.stem} | الخيارات: ${it.options.map((o, j) => `${MLET[j]}) ${o}`).join(' ، ')} | الإجابة المعلَّمة: ${it.options[it.ans]}`
@@ -347,10 +412,9 @@ async function scReview(ex, p) {
   };
   const fixWith = (it, fix) => {
     if (!fix) return false;
-    if (it.kind === 'mcq') { const k = it.options.findIndex((o) => o === fix); if (k >= 0) { it.ans = k; return true; } }
-    // صح وخطأ: لا يقلب المراجع الحكم (كان يفسد فقرة سليمة)؛ موافقته تُبقيها، ومخالفته تعيد كتابتها
+    // لا يقلب المراجع الإجابة (كان يفسد فقرات سليمة): موافقته تُبقي الفقرة، ومخالفته تعيد كتابتها
+    if (it.kind === 'mcq') return it.options[it.ans] === fix;
     if (it.kind === 'tf' && /^(true|false|صح|خطأ)$/i.test(fix)) return /true|صح/i.test(fix) === it.ans;
-    if (it.kind === 'term' && fix.split(/\s+/).length <= 3) { it.answer = fix; return true; }
     return false;
   };
   // المراجِع الثاني ثم حَكَم ثالث مستقل لما يرفضه (اثنان من ثلاثة)، وإن رفضاها يُعتمد التصويب المتفق عليه أو تُعاد كتابتها
