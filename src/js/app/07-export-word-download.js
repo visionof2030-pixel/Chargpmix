@@ -653,7 +653,7 @@ function arabicToImages(html) {
 // تقسيم الصفحات: يمر على وحدات الورقة بالترتيب؛ أي وحدة (سؤال مع خياراته، كتلة توصيل/صور، عنوان مع أول فقرة)
 // تعبر حدّ الصفحة تُنقل كاملة للصفحة التالية، وصفحة نموذج الإجابة تبدأ دائماً بصفحة جديدة.
 function paginate(root, pageH) {
-  const sel = '.keypage, .keep, .pi, .ado, .ahd, table.at, table.xq, table.xr, .mqh, table.mq, table.mtf, .mes, .mend, .match, .passage, .box, .qhead, .ash, table.ak, .kmodel, .endsig, .pend, .pq, .pqh, table.ptf, .pfl, .pvs, .pwd';
+  const sel = '.keypage, .keep, .pi, .ado, .ahd, table.at, table.xq, table.xr, .mqh, table.mq, table.mtf, .mes, .mend, .match, .passage, .box, .qhead, .ash, table.ak, .kmodel, .endsig, .pend, .pq, .pqh, table.ptf, .pfl, .pvs, .pwd, .mref tr';
   const base = () => root.getBoundingClientRect().top;
   root.querySelectorAll(sel).forEach((el) => {
     const r = el.getBoundingClientRect(); const b0 = base();
@@ -681,7 +681,10 @@ function paginate(root, pageH) {
       pad = pageH - rem - h;
     }
     else if (bot - top <= pageH - 6 && Math.floor(top / pageH) !== Math.floor((bot - 1) / pageH)) pad = pageH - rem + 6;
-    if (pad > 0) { const d = document.createElement('div'); d.style.height = pad + 'px'; el.parentNode.insertBefore(d, el); }
+    if (pad > 0 && el.tagName === 'TR') { // صف من جدول المرجعية لا ينقسم بين صفحتين
+      if (el.querySelector('th')) return;
+      const t = document.createElement('tr'); t.innerHTML = `<td colspan="20" style="border-width:1px 0;padding:0;height:${pad}px"></td>`; el.parentNode.insertBefore(t, el);
+    } else if (pad > 0) { const d = document.createElement('div'); d.style.height = pad + 'px'; el.parentNode.insertBefore(d, el); }
   });
 }
 async function exportPDF() {

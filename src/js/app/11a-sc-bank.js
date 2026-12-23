@@ -1,0 +1,126 @@
+// ============================================================
+// بنك الحقائق: أسئلة مبنية من أفكار وصياغات مُراجَعة، والبرنامج يختار الفكرة والصياغة والخيارات والترتيب (بلا صياغة لحظية)
+// - لا ترد الفكرة مرتين في الاختبار ما دامت الأفكار تكفي
+// - تُقدَّم الصياغة التي لم يستعملها المعلم (سجل حسابه)، ثم الأقل استعمالًا والأقدم بين كل المعلمين (السجل المشترك bank_usage)
+// ============================================================
+const SC_BANKS = {};
+function scBankMake(src) {
+  const IDEAS = []; const by = {};
+  const I = (ch, li, lv, g, o) => { by[g] = { ch, li, lv, g, ...o }; IDEAS.push(by[g]); }; src.a(I); src.b(I);
+  src.v.forEach((f) => f((g, v) => {
+    const x = by[g]; if (!x) return;
+    if (v.D) x.D.push(...v.D); if (v.t) x.t.push(...v.t);
+    if (v.f) { const base = x.f.map((y) => y[1]); v.f.forEach(([i, s], k) => x.f.push([s, src.fx[g + '.' + k] || base[i]])); }
+    if (v.q) { if (!x.q) x.q = [v.q]; else v.q.forEach((l, i) => x.q[i][0].push(...l)); }
+    if (v.e) x.e[0][0].push(...v.e);
+  }));
+  // لا تُستعمل إلا الأفكار المربوطة بهدف في جدول المواصفات
+  src.ob.split(';').forEach((r) => { const [g, o] = r.split(' '); if (by[g]) by[g].ob = o.split(',').map((z) => [z[0], +z.slice(1)]); });
+  // المسألة تحتاج قالبًا له خطوات حل
+  const st = {}; Object.keys(src.num).forEach((k) => { for (let i = 0; i < 40 && !st[k]; i++) st[k] = !!src.num[k]().st; });
+  IDEAS.forEach((x) => { x.calc = !!(x.num && st[x.num]); });
+  return { ideas: IDEAS.filter((x) => x.ob), num: src.num };
+}
+const SCB = (() => {
+  const R = (a) => a[Math.floor(Math.random() * a.length)]; const arr = (x) => (Array.isArray(x) ? x : [x]);
+  const NAMES = ['سعد', 'نورة', 'خالد', 'ريم', 'فهد', 'سارة', 'تركي', 'هند', 'ناصر', 'لمى', 'عبدالله', 'جواهر']; const FEM = new Set(['نورة', 'ريم', 'سارة', 'هند', 'لمى', 'جواهر']);
+  const VF = [['أذاب {N}', 'أذابت {N}'], ['أضاف {N}', 'أضافت {N}'], ['زاد {N}', 'زادت {N}'], ['خفف {N}', 'خففت {N}'], ['مرّر {N}', 'مرّرت {N}'], ['رجّ {N}', 'رجّت {N}'], ['ثم لاحظ بعد', 'ثم لاحظت بعد'], ['فتح {N}', 'فتحت {N}'], ['طحن {N}', 'طحنت {N}'], ['أراد {N}', 'أرادت {N}'], ['يختار؟', 'تختار؟'], ['وضع {N}', 'وضعت {N}'], ['غمس {N}', 'غمست {N}'], ['عاير {N}', 'عايرت {N}'], ['الذي يريد معرفته', 'الذي تريد معرفته'], ['وزن {N}', 'وزنت {N}'], ['وصل {N}', 'وصلت {N}'], ['نزع {N}', 'نزعت {N}'], ['فحص {N}', 'فحصت {N}'], ['قارن {N}', 'قارنت {N}'], ['عرف {N}', 'عرفت {N}'], ['الذي يحتاج إليه', 'الذي تحتاج إليه'], ['ترك {N}', 'تركت {N}'], ['أخرج {N}', 'أخرجت {N}'], ['يشحن {N} هاتفه', 'تشحن {N} هاتفها'], ['ماذا يجعل الملعقة', 'ماذا تجعل الملعقة'], ['خلط {N}', 'خلطت {N}'], ['حضّر {N}', 'حضّرت {N}'], ['يريد {N}', 'تريد {N}'], ['مللترًا يأخذ', 'مللترًا تأخذ'], ['قاس {N}', 'قاست {N}'], ['استهلك {N}', 'استهلكت {N}'], ['كوّن {N}', 'كوّنت {N}']];
+  const nm = (s) => { if (!s.includes('{N}')) return s; const n = R(NAMES); if (FEM.has(n)) VF.forEach(([m, f]) => { s = s.replace(m, f); }); return s.replace(/\{N\}/g, n); };
+  const TERMQ = ['ما المصطلح العلمي الذي يعني: {D}؟', 'أي مصطلح مما يأتي يصف: {D}؟', '«{D}». إلى ماذا يشير هذا الوصف؟', 'ماذا نسمي ما يأتي: {D}؟', 'أي مما يأتي ينطبق عليه الوصف: {D}؟'];
+  // أفكار يتداخل وصفها: لا تجتمع في توصيل واحد ولا في خيارات سؤال مصطلح
+  const CONF = [['second', 'lead', 'lith', 'primary', 'drycell'], ['galv', 'fuel', 'drycell', 'lead'], ['protic', 'strong', 'arrh', 'bl', 'lewis'], ['weak', 'ka', 'strong'], ['oxid', 'redag', 'anode'], ['reduc', 'oxag', 'cathode'], ['boil', 'freeze', 'vapor', 'osmo', 'collig'], ['henry', 'solub'], ['homog', 'solv', 'solvation'], ['tyndall', 'coll', 'brown'], ['susp', 'homog', 'coll'], ['conc', 'molarity', 'molality', 'molfrac', 'pctmass'], ['elyt', 'nacl', 'water', 'plating', 'alum'], ['titr', 'equiv', 'indic'], ['neut', 'salthyd'], ['ph', 'poh', 'kw'], ['saturated', 'unsat', 'supersat']];
+  const clash = (a, b) => CONF.some((s) => s.includes(a) && s.includes(b));
+  // أفكار يكشف نص إحداها إجابة الأخرى: لا تجتمعان في اختبار ما دام غيرهما متاحًا
+  const HINT = [['ka', 'kaexp'], ['tyndall', 'classmix'], ['collstable', 'classmix']];
+  const kindOf = (it) => (it.kind === 'essay' ? (['calc', 'explain'].includes(it.form) ? it.form : '') : ['mcq', 'tf', 'match', 'term'].includes(it.kind) ? it.kind : '');
+  const can = (x, k) => (k === 'mcq' ? !!(x.q || x.num || (x.T && x.D)) : k === 'tf' ? !!x.t : k === 'match' || k === 'term' ? !!(x.T && x.D) : k === 'explain' ? !!x.e : k === 'calc' ? x.calc : false);
+  const LV = { k: 'م', a: 'ت', r: 'س' }; const lvs = (x) => x.ob.map((o) => LV[o[0]]);
+  const op2 = (s) => s.replace(/[«»]/g, '').split(' ').slice(0, 2).join(' ');
+  const cmp = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; };
+  const least = (list, f) => shuffle(list).map((x) => [f(x), x]).sort((a, b) => cmp(a[0], b[0]))[0][1];
+  // slots: [[pt, i]] ؛ C: { bank, chs, off(ch, li), busy:Set, soft:Set, own:{}, all:{} } → يملأ ما يستطيع ويعيد { left, ids }
+  function fill(slots, C) {
+    const { bank } = C; const cnt = {}; const opens = {}; const ids = new Set(); const said = new Set(); (C.busy || []).forEach((g) => { cnt[g] = 1; });
+    const uses = (id) => [said.has(id) ? 1 : 0, C.own[id] || 0, (C.all[id] || [0])[0], (C.all[id] || [0, 0])[1]];
+    const note = (id) => { ids.add(id); said.add(id); };
+    const word = (list) => { const s = least(list, (z) => [...uses(divHash(z)), opens[op2(z)] || 0]); return s; };
+    const say = (s) => { opens[op2(s)] = (opens[op2(s)] || 0) + 1; note(divHash(s)); return nm(s); };
+    const calcOf = (x) => { for (let k = 0; k < 40; k++) { const v = bank.num[x.num](); if (v.st) return v; } return null; };
+    const numOf = (x) => { for (let k = 0; k < 60; k++) { const v = bank.num[x.num](); if (v.d.length >= 3) return v; } return null; };
+    const numQ = (x, v) => { const j = least(v.q.map((_, i) => i), (i) => uses(divHash(x.g + '#n' + i))); note(divHash(x.g + '#n' + j)); return nm(v.q[j]); };
+    const avail = bank.ideas.filter((x) => C.chs.some((c) => c.n === x.ch) && !C.off(x.ch, x.li));
+    const tfs = slots.filter(([pt, i]) => pt.items[i].kind === 'tf' && !pt.items[i].want); const mix = new Set(tfs.map((s) => s[0])); const half = shuffle(tfs.map((_, i) => i < tfs.length / 2)); tfs.forEach(([pt, i], j) => { pt.items[i].want = half[j] ? 'true' : 'false'; });
+    const pr = { calc: 0, explain: 1, match: 2, term: 2, tf: 3, mcq: 4 }; const left = []; const done = [];
+    const todo = slots.filter(([pt, i]) => { const k = kindOf(pt.items[i]); if (!k) left.push([pt, i]); return k; }).sort((a, b) => pr[kindOf(a[0].items[a[1]])] - pr[kindOf(b[0].items[b[1]])]);
+    todo.forEach(([pt, i]) => {
+      const it = pt.items[i]; const kd = kindOf(it); const pend = new Set(slots.filter((s) => s[0] === pt && !done.includes(s)).map((s) => s[1]));
+      const inPart = pt.items.filter((x, j) => x.bk && j !== i && !pend.has(j)).map((x) => x.bk);
+      const base = avail.filter((x) => can(x, kd) && !inPart.includes(x.g) && (kd !== 'match' && kd !== 'term' || !inPart.some((g) => clash(g, x.g))));
+      let c = []; for (const lim of [0, 1]) { const f = base.filter((x) => (cnt[x.g] || 0) <= lim); c = f.filter((x) => x.ch === it.ch); if (!c.length) c = f; if (c.length) break; }
+      if (!c.length) { left.push([pt, i]); return; }
+      const ways = (x) => ['mcq', 'tf', 'match', 'explain', 'calc'].filter((k) => can(x, k)).length;
+      const x = least(c, (y) => [cnt[y.g] || 0, HINT.some((h) => h.includes(y.g) && h.some((z) => z !== y.g && cnt[z])) ? 1 : 0, C.soft && C.soft.has(y.g) ? 1 : 0, lvs(y).includes(it.lv) ? 0 : 1, ...uses('i' + divHash(y.g)).slice(1, 3), ways(y)]);
+      const o = { kind: it.kind, form: it.form || '', n: it.n || 0, mk: it.mk, nopts: it.nopts || 0, want: it.want || '', bk: x.g, warn: false, why: '', gok: false }; let num = false;
+      if (kd === 'mcq') {
+        const W = []; (x.q || []).forEach((v) => v[0].forEach((s) => W.push({ id: divHash(s), s, v }))); if (x.T && x.D) x.D.forEach((d) => W.push({ id: divHash(d), d })); const nv = x.num ? numOf(x) : null; if (nv) nv.q.forEach((s, j) => W.push({ id: divHash(x.g + '#n' + j), s, nv }));
+        const w = least(W, (z) => [...uses(z.id), z.d ? 1 : 0, opens[op2(z.s || '')] || 0]); note(w.id); let a; let d;
+        if (w.d) { a = x.T; d = shuffle(bank.ideas.filter((y) => y.T && y.ch === x.ch && y.g !== x.g && !clash(y.g, x.g))).map((y) => y.T); const f = least(TERMQ, (z) => [opens[op2(z)] || 0]); opens[op2(f)] = (opens[op2(f)] || 0) + 1; o.stem = f.replace('{D}', w.d); }
+        else { opens[op2(w.s)] = (opens[op2(w.s)] || 0) + 1; o.stem = nm(w.s); if (w.nv) { a = w.nv.a; d = w.nv.d; num = true; } else { a = R(arr(w.v[1])); d = w.v[2]; } }
+        o.options = shuffle([a, ...shuffle([...new Set(d)].filter((z) => z !== a)).slice(0, (it.nopts || 4) - 1)]); o.ans = o.options.indexOf(a);
+      } else if (kd === 'tf') {
+        if (it.want === 'true') { o.s = say(word(x.t)); o.ans = true; o.fix = ''; } else { const s = word(x.f.map((y) => y[0])); o.fix = x.f.find((y) => y[0] === s)[1]; o.s = say(s); o.ans = false; }
+      } else if (kd === 'match') { o.a = x.T; o.b = say(word(x.D)); } else if (kd === 'term') { o.s = `«${say(word(x.D))}» وصف للمصطلح العلمي ..........`; o.answer = x.T; } else if (kd === 'explain') {
+        const v = R(x.e); o.q = say(word(v[0])); o.answer = v[1].replace(/^لأن /, ''); o.steps = [{ t: o.answer, mk: it.mk }]; o.table = null; o.calc = null;
+      } else {
+        const v = calcOf(x); if (!v) { left.push([pt, i]); return; } num = true;
+        o.q = numQ(x, v); o.answer = String(v.a); o.steps = v.st.map((t) => ({ t, mk: it.mk / v.st.length })); o.table = null; o.calc = null;
+      }
+      o.gok = num;
+      // الهدف من جدول المواصفات: بمستوى الخانة إن كانت الفكرة تقيسه، وإلا فمستوى الفكرة نفسه (فيبقى الجدول المحقق صادقًا)
+      const ci = C.chs.findIndex((z) => z.n === x.ch); const ch = C.chs[ci]; const L = ch.lessons[x.li]; const ob = (num && x.ob.find((z) => z[0] === 'a')) || x.ob.find((z) => LV[z[0]] === it.lv) || x.ob[0];
+      Object.assign(o, { ci, ch: x.ch, chTitle: ch.title, li: x.li, lesson: L.name, page: L.p || 0, ref: L.nt || '', lv: LV[ob[0]], obj: (L[ob[0]] || [])[ob[1]] || L.name });
+      cnt[x.g] = (cnt[x.g] || 0) + 1; note('i' + divHash(x.g)); pt.items[i] = o; done.push(slots.find((s) => s[0] === pt && s[1] === i));
+    });
+    return { left, ids: [...ids], mix };
+  }
+  return { fill };
+})();
+const scBankOf = (p) => (p && SC_BANKS[scKey(p)]) || null;
+const scChsOf = (p) => { const s = scSpecOf(p); const o = p.lsx || {}; return s ? s.chapters.filter((c) => p.chs.includes(c.n)).map((c) => (o[c.n] ? { ...c, lessons: c.lessons.map((L, li) => (o[c.n].includes(li) ? { ...L, k: [], a: [], r: [] } : L)) } : c)) : []; };
+// السجل المشترك: قراءة قبل البناء وتسجيل بعده. بلا اتصال يُبنى الاختبار من سجل الحساب وحده
+async function scBankUse(key, add) {
+  try { const r = await Promise.race([sb.rpc('bank_usage_sync', add ? { p_bank: key, p_add: add } : { p_bank: key }), new Promise((_, no) => setTimeout(() => no(new Error('t')), 3500))]); return (r && !r.error && r.data) || {}; } catch (e) { return {}; }
+}
+// يملأ الخانات من البنك ويعيد ما لم يغطه: [[pt, i], …]
+async function scBankFill(ex, slots, soft) {
+  const p = ex.meta; const bank = scBankOf(p); if (!bank) return slots;
+  const key = scKey(p); const chs = scChsOf(p); const off = (ch, li) => ((p.lsx || {})[ch] || []).includes(li);
+  const mine = new Set(slots.map(([pt, i]) => pt.items[i])); const busy = new Set(scItems(ex).filter((x) => x.bk && !mine.has(x)).map((x) => x.bk));
+  const all = await scBankUse(key); const cur = divCur(); cur.bw = cur.bw || {};
+  const { left, ids } = SCB.fill(slots, { bank, chs, off, busy, soft, own: cur.bw, all });
+  ids.forEach((id) => { cur.bw[id] = (cur.bw[id] || 0) + 1; });
+  if (ids.length) { await scBankUse(key, ids); divSave(); }
+  return left;
+}
+// ----- عزل الصيغ والأعداد والوحدات باتجاه يسار–يمين عند العرض، حتى لا تنقلب الشحنات والأقواس داخل السطر العربي -----
+const SC_LTR = /[A-Za-z0-9₀-₉⁰¹²³⁴-⁹⁺⁻+−°α-ωΔ|\[(→⇌][A-Za-z0-9₀-₉⁰¹²³⁴-⁹⁺⁻+−°α-ωΔ|\[\]()→⇌=/×.,·\- ]*/g;
+// يقسم النص إلى مقاطع: [نص، هل هو يسار–يمين]
+function scLtrSplit(s) {
+  const out = []; let at = 0; s = String(s ?? ''); const cn = (t, c) => t.split(c).length - 1;
+  s.replace(SC_LTR, (m, k) => {
+    let a = 0; let b = m.length;
+    for (; a < b;) { const t = m.slice(a, b); const l = t[0]; const e = t[t.length - 1]; if (/[ .,=([]/.test(e) || (e === ')' && cn(t, ')') > cn(t, '('))) b--; else if (l === ' ' || (l === '(' && cn(t, '(') > cn(t, ')'))) a++; else break; }
+    const t = m.slice(a, b); if (!/[A-Za-z0-9|→]/.test(t)) return m;
+    if (k + a > at) out.push([s.slice(at, k + a), false]); out.push([t, true]); at = k + b; return m;
+  });
+  if (at < s.length) out.push([s.slice(at), false]); return out;
+}
+const scIso = (s) => (typeof s === 'string' ? scLtrSplit(s).map(([t, l]) => (l ? '\u2066' + t + '\u2069' : t)).join('') : s);
+const scIsoOpt = (s) => scIso(s).replace(/\u2066[^\u2069]*[→⇌][^\u2069]*\u2069/g, (m) => m.replace(/ /g, '\u202f')); // معادلة الخيار لا تنكسر على سطرين
+const scIsoOn = (f) => isScF(f) && /^[bcxe]\d$/.test(f.meta.sgrade || '');
+function scIsoExam(f) {
+  if (!scIsoOn(f)) return f;
+  const one = (it) => { if (it.pic && SC_PIC.img[it.pic]) scImg(it); const o = { ...it }; ['stem', 's', 'fix', 'a', 'b', 'q', 'answer', 'obj', 'lesson'].forEach((k) => { if (o[k]) o[k] = scIso(o[k]); }); if (o.options) o.options = o.options.map(scIsoOpt); if (o.steps) o.steps = o.steps.map((x) => ({ ...x, t: scIso(x.t) })); if (o.table) o.table = { cols: o.table.cols.map(scIso), rows: o.table.rows.map((r) => ({ ...r, aspect: scIso(r.aspect), a: scIso(r.a), b: scIso(r.b) })) }; return o; };
+  return { ...f, sc: { ...f.sc, Q: f.sc.Q.map((q) => ({ ...q, parts: q.parts.map((pt) => ({ ...pt, bank: pt.bank && pt.bank.map(scIso), items: pt.items.map(one) })) })) } };
+}
+/*@@include data/bank_c3.js@@*/

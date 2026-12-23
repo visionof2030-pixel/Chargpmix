@@ -275,7 +275,21 @@ function scNorm(raw, spec) {
   return it;
 }
 const scText = (it) => it.stem || it.s || it.q || (it.a ? it.a + ' ← ' + it.b : '') || (it.items || []).join('، ') || (it.words || []).map((x) => x.w).join('، ');
+// البنك أولًا (للمقررات التي لها بنك)، وما لا يغطيه يُكمله المسار المعتاد
 async function scRun(ex, avoid, onProg) {
+  if (!scBankOf(ex.meta)) return scRunAI(ex, avoid, onProg);
+  const parts = ex.sc.Q.flatMap((q) => q.parts); const its = parts.flatMap((pt) => pt.items);
+  onProg && onProg({ sobj: '', sess: '', sreview: '' }); tfAssign(its, ex.meta); const pat = its.some((x) => x.want);
+  const left = await scBankFill(ex, parts.flatMap((pt) => pt.items.map((_, i) => [pt, i]))); let errors = [];
+  if (left.length) {
+    const ps = [...new Set(left.map((x) => x[0]))]; const tmp = ps.map((pt) => { const ix = left.filter((x) => x[0] === pt).map((x) => x[1]); return { pt, ix, np: { ...pt, items: ix.map((i) => pt.items[i]) } }; });
+    errors = await scRunAI({ ...ex, sc: { Q: [{ parts: tmp.map((x) => x.np) }] } }, avoid, onProg); tmp.forEach(({ pt, ix, np }) => ix.forEach((i, j) => { pt.items[i] = np.items[j]; }));
+  }
+  parts.forEach((pt) => { if (pt.kind === 'mcq' || pt.kind === 'match' || (pt.kind === 'tf' && !pat)) pt.items = shuffle(pt.items); if (pt.kind === 'match') pt.perm = scPerm(pt.items.length); if (pt.kind === 'term') pt.bank = shuffle(pt.items.map((x) => x.answer).filter(Boolean)); });
+  if (!left.length) onProg && onProg({ sobj: 'ok', sess: 'ok', sreview: 'ok' });
+  return errors;
+}
+async function scRunAI(ex, avoid, onProg) {
   const p = ex.meta; const st = { sobj: '', sess: '', sreview: '' }; onProg && onProg(st);
   const errors = []; const Q = ex.sc.Q;
   divAssign(Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)), 'sc', p); tfAssign(Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)), p);
@@ -358,7 +372,7 @@ const SHIST_KEY = 'enjaz_sci_hist_v1';
 const scRecent = (p) => divStems(60);
 function scHistPush(f) { if (!isScF(f)) return; divRecord(scItems(f), scText); const h = lsGet(SHIST_KEY) || {}; h[scKey(f.meta)] = [...scItems(f).map(scText).filter(Boolean), ...(h[scKey(f.meta)] || [])].slice(0, 60); lsSet(SHIST_KEY, h); }
 function scSub(p, chs) { const s = scSpecOf(p); return `${scSubjName(p)} · ${s ? s.grade : ''} · الفصل ${p.term === '2' ? 'الثاني' : 'الأول'} · ${ARD(chs.length)} فصول · ${SC_TMPL[scTmplOf(p)]}`; }
-function scNewExam(p, chs, letter) { const pl = scPlan(p, chs); return { v: 1, subj: 'sc', meta: { ...p, tmpl: 'sc', chs: chs.map((c) => c.n), form: letter }, sc: { Q: pl.Q }, bp: { cells: pl.cells }, mcq: [], tf: [], essay: [] }; }
+function scNewExam(p, chs, letter) { const pl = scPlan(p, chs); const lsx = {}; chs.forEach((c) => { const o = c.lessons.map((L, li) => (L.k.length + L.a.length + L.r.length ? -1 : li)).filter((li) => li >= 0); if (o.length) lsx[c.n] = o; }); return { v: 1, subj: 'sc', meta: { ...p, tmpl: 'sc', chs: chs.map((c) => c.n), lsx, form: letter }, sc: { Q: pl.Q }, bp: { cells: pl.cells }, mcq: [], tf: [], essay: [] }; }
 const scAvoid = (forms) => { const o = {}; forms.forEach((F) => F.sc && F.sc.Q.forEach((q) => q.parts.forEach((pt) => { (o[pt.kind] = o[pt.kind] || []).push(...pt.items.map(scText).filter(Boolean)); }))); return o; };
 async function scGenerate() {
   const p = prefs(); const chs = selectedChapters();
@@ -384,7 +398,7 @@ async function scGenerateForm(letter, auto, gi = 0) {
   const cur = FORMS.find((f) => fLetter(f) === letter);
   if (!auto && cur && !confirm(`سيُستبدل «${FORM_LABEL[letter]}» الحالي بأسئلة جديدة. متابعة؟`)) return;
   const others = FORMS.filter((f) => fLetter(f) !== letter);
-  const p = { ...A.meta, form: letter }; const s = scSpecOf(p); const chs = s.chapters.filter((c) => p.chs.includes(c.n));
+  const p = { ...A.meta, form: letter }; const chs = scChsOf(p); // الدروس المستبعدة تبقى مستبعدة في النموذج الآخر
   await divLoad('s:' + scKey(p));
   const ex = scNewExam(p, chs, letter);
   const btn = $('altBtn'); btn.disabled = true;
@@ -401,12 +415,13 @@ async function scRegen(section, idx) {
   if (pt.kind === 'diag') { const s = scSpecOf(p); const chs = s.chapters.filter((c) => p.chs.includes(c.n)); pt.items.forEach((it) => { it.ci = chs.findIndex((c) => c.n === it.ch); scDiagPick(it, p, chs, it.pic); }); saveDraft(); renderEditor(); return; }
   const host = idx != null ? document.querySelector(`.it[data-sec="${section}"][data-i="${idx}"]`) : $('sec-' + section); rgBusy(host);
   try {
-    const which = idx == null ? pt.items.map((_, i) => i) : [idx];
-    divAssign(which.map((i) => pt.items[i]), 'sc', p, true);
+    let which = idx == null ? pt.items.map((_, i) => i) : [idx];
+    if (scBankOf(p)) { await divLoad('s:' + scKey(p)); which.forEach((i) => { const x = pt.items[i]; if (x.kind === 'tf' && !x.want) x.want = x.ans ? 'true' : 'false'; }); which = (await scBankFill(EXAM, which.map((i) => [pt, i]), new Set(which.map((i) => pt.items[i].bk)))).map((x) => x[1]); }
+    if (which.length) { divAssign(which.map((i) => pt.items[i]), 'sc', p, true);
     const r = await scCall('science', which.map((i) => scSpecOut(pt.items[i])), { nopts: pt.nopts || 4, avoid: [...which.map((i) => scText(pt.items[i])), ...pt.items.filter((_, i) => !which.includes(i)).map(scText)].filter(Boolean) }, p);
     const fresh = which.map((i, j) => scNorm((r.items || [])[j], pt.items[i]));
     const tmp = { sc: { Q: [{ parts: [{ ...pt, items: fresh }] }] } }; await scReview(tmp, p);
-    which.forEach((i, j) => { pt.items[i] = tmp.sc.Q[0].parts[0].items[j]; });
+    which.forEach((i, j) => { pt.items[i] = tmp.sc.Q[0].parts[0].items[j]; }); }
     if (pt.kind === 'match') pt.perm = scPerm(pt.items.length);
     if (pt.kind === 'term') pt.bank = shuffle(pt.items.map((x) => x.answer).filter(Boolean));
     patApply(EXAM, true); saveDraft(); renderEditor();
@@ -519,7 +534,8 @@ function scPartHTML(pt, ka) {
   }
   return '';
 }
-function scBody(ka) {
+function scBody(ka) { const X = EXAM; EXAM = scIsoExam(X); try { return scBody0(ka).replace(/\u2066([^\u2069]*)\u2069/g, '<bdi dir="ltr">$1</bdi>'); } finally { EXAM = X; } }
+function scBody0(ka) {
   const m = EXAM.meta; let h = scHeaderHTML(m, ka); const AC = scAcOf(m); if (AC) h += '<div class="sacw">';
   EXAM.sc.Q.forEach((q) => {
     const one = q.parts.length === 1;
@@ -558,8 +574,9 @@ function scReference() {
 function scDocx(D, ka) {
   const sb = { style: D.BorderStyle.SINGLE, size: 8, color: '000000' }; const nb = { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' };
   const ALL = { top: sb, bottom: sb, left: sb, right: sb }; const NONE = { top: nb, bottom: nb, left: nb, right: nb };
-  const T = (t, o = {}) => new D.TextRun({ text: String(t ?? ''), font: 'Sakkal Majalla', size: o.size || 28, sizeComplexScript: o.size || 28, bold: o.b, boldComplexScript: o.b, color: o.red ? 'C00000' : undefined, border: o.red && (o.size || 28) < 28 ? { style: D.BorderStyle.SINGLE, size: 6, color: 'C00000', space: 1 } : undefined, rightToLeft: true });
-  const P = (runs, o = {}) => new D.Paragraph({ bidirectional: true, alignment: o.align || D.AlignmentType.RIGHT, keepNext: !!o.keep, keepLines: true, spacing: { before: o.before || 0, after: o.after ?? 40 }, children: Array.isArray(runs) ? runs : [T(runs, o)] });
+  const LT = scIsoOn(EXAM); const T = (t, o = {}) => (LT && !o.ltr && /[A-Za-z0-9]/.test(t) ? scLtrSplit(t).map(([x, l]) => T(l ? '\u202a' + x + '\u202c' : x, { ...o, ltr: l ? 1 : 2 })) : T1(t, o));
+  const T1 = (t, o) => new D.TextRun({ text: String(t ?? ''), font: 'Sakkal Majalla', size: o.size || 28, sizeComplexScript: o.size || 28, bold: o.b, boldComplexScript: o.b, color: o.red ? 'C00000' : undefined, border: o.red && (o.size || 28) < 28 ? { style: D.BorderStyle.SINGLE, size: 6, color: 'C00000', space: 1 } : undefined, rightToLeft: o.ltr !== 1 });
+  const P = (runs, o = {}) => new D.Paragraph({ bidirectional: true, alignment: o.align || D.AlignmentType.RIGHT, keepNext: !!o.keep, keepLines: true, spacing: { before: o.before || 0, after: o.after ?? 40 }, children: (Array.isArray(runs) ? runs : [T(runs, o)]).flat() });
   const C = (ch, o = {}) => new D.TableCell({ children: Array.isArray(ch) ? ch : [ch], columnSpan: o.span, verticalAlign: D.VerticalAlign.CENTER, borders: o.borders || (/^FDE/.test(o.fill || '') ? { ...ALL, bottom: { style: D.BorderStyle.SINGLE, size: 18, color: 'C00000' } } : ALL), shading: o.fill ? { type: D.ShadingType.CLEAR, fill: o.fill, color: 'auto' } : undefined, margins: { top: 30, bottom: 30, left: 80, right: 80 } });
   const Tb = (cols, rows) => new D.Table({ visuallyRightToLeft: true, layout: D.TableLayoutType.FIXED, width: { size: cols.reduce((a, b) => a + b, 0), type: D.WidthType.DXA }, columnWidths: cols, rows });
   const R = (cells, o = {}) => new D.TableRow({ children: cells, cantSplit: true, height: o.h ? { value: o.h, rule: D.HeightRule.ATLEAST } : undefined });

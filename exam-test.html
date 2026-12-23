@@ -1397,7 +1397,7 @@ html,body{background:#fff}
       <p class="th">شكرًا لثقتكم وصبركم وتفهّمكم.</p>
       <button type="button" id="maintRetry">إعادة المحاولة</button>
     </section></main>
-    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.90</span></footer>
+    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.91</span></footer>
   </div>
   <div id="gate" class="card gate">جارٍ التحقق من تسجيل الدخول…</div>
   <div id="auth" class="card auth" hidden>
@@ -1773,7 +1773,7 @@ html,body{background:#fff}
   <div id="rpDone" hidden style="text-align:center;padding:26px 8px"><i class="fas fa-circle-check" style="font-size:40px;color:var(--acc)"></i><h3 style="margin:10px 0 4px">شكراً لك</h3><p class="muted" style="margin:0 0 16px">وصل البلاغ وسنراجعه.</p><button class="btn" type="button" id="rpDoneClose">إغلاق</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
-<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.90</span></div>
+<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.91</span></div>
 
 <!-- الصفحة تظهر أولاً؛ مكتبة Supabase تُحمَّل دون حجب العرض ثم يُشغَّل كود التطبيق -->
 <script type="text/plain" class="app-src">
@@ -4784,7 +4784,7 @@ function arabicToImages(html) {
 // تقسيم الصفحات: يمر على وحدات الورقة بالترتيب؛ أي وحدة (سؤال مع خياراته، كتلة توصيل/صور، عنوان مع أول فقرة)
 // تعبر حدّ الصفحة تُنقل كاملة للصفحة التالية، وصفحة نموذج الإجابة تبدأ دائماً بصفحة جديدة.
 function paginate(root, pageH) {
-  const sel = '.keypage, .keep, .pi, .ado, .ahd, table.at, table.xq, table.xr, .mqh, table.mq, table.mtf, .mes, .mend, .match, .passage, .box, .qhead, .ash, table.ak, .kmodel, .endsig, .pend, .pq, .pqh, table.ptf, .pfl, .pvs, .pwd';
+  const sel = '.keypage, .keep, .pi, .ado, .ahd, table.at, table.xq, table.xr, .mqh, table.mq, table.mtf, .mes, .mend, .match, .passage, .box, .qhead, .ash, table.ak, .kmodel, .endsig, .pend, .pq, .pqh, table.ptf, .pfl, .pvs, .pwd, .mref tr';
   const base = () => root.getBoundingClientRect().top;
   root.querySelectorAll(sel).forEach((el) => {
     const r = el.getBoundingClientRect(); const b0 = base();
@@ -4812,7 +4812,10 @@ function paginate(root, pageH) {
       pad = pageH - rem - h;
     }
     else if (bot - top <= pageH - 6 && Math.floor(top / pageH) !== Math.floor((bot - 1) / pageH)) pad = pageH - rem + 6;
-    if (pad > 0) { const d = document.createElement('div'); d.style.height = pad + 'px'; el.parentNode.insertBefore(d, el); }
+    if (pad > 0 && el.tagName === 'TR') { // صف من جدول المرجعية لا ينقسم بين صفحتين
+      if (el.querySelector('th')) return;
+      const t = document.createElement('tr'); t.innerHTML = `<td colspan="20" style="border-width:1px 0;padding:0;height:${pad}px"></td>`; el.parentNode.insertBefore(t, el);
+    } else if (pad > 0) { const d = document.createElement('div'); d.style.height = pad + 'px'; el.parentNode.insertBefore(d, el); }
   });
 }
 async function exportPDF() {
@@ -10042,7 +10045,21 @@ function scNorm(raw, spec) {
   return it;
 }
 const scText = (it) => it.stem || it.s || it.q || (it.a ? it.a + ' ← ' + it.b : '') || (it.items || []).join('، ') || (it.words || []).map((x) => x.w).join('، ');
+// البنك أولًا (للمقررات التي لها بنك)، وما لا يغطيه يُكمله المسار المعتاد
 async function scRun(ex, avoid, onProg) {
+  if (!scBankOf(ex.meta)) return scRunAI(ex, avoid, onProg);
+  const parts = ex.sc.Q.flatMap((q) => q.parts); const its = parts.flatMap((pt) => pt.items);
+  onProg && onProg({ sobj: '', sess: '', sreview: '' }); tfAssign(its, ex.meta); const pat = its.some((x) => x.want);
+  const left = await scBankFill(ex, parts.flatMap((pt) => pt.items.map((_, i) => [pt, i]))); let errors = [];
+  if (left.length) {
+    const ps = [...new Set(left.map((x) => x[0]))]; const tmp = ps.map((pt) => { const ix = left.filter((x) => x[0] === pt).map((x) => x[1]); return { pt, ix, np: { ...pt, items: ix.map((i) => pt.items[i]) } }; });
+    errors = await scRunAI({ ...ex, sc: { Q: [{ parts: tmp.map((x) => x.np) }] } }, avoid, onProg); tmp.forEach(({ pt, ix, np }) => ix.forEach((i, j) => { pt.items[i] = np.items[j]; }));
+  }
+  parts.forEach((pt) => { if (pt.kind === 'mcq' || pt.kind === 'match' || (pt.kind === 'tf' && !pat)) pt.items = shuffle(pt.items); if (pt.kind === 'match') pt.perm = scPerm(pt.items.length); if (pt.kind === 'term') pt.bank = shuffle(pt.items.map((x) => x.answer).filter(Boolean)); });
+  if (!left.length) onProg && onProg({ sobj: 'ok', sess: 'ok', sreview: 'ok' });
+  return errors;
+}
+async function scRunAI(ex, avoid, onProg) {
   const p = ex.meta; const st = { sobj: '', sess: '', sreview: '' }; onProg && onProg(st);
   const errors = []; const Q = ex.sc.Q;
   divAssign(Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)), 'sc', p); tfAssign(Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)), p);
@@ -10125,7 +10142,7 @@ const SHIST_KEY = 'enjaz_sci_hist_v1';
 const scRecent = (p) => divStems(60);
 function scHistPush(f) { if (!isScF(f)) return; divRecord(scItems(f), scText); const h = lsGet(SHIST_KEY) || {}; h[scKey(f.meta)] = [...scItems(f).map(scText).filter(Boolean), ...(h[scKey(f.meta)] || [])].slice(0, 60); lsSet(SHIST_KEY, h); }
 function scSub(p, chs) { const s = scSpecOf(p); return `${scSubjName(p)} · ${s ? s.grade : ''} · الفصل ${p.term === '2' ? 'الثاني' : 'الأول'} · ${ARD(chs.length)} فصول · ${SC_TMPL[scTmplOf(p)]}`; }
-function scNewExam(p, chs, letter) { const pl = scPlan(p, chs); return { v: 1, subj: 'sc', meta: { ...p, tmpl: 'sc', chs: chs.map((c) => c.n), form: letter }, sc: { Q: pl.Q }, bp: { cells: pl.cells }, mcq: [], tf: [], essay: [] }; }
+function scNewExam(p, chs, letter) { const pl = scPlan(p, chs); const lsx = {}; chs.forEach((c) => { const o = c.lessons.map((L, li) => (L.k.length + L.a.length + L.r.length ? -1 : li)).filter((li) => li >= 0); if (o.length) lsx[c.n] = o; }); return { v: 1, subj: 'sc', meta: { ...p, tmpl: 'sc', chs: chs.map((c) => c.n), lsx, form: letter }, sc: { Q: pl.Q }, bp: { cells: pl.cells }, mcq: [], tf: [], essay: [] }; }
 const scAvoid = (forms) => { const o = {}; forms.forEach((F) => F.sc && F.sc.Q.forEach((q) => q.parts.forEach((pt) => { (o[pt.kind] = o[pt.kind] || []).push(...pt.items.map(scText).filter(Boolean)); }))); return o; };
 async function scGenerate() {
   const p = prefs(); const chs = selectedChapters();
@@ -10151,7 +10168,7 @@ async function scGenerateForm(letter, auto, gi = 0) {
   const cur = FORMS.find((f) => fLetter(f) === letter);
   if (!auto && cur && !confirm(`سيُستبدل «${FORM_LABEL[letter]}» الحالي بأسئلة جديدة. متابعة؟`)) return;
   const others = FORMS.filter((f) => fLetter(f) !== letter);
-  const p = { ...A.meta, form: letter }; const s = scSpecOf(p); const chs = s.chapters.filter((c) => p.chs.includes(c.n));
+  const p = { ...A.meta, form: letter }; const chs = scChsOf(p); // الدروس المستبعدة تبقى مستبعدة في النموذج الآخر
   await divLoad('s:' + scKey(p));
   const ex = scNewExam(p, chs, letter);
   const btn = $('altBtn'); btn.disabled = true;
@@ -10168,12 +10185,13 @@ async function scRegen(section, idx) {
   if (pt.kind === 'diag') { const s = scSpecOf(p); const chs = s.chapters.filter((c) => p.chs.includes(c.n)); pt.items.forEach((it) => { it.ci = chs.findIndex((c) => c.n === it.ch); scDiagPick(it, p, chs, it.pic); }); saveDraft(); renderEditor(); return; }
   const host = idx != null ? document.querySelector(`.it[data-sec="${section}"][data-i="${idx}"]`) : $('sec-' + section); rgBusy(host);
   try {
-    const which = idx == null ? pt.items.map((_, i) => i) : [idx];
-    divAssign(which.map((i) => pt.items[i]), 'sc', p, true);
+    let which = idx == null ? pt.items.map((_, i) => i) : [idx];
+    if (scBankOf(p)) { await divLoad('s:' + scKey(p)); which.forEach((i) => { const x = pt.items[i]; if (x.kind === 'tf' && !x.want) x.want = x.ans ? 'true' : 'false'; }); which = (await scBankFill(EXAM, which.map((i) => [pt, i]), new Set(which.map((i) => pt.items[i].bk)))).map((x) => x[1]); }
+    if (which.length) { divAssign(which.map((i) => pt.items[i]), 'sc', p, true);
     const r = await scCall('science', which.map((i) => scSpecOut(pt.items[i])), { nopts: pt.nopts || 4, avoid: [...which.map((i) => scText(pt.items[i])), ...pt.items.filter((_, i) => !which.includes(i)).map(scText)].filter(Boolean) }, p);
     const fresh = which.map((i, j) => scNorm((r.items || [])[j], pt.items[i]));
     const tmp = { sc: { Q: [{ parts: [{ ...pt, items: fresh }] }] } }; await scReview(tmp, p);
-    which.forEach((i, j) => { pt.items[i] = tmp.sc.Q[0].parts[0].items[j]; });
+    which.forEach((i, j) => { pt.items[i] = tmp.sc.Q[0].parts[0].items[j]; }); }
     if (pt.kind === 'match') pt.perm = scPerm(pt.items.length);
     if (pt.kind === 'term') pt.bank = shuffle(pt.items.map((x) => x.answer).filter(Boolean));
     patApply(EXAM, true); saveDraft(); renderEditor();
@@ -10286,7 +10304,8 @@ function scPartHTML(pt, ka) {
   }
   return '';
 }
-function scBody(ka) {
+function scBody(ka) { const X = EXAM; EXAM = scIsoExam(X); try { return scBody0(ka).replace(/\u2066([^\u2069]*)\u2069/g, '<bdi dir="ltr">$1</bdi>'); } finally { EXAM = X; } }
+function scBody0(ka) {
   const m = EXAM.meta; let h = scHeaderHTML(m, ka); const AC = scAcOf(m); if (AC) h += '<div class="sacw">';
   EXAM.sc.Q.forEach((q) => {
     const one = q.parts.length === 1;
@@ -10325,8 +10344,9 @@ function scReference() {
 function scDocx(D, ka) {
   const sb = { style: D.BorderStyle.SINGLE, size: 8, color: '000000' }; const nb = { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' };
   const ALL = { top: sb, bottom: sb, left: sb, right: sb }; const NONE = { top: nb, bottom: nb, left: nb, right: nb };
-  const T = (t, o = {}) => new D.TextRun({ text: String(t ?? ''), font: 'Sakkal Majalla', size: o.size || 28, sizeComplexScript: o.size || 28, bold: o.b, boldComplexScript: o.b, color: o.red ? 'C00000' : undefined, border: o.red && (o.size || 28) < 28 ? { style: D.BorderStyle.SINGLE, size: 6, color: 'C00000', space: 1 } : undefined, rightToLeft: true });
-  const P = (runs, o = {}) => new D.Paragraph({ bidirectional: true, alignment: o.align || D.AlignmentType.RIGHT, keepNext: !!o.keep, keepLines: true, spacing: { before: o.before || 0, after: o.after ?? 40 }, children: Array.isArray(runs) ? runs : [T(runs, o)] });
+  const LT = scIsoOn(EXAM); const T = (t, o = {}) => (LT && !o.ltr && /[A-Za-z0-9]/.test(t) ? scLtrSplit(t).map(([x, l]) => T(l ? '\u202a' + x + '\u202c' : x, { ...o, ltr: l ? 1 : 2 })) : T1(t, o));
+  const T1 = (t, o) => new D.TextRun({ text: String(t ?? ''), font: 'Sakkal Majalla', size: o.size || 28, sizeComplexScript: o.size || 28, bold: o.b, boldComplexScript: o.b, color: o.red ? 'C00000' : undefined, border: o.red && (o.size || 28) < 28 ? { style: D.BorderStyle.SINGLE, size: 6, color: 'C00000', space: 1 } : undefined, rightToLeft: o.ltr !== 1 });
+  const P = (runs, o = {}) => new D.Paragraph({ bidirectional: true, alignment: o.align || D.AlignmentType.RIGHT, keepNext: !!o.keep, keepLines: true, spacing: { before: o.before || 0, after: o.after ?? 40 }, children: (Array.isArray(runs) ? runs : [T(runs, o)]).flat() });
   const C = (ch, o = {}) => new D.TableCell({ children: Array.isArray(ch) ? ch : [ch], columnSpan: o.span, verticalAlign: D.VerticalAlign.CENTER, borders: o.borders || (/^FDE/.test(o.fill || '') ? { ...ALL, bottom: { style: D.BorderStyle.SINGLE, size: 18, color: 'C00000' } } : ALL), shading: o.fill ? { type: D.ShadingType.CLEAR, fill: o.fill, color: 'auto' } : undefined, margins: { top: 30, bottom: 30, left: 80, right: 80 } });
   const Tb = (cols, rows) => new D.Table({ visuallyRightToLeft: true, layout: D.TableLayoutType.FIXED, width: { size: cols.reduce((a, b) => a + b, 0), type: D.WidthType.DXA }, columnWidths: cols, rows });
   const R = (cells, o = {}) => new D.TableRow({ children: cells, cantSplit: true, height: o.h ? { value: o.h, rule: D.HeightRule.ATLEAST } : undefined });
@@ -10432,6 +10452,698 @@ Object.assign(SC_PIC.map['x3-1'] = SC_PIC.map['x3-1'] || {}, {"1-0": {"d": [], "
 Object.assign(SC_PIC.names, {"G01": "الانفجار العظيم", "G02": "مجرة حلزونية", "G03": "سديم (مهد النجوم)", "G04": "مستعر أعظم", "G05": "مدارات الكواكب حول الشمس", "G06": "مدار إهليلجي", "G07": "إطلاق صاروخ", "G08": "قمر اصطناعي يدور حول الأرض", "G09": "محطة الفضاء الدولية", "G10": "أقمار الملاحة", "G11": "بلورات الكوارتز", "G12": "بلورات الهاليت (ملح الطعام)", "G13": "اختبار الصلادة (الخدش)", "G14": "لوح المخدش", "G15": "الانفصام في الميكا", "G16": "الذهب الخام", "G17": "الكالسيت", "G18": "الجالينا والهيماتيت", "G19": "صخر الجرانيت", "G20": "صخر البازلت", "G21": "الأوبسيديان (زجاج بركاني)", "G22": "الخفاف", "G23": "الحجر الرملي المتطبق", "G24": "الحجر الجيري بالأحافير", "G25": "الكونغلوميرات", "G26": "الفحم", "G27": "الرخام", "G28": "النايس (صخر ورقي)", "G29": "الإردواز", "G30": "دورة الصخور", "G31": "التجوية (تقشر الصخور)", "G32": "الترسيب عند مصب نهر", "G33": "تطابق القارات", "G34": "أحافير تدل على الانجراف", "G35": "حيد وسط المحيط", "G36": "منطقة الغوص (أخدود)", "G37": "تيارات الحمل في الوشاح", "G38": "صدع سان أندرياس", "G39": "جبال الهيمالايا", "G40": "الأخدود الصدعي (البحر الأحمر)", "G41": "ثوران بركاني", "G42": "مقطع في بركان", "G43": "بركان درعي", "G44": "بركان مركب", "G45": "تدفق الحمم", "G46": "السيزموغراف", "G47": "أضرار زلزال", "G48": "طبقات الأرض الداخلية"});
 Object.assign(SC_PIC.map['e3-1'] = SC_PIC.map['e3-1'] || {}, {"1-0": {"d": [], "t": ["G01"]}, "1-1": {"d": [], "t": ["G02", "G03", "G04"]}, "2-0": {"d": [], "t": ["G05", "G06"]}, "2-1": {"d": [], "t": ["G07", "G08", "G09", "G10"]}, "3-0": {"d": [], "t": ["G11", "G12", "G17"]}, "3-1": {"d": [], "t": ["G13", "G14", "G15", "G16", "G18", "G11"]}, "4-0": {"d": [], "t": ["G30", "G19", "G20"]}, "4-1": {"d": [], "t": ["G19", "G20", "G21", "G22"]}, "4-2": {"d": [], "t": ["G31", "G32", "G23"]}, "4-3": {"d": [], "t": ["G23", "G24", "G25", "G26"]}, "4-4": {"d": [], "t": ["G27", "G28", "G29"]}, "5-0": {"d": [], "t": ["G33", "G34"]}, "5-1": {"d": [], "t": ["G35", "G37"]}, "5-2": {"d": [], "t": ["G36", "G37", "G38", "G39", "G40"]}, "6-0": {"d": [], "t": ["G41", "G42"]}, "6-1": {"d": [], "t": ["G43", "G44", "G45", "G41"]}, "6-2": {"d": [], "t": ["G48", "G46"]}, "6-3": {"d": [], "t": ["G46"]}, "6-4": {"d": [], "t": ["G47"]}});
 
+
+// ============================================================
+// بنك الحقائق: أسئلة مبنية من أفكار وصياغات مُراجَعة، والبرنامج يختار الفكرة والصياغة والخيارات والترتيب (بلا صياغة لحظية)
+// - لا ترد الفكرة مرتين في الاختبار ما دامت الأفكار تكفي
+// - تُقدَّم الصياغة التي لم يستعملها المعلم (سجل حسابه)، ثم الأقل استعمالًا والأقدم بين كل المعلمين (السجل المشترك bank_usage)
+// ============================================================
+const SC_BANKS = {};
+function scBankMake(src) {
+  const IDEAS = []; const by = {};
+  const I = (ch, li, lv, g, o) => { by[g] = { ch, li, lv, g, ...o }; IDEAS.push(by[g]); }; src.a(I); src.b(I);
+  src.v.forEach((f) => f((g, v) => {
+    const x = by[g]; if (!x) return;
+    if (v.D) x.D.push(...v.D); if (v.t) x.t.push(...v.t);
+    if (v.f) { const base = x.f.map((y) => y[1]); v.f.forEach(([i, s], k) => x.f.push([s, src.fx[g + '.' + k] || base[i]])); }
+    if (v.q) { if (!x.q) x.q = [v.q]; else v.q.forEach((l, i) => x.q[i][0].push(...l)); }
+    if (v.e) x.e[0][0].push(...v.e);
+  }));
+  // لا تُستعمل إلا الأفكار المربوطة بهدف في جدول المواصفات
+  src.ob.split(';').forEach((r) => { const [g, o] = r.split(' '); if (by[g]) by[g].ob = o.split(',').map((z) => [z[0], +z.slice(1)]); });
+  // المسألة تحتاج قالبًا له خطوات حل
+  const st = {}; Object.keys(src.num).forEach((k) => { for (let i = 0; i < 40 && !st[k]; i++) st[k] = !!src.num[k]().st; });
+  IDEAS.forEach((x) => { x.calc = !!(x.num && st[x.num]); });
+  return { ideas: IDEAS.filter((x) => x.ob), num: src.num };
+}
+const SCB = (() => {
+  const R = (a) => a[Math.floor(Math.random() * a.length)]; const arr = (x) => (Array.isArray(x) ? x : [x]);
+  const NAMES = ['سعد', 'نورة', 'خالد', 'ريم', 'فهد', 'سارة', 'تركي', 'هند', 'ناصر', 'لمى', 'عبدالله', 'جواهر']; const FEM = new Set(['نورة', 'ريم', 'سارة', 'هند', 'لمى', 'جواهر']);
+  const VF = [['أذاب {N}', 'أذابت {N}'], ['أضاف {N}', 'أضافت {N}'], ['زاد {N}', 'زادت {N}'], ['خفف {N}', 'خففت {N}'], ['مرّر {N}', 'مرّرت {N}'], ['رجّ {N}', 'رجّت {N}'], ['ثم لاحظ بعد', 'ثم لاحظت بعد'], ['فتح {N}', 'فتحت {N}'], ['طحن {N}', 'طحنت {N}'], ['أراد {N}', 'أرادت {N}'], ['يختار؟', 'تختار؟'], ['وضع {N}', 'وضعت {N}'], ['غمس {N}', 'غمست {N}'], ['عاير {N}', 'عايرت {N}'], ['الذي يريد معرفته', 'الذي تريد معرفته'], ['وزن {N}', 'وزنت {N}'], ['وصل {N}', 'وصلت {N}'], ['نزع {N}', 'نزعت {N}'], ['فحص {N}', 'فحصت {N}'], ['قارن {N}', 'قارنت {N}'], ['عرف {N}', 'عرفت {N}'], ['الذي يحتاج إليه', 'الذي تحتاج إليه'], ['ترك {N}', 'تركت {N}'], ['أخرج {N}', 'أخرجت {N}'], ['يشحن {N} هاتفه', 'تشحن {N} هاتفها'], ['ماذا يجعل الملعقة', 'ماذا تجعل الملعقة'], ['خلط {N}', 'خلطت {N}'], ['حضّر {N}', 'حضّرت {N}'], ['يريد {N}', 'تريد {N}'], ['مللترًا يأخذ', 'مللترًا تأخذ'], ['قاس {N}', 'قاست {N}'], ['استهلك {N}', 'استهلكت {N}'], ['كوّن {N}', 'كوّنت {N}']];
+  const nm = (s) => { if (!s.includes('{N}')) return s; const n = R(NAMES); if (FEM.has(n)) VF.forEach(([m, f]) => { s = s.replace(m, f); }); return s.replace(/\{N\}/g, n); };
+  const TERMQ = ['ما المصطلح العلمي الذي يعني: {D}؟', 'أي مصطلح مما يأتي يصف: {D}؟', '«{D}». إلى ماذا يشير هذا الوصف؟', 'ماذا نسمي ما يأتي: {D}؟', 'أي مما يأتي ينطبق عليه الوصف: {D}؟'];
+  // أفكار يتداخل وصفها: لا تجتمع في توصيل واحد ولا في خيارات سؤال مصطلح
+  const CONF = [['second', 'lead', 'lith', 'primary', 'drycell'], ['galv', 'fuel', 'drycell', 'lead'], ['protic', 'strong', 'arrh', 'bl', 'lewis'], ['weak', 'ka', 'strong'], ['oxid', 'redag', 'anode'], ['reduc', 'oxag', 'cathode'], ['boil', 'freeze', 'vapor', 'osmo', 'collig'], ['henry', 'solub'], ['homog', 'solv', 'solvation'], ['tyndall', 'coll', 'brown'], ['susp', 'homog', 'coll'], ['conc', 'molarity', 'molality', 'molfrac', 'pctmass'], ['elyt', 'nacl', 'water', 'plating', 'alum'], ['titr', 'equiv', 'indic'], ['neut', 'salthyd'], ['ph', 'poh', 'kw'], ['saturated', 'unsat', 'supersat']];
+  const clash = (a, b) => CONF.some((s) => s.includes(a) && s.includes(b));
+  // أفكار يكشف نص إحداها إجابة الأخرى: لا تجتمعان في اختبار ما دام غيرهما متاحًا
+  const HINT = [['ka', 'kaexp'], ['tyndall', 'classmix'], ['collstable', 'classmix']];
+  const kindOf = (it) => (it.kind === 'essay' ? (['calc', 'explain'].includes(it.form) ? it.form : '') : ['mcq', 'tf', 'match', 'term'].includes(it.kind) ? it.kind : '');
+  const can = (x, k) => (k === 'mcq' ? !!(x.q || x.num || (x.T && x.D)) : k === 'tf' ? !!x.t : k === 'match' || k === 'term' ? !!(x.T && x.D) : k === 'explain' ? !!x.e : k === 'calc' ? x.calc : false);
+  const LV = { k: 'م', a: 'ت', r: 'س' }; const lvs = (x) => x.ob.map((o) => LV[o[0]]);
+  const op2 = (s) => s.replace(/[«»]/g, '').split(' ').slice(0, 2).join(' ');
+  const cmp = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; };
+  const least = (list, f) => shuffle(list).map((x) => [f(x), x]).sort((a, b) => cmp(a[0], b[0]))[0][1];
+  // slots: [[pt, i]] ؛ C: { bank, chs, off(ch, li), busy:Set, soft:Set, own:{}, all:{} } → يملأ ما يستطيع ويعيد { left, ids }
+  function fill(slots, C) {
+    const { bank } = C; const cnt = {}; const opens = {}; const ids = new Set(); const said = new Set(); (C.busy || []).forEach((g) => { cnt[g] = 1; });
+    const uses = (id) => [said.has(id) ? 1 : 0, C.own[id] || 0, (C.all[id] || [0])[0], (C.all[id] || [0, 0])[1]];
+    const note = (id) => { ids.add(id); said.add(id); };
+    const word = (list) => { const s = least(list, (z) => [...uses(divHash(z)), opens[op2(z)] || 0]); return s; };
+    const say = (s) => { opens[op2(s)] = (opens[op2(s)] || 0) + 1; note(divHash(s)); return nm(s); };
+    const calcOf = (x) => { for (let k = 0; k < 40; k++) { const v = bank.num[x.num](); if (v.st) return v; } return null; };
+    const numOf = (x) => { for (let k = 0; k < 60; k++) { const v = bank.num[x.num](); if (v.d.length >= 3) return v; } return null; };
+    const numQ = (x, v) => { const j = least(v.q.map((_, i) => i), (i) => uses(divHash(x.g + '#n' + i))); note(divHash(x.g + '#n' + j)); return nm(v.q[j]); };
+    const avail = bank.ideas.filter((x) => C.chs.some((c) => c.n === x.ch) && !C.off(x.ch, x.li));
+    const tfs = slots.filter(([pt, i]) => pt.items[i].kind === 'tf' && !pt.items[i].want); const mix = new Set(tfs.map((s) => s[0])); const half = shuffle(tfs.map((_, i) => i < tfs.length / 2)); tfs.forEach(([pt, i], j) => { pt.items[i].want = half[j] ? 'true' : 'false'; });
+    const pr = { calc: 0, explain: 1, match: 2, term: 2, tf: 3, mcq: 4 }; const left = []; const done = [];
+    const todo = slots.filter(([pt, i]) => { const k = kindOf(pt.items[i]); if (!k) left.push([pt, i]); return k; }).sort((a, b) => pr[kindOf(a[0].items[a[1]])] - pr[kindOf(b[0].items[b[1]])]);
+    todo.forEach(([pt, i]) => {
+      const it = pt.items[i]; const kd = kindOf(it); const pend = new Set(slots.filter((s) => s[0] === pt && !done.includes(s)).map((s) => s[1]));
+      const inPart = pt.items.filter((x, j) => x.bk && j !== i && !pend.has(j)).map((x) => x.bk);
+      const base = avail.filter((x) => can(x, kd) && !inPart.includes(x.g) && (kd !== 'match' && kd !== 'term' || !inPart.some((g) => clash(g, x.g))));
+      let c = []; for (const lim of [0, 1]) { const f = base.filter((x) => (cnt[x.g] || 0) <= lim); c = f.filter((x) => x.ch === it.ch); if (!c.length) c = f; if (c.length) break; }
+      if (!c.length) { left.push([pt, i]); return; }
+      const ways = (x) => ['mcq', 'tf', 'match', 'explain', 'calc'].filter((k) => can(x, k)).length;
+      const x = least(c, (y) => [cnt[y.g] || 0, HINT.some((h) => h.includes(y.g) && h.some((z) => z !== y.g && cnt[z])) ? 1 : 0, C.soft && C.soft.has(y.g) ? 1 : 0, lvs(y).includes(it.lv) ? 0 : 1, ...uses('i' + divHash(y.g)).slice(1, 3), ways(y)]);
+      const o = { kind: it.kind, form: it.form || '', n: it.n || 0, mk: it.mk, nopts: it.nopts || 0, want: it.want || '', bk: x.g, warn: false, why: '', gok: false }; let num = false;
+      if (kd === 'mcq') {
+        const W = []; (x.q || []).forEach((v) => v[0].forEach((s) => W.push({ id: divHash(s), s, v }))); if (x.T && x.D) x.D.forEach((d) => W.push({ id: divHash(d), d })); const nv = x.num ? numOf(x) : null; if (nv) nv.q.forEach((s, j) => W.push({ id: divHash(x.g + '#n' + j), s, nv }));
+        const w = least(W, (z) => [...uses(z.id), z.d ? 1 : 0, opens[op2(z.s || '')] || 0]); note(w.id); let a; let d;
+        if (w.d) { a = x.T; d = shuffle(bank.ideas.filter((y) => y.T && y.ch === x.ch && y.g !== x.g && !clash(y.g, x.g))).map((y) => y.T); const f = least(TERMQ, (z) => [opens[op2(z)] || 0]); opens[op2(f)] = (opens[op2(f)] || 0) + 1; o.stem = f.replace('{D}', w.d); }
+        else { opens[op2(w.s)] = (opens[op2(w.s)] || 0) + 1; o.stem = nm(w.s); if (w.nv) { a = w.nv.a; d = w.nv.d; num = true; } else { a = R(arr(w.v[1])); d = w.v[2]; } }
+        o.options = shuffle([a, ...shuffle([...new Set(d)].filter((z) => z !== a)).slice(0, (it.nopts || 4) - 1)]); o.ans = o.options.indexOf(a);
+      } else if (kd === 'tf') {
+        if (it.want === 'true') { o.s = say(word(x.t)); o.ans = true; o.fix = ''; } else { const s = word(x.f.map((y) => y[0])); o.fix = x.f.find((y) => y[0] === s)[1]; o.s = say(s); o.ans = false; }
+      } else if (kd === 'match') { o.a = x.T; o.b = say(word(x.D)); } else if (kd === 'term') { o.s = `«${say(word(x.D))}» وصف للمصطلح العلمي ..........`; o.answer = x.T; } else if (kd === 'explain') {
+        const v = R(x.e); o.q = say(word(v[0])); o.answer = v[1].replace(/^لأن /, ''); o.steps = [{ t: o.answer, mk: it.mk }]; o.table = null; o.calc = null;
+      } else {
+        const v = calcOf(x); if (!v) { left.push([pt, i]); return; } num = true;
+        o.q = numQ(x, v); o.answer = String(v.a); o.steps = v.st.map((t) => ({ t, mk: it.mk / v.st.length })); o.table = null; o.calc = null;
+      }
+      o.gok = num;
+      // الهدف من جدول المواصفات: بمستوى الخانة إن كانت الفكرة تقيسه، وإلا فمستوى الفكرة نفسه (فيبقى الجدول المحقق صادقًا)
+      const ci = C.chs.findIndex((z) => z.n === x.ch); const ch = C.chs[ci]; const L = ch.lessons[x.li]; const ob = (num && x.ob.find((z) => z[0] === 'a')) || x.ob.find((z) => LV[z[0]] === it.lv) || x.ob[0];
+      Object.assign(o, { ci, ch: x.ch, chTitle: ch.title, li: x.li, lesson: L.name, page: L.p || 0, ref: L.nt || '', lv: LV[ob[0]], obj: (L[ob[0]] || [])[ob[1]] || L.name });
+      cnt[x.g] = (cnt[x.g] || 0) + 1; note('i' + divHash(x.g)); pt.items[i] = o; done.push(slots.find((s) => s[0] === pt && s[1] === i));
+    });
+    return { left, ids: [...ids], mix };
+  }
+  return { fill };
+})();
+const scBankOf = (p) => (p && SC_BANKS[scKey(p)]) || null;
+const scChsOf = (p) => { const s = scSpecOf(p); const o = p.lsx || {}; return s ? s.chapters.filter((c) => p.chs.includes(c.n)).map((c) => (o[c.n] ? { ...c, lessons: c.lessons.map((L, li) => (o[c.n].includes(li) ? { ...L, k: [], a: [], r: [] } : L)) } : c)) : []; };
+// السجل المشترك: قراءة قبل البناء وتسجيل بعده. بلا اتصال يُبنى الاختبار من سجل الحساب وحده
+async function scBankUse(key, add) {
+  try { const r = await Promise.race([sb.rpc('bank_usage_sync', add ? { p_bank: key, p_add: add } : { p_bank: key }), new Promise((_, no) => setTimeout(() => no(new Error('t')), 3500))]); return (r && !r.error && r.data) || {}; } catch (e) { return {}; }
+}
+// يملأ الخانات من البنك ويعيد ما لم يغطه: [[pt, i], …]
+async function scBankFill(ex, slots, soft) {
+  const p = ex.meta; const bank = scBankOf(p); if (!bank) return slots;
+  const key = scKey(p); const chs = scChsOf(p); const off = (ch, li) => ((p.lsx || {})[ch] || []).includes(li);
+  const mine = new Set(slots.map(([pt, i]) => pt.items[i])); const busy = new Set(scItems(ex).filter((x) => x.bk && !mine.has(x)).map((x) => x.bk));
+  const all = await scBankUse(key); const cur = divCur(); cur.bw = cur.bw || {};
+  const { left, ids } = SCB.fill(slots, { bank, chs, off, busy, soft, own: cur.bw, all });
+  ids.forEach((id) => { cur.bw[id] = (cur.bw[id] || 0) + 1; });
+  if (ids.length) { await scBankUse(key, ids); divSave(); }
+  return left;
+}
+// ----- عزل الصيغ والأعداد والوحدات باتجاه يسار–يمين عند العرض، حتى لا تنقلب الشحنات والأقواس داخل السطر العربي -----
+const SC_LTR = /[A-Za-z0-9₀-₉⁰¹²³⁴-⁹⁺⁻+−°α-ωΔ|\[(→⇌][A-Za-z0-9₀-₉⁰¹²³⁴-⁹⁺⁻+−°α-ωΔ|\[\]()→⇌=/×.,·\- ]*/g;
+// يقسم النص إلى مقاطع: [نص، هل هو يسار–يمين]
+function scLtrSplit(s) {
+  const out = []; let at = 0; s = String(s ?? ''); const cn = (t, c) => t.split(c).length - 1;
+  s.replace(SC_LTR, (m, k) => {
+    let a = 0; let b = m.length;
+    for (; a < b;) { const t = m.slice(a, b); const l = t[0]; const e = t[t.length - 1]; if (/[ .,=([]/.test(e) || (e === ')' && cn(t, ')') > cn(t, '('))) b--; else if (l === ' ' || (l === '(' && cn(t, '(') > cn(t, ')'))) a++; else break; }
+    const t = m.slice(a, b); if (!/[A-Za-z0-9|→]/.test(t)) return m;
+    if (k + a > at) out.push([s.slice(at, k + a), false]); out.push([t, true]); at = k + b; return m;
+  });
+  if (at < s.length) out.push([s.slice(at), false]); return out;
+}
+const scIso = (s) => (typeof s === 'string' ? scLtrSplit(s).map(([t, l]) => (l ? '\u2066' + t + '\u2069' : t)).join('') : s);
+const scIsoOpt = (s) => scIso(s).replace(/\u2066[^\u2069]*[→⇌][^\u2069]*\u2069/g, (m) => m.replace(/ /g, '\u202f')); // معادلة الخيار لا تنكسر على سطرين
+const scIsoOn = (f) => isScF(f) && /^[bcxe]\d$/.test(f.meta.sgrade || '');
+function scIsoExam(f) {
+  if (!scIsoOn(f)) return f;
+  const one = (it) => { if (it.pic && SC_PIC.img[it.pic]) scImg(it); const o = { ...it }; ['stem', 's', 'fix', 'a', 'b', 'q', 'answer', 'obj', 'lesson'].forEach((k) => { if (o[k]) o[k] = scIso(o[k]); }); if (o.options) o.options = o.options.map(scIsoOpt); if (o.steps) o.steps = o.steps.map((x) => ({ ...x, t: scIso(x.t) })); if (o.table) o.table = { cols: o.table.cols.map(scIso), rows: o.table.rows.map((r) => ({ ...r, aspect: scIso(r.aspect), a: scIso(r.a), b: scIso(r.b) })) }; return o; };
+  return { ...f, sc: { ...f.sc, Q: f.sc.Q.map((q) => ({ ...q, parts: q.parts.map((pt) => ({ ...pt, bank: pt.bank && pt.bank.map(scIso), items: pt.items.map(one) })) })) } };
+}
+// بنك حقائق كيمياء 3 (الفصل الأول): الأفكار والصياغات المُراجَعة والقوالب الحسابية. الفحص: node tools/banks/check.js
+SC_BANKS['c3-1'] = scBankMake({
+  a: ((module) => { // بنك حقائق كيمياء 3 — الفصلان 1 و2. كل I(فصل، درس، مستوى، وسم الفكرة، محتوى)
+// T مصطلح، D تعريفاته (للتوصيل)، t عبارات صحيحة، f [عبارة خاطئة، تصويبها]، q [صيغ السؤال، الجواب، المشتتات]، e [صيغ المقالي، الجواب]
+module.exports = (I) => {
+// ===== 1.0 أنواع المخاليط
+I(1,0,'م','homog',{T:'المخلوط المتجانس',D:['مخلوط له تركيب منتظم في جميع أجزائه ويسمى المحلول','مخلوط تتوزع مكوناته بانتظام ولا يمكن التمييز بينها'],
+t:['المحلول مخلوط متجانس تتوزع مكوناته بانتظام في جميع أجزائه.','يكون تركيب المحلول واحدًا في كل جزء منه لأنه مخلوط متجانس.'],
+f:[['المحلول مخلوط غير متجانس يمكن تمييز مكوناته بالعين.','المحلول مخلوط متجانس لا يمكن تمييز مكوناته.'],['يختلف تركيب المحلول من جزء إلى آخر في الوعاء نفسه.','تركيب المحلول منتظم في جميع أجزائه.']],
+q:[[['ما الذي يميز المحلول من المخاليط الأخرى؟','بمَ يُعرف المحلول عند مقارنته بالمعلق والغروي؟','أي صفة تنطبق على المحلول وحده دون المعلق والغروي؟'],'متجانس في جميع أجزائه',['تترسب جسيماته عند تركه','يشتت حزمة الضوء','يمكن فصل مكوناته بالترشيح','جسيماته أكبر من 1000 nm','تظهر فيه حركة براون']]]});
+I(1,0,'م','susp',{T:'المخلوط المعلق',D:['مخلوط تترسب جسيماته إذا تُرك فترة دون تحريك','مخلوط غير متجانس جسيماته أكبر من 1000 nm'],
+t:['تترسب جسيمات المخلوط المعلق إذا تُرك ساكنًا فترة من الزمن.','يمكن فصل جسيمات المعلق عن السائل بالترشيح لكبر حجمها.'],
+f:[['تبقى جسيمات المخلوط المعلق منتشرة ولا تترسب مهما تُرك ساكنًا.','تترسب جسيمات المعلق إذا تُرك ساكنًا.'],['لا يمكن فصل مكونات المعلق بالترشيح لأن جسيماته صغيرة جدًا.','يمكن فصلها بالترشيح لأن جسيماته كبيرة.']],
+q:[[['خُلط الرمل بالماء ثم تُرك الكأس ساكنًا فاستقر الرمل في القاع. ما نوع هذا المخلوط؟','مخلوط ترسبت جسيماته بعد تركه ساكنًا دقائق عدة. كيف يُصنَّف؟','رجّ {N} ماءً وطينًا، ثم لاحظ بعد مدة طبقة في قاع الوعاء. ما نوع المخلوط؟'],'معلق',['محلول','غروي','سبيكة','مركب']]]});
+I(1,0,'م','coll',{T:'المخلوط الغروي',D:['مخلوط يتراوح قطر جسيماته بين 1 nm و1000 nm','مخلوط غير متجانس متوسط الجسيمات لا يترسب عند تركه'],
+t:['يتراوح قطر جسيمات المخلوط الغروي بين 1 nm و1000 nm.','جسيمات الغروي أكبر من جسيمات المحلول وأصغر من جسيمات المعلق.'],
+f:[['جسيمات المخلوط الغروي أكبر من جسيمات المخلوط المعلق.','جسيمات الغروي أصغر من جسيمات المعلق.'],['قطر جسيمات المخلوط الغروي أقل من 1 nm.','قطرها بين 1 nm و1000 nm.']],
+q:[[['مخلوط قطر جسيماته 200 nm تقريبًا. ما نوعه؟','أي أنواع المخاليط يبلغ قطر جسيماته نحو 500 nm؟','قيس قطر جسيمات مخلوط فوُجد 350 nm. كيف يُصنَّف؟'],'غروي',['معلق','محلول','مركب','عنصر']]]});
+I(1,0,'م','tyndall',{T:'ظاهرة تندال',D:['تشتت الضوء عند مروره في مخلوط غروي','ظهور مسار حزمة الضوء عند مرورها بجسيمات غروية'],
+t:['تحدث ظاهرة تندال لأن جسيمات الغروي تشتت الضوء.','يظهر مسار ضوء مصباح السيارة في الضباب بسبب ظاهرة تندال.'],
+f:[['تحدث ظاهرة تندال في المحاليل لأن جسيماتها تشتت الضوء.','لا تحدث في المحاليل لأن جسيماتها أصغر من أن تشتت الضوء.'],['ظاهرة تندال هي ترسب الجسيمات في قاع الوعاء.','ظاهرة تندال هي تشتت الضوء بجسيمات الغروي.']],
+q:[[['لماذا يظهر مسار ضوء المصباح في الضباب؟','ما تفسير رؤية أشعة الضوء بوضوح عند مرورها في الدخان؟','مرّر {N} ضوء ليزر في حليب مخفف فظهر مساره. ما سبب ذلك؟'],'تشتت الضوء بالجسيمات الغروية',['ذوبان الجسيمات في الوسط','ترسب الجسيمات الكبيرة','امتصاص المحلول للضوء كله','تفاعل الضوء مع المذيب']]]});
+I(1,0,'م','brown',{T:'الحركة البراونية',D:['حركة عشوائية لجسيمات الغروي بسبب تصادمها بجسيمات وسط الانتشار','حركة عنيفة غير منتظمة للجسيمات المنتشرة في الغروي'],
+t:['تنتج الحركة البراونية من تصادم جسيمات وسط الانتشار بالجسيمات المنتشرة.','تتحرك الجسيمات المنتشرة في الغروي حركة عشوائية تسمى الحركة البراونية.'],
+f:[['الحركة البراونية حركة منتظمة لجسيمات الغروي في اتجاه واحد.','هي حركة عشوائية في اتجاهات مختلفة.'],['تنتج الحركة البراونية من جذب الأرض لجسيمات المخلوط.','تنتج من تصادم جسيمات وسط الانتشار بالجسيمات المنتشرة.']],
+q:[[['ما مصدر الحركة البراونية في المخلوط الغروي؟','إلى ماذا تُعزى الحركة العشوائية لجسيمات الغروي؟','ما الذي يدفع الجسيمات المنتشرة في الغروي إلى الحركة العشوائية؟'],'تصادم جسيمات وسط الانتشار بها',['جذب الأرض للجسيمات','ذوبان الجسيمات في الوسط','تشتت الضوء عليها','تبخر المذيب']]]});
+I(1,0,'س','collstable',{t:['تساعد الشحنات المتشابهة على جسيمات الغروي المنتشرة في منع ترسبها.','تُسهم الحركة البراونية في منع ترسب جسيمات الغروي.'],
+f:[['لا تترسب جسيمات الغروي لأنها تتجاذب بقوة وتتجمع معًا.','لا تترسب لأنها تتنافر فلا تتجمع.'],['إضافة إلكتروليت إلى الغروي تزيد ثباته وتمنع تجمع جسيماته.','تُفقده الإضافة ثباته فتتجمع جسيماته وتترسب.']],
+q:[[['ما الذي يمنع جسيمات الغروي من التجمع والترسب؟','لماذا يبقى المخلوط الغروي ثابتًا دون ترسب؟','علامَ يعتمد بقاء جسيمات الغروي منتشرة؟'],'تنافر الشحنات المتشابهة والحركة البراونية',['كبر حجم الجسيمات','ذوبانها التام في الوسط','خلو الوسط من الجسيمات','انخفاض الضغط الجوي']]],
+e:[[['علّل: تترسب جسيمات المعلق ولا تترسب جسيمات الغروي.','فسّر بقاء جسيمات الغروي منتشرة بينما تستقر جسيمات المعلق في القاع.','لماذا يحتاج المعلق إلى الرج قبل الاستعمال ولا يحتاج الغروي إليه؟'],'جسيمات المعلق كبيرة فتترسب بفعل الجاذبية، أما جسيمات الغروي فأصغر، وتمنع الحركة البراونية وتنافر شحناتها المتشابهة ترسبها.']]});
+I(1,0,'ت','solv',{T:'المذاب',D:['المادة التي تذوب في المحلول','مكوّن المحلول الذي ينتشر في المذيب'],
+t:['في محلول السكر في الماء يكون السكر هو المذاب.','الماء هو المذيب في محلول ملح الطعام المائي.'],
+f:[['في محلول السكر في الماء يكون الماء هو المذاب.','السكر هو المذاب والماء هو المذيب.'],['المذيب هو المادة الأقل كمية في محلول الملح في الماء.','المذيب هو الماء، وهو الأكثر كمية.']],
+q:[[['أذاب {N} ملعقة ملح في كأس ماء. ما المذاب؟','ما المذاب في محلول ملح الطعام المائي؟','في كأس ماء ذاب فيها ملح الطعام، أي مادة تمثل المذاب؟'],'ملح الطعام',['الماء','المحلول كله','الأكسجين','الكأس']]]});
+I(1,0,'ت','classmix',{t:['يُعد الحليب مثالًا على المخلوط الغروي.','الهواء الجاف النقي مثال على محلول غازي.'],
+f:[['يُعد الحليب مثالًا على المحلول.','الحليب مخلوط غروي.'],['الماء المالح مثال على المخلوط الغروي.','الماء المالح محلول.']],
+q:[[['أي مما يأتي مثال على مخلوط غروي؟','أي المواد الآتية تشتت حزمة ضوء تمر فيها ولا تترسب؟','أي مادة مما يأتي تُصنَّف مخلوطًا غرويًا؟'],['الحليب','الضباب','المايونيز'],['الماء المالح','الهواء النقي','الرمل في الماء','محلول السكر','الماء المقطر']]]});
+// ===== 1.1 تركيز المحلول
+I(1,1,'م','conc',{T:'التركيز',D:['مقياس لكمية المذاب في كمية محددة من المذيب أو المحلول','نسبة تعبر عن مقدار المذاب الموجود في المحلول'],
+t:['يعبر التركيز عن كمية المذاب في كمية محددة من المذيب أو المحلول.','المحلول المركز يحتوي على كمية مذاب أكبر من المحلول المخفف عند تساوي الحجم.'],
+f:[['المحلول المخفف يحتوي على كمية مذاب أكبر من المركز عند تساوي الحجم.','المحلول المركز هو الذي يحتوي على كمية مذاب أكبر.'],['يعبر التركيز عن درجة حرارة المحلول.','يعبر التركيز عن كمية المذاب في المذيب أو المحلول.']],
+q:[[['محلولان لهما الحجم نفسه، وفي الأول مذاب أكثر من الثاني. كيف يوصف الأول مقارنة بالثاني؟','ماذا يسمى المحلول الذي فيه كمية مذاب كبيرة نسبيًا؟','زاد {N} كمية المذاب في محلول مع ثبات حجمه. كيف يصبح المحلول؟'],'أكثر تركيزًا',['أكثر تخفيفًا','غير متجانس','نقيًا','متعادلًا']]]});
+I(1,1,'م','molarity',{T:'المولارية',D:['عدد مولات المذاب الذائبة في لتر من المحلول','تركيز وحدته mol/L ورمزه M'],
+t:['المولارية هي عدد مولات المذاب في لتر واحد من المحلول.','تُحسب المولارية بقسمة عدد مولات المذاب على حجم المحلول باللتر.'],
+f:[['المولارية هي عدد مولات المذاب في كيلوجرام واحد من المذيب.','هذا تعريف المولالية، أما المولارية ففي لتر من المحلول.'],['تُحسب المولارية بقسمة حجم المحلول على عدد مولات المذاب.','تُحسب بقسمة عدد المولات على حجم المحلول باللتر.']],
+q:[[['على ماذا يُقسم عدد مولات المذاب عند حساب المولارية؟','ما الكمية التي تكون في مقام قانون المولارية؟','لحساب المولارية يُقسم عدد مولات المذاب على:'],'حجم المحلول باللتر',['كتلة المذيب بالكيلوجرام','كتلة المحلول بالجرام','عدد مولات المذيب','حجم المذاب بالمللتر']]]});
+I(1,1,'م','molality',{T:'المولالية',D:['عدد مولات المذاب في كيلوجرام واحد من المذيب','تركيز وحدته mol/kg ورمزه m'],
+t:['المولالية هي عدد مولات المذاب في كيلوجرام واحد من المذيب.','تعتمد المولالية على كتلة المذيب لا على حجم المحلول.'],
+f:[['المولالية هي عدد مولات المذاب في لتر من المحلول.','هي عدد مولات المذاب في كيلوجرام من المذيب.'],['تُحسب المولالية باستعمال حجم المحلول باللتر.','تُحسب باستعمال كتلة المذيب بالكيلوجرام.']],
+q:[[['أي وحدة تُستعمل للمولالية؟','بأي وحدة يُعبَّر عن التركيز المولالي؟','ما الوحدة المناسبة لتركيز محسوب بالمولالية؟'],'mol/kg',['mol/L','g/mL','L/mol','kg/L']]]});
+I(1,1,'م','molfrac',{T:'الكسر المولي',D:['نسبة عدد مولات أحد مكونات المحلول إلى العدد الكلي للمولات','قيمة بلا وحدة مجموعها لمكونات المحلول يساوي 1'],
+t:['مجموع الكسور المولية لمكونات المحلول يساوي 1.','الكسر المولي نسبة بين عددي مولات، ولذلك ليس له وحدة.'],
+f:[['مجموع الكسور المولية لمكونات المحلول يساوي 100.','مجموعها يساوي 1.'],['وحدة قياس الكسر المولي هي mol/L.','ليس للكسر المولي وحدة.']],
+q:[[['إذا كان الكسر المولي للمذاب 0.2 في محلول من مكونين، فما الكسر المولي للمذيب؟','محلول من مادتين، الكسر المولي لإحداهما 0.2. ما الكسر المولي للأخرى؟'],'0.8',['0.2','1.2','5','0.4']],[['محلول من مكونين الكسر المولي لأحدهما 0.35. ما الكسر المولي للآخر؟','الكسر المولي للماء في محلول ثنائي المكونات 0.35. فما الكسر المولي للمكوّن الثاني؟'],'0.65',['0.35','1.35','0.7','65']]]});
+I(1,1,'م','pctmass',{T:'النسبة المئوية بالكتلة',D:['نسبة كتلة المذاب إلى كتلة المحلول مضروبة في 100','تركيز يُحسب من كتلتي المذاب والمحلول'],
+t:['كتلة المحلول تساوي مجموع كتلتي المذاب والمذيب.','تُحسب النسبة المئوية بالكتلة بقسمة كتلة المذاب على كتلة المحلول وضرب الناتج في 100.'],
+f:[['تُحسب النسبة المئوية بالكتلة بقسمة كتلة المذاب على كتلة المذيب.','تُقسم كتلة المذاب على كتلة المحلول كله.'],['كتلة المحلول تساوي كتلة المذيب فقط.','تساوي مجموع كتلتي المذاب والمذيب.']],
+num:'pct'});
+I(1,1,'ت','nMol',{num:'molarity'});
+I(1,1,'ت','dilution',{T:'التخفيف',D:['عملية إنقاص تركيز المحلول بإضافة مذيب إليه','عملية تُحسب بالعلاقة M₁V₁ = M₂V₂'],
+t:['عند تخفيف محلول يبقى عدد مولات المذاب ثابتًا.','تؤدي إضافة الماء إلى محلول مائي إلى نقصان مولاريته.'],
+f:[['عند تخفيف محلول يقل عدد مولات المذاب فيه.','يبقى عدد مولات المذاب ثابتًا ويزداد الحجم.'],['تؤدي إضافة الماء إلى محلول مائي إلى زيادة مولاريته.','تقل المولارية لأن الحجم يزداد.']],
+q:[[['ما الكمية التي تبقى ثابتة عند تخفيف محلول بالماء؟','أضاف {N} ماءً إلى محلول ملحي. أي كمية لم تتغير؟','عند إضافة مذيب إلى محلول، أي مما يأتي لا يتغير؟'],'عدد مولات المذاب',['حجم المحلول','مولارية المحلول','كتلة المذيب','كتلة المحلول']]],num:'dilution'});
+I(1,1,'س','MvsTemp',{t:['تتأثر المولارية بدرجة الحرارة لأن حجم المحلول يتغير بتغيرها.','لا تتغير المولالية بتغير درجة الحرارة لأنها تعتمد على الكتلة.'],
+f:[['لا تتأثر المولارية بتغير درجة الحرارة.','تتأثر لأن حجم المحلول يتغير بتغير الحرارة.'],['تتغير المولالية بتغير درجة الحرارة لأنها تعتمد على الحجم.','لا تتغير لأنها تعتمد على الكتلة.']],
+q:[[['لماذا تتغير مولارية المحلول عند تسخينه؟','سُخّن محلول في وعاء مغلق فتغيرت مولاريته قليلًا. ما السبب؟','ما سبب تأثر المولارية بدرجة الحرارة؟'],'تغير حجم المحلول',['تغير كتلة المذاب','تغير عدد مولات المذاب','تغير كتلة المذيب','تغير نوع المذاب']]],
+e:[[['علّل: تتغير المولارية بتغير درجة الحرارة ولا تتغير المولالية.','فسّر تفضيل المولالية على المولارية عند تغير درجة حرارة المحلول.','لماذا تُعد المولالية أنسب من المولارية في تجربة تتغير فيها درجة الحرارة؟'],'لأن المولارية تعتمد على حجم المحلول الذي يتغير بتغير درجة الحرارة، أما المولالية فتعتمد على كتلة المذيب التي لا تتأثر بها.']]});
+// ===== 1.2 العوامل المؤثرة في الذوبان
+I(1,2,'م','saturated',{T:'المحلول المشبع',D:['محلول يحتوي على أكبر كمية مذاب عند درجة حرارة وضغط محددين','محلول لا يذيب كمية إضافية من المذاب في ظروفه نفسها'],
+t:['يحتوي المحلول المشبع على أكبر كمية من المذاب عند درجة حرارة وضغط محددين.','في المحلول المشبع يتساوى معدل الذوبان ومعدل التبلور.'],
+f:[['يستطيع المحلول المشبع إذابة كمية إضافية من المذاب عند الظروف نفسها.','المحلول غير المشبع هو الذي يذيب كمية إضافية.'],['في المحلول المشبع يكون معدل الذوبان أكبر من معدل التبلور.','يتساوى المعدلان في المحلول المشبع.']],
+q:[[['أضاف {N} ملحًا إلى محلول فبقي في القاع مع التحريك وثبات درجة الحرارة. بمَ يوصف المحلول؟','محلول لا يذيب مزيدًا من المذاب عند الظروف نفسها. ما نوعه؟','ما نوع المحلول الذي بلغ أقصى كمية مذاب عند درجة حرارته؟'],'مشبع',['غير مشبع','مخفف','معلق','غروي']]]});
+I(1,2,'م','unsat',{T:'المحلول غير المشبع',D:['محلول يمكنه إذابة كمية إضافية من المذاب عند الظروف نفسها','محلول كمية المذاب فيه أقل من المحلول المشبع عند الظروف نفسها'],
+t:['المحلول غير المشبع يذيب كمية إضافية من المذاب عند الظروف نفسها.','كمية المذاب في المحلول غير المشبع أقل مما يلزم لإشباعه.'],
+f:[['المحلول غير المشبع لا يذيب أي كمية إضافية من المذاب.','يمكنه إذابة كمية إضافية عند الظروف نفسها.'],['تتكون في المحلول غير المشبع بلورات عند إضافة بلورة صغيرة من المذاب.','تذوب البلورة فيه، والتبلور يحدث في فوق المشبع.']],
+q:[[['أُضيفت كمية قليلة من السكر إلى محلول سكري فذابت كلها. بمَ يوصف المحلول قبل الإضافة؟','محلول يمكنه إذابة مزيد من المذاب عند درجة الحرارة نفسها. ما نوعه؟'],'غير مشبع',['مشبع','فوق مشبع','معلق','غروي']]]});
+I(1,2,'م','supersat',{T:'المحلول فوق المشبع',D:['محلول يحتوي على مذاب أكثر من المشبع عند درجة الحرارة نفسها','محلول غير مستقر يتبلور مذابه بإضافة بلورة صغيرة'],
+t:['يحتوي المحلول فوق المشبع على مذاب أكثر من المشبع عند درجة الحرارة نفسها.','يؤدي وضع بلورة صغيرة في محلول فوق مشبع إلى تبلور المذاب الزائد.'],
+f:[['المحلول فوق المشبع محلول مستقر لا يتأثر بإضافة بلورة إليه.','هو غير مستقر، ويتبلور المذاب الزائد عند إضافة بلورة.'],['يحتوي المحلول فوق المشبع على مذاب أقل من المشبع عند درجة الحرارة نفسها.','يحتوي على مذاب أكثر من المشبع.']],
+q:[[['وضع {N} بلورة صغيرة في محلول صافٍ فتكوّنت بلورات كثيرة فجأة. ما نوع المحلول؟','ما نوع المحلول الذي يتبلور مذابه عند إضافة بلورة واحدة إليه؟','يُستعمل نوع من المحاليل في الكمادات الساخنة لأنه غير مستقر ويتبلور سريعًا. ما هو؟'],'فوق مشبع',['غير مشبع','مشبع','مخفف','غروي']]]});
+I(1,2,'م','solub',{T:'الذائبية',D:['أقصى كمية من المذاب تذوب في كمية محددة من المذيب عند درجة حرارة وضغط محددين','مقدار ما يذوب من مادة لتكوين محلول مشبع في ظروف محددة'],
+t:['الذائبية هي أقصى كمية من المذاب تذوب في كمية محددة من المذيب عند ظروف محددة.','تختلف ذائبية المادة الواحدة باختلاف درجة الحرارة.'],
+f:[['الذائبية هي سرعة ذوبان المذاب في المذيب.','هي أقصى كمية تذوب، لا سرعة الذوبان.'],['ذائبية المادة ثابتة مهما تغيرت درجة الحرارة.','تختلف الذائبية باختلاف درجة الحرارة.']],num:'curve'});
+I(1,2,'م','henry',{T:'قانون هنري',D:['تتناسب ذائبية الغاز في سائل طرديًا مع ضغطه فوق السائل','علاقة بين ذائبية الغاز وضغطه عند ثبات درجة الحرارة'],
+t:['تزداد ذائبية الغاز في السائل بزيادة ضغطه فوق السائل.','تتناسب ذائبية الغاز طرديًا مع ضغطه عند ثبات درجة الحرارة.'],
+f:[['تقل ذائبية الغاز في السائل بزيادة ضغطه فوق السائل.','تزداد الذائبية بزيادة الضغط.'],['ينطبق قانون هنري على ذوبان المواد الصلبة في السوائل.','ينطبق على ذوبان الغازات في السوائل.']],
+q:[[['لماذا تتصاعد فقاعات الغاز عند فتح علبة مشروب غازي؟','فتح {N} زجاجة مشروب غازي فخرجت الفقاعات. ما التفسير؟','ما سبب خروج ثاني أكسيد الكربون من المشروب الغازي عند فتحه؟'],'انخفاض ضغط الغاز فوق السائل فتقل ذائبيته',['ارتفاع ضغط الغاز فوق السائل فتزداد ذائبيته','تحول السكر إلى غاز','تبخر الماء من المشروب','زيادة تركيز السكر']]],num:'henry'});
+I(1,2,'س','gasT',{t:['تقل ذائبية الغازات في الماء بارتفاع درجة حرارته.','يحتوي الماء البارد على أكسجين ذائب أكثر من الماء الدافئ عند الضغط نفسه.'],
+f:[['تزداد ذائبية الأكسجين في الماء بارتفاع درجة الحرارة.','تقل ذائبية الغازات بارتفاع درجة الحرارة.'],['الماء الدافئ يذيب من الأكسجين أكثر من الماء البارد عند الضغط نفسه.','الماء البارد يذيب كمية أكبر.']],
+q:[[['ماذا يحدث لكمية الأكسجين الذائب في بحيرة عند ارتفاع حرارة مائها صيفًا؟','ارتفعت حرارة ماء حوض أسماك. ما أثر ذلك في الأكسجين الذائب فيه؟','ما أثر تسخين الماء في ذائبية الغازات فيه؟'],'تقل',['تزداد','تبقى ثابتة','تتضاعف']]],
+e:[[['علّل: قد تختنق الأسماك إذا ارتفعت حرارة ماء البحيرة كثيرًا.','فسّر نقص الأكسجين الذائب في الماء الدافئ مقارنة بالبارد.','لماذا يفقد المشروب الغازي الدافئ غازه أسرع من البارد؟'],'لأن ارتفاع درجة الحرارة يزيد الطاقة الحركية لجسيمات الغاز فتفلت من المحلول بسهولة، فتقل ذائبية الغاز في الماء.']]});
+I(1,2,'س','solidT',{t:['تزداد ذائبية معظم المواد الصلبة في الماء بارتفاع درجة الحرارة.','يذيب الماء الساخن من السكر كمية أكبر مما يذيبه الماء البارد.'],
+f:[['تقل ذائبية معظم المواد الصلبة في الماء بارتفاع درجة الحرارة.','تزداد ذائبية معظمها بارتفاع الحرارة.'],['كمية السكر التي تذوب في الماء لا تتأثر بدرجة الحرارة.','تزداد ذائبية السكر بارتفاع الحرارة.']],
+q:[[['بُرّد محلول مشبع ساخن من نترات البوتاسيوم. ما الذي يُتوقع حدوثه؟','ماذا يحدث غالبًا عند تبريد محلول مشبع لمادة تزداد ذائبيتها بالحرارة؟'],'يتبلور جزء من المذاب',['تذوب كمية إضافية من المذاب','يتبخر المذاب','يصبح المحلول غير مشبع','يتحول المذاب إلى غاز']]]});
+I(1,2,'م','rate',{t:['يزيد طحن المذاب سرعة ذوبانه لأنه يزيد مساحة سطحه.','يزيد التحريك سرعة الذوبان لأنه يبعد الجسيمات الذائبة عن سطح المذاب.'],
+f:[['يذوب مكعب السكر أسرع من السكر المطحون عند تساوي الكتلة.','يذوب المطحون أسرع لأن مساحة سطحه أكبر.'],['يقلل التحريك سرعة ذوبان السكر في الماء.','يزيد التحريك سرعة الذوبان.']],
+q:[[['لماذا يذوب السكر المطحون أسرع من مكعب السكر؟','كيف يؤثر طحن المذاب في سرعة ذوبانه؟','طحن {N} قطعة ملح قبل إذابتها فذابت أسرع. ما السبب؟'],'زيادة مساحة السطح المعرض للمذيب',['زيادة كتلة المذاب','تغير نوع المذاب','نقصان درجة حرارة المذيب','نقصان عدد التصادمات']],[['أي إجراء مما يأتي يبطئ ذوبان السكر في الماء؟','أراد {N} أن يذوب السكر ببطء. أي إجراء يختار؟'],'تبريد الماء',['تسخين الماء','تحريك الماء','طحن السكر','تجزئة مكعب السكر']]]});
+I(1,2,'م','like',{t:['تذوب المركبات القطبية عادة في المذيبات القطبية.','لا يذوب الزيت في الماء لأن الزيت غير قطبي والماء قطبي.'],
+f:[['يذوب الزيت في الماء لأن كليهما قطبي.','الزيت غير قطبي فلا يذوب في الماء القطبي.'],['تذوب المركبات القطبية في المذيبات غير القطبية بسهولة.','تذوب عادة في المذيبات القطبية.']],
+q:[[['لماذا لا يمتزج الزيت بالماء؟','رجّ {N} زيتًا وماءً فانفصلا طبقتين. ما تفسير ذلك؟','ما الذي يمنع ذوبان الزيت في الماء؟'],'الزيت غير قطبي والماء قطبي',['كلاهما قطبي','الزيت قطبي والماء غير قطبي','كلاهما أيوني','كتلة الزيت أكبر من كتلة الماء']]]});
+I(1,2,'م','solvation',{T:'الذوبان',D:['إحاطة جسيمات المذيب بجسيمات المذاب لتكوين محلول','عملية تنتشر فيها جسيمات المذاب بين جسيمات المذيب'],
+t:['عند ذوبان ملح الطعام تحيط جزيئات الماء بأيونات الصوديوم والكلوريد.','تسمى الطاقة الممتصة أو المنطلقة عند تكوّن المحلول حرارة الذوبان.'],
+f:[['عند ذوبان ملح الطعام في الماء تبقى أيوناته مرتبطة في البلورة.','تنفصل الأيونات وتحيط بها جزيئات الماء.'],['يذوب ملح الطعام في الماء لأن جزيئات الماء غير قطبية.','جزيئات الماء قطبية فتجذب أيونات الملح.']],
+q:[[['ماذا يحدث لأيونات ملح الطعام عند ذوبانه في الماء؟','كيف يفصل الماء أيونات بلورة NaCl؟'],'تحيط بها جزيئات الماء وتبعدها عن البلورة',['تتحول إلى ذرات متعادلة','تتحد مع الأكسجين','تترسب في القاع','تفقد شحناتها']]]});
+// ===== 1.3 الخواص الجامعة
+I(1,3,'م','collig',{T:'الخواص الجامعة',D:['خواص فيزيائية تعتمد على عدد جسيمات المذاب لا على طبيعتها','خواص للمحاليل منها ارتفاع درجة الغليان وانخفاض درجة التجمد'],
+t:['تعتمد الخواص الجامعة على عدد جسيمات المذاب لا على نوعها.','الارتفاع في درجة الغليان من الخواص الجامعة للمحاليل.'],
+f:[['تعتمد الخواص الجامعة على نوع المذاب لا على عدد جسيماته.','تعتمد على عدد الجسيمات لا على نوعها.'],['لون المحلول من الخواص الجامعة.','اللون ليس خاصية جامعة لأنه يعتمد على نوع المذاب.']],
+q:[[['أي مما يأتي ليس من الخواص الجامعة للمحاليل؟','أي خاصية مما يأتي لا تُعد من الخواص الجامعة؟'],['لون المحلول','رائحة المحلول'],['انخفاض درجة التجمد','ارتفاع درجة الغليان','الضغط الأسموزي','انخفاض الضغط البخاري']]]});
+I(1,3,'م','vapor',{T:'الانخفاض في الضغط البخاري',D:['خاصية جامعة تنتج من قلة جسيمات المذيب على سطح المحلول','أثر إضافة مذاب غير متطاير في تبخر المذيب'],
+t:['تقلل إضافة مذاب غير متطاير الضغط البخاري للمذيب.','الضغط البخاري للماء المالح أقل منه للماء النقي عند درجة الحرارة نفسها.'],
+f:[['تزيد إضافة مذاب غير متطاير الضغط البخاري للمذيب.','تقلل الإضافة الضغط البخاري.'],['الضغط البخاري للماء المالح أكبر منه للماء النقي عند درجة الحرارة نفسها.','الضغط البخاري للماء المالح أقل.']],
+q:[[['ما أثر إذابة مادة غير متطايرة في الضغط البخاري للماء؟','أُذيب السكر في الماء. ماذا يحدث للضغط البخاري للماء؟'],'ينخفض',['يرتفع','يبقى ثابتًا','يتضاعف']]]});
+I(1,3,'م','boil',{T:'الارتفاع في درجة الغليان',D:['الفرق بين درجة غليان المحلول ودرجة غليان المذيب النقي','خاصية جامعة تُحسب من العلاقة ΔTb = i·Kb·m'],
+t:['درجة غليان الماء المالح أعلى من درجة غليان الماء النقي عند الضغط نفسه.','ترفع إضافة مذاب غير متطاير درجة غليان المذيب.'],
+f:[['يغلي الماء المالح عند درجة أقل من الماء النقي عند الضغط نفسه.','يغلي عند درجة أعلى.'],['لا تتأثر درجة غليان الماء بإذابة ملح فيه.','ترتفع درجة الغليان بإذابة الملح.']],num:'tb'});
+I(1,3,'م','freeze',{T:'الانخفاض في درجة التجمد',D:['الفرق بين درجة تجمد المذيب النقي ودرجة تجمد المحلول','خاصية جامعة يُستفاد منها في إذابة الجليد عن الطرق'],
+t:['يتجمد الماء المالح عند درجة أقل من 0 °C.','تُضاف مادة مانعة للتجمد إلى ماء مبرد السيارة لخفض درجة تجمده.'],
+f:[['يتجمد الماء المالح عند درجة أعلى من الماء النقي.','يتجمد عند درجة أقل من الماء النقي.'],['يُرش الملح على الطرق الجليدية لأنه يرفع درجة تجمد الماء.','يُرش لأنه يخفض درجة تجمد الماء.']],
+q:[[['لماذا يُرش الملح على الطرق المغطاة بالجليد؟','ما فائدة رش الملح على الجليد في الشوارع؟','كيف يساعد الملح على إذابة الجليد المتكوّن على الطرق؟'],'يخفض درجة تجمد الماء',['يرفع درجة تجمد الماء','يزيد الضغط البخاري للماء','يزيد كتلة الجليد','يمنع ذوبان الجليد']]],num:'tf',
+e:[[['علّل: يُرش الملح على الطرق الجليدية شتاءً.','فسّر استعمال الملح في إذابة الجليد عن الطرق.','كيف تفسر ذوبان الجليد عند رش الملح عليه مع بقاء الجو باردًا؟'],'لأن ذوبان الملح يزيد عدد جسيمات المذاب، فتنخفض درجة تجمد الماء عن 0 °C ويذوب الجليد.']]});
+I(1,3,'م','osmo',{T:'الضغط الأسموزي',D:['الضغط الناتج من انتقال الماء عبر غشاء شبه منفذ إلى المحلول الأكثر تركيزًا','خاصية جامعة ترتبط بانتقال المذيب عبر غشاء شبه منفذ'],
+t:['في الخاصية الأسموزية ينتقل المذيب من المحلول الأقل تركيزًا إلى الأكثر تركيزًا.','يزداد الضغط الأسموزي بزيادة عدد جسيمات المذاب في المحلول.'],
+f:[['في الخاصية الأسموزية ينتقل الماء من المحلول الأكثر تركيزًا إلى الأقل تركيزًا.','ينتقل من الأقل تركيزًا إلى الأكثر تركيزًا.'],['يقل الضغط الأسموزي بزيادة عدد جسيمات المذاب في المحلول.','يزداد بزيادة عدد الجسيمات.']],
+q:[[['وُضع محلولا سكر مختلفا التركيز على جانبي غشاء شبه منفذ. إلى أين ينتقل الماء؟','في أي اتجاه ينتقل الماء عبر الغشاء شبه المنفذ في الخاصية الأسموزية؟'],'إلى المحلول الأكثر تركيزًا',['إلى المحلول الأقل تركيزًا','لا ينتقل الماء بينهما','إلى خارج الوعاء']]]});
+I(1,3,'س','electro',{T:'المعامل i',D:['عدد الجسيمات الناتجة من تفكك وحدة صيغة من المذاب','قيمته 2 لمحلول NaCl و1 لمحلول السكر'],
+t:['أثر 1 m من NaCl في درجة التجمد أكبر من أثر 1 m من السكر.','يعطي مول من CaCl₂ عند ذوبانه في الماء ثلاثة مولات من الأيونات.'],
+f:[['أثر 1 m من السكر في درجة التجمد أكبر من أثر 1 m من NaCl.','أثر NaCl أكبر لأنه يتفكك إلى أيونين.'],['يتفكك السكر في الماء إلى أيونات فيزيد عدد الجسيمات.','السكر لا يتأين، ويذوب جزيئات.']],
+q:[[['أي المحاليل الآتية له أقل درجة تجمد إذا كان تركيزها كلها 1 m؟','محاليل مائية تركيز كل منها 1 m. أيها يتجمد عند أقل درجة؟','تساوت المولالية في المحاليل الآتية. أيها أكبر انخفاضًا في درجة التجمد؟'],'CaCl₂',['NaCl','KCl','السكر','الجلوكوز']]],
+e:[[['علّل: يخفض ملح الطعام درجة تجمد الماء أكثر من السكر عند تساوي المولالية.','فسّر اختلاف أثر NaCl والسكر في درجة الغليان مع تساوي تركيزيهما.','قارن أثر مول من NaCl بأثر مول من السكر في درجة تجمد الماء، مع التعليل.'],'لأن NaCl يتفكك إلى أيونين فيعطي ضعف عدد الجسيمات تقريبًا، أما السكر فلا يتفكك، والخواص الجامعة تزداد بزيادة عدد الجسيمات.']]});
+// ===== 2.0 مقدمة في الأحماض والقواعد
+I(2,0,'م','arrh',{T:'حمض أرهينيوس',D:['مادة تحتوي على الهيدروجين وتنتج أيونات H⁺ في الماء','مادة تتأين في الماء فتزيد أيونات الهيدروجين فيه'],
+t:['حمض أرهينيوس يتأين في الماء وينتج أيونات الهيدروجين.','تنتج قاعدة أرهينيوس أيونات الهيدروكسيد في المحلول المائي.'],
+f:[['قاعدة أرهينيوس تنتج أيونات H⁺ في الماء.','تنتج القاعدة أيونات OH⁻.'],['حمض أرهينيوس ينتج أيونات الهيدروكسيد في الماء.','ينتج الحمض أيونات الهيدروجين.']],
+q:[[['ما الأيون الذي تنتجه قاعدة أرهينيوس في الماء؟','وفق نموذج أرهينيوس، أي أيون يزداد في الماء عند إذابة NaOH؟','أي أيون يميز القواعد في نموذج أرهينيوس؟'],'OH⁻',['H⁺','Na⁺','Cl⁻','H₃O⁺']]]});
+I(2,0,'م','bl',{T:'حمض برونستد–لوري',D:['مادة مانحة لأيون الهيدروجين','مادة تمنح بروتونًا في التفاعل'],
+t:['حمض برونستد–لوري مانح لأيون الهيدروجين.','قاعدة برونستد–لوري مستقبلة لأيون الهيدروجين.'],
+f:[['قاعدة برونستد–لوري مانحة لأيون الهيدروجين.','القاعدة مستقبلة لأيون الهيدروجين.'],['حمض برونستد–لوري مستقبل لأيون الهيدروجين.','الحمض مانح لأيون الهيدروجين.']],
+q:[[['وفق نموذج برونستد–لوري، ماذا يفعل الحمض في التفاعل؟','بمَ يُعرف الحمض في نموذج برونستد–لوري؟'],'يمنح أيون هيدروجين',['يستقبل أيون هيدروجين','يستقبل زوج إلكترونات','يمنح أيون هيدروكسيد','يمنح زوج إلكترونات']]]});
+I(2,0,'م','lewis',{T:'حمض لويس',D:['مادة مستقبلة لزوج من الإلكترونات','مادة تكتسب زوج إلكترونات لتكوين رابطة تساهمية'],
+t:['حمض لويس يستقبل زوجًا من الإلكترونات.','قاعدة لويس تمنح زوجًا من الإلكترونات.'],
+f:[['حمض لويس يمنح زوجًا من الإلكترونات.','حمض لويس يستقبل زوج الإلكترونات.'],['يعتمد نموذج لويس على انتقال أيون الهيدروجين بين المواد.','يعتمد على منح زوج إلكترونات واستقباله.']],
+q:[[['يتفاعل BF₃ مع NH₃ فيستقبل BF₃ زوج إلكترونات. بمَ يُصنَّف BF₃؟','استقبل BF₃ زوج إلكترونات من الأمونيا. ما تصنيفه وفق نموذج لويس؟'],'حمض لويس',['قاعدة لويس','قاعدة أرهينيوس','ملح','كاشف']]]});
+I(2,0,'م','conj',{T:'الزوج المترافق',D:['مادتان ترتبطان معًا بمنح أيون هيدروجين واحد واستقباله','حمض وقاعدة يختلفان في أيون هيدروجين واحد'],
+t:['يختلف الحمض عن قاعدته المرافقة في أيون هيدروجين واحد.','القاعدة المرافقة للحمض HCl هي أيون Cl⁻.'],
+f:[['يختلف الحمض عن قاعدته المرافقة في أيوني هيدروجين.','يختلفان في أيون هيدروجين واحد.'],['القاعدة المرافقة للحمض HCl هي H₃O⁺.','القاعدة المرافقة هي Cl⁻.']]});
+I(2,0,'ت','conjbase',{q:[[['ما القاعدة المرافقة للحمض HF؟','فقد HF أيون هيدروجين. ما القاعدة المرافقة الناتجة؟'],'F⁻',['H₃O⁺','H₂F⁺','OH⁻','HF⁻']],[['ما القاعدة المرافقة للحمض HNO₃؟','يمنح HNO₃ بروتونًا للماء. ما قاعدته المرافقة؟'],'NO₃⁻',['NO₂⁻','H₃O⁺','OH⁻','H₂NO₃⁺']],[['ما الحمض المرافق للقاعدة NH₃؟','استقبلت الأمونيا NH₃ أيون هيدروجين. ما الحمض المرافق الناتج؟'],'NH₄⁺',['NH₂⁻','OH⁻','N₂','H₂O']],[['ما القاعدة المرافقة للأيون HCO₃⁻؟','إذا منح HCO₃⁻ بروتونًا، فما قاعدته المرافقة؟'],'CO₃²⁻',['H₂CO₃','CO₂','OH⁻','HCO₃']]],
+t:['الحمض المرافق للقاعدة NH₃ هو NH₄⁺.','عندما يمنح HF أيون هيدروجين تتكون القاعدة المرافقة F⁻.'],
+f:[['الحمض المرافق للقاعدة NH₃ هو NH₂⁻.','الحمض المرافق هو NH₄⁺.'],['القاعدة المرافقة للحمض HF هي H₃O⁺.','القاعدة المرافقة هي F⁻.']]});
+I(2,0,'س','ampho',{T:'المادة المترددة',D:['مادة تسلك سلوك حمض أو قاعدة حسب ما تتفاعل معه','مادة مثل الماء تمنح البروتون أو تستقبله'],
+t:['الماء مادة مترددة تسلك سلوك الحمض أو القاعدة.','يسلك الماء سلوك القاعدة عند تفاعله مع HCl.'],
+f:[['الماء مادة تسلك سلوك الحمض فقط.','الماء متردد يسلك سلوك الحمض أو القاعدة.'],['يسلك الماء سلوك الحمض عند تفاعله مع HCl.','يسلك سلوك القاعدة لأنه يستقبل البروتون.']],
+q:[[['ما دور الماء في التفاعل: NH₃ + H₂O ⇌ NH₄⁺ + OH⁻ ؟','في تفاعل الأمونيا مع الماء لتكوين NH₄⁺ وOH⁻، كيف يسلك الماء؟'],'حمض لأنه يمنح بروتونًا',['قاعدة لأنه يستقبل بروتونًا','عامل محفز لا يتغير','ملح لأنه يتأين كليًا']]],
+e:[[['علّل: يُعد الماء مادة مترددة.','فسّر سلوك الماء حمضًا مع NH₃ وقاعدة مع HCl.','كيف يكون الماء حمضًا في تفاعل وقاعدة في تفاعل آخر؟'],'لأن الماء يمنح أيون الهيدروجين للقواعد مثل NH₃ فيكون حمضًا، ويستقبله من الأحماض مثل HCl فيكون قاعدة.']]});
+I(2,0,'م','abprop',{t:['تحوّل المحاليل الحمضية ورقة تباع الشمس الزرقاء إلى حمراء.','ملمس المحاليل القاعدية زلق وطعمها مر.'],
+f:[['تحوّل المحاليل القاعدية ورقة تباع الشمس الزرقاء إلى حمراء.','المحاليل الحمضية هي التي تحولها إلى حمراء.'],['طعم المحاليل الحمضية مر وملمسها زلق.','طعمها لاذع، والقاعدية هي المرة الزلقة.']],
+q:[[['غمس {N} ورقة تباع شمس زرقاء في محلول فصارت حمراء. ما نوع المحلول؟','محلول يحوّل ورقة تباع الشمس الزرقاء إلى حمراء. كيف يُصنَّف؟'],'حمضي',['قاعدي','متعادل','منظم قاعدي']]]});
+I(2,0,'م','protic',{T:'الحمض متعدد البروتونات',D:['حمض يمنح أكثر من أيون هيدروجين','حمض مثل H₂SO₄ وH₃PO₄'],
+t:['حمض الكبريتيك H₂SO₄ من الأحماض متعددة البروتونات.','يحتوي حمض الفوسفوريك H₃PO₄ على ثلاثة هيدروجينات قابلة للتأين.'],
+f:[['حمض الهيدروكلوريك HCl من الأحماض متعددة البروتونات.','هو حمض أحادي البروتون.'],['حمض الكبريتيك H₂SO₄ حمض أحادي البروتون.','هو حمض ثنائي البروتون.']],
+q:[[['أي الأحماض الآتية ثنائي البروتون؟','أي حمض مما يأتي أقصى ما يمنحه الجزيء منه أيونا هيدروجين؟'],['H₂SO₄','H₂CO₃'],['HCl','HNO₃','H₃PO₄','HF']]]});
+// ===== 2.1 قوة الأحماض والقواعد
+I(2,1,'م','strong',{T:'الحمض القوي',D:['حمض يتأين كليًا في المحلول المائي','حمض محلوله موصل جيد للكهرباء لتأينه التام'],
+t:['يتأين الحمض القوي كليًا في المحاليل المائية المخففة.','حمض الهيدروكلوريك من الأحماض القوية.'],
+f:[['يتأين الحمض القوي جزئيًا في الماء.','يتأين الحمض القوي كليًا.'],['حمض الهيدروفلوريك HF من الأحماض القوية.','HF حمض ضعيف.']],
+q:[[['أي الأحماض الآتية قوي؟','أي حمض مما يأتي يتأين كليًا في الماء؟','أي الأحماض الآتية يُكتب تأينه بسهم واحد لأنه تام؟'],['HCl','HNO₃','HBr'],['HF','CH₃COOH','H₂CO₃','H₂S']]]});
+I(2,1,'م','weak',{T:'الحمض الضعيف',D:['حمض يتأين جزئيًا في المحلول المائي','حمض توجد جزيئاته وأيوناته معًا في حالة اتزان'],
+t:['يتأين حمض الإيثانويك CH₃COOH جزئيًا في الماء.','يحتوي محلول الحمض الضعيف على جزيئات غير متأينة أكثر من الأيونات.'],
+f:[['يتأين حمض الإيثانويك CH₃COOH كليًا في الماء.','يتأين جزئيًا لأنه حمض ضعيف.'],['لا تبقى جزيئات غير متأينة في محلول الحمض الضعيف.','معظم جزيئاته تبقى غير متأينة.']],
+q:[[['محلولا HCl وCH₃COOH لهما التركيز نفسه. لماذا يوصل الثاني الكهرباء بدرجة أقل؟','لماذا يكون توصيل محلول الخل للكهرباء ضعيفًا؟'],'لأنه يتأين جزئيًا',['لأنه يتأين كليًا','لأنه لا يذوب في الماء','لأنه قاعدة','لأنه ملح']]]});
+I(2,1,'م','strongbase',{T:'القاعدة القوية',D:['قاعدة تتفكك كليًا منتجة أيونات OH⁻','قاعدة مثل NaOH وKOH'],
+t:['تتفكك القاعدة القوية NaOH كليًا في الماء.','الأمونيا NH₃ قاعدة ضعيفة لأنها تتأين جزئيًا في الماء.'],
+f:[['الأمونيا NH₃ قاعدة قوية تتأين كليًا.','الأمونيا قاعدة ضعيفة تتأين جزئيًا.'],['هيدروكسيد البوتاسيوم KOH قاعدة ضعيفة.','KOH قاعدة قوية.']],
+q:[[['أي القواعد الآتية ضعيفة؟','أي مادة مما يأتي قاعدة تتأين جزئيًا في الماء؟'],['NH₃','CH₃NH₂'],['NaOH','KOH','Ca(OH)₂','Ba(OH)₂']]]});
+I(2,1,'م','ka',{T:'ثابت تأين الحمض Ka',D:['قيمة ثابت الاتزان لتأين الحمض الضعيف','ثابت تدل زيادة قيمته على زيادة قوة الحمض'],
+t:['كلما زادت قيمة Ka زادت قوة الحمض.','الحمض الذي قيمة Ka له أصغر يكون أضعف.'],
+f:[['كلما زادت قيمة Ka قلّت قوة الحمض.','تزداد قوة الحمض بزيادة Ka.'],['ثابت تأين القاعدة الضعيفة يُرمز له بالرمز Ka.','يُرمز له بالرمز Kb.']]});
+I(2,1,'ت','kaexp',{q:[[['ما تعبير ثابت التأين للحمض HA؟','أي تعبير يمثل Ka للتفاعل HA + H₂O ⇌ H₃O⁺ + A⁻ ؟'],'[H₃O⁺][A⁻]/[HA]',['[HA]/[H₃O⁺][A⁻]','[H₃O⁺]/[HA][A⁻]','[H₃O⁺][HA]/[A⁻]','[HA][A⁻]/[H₃O⁺]']]],
+t:['يوضع تركيز الحمض غير المتأين في مقام تعبير Ka.','لا يُكتب تركيز الماء السائل في تعبير Ka.'],
+f:[['يوضع تركيز الحمض غير المتأين في بسط تعبير Ka.','يوضع في المقام.'],['يُكتب تركيز الماء السائل في مقام تعبير Ka.','لا يُكتب لأن تركيزه ثابت تقريبًا.']]});
+I(2,1,'ت','kacmp',{num:'ka',t:['حمض قيمة Ka له 10⁻⁴ أقوى من حمض قيمة Ka له 10⁻⁸.','قيمة Ka لحمض HF أكبر من قيمتها لحمض HCN، ولذلك HF أقوى.'],
+f:[['حمض قيمة Ka له 10⁻⁸ أقوى من حمض قيمة Ka له 10⁻⁴.','الحمض ذو القيمة 10⁻⁴ أقوى.'],['تساوي قيمتي Ka لحمضين يعني أن أحدهما أقوى من الآخر.','تساوي القيمتين يعني تساوي القوة عند درجة الحرارة نفسها.']]});
+I(2,1,'س','acidconj',{t:['كلما زادت قوة الحمض ضعفت قاعدته المرافقة.','القاعدة المرافقة لحمض ضعيف أقوى من القاعدة المرافقة لحمض قوي.'],
+f:[['الحمض القوي له قاعدة مرافقة قوية.','الحمض القوي له قاعدة مرافقة ضعيفة.'],['أيون Cl⁻ قاعدة أقوى من أيون F⁻.','F⁻ أقوى لأن حمضه HF أضعف من HCl.']],
+q:[[['HCl أقوى من HF. ماذا يُستنتج عن قاعدتيهما المرافقتين؟','ما العلاقة بين قاعدتي HCl وHF المرافقتين إذا كان HCl أقوى؟'],'F⁻ أقوى من Cl⁻',['Cl⁻ أقوى من F⁻','متساويتان في القوة','كلتاهما حمض قوي']]],
+e:[[['علّل: القاعدة المرافقة للحمض القوي ضعيفة.','فسّر العلاقة العكسية بين قوة الحمض وقوة قاعدته المرافقة.'],'لأن الحمض القوي يمنح أيون الهيدروجين بسهولة ويتأين كليًا، فتكون قدرة قاعدته المرافقة على استعادته ضعيفة جدًا.']]});
+I(2,1,'م','strvscon',{t:['قوة الحمض تعتمد على درجة تأينه لا على تركيزه.','يمكن تحضير محلول مخفف من حمض قوي.'],
+f:[['الحمض المركز يكون حمضًا قويًا دائمًا.','القوة تعتمد على درجة التأين لا على التركيز.'],['تخفيف حمض قوي بالماء يحوله إلى حمض ضعيف.','يبقى حمضًا قويًا وإن قل تركيزه.']],
+q:[[['خفف {N} محلول HCl بكمية كبيرة من الماء. ما الوصف الصحيح للمحلول الناتج؟','ماذا يصبح محلول HCl بعد تخفيفه بالماء؟'],'حمض قوي مخفف',['حمض ضعيف مركز','حمض ضعيف مخفف','حمض قوي مركز','قاعدة ضعيفة']]]});
+// ===== 2.2 pH
+I(2,2,'م','kw',{T:'ثابت تأين الماء Kw',D:['حاصل ضرب تركيزي H⁺ وOH⁻ في المحاليل المائية المخففة','ثابت قيمته 1.0×10⁻¹⁴ عند 298 K'],
+t:['قيمة Kw عند 298 K تساوي 1.0×10⁻¹⁴.','حاصل ضرب [H⁺] في [OH⁻] ثابت عند درجة الحرارة نفسها.'],
+f:[['قيمة Kw عند 298 K تساوي 1.0×10⁻⁷.','قيمته 1.0×10⁻¹⁴.'],['إذا زاد [H⁺] في محلول مائي زاد [OH⁻] عند درجة الحرارة نفسها.','يقل [OH⁻] لأن حاصل ضربهما ثابت.']],num:'kw'});
+I(2,2,'م','ph',{T:'الرقم الهيدروجيني pH',D:['سالب لوغاريتم تركيز أيونات الهيدروجين','مقياس تدل قيمته الأقل من 7 على محلول حمضي'],
+t:['الرقم الهيدروجيني هو سالب لوغاريتم تركيز أيونات الهيدروجين.','كلما زاد تركيز أيونات الهيدروجين قلّت قيمة pH.'],
+f:[['كلما زاد تركيز أيونات الهيدروجين زادت قيمة pH.','تقل قيمة pH بزيادة تركيز H⁺.'],['الرقم الهيدروجيني هو لوغاريتم تركيز أيونات الهيدروكسيد.','هو سالب لوغاريتم تركيز أيونات الهيدروجين.']],num:'ph'});
+I(2,2,'م','phscale',{t:['المحلول الذي قيمة pH له 9 محلول قاعدي عند 298 K.','المحلول المتعادل قيمة pH له 7 عند 298 K.'],
+f:[['المحلول الذي قيمة pH له 3 محلول قاعدي.','هو محلول حمضي لأن القيمة أقل من 7.'],['المحلول المتعادل قيمة pH له صفر.','قيمته 7 عند 298 K.']],num:'phclass'});
+I(2,2,'م','poh',{T:'الرقم الهيدروكسيدي pOH',D:['سالب لوغاريتم تركيز أيونات الهيدروكسيد','قيمة مجموعها مع pH يساوي 14 عند 298 K'],
+t:['مجموع pH وpOH لأي محلول مائي يساوي 14 عند 298 K.','كلما زاد تركيز أيونات الهيدروكسيد قلّت قيمة pOH.'],
+f:[['مجموع pH وpOH لأي محلول مائي يساوي 7 عند 298 K.','مجموعهما 14.'],['كلما زاد تركيز أيونات الهيدروكسيد زادت قيمة pOH.','تقل قيمة pOH.']],num:'poh'});
+I(2,2,'س','tenfold',{num:'tenfold',t:['نقصان pH بمقدار وحدة واحدة يعني زيادة [H⁺] عشرة أضعاف.','تركيز H⁺ في محلول pH = 2 أكبر مئة مرة منه في محلول pH = 4.'],
+f:[['نقصان pH بمقدار وحدة واحدة يعني تضاعف [H⁺] مرتين.','يعني زيادته عشرة أضعاف.'],['تركيز H⁺ في محلول pH = 5 أكبر منه في محلول pH = 3.','التركيز أكبر في محلول pH = 3.']],
+e:[[['علّل: تغير pH من 4 إلى 3 يعني زيادة [H⁺] عشرة أضعاف.','فسّر لماذا لا يُعد تغير pH بوحدة واحدة تغيرًا صغيرًا.'],'لأن pH مقياس لوغاريتمي أساسه 10، فكل وحدة تقابل تغيرًا في [H⁺] بمقدار عشرة أضعاف (من 10⁻⁴ إلى 10⁻³).']]});
+I(2,2,'ت','phstrong',{num:'phstrong'});
+I(2,2,'ت','hfromph',{num:'hfromph'});
+// ===== 2.3 التعادل
+I(2,3,'م','neut',{T:'تفاعل التعادل',D:['تفاعل حمض مع قاعدة لإنتاج ملح وماء','تفاعل إحلال مزدوج معادلته الأيونية H⁺ + OH⁻ → H₂O'],
+t:['ينتج من تفاعل حمض مع قاعدة قوية ملح وماء.','المعادلة الأيونية النهائية لتعادل حمض قوي وقاعدة قوية هي H⁺ + OH⁻ → H₂O.'],
+f:[['ينتج من تفاعل التعادل ملح وغاز الهيدروجين.','ينتج ملح وماء.'],['تفاعل HCl مع NaOH ينتج NaOH وHCl مرة أخرى.','ينتج NaCl وH₂O.']],
+q:[[['ما نواتج تفاعل HCl مع NaOH؟','خلط {N} محلولي HCl وNaOH بكميتين متكافئتين. ما الذي يتكون؟'],'NaCl وH₂O',['NaCl وH₂','Na وHClO','NaH وCl₂','NaOH وCl₂']],[['ما الملح الناتج من تعادل HNO₃ مع KOH؟','يتفاعل HNO₃ مع KOH فينتج ماء وملح. ما صيغة الملح؟'],'KNO₃',['KNO₂','K₃N','NaNO₃','HNO₂']]]});
+I(2,3,'م','titr',{T:'المعايرة',D:['طريقة لتحديد تركيز محلول بتفاعل حجم معلوم منه مع محلول تركيزه معلوم','إجراء مخبري يُستعمل فيه محلول قياسي'],
+t:['تُستعمل المعايرة لتحديد تركيز محلول مجهول.','المحلول القياسي في المعايرة هو المحلول المعلوم التركيز.'],
+f:[['تُستعمل المعايرة لقياس درجة غليان المحلول.','تُستعمل لتحديد تركيز محلول مجهول.'],['المحلول القياسي في المعايرة هو المحلول المجهول التركيز.','هو المحلول المعلوم التركيز.']],
+q:[[['ما الهدف من معايرة محلول حمض بقاعدة معلومة التركيز؟','عاير {N} حمضًا بمحلول NaOH تركيزه معلوم. ما الذي يريد معرفته؟'],'تحديد تركيز الحمض',['تحديد لون الحمض','قياس درجة غليان الحمض','زيادة قوة الحمض','ترسيب الحمض']]]});
+I(2,3,'م','equiv',{T:'نقطة التكافؤ',D:['نقطة يتساوى عندها عدد مولات H⁺ من الحمض وعدد مولات OH⁻ من القاعدة','نقطة في المعايرة يتكافأ عندها الحمض والقاعدة تمامًا'],
+t:['عند نقطة التكافؤ يتساوى عدد مولات H⁺ وعدد مولات OH⁻ المتفاعلة.','نقطة التكافؤ لحمض قوي مع قاعدة قوية تكون عند pH = 7.'],
+f:[['عند نقطة التكافؤ يكون عدد مولات H⁺ ضعف عدد مولات OH⁻.','يتساوى العددان عندها.'],['نقطة التكافؤ لحمض قوي مع قاعدة قوية تكون عند pH = 2.','تكون عند pH = 7.']],num:'titr'});
+I(2,3,'م','indic',{T:'الكاشف',D:['صبغة كيميائية يتأثر لونها بالمحاليل الحمضية والقاعدية','مادة يدل تغير لونها على نقطة نهاية المعايرة'],
+t:['تسمى النقطة التي يتغير عندها لون الكاشف نقطة نهاية المعايرة.','يُختار الكاشف الذي يتغير لونه قرب pH نقطة التكافؤ.'],
+f:[['أي كاشف يصلح لأي معايرة دون النظر إلى مدى تغير لونه.','يُختار الكاشف الذي يتغير لونه قرب نقطة التكافؤ.'],['الكاشف مادة تزيد سرعة تفاعل الحمض مع القاعدة.','الكاشف صبغة يدل لونها على الوسط.']],
+q:[[['نقطة التكافؤ لمعايرة ما عند pH = 8.8. أي مدى لتغير لون الكاشف هو الأنسب؟','أي كاشف يناسب معايرة نقطة تكافؤها عند pH = 8.8؟'],'كاشف يتغير لونه بين 8.2 و10',['كاشف يتغير لونه بين 1.2 و2.8','كاشف يتغير لونه بين 3.1 و4.4','كاشف يتغير لونه بين 4.2 و6.2']]]});
+I(2,3,'م','buffer',{T:'المحلول المنظم',D:['محلول يقاوم تغير pH عند إضافة كمية محدودة من حمض أو قاعدة','محلول من حمض ضعيف وقاعدته المرافقة'],
+t:['يقاوم المحلول المنظم التغير في pH عند إضافة كمية محدودة من حمض أو قاعدة.','يتكون المحلول المنظم من حمض ضعيف وقاعدته المرافقة، أو قاعدة ضعيفة وحمضها المرافق.'],
+f:[['يتغير pH المحلول المنظم كثيرًا عند إضافة قطرات من حمض.','يقاوم المحلول المنظم تغير pH.'],['يتكون المحلول المنظم من حمض قوي وقاعدة قوية.','يتكون من حمض ضعيف وقاعدته المرافقة مثلًا.']],
+q:[[['أُضيفت قطرات حمض إلى محلول فلم يتغير pH إلا قليلًا. ما نوع المحلول؟','أي محلول مما يأتي يقاوم تغير pH عند إضافة قليل من الحمض؟','ما نوع المحلول الذي يحافظ على ثبات pH الدم تقريبًا؟'],'محلول منظم',['محلول حمض قوي','ماء نقي','محلول ملح الطعام','محلول قاعدة قوية']]]});
+I(2,3,'س','salthyd',{T:'تميّه الأملاح',D:['تفاعل أيونات الملح مع الماء فينتج H⁺ أو OH⁻','سبب كون محاليل بعض الأملاح حمضية أو قاعدية'],
+t:['محلول CH₃COONa قاعدي لأنه ملح حمض ضعيف وقاعدة قوية.','محلول NaCl متعادل لأنه ملح حمض قوي وقاعدة قوية.'],
+f:[['محلول NH₄Cl قاعدي.','محلول NH₄Cl حمضي لأنه ملح حمض قوي وقاعدة ضعيفة.'],['محاليل الأملاح كلها متعادلة.','قد تكون حمضية أو قاعدية أو متعادلة.']],
+q:[[['أي الأملاح الآتية محلوله قاعدي؟','أي ملح مما يأتي ينتج من حمض ضعيف وقاعدة قوية؟'],['CH₃COONa','KF'],['NH₄Cl','NaCl','KNO₃','NH₄NO₃']]],
+e:[[['علّل: محلول CH₃COONa قاعدي.','فسّر ارتفاع pH محلول KF عن 7.','لماذا يكون محلول ملح ناتج من حمض ضعيف وقاعدة قوية قاعديًا؟'],'لأن أيون الحمض الضعيف (القاعدة المرافقة) يتفاعل مع الماء ويستقبل H⁺ منه فتنتج أيونات OH⁻، ولا يتفاعل أيون القاعدة القوية مع الماء.']]});
+};
+
+    return module.exports; })({}),
+  b: ((module) => { // بنك حقائق كيمياء 3 — الفصلان 3 و4
+module.exports = (I) => {
+// ===== 3.0 الأكسدة والاختزال
+I(3,0,'م','oxid',{T:'الأكسدة',D:['عملية فقد الذرة للإلكترونات','تغير يزداد فيه عدد التأكسد'],
+t:['يزداد عدد تأكسد الذرة عندما تفقد إلكترونات.','تتأكسد ذرة الصوديوم عندما تفقد إلكترونًا وتصبح Na⁺.'],
+f:[['الأكسدة هي اكتساب الذرة للإلكترونات.','الأكسدة هي فقد الإلكترونات.'],['يقل عدد تأكسد الذرة عندما تتأكسد.','يزداد عدد التأكسد.']],
+q:[[['أي مما يأتي يمثل عملية أكسدة؟','أي نصف تفاعل مما يأتي تُفقد فيه الإلكترونات؟','في أي تغير مما يأتي يزداد عدد التأكسد؟'],['Mg → Mg²⁺ + 2e⁻','Fe²⁺ → Fe³⁺ + e⁻','2Cl⁻ → Cl₂ + 2e⁻'],['Cu²⁺ + 2e⁻ → Cu','Ag⁺ + e⁻ → Ag','F₂ + 2e⁻ → 2F⁻','Ni²⁺ + 2e⁻ → Ni']]]});
+I(3,0,'م','reduc',{T:'الاختزال',D:['عملية اكتساب الذرة للإلكترونات','تغير ينقص فيه عدد التأكسد'],
+t:['يقل عدد تأكسد الذرة عندما تكتسب إلكترونات.','يُختزل أيون النحاس Cu²⁺ عندما يكتسب إلكترونين ويصبح Cu.'],
+f:[['الاختزال هو فقد الذرة للإلكترونات.','الاختزال هو اكتساب الإلكترونات.'],['يزداد عدد التأكسد عند الاختزال.','ينقص عدد التأكسد.']],
+q:[[['تحوّل أيون Ag⁺ إلى Ag. ماذا حدث له؟','ما الذي يصف التغير Ag⁺ → Ag؟'],'اختُزل باكتساب إلكترون',['تأكسد بفقد إلكترون','اختُزل بفقد إلكترون','تأكسد باكتساب إلكترون','فقد بروتونًا']]]});
+I(3,0,'م','oxnum',{T:'عدد التأكسد',D:['عدد الإلكترونات التي تفقدها الذرة أو تكتسبها عند تكوين الأيونات','عدد قيمته صفر للعنصر الحر'],
+t:['عدد تأكسد العنصر الحر غير المتحد يساوي صفرًا.','مجموع أعداد التأكسد في المركب المتعادل يساوي صفرًا.'],
+f:[['عدد تأكسد ذرة الأكسجين في جزيء O₂ يساوي 2-.','يساوي صفرًا لأنه عنصر حر.'],['مجموع أعداد التأكسد في المركب المتعادل يساوي 1+.','المجموع يساوي صفرًا.']]});
+I(3,0,'ت','oxcalc',{num:'oxnum'});
+I(3,0,'م','oxag',{T:'العامل المؤكسد',D:['المادة التي تُختزل وتؤكسد غيرها','المادة التي تكتسب إلكترونات في التفاعل'],
+t:['العامل المؤكسد يكتسب إلكترونات فيُختزل.','يُختزل العامل المؤكسد في أثناء التفاعل.'],
+f:[['العامل المؤكسد هو المادة التي تتأكسد في التفاعل.','العامل المؤكسد هو المادة التي تُختزل.'],['يفقد العامل المؤكسد إلكترونات في أثناء التفاعل.','يكتسب العامل المؤكسد الإلكترونات.']]});
+I(3,0,'م','redag',{T:'العامل المختزل',D:['المادة التي تتأكسد وتختزل غيرها','المادة التي تفقد إلكترونات في التفاعل'],
+t:['العامل المختزل يفقد إلكترونات فيتأكسد.','يتأكسد العامل المختزل في أثناء التفاعل.'],
+f:[['العامل المختزل هو المادة التي تكتسب إلكترونات.','العامل المختزل يفقد الإلكترونات.'],['يقل عدد تأكسد العامل المختزل في أثناء التفاعل.','يزداد عدد تأكسده.']]});
+I(3,0,'ت','agents',{q:[[['ما العامل المختزل في التفاعل: Zn + Cu²⁺ → Zn²⁺ + Cu ؟','أي مادة تتأكسد في التفاعل: Zn + Cu²⁺ → Zn²⁺ + Cu ؟'],'Zn',['Cu²⁺','Zn²⁺','Cu']],[['ما العامل المؤكسد في التفاعل: 2Na + Cl₂ → 2NaCl ؟','أي مادة تُختزل في التفاعل: 2Na + Cl₂ → 2NaCl ؟'],'Cl₂',['Na','NaCl','Na⁺']],[['ما العامل المؤكسد في التفاعل: Mg + 2Ag⁺ → Mg²⁺ + 2Ag ؟','أي مادة تكتسب إلكترونات في التفاعل: Mg + 2Ag⁺ → Mg²⁺ + 2Ag ؟'],'Ag⁺',['Mg','Mg²⁺','Ag']],[['ما المادة التي تأكسدت في التفاعل: 2Al + 3Fe²⁺ → 2Al³⁺ + 3Fe ؟','ما العامل المختزل في التفاعل: 2Al + 3Fe²⁺ → 2Al³⁺ + 3Fe ؟'],'Al',['Fe²⁺','Al³⁺','Fe']]],
+t:['في التفاعل Zn + Cu²⁺ → Zn²⁺ + Cu يتأكسد الخارصين.','في التفاعل 2Na + Cl₂ → 2NaCl يكون الكلور هو العامل المؤكسد.'],
+f:[['في التفاعل Zn + Cu²⁺ → Zn²⁺ + Cu يكون Cu²⁺ هو العامل المختزل.','Cu²⁺ هو العامل المؤكسد لأنه يُختزل.'],['في التفاعل 2Na + Cl₂ → 2NaCl يُختزل الصوديوم.','يتأكسد الصوديوم ويُختزل الكلور.']]});
+I(3,0,'س','couple',{t:['لا تحدث الأكسدة دون أن يصاحبها اختزال.','عدد الإلكترونات المفقودة في التفاعل يساوي عدد الإلكترونات المكتسبة.'],
+f:[['يمكن أن يحدث الاختزال في تفاعل دون أن تتأكسد أي مادة فيه.','العمليتان متلازمتان دائمًا.'],['عدد الإلكترونات المفقودة في التفاعل أكبر من عدد المكتسبة.','العددان متساويان.']],
+q:[[['تأكسدت مادة في تفاعل ما. ما الذي يجب أن يحدث في الوقت نفسه؟','ما العملية التي تلازم الأكسدة دائمًا؟'],'اختزال مادة أخرى',['تأكسد مادة أخرى','تكوّن ماء','تصاعد غاز','تكوّن راسب']]],
+e:[[['علّل: الأكسدة والاختزال عمليتان متلازمتان.','فسّر لماذا لا تتأكسد مادة ما لم تُختزل مادة أخرى.','لماذا لا يمكن أن يحدث الاختزال وحده في تفاعل كيميائي؟'],'لأن الإلكترونات التي تفقدها المادة المتأكسدة يجب أن تكتسبها مادة أخرى فتُختزل، فلا تبقى الإلكترونات حرة.']]});
+I(3,0,'ت','isredox',{q:[[['أي التفاعلات الآتية ليس تفاعل أكسدة واختزال؟','في أي تفاعل مما يأتي لا يتغير عدد التأكسد لأي عنصر؟'],['NaOH + HCl → NaCl + H₂O','AgNO₃ + NaCl → AgCl + NaNO₃'],['2Mg + O₂ → 2MgO','2Na + Cl₂ → 2NaCl','Zn + CuSO₄ → ZnSO₄ + Cu','2H₂ + O₂ → 2H₂O']]],
+t:['تفاعل الاحتراق من تفاعلات الأكسدة والاختزال.','لا يتغير عدد تأكسد أي عنصر في تفاعل HCl مع NaOH.'],
+f:[['تفاعل HCl مع NaOH تفاعل أكسدة واختزال.','ليس كذلك لأن أعداد التأكسد لا تتغير فيه.'],['صدأ الحديد ليس من تفاعلات الأكسدة والاختزال.','صدأ الحديد تفاعل أكسدة واختزال.']]});
+// ===== 3.1 وزن المعادلات
+I(3,1,'م','half',{T:'نصف التفاعل',D:['أحد جزأي تفاعل الأكسدة والاختزال','معادلة تمثل الأكسدة وحدها أو الاختزال وحده'],
+t:['يتكون تفاعل الأكسدة والاختزال من نصفي تفاعل.','تظهر الإلكترونات في النواتج في نصف تفاعل الأكسدة.'],
+f:[['تظهر الإلكترونات في المتفاعلات في نصف تفاعل الأكسدة.','تظهر في النواتج لأنها تُفقد.'],['يمثل نصف التفاعل الأكسدة والاختزال معًا.','يمثل إحداهما فقط.']]});
+I(3,1,'م','halfO',{q:[[['بمَ توزن ذرات الأكسجين في الوسط الحمضي بطريقة نصف التفاعل؟','ينقص أحد طرفي نصف تفاعل ذرة أكسجين في وسط حمضي. ماذا نضيف إليه؟'],'H₂O',['O₂','H⁺','e⁻','H₂O₂']]],
+t:['توزن ذرات الأكسجين في الوسط الحمضي بإضافة H₂O.'],f:[['توزن ذرات الأكسجين في الوسط الحمضي بإضافة غاز O₂.','توزن بإضافة H₂O.']]});
+I(3,1,'م','halfH',{q:[[['بمَ توزن ذرات الهيدروجين في الوسط الحمضي بطريقة نصف التفاعل؟','بعد وزن الأكسجين في وسط حمضي، ماذا يُضاف لوزن الهيدروجين؟'],'H⁺',['H₂','OH⁻','e⁻','H₂O₂']]],
+t:['توزن ذرات الهيدروجين في الوسط الحمضي بإضافة H⁺.'],f:[['توزن ذرات الهيدروجين في الوسط الحمضي بإضافة غاز H₂.','توزن بإضافة H⁺.']]});
+I(3,1,'م','halfE',{q:[[['بمَ توزن الشحنات في نصف التفاعل؟','ما الذي يُضاف إلى نصف التفاعل لتتساوى الشحنة في طرفيه؟'],'الإلكترونات',['البروتونات','جزيئات الماء','النيوترونات','جزيئات الأكسجين']]],
+t:['توزن الشحنة في نصف التفاعل بإضافة إلكترونات.'],f:[['توزن الشحنة في نصف التفاعل بإضافة جزيئات ماء.','توزن بإضافة الإلكترونات، والماء متعادل.']]});
+I(3,1,'م','basic',{q:[[['وُزنت معادلة في وسط حمضي ويراد تحويلها إلى وسط قاعدي. ماذا يُضاف إلى الطرفين؟','ما الأيون الذي يُضاف إلى طرفي المعادلة لتحويلها من وسط حمضي إلى قاعدي؟'],'OH⁻ بعدد أيونات H⁺',['H⁺ بعدد جزيئات الماء','e⁻ بعدد ذرات الأكسجين','Na⁺ بعدد أيونات H⁺']]],
+t:['في الوسط القاعدي تتحد أيونات OH⁻ المضافة مع H⁺ لتكوين الماء.'],f:[['لوزن المعادلة في وسط قاعدي يُضاف H⁺ إلى الطرفين بعدد أيونات OH⁻.','يُضاف OH⁻ بعدد أيونات H⁺.']]});
+I(3,1,'ت','electrons',{num:'electrons'});
+I(3,1,'م','oxmethod',{t:['تعتمد طريقة عدد التأكسد على مساواة الزيادة الكلية في عدد التأكسد بالنقص الكلي فيه.'],
+f:[['في طريقة عدد التأكسد تكون الزيادة الكلية في عدد التأكسد أكبر من النقص الكلي.','يجب أن تتساوى الزيادة والنقص.']],
+q:[[['ما الخطوة الأولى في وزن المعادلة بطريقة عدد التأكسد؟','عند وزن معادلة بطريقة عدد التأكسد، بمَ نبدأ؟'],'تحديد أعداد التأكسد للذرات',['إضافة H₂O إلى الطرفين','إضافة OH⁻ إلى الطرفين','حساب الكتلة المولية','تحديد لون النواتج']]]});
+I(3,1,'س','balcheck',{t:['في المعادلة الأيونية الموزونة تتساوى الذرات والشحنات في الطرفين.'],
+f:[['يكفي تساوي عدد الذرات لتكون المعادلة الأيونية موزونة.','يجب أن تتساوى الشحنات أيضًا.']],
+q:[[['كيف نتحقق من صحة وزن معادلة أيونية؟','وزن {N} معادلة أيونية. ما الذي يجب أن يتساوى في طرفيها؟'],'عدد الذرات ومجموع الشحنات',['عدد الذرات فقط','مجموع الشحنات فقط','عدد المولات فقط','عدد المركبات']],[['أي المعادلات الآتية موزونة ذرات وشحنات؟','أي معادلة أيونية مما يأتي موزونة وزنًا صحيحًا؟'],['Cu + 2Ag⁺ → Cu²⁺ + 2Ag','2Al + 3Cu²⁺ → 2Al³⁺ + 3Cu'],['Cu + Ag⁺ → Cu²⁺ + Ag','Al + Cu²⁺ → Al³⁺ + Cu','Zn + Ag⁺ → Zn²⁺ + Ag','Al + Ag⁺ → Al³⁺ + Ag']]],
+e:[[['علّل: المعادلة Al + Cu²⁺ → Al³⁺ + Cu غير موزونة مع تساوي عدد الذرات فيها.','فسّر لماذا لا تُعد المعادلة Al + Cu²⁺ → Al³⁺ + Cu موزونة.'],'لأن الشحنة غير متساوية في الطرفين (2+ في المتفاعلات و3+ في النواتج)، فلا يتساوى عدد الإلكترونات المفقودة والمكتسبة.']]});
+// ===== 4.0 الخلايا الجلفانية
+I(4,0,'م','galv',{T:'الخلية الجلفانية',D:['خلية تحول الطاقة الكيميائية إلى كهربائية بتفاعل تلقائي','خلية كهروكيميائية تنتج تيارًا من تفاعل أكسدة واختزال تلقائي'],
+t:['تحول الخلية الجلفانية الطاقة الكيميائية إلى طاقة كهربائية.','تفاعل الأكسدة والاختزال في الخلية الجلفانية تلقائي.'],
+f:[['تحول الخلية الجلفانية الطاقة الكهربائية إلى طاقة كيميائية.','تحول الطاقة الكيميائية إلى كهربائية.'],['تحتاج الخلية الجلفانية إلى مصدر تيار خارجي لتعمل.','لا تحتاج لأن تفاعلها تلقائي.']],
+q:[[['ما تحول الطاقة الذي يحدث في الخلية الجلفانية؟','وصل {N} خلية دانيال بمصباح فأضاء. ما تحول الطاقة داخل الخلية؟'],'من كيميائية إلى كهربائية',['من كهربائية إلى كيميائية','من حرارية إلى كيميائية','من كهربائية إلى نووية','من ضوئية إلى كيميائية']]]});
+I(4,0,'م','anode',{T:'المصعد',D:['القطب الذي تحدث عنده الأكسدة','القطب الذي تخرج منه الإلكترونات إلى الدائرة الخارجية في الخلية الجلفانية'],
+t:['تحدث الأكسدة عند المصعد.','المصعد هو القطب السالب في الخلية الجلفانية.'],
+f:[['يحدث الاختزال عند المصعد.','تحدث الأكسدة عند المصعد.'],['المصعد هو القطب الموجب في الخلية الجلفانية.','المصعد هو القطب السالب فيها.']],
+q:[[['تتناقص كتلة قطب الخارصين في خلية Zn-Cu. ما الذي يمثله هذا القطب؟','يتأكسد قطب الخارصين في خلية خارصين–نحاس. ماذا يسمى؟'],'المصعد',['المهبط','القنطرة الملحية','الإلكتروليت','مقياس الجهد']]]});
+I(4,0,'م','cathode',{T:'المهبط',D:['القطب الذي يحدث عنده الاختزال','القطب الذي تصل إليه الإلكترونات من الدائرة الخارجية'],
+t:['يحدث الاختزال عند المهبط.','يترسب النحاس على المهبط في خلية خارصين–نحاس الجلفانية.'],
+f:[['تحدث الأكسدة عند المهبط.','يحدث الاختزال عند المهبط.'],['المهبط هو القطب السالب في الخلية الجلفانية.','المهبط هو القطب الموجب فيها.']],
+q:[[['ماذا يحدث عند المهبط في خلية خارصين–نحاس الجلفانية؟','أي تفاعل يحدث عند المهبط في خلية دانيال؟'],'Cu²⁺ + 2e⁻ → Cu',['Zn → Zn²⁺ + 2e⁻','Cu → Cu²⁺ + 2e⁻','Zn²⁺ + 2e⁻ → Zn']]]});
+I(4,0,'م','bridge',{T:'القنطرة الملحية',D:['ممر لانتقال الأيونات من جهة إلى أخرى في الخلية','جزء يحافظ على التعادل الكهربائي بين نصفي الخلية'],
+t:['تنتقل الأيونات عبر القنطرة الملحية بين نصفي الخلية.','تمنع القنطرة الملحية تراكم الشحنات في نصفي الخلية.'],
+f:[['تنتقل الإلكترونات عبر القنطرة الملحية من المصعد إلى المهبط.','تنتقل الأيونات عبر القنطرة، والإلكترونات عبر السلك.'],['تعمل القنطرة الملحية على زيادة الشحنات المتراكمة في نصفي الخلية.','تمنع تراكم الشحنات.']],
+q:[[['ماذا يحدث إذا أُزيلت القنطرة الملحية من خلية جلفانية تعمل؟','نزع {N} القنطرة الملحية من خلية جلفانية. ما النتيجة؟'],'يتوقف التيار الكهربائي',['يزداد التيار الكهربائي','ينعكس اتجاه التيار','يتضاعف جهد الخلية','لا يتغير شيء']],[['ما الذي ينتقل عبر القنطرة الملحية؟','أي الجسيمات تتحرك داخل القنطرة الملحية؟'],'الأيونات',['الإلكترونات','البروتونات فقط','ذرات الفلز','النيوترونات']]]});
+I(4,0,'م','eflow',{t:['تنتقل الإلكترونات في السلك من المصعد إلى المهبط.'],
+f:[['تنتقل الإلكترونات في سلك الخلية الجلفانية من المهبط إلى المصعد.','تنتقل من المصعد إلى المهبط.']],
+q:[[['ما مسار الإلكترونات في الخلية الجلفانية؟','كيف تنتقل الإلكترونات في خلية جلفانية تعمل؟'],'من المصعد إلى المهبط عبر السلك',['من المهبط إلى المصعد عبر السلك','من المصعد إلى المهبط عبر القنطرة','من المهبط إلى المصعد عبر القنطرة']]]});
+I(4,0,'م','sred',{T:'جهد الاختزال القياسي',D:['قابلية المادة لاكتساب الإلكترونات مقيسة في الظروف القياسية','قيمة تُقاس بالمقارنة مع قطب الهيدروجين القياسي'],
+t:['جهد الاختزال لقطب الهيدروجين القياسي يساوي 0.000 V.','كلما زاد جهد الاختزال زادت قابلية المادة لاكتساب الإلكترونات.'],
+f:[['جهد الاختزال لقطب الهيدروجين القياسي يساوي 1.00 V.','يساوي 0.000 V.'],['كلما زاد جهد الاختزال زادت قابلية المادة لفقد الإلكترونات.','تزداد قابليتها لاكتساب الإلكترونات.']],
+q:[[['أي قطب يُتخذ مرجعًا لقياس جهود الاختزال القياسية؟','بأي قطب تُقارن الأقطاب الأخرى لتحديد جهد اختزالها القياسي؟'],'قطب الهيدروجين القياسي',['قطب النحاس','قطب الخارصين','قطب الفضة','قطب الليثيوم']]]});
+I(4,0,'ت','ecell',{num:'ecell'});
+I(4,0,'ت','notation',{q:[[['ما الرمز الصحيح لخلية Zn-Cu الجلفانية؟','كيف تُمثَّل خلية دانيال بالرموز؟'],'Zn | Zn²⁺ || Cu²⁺ | Cu',['Cu | Cu²⁺ || Zn²⁺ | Zn','Zn²⁺ | Zn || Cu | Cu²⁺','Zn | Cu²⁺ || Zn²⁺ | Cu']],[['في رمز الخلية Mg | Mg²⁺ || Ag⁺ | Ag، ما المصعد؟','ما القطب الذي يتأكسد في الخلية Mg | Mg²⁺ || Ag⁺ | Ag ؟'],'Mg',['Ag','Ag⁺','Mg²⁺']]],
+t:['يمثل الخطان العموديان || في رمز الخلية القنطرة الملحية.','يُكتب المصعد أولًا على اليسار في رمز الخلية.'],
+f:[['يُكتب المهبط أولًا على اليسار في رمز الخلية.','يُكتب المصعد أولًا على اليسار.'],['يمثل الخطان العموديان || في رمز الخلية سلك التوصيل.','يمثلان القنطرة الملحية.']]});
+I(4,0,'س','spont',{num:'spont',t:['إذا كانت E°خلية موجبة فالتفاعل تلقائي.'],f:[['إذا كانت E°خلية سالبة فالتفاعل تلقائي.','التفاعل تلقائي إذا كانت موجبة.']],
+e:[[['علّل: لا يحدث التفاعل تلقائيًا إذا كانت E°خلية سالبة.','حُسب جهد خلية فكان −0.46 V. فسّر ما يدل عليه ذلك.'],'لأن الإشارة السالبة تعني أن التفاعل غير تلقائي في الاتجاه المكتوب، فيحتاج إلى طاقة كهربائية من مصدر خارجي ليحدث.']]});
+I(4,0,'س','activity',{q:[[['وضع {N} شريط خارصين في محلول CuSO₄. ما الذي يحدث؟','ماذا يُلاحظ عند غمس شريط Zn في محلول CuSO₄؟'],'يتأكسد Zn ويترسب Cu',['يتأكسد Cu ويترسب Zn','يُختزل Zn ويذوب Cu','لا يحدث تفاعل']]],
+t:['يتآكل شريط الخارصين إذا وُضع في محلول كبريتات النحاس.'],f:[['يترسب الخارصين إذا وُضع شريط نحاس في محلول كبريتات الخارصين.','لا يحدث تفاعل لأن الخارصين أسهل تأكسدًا من النحاس.']]});
+// ===== 4.1 البطاريات
+I(4,1,'م','primary',{T:'البطارية الأولية',D:['بطارية لا يمكن إعادة شحنها','بطارية تُستعمل مرة واحدة ثم تُستبدل'],
+t:['لا يمكن إعادة شحن البطارية الأولية.','الخلية الجافة القلوية بطارية أولية.'],
+f:[['يمكن إعادة شحن البطارية الأولية مرات عديدة.','لا يعاد شحنها لأن تفاعلها لا ينعكس بسهولة.'],['بطارية الرصاص الحمضية بطارية أولية.','هي بطارية ثانوية.']],
+q:[[['أي البطاريات الآتية لا يعاد شحنها؟','أي بطارية مما يأتي تُصنَّف أولية؟'],['الخلية الجافة القلوية','خلية الخارصين والكربون الجافة'],['بطارية الرصاص الحمضية','بطارية أيون الليثيوم','بطارية النيكل–كادميوم']]]});
+I(4,1,'م','second',{T:'البطارية الثانوية',D:['بطارية قابلة للشحن لأن تفاعلها ينعكس','بطارية تستعمل في الأجهزة التي يعاد شحنها'],
+t:['ينعكس تفاعل البطارية الثانوية عند إعادة شحنها.','بطارية أيون الليثيوم في الهاتف المحمول بطارية ثانوية.'],
+f:[['لا ينعكس تفاعل البطارية الثانوية عند شحنها.','ينعكس التفاعل عند الشحن.'],['بطارية الهاتف المحمول بطارية أولية.','هي بطارية ثانوية قابلة للشحن.']],
+q:[[['لماذا يمكن إعادة شحن بطارية الهاتف؟','يشحن {N} هاتفه كل ليلة. ما الذي يجعل ذلك ممكنًا؟'],'تفاعلها ينعكس بتمرير تيار كهربائي',['يضاف إليها وقود باستمرار','لا تتفاعل المواد فيها','تتجدد كتلتها من الهواء','تفاعلها لا ينعكس']]]});
+I(4,1,'م','drycell',{T:'الخلية الجافة',D:['خلية جلفانية إلكتروليتها عجينة رطبة','بطارية مصعدها الخارصين ومهبطها عمود الكربون'],
+t:['الإلكتروليت في الخلية الجافة عجينة رطبة.','المصعد في خلية الخارصين والكربون الجافة هو الخارصين.'],
+f:[['المصعد في خلية الخارصين والكربون الجافة هو عمود الكربون.','المصعد هو الخارصين، والكربون هو المهبط.'],['الإلكتروليت في الخلية الجافة حمض كبريتيك سائل.','الإلكتروليت فيها عجينة رطبة.']],
+q:[[['ما المادة التي تتأكسد في خلية الخارصين والكربون الجافة؟','ما المصعد في الخلية الجافة الشائعة؟'],'الخارصين',['الكربون','ثاني أكسيد المنجنيز','الرصاص','الليثيوم']]]});
+I(4,1,'م','lead',{T:'بطارية الرصاص الحمضية',D:['بطارية ثانوية تستعمل في السيارات إلكتروليتها حمض الكبريتيك','بطارية مصعدها Pb ومهبطها PbO₂'],
+t:['الإلكتروليت في بطارية الرصاص الحمضية هو حمض الكبريتيك.','المصعد في بطارية الرصاص الحمضية هو الرصاص Pb.'],
+f:[['الإلكتروليت في بطارية الرصاص الحمضية هو حمض الهيدروكلوريك.','الإلكتروليت هو حمض الكبريتيك.'],['المصعد في بطارية الرصاص الحمضية هو PbO₂.','المصعد هو Pb، والمهبط PbO₂.']],
+q:[[['ما الناتج المتكوّن على قطبي بطارية السيارة عند تفريغها؟','ما المادة الصلبة التي تنتج من تفريغ بطارية الرصاص الحمضية؟'],'PbSO₄',['PbO₂','Pb','H₂SO₄','PbCl₂']],[['لماذا تقل كثافة إلكتروليت بطارية السيارة عند تفريغها؟','ما سبب نقص كثافة محلول بطارية الرصاص عند التفريغ؟'],'استهلاك H₂SO₄ وتكوّن الماء',['زيادة تركيز H₂SO₄','ذوبان PbSO₄ في الحمض','تكوّن غاز الأكسجين','تبخر الرصاص']]]});
+I(4,1,'م','lith',{T:'بطارية الليثيوم',D:['بطارية خفيفة الوزن مصعدها فلز له أقل جهد اختزال','بطارية يُستفاد فيها من خفة أخف الفلزات'],
+t:['الليثيوم أخف الفلزات، ولذلك تكون بطارياته خفيفة.','لليثيوم جهد اختزال قياسي منخفض جدًا، فتعطي بطارياته جهدًا مرتفعًا.'],
+f:[['تُفضَّل بطاريات الليثيوم في الأجهزة المحمولة لثقل وزنها.','تُفضَّل لخفة وزنها.'],['لليثيوم أعلى جهد اختزال قياسي بين الفلزات.','له أقل جهد اختزال قياسي.']],
+e:[[['علّل: تُستعمل بطاريات أيون الليثيوم في الهواتف المحمولة.','فسّر تفضيل بطاريات الليثيوم في الأجهزة المحمولة على بطارية الرصاص الحمضية.'],'لأن الليثيوم أخف الفلزات وله أقل جهد اختزال قياسي، فتكون البطارية خفيفة وتعطي جهدًا مرتفعًا، وبطارية أيون الليثيوم قابلة للشحن.']]});
+I(4,1,'م','fuel',{T:'خلية الوقود',D:['خلية جلفانية تنتج الكهرباء من أكسدة وقود يزوَّد باستمرار','خلية ناتجها الماء عند استعمال H₂ وO₂'],
+t:['تنتج خلية وقود الهيدروجين والأكسجين الماء.','تعمل خلية الوقود ما دام الوقود والمؤكسد يزوَّدان إليها.'],
+f:[['تنتج خلية وقود الهيدروجين غاز ثاني أكسيد الكربون.','تنتج الماء.'],['تتوقف خلية الوقود بعد مدة قصيرة لأن الوقود لا يمكن تزويده لها.','تستمر ما دام الوقود يزوَّد باستمرار.']],
+q:[[['ما ناتج تفاعل خلية وقود الهيدروجين والأكسجين؟','تُعد خلية وقود الهيدروجين صديقة للبيئة. ما ناتجها؟'],'الماء',['ثاني أكسيد الكربون','بيروكسيد الصوديوم','حمض الكبريتيك','أول أكسيد الكربون']],[['بمَ تختلف خلية الوقود عن البطارية العادية؟','ما الذي يميز خلية الوقود من الخلية الجافة؟'],'يزوَّد وقودها باستمرار',['لا تنتج تيارًا كهربائيًا','لا يحدث فيها تأكسد','تفاعلها غير تلقائي','ليس لها أقطاب']]]});
+I(4,1,'م','corr',{T:'التآكل',D:['خسارة الفلز الناتجة من تفاعله مع مواد في البيئة','تفاعل أكسدة واختزال يفسد الفلزات مثل صدأ الحديد'],
+t:['الجلفنة تغليف الحديد بالخارصين لحمايته من التآكل.','صدأ الحديد مثال على التآكل.'],
+f:[['الجلفنة تغليف الحديد بالنحاس.','الجلفنة تغليف الحديد بالخارصين.'],['يحدث صدأ الحديد في غياب الأكسجين والماء.','يحتاج الصدأ إلى الأكسجين والماء.']],
+q:[[['كيف يحمي الخارصين الحديد في عملية الجلفنة؟','خُدش طلاء خارصين على سور حديدي فلم يصدأ الحديد. لماذا؟'],'يتأكسد الخارصين بدلًا من الحديد',['يتأكسد الحديد بدلًا من الخارصين','يُختزل الخارصين بدلًا من الحديد','يتحول الحديد إلى خارصين','يذوب الحديد في الخارصين']]]});
+// ===== 4.2 التحليل الكهربائي
+I(4,2,'م','elyt',{T:'الخلية الإلكتروليتية',D:['خلية يُستعمل فيها التيار الكهربائي لإحداث تفاعل غير تلقائي','خلية كهروكيميائية تحتاج إلى مصدر تيار خارجي'],
+t:['تحتاج الخلية الإلكتروليتية إلى مصدر تيار خارجي.','التفاعل في الخلية الإلكتروليتية غير تلقائي.'],
+f:[['تنتج الخلية الإلكتروليتية الكهرباء من تفاعل تلقائي.','هذه الخلية الجلفانية، والإلكتروليتية تستهلك الكهرباء.'],['قيمة E°خلية للخلية الإلكتروليتية موجبة.','قيمتها سالبة لأن تفاعلها غير تلقائي.']],
+q:[[['أي وصف ينطبق على الخلية الإلكتروليتية دون الجلفانية؟','بمَ تنفرد الخلية الإلكتروليتية عن الجلفانية؟'],'تستهلك طاقة كهربائية',['تحدث الأكسدة عند مصعدها','يحدث الاختزال عند مهبطها','تفاعلها تلقائي','تنتج طاقة كهربائية']]],
+e:[[['علّل: تحتاج الخلية الإلكتروليتية إلى مصدر تيار خارجي.','فسّر لماذا لا تعمل خلية الطلاء الكهربائي دون بطارية.'],'لأن تفاعلها غير تلقائي وجهد الخلية سالب، فيلزم أن يدفع المصدر الخارجي الإلكترونات من المصعد إلى المهبط.']]});
+I(4,2,'م','signs',{t:['المصعد في الخلية الإلكتروليتية هو القطب الموجب.','يحدث الاختزال عند المهبط في الخليتين الجلفانية والإلكتروليتية.'],
+f:[['المصعد في الخلية الإلكتروليتية هو القطب السالب.','المصعد فيها هو القطب الموجب.'],['تحدث الأكسدة عند المهبط في الخلية الإلكتروليتية.','يحدث الاختزال عند المهبط.']],
+q:[[['ما الصفة المشتركة بين الخليتين الجلفانية والإلكتروليتية؟','فيمَ تتشابه الخلية الجلفانية والخلية الإلكتروليتية؟'],'تحدث الأكسدة عند المصعد',['المصعد هو القطب السالب','التفاعل تلقائي','تنتجان تيارًا كهربائيًا','تحتاجان إلى مصدر تيار']]]});
+I(4,2,'م','water',{T:'التحليل الكهربائي للماء',D:['عملية تنتج غازي الهيدروجين والأكسجين بالتيار الكهربائي','تفاعل عكس تفاعل خلية وقود الهيدروجين'],
+t:['ينتج من التحليل الكهربائي للماء غازا الهيدروجين والأكسجين.','حجم الهيدروجين الناتج من تحليل الماء ضعف حجم الأكسجين.'],
+f:[['حجم الأكسجين الناتج من تحليل الماء ضعف حجم الهيدروجين.','حجم الهيدروجين هو الضعف.'],['يتصاعد الأكسجين عند المهبط في التحليل الكهربائي للماء.','يتصاعد الأكسجين عند المصعد.']],
+q:[[['أي غاز يتصاعد عند المهبط في التحليل الكهربائي للماء؟','في جهاز تحليل الماء كهربائيًا، ما الغاز المتجمع عند المهبط؟'],'الهيدروجين',['الأكسجين','الكلور','النيتروجين','ثاني أكسيد الكربون']]]});
+I(4,2,'م','nacl',{T:'خلية داون',D:['خلية تُستعمل في تحليل مصهور كلوريد الصوديوم كهربائيًا','خلية تنتج فلز الصوديوم وغاز الكلور'],
+t:['ينتج من التحليل الكهربائي لمصهور NaCl الصوديوم والكلور.','يتكوّن الصوديوم عند المهبط في تحليل مصهور NaCl.'],
+f:[['يتكوّن الصوديوم عند المصعد في تحليل مصهور NaCl.','يتكوّن عند المهبط.'],['ينتج من تحليل مصهور NaCl غاز الهيدروجين.','ينتج الصوديوم والكلور.']],
+q:[[['ما الذي يتكوّن عند المصعد في تحليل مصهور NaCl كهربائيًا؟','مُرِّر تيار كهربائي في مصهور كلوريد الصوديوم. ما ناتج الأكسدة؟'],'غاز الكلور',['فلز الصوديوم','غاز الهيدروجين','غاز الأكسجين','هيدروكسيد الصوديوم']]]});
+I(4,2,'ت','plating',{T:'الطلاء الكهربائي',D:['تغطية جسم بطبقة رقيقة من فلز باستعمال التيار الكهربائي','عملية يوضع فيها الجسم المراد تغطيته عند المهبط'],
+t:['يوصل الجسم المراد طلاؤه بالقطب السالب لمصدر التيار.','تُغطى ملعقة الحديد بالفضة عند جعلها مهبطًا في خلية إلكتروليتية.'],
+f:[['يوصل الجسم المراد طلاؤه بالقطب الموجب لمصدر التيار.','يوصل بالقطب السالب ليكون مهبطًا.'],['يحدث الطلاء الكهربائي تلقائيًا دون مصدر تيار.','يحتاج إلى مصدر تيار كهربائي.']],
+q:[[['أراد {N} طلاء ملعقة بالفضة كهربائيًا. ماذا يجعل الملعقة في الخلية؟','أين توضع القطعة المراد طلاؤها بالكهرباء؟'],['عند المهبط'],['عند المصعد','في القنطرة الملحية','خارج الإلكتروليت']]]});
+I(4,2,'م','alum',{T:'عملية هول–هيروليت',D:['طريقة استخلاص الألومنيوم بالتحليل الكهربائي','تحليل كهربائي لأكسيد الألومنيوم المذاب في مصهور الكريوليت'],
+t:['يُستخلص الألومنيوم صناعيًا بالتحليل الكهربائي.','إعادة تدوير الألومنيوم تستهلك طاقة أقل كثيرًا من استخلاصه من خامه.'],
+f:[['يُستخلص الألومنيوم من خامه بالترشيح.','يُستخلص بالتحليل الكهربائي.'],['إعادة تدوير الألومنيوم تستهلك طاقة أكبر من استخلاصه من خامه.','تستهلك طاقة أقل كثيرًا.']],
+q:[[['ما الطريقة المستعملة في استخلاص الألومنيوم من أكسيده؟','كيف يُنتج الألومنيوم صناعيًا من أكسيد الألومنيوم؟'],'التحليل الكهربائي',['التقطير','الترشيح','الجلفنة','المعايرة']]]});
+I(4,2,'م','purify',{t:['يُنقّى النحاس بالتحليل الكهربائي بجعل النحاس غير النقي مصعدًا.'],
+f:[['عند تنقية النحاس كهربائيًا يُجعل النحاس غير النقي مهبطًا.','يُجعل مصعدًا، ويترسب النقي على المهبط.']],
+q:[[['أين يترسب النحاس النقي عند تنقيته بالتحليل الكهربائي؟','في خلية تنقية النحاس كهربائيًا، أين يتجمع النحاس النقي؟'],'على المهبط',['على المصعد','في القنطرة الملحية','على جدار الوعاء']]]});
+};
+
+    return module.exports; })({}),
+  num: ((module) => { // قوالب كيمياء 3 الحسابية: البرنامج يختار الأرقام ويحسب الناتج. كل قالب يعيد {q:[صيغ], a, d:[مشتتات], st:[خطوات], v (الناتج عددًا)}
+const R = (a) => a[Math.floor(Math.random() * a.length)];
+const r3 = (x, n = 3) => +x.toFixed(n);
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹'; const sup = (n) => (n < 0 ? '⁻' : '') + String(Math.abs(n)).replace(/\d/g, (c) => SUP[c]);
+const sci = (m, e) => `${m}×10${sup(e)}`;
+const uniq = (a, ans) => [...new Set(a.map(String))].filter((x) => x !== String(ans));
+const pick = (f, ok) => { for (let i = 0; i < 500; i++) { const x = f(); if (ok(x)) return x; } throw new Error('num'); };
+const nice = (x, n = 2) => Math.abs(x * 10 ** n - Math.round(x * 10 ** n)) < 1e-9;
+const SALT = [['كلوريد الصوديوم NaCl', 58.5], ['هيدروكسيد الصوديوم NaOH', 40], ['الجلوكوز C₆H₁₂O₆', 180], ['هيدروكسيد البوتاسيوم KOH', 56], ['كلوريد الكالسيوم CaCl₂', 111], ['بيكربونات الصوديوم NaHCO₃', 84]];
+const E0 = [['Mg', 'Mg²⁺', -2.37], ['Al', 'Al³⁺', -1.66], ['Zn', 'Zn²⁺', -0.76], ['Fe', 'Fe²⁺', -0.45], ['Ni', 'Ni²⁺', -0.26], ['Pb', 'Pb²⁺', -0.13], ['Cu', 'Cu²⁺', 0.34], ['Ag', 'Ag⁺', 0.8]];
+const sg = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(2);
+module.exports = {
+pct() { const [p, T] = pick(() => [R([4, 5, 8, 10, 12, 15, 20, 25]), R([50, 80, 100, 150, 200, 250, 300, 400])], ([p, T]) => nice(p * T / 100, 0)); const a = p * T / 100, w = T - a, s = R(['السكر', 'ملح الطعام', 'كلوريد البوتاسيوم', 'نترات الصوديوم']);
+  return { q: [`أُذيب ${a} g من ${s} في ${w} g من الماء. ما النسبة المئوية بالكتلة للمذاب؟`, `حضّر {N} محلولًا من ${a} g من ${s} و${w} g من الماء. احسب النسبة المئوية بالكتلة للمذاب.`, `محلول كتلته ${T} g يحتوي على ${a} g من ${s}. ما النسبة المئوية بالكتلة للمذاب فيه؟`], a: `${p}%`, d: uniq([r3(a / w * 100, 1) + '%', (100 - p) + '%', r3(p / 10, 1) + '%', (p * 2) + '%'], p + '%'), st: [`كتلة المحلول = ${T} g`, `(${a} ÷ ${T}) × 100 = ${p}%`] }; },
+molarity() { if (Math.random() < .5) { const [n, V] = pick(() => [R([.1, .2, .25, .3, .4, .5, .6, .75, 1, 1.5]), R([200, 250, 400, 500, 750, 2000])], ([n, V]) => nice(n / (V / 1000)) && V !== 1000); const M = r3(n / (V / 1000)), s = R(SALT)[0];
+    return { q: [`ما مولارية محلول حجمه ${V} mL يحتوي على ${n} mol من ${s}؟`, `أُذيب ${n} mol من ${s} في ماء حتى صار حجم المحلول ${V} mL. احسب مولاريته.`, `حضّر {N} ${V} mL من محلول فيه ${n} mol من ${s}. ما تركيزه المولاري؟`], a: `${M} M`, d: uniq([r3(n * V / 1000) + ' M', r3(V / 1000 / n) + ' M', r3(n / V, 5) + ' M', r3(M * 2) + ' M'], M + ' M'), st: [`V = ${V / 1000} L`, `M = n/V = ${n} ÷ ${V / 1000} = ${M} M`] }; }
+  const [s, mm] = R(SALT); const n = R([.5, .25, 2, 1.5]), V = R([.5, 2, .25, 1]); const M = r3(n / V), g = r3(n * mm);
+  return { q: [`أُذيب ${g} g من ${s} (كتلته المولية ${mm} g/mol) في ماء ليصبح حجم المحلول ${V} L. ما مولاريته؟`, `احسب مولارية محلول حجمه ${V} L يحتوي على ${g} g من ${s}، علمًا بأن الكتلة المولية ${mm} g/mol.`], a: `${M} M`, d: uniq([r3(g / V, 1) + ' M', r3(n * V) + ' M', r3(M * 2) + ' M', r3(M / 4) + ' M'], M + ' M'), st: [`n = ${g} ÷ ${mm} = ${n} mol`, `M = ${n} ÷ ${V} = ${M} M`] }; },
+dilution() { const [M1, M2, V2] = pick(() => [R([2, 3, 4, 5, 6, 8, 12]), R([.1, .2, .25, .3, .5, .6, 1, 1.5]), R([100, 200, 250, 300, 400, 500, 600, 800])], ([a, b, c]) => a > b && nice(b * c / a, 1) && b * c / a >= 5); const V1 = r3(M2 * V2 / M1), s = R(['HCl', 'NaOH', 'KI', 'CaCl₂', 'NaCl']);
+  if (Math.random() < .5) return { q: [`ما حجم محلول ${s} تركيزه ${M1} M اللازم لتحضير ${V2} mL من محلول تركيزه ${M2} M؟`, `يريد {N} تحضير ${V2} mL من ${s} بتركيز ${M2} M من محلول تركيزه ${M1} M. كم مللترًا يأخذ من المحلول الأصلي؟`, `كم mL من ${s} تركيزه ${M1} M يلزم تخفيفه للحصول على ${V2} mL بتركيز ${M2} M؟`], a: `${V1} mL`, d: uniq([r3(M1 * V2 / M2, 1) + ' mL', r3(V2 - V1, 1) + ' mL', r3(V1 * 2, 1) + ' mL', r3(V2 / 2, 1) + ' mL'], V1 + ' mL'), st: ['M₁V₁ = M₂V₂', `V₁ = (${M2} × ${V2}) ÷ ${M1} = ${V1} mL`] };
+  return { q: [`خُفف ${V1} mL من محلول ${s} تركيزه ${M1} M حتى صار حجمه ${V2} mL. ما تركيزه الجديد؟`, `أُضيف ماء إلى ${V1} mL من ${s} تركيزه ${M1} M فأصبح الحجم ${V2} mL. احسب مولارية المحلول الناتج.`], a: `${M2} M`, d: uniq([r3(M1 * V2 / V1, 1) + ' M', r3(M2 * 2) + ' M', r3(M1 - M2) + ' M', M1 + ' M'], M2 + ' M'), st: ['M₁V₁ = M₂V₂', `M₂ = (${M1} × ${V1}) ÷ ${V2} = ${M2} M`] }; },
+curve() { const S = R([20, 30, 35, 40, 60, 80]), w = R([50, 200, 250, 300, 500]), T = R([20, 25, 40, 60]); const a = r3(S * w / 100);
+  return { q: [`ذائبية مادة ${S} g لكل 100 g من الماء عند ${T} °C. ما أكبر كتلة منها تذوب في ${w} g من الماء عند الدرجة نفسها؟`, `يذيب 100 g من الماء ${S} g من ملح عند ${T} °C. كم جرامًا من الملح يلزم لإشباع ${w} g من الماء عند الدرجة نفسها؟`], a: `${a} g`, d: uniq([r3(S * 100 / w, 1) + ' g', S + ' g', r3(a * 2) + ' g', r3(a / 4) + ' g', (w - S) + ' g'], a + ' g'), st: [`(${S} ÷ 100) × ${w} = ${a} g`] }; },
+henry() { const [S1, P1, P2] = pick(() => [R([.2, .4, .5, .6, .8, 1.2]), R([1, 2, 3, 4]), R([1.5, 2, 3, 4, 5, 6, 8])], ([s, a, b]) => a !== b && nice(s * b / a)); const S2 = r3(S1 * P2 / P1);
+  if (Math.random() < .6) return { q: [`ذائبية غاز ${S1} g/L عند ضغط ${P1} atm. ما ذائبيته عند ضغط ${P2} atm ودرجة الحرارة نفسها؟`, `يذوب ${S1} g من غاز في لتر ماء عند ${P1} atm. كم جرامًا يذوب في اللتر عند ${P2} atm مع ثبات درجة الحرارة؟`, `إذا كانت S₁ = ${S1} g/L عند P₁ = ${P1} atm، فاحسب S₂ عند P₂ = ${P2} atm وفق قانون هنري.`], a: `${S2} g/L`, d: uniq([r3(S1 * P1 / P2) + ' g/L', S1 + ' g/L', r3(S2 * 2) + ' g/L', r3(S1 + P2) + ' g/L'], S2 + ' g/L'), st: ['S₁/P₁ = S₂/P₂', `S₂ = (${S1} × ${P2}) ÷ ${P1} = ${S2} g/L`] };
+  return { q: [`ذائبية غاز ${S1} g/L عند ${P1} atm. عند أي ضغط تصبح ذائبيته ${S2} g/L إذا ثبتت درجة الحرارة؟`, `ما الضغط اللازم لتصبح ذائبية غاز ${S2} g/L إذا كانت ${S1} g/L عند ${P1} atm ودرجة الحرارة نفسها؟`], a: `${P2} atm`, d: uniq([r3(P1 * S1 / S2) + ' atm', P1 + ' atm', r3(P2 * 2) + ' atm', r3(P1 + P2) + ' atm'], P2 + ' atm'), st: ['S₁/P₁ = S₂/P₂', `P₂ = (${S2} × ${P1}) ÷ ${S1} = ${P2} atm`] }; },
+tb() { const [s, i] = R([['السكر', 1], ['الجلوكوز', 1], ['NaCl', 2], ['KCl', 2], ['CaCl₂', 3]]), m = R([.5, 1, 1.5, 2, 2.5]), d = r3(.512 * m * i); const iN = i > 1 ? `، وعدد الجسيمات i = ${i}` : ' وهو غير متأين';
+  return { q: [`ما مقدار الارتفاع في درجة غليان محلول مائي من ${s} تركيزه ${m} m${iN}؟ (Kb = 0.512 °C/m)`, `محلول مائي من ${s} تركيزه ${m} m${iN}. احسب ΔTb إذا كانت Kb = 0.512 °C/m.`], a: `${d} °C`, d: uniq([r3(d + 100) + ' °C', r3(.512 / m) + ' °C', r3(i > 1 ? .512 * m : d * 2) + ' °C', r3(d * 3) + ' °C'], d + ' °C'), st: [`ΔTb = i·Kb·m = ${i} × 0.512 × ${m} = ${d} °C`] }; },
+tf() { const [s, i] = R([['السكر', 1], ['الإيثيلين جليكول', 1], ['NaCl', 2], ['KBr', 2], ['CaCl₂', 3]]), m = R([.5, 1, 1.5, 2, 3]), d = r3(1.86 * m * i); const iN = i > 1 ? `، وعدد الجسيمات i = ${i}` : ' وهو غير متأين';
+  return { q: [`ما درجة تجمد محلول مائي من ${s} تركيزه ${m} m${iN}؟ (Kf = 1.86 °C/m)`, `محلول مائي من ${s} تركيزه ${m} m${iN}. احسب درجة تجمده إذا كانت Kf = 1.86 °C/m.`], a: `−${d} °C`, d: uniq([`+${d} °C`, `−${r3(i > 1 ? 1.86 * m : d * 2)} °C`, `−${r3(d / 4)} °C`, `−${r3(d * 3)} °C`], `−${d} °C`), st: [`ΔTf = i·Kf·m = ${i} × 1.86 × ${m} = ${d} °C`, `درجة التجمد = 0 − ${d} = −${d} °C`] }; },
+ka() { const L = ['HA', 'HB', 'HX', 'HY'], e = pick(() => [0, 0, 0, 0].map(() => -R([2, 3, 4, 5, 6, 7, 8, 9])), (x) => new Set(x).size === 4), m = L.map(() => R([1.2, 1.8, 2.5, 4.5, 6.3, 7.1])); const strong = Math.random() < .5; const k = e.indexOf(strong ? Math.max(...e) : Math.min(...e)); const w = strong ? 'أقوى' : 'أضعف';
+  const T = L.map((x, i) => `${x}: ${sci(m[i], e[i])}`).join('، '); return { only: 'mcq', q: [`قيم Ka لأربعة أحماض هي: ${T}. أيها ${w}؟`, `بناءً على قيم Ka الآتية: ${T}، ما الحمض ال${w}؟`], a: L[k], d: L.filter((_, i) => i !== k) }; },
+kw() { const [a, b] = R([[1, 1], [2, 5], [5, 2], [4, 2.5]]), n = R([2, 3, 4, 5, 6, 8, 9, 10]); const e = a === 1 ? -(14 - n) : -(15 - n); const ox = Math.random() < .5; const X = ox ? 'OH⁻' : 'H⁺', Y = ox ? 'H⁺' : 'OH⁻'; const ans = `${sci(b, e)} M`;
+  return { q: [`إذا كان [${Y}] في محلول مائي عند 298 K يساوي ${sci(a, -n)} M، فما [${X}]؟`, `محلول مائي فيه [${Y}] = ${sci(a, -n)} M عند 298 K. احسب [${X}].`], a: ans, d: uniq([`${sci(a, -n)} M`, `${sci(b, e - 1)} M`, `${sci(b, e + 1)} M`, `${sci(b, -7)} M`], ans), st: ['Kw = [H⁺][OH⁻] = 1.0×10⁻¹⁴', `[${X}] = 1.0×10⁻¹⁴ ÷ ${sci(a, -n)} = ${ans}`] }; },
+ph() { const n = R([2, 3, 4, 5, 6, 8, 9, 10, 11]); const s = R(['محلول منظف', 'عينة مياه', 'محلول مائي', 'عينة من عصير']); const S = n > 7 ? 'محلول منظف' : n < 6 ? R(['عينة من عصير', 'محلول مائي']) : 'عينة مياه';
+  return { q: [`[H⁺] في ${S} يساوي 1.0×10${sup(-n)} M. ما قيمة pH؟`, `قاس {N} تركيز أيونات الهيدروجين في ${S} فكان 1.0×10${sup(-n)} M. احسب pH.`, `ما الرقم الهيدروجيني لمحلول تركيز H⁺ فيه 1.0×10${sup(-n)} M؟`], a: `${n}`, d: uniq([14 - n, -n, n + 1, n - 1, 10 * n], n).map(x => x.replace('-', '−')), st: [`pH = −log[H⁺] = −log(1.0×10${sup(-n)}) = ${n}`] }; },
+hfromph() { const n = R([2, 3, 4, 5, 6, 8, 9, 10]); const a = `1.0×10${sup(-n)} M`; return { q: [`ما تركيز H⁺ في محلول قيمة pH له ${n}؟`, `أظهر مقياس pH القيمة ${n} لمحلول. احسب [H⁺] فيه.`, `احسب تركيز أيونات الهيدروجين إذا كان الرقم الهيدروجيني ${n}.`], a, d: uniq([`1.0×10${sup(n)} M`, `1.0×10${sup(-(14 - n))} M`, `1.0×10${sup(-n - 1)} M`, `1.0×10${sup(-n + 1)} M`], a), st: [`[H⁺] = 10⁻ᵖᴴ = ${a}`] }; },
+phclass() { const t = R(['ac', 'ba', 'mostac', 'mostba']); const ac = [2, 3, 4.5, 5, 6].map((x) => 'pH = ' + x), ba = [8, 9, 10.5, 12, 13].map((x) => 'pH = ' + x); const sh = (a) => [...a].sort(() => Math.random() - .5);
+  if (t === 'ac') return { only: 'mcq', q: ['أي القيم الآتية لمحلول حمضي عند 298 K؟', 'أي محلول مما يأتي حمضي وفق قيمة pH له عند 298 K؟'], a: R(ac), d: [...sh(ba).slice(0, 3), 'pH = 7'] };
+  if (t === 'ba') return { only: 'mcq', q: ['أي القيم الآتية لمحلول قاعدي عند 298 K؟', 'أي محلول مما يأتي قاعدي وفق قيمة pH له عند 298 K؟'], a: R(ba), d: [...sh(ac).slice(0, 3), 'pH = 7'] };
+  const v = sh([1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13]).slice(0, 4).sort((a, b) => a - b); if (t === 'mostba') v.reverse();
+  return { only: 'mcq', q: t === 'mostac' ? ['أي المحاليل الآتية أكثر حمضية؟', 'أي محلول مما يأتي فيه أكبر تركيز من H⁺؟'] : ['أي المحاليل الآتية أكثر قاعدية؟', 'أي محلول مما يأتي فيه أكبر تركيز من OH⁻؟'], a: 'pH = ' + v[0], d: v.slice(1).map((x) => 'pH = ' + x) }; },
+poh() { const x = R([1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6, 8.5, 9, 10, 11.5]), y = r3(14 - x), k = Math.random() < .5, A = k ? 'pH' : 'pOH', B = k ? 'pOH' : 'pH'; return { q: [`إذا كانت قيمة ${A} لمحلول ${x} عند 298 K، فما قيمة ${B}؟`, `محلول مائي قيمة ${A} له ${x} عند 298 K. احسب ${B}.`], a: `${y}`, d: uniq([x, r3(14 + x), r3(Math.abs(7 - x)), r3(y + 1), r3(y - 1)], y), st: ['pH + pOH = 14', `${B} = 14 − ${x} = ${y}`] }; },
+tenfold() { const a = R([5, 6, 7, 8]), d = R([1, 2, 3]), b = a - d; return { q: [`انخفضت قيمة pH لمحلول من ${a} إلى ${b}. كم مرة تضاعف تركيز H⁺؟`, `كم مرة يكون [H⁺] في محلول pH = ${b} أكبر منه في محلول pH = ${a}؟`], a: `${10 ** d}`, d: uniq([d === 1 ? 2 : d, 10 * d, 10 ** (d + 1), 20], 10 ** d), only: 'mcq' }; },
+phstrong() { const n = R([1, 2, 3, 4]), c = r3(10 ** -n, 4); if (Math.random() < .5) { const s = R(['HCl', 'HNO₃', 'HBr']); return { q: [`ما قيمة pH لمحلول ${s} تركيزه ${c} M؟`, `${s} حمض قوي يتأين كليًا. احسب pH لمحلول منه تركيزه ${c} M.`], a: `${n}`, d: uniq([14 - n, n + 1, 7, c], n), st: [`[H⁺] = ${c} M لأن الحمض يتأين كليًا`, `pH = −log(${c}) = ${n}`] }; }
+  const s = R(['NaOH', 'KOH']); return { q: [`ما قيمة pH لمحلول ${s} تركيزه ${c} M عند 298 K؟`, `${s} قاعدة قوية تتفكك كليًا. احسب pH لمحلول منها تركيزه ${c} M عند 298 K.`], a: `${14 - n}`, d: uniq([n, 14 - n - 1, 7, c], 14 - n), st: [`[OH⁻] = ${c} M ومنها pOH = ${n}`, `pH = 14 − ${n} = ${14 - n}`] }; },
+titr() { const [Mb, Vb, Va] = pick(() => [R([.1, .2, .25, .3, .4, .5]), R([10, 15, 20, 25, 30, 40, 50]), R([10, 20, 25, 40, 50])], ([a, b, c]) => b !== c && nice(a * b / c)); const Ma = r3(Mb * Vb / Va), ac = R(['HCl', 'HNO₃', 'HBr']), ba = R(['NaOH', 'KOH']);
+  return { q: [`تعادل ${Va} mL من ${ac} تمامًا مع ${Vb} mL من ${ba} تركيزه ${Mb} M. ما تركيز الحمض؟`, `استهلك {N} ${Vb} mL من ${ba} بتركيز ${Mb} M لمعايرة ${Va} mL من ${ac}. احسب مولارية الحمض.`, `ما مولارية ${ac} إذا لزم ${Vb} mL من ${ba} تركيزه ${Mb} M لمعادلة ${Va} mL منه؟`], a: `${Ma} M`, d: uniq([r3(Mb * Va / Vb) + ' M', Mb + ' M', r3(Ma * 2) + ' M', r3(Ma + Mb) + ' M'], Ma + ' M'), st: ['MaVa = MbVb', `Ma = (${Mb} × ${Vb}) ÷ ${Va} = ${Ma} M`] }; },
+oxnum() { const [c, el, n] = R([['H₂SO₄', 'S', 6], ['KMnO₄', 'Mn', 7], ['SO₂', 'S', 4], ['HNO₃', 'N', 5], ['NH₃', 'N', -3], ['K₂Cr₂O₇', 'Cr', 6], ['CO₂', 'C', 4], ['Na₂SO₃', 'S', 4], ['KClO₃', 'Cl', 5], ['Fe₂O₃', 'Fe', 3], ['NO₂', 'N', 4], ['HClO₄', 'Cl', 7], ['MnO₂', 'Mn', 4], ['PCl₃', 'P', 3], ['CH₄', 'C', -4]]); const f = (x) => (x === 0 ? '0' : Math.abs(x) + (x > 0 ? '+' : '−'));
+  return { only: 'mcq', q: [`ما عدد تأكسد ${el} في المركب ${c}؟`, `حدّد عدد تأكسد ${el} في ${c}.`, `كم يساوي عدد تأكسد ذرة ${el} في الصيغة ${c}؟`], a: f(n), d: uniq([f(-n), f(n > 0 ? n - 2 : n + 2), f(n > 0 ? n + 1 : n - 1), '0'], f(n)) }; },
+electrons() { const [h, n] = R([['Fe³⁺ + … e⁻ → Fe²⁺', 1], ['Al → Al³⁺ + … e⁻', 3], ['MnO₄⁻ + 8H⁺ + … e⁻ → Mn²⁺ + 4H₂O', 5], ['Cr₂O₇²⁻ + 14H⁺ + … e⁻ → 2Cr³⁺ + 7H₂O', 6], ['NO₃⁻ + 4H⁺ + … e⁻ → NO + 2H₂O', 3], ['2Cl⁻ → Cl₂ + … e⁻', 2], ['Sn²⁺ → Sn⁴⁺ + … e⁻', 2], ['NO₃⁻ + 2H⁺ + … e⁻ → NO₂ + H₂O', 1]]);
+  return { only: 'mcq', q: [`ما عدد الإلكترونات اللازم لوزن نصف التفاعل: ${h} ؟`, `كم إلكترونًا يوضع مكان النقط ليصبح نصف التفاعل موزونًا: ${h} ؟`], a: `${n}`, d: uniq([1, 2, 3, 4, 5, 6, 8].filter((x) => Math.abs(x - n) <= 3), n) }; },
+ecell() { const [i, j] = pick(() => [R([0, 1, 2, 3, 4, 5]), R([3, 4, 5, 6, 7])], ([a, b]) => E0[b][2] - E0[a][2] > .3); const A = E0[i], C = E0[j], e = C[2] - A[2]; const a = sg(e) + ' V';
+  const g = `E°(${A[1]}/${A[0]}) = ${sg(A[2])} V و E°(${C[1]}/${C[0]}) = ${sg(C[2])} V`;
+  return { q: [`خلية جلفانية من ${A[0]} و${C[0]}، فيها ${g}. احسب E°خلية.`, `ما جهد الخلية القياسي لخلية جلفانية قطباها ${A[0]} و${C[0]}؟ علمًا بأن ${g}`, `كوّن {N} خلية جلفانية من ${A[0]} و${C[0]}. كم يساوي جهدها القياسي إذا كان ${g}؟`], a, d: uniq([sg(-e) + ' V', sg(C[2] + A[2]) + ' V', sg(C[2]) + ' V', sg(e * 2) + ' V'], a), st: ['E°خلية = E°مهبط − E°مصعد', `= (${sg(C[2])}) − (${sg(A[2])}) = ${a}`] }; },
+spont() { const pos = R([.46, 1.1, .78, 2.71, .59]), neg = [-.46, -1.1, -.78, -2.71, -.59, -.13].sort(() => Math.random() - .5); if (Math.random() < .5) return { only: 'mcq', q: ['أي قيمة لجهد الخلية E° تدل على تفاعل تلقائي؟', 'حُسبت E° لأربعة تفاعلات. أي قيمة تدل على أن التفاعل يحدث تلقائيًا؟'], a: sg(pos) + ' V', d: neg.slice(0, 3).map((x) => sg(x) + ' V') };
+  const p = [.46, 1.1, .78, 2.71, .59].sort(() => Math.random() - .5); return { only: 'mcq', q: ['أي قيمة لجهد الخلية E° تدل على تفاعل غير تلقائي؟', 'حُسبت E° لأربعة تفاعلات. أيها لا يحدث إلا بمصدر طاقة خارجي؟'], a: sg(neg[0]) + ' V', d: p.slice(0, 3).map((x) => sg(x) + ' V') }; },
+};
+
+    return module.exports; })({}),
+  v: [((module) => { // صياغات إضافية مُراجَعة (الفصلان 1 و2): t صحيحة، f [رقم التصويب، عبارة خاطئة]، q لكل سؤال صيغ إضافية، D تعريفات
+module.exports = (V) => {
+V('homog',{D:['مخلوط من طور واحد لا تُرى مكوناته منفصلة'],t:['لا يمكن تمييز المذاب من المذيب بالعين في المحلول.','إذا أُخذت عينتان من محلول واحد كان تركيبهما متماثلًا.'],f:[[0,'تظهر مكونات المحلول منفصلة بعضها عن بعض عند النظر إليه.'],[1,'عينتان من المحلول نفسه يكون لهما تركيبان مختلفان.']],q:[['أي عبارة تصف المحلول وصفًا صحيحًا؟','فحص {N} ثلاثة مخاليط: محلولًا ومعلقًا وغرويًا. ما صفة المحلول بينها؟']]});
+V('susp',{D:['مخلوط يحتاج إلى الرج لأن جسيماته تستقر في القاع'],t:['ينفصل الرمل عن الماء بالترشيح لأن خليطهما معلق.','جسيمات المعلق أكبر من جسيمات الغروي.'],f:[[0,'يبقى الرمل منتشرًا في الماء ولا يستقر في القاع عند ترك الخليط.'],[1,'تمر جسيمات المعلق عبر ورقة الترشيح مع السائل.']],q:[['عبوة دواء كُتب عليها «يُرج قبل الاستعمال» لأن جسيماته تستقر في القاع. ما نوع هذا الخليط؟','ما نوع خليط يمكن فصل مكوّنه الصلب بورقة ترشيح؟']]});
+V('coll',{D:['مخلوط لا تترسب جسيماته وتشتت الضوء'],t:['مخلوط قطر جسيماته 400 nm يُعد غرويًا.','لا تترسب جسيمات المخلوط الغروي عند تركه ساكنًا.'],f:[[0,'تفوق جسيمات الغروي جسيمات المعلق حجمًا.'],[1,'إذا كان قطر الجسيمات أقل من 1 nm فالمخلوط غروي.']],q:[['جسيمات مخلوط أكبر من جسيمات المحلول وأصغر من جسيمات المعلق. ما هو؟','إذا كان قطر جسيمات مخلوط 80 nm، فما تصنيفه؟']]});
+V('tyndall',{D:['انتشار الضوء في اتجاهات مختلفة بفعل جسيمات الغروي'],t:['يمكن التمييز بين المحلول والغروي بتمرير حزمة ضوء فيهما.','لا يظهر مسار الضوء عند مروره في محلول ملح الطعام.'],f:[[0,'يظهر مسار حزمة الضوء بوضوح عند مرورها في محلول ملحي.'],[1,'يُقصد بظاهرة تندال استقرار جسيمات المخلوط في القاع.']],q:[['ما الذي يجعل حزمة الضوء مرئية داخل المخلوط الغروي؟','عند تمرير الضوء في الضباب يُرى مساره. ما السبب؟']]});
+V('brown',{D:['اهتزاز الجسيمات المنتشرة في الغروي في اتجاهات غير محددة'],t:['تصطدم جسيمات وسط الانتشار بجسيمات الغروي فتتحرك عشوائيًا.','لا تسلك جسيمات الغروي في حركتها البراونية مسارًا محددًا.'],f:[[0,'تسير جسيمات الغروي في الحركة البراونية في خط مستقيم واحد.'],[1,'سبب الحركة البراونية هو سقوط الجسيمات نحو القاع بفعل وزنها.']],q:[['لماذا تتحرك جسيمات الغروي حركة عشوائية مستمرة؟','ما الذي ينتج الحركة البراونية؟']]});
+V('collstable',{t:['تتنافر جسيمات الغروي المتشابهة الشحنة فلا تتجمع.','قد يفقد الغروي ثباته إذا أُضيف إليه إلكتروليت.'],f:[[0,'سبب ثبات الغروي هو التجاذب الشديد بين جسيماته.'],[1,'يزداد ثبات المخلوط الغروي عند إضافة إلكتروليت إليه.']],q:[['ما العاملان اللذان يحافظان على انتشار جسيمات الغروي؟','تبقى جسيمات الحليب منتشرة مدة طويلة. ما تفسير ذلك؟']]});
+V('solv',{D:['المكوّن الذي تفصل جسيمات المذيب بين جسيماته'],t:['عند إذابة كمية قليلة من السكر في الماء يؤدي الماء دور المذيب.','المحلول المائي محلول مذيبه الماء.'],f:[[0,'عند إذابة ملعقة سكر في لتر ماء يُسمى الماء مذابًا.'],[1,'في محلول مائي مخفف من الملح يكون الملح هو المذيب.']],q:[['حُضّر محلول من 5 g ملح طعام و200 g ماء. أي المادتين هي المذاب؟','محلول ملحي يُستعمل في غسل العدسات. ما المذاب فيه؟']]});
+V('classmix',{t:['المايونيز مخلوط غروي.','السبيكة محلول صلب تتوزع فيه الفلزات بانتظام.'],f:[[0,'المايونيز محلول متجانس.'],[1,'يُصنَّف ماء البحر المرشح مخلوطًا غرويًا.']],q:[['أي مادة مما يأتي قطر جسيماتها المنتشرة بين 1 nm و1000 nm؟','في أي مادة مما يأتي يظهر أثر تندال؟']]});
+V('conc',{D:['تعبير كمي عن مقدار المذاب في المحلول'],t:['إذا ذاب 10 g ملح في 100 mL ماء و1 g في 100 mL أخرى فالأول أكثر تركيزًا.','يصبح المحلول أقل تركيزًا عند زيادة المذيب مع ثبات المذاب.'],f:[[0,'يوصف المحلول الذي فيه مذاب قليل جدًا بأنه مركز.'],[1,'التركيز مقياس لحجم الوعاء الذي يوضع فيه المحلول.']],q:[['أُذيب 20 g من ملح في 100 mL ماء، و5 g منه في 100 mL أخرى. كيف يوصف المحلول الأول مقارنة بالثاني؟','كيف يوصف محلول ازداد فيه المذاب والمذيب ثابت؟']]});
+V('molarity',{D:['ناتج قسمة مولات المذاب على حجم المحلول باللتر'],t:['محلول تركيزه 2 M يحتوي كل لتر منه على 2 mol من المذاب.','وحدة المولارية mol/L.'],f:[[0,'لحساب المولارية نحتاج إلى كتلة المذيب بالكيلوجرام.'],[1,'المولارية تساوي حجم المحلول باللتر مقسومًا على مولات المذاب.']],q:[['في العلاقة M = n/V، ماذا يمثل V؟','عرف {N} عدد مولات المذاب. ما الذي يحتاج إليه أيضًا لحساب المولارية؟']]});
+V('molality',{D:['ناتج قسمة مولات المذاب على كتلة المذيب بالكيلوجرام'],t:['محلول تركيزه 1 m فيه 1 mol من المذاب لكل 1 kg من المذيب.','وحدة المولالية mol/kg.'],f:[[0,'محلول تركيزه 1 m يعني 1 mol من المذاب في كل لتر من المحلول.'],[1,'لحساب المولالية نقسم مولات المذاب على حجم المحلول.']],q:[['إذا قُسمت مولات المذاب على كتلة المذيب، فما وحدة الناتج؟','ما وحدة قياس المولالية؟']]});
+V('molfrac',{D:['عدد مولات المكوّن مقسومًا على مجموع مولات المحلول'],t:['إذا كان الكسر المولي للماء 0.9 في محلول ثنائي فالكسر المولي للمذاب 0.1.','لا يزيد الكسر المولي لأي مكوّن على 1.'],f:[[0,'إذا كان الكسر المولي للمذيب 0.7 في محلول ثنائي فالكسر المولي للمذاب 0.7.'],[1,'يُعبَّر عن الكسر المولي بوحدة mol/kg.']],q:[['في محلول من مذاب ومذيب، بلغ الكسر المولي للمذاب 0.2. احسب الكسر المولي للمذيب.'],['قيمة الكسر المولي لأحد مكوني محلول 0.35. احسب قيمته للمكوّن الثاني.']]});
+V('pctmass',{D:['عدد جرامات المذاب في كل 100 g من المحلول'],t:['محلول 10% بالكتلة يحتوي كل 100 g منه على 10 g من المذاب.','إذا أُذيب 5 g ملح في 95 g ماء فكتلة المحلول 100 g.'],f:[[0,'في حساب النسبة المئوية بالكتلة تكون كتلة المذيب وحدها في المقام.'],[1,'إذا أُذيب 5 g ملح في 95 g ماء فكتلة المحلول 95 g.']]});
+V('dilution',{D:['إضافة مذيب إلى محلول مركز لتحضير محلول أقل تركيزًا'],t:['ينقص تركيز محلول HCl إذا أُضيف إليه ماء.','في التخفيف يتغير الحجم والتركيز ولا تتغير مولات المذاب.'],f:[[0,'تنقص مولات المذاب إلى النصف إذا ضاعفنا حجم المحلول بالماء.'],[1,'يصبح المحلول أكثر تركيزًا كلما أُضيف إليه ماء.']],q:[['ضاعفنا حجم محلول بإضافة ماء إليه. ما الذي بقي كما هو؟','تقوم العلاقة M₁V₁ = M₂V₂ على ثبات كمية عند التخفيف. ما هي؟']]});
+V('MvsTemp',{t:['يتمدد المحلول بالتسخين فتقل مولاريته.','تبقى المولالية ثابتة عند تسخين المحلول لأن كتلة المذيب لا تتغير.'],f:[[0,'تبقى المولارية كما هي سواء سُخّن المحلول أو بُرّد.'],[1,'تنقص المولالية بالتسخين بسبب تمدد المحلول.']],q:[['ما التغير الذي يسببه التسخين فتتأثر به المولارية؟','لماذا لا تكون المولارية ثابتة عند اختلاف درجة الحرارة؟']]});
+V('saturated',{D:['محلول يتساوى فيه معدلا الذوبان والتبلور'],t:['إذا أُضيف ملح إلى محلول ملحي مشبع بقي الملح المضاف غير ذائب عند الظروف نفسها.','المحلول المشبع في حالة اتزان بين الذوبان والتبلور.'],f:[[0,'تذوب أي كمية ملح تُضاف إلى محلول ملحي مشبع دون تغير درجة الحرارة.'],[1,'يتوقف التبلور تمامًا في المحلول المشبع ويستمر الذوبان.']],q:[['محلول يتساوى فيه معدل الذوبان ومعدل التبلور. ما نوعه؟','محلول في حالة اتزان مع مذاب صلب في قاع الكأس. كيف يُصنَّف؟']]});
+V('unsat',{D:['محلول لم يبلغ أقصى كمية مذاب عند درجة حرارته'],t:['إذا ذابت كمية ملح إضافية في محلول عند درجة الحرارة نفسها فقد كان غير مشبع.','يمكن تحويل محلول غير مشبع إلى مشبع بإضافة مزيد من المذاب.'],f:[[0,'بلغ المحلول غير المشبع أقصى كمية مذاب عند درجة حرارته.'],[1,'إذا وُضعت بلورة مذاب في محلول غير مشبع تبلور المذاب كله.']],q:[['ذائبية ملح 36 g لكل 100 g ماء، وأُذيب منه 20 g في 100 g ماء عند الدرجة نفسها. ما نوع المحلول؟','محلول كمية المذاب فيه أقل من الحد الأقصى عند درجة حرارته. كيف يُصنَّف؟']]});
+V('supersat',{D:['محلول يُحضَّر بتبريد محلول مشبع ساخن ببطء'],t:['قد يتبلور المذاب الزائد في محلول فوق مشبع عند خدش جدار الوعاء.','المحلول فوق المشبع غير مستقر.'],f:[[0,'لا يحدث أي تغير إذا أُضيفت بلورة إلى محلول فوق مشبع.'],[1,'كمية المذاب في المحلول فوق المشبع أقل من كميته في المشبع عند الدرجة نفسها.']],q:[['محلول فيه مذاب يزيد على ما يحتمله المشبع عند درجة حرارته. ما نوعه؟','بُرّد محلول ساخن ببطء فبقي فيه مذاب أكثر من الحد المعتاد. كيف يُصنَّف؟']]});
+V('solub',{D:['الحد الأقصى لما يذيبه 100 g من الماء من مادة عند درجة معينة'],t:['يُعبَّر عن الذائبية عادة بعدد جرامات المذاب لكل 100 g من الماء.','من منحنى الذائبية نعرف أقصى كتلة تذوب عند درجة حرارة معينة.'],f:[[0,'الذائبية هي الزمن اللازم لذوبان المادة كلها.'],[1,'لا يؤثر تغير درجة الحرارة في ذائبية أي مادة.']]});
+V('henry',{D:['علاقة تُكتب S₁/P₁ = S₂/P₂'],t:['إذا تضاعف ضغط الغاز فوق السائل تضاعفت ذائبيته عند ثبات درجة الحرارة.','يذوب ثاني أكسيد الكربون في المشروب الغازي تحت ضغط مرتفع.'],f:[[0,'إذا زاد ضغط الغاز فوق السائل إلى الضعف نقصت ذائبيته إلى النصف.'],[1,'يصف قانون هنري أثر الضغط في ذوبان السكر في الماء.']],q:[['تفور علبة المشروب الغازي لحظة فتحها. ما تفسير ذلك؟','يفقد المشروب الغازي غازه بعد فتح العبوة. لماذا؟']]});
+V('gasT',{t:['تفلت جسيمات الغاز من الماء بسهولة أكبر كلما ارتفعت درجة حرارته.','تظهر فقاعات هواء في الماء عند تسخينه قبل أن يغلي.'],f:[[0,'كلما سُخّن الماء ذابت فيه كمية أكبر من الأكسجين.'],[1,'في الصيف يحتوي ماء البحيرة الدافئ على أكسجين أكثر من مائها شتاءً عند الضغط نفسه.']],q:[['وُضع مشروب غازي في الشمس. ما الذي يحدث لذائبية ثاني أكسيد الكربون فيه؟','إذا ارتفعت درجة حرارة السائل، فماذا يحدث لذائبية الغاز فيه؟']]});
+V('solidT',{t:['تبلغ ذائبية نترات البوتاسيوم في الماء الساخن قيمة أكبر منها في البارد.','قد تتكون بلورات عند تبريد محلول سكري مشبع ساخن.'],f:[[0,'كلما سخن الماء قلّت كمية نترات البوتاسيوم التي تذوب فيه.'],[1,'يذيب كوب ماء بارد وكوب ماء ساخن الكمية القصوى نفسها من السكر.']],q:[['ترك {N} محلولًا سكريًا مشبعًا ساخنًا حتى برد. ما الذي يظهر غالبًا؟','ما نتيجة خفض درجة حرارة محلول مشبع من مادة صلبة؟']]});
+V('rate',{t:['يذوب السكر في الشاي الساخن أسرع من ذوبانه في الشاي البارد.','تزداد التصادمات بين المذاب والمذيب عند التسخين فيسرع الذوبان.'],f:[[0,'تصغير حجم حبيبات المذاب يجعل ذوبانه أبطأ.'],[1,'إذا حُرّك المحلول أبطأ ذلك ذوبان المذاب.']],q:[['ما أثر تجزئة المذاب إلى حبيبات صغيرة؟','مسحوق الملح يذوب أسرع من بلورة كبيرة منه. ما التفسير؟'],['أي تغيير مما يأتي يجعل ذوبان مكعب السكر أبطأ؟','ما العامل الذي يقلل سرعة ذوبان السكر من بين العوامل الآتية؟']]});
+V('like',{t:['يُستعمل مذيب غير قطبي لإزالة بقعة زيت.','يذوب ملح الطعام في الماء لأن جزيئات الماء قطبية.'],f:[[0,'يمتزج الزيت والماء امتزاجًا تامًا لتشابه قطبيتهما.'],[1,'أفضل مذيب لملح الطعام هو الزيت.']],q:[['تطفو بقع الزيت على سطح الماء ولا تذوب فيه. ما السبب؟','ما سبب انفصال الزيت عن الماء بعد خلطهما؟']]});
+V('solvation',{D:['انفصال جسيمات المذاب وتوزعها بين جسيمات المذيب'],t:['يجذب الطرف السالب لجزيء الماء أيون الصوديوم الموجب.','تبتعد أيونات البلورة بعضها عن بعض عندما تذوب في الماء.'],f:[[0,'تذوب بلورة الملح في الماء دون أن تنفصل أيوناتها.'],[1,'لا توجد قوى تجاذب بين جزيئات الماء وأيونات الملح.']],q:[['ما دور جزيئات الماء عند إذابة ملح الطعام؟','وُضعت بلورة NaCl في الماء فذابت. ما الذي حدث لأيوناتها؟']]});
+V('collig',{D:['خواص يتساوى فيها أثر المواد غير المتأينة عند تساوي مولاليتها'],t:['للمحاليل غير المتأينة المتساوية المولالية في المذيب نفسه الانخفاض نفسه في درجة التجمد.','الضغط الأسموزي خاصية جامعة.'],f:[[0,'العامل الحاسم في الخواص الجامعة هو لون المذاب ونوعه.'],[1,'رائحة المحلول من خواصه الجامعة.']],q:[['أي مما يأتي يعتمد على نوع المذاب لا على عدد جسيماته؟','كل ما يأتي من الخواص الجامعة ما عدا:']]});
+V('vapor',{D:['نقص ضغط بخار المذيب عند إذابة مادة غير متطايرة فيه'],t:['كلما زاد عدد جسيمات المذاب غير المتطاير نقص الضغط البخاري للمحلول.','تشغل جسيمات المذاب جزءًا من سطح المحلول فيتبخر المذيب بمعدل أقل.'],f:[[0,'يرتفع الضغط البخاري للماء إذا أُذيب فيه سكر.'],[1,'عند الدرجة نفسها يتبخر الماء من محلول ملحي أسرع من تبخره من الماء النقي.']],q:[['قورن الضغط البخاري لماء نقي ولمحلول ملحي عند الدرجة نفسها. كيف يتغير الضغط البخاري بإضافة الملح؟','ما الذي يطرأ على الضغط البخاري لمذيب عند إضافة مذاب غير متطاير إليه؟']]});
+V('boil',{D:['عدد الدرجات التي تزيد بها درجة غليان المحلول على درجة غليان المذيب'],t:['يغلي محلول سكري عند درجة تزيد على 100 °C عند ضغط 1 atm.','يزداد الارتفاع في درجة الغليان بزيادة مولالية المذاب.'],f:[[0,'يغلي محلول سكري عند درجة تقل عن 100 °C عند ضغط 1 atm.'],[1,'درجة غليان الماء النقي والماء المالح متساويتان عند الضغط نفسه.']]});
+V('freeze',{D:['نقص درجة تجمد المذيب بسبب إذابة مادة فيه'],t:['لا يتجمد ماء البحر عند 0 °C بل عند درجة أقل منها.','يزداد الانخفاض في درجة التجمد بزيادة مولالية المذاب.'],f:[[0,'يتجمد ماء البحر عند درجة تزيد على 0 °C.'],[1,'مانع التجمد في السيارة يرفع درجة تجمد ماء المبرد.']],q:[['في المناطق الباردة يُنثر الملح على الطرق. ما أثره في الماء؟','ينصهر الجليد على الطريق بعد نثر الملح. ما التفسير؟']]});
+V('osmo',{D:['ضغط إضافي سببه انتشار المذيب خلال غشاء شبه منفذ'],t:['يسمح الغشاء شبه المنفذ بمرور جزيئات الماء ويمنع جزيئات السكر.','إذا وُضعت خلية في ماء نقي دخل الماء إليها.'],f:[[0,'ينتقل الماء عبر الغشاء شبه المنفذ نحو المحلول الأقل تركيزًا.'],[1,'كلما زاد عدد جسيمات المذاب نقص الضغط الأسموزي.']],q:[['غشاء شبه منفذ يفصل ماءً نقيًا عن محلول سكري. ما جهة انتقال الماء؟','عند فصل محلولين مختلفي التركيز بغشاء شبه منفذ، ما وجهة الماء؟']]});
+V('electro',{D:['عدد الأيونات التي تعطيها وحدة الصيغة عند ذوبانها'],t:['يعطي مول من NaCl عند ذوبانه مولين من الأيونات.','محلول CaCl₂ أشد تأثيرًا في درجة الغليان من محلول NaCl له المولالية نفسها.'],f:[[0,'محلولا السكر وNaCl المتساويان في المولالية لهما درجة التجمد نفسها.'],[1,'ينتج مول من السكر عند ذوبانه مولين من الأيونات.']],q:[['أي مذاب مما يأتي يعطي المول منه أكبر عدد من الجسيمات في الماء؟','أي مذاب مما يأتي هو الأشد تأثيرًا في درجة غليان الماء عند تركيز 1 m؟']]});
+V('arrh',{D:['مادة مثل HCl تعطي H⁺ عند ذوبانها في الماء'],t:['يُعد HCl حمضًا وفق أرهينيوس لأنه ينتج H⁺ في الماء.','يُعد NaOH قاعدة وفق أرهينيوس لأنه ينتج OH⁻ في الماء.'],f:[[0,'يُعد NaOH قاعدة وفق أرهينيوس لأنه يعطي H⁺ في الماء.'],[1,'عند ذوبان حمض أرهينيوس في الماء تتكون أيونات OH⁻ من الحمض.']],q:[['أُذيب KOH في الماء. أي أيون يجعل المحلول قاعديًا؟','ما الأيون المسؤول عن الصفة القاعدية في نموذج أرهينيوس؟']]});
+V('bl',{D:['المادة التي ينتقل منها أيون الهيدروجين إلى مادة أخرى'],t:['في نموذج برونستد–لوري ينتقل أيون الهيدروجين من الحمض إلى القاعدة.','تُعد NH₃ قاعدة برونستد–لوري لأنها تستقبل أيون الهيدروجين.'],f:[[0,'تُعد NH₃ قاعدة لأنها تمنح أيون الهيدروجين.'],[1,'ينتقل أيون الهيدروجين من القاعدة إلى الحمض في نموذج برونستد–لوري.']],q:[['عندما يتفاعل حمض مع قاعدة وفق برونستد–لوري، ما دور الحمض؟','ما السلوك الذي يجعل المادة حمضًا عند برونستد ولوري؟']]});
+V('lewis',{D:['مادة مثل BF₃ ترتبط بزوج إلكترونات من مادة أخرى'],t:['في تفاعل BF₃ مع NH₃ تمنح الأمونيا زوج الإلكترونات.','نموذج لويس يشمل مواد لا تحتوي على هيدروجين.'],f:[[0,'تتصرف المادة حمضًا عند لويس إذا منحت زوج إلكترونات.'],[1,'لا تُعد المادة حمضًا عند لويس إلا إذا احتوت على هيدروجين.']],q:[['في التفاعل BF₃ + NH₃ → F₃B–NH₃، كيف يُصنَّف BF₃؟','ارتبط BF₃ بزوج إلكترونات قدمته الأمونيا. ما نوع BF₃ في هذا التفاعل؟']]});
+V('conj',{D:['حمض وقاعدته الناتجة من فقده H⁺'],t:['H₂O وH₃O⁺ زوج مترافق.','عندما يفقد الحمض أيون H⁺ تتكون قاعدته المرافقة.'],f:[[0,'H₃O⁺ وOH⁻ زوج مترافق من حمض وقاعدة.'],[1,'يتحول HCl إلى قاعدته المرافقة عندما يكتسب أيون H⁺.']]});
+V('conjbase',{t:['القاعدة المرافقة للحمض HNO₃ هي NO₃⁻.','إذا استقبل CO₃²⁻ أيون هيدروجين تكوّن HCO₃⁻.'],f:[[0,'إذا استقبلت NH₃ أيون هيدروجين نتج NH₂⁻.'],[1,'يفقد HF أيون الهيدروجين فينتج H₂F⁺.']],q:[['في التفاعل HF + H₂O ⇌ H₃O⁺ + F⁻، ما القاعدة المرافقة للحمض؟','أي أيون يبقى من HF بعد منحه H⁺؟'],['في التفاعل HNO₃ + H₂O → H₃O⁺ + NO₃⁻، أيها القاعدة المرافقة للحمض؟','ما الأيون المتبقي من HNO₃ بعد فقده H⁺؟'],['في التفاعل NH₃ + H₂O ⇌ NH₄⁺ + OH⁻، ما الحمض المرافق للأمونيا؟','ماذا تصبح NH₃ بعد أن تكتسب H⁺؟'],['ما الذي ينتج من HCO₃⁻ إذا فقد H⁺؟','يسلك HCO₃⁻ سلوك الحمض في تفاعل ما. ما قاعدته المرافقة؟']]});
+V('ampho',{D:['وصف للماء لأنه حمض مع الأمونيا وقاعدة مع HCl'],t:['يسلك الماء سلوك الحمض عند تفاعله مع الأمونيا.','يمنح الماء أيون الهيدروجين في تفاعل ويستقبله في آخر.'],f:[[0,'لا يمكن أن يسلك الماء سلوك القاعدة.'],[1,'عند تفاعل الماء مع HCl يمنح الماء أيون الهيدروجين للحمض.']],q:[['يتحول الماء إلى OH⁻ عند تفاعله مع الأمونيا. ما دوره في هذا التفاعل؟','ينتج OH⁻ عند إذابة الأمونيا في الماء. ما الدور الذي أداه الماء؟']]});
+V('abprop',{t:['تحوّل القواعد ورقة تباع الشمس الحمراء إلى زرقاء.','طعم الليمون لاذع لاحتوائه على حمض.'],f:[[0,'تصير ورقة تباع الشمس الزرقاء حمراء إذا وُضعت في محلول الصابون القاعدي.'],[1,'محلول الصابون حمضي لأن ملمسه زلق.']],q:[['وُضع عصير الليمون على ورقة تباع الشمس الزرقاء فاحمرّت. ما نوع العصير؟','أي نوع من المحاليل يغيّر لون ورقة تباع الشمس من الأزرق إلى الأحمر؟']]});
+V('protic',{D:['حمض يتأين على أكثر من خطوة'],t:['يتأين حمض H₂SO₄ على خطوتين.','حمض HNO₃ أحادي البروتون.'],f:[[0,'يمنح جزيء HCl أيوني هيدروجين في الماء.'],[1,'حمض H₃PO₄ أحادي البروتون.']],q:[['أي حمض مما يأتي يتأين على خطوتين فقط؟','ما الحمض الذي فيه ذرتا هيدروجين قابلتان للتأين من بين ما يأتي؟']]});
+V('strong',{D:['حمض لا تبقى منه جزيئات غير متأينة تقريبًا في الماء'],t:['محلول HCl موصل جيد للكهرباء لأن جزيئاته تتأين كليًا.','حمض النيتريك HNO₃ حمض قوي.'],f:[[0,'تبقى معظم جزيئات HCl غير متأينة في الماء.'],[1,'يتأين HF كليًا في الماء مثل HCl.']],q:[['محاليل متساوية التركيز من الأحماض الآتية. أيها أفضل توصيلًا للكهرباء؟','أي حمض مما يأتي لا يكاد يبقى منه جزيئات غير متأينة في الماء؟']]});
+V('weak',{D:['حمض مثل CH₃COOH يعطي عددًا قليلًا من الأيونات'],t:['الخل يحتوي على حمض ضعيف.','محلول HF أقل توصيلًا للكهرباء من محلول HCl له التركيز نفسه.'],f:[[0,'تتحول جزيئات CH₃COOH كلها إلى أيونات في الماء.'],[1,'محلول الحمض الضعيف لا يحتوي إلا على أيونات.']],q:[['يضيء مصباح ضعيفًا في دائرة فيها محلول CH₃COOH، وقويًا مع HCl بالتركيز نفسه. ما سبب ضعفه مع CH₃COOH؟','ما الذي يجعل أيونات محلول CH₃COOH قليلة؟']]});
+V('strongbase',{D:['قاعدة من هيدروكسيدات فلزات المجموعة 1'],t:['هيدروكسيدات فلزات المجموعة الأولى قواعد قوية.','ينتج مول من KOH عند ذوبانه مولًا من OH⁻.'],f:[[0,'تتحول جزيئات NH₃ كلها إلى أيونات في الماء.'],[1,'يتفكك KOH جزئيًا في الماء.']],q:[['أي قاعدة مما يأتي لها ثابت تأين Kb صغير؟','ما القاعدة الضعيفة من بين القواعد الآتية؟']]});
+V('ka',{D:['ثابت تعبيره [H₃O⁺][A⁻]/[HA]'],t:['تدل القيمة الصغيرة جدًا لثابت Ka على تأين قليل.','يُستعمل الثابت Kb لمقارنة قوة القواعد الضعيفة.'],f:[[0,'الحمض ذو قيمة Ka الأصغر هو الأقوى.'],[1,'تُقارن قوة القواعد الضعيفة بقيم Ka الخاصة بها ويُرمز لثابتها Ka.']]});
+V('kaexp',{t:['في تعبير Ka توضع تراكيز النواتج في البسط.','تعبير Ka للحمض HF هو [H₃O⁺][F⁻]/[HF].'],f:[[0,'تعبير Ka للحمض HF هو [HF]/[H₃O⁺][F⁻].'],[1,'يشمل تعبير Ka تركيز الماء السائل مضروبًا في تركيز الحمض.']],q:[['كيف يُكتب ثابت تأين حمض ضعيف HA؟','أي صيغة مما يأتي تمثل ثابت التأين Ka للحمض HA؟']]});
+V('kacmp',{t:['ترتبط أكبر قيمة Ka بأقوى حمض.','عند تساوي التركيز، يعطي الحمض ذو Ka الأكبر [H₃O⁺] أكبر.'],f:[[0,'قيمة Ka = 10⁻⁹ تدل على حمض أقوى من حمض له Ka = 10⁻³.'],[1,'حمضان لهما قيمة Ka نفسها يكون أحدهما أقوى دائمًا.']]});
+V('acidconj',{t:['أيون Cl⁻ قاعدة ضعيفة جدًا لأن HCl حمض قوي.','إذا كان HX أضعف من HY فإن X⁻ قاعدة أقوى من Y⁻.'],f:[[0,'بما أن HCl حمض قوي فإن Cl⁻ قاعدة قوية.'],[1,'يستقبل Cl⁻ أيون H⁺ في الماء بسهولة أكبر من F⁻.']],q:[['حمضان HCl وHF، والأول أقوى. أي مقارنة بين Cl⁻ وF⁻ صحيحة؟','إذا علمت أن HF أضعف من HCl، فأي عبارة صحيحة عن القاعدتين المرافقتين؟']]});
+V('strvscon',{t:['محلول HCl تركيزه 0.001 M محلول مخفف لحمض قوي.','قد يكون محلول حمض ضعيف مركزًا.'],f:[[0,'كل محلول حمضي تركيزه مرتفع يُعد حمضه قويًا.'],[1,'إذا خُفف HCl بالماء أصبح حمضًا ضعيفًا.']],q:[['محلول HCl تركيزه 0.0001 M. ما الوصف الذي ينطبق عليه؟','أُضيف لتر ماء إلى قطرات من HCl. كيف يوصف الحمض الآن؟']]});
+V('kw',{D:['ثابت الاتزان للتأين الذاتي للماء'],t:['في الماء النقي عند 298 K يكون [H⁺] مساويًا [OH⁻].','تركيز H⁺ في الماء النقي عند 298 K يساوي 1.0×10⁻⁷ M.'],f:[[0,'قيمة Kw عند 298 K تساوي 14.'],[1,'عند إضافة حمض إلى الماء يزداد كل من [H⁺] و[OH⁻].']]});
+V('ph',{D:['مقياس لحمضية المحلول يُحسب من [H⁺]'],t:['المحلول الأكثر حمضية له قيمة pH أقل.','يُحسب pH من العلاقة pH = −log[H⁺].'],f:[[0,'المحلول الأكثر حمضية له قيمة pH أعلى.'],[1,'يُحسب pH من العلاقة pH = −log[OH⁻].']]});
+V('phscale',{t:['محلول قيمة pH له 2 أكثر حمضية من محلول قيمته 5.','ماء نقي عند 298 K له pH = 7.'],f:[[0,'محلول قيمة pH له 5 محلول قاعدي عند 298 K.'],[1,'الماء النقي عند 298 K قيمة pH له 0.']]});
+V('poh',{D:['مقياس يُحسب من العلاقة −log[OH⁻]'],t:['إذا كان pH = 4 لمحلول عند 298 K فإن pOH = 10.','المحلول القاعدي قيمة pOH له أقل من 7 عند 298 K.'],f:[[0,'إذا كان pH = 4 لمحلول عند 298 K فإن pOH = 3.'],[1,'ترتفع قيمة pOH عند إضافة قاعدة إلى المحلول.']]});
+V('tenfold',{t:['تركيز H⁺ عند pH = 3 يساوي عشرة أمثاله عند pH = 4.','ارتفاع pH من 5 إلى 6 يعني أن [H⁺] صار عُشر ما كان.'],f:[[0,'إذا تغير pH من 6 إلى 5 زاد [H⁺] بمقدار الضعف فقط.'],[1,'محلول pH = 9 فيه H⁺ أكثر من محلول pH = 8.']]});
+V('neut',{D:['تفاعل HCl مع NaOH مثال عليه'],t:['ينتج من تفاعل HCl مع NaOH ملح الطعام والماء.','تتحد H⁺ من الحمض مع OH⁻ من القاعدة في التعادل لتكوين الماء.'],f:[[0,'يتصاعد غاز الهيدروجين عند تفاعل HCl مع NaOH.'],[1,'لا يتكون ملح عند تفاعل HCl مع NaOH.']],q:[['أكمل بعد التفاعل: HCl + NaOH → ؟ ما النواتج؟','ما المادتان الناتجتان من تعادل حمض الهيدروكلوريك مع هيدروكسيد الصوديوم؟'],['ما صيغة الملح في نواتج التفاعل: HNO₃ + KOH → … + H₂O ؟','أي ملح يتكون عند معادلة حمض النيتريك بهيدروكسيد البوتاسيوم؟']]});
+V('titr',{D:['إضافة محلول معلوم التركيز تدريجيًا إلى محلول مجهول التركيز'],t:['يوضع المحلول القياسي عادة في السحاحة عند المعايرة.','من حجم المحلول القياسي المستهلك يُحسب تركيز المحلول المجهول.'],f:[[0,'الغاية من المعايرة معرفة كثافة المحلول.'],[1,'يُشترط أن يكون تركيز المحلول القياسي مجهولًا قبل المعايرة.']],q:[['لماذا تُجرى المعايرة في المختبر لعينة حمض؟','أُضيف NaOH معلوم التركيز من السحاحة إلى حمض حتى التكافؤ. ما الذي يُحسب بعد ذلك؟']]});
+V('equiv',{D:['لحظة في المعايرة تتساوى فيها مولات H⁺ وOH⁻'],t:['لمعادلة 1 mol من HCl يلزم 1 mol من NaOH.','نقطة التكافؤ لحمض ضعيف مع قاعدة قوية تكون عند pH أكبر من 7.'],f:[[0,'تُبلغ نقطة التكافؤ عندما تكون مولات الحمض ضعف مولات القاعدة في تفاعل HCl مع NaOH.'],[1,'عند تكافؤ HCl مع NaOH يكون المحلول شديد القاعدية.']]});
+V('indic',{D:['مادة مثل الفينولفثالين يتغير لونها حسب pH'],t:['الفينولفثالين من كواشف الأحماض والقواعد.','يدل تغير لون الكاشف على نهاية المعايرة.'],f:[[0,'لا علاقة بين اختيار الكاشف وقيمة pH عند نقطة التكافؤ.'],[1,'يُضاف الكاشف ليسرّع التعادل بين الحمض والقاعدة.']],q:[['معايرة حمض ضعيف بقاعدة قوية نقطة تكافؤها عند pH = 8.8. ما الكاشف المناسب؟','تتكافأ مولات الحمض والقاعدة عند pH = 8.8 في معايرة. أي الكواشف الآتية يُختار؟']]});
+V('buffer',{D:['محلول مثل خليط HF وF⁻ يثبت قيمة pH تقريبًا'],t:['يحافظ الدم على pH ثابت تقريبًا بفضل المحاليل المنظمة.','خليط CH₃COOH وCH₃COONa محلول منظم.'],f:[[0,'تؤدي قطرات من HCl إلى تغير كبير في pH محلول منظم.'],[1,'خليط HCl وNaOH مثال على المحلول المنظم.']],q:[['خليط من HF وNaF يقاوم تغير pH. ماذا يسمى؟','محلول فيه حمض ضعيف وقاعدته المرافقة. ما اسمه؟']]});
+V('salthyd',{D:['تفاعل يجعل محلول CH₃COONa قاعديًا'],t:['محلول NH₄Cl حمضي لأنه ملح حمض قوي وقاعدة ضعيفة.','قيمة pH لمحلول KF أكبر من 7.'],f:[[0,'قيمة pH لمحلول NH₄Cl أكبر من 7.'],[1,'لأي ملح يذوب في الماء محلول قيمة pH له 7.']],q:[['أي محلول ملحي مما يأتي قيمة pH له أكبر من 7؟','أُذيبت الأملاح الآتية في الماء. أيها يزيد [OH⁻] في المحلول؟']]});
+};
+
+    return module.exports; })({}), ((module) => { // صياغات إضافية مُراجَعة (الفصلان 3 و4)
+module.exports = (V) => {
+V('oxid',{D:['ما يحدث للخارصين عندما يتحول من Zn إلى Zn²⁺'],t:['عندما تتحول Fe²⁺ إلى Fe³⁺ فإنها تتأكسد.','يفقد الفلز إلكترونات عندما يتأكسد.'],f:[[0,'تتأكسد الذرة عندما تكسب إلكترونًا من ذرة أخرى.'],[1,'إذا تأكسد الحديد انخفض عدد تأكسده.']],q:[['أي نصف تفاعل مما يأتي يمثل ما يحدث لعامل مختزل؟','أي معادلة مما يأتي تعبّر عن تأكسد؟']]});
+V('reduc',{D:['ما يحدث لأيون النحاس عندما يتحول من Cu²⁺ إلى Cu'],t:['عندما يتحول Cl₂ إلى Cl⁻ فإنه يُختزل.','ينقص عدد تأكسد Fe³⁺ عندما يصبح Fe²⁺.'],f:[[0,'تُختزل الذرة عندما تعطي إلكتروناتها لذرة أخرى.'],[1,'يرتفع عدد تأكسد Cu²⁺ عندما يصبح Cu.']],q:[['ترسبت الفضة من محلول يحتوي على Ag⁺. أي وصف ينطبق على أيون الفضة؟','في التغير من Ag⁺ إلى Ag، ما نوع العملية وسببها؟']]});
+V('oxnum',{D:['عدد يساوي شحنة الأيون الأحادي الذرة'],t:['عدد تأكسد Na في NaCl يساوي 1+.','مجموع أعداد التأكسد في الأيون عديد الذرات يساوي شحنته.'],f:[[0,'عدد تأكسد الحديد في قطعة حديد نقية يساوي 2+.'],[1,'مجموع أعداد التأكسد لذرات H₂O يساوي 2−.']]});
+V('oxag',{D:['المادة التي ينقص عدد تأكسدها في التفاعل'],t:['المادة التي تسبب تأكسد غيرها تسمى عاملًا مؤكسدًا.','ينقص عدد تأكسد العامل المؤكسد في أثناء التفاعل.'],f:[[0,'المادة التي يزداد عدد تأكسدها في التفاعل هي العامل المؤكسد.'],[1,'تنتقل الإلكترونات من العامل المؤكسد إلى العامل المختزل.']]});
+V('redag',{D:['المادة التي يزداد عدد تأكسدها في التفاعل'],t:['المادة التي تسبب اختزال غيرها تسمى عاملًا مختزلًا.','تنتقل الإلكترونات من العامل المختزل إلى العامل المؤكسد.'],f:[[0,'العامل المختزل هو المادة التي تُختزل في التفاعل.'],[1,'ينقص عدد تأكسد المادة التي تعمل عاملًا مختزلًا.']]});
+V('agents',{t:['في التفاعل Mg + 2Ag⁺ → Mg²⁺ + 2Ag يكون Mg هو العامل المختزل.','في التفاعل 2Al + 3Fe²⁺ → 2Al³⁺ + 3Fe تُختزل أيونات الحديد.'],f:[[0,'في التفاعل Zn + Cu²⁺ → Zn²⁺ + Cu يفقد Cu²⁺ إلكترونات.'],[1,'في التفاعل 2Na + Cl₂ → 2NaCl يكون Na هو العامل المؤكسد.']],q:[['وضع خارصين في محلول فيه Cu²⁺ فحدث: Zn + Cu²⁺ → Zn²⁺ + Cu. أي مادة فقدت إلكترونات؟','في التفاعل Zn + Cu²⁺ → Zn²⁺ + Cu، أي مادة يزداد عدد تأكسدها؟'],['يتكون ملح الطعام وفق التفاعل 2Na + Cl₂ → 2NaCl. أي مادة تكتسب إلكترونات؟','في التفاعل 2Na + Cl₂ → 2NaCl، أي مادة أكسدت الصوديوم؟'],['في التفاعل Mg + 2Ag⁺ → Mg²⁺ + 2Ag، أي مادة ينقص عدد تأكسدها؟','أي مادة تُختزل في التفاعل Mg + 2Ag⁺ → Mg²⁺ + 2Ag ؟'],['في التفاعل 2Al + 3Fe²⁺ → 2Al³⁺ + 3Fe، أي مادة تفقد إلكترونات؟','أي مادة يزداد عدد تأكسدها في التفاعل 2Al + 3Fe²⁺ → 2Al³⁺ + 3Fe ؟']]});
+V('couple',{t:['إذا فقدت مادة إلكترونات في تفاعل فلا بد أن تكتسبها مادة أخرى.','تحدث الأكسدة والاختزال في الوقت نفسه في التفاعل الواحد.'],f:[[0,'قد تتأكسد مادة في تفاعل دون أن تُختزل أي مادة أخرى.'],[1,'في تفاعل الأكسدة والاختزال تختفي بعض الإلكترونات ولا تكتسبها أي مادة.']],q:[['فقدت ذرات المغنيسيوم إلكترونات في تفاعل. ما الذي حدث لمادة أخرى في التفاعل نفسه؟','ما العملية التي تستهلك الإلكترونات التي فقدتها المادة المتأكسدة؟']]});
+V('isredox',{t:['التفاعل 2Mg + O₂ → 2MgO تفاعل أكسدة واختزال.','تتغير أعداد التأكسد لبعض الذرات في كل تفاعل أكسدة واختزال.'],f:[[0,'يتغير عدد تأكسد الصوديوم في التفاعل NaOH + HCl → NaCl + H₂O.'],[1,'لا تتغير أعداد التأكسد عندما يصدأ الحديد.']],q:[['أي تفاعل مما يأتي لا تنتقل فيه إلكترونات بين المواد؟','قارن {N} أعداد التأكسد في أربعة تفاعلات. أيها ليس أكسدة واختزالًا؟']]});
+V('half',{D:['جزء من التفاعل تظهر فيه الإلكترونات متفاعلًا أو ناتجًا'],t:['المعادلة Zn → Zn²⁺ + 2e⁻ نصف تفاعل أكسدة.','تظهر الإلكترونات في المتفاعلات في نصف تفاعل الاختزال.'],f:[[0,'في نصف تفاعل الأكسدة تُكتب الإلكترونات ضمن المتفاعلات.'],[1,'المعادلة Zn → Zn²⁺ + 2e⁻ تمثل تفاعل أكسدة واختزال كاملًا.']]});
+V('halfO',{t:['يُضاف جزيء H₂O مقابل كل ذرة أكسجين ناقصة عند الوزن في وسط حمضي.','في الوسط الحمضي يُستعمل الماء لموازنة الأكسجين في نصف التفاعل.'],f:[[0,'يُضاف جزيء O₂ مقابل كل ذرة أكسجين ناقصة عند الوزن في وسط حمضي.'],[0,'في الوسط الحمضي تُستعمل الإلكترونات لموازنة ذرات الأكسجين.']],q:[['نصف التفاعل MnO₄⁻ → Mn²⁺ في وسط حمضي. ماذا نضيف إلى النواتج لوزن الأكسجين؟','أي مادة تُستعمل لموازنة الأكسجين عند وزن نصف تفاعل حمضي؟']]});
+V('halfH',{t:['بعد إضافة H₂O لوزن الأكسجين يُضاف H⁺ لوزن الهيدروجين في الوسط الحمضي.','يُستعمل H⁺ لموازنة ذرات الهيدروجين في نصف التفاعل الحمضي.'],f:[[0,'في الوسط الحمضي يُضاف H₂ إلى الطرف الذي ينقصه هيدروجين.'],[0,'في الوسط الحمضي توزن ذرات الهيدروجين بإضافة إلكترونات.']],q:[['وُزن الأكسجين في نصف تفاعل حمضي وبقي الهيدروجين غير موزون. ماذا يُضاف؟','أي جسيم يُستعمل لموازنة الهيدروجين في نصف تفاعل حمضي؟']]});
+V('halfE',{t:['تُضاف الإلكترونات إلى الطرف الأكثر شحنة موجبة لوزن الشحنة.','الخطوة التي تلي وزن الذرات في نصف التفاعل هي وزن الشحنة بالإلكترونات.'],f:[[0,'تُضاف جزيئات H₂O لمعادلة الشحنة في طرفي نصف التفاعل.'],[0,'تُعادل الشحنة في نصف التفاعل بإضافة ذرات أكسجين.']],q:[['وُزنت ذرات نصف تفاعل وبقيت الشحنة غير متساوية. ماذا يُضاف؟','أي جسيمات تجعل مجموع الشحنات متساويًا في طرفي نصف التفاعل؟']]});
+V('basic',{t:['لتحويل معادلة موزونة من وسط حمضي إلى قاعدي يُضاف OH⁻ إلى الطرفين.','يُضاف العدد نفسه من OH⁻ إلى طرفي المعادلة عند تحويلها إلى وسط قاعدي.'],f:[[0,'في الوسط القاعدي تبقى أيونات H⁺ كما هي في المعادلة النهائية.'],[0,'لتحويل معادلة إلى وسط قاعدي يُضاف الأكسجين O₂ إلى الطرفين.']],q:[['في معادلة موزونة 8H⁺، ويراد كتابتها في وسط قاعدي. ما الذي يُضاف إلى طرفيها؟','ما الذي يُضاف إلى طرفي معادلة لتختفي منها أيونات H⁺ عند كتابتها في وسط قاعدي؟']]});
+V('oxmethod',{t:['في طريقة عدد التأكسد نبدأ بتحديد أعداد التأكسد للذرات.','نضرب في معاملات مناسبة ليتساوى الارتفاع والانخفاض في أعداد التأكسد.','تحدد طريقة عدد التأكسد الذرات التي تأكسدت والتي اختُزلت قبل وضع المعاملات.'],f:[[0,'لا يلزم أن تتساوى الزيادة والنقص في أعداد التأكسد عند وزن المعادلة.'],[0,'يكون النقص الكلي في عدد التأكسد ضعف الزيادة الكلية في المعادلة الموزونة.']],q:[['أي إجراء مما يأتي نبدأ به طريقة عدد التأكسد؟','يريد {N} وزن معادلة بطريقة عدد التأكسد. ما أول ما يلزم فعله؟']]});
+V('balcheck',{t:['مجموع الشحنات في طرفي Cu + 2Ag⁺ → Cu²⁺ + 2Ag متساوٍ.','المعادلة Zn + Ag⁺ → Zn²⁺ + Ag غير موزونة لأن الشحنتين مختلفتان.','قد تتساوى الذرات في طرفي معادلة أيونية ولا تكون موزونة.'],f:[[0,'المعادلة Zn + Ag⁺ → Zn²⁺ + Ag موزونة لأن الذرات متساوية في طرفيها.'],[0,'لا يشترط تساوي الشحنات في طرفي المعادلة الأيونية الموزونة.']],q:[['بعد وزن معادلة أيونية بنصف التفاعل، ما الذي نتأكد من تساويه في الطرفين؟','ما الذي يتساوى في طرفي كل معادلة أيونية موزونة؟'],['في أي معادلة مما يأتي تتساوى الذرات والشحنات في الطرفين؟','أي مما يأتي معادلة أيونية يتساوى فيها عدد الإلكترونات المفقودة والمكتسبة؟']]});
+V('galv',{D:['جهاز يولد الكهرباء من انتقال الإلكترونات بين قطبين تلقائيًا'],t:['خلية دانيال من الخارصين والنحاس خلية جلفانية.','جهد الخلية الجلفانية E°خلية قيمته موجبة.'],f:[[0,'مصدر طاقة الخلية الجلفانية هو تيار كهربائي من الخارج.'],[1,'لا تنتج الخلية الجلفانية تيارًا إلا إذا وُصلت ببطارية.']],q:[['أي تحول للطاقة تقوم به خلية دانيال؟','ما نوع تحول الطاقة في كل خلية جلفانية تعمل؟']]});
+V('anode',{D:['قطب الخارصين في خلية دانيال'],t:['تغادر الإلكترونات الخلية الجلفانية من المصعد إلى السلك.','قد تنقص كتلة المصعد الفلزي في أثناء عمل الخلية الجلفانية.'],f:[[0,'المصعد هو القطب الذي تكتسب عنده الأيونات إلكترونات.'],[1,'إشارة المصعد في خلية دانيال موجبة.']],q:[['أي جزء من الخلية الجلفانية تحدث عنده الأكسدة؟','من أي قطب تخرج الإلكترونات إلى السلك في الخلية الجلفانية؟']]});
+V('cathode',{D:['قطب النحاس في خلية دانيال'],t:['تزداد كتلة قطب النحاس في خلية دانيال في أثناء عملها.','تكتسب أيونات Cu²⁺ إلكترونات عند المهبط في خلية دانيال.'],f:[[0,'تفقد المواد إلكتروناتها عند المهبط.'],[1,'إشارة المهبط في خلية دانيال سالبة.']],q:[['أي نصف تفاعل يصف قطب النحاس في خلية دانيال؟','تزداد كتلة قطب النحاس في خلية خارصين–نحاس. أي معادلة تفسر ذلك؟']]});
+V('bridge',{D:['أنبوب فيه محلول إلكتروليتي يصل بين نصفي الخلية'],t:['دون القنطرة الملحية لا تكتمل الدائرة في الخلية الجلفانية.','تحتوي القنطرة الملحية على محلول موصل للأيونات.'],f:[[0,'مهمة القنطرة الملحية نقل الإلكترونات بين القطبين.'],[1,'تسبب القنطرة الملحية تراكم الشحنة الموجبة عند المصعد.']],q:[['أخرج {N} القنطرة الملحية من خلية تعمل فانطفأ المصباح. ما الذي حدث في الخلية؟','ما أثر غياب القنطرة الملحية في الخلية الجلفانية؟'],['ما الجسيمات التي تعبر القنطرة الملحية لتعادل الشحنة؟','تُكمل القنطرة الملحية الدائرة بحركة جسيمات فيها. ما هي؟']]});
+V('eflow',{t:['تصل الإلكترونات إلى المهبط قادمة من المصعد خلال السلك.','يتجه مسار الإلكترونات في السلك نحو المهبط.','في خلية دانيال تنتقل الإلكترونات من الخارصين إلى النحاس.'],f:[[0,'في خلية دانيال تنتقل الإلكترونات من النحاس إلى الخارصين.'],[0,'تخرج الإلكترونات من المهبط إلى السلك في الخلية الجلفانية.']],q:[['أي عبارة تصف حركة الإلكترونات في الدائرة الخارجية لخلية جلفانية؟','وُصل قطبا خلية جلفانية بسلك. في أي اتجاه تتحرك الإلكترونات؟']]});
+V('sred',{D:['ميل المادة إلى أن تُختزل عند 298 K و1 atm و1 M'],t:['الفضة أكثر ميلًا إلى الاختزال من الخارصين لأن جهد اختزالها أكبر.','تُقاس جهود الاختزال القياسية بالمقارنة مع قطب الهيدروجين.'],f:[[0,'اختير للقطب المرجعي قيمة جهد مقدارها 1.50 V.'],[1,'الفلز ذو جهد الاختزال الأكبر هو الأسهل تأكسدًا.']],q:[['ما القطب الذي اتُّفق على أن جهده القياسي صفر؟','وُصل نصف خلية بقطب مرجعي لقياس جهد اختزاله. ما هذا القطب؟']]});
+V('notation',{t:['في الرمز Zn | Zn²⁺ || Cu²⁺ | Cu يكون الخارصين هو المصعد.','يُكتب نصف خلية المهبط على يمين || في رمز الخلية.'],f:[[0,'في الرمز Zn | Zn²⁺ || Cu²⁺ | Cu يكون الخارصين هو المهبط.'],[1,'الرمز || يعني انتقال الإلكترونات في السلك.']],q:[['في خلية جلفانية يتأكسد Zn ويُختزل Cu²⁺. ما رمزها؟','أي رمز مما يأتي يمثل خلية مصعدها الخارصين ومهبطها النحاس؟'],['أي مادة تفقد إلكترونات في الخلية Mg | Mg²⁺ || Ag⁺ | Ag ؟','من الرمز Mg | Mg²⁺ || Ag⁺ | Ag، حدّد القطب السالب.']]});
+V('spont',{t:['جهد خلية مقداره +1.10 V يدل على تفاعل تلقائي.','التفاعل الذي جهده سالب يحتاج إلى طاقة من مصدر خارجي.','إشارة E°خلية تبين هل التفاعل تلقائي أم لا.'],f:[[0,'جهد خلية مقداره −0.50 V يدل على تفاعل تلقائي.'],[0,'لا علاقة بين إشارة جهد الخلية وتلقائية التفاعل.']]});
+V('activity',{t:['يترسب النحاس على شريط الخارصين الموضوع في محلول CuSO₄.','يبهت لون محلول CuSO₄ الأزرق عند وضع شريط خارصين فيه.','الخارصين أسهل تأكسدًا من النحاس.'],f:[[0,'يتآكل شريط النحاس عند وضعه في محلول كبريتات الخارصين.'],[0,'النحاس أسهل تأكسدًا من الخارصين.']],q:[['غُمس مسمار خارصين في محلول أزرق من CuSO₄ فبهت لونه وتكوّن راسب بني محمر. ما التفسير؟','ما نتيجة التفاعل بين Zn ومحلول يحتوي على Cu²⁺؟']]});
+V('primary',{D:['بطارية مثل الخلية الجافة القلوية'],t:['تُستبدل البطارية الأولية بعد نفاد متفاعلاتها.','تفاعل البطارية الأولية لا ينعكس بسهولة.'],f:[[0,'تعود البطارية الأولية إلى العمل بعد شحنها كهربائيًا.'],[1,'بطارية السيارة مثال على البطاريات الأولية.']],q:[['نفدت بطارية جهاز تحكم ولا بد من استبدالها لأنها أولية. أي بطارية قد تكون؟','أي بطارية مما يأتي تُستعمل مرة واحدة ثم تُستبدل؟']]});
+V('second',{D:['بطارية يعيدها التيار الكهربائي إلى حالتها الأولى'],t:['بطارية السيارة بطارية ثانوية.','عند شحن البطارية الثانوية تُستعمل طاقة كهربائية لعكس تفاعلها.'],f:[[0,'إذا فرغت البطارية الثانوية وجب استبدالها لأن تفاعلها في اتجاه واحد.'],[1,'بطارية أيون الليثيوم لا يمكن إعادة شحنها.']],q:[['ما الذي يميز البطارية الثانوية فيسمح بإعادة استعمالها؟','تعود بطارية الحاسوب المحمول إلى العمل بعد وصلها بالشاحن. ما التفسير؟']]});
+V('drycell',{D:['خلية مهبطها الكربون وفيها معجون من MnO₂'],t:['يتأكسد الخارصين في الخلية الجافة.','عمود الكربون في الخلية الجافة هو المهبط.'],f:[[0,'يعمل الخارصين مهبطًا في خلية الخارصين والكربون الجافة.'],[1,'توجد في الخلية الجافة كمية كبيرة من محلول سائل حر الحركة.']],q:[['غلاف الخلية الجافة الشائعة يفقد إلكترونات في أثناء عملها. من أي مادة هو؟','أي مادة تعمل مصعدًا في خلية الخارصين والكربون؟']]});
+V('lead',{D:['بطارية يتكون على قطبيها PbSO₄ عند التفريغ'],t:['يتكون PbSO₄ على قطبي بطارية السيارة عند تفريغها.','تُشحن بطارية السيارة في أثناء عمل المحرك.'],f:[[0,'الإلكتروليت في بطارية السيارة محلول ملح الطعام.'],[1,'يعمل PbO₂ مصعدًا في بطارية السيارة عند التفريغ.']],q:[['تتغطى أقطاب بطارية الرصاص بمادة صلبة عند التفريغ. ما هي؟','ينتج من تفاعل Pb وPbO₂ مع H₂SO₄ ماء ومادة أخرى. ما هي؟'],['تُقاس كثافة محلول بطارية السيارة لمعرفة حالة شحنها. لماذا تنقص بالتفريغ؟','ما الذي يغيّر كثافة إلكتروليت بطارية الرصاص في أثناء التفريغ؟']]});
+V('lith',{D:['بطارية تُستعمل في الهواتف لخفتها وجهدها المرتفع'],t:['خفة الليثيوم سبب في استعماله في الأجهزة المحمولة.','يتأكسد الليثيوم بسهولة لأن جهد اختزاله منخفض جدًا.'],f:[[0,'الليثيوم من أثقل الفلزات، وهذا يزيد وزن بطارياته.'],[1,'جهد اختزال الليثيوم أكبر من جهد اختزال الفضة.']],q:[['ما الذي يجعل بطاريات الليثيوم مناسبة للأجهزة المحمولة؟','لماذا اختير الليثيوم لصنع بطاريات الهواتف؟','أي خاصية لليثيوم جعلته ملائمًا للبطاريات الخفيفة؟'],'خفة وزنه وانخفاض جهد اختزاله',['ثقل وزنه وارتفاع جهد اختزاله','عدم قابليته للتأكسد','وجوده غازًا في الطبيعة','عدم تفاعله مع أي مادة']]});
+V('fuel',{D:['خلية تختلف عن البطارية بأن متفاعلاتها تأتيها من الخارج'],t:['في خلية وقود الهيدروجين يتأكسد الهيدروجين عند المصعد.','لا تنفد خلية الوقود ما دام H₂ وO₂ يصلان إليها.'],f:[[0,'الغاز الناتج من خلية وقود الهيدروجين يلوث الهواء بأكاسيد الكربون.'],[1,'تُخزَّن كمية الوقود كلها داخل الخلية ثم تُرمى الخلية بعد نفادها.']],q:[['يتفاعل H₂ مع O₂ في خلية وقود. ما الذي ينتج؟','تُستعمل خلايا الوقود في المركبات الفضائية ويُستفاد من ناتجها. ما هو؟'],['لماذا تستمر خلية الوقود في العمل مدة أطول من الخلية الجافة؟','ما الفرق الرئيس بين خلية الوقود والبطارية الجافة؟']]});
+V('corr',{D:['عملية تحدث للحديد بوجود الأكسجين والماء'],t:['يحتاج صدأ الحديد إلى الأكسجين والماء.','يبطئ طلاء الحديد تآكله لأنه يعزله عن الهواء والماء.'],f:[[0,'تتم الجلفنة بطلاء الخارصين بالحديد.'],[1,'يصدأ الحديد في الهواء الجاف تمامًا أسرع من صدئه في الهواء الرطب.']],q:[['ما الذي يجعل طبقة الخارصين تحمي السياج الحديدي حتى بعد خدشها؟','ما الذي يحدث للخارصين والحديد عند خدش سطح مجلفن؟']]});
+V('elyt',{D:['خلية جهدها E°خلية سالب'],t:['تحول الخلية الإلكتروليتية الطاقة الكهربائية إلى طاقة كيميائية.','خلية طلاء الملاعق بالفضة خلية إلكتروليتية.'],f:[[0,'يمكن استعمال الخلية الإلكتروليتية مصدرًا لتشغيل مصباح.'],[1,'التفاعل في الخلية الإلكتروليتية جهده القياسي أكبر من صفر.']],q:[['ما الذي يميز خلية الطلاء الكهربائي من خلية دانيال؟','أي عبارة صحيحة عن الخلية الإلكتروليتية ولا تصح عن الجلفانية؟']]});
+V('signs',{t:['يوصل المصعد في الخلية الإلكتروليتية بالقطب الموجب للبطارية.','تختلف إشارة المصعد في الخلية الإلكتروليتية عنها في الجلفانية.'],f:[[0,'يوصل المصعد في الخلية الإلكتروليتية بالقطب السالب للبطارية.'],[1,'يحدث الاختزال عند المصعد في الخلية الإلكتروليتية.']],q:[['أي عبارة تصح في الخلية الجلفانية وفي الخلية الإلكتروليتية معًا؟','قارن {N} بين الخليتين الجلفانية والإلكتروليتية. ما وجه الشبه بينهما؟']]});
+V('water',{D:['تفكيك H₂O إلى عنصريه بتمرير تيار كهربائي'],t:['يتجمع الأكسجين عند المصعد في التحليل الكهربائي للماء.','ينتج من تحليل الماء مولان من H₂ مقابل كل مول من O₂.'],f:[[0,'ينتج من تحليل الماء كهربائيًا حجمان متساويان من الهيدروجين والأكسجين.'],[1,'الغاز المتجمع عند مهبط جهاز تحليل الماء هو الأكسجين.']],q:[['يُختزل الماء عند المهبط في جهاز هوفمان. ما الغاز الناتج؟','في تحليل الماء كهربائيًا يتجمع غاز حجمه ضعف حجم الآخر. ما هو؟']]});
+V('nacl',{D:['خلية إلكتروليتية فيها مصهور NaCl'],t:['يتصاعد الكلور عند المصعد في خلية داون.','تُختزل أيونات Na⁺ في خلية داون إلى فلز الصوديوم.'],f:[[0,'تفقد أيونات Na⁺ إلكترونات عند المهبط في خلية داون.'],[1,'ناتجا خلية داون هما الصوديوم والأكسجين.']],q:[['في خلية داون تفقد أيونات Cl⁻ إلكتروناتها. ما الذي ينتج؟','أي ناتج يتجمع عند مصعد خلية داون؟']]});
+V('plating',{D:['ترسيب فلز مثل الفضة على ملعقة في خلية إلكتروليتية'],t:['في طلاء ملعقة بالفضة يكون مصدر أيونات الفضة هو المصعد المصنوع من الفضة.','يُستعمل الطلاء الكهربائي لحماية الفلزات وتحسين مظهرها.'],f:[[0,'توضع الملعقة المراد طلاؤها عند المصعد.'],[1,'يترسب الفلز على الجسم في الطلاء الكهربائي دون الحاجة إلى تيار.']],q:[['في خلية لطلاء خاتم بالذهب، عند أي قطب يوضع الخاتم؟','تترسب ذرات الفضة على شوكة في خلية طلاء. أين الشوكة في هذه الخلية؟']]});
+V('alum',{D:['عملية صناعية تنتج الألومنيوم من أكسيده بالكهرباء'],t:['يُذاب أكسيد الألومنيوم في مصهور الكريوليت لخفض درجة انصهار الخليط.','يحتاج إنتاج الألومنيوم من خامه إلى كمية كبيرة من الكهرباء.'],f:[[0,'يُنتج الألومنيوم صناعيًا بتقطير خامه.'],[1,'لا فرق في استهلاك الطاقة بين إعادة تدوير الألومنيوم واستخلاصه.']],q:[['في عملية هول–هيروليت يُختزل Al³⁺ إلى Al. ما الطريقة المستعملة؟','أي طريقة مما يأتي تُستعمل للحصول على Al من Al₂O₃ صناعيًا؟']]});
+V('purify',{t:['يترسب النحاس النقي على المهبط في خلية التنقية.','تذوب ذرات النحاس من المصعد غير النقي في أثناء التنقية الكهربائية.','يُختزل Cu²⁺ إلى نحاس نقي عند المهبط في خلية التنقية.'],f:[[0,'يترسب النحاس النقي على المصعد في خلية التنقية.'],[0,'توضع قطعة النحاس غير النقية عند القطب الذي يحدث عنده الاختزال.']],q:[['في تنقية النحاس بالكهرباء يذوب المصعد غير النقي. أين يتكون النحاس النقي؟','أي موضع في خلية تنقية النحاس تزداد كتلته بترسب نحاس نقي؟']]});
+// صياغات المقالي
+V('collstable',{e:['فسّر دور الشحنات المتشابهة والحركة البراونية في اختلاف الغروي عن المعلق عند تركهما ساكنين.','تُرك حليب وماء عكر فترسب الطين ولم يترسب شيء في الحليب. علّل.']});
+V('MvsTemp',{e:['سُخّن محلول فتغيرت مولاريته وبقيت مولاليته كما هي. علّل.','فسّر ثبات المولالية وتغير المولارية عند تسخين المحلول.']});
+V('gasT',{e:['علّل: يُحفظ المشروب الغازي باردًا للإبقاء على غازه.','تصعد الأسماك قرب سطح الماء في الأيام شديدة الحرارة. فسّر ذلك من ذائبية الأكسجين.']});
+V('freeze',{e:['لماذا يبقى ماء البحر سائلًا عند درجات أقل من 0 °C بقليل، وكيف يُستفاد من ذلك في إذابة الجليد؟','وضّح كيف يجعل الملح الجليد على الطريق ينصهر.']});
+V('electro',{e:['محلولان متساويا المولالية من NaCl والسكر، والأول درجة تجمده أقل. فسّر السبب.','فسّر ارتفاع درجة غليان محلول NaCl تركيزه 1 m أكثر من محلول سكر له التركيز نفسه.']});
+V('ampho',{e:['بيّن بمثالين أن الماء يسلك سلوك الحمض وسلوك القاعدة.','هل الماء حمض أم قاعدة عند برونستد ولوري؟ علّل بمثالين.']});
+V('acidconj',{e:['أيون Cl⁻ قاعدة ضعيفة جدًا مع أن HCl حمض قوي. علّل.','لماذا تضعف القاعدة المرافقة كلما ازدادت قوة الحمض؟','وضّح سبب ضعف القاعدة الناتجة من تأين حمض قوي.']});
+V('tenfold',{e:['محلولان لهما pH = 3 وpH = 4. كم مرة يزيد [H⁺] في الأول على الثاني؟ علّل.','لماذا يعني تغير قليل في pH تغيرًا كبيرًا في تركيز H⁺؟']});
+V('salthyd',{e:['قيمة pH لمحلول CH₃COONa أكبر من 7. علّل.','كيف يجعل أيون الحمض الضعيف محلول الملح قاعديًا؟']});
+V('couple',{e:['أين تذهب الإلكترونات التي تفقدها المادة المتأكسدة؟ وماذا نستنتج عن الأكسدة والاختزال؟','علّل: لا يوجد تفاعل أكسدة دون تفاعل اختزال.']});
+V('balcheck',{e:['عدد الذرات متساوٍ في طرفي Al + Cu²⁺ → Al³⁺ + Cu، ومع ذلك فالمعادلة غير موزونة. علّل.','ما الخلل في وزن المعادلة Al + Cu²⁺ → Al³⁺ + Cu ؟ فسّر.','تحقق من وزن المعادلة Al + Cu²⁺ → Al³⁺ + Cu مع ذكر السبب.']});
+V('spont',{e:['علامَ تدل الإشارة السالبة لجهد الخلية E°خلية؟ فسّر.','تفاعل جهده القياسي أقل من صفر. فسّر لماذا لا يحدث من تلقاء نفسه.','علّل حاجة تفاعل جهده القياسي سالب إلى مصدر كهربائي.']});
+V('lith',{e:['لماذا انتشرت بطاريات أيون الليثيوم في الأجهزة الإلكترونية الصغيرة؟','اذكر سببين علميين لاستعمال الليثيوم في بطاريات الهواتف.','علّل اختيار الليثيوم لصنع البطاريات الخفيفة ذات الجهد المرتفع.']});
+V('elyt',{e:['لماذا لا يتحلل مصهور NaCl إلى عنصريه دون تمرير تيار كهربائي؟','توقف طلاء ملعقة بالفضة عند فصل البطارية. علّل.','فسّر دور البطارية في الخلية الإلكتروليتية.']});
+};
+
+    return module.exports; })({})],
+  fx: ((module) => { // تصويبات خاصة بالعبارات الخاطئة الإضافية (المفتاح: الوسم.رقم العبارة الإضافية)
+module.exports = {
+'susp.0':'يستقر الرمل في القاع عند ترك الخليط.','susp.1':'تحجز ورقة الترشيح جسيمات المعلق لكبر حجمها.','coll.1':'قطر جسيمات الغروي بين 1 nm و1000 nm، وأقل من 1 nm للمحلول.','tyndall.0':'لا يظهر المسار لأن جسيمات المحلول أصغر من أن تشتت الضوء.','collstable.0':'سبب ثباته تنافر جسيماته المتشابهة الشحنة والحركة البراونية.','collstable.1':'يقل ثباته فتتجمع جسيماته وتترسب.','solv.0':'الماء هو المذيب، والسكر هو المذاب.','classmix.0':'المايونيز مخلوط غروي.','classmix.1':'ماء البحر المرشح محلول.','conc.0':'يوصف بأنه مخفف.','molarity.0':'نحتاج إلى حجم المحلول باللتر.','molality.0':'يعني 1 mol من المذاب في كل كيلوجرام من المذيب.','molality.1':'نقسم على كتلة المذيب بالكيلوجرام.','molfrac.0':'الكسر المولي للمذاب 0.3 لأن المجموع يساوي 1.','pctmass.1':'كتلة المحلول 100 g.','dilution.1':'يصبح أقل تركيزًا.','MvsTemp.1':'لا تتغير المولالية لأنها تعتمد على الكتلة.','saturated.0':'لا تذوب كمية إضافية في محلول مشبع عند الظروف نفسها.','saturated.1':'تستمر العمليتان بمعدلين متساويين.','unsat.0':'كمية المذاب فيه أقل من الحد الأقصى.','solub.0':'الذائبية أقصى كمية تذوب من المادة، لا الزمن.','henry.0':'تتضاعف ذائبيته.','gasT.1':'الماء البارد شتاءً يحتوي على أكسجين أكثر.','solidT.0':'تزداد ذائبية نترات البوتاسيوم بارتفاع الحرارة.','solidT.1':'يذيب الماء الساخن كمية أكبر من السكر.','rate.0':'يجعله أسرع لأن مساحة السطح تزداد.','like.0':'لا يمتزجان لأن الزيت غير قطبي والماء قطبي.','like.1':'الماء مذيب أفضل لملح الطعام لأنه قطبي.','collig.0':'العامل الحاسم هو عدد جسيمات المذاب.','collig.1':'الرائحة ليست خاصية جامعة لأنها تعتمد على نوع المذاب.','vapor.0':'ينخفض الضغط البخاري.','vapor.1':'يتبخر من الماء النقي أسرع.','boil.0':'يغلي عند درجة تزيد على 100 °C.','boil.1':'درجة غليان الماء المالح أعلى.','freeze.0':'يتجمد عند درجة أقل من 0 °C.','freeze.1':'يخفض مانع التجمد درجة تجمد ماء المبرد.','electro.0':'درجة تجمد محلول NaCl أقل لأنه يتفكك إلى أيونين.','arrh.0':'لأنه يعطي OH⁻ في الماء.','arrh.1':'تتكون أيونات H⁺ من الحمض.','bl.0':'تُعد قاعدة لأنها تستقبل أيون الهيدروجين.','bl.1':'ينتقل من الحمض إلى القاعدة.','lewis.1':'تُعد حمضًا إذا استقبلت زوج إلكترونات ولو خلت من الهيدروجين.','conj.0':'الزوج المترافق هو H₃O⁺ وH₂O، لأنهما يختلفان في H⁺ واحد.','conj.1':'عندما يفقد أيون H⁺.','conjbase.0':'ينتج NH₄⁺.','conjbase.1':'ينتج F⁻.','ampho.1':'يستقبل الماء أيون الهيدروجين من الحمض.','abprop.0':'المحاليل الحمضية هي التي تحولها إلى حمراء، أما القاعدية فتبقى زرقاء معها.','abprop.1':'محلول الصابون قاعدي.','protic.0':'يمنح أيون هيدروجين واحدًا.','protic.1':'حمض H₃PO₄ ثلاثي البروتونات.','strong.0':'تتأين جزيئات HCl كليًا.','strong.1':'يتأين HF جزئيًا لأنه حمض ضعيف.','weak.0':'يتأين جزء قليل منها.','weak.1':'يحتوي أيضًا على جزيئات غير متأينة.','strongbase.0':'يتأين جزء قليل منها لأنها قاعدة ضعيفة.','strongbase.1':'يتفكك كليًا لأنه قاعدة قوية.','ka.0':'الحمض ذو القيمة الأكبر هو الأقوى.','ka.1':'تُقارن بقيم Kb.','kaexp.0':'التعبير الصحيح [H₃O⁺][F⁻]/[HF].','kacmp.0':'الحمض ذو القيمة 10⁻³ أقوى.','acidconj.0':'Cl⁻ قاعدة ضعيفة جدًا.','acidconj.1':'F⁻ يستقبل H⁺ بسهولة أكبر لأنه قاعدة أقوى.','kw.0':'قيمته 1.0×10⁻¹⁴.','kw.1':'يزداد [H⁺] ويقل [OH⁻].','ph.0':'له قيمة pH أقل.','ph.1':'pH = −log[H⁺].','phscale.1':'قيمته 7.','poh.0':'pOH = 10 لأن المجموع 14.','poh.1':'تنخفض قيمة pOH.','tenfold.0':'زاد عشرة أضعاف.','tenfold.1':'محلول pH = 8 فيه H⁺ أكثر.','neut.0':'ينتج ملح وماء ولا يتصاعد الهيدروجين.','neut.1':'يتكون NaCl.','titr.1':'يُشترط أن يكون معلومًا.','equiv.0':'عندما تتساوى مولات الحمض والقاعدة.','equiv.1':'يكون متعادلًا، pH = 7.','indic.1':'يُضاف ليدل لونه على نهاية المعايرة.','buffer.1':'المحلول المنظم من حمض ضعيف وقاعدته المرافقة، مثل HF وF⁻.','salthyd.0':'أقل من 7 لأنه ملح حمض قوي وقاعدة ضعيفة.','salthyd.1':'قد تكون القيمة أقل من 7 أو أكبر أو مساوية لها.','oxid.0':'تتأكسد عندما تفقد إلكترونًا.','oxid.1':'ارتفع عدد تأكسده.','reduc.0':'تُختزل عندما تكتسب إلكترونات.','reduc.1':'ينخفض من 2+ إلى صفر.','oxag.0':'هي العامل المختزل.','oxag.1':'تنتقل من المختزل إلى المؤكسد.','redag.0':'هو المادة التي تتأكسد.','agents.0':'يكتسب Cu²⁺ إلكترونات.','agents.1':'العامل المؤكسد هو Cl₂.','couple.1':'كل إلكترون تفقده مادة تكتسبه مادة أخرى.','isredox.0':'يبقى عدد تأكسده 1+.','isredox.1':'تتغير لأن الصدأ تفاعل أكسدة واختزال.','half.1':'تمثل نصف تفاعل الأكسدة فقط.','halfE.1':'تُعادل بإضافة إلكترونات.','basic.0':'تتحول إلى ماء بإضافة OH⁻.','basic.1':'يُضاف OH⁻ إلى الطرفين.','balcheck.0':'غير موزونة لأن الشحنة 1+ في طرف و2+ في الآخر.','balcheck.1':'يُشترط تساوي الشحنات والذرات معًا.','galv.0':'مصدر طاقتها تفاعل أكسدة واختزال تلقائي.','anode.0':'هو القطب الذي تحدث عنده الأكسدة أي فقد الإلكترونات.','anode.1':'إشارته سالبة.','cathode.0':'تكتسب المواد الإلكترونات عند المهبط.','cathode.1':'إشارته موجبة.','eflow.0':'تنتقل من الخارصين إلى النحاس.','eflow.1':'تخرج من المصعد.','sred.0':'قيمته 0.000 V.','sred.1':'هو الأصعب تأكسدًا.','notation.0':'الخارصين هو المصعد.','notation.1':'يعني القنطرة الملحية.','spont.0':'يدل على تفاعل غير تلقائي.','spont.1':'الإشارة الموجبة تدل على تفاعل تلقائي والسالبة على غير تلقائي.','activity.0':'لا يحدث تفاعل لأن النحاس أصعب تأكسدًا من الخارصين.','activity.1':'الخارصين أسهل تأكسدًا.','second.0':'يعاد شحنها لأن تفاعلها ينعكس.','drycell.0':'يعمل الخارصين مصعدًا.','lith.0':'الليثيوم أخف الفلزات، وبطارياته خفيفة.','lith.1':'جهد اختزاله أقل من جهد الفضة.','fuel.0':'ناتجها الماء.','fuel.1':'يصل إليها الوقود باستمرار من الخارج.','corr.0':'تتم بطلاء الحديد بالخارصين.','corr.1':'يحتاج الصدأ إلى الماء، فيكون أسرع في الهواء الرطب.','elyt.0':'تستهلك الخلية الإلكتروليتية الكهرباء ولا تنتجها.','elyt.1':'جهده أقل من صفر لأنه غير تلقائي.','signs.0':'يوصل بالقطب الموجب.','signs.1':'تحدث الأكسدة عند المصعد.','water.0':'حجم الهيدروجين ضعف حجم الأكسجين.','water.1':'هو الهيدروجين.','nacl.0':'تكتسب أيونات Na⁺ إلكترونات عند المهبط.','plating.0':'توضع عند المهبط.','alum.1':'إعادة التدوير تستهلك طاقة أقل كثيرًا.','purify.0':'يترسب على المهبط.','purify.1':'توضع عند المصعد حيث تحدث الأكسدة.'
+};
+
+    return module.exports; })({}),
+  // أهداف جدول المواصفات التي تقيسها كل فكرة (k معرفة، a تطبيق، r استدلال + ترتيب الهدف في الدرس)
+  ob: 'homog k0,a0;susp k1,a0;coll k1,a0;tyndall k1;brown k1,r0;collstable r0;solv a1;classmix a0;conc k0;molarity k1,a0;molality k1,r0;molfrac k1;pctmass k0;nMol a0;dilution a1;MvsTemp r0;saturated k0,a0;unsat k0,a0;supersat k0,a0;solub k0,a0;henry k1,a1;gasT r0,k1;solidT r0,k1,a0;rate k1;like k0;solvation k0;collig k1;vapor k0;boil k0,a1;freeze k0,a1;osmo k0;electro r0,k1;arrh k0;bl k0,a0;lewis k0,a0;conj k1,a0;conjbase a0,k1;ampho r0,a0;abprop k0;protic k0,a1;strong k0;weak k0;strongbase k0;ka k0,a1;kaexp a0;kacmp a1;acidconj r0,k1;strvscon k0;kw k0,a0;ph k1,a0;phscale k1;poh k1,a0;tenfold r0;phstrong a1;hfromph a0;neut k0;titr k1,a0;equiv k1,a0;indic k1,a1;buffer k2;salthyd r0,k2;oxid k0,a1;reduc k0,a1;oxnum k1,a0;oxcalc a0;oxag k2,a1;redag k2,a1;agents a1;couple r0;isredox a1;half k0;halfO a1,k0;halfH a1,k0;halfE a1,k0;basic k0;electrons a1;oxmethod a0,k0;balcheck r0;galv k0;anode k0,a1;cathode k0,a1;bridge k0;eflow k0;sred k1;ecell a0;notation a1;spont r0;activity r0,k1;primary k0,a0;second k0,a0;drycell k1;lead k1,a1;lith k1,r0;fuel k0,r0;elyt k0,r0,a1;signs a1,a0;water k1,a0;nacl k1,a0;plating k1,a0;alum k1;purify k1,a0',
+});
 
 // ===================== الرياضيات: اختبار وفق جدول المواصفات =====================
 // جدول المواصفات لكل صف وفصل (من ملفات المواصفات الرسمية): الفصول وحصصها، ودروسها وأهدافها بمستويات
