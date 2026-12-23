@@ -180,3 +180,5 @@ function scIsoExam(f) {
 /*@@include data/bank_e3.js@@*/
 /*@@include data/bank_b2.js@@*/
 /*@@include data/bank_b1.js@@*/
+/*@@include data/bank_m1a.js@@*/
+/*@@include data/bank_m1b.js@@*/
