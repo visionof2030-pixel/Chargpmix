@@ -182,3 +182,5 @@ function scIsoExam(f) {
 /*@@include data/bank_b1.js@@*/
 /*@@include data/bank_m1a.js@@*/
 /*@@include data/bank_m1b.js@@*/
+/*@@include data/bank_m2a.js@@*/
+/*@@include data/bank_m2b.js@@*/
