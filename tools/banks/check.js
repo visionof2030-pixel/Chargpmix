@@ -1,0 +1,5 @@
+// فحص آلي: يولّد آلاف القوالب ويتأكد من تفرد الإجابة وتطابق الخيارات
+const { NUM, IDEAS, kinds } = require('./engine.js'); let bad = 0, n = 0;
+for (const k in NUM) for (let i = 0; i < 4000; i++) { let v; try { v = NUM[k](); } catch (e) { console.log(k, e.message); bad++; break; } n++; const all = [v.a, ...v.d]; if (v.d.length < 3) continue; if (new Set(all).size !== all.length || all.some((x) => /NaN|undefined|Infinity/.test(x)) || v.q.some((x) => /NaN|undefined/.test(x))) { bad++; if (bad < 15) console.log(k, v.a, v.d); } }
+IDEAS.forEach((x) => { if (!kinds(x).length) console.log('no kind', x.g); if (x.num && !NUM[x.num]) console.log('no num', x.g); (x.q || []).forEach((v) => { const a = [].concat(v[1]); if (v[2].length < 3 || a.some((z) => v[2].includes(z)) || new Set(v[2]).size !== v[2].length) console.log('Q', x.g, v); }); });
+console.log('checked', n, 'bad', bad); for (const c of [1, 2, 3, 4]) { const y = IDEAS.filter((x) => x.ch === c); console.log(c, y.length, ['mcq', 'tf', 'match', 'explain', 'calc'].map((k) => k + ':' + y.filter((x) => kinds(x).includes(k)).length).join(' ')); }
