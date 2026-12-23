@@ -23671,7 +23671,7 @@ decib() { const n = R([1, 2, 3]); const b = R([20, 30, 40, 50, 60]); return mk([
 // - التوصيل والمصطلح: وصف جديد للمصطلح نفسه، ويُفحص أنه لا ينطبق على بقية مصطلحات المجموعة
 // - ما لا يجتاز الفحص تبقى مكانه صياغة البنك، فلا يتعطل الاختبار أبدًا
 // ============================================================
-const SC_GEN = ['m2-1', 'm2-2']; // مفاتيح المقررات المفعَّل لها التوليد
+const SC_GEN = ['m1-1', 'm1-2', 'm2-1', 'm2-2']; // مفاتيح المقررات المفعَّل لها التوليد
 const scGenOn = (p) => SC_GEN.includes(scKey(p)) && !!scBankOf(p) && !(p.simple && p.diff === 'veasy');
 const SCG = (() => {
   const nz = (s) => String(s || '').replace(/[\u064B-\u0652«»"'؟?.,،؛:()]/g, ' ').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
@@ -23703,6 +23703,7 @@ const SCG = (() => {
     const t = tri(n); const near = Math.max(0, ...seen.map((s) => sim(s, t))); if (near > (isNum(i) || i.kind === 'essay' ? 0.8 : 0.6)) return 'تكرار';
     const a = i.kind === 'mcq' ? i.options[i.ans] : i.kind === 'match' ? i.a : i.kind === 'term' ? i.answer : '';
     if (a && !isNum(i)) { const w = nz(a).split(' ').map((z) => z.replace(/^ال/, '')).filter((z) => z.length > 3); const oth = i.kind === 'mcq' ? nz(i.options.filter((_, k) => k !== i.ans).join(' ')) : ''; if (w.length < 4 && w.some((z) => !oth.includes(z) && nz(n).includes(z))) return 'كشف الإجابة'; }
+    if (i.kind === 'mcq' && i.options[i.ans] === x.T && /(^|[\s،؛:])(لماذا|لمَ|علل|كيف) /.test(n)) return 'صيغة'; // إجابته مصطلح فلا يُسأل عنه بـ«لماذا» أو «كيف»
     if (i.kind === 'mcq' && !isNum(i)) { const oth = nz(i.options.filter((_, k) => k !== i.ans).join(' ')); const w = nz(a).split(' ').map((z) => z.replace(/^ال/, '')).filter((z) => z.length > 3 && !oth.includes(z)); if (w.length > 1 && w.filter((z) => nz(n).includes(z)).length / w.length > 0.5) return 'كشف الإجابة'; } // إجابة طويلة تتكرر كلماتها في السؤال
     return i.kind === 'tf' && typeof o.answer === 'boolean' && o.answer !== !!i.ans ? 'حكم' : '';
   }
