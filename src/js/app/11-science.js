@@ -197,9 +197,11 @@ function scPlan(p, chs) {
 // الرسم: درس له رسم في الفصل المختار، ورسم منه، و٥ أجزاء عشوائية تُرقَّم بترتيبها (يسار ثم يمين)
 function scDiagPick(it, p, chs, avoid) {
   const c = chs[it.ci] || chs.find((x) => x.n === it.ch); if (!c) return it;
-  const ls = c.lessons.map((_, li) => li).filter((li) => scDiagsOf(p, c.n, li).length);
-  const li = ls.includes(it.li) && Math.random() < 0.5 ? it.li : shuffle(ls)[0]; if (li == null) return it;
-  const ds = scDiagsOf(p, c.n, li); const nb = (d) => (divCur().bw || {})['dg' + d] || 0; const pic = shuffle(ds.filter((d) => d !== avoid)).sort((a, b) => nb(a) - nb(b))[0] || ds[0];
+  // الرسم الأقل استعمالًا في الفصل كله (لا في درس يُختار عشوائيًا)، وعند التساوي قد يُفضَّل درس الفقرة
+  const cd = c.lessons.flatMap((_, li) => scDiagsOf(p, c.n, li).map((d) => [li, d])); if (!cd.length) return it;
+  const nb = ([, d]) => (divCur().bw || {})['dg' + d] || 0; const av = cd.filter(([, d]) => d !== avoid); const pool = av.length ? av : cd;
+  const lo = Math.min(...pool.map(nb)); const best = pool.filter((x) => nb(x) === lo); const own = best.filter(([li]) => li === it.li);
+  const [li, pic] = shuffle(own.length && Math.random() < 0.5 ? own : best)[0];
   const mk = SC_PIC.diag[pic].marks; const n = Math.min(it.n || 5, mk.length);
   const sel = shuffle(mk.map((_, i) => i)).slice(0, n).sort((a, b) => a - b);
   const L = c.lessons[li]; const obj = (L.k || []).find((o) => /أجزاء|تركيب|مكونات|أعضاء|عضو|يسمي|تسمية|يحدد|تحديد/.test(o)) || (L.k || [])[0] || L.name;
