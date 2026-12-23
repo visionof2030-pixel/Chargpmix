@@ -136,7 +136,8 @@ const SCB = (() => {
   }
   return { fill };
 })();
-const scBankOf = (p) => (p && SC_BANKS[scKey(p)]) || null;
+const SC_SOON = ['m3-2']; // بنوك مكتوبة لم تُعتمد بعد: لا تُستعمل حتى يُرفع مفتاحها من هنا
+const scBankOf = (p) => (p && !SC_SOON.includes(scKey(p)) && SC_BANKS[scKey(p)]) || null;
 const scChsOf = (p) => { const s = scSpecOf(p); const o = p.lsx || {}; return s ? s.chapters.filter((c) => p.chs.includes(c.n)).map((c) => (o[c.n] ? { ...c, lessons: c.lessons.map((L, li) => (o[c.n].includes(li) ? { ...L, k: [], a: [], r: [] } : L)) } : c)) : []; };
 // السجل المشترك: قراءة قبل البناء وتسجيل بعده. بلا اتصال يُبنى الاختبار من سجل الحساب وحده
 async function scBankUse(key, add) {
@@ -188,3 +189,4 @@ function scIsoExam(f) {
 /*@@include data/bank_m1b.js@@*/
 /*@@include data/bank_m2a.js@@*/
 /*@@include data/bank_m2b.js@@*/
+/*@@include data/bank_m3b.js@@*/
