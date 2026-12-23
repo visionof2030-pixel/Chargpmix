@@ -77,12 +77,12 @@ const SCG = (() => {
     const chunk = (l, n) => { const o = []; for (let k = 0; k < l.length; k += n) o.push(l.slice(k, k + n)); return o; };
     let todo = slots.map(([pt, k]) => pt.items[k]).filter(can); const total = todo.length; let wrote = 0;
     // حالة الشاشة: كل نص هنا يصف ما يجري فعلًا، ولا تُعلَّم مرحلة «تمّت» قبل نهايتها
-    const okT = () => `اعتُمد ${ARD(stat.ok)} من ${ARD(total)}`;
+    const okT = () => `اعتُمد ${ARD(stat.ok)} من ${ARD(total)}`; const wT = (n) => `كُتب ${ARD(wrote)} من ${ARD(n)}`; const RV = 'التأكد من صحة الإجابات والخيارات';
     const show = (ggen, grev, g, r, fg, fr) => onP && onP({ ggen, grev, txt: { ggen: g, grev: r }, f: { ggen: fg, grev: fr } });
     const said = all.map((i) => tri(text(i)));
     for (let round = 0; round < 3 && todo.length && !dead && Date.now() - t0 < LIM * 0.75; round++) {
       const cand = []; const next = []; const miss = (i, w) => { stat.why[w] = (stat.why[w] || 0) + 1; next.push(i); }; const G = {}; todo.forEach((i) => { const k = i.kind === 'term' ? 'match' : i.kind; (G[k] = G[k] || []).push(i); });
-      wrote = 0; const nT = todo.length; const genS = () => show('', round ? '' : 'wait', round ? `يبتكر بدائل لما لم يجتز المراجعة: كُتب ${ARD(wrote)} من ${ARD(nT)}` : `الذكاء الاصطناعي يكتب أسئلة جديدة: كُتب ${ARD(wrote)} من ${ARD(nT)}`, round ? okT() : 'فحص الإجابة وكل خيار', round ? 0.9 : 0.8 * wrote / nT, stat.ok / total); genS();
+      wrote = 0; const nT = todo.length; const genS = () => show('', round ? '' : 'wait', round ? `كتابة بدائل لما لم يجتز المراجعة: ${wT(nT)}` : wT(nT), round ? okT() : RV, round ? 0.9 : 0.8 * wrote / nT, stat.ok / total); genS();
       await Promise.all(Object.values(G).flatMap((l) => chunk(l, 4)).map(async (part) => {
         const tags = new Set(part.map((i) => i.bk)); const old = cur.gt.filter((g) => tags.has(g[0])).map((g) => g[1]);
         const r = await api('science', part.map((i) => spec(i, by[i.bk])), { avoid: [...old, ...part.map(text)].slice(0, 60) });
@@ -93,7 +93,7 @@ const SCG = (() => {
         wrote += part.filter((_, k) => r[k]).length; genS();
       }));
       const L = shuffle(cand.flatMap((c) => checks(c, all))); let seenN = 0;
-      const revS = () => show('', '', `كُتب ${ARD(wrote)} من ${ARD(nT)}، ويُعاد ابتكار ما لا يجتاز المراجعة`, `فحص الإجابة وكل خيار: أُنجز ${ARD(seenN)} من ${ARD(L.length)} فحصًا${stat.ok ? ' · ' + okT() : ''}`, 0.9, Math.max(stat.ok / total, 0.8 * seenN / (L.length || 1))); if (L.length) revS();
+      const revS = () => show('', '', wT(nT), `${RV}: ${ARD(Math.round(100 * seenN / (L.length || 1)))}٪`, 0.9, Math.max(stat.ok / total, 0.8 * seenN / (L.length || 1))); if (L.length) revS();
       await Promise.all(chunk(L, 14).map(async (g) => {
         const r = await api('science_review', [{ kind: 'mcq', ch: 1, lesson: 'مراجعة', obj: 'مراجعة', lv: 'ت' }], { review: g.map((y) => y.s), grade: '' });
         g.forEach((y, k) => { const v = r[k]; const ok = v && typeof v.ok === 'boolean' ? v.ok : null; if (y.o != null) { if (ok !== false) y.c.no.add(y.o); } else if (ok !== y.want) y.c.bad = y.c.bad || 'مراجعة'; });
@@ -107,7 +107,7 @@ const SCG = (() => {
       });
       todo = next;
     }
-    show('ok', 'ok', stat.ok ? 'انتهى الابتكار' : 'تعذّر الابتكار الآن', stat.ok ? okT() + (stat.ok < total ? '، والباقي بصياغة البنك' : '') : 'اكتملت الأسئلة بصياغة البنك');
+    show('ok', 'ok', stat.ok ? 'اكتملت كتابة الأسئلة' : 'اكتملت أسئلة الاختبار', stat.ok ? 'اكتملت المراجعة' : 'من الأسئلة المراجَعة مسبقًا');
     cur.gt = cur.gt.slice(0, 450); stat.total = total; stat.ms = Date.now() - t0; if (stat.ok) divSave(); return stat.ok;
   }
   return { run, stat: null };

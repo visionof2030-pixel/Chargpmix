@@ -47,9 +47,9 @@ Object.keys(SC_X).forEach((k) => { SC_TMPL[k] = SC_X[k].name; });
 const SSECS = ['sobj', 'sess', 'sreview'];
 const SGSECS = ['gpick', 'ggen', 'grev']; // مراحل التوليد من بنك الحقائق
 Object.assign(SEC_META, {
-  gpick: ['اختيار الأفكار', 'من بنك الحقائق، دون تكرار أفكارك السابقة ما أمكن', 'fa-lightbulb'],
-  ggen: ['ابتكار الأسئلة', 'الذكاء الاصطناعي يكتب أسئلة جديدة', 'fa-pen-to-square'],
-  grev: ['المراجعة', 'فحص الإجابة وكل خيار', 'fa-magnifying-glass'],
+  gpick: ['اختيار موضوعات الأسئلة', 'من الفصول والدروس التي حددتها', 'fa-lightbulb'],
+  ggen: ['كتابة الأسئلة', 'أسئلة جديدة لكل اختبار', 'fa-pen-to-square'],
+  grev: ['مراجعة الأسئلة', 'التأكد من صحة الإجابات والخيارات', 'fa-magnifying-glass'],
   sobj: ['الأسئلة الموضوعية', 'اختيار · صح وخطأ · توصيل · مصطلحات', 'fa-list-check'],
   sess: ['الأسئلة المقالية والتطبيقية', 'فسّر · قارن · مسائل · صنّف · رتّب', 'fa-pen-to-square'],
   sreview: ['مراجعة الإجابات', 'حلّ كل فقرة مرة ثانية والتحقق منها', 'fa-magnifying-glass'],
@@ -379,7 +379,7 @@ async function scRun(ex, avoid, onProg) {
     const ps = [...new Set(left.map((x) => x[0]))]; const tmp = ps.map((pt) => { const ix = left.filter((x) => x[0] === pt).map((x) => x[1]); return { pt, ix, np: { ...pt, items: ix.map((i) => pt.items[i]) } }; });
     errors = await scRunAI({ ...ex, sc: { Q: [{ parts: tmp.map((x) => x.np) }] } }, avoid, gen ? null : onProg); tmp.forEach(({ pt, ix, np }) => ix.forEach((i, j) => { pt.items[i] = np.items[j]; }));
   }
-  if (gen) { const lf = new Set(left.map(([pt, i]) => pt.items[i])); try { await SCG.run(ex, parts.flatMap((pt) => pt.items.map((x, i) => [pt, i])).filter(([pt, i]) => !lf.has(pt.items[i])), onProg && ((s) => onProg({ gpick: 'ok', ...s }))); } catch (e) { console.warn('scgen', e); onProg && onProg({ gpick: 'ok', ggen: 'ok', grev: 'ok', txt: { grev: 'اكتملت الأسئلة بصياغة البنك' } }); } }
+  if (gen) { const lf = new Set(left.map(([pt, i]) => pt.items[i])); try { await SCG.run(ex, parts.flatMap((pt) => pt.items.map((x, i) => [pt, i])).filter(([pt, i]) => !lf.has(pt.items[i])), onProg && ((s) => onProg({ gpick: 'ok', ...s }))); } catch (e) { console.warn('scgen', e); onProg && onProg({ gpick: 'ok', ggen: 'ok', grev: 'ok', txt: { grev: 'اكتملت أسئلة الاختبار' } }); } }
   parts.forEach((pt) => { if (pt.kind === 'mcq' || pt.kind === 'match' || (pt.kind === 'tf' && !pat)) pt.items = shuffle(pt.items); if (pt.kind === 'match') pt.perm = scPerm(pt.items.length); if (pt.kind === 'term') pt.bank = shuffle(pt.items.map((x) => x.answer).filter(Boolean)); });
   if (!left.length && !gen) onProg && onProg({ sobj: 'ok', sess: 'ok', sreview: 'ok' });
   return errors;
