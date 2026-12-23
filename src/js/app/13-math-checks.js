@@ -191,13 +191,14 @@ async function mathReview(list, p) {
   };
   const fixWith = (it, fix) => {
     if (!fix) return false;
-    if (it.kind === 'mcq') { const j = it.og ? MLET.indexOf(fix.replace(/[)\s]/g, '')) : it.options.findIndex((o) => mSame(o, fix)); if (j >= 0) { it.ans = j; it.fixed = true; return true; } }
-    if (it.kind === 'tf' && /^(true|false|صح|خطأ)$/i.test(fix)) { it.ans = /true|صح/i.test(fix); it.fixed = true; return true; }
-    if (it.kind === 'fill') { it.answer = fix; it.fixed = true; return true; }
+    // لا يقلب المراجع الإجابة: موافقته تُبقي الفقرة، ومخالفته تعيد كتابتها
+    if (it.kind === 'mcq') return it.og ? MLET.indexOf(fix.replace(/[)\s]/g, '')) === it.ans : mSame(it.options[it.ans], fix);
+    if (it.kind === 'tf' && /^(true|false|صح|خطأ)$/i.test(fix)) return /true|صح/i.test(fix) === it.ans;
+    if (it.kind === 'fill') return mSame(it.answer, fix);
     return false;
   };
   // المراجِع الثاني، ثم حَكَم ثالث مستقل لكل فقرة يرفضها: تُقبل الفقرة إن وافقها الحَكَم (اثنان من ثلاثة)،
-  // وإن رفضاها معاً تُصحَّح إجابتها بما اتفقا عليه، وإلا تُعاد كتابتها
+  // وإن رفضاها معاً تُعاد كتابتها
   const verdict = async (idx) => {
     const bad = []; idx = idx.filter((k) => !list[k].gok || list[k].nocorrect);
     idx.filter((k) => list[k].nocorrect).forEach((k) => bad.push({ k, why: list[k].why }));
@@ -215,7 +216,7 @@ async function mathReview(list, p) {
   let bad = await verdict(list.map((_, i) => i));
   const t0 = Date.now();
   for (let round = 0; round < 4 && bad.length && Date.now() - t0 < 60000; round++) { // يُعاد ما رُفض فوراً، ومن الجولة الثانية بهدف بديل من الدرس نفسه
-    const base = bad.map(({ k, why }) => ({ ...(round >= 1 ? mAltObj(list[k], p) : list[k]), angle: why ? 'تنبيه: النسخة السابقة رُفضت لأن ' + why + ' — أصلح ذلك (حلول وأعداد صحيحة ومنطقية، وخيار صحيح واحد فقط)' : (list[k].angle || '') }));
+    const base = bad.map(({ k, why }) => ({ ...(round >= 1 ? mAltObj(list[k], p) : list[k]), angle: why ? (list[k].kind === 'tf' && list[k].want === 'false' ? TF_FALSE : '') + 'تنبيه: النسخة السابقة رُفضت لأن ' + why + ' — أصلح ذلك (حلول وأعداد صحيحة ومنطقية، وخيار صحيح واحد فقط)' : (list[k].angle || '') }));
     try {
       const r = await mathCall('math', base.map(mspecOut), { avoid: [...bad.map(({ k }) => mText(list[k].q || list[k].s || list[k].a)), ...list.filter((x) => x.kind === 'match').map((x) => mText(x.a + ' ← ' + x.b))] }, p);
       const keep = [];
@@ -245,7 +246,7 @@ async function mathRun(ex, bp, avoid, onProg) {
       const miss = out.map((it, i) => (it.warn && it.kind !== 'calc' ? i : -1)).filter((i) => i >= 0);
       if (!miss.length) break;
       try {
-        const r = await mathCall('math', miss.map((i) => mspecOut(specs[i])), av(kind), p);
+        const r = await mathCall('math', miss.map((i) => mspecOut(specs[i].kind === 'tf' && specs[i].want === 'false' ? { ...specs[i], angle: TF_FALSE } : specs[i])), av(kind), p);
         miss.forEach((i, j) => { const it = mNorm((r.items || [])[j], specs[i]); if (!it.warn) out[i] = it; });
       } catch { break; }
     }
@@ -265,7 +266,7 @@ async function mathRun(ex, bp, avoid, onProg) {
     } catch (e) { st[k] = 'err'; errors.push(e.message); ex[k] = []; }
     onProg && onProg(st);
     // المراجعة تبدأ لكل قسم فور اكتمال توليده (دون انتظار بقية الأقسام)
-    if (ex[k].length) { st.review = 'rev'; onProg && onProg(st); try { await mathReview(ex[k].filter((x) => x.kind !== 'gfill'), p); } catch (e) { console.error(e); } }
+    if (ex[k].length) { st.review = 'rev'; onProg && onProg(st); const ix = ex[k].map((x, i) => (x.kind !== 'gfill' ? i : -1)).filter((i) => i >= 0); const L = ix.map((i) => ex[k][i]); try { await mathReview(L, p); } catch (e) { console.error(e); } ix.forEach((i, n) => { ex[k][i] = L[n]; }); } // ما أُعيدت كتابته يحلّ محل الأصل
   }));
   st.review = 'rev'; onProg && onProg(st);
   const all = [...ex.mcq, ...ex.tf, ...ex.essay, ...(ex.mt || [])];

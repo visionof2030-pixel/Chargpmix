@@ -6778,6 +6778,13 @@ async function arCall(section, items, ctx, p) {
 const escU = (s) => esc(s).replace(/&lt;u&gt;/g, '<u>').replace(/&lt;\/u&gt;/g, '</u>');
 const arT = (s) => String(s ?? '').replace(/<(?!\/?u>)[^>]{0,40}>/g, '').replace(new RegExp('\u0645\u0648\u0642\u0639\\s*\u0645\u0646\u0647\u062c\u064a|\u0645\u0646\u0647\u062c\u064a\\.?\u0643\u0648\u0645|\u006d\u006e\u0068\u0061\u006a\u0069(\\.com)?', 'gi'), '').replace(/يربوع/g, 'جربوع').replace(/يرابيع/g, 'جرابيع').replace(/\s+/g, ' ').trim(); // لا أسماء مواقع في الورقة، وإملاء الكتاب (الجربوع)
 const AR_HAND = ['الْعِلْمُ نُورٌ وَالْجَهْلُ ظَلَامٌ', 'مَنْ جَدَّ وَجَدَ وَمَنْ زَرَعَ حَصَدَ', 'الصِّدْقُ مَنْجَاةٌ وَالْكَذِبُ مَهْلَكَةٌ', 'الْوَقْتُ كَالسَّيْفِ إِنْ لَمْ تَقْطَعْهُ قَطَعَكَ', 'الْأَمَانَةُ أَسَاسُ الثِّقَةِ بَيْنَ النَّاسِ', 'بِالْعِلْمِ وَالْعَمَلِ تَرْتَقِي الْأُمَمُ', 'الْوَطَنُ غَالٍ وَحُبُّهُ فِي الْقَلْبِ', 'الصَّبْرُ مِفْتَاحُ الْفَرَجِ', 'خَيْرُ الْكَلَامِ مَا قَلَّ وَدَلَّ', 'الْعَمَلُ الصَّالِحُ يَرْفَعُ صَاحِبَهُ'];
+// تناقض صح/خطأ: الحكم «خطأ» وتصويبه يقول إن العبارة صحيحة، أو يعيد العبارة نفسها
+function tfClash(s, ans, fix) {
+  if (ans || !fix) return '';
+  const n = (x) => String(x || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[.،؛:«»"'\s$]/g, ''); const f = String(fix).replace(/[\u064B-\u0652\u0640]/g, '').trim();
+  return /^(?:هذه\s+)?(?:ال)?عبارة\s+صحيحة(?!\s*(?:إذا|اذا|عندما|لو|بشرط|عند))/.test(f) || /^(?:صحيحة|صحيح|صح|true|لا يوجد خطأ)(?![\u0621-\u064Aa-z])/i.test(f) || n(f) === n(s) ? 'العبارة صحيحة وحُكم عليها بالخطأ' : '';
+}
+const TF_FALSE = 'اكتب عبارة خاطئة فعلًا: بدّل حكمًا أو قيمة أو سببًا في حقيقة صحيحة؛ ';
 function arNorm(raw, spec) {
   if (AR_AI_P.has(spec.kind)) return arNormP(raw, spec);
   const r = raw || {}; const base = { ...spec, warn: false, why: '' };
@@ -6788,7 +6795,7 @@ function arNorm(raw, spec) {
     while (options.length < n) options.push('');
     return { ...base, stem: arT(r.q || r.stem), options, ans: Math.max(0, ans), warn: ans0 < 0 || dup || !r.q, why: ans0 < 0 ? 'لم تُحدَّد الإجابة الصحيحة' : dup ? 'خياران متطابقان' : '' };
   }
-  if (spec.kind === 'tf') { const a = r.answer === true || String(r.answer).toLowerCase() === 'true' || r.answer === 'صح'; return { ...base, s: arT(r.s), ans: a, fix: arT(r.fix), warn: !r.s || (!!spec.want && a !== (spec.want === 'true')) }; }
+  if (spec.kind === 'tf') { const a = r.answer === true || String(r.answer).toLowerCase() === 'true' || r.answer === 'صح'; const cl = tfClash(r.s, a, r.fix); return { ...base, s: arT(r.s), ans: a, fix: arT(r.fix), warn: !r.s || !!cl || (!!spec.want && a !== (spec.want === 'true')), ...(cl ? { why: cl } : {}) }; }
   if (spec.kind === 'do') return arUlFix({ ...base, s: arT(r.s), ins: arT(r.ins || r.instruction).replace(/^\(|\)$/g, ''), answer: arT(r.answer), warn: !r.s || !r.ins }, r.ul);
   if (spec.kind === 'hand') { // عبارة تُنسخ بالخط فقط: لا سؤال ولا مطلوب ولا فراغ
     const got = arT(typeof raw === 'string' ? raw : (r.s || r.text || r.sentence || r.phrase || r.q || r.answer || ''));
@@ -6859,12 +6866,13 @@ async function arReview(ex, p) {
   };
   const apply = (res) => res.filter(([[pt, j], v]) => {
     if (v.ok) return false; const it = pt.items[j]; const fix = arT(v.fix);
-    if (fix && it.kind === 'mcq') { const k = it.options.findIndex((o) => o === fix) >= 0 ? it.options.findIndex((o) => o === fix) : MLET.indexOf(fix.replace(/[)\s]/g, '')); if (k >= 0 && k < it.options.length) { it.ans = k; return false; } }
-    if (fix && it.kind === 'tf' && /^(true|false|صح|خطأ)$/i.test(fix)) { it.ans = /true|صح/i.test(fix); return false; }
-    if (fix && it.kind === 'do') { it.answer = fix; return false; }
+    // لا يقلب المراجع الإجابة: موافقته تُبقي الفقرة، ومخالفته تعيد كتابتها
+    if (fix && it.kind === 'mcq' && (it.options[it.ans] === fix || MLET[it.ans] === fix.replace(/[)\s]/g, ''))) return false;
+    if (fix && it.kind === 'tf' && /^(true|false|صح|خطأ)$/i.test(fix) && /true|صح/i.test(fix) === it.ans) return false;
+    if (fix && it.kind === 'do' && it.answer === fix) return false;
     it.why = arT(v.why); return true;
   });
-  // المراجِع الثاني، ثم حَكَم ثالث مستقل لما يرفضه: تُقبل الفقرة إن وافقها الحَكَم، وإن رفضاها معاً يُعتمد التصويب المتفق عليه
+  // المراجِع الثاني، ثم حَكَم ثالث مستقل لما يرفضه: تُقبل الفقرة إن وافقها الحَكَم، وإن رفضاها معاً تُعاد كتابتها
   const check2 = async (pairs) => {
     const r1 = await check(pairs); const rej = r1.filter(([, v]) => !v.ok); if (!rej.length) return r1;
     const m = new Map((await check(rej.map(([x]) => x))).map(([x, v]) => [x, v]));
@@ -6881,7 +6889,7 @@ async function arReview(ex, p) {
   };
   let bad = await post(list);
   arExamDup(list).forEach(([x, k]) => { if (!bad.some(([y]) => y === x)) { const it = x[0].items[x[1]]; it.why = 'تكرار الكلمة «' + k.split('|')[0] + '» في سؤال آخر من الاختبار'; bad.push([x, { ok: false, why: it.why }]); } });
-  const hint = (it, why) => ({ ...arSpecOut(it), obj: ((it.obj || '') + ' — عيب السؤال السابق (تجنّبه): ' + String(why || it.why || '').slice(0, 150)).slice(0, 295) });
+  const hint = (it, why) => ({ ...arSpecOut(it), obj: ((it.obj || '') + ' — ' + (it.kind === 'tf' && it.want === 'false' ? TF_FALSE : '') + 'عيب السؤال السابق (تجنّبه): ' + String(why || it.why || '').slice(0, 150)).slice(0, 295) });
   for (let round = 0; round < 4 && bad.length; round++) {
     const regen = bad.filter(([[pt]]) => pt.kind !== 'read');
     const rbad = bad.filter(([[pt]]) => pt.kind === 'read');
@@ -9983,7 +9991,7 @@ function scPlacePics(Q, p, chs) {
   }
 }
 const scItems = (f) => (f.sc ? f.sc.Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)) : []);
-const scSpecOut = (it) => ({ kind: it.kind, form: it.form || '', n: it.n || 0, ch: it.ch, chTitle: it.chTitle, lesson: it.lesson, obj: it.obj, lv: it.lv, mk: it.mk, ref: it.ref || '', pic: it.picName || '', want: it.want || '', angle: (it.kind === 'essay' && SC_FORM_HINT[it.form]) || it.angle || '' });
+const scSpecOut = (it) => ({ kind: it.kind, form: it.form || '', n: it.n || 0, ch: it.ch, chTitle: it.chTitle, lesson: it.lesson, obj: it.obj, lv: it.lv, mk: it.mk, ref: it.ref || '', pic: it.picName || '', want: it.want || '', angle: (it.kind === 'essay' && SC_FORM_HINT[it.form]) || (it.kind === 'tf' && it.want === 'false' && it.why ? TF_FALSE : '') || it.angle || '' });
 
 // ----- التوليد -----
 async function scCall(section, items, ctx, p) {
@@ -10067,7 +10075,7 @@ function scNormBase(raw, spec) {
     const stem = arT(r.q || r.stem); const allp = options.some((o) => /(?:ما سبق|ما ذكر|مما سبق|مما ذكر|الخيارات (?:السابقة|صحيحة))/.test(o)); const nopic = !!spec.pic && !/الصور[ةه]/.test(stem);
     return { ...base, stem, options, ans: Math.max(0, ans), warn: ans0 < 0 || dup || !r.q || nopic || allp, why: allp ? 'خيار «جميع ما سبق» لا يصلح مع خلط الخيارات' : ans0 < 0 ? 'لم تُحدَّد الإجابة الصحيحة' : dup ? 'خياران متطابقان' : nopic ? 'السؤال لا يشير إلى الصورة' : '' };
   }
-  if (spec.kind === 'tf') { const a = r.answer === true || String(r.answer).toLowerCase() === 'true' || r.answer === 'صح'; return { ...base, s: arT(r.s), ans: a, fix: arT(r.fix), warn: !r.s || (!!spec.want && a !== (spec.want === 'true')) }; }
+  if (spec.kind === 'tf') { const a = r.answer === true || String(r.answer).toLowerCase() === 'true' || r.answer === 'صح'; const cl = tfClash(r.s, a, r.fix); return { ...base, s: arT(r.s), ans: a, fix: arT(r.fix), warn: !r.s || !!cl || (!!spec.want && a !== (spec.want === 'true')), ...(cl ? { why: cl } : {}) }; }
   if (spec.kind === 'match') return { ...base, a: arT(r.a), b: arT(r.b), warn: !r.a || !r.b };
   if (spec.kind === 'term') { const s = arT(r.s).replace(/_{2,}|\.{4,}|…+/, '..........'); const why = scTermBad(s, arT(r.answer), spec); return { ...base, s, answer: arT(r.answer), why, warn: !!why || !r.s || !r.answer || !/\.{10}/.test(s) || (arT(r.s).match(/_{2,}|\.{4,}|…+/g) || []).length !== 1 }; }
   if (spec.kind === 'classify') {
@@ -18872,8 +18880,8 @@ function mNorm(raw, spec) {
     gApplyVerify(it); return it;
   }
   if (spec.kind === 'tf') {
-    const a = raw?.answer === true || String(raw?.answer).toLowerCase() === 'true' || raw?.answer === 'صح';
-    return { ...base, s: mfix(raw?.s), ans: a, fix: mfix(raw?.fix), warn: !raw?.s || (!!spec.want && a !== (spec.want === 'true')) };
+    const a = raw?.answer === true || String(raw?.answer).toLowerCase() === 'true' || raw?.answer === 'صح'; const cl = tfClash(raw?.s, a, raw?.fix);
+    return { ...base, s: mfix(raw?.s), ans: a, fix: mfix(raw?.fix), warn: !raw?.s || !!cl || (!!spec.want && a !== (spec.want === 'true')), ...(cl ? { why: cl, nocorrect: true } : {}) };
   }
   if (spec.kind === 'fill') return { ...base, q: mfix(raw?.q), answer: mfix(raw?.answer), warn: !raw?.q || !raw?.answer };
   if (spec.kind === 'match') return { ...base, a: mfix(raw?.a), b: mfix(raw?.b), warn: !raw?.a || !raw?.b };
@@ -19046,8 +19054,23 @@ function maSquareArea(it, q) { // «مربع مساحته كثيرة حدود»:
   const rs = maRuns(q).filter((r) => r.p && Object.keys(r.p).length >= 2 && deg(r.p) >= 2 && !r.afterEq && !r.beforeEq);
   if (rs.length !== 1) return false; const sq = maSqrtPoly(rs[0].p); if (sq === false) { maBad(it, 'مساحة المربع المعطاة ليست مربعًا كاملًا فلا يوجد طول ضلع كثيرة حدود (أعطِ المساحة على صورة مربع كامل مثل (س + ٣)² = س² + ٦س + ٩، أو اجعل الشكل مستطيلًا بدل المربع، ولا تجعل المساحة فرقًا بين مربعين لشكل مربع)'); return true; } return false;
 }
+function maSetTF(it, v) {
+  if (it.ans === v) { if (it.nocorrect) { it.nocorrect = false; it.fix = ''; } maGood(it); return; }
+  if (it.want) { it.ans = v; it.fix = ''; maBad(it, 'العبارة ' + (v ? 'صحيحة' : 'خاطئة') + ' بالحساب بخلاف المطلوب'); return; } // يُعاد التوليد ليبقى نمط الإجابات
+  it.ans = v; it.fix = ''; it.fixed = true; it.alg = true; maGood(it);
+}
+function maDiscTruth(s) { // «قيمة مميز المعادلة … = ٠ تساوي ك»: يُحسب المميز؛ null إن لم تُحسم العبارة
+  if (!/مميز/.test(s) || maNeg(s)) return null; const N = maNorm(s);
+  const m = N.match(/(?:تساوي|يساوي|هي|هو)\s*(-?\s*[0-9]+(?:\.[0-9]+)?|صفر(?:اً|ًا|ا)?)(?![0-9^.]*\s*[+\-*/^(سصأبج=])(.*)$/); if (!m) return null;
+  const r = maRuns(s).find((x) => x.p && x.beforeEq && /=\s*0(?![0-9.])/.test(N)); if (!r || /[أبج]/.test(r.src)) return null;
+  const d = maDeg2(r.p); if (!d || Math.abs(d[0]) < 1e-12) return null; const v = /صفر/.test(m[1]) ? 0 : parseFloat(m[1].replace(/\s/g, ''));
+  const ok = Math.abs(d[1] * d[1] - 4 * d[0] * d[2] - v) < 1e-9; if (!ok) return false; return /^[\s.،]*$/.test(m[2]) ? true : null;
+}
 function maCheckTF(it) {
   const s = mfix(it.s || ''); if (/(لأن|بينما|لكن|ولكن|تام)/.test(s)) return;
+  const dv = maDiscTruth(s); if (dv !== null) { maSetTF(it, dv); return; }
+  // عبارات عن خواص الدالة أو خطوة إكمال المربع: ليست مساواة بين عبارتين فلا يحكم عليها الجبر (يراجعها المراجِع)
+  if (/(مجال|مدى|رأس|محور|التماثل|مميز|المميز|القيمة (?:الصغرى|العظمى|التي)|تجعل|يجعل|لجعل|نضيف|إضافة|دالة|الدالة)/.test(s) || /(?:^|[^\u0621-\u064A])[دقهرعكلتحf]\s*\(\s*[سنصx]\s*\)\s*=/.test(s)) return;
   const rs = maRuns(s); const neg = maNeg(s); const N = maNorm(s); let truth = null;
   const eqRun = rs.find((r) => r.p && r.beforeEq && !r.afterEq);
   if (/مربع(?:اً|ًا|ا)?\s*كامل/.test(s) && rs.length === 1 && rs[0].p) { const sq = maSqrtPoly(rs[0].p); if (sq !== null) truth = sq; } // مربع كامل
@@ -19057,7 +19080,7 @@ function maCheckTF(it) {
   } else if (/القاسم المشترك الأكبر/.test(s) && rs.length === 3 && rs.every((r) => r.p)) { const g = maMonoGcd(rs[0].p, rs[1].p); if (g) truth = maEq(g, rs[2].p); } // ق.م.أ
   else if (rs.length === 2 && rs[0].p && rs[1].p && !/(مساحة|مساحتها|مساحته|ضلع|طول|عرض|محيط|حجم|قيمة)/.test(s) && (/(تحليل|يساوي|تساوي|\bهو\b|\bهي\b)/.test(s) || (rs[0].beforeEq && rs[1].afterEq))) truth = maEq(rs[0].p, rs[1].p); // تحليل A هو B / A = B
   if (truth === null) return;
-  const v = neg ? !truth : truth; if (it.ans !== v) { it.ans = v; it.fixed = true; it.alg = true; } maGood(it);
+  maSetTF(it, neg ? !truth : truth);
 }
 function maMonoGcd(a, b) { // ق.م.أ لوحيدتي حد (معاملات صحيحة)، أو null
   const ka = Object.keys(a); const kb = Object.keys(b); if (ka.length !== 1 || kb.length !== 1) return null; if (!maInt(a[ka[0]]) || !maInt(b[kb[0]])) return null;
@@ -19308,13 +19331,14 @@ async function mathReview(list, p) {
   };
   const fixWith = (it, fix) => {
     if (!fix) return false;
-    if (it.kind === 'mcq') { const j = it.og ? MLET.indexOf(fix.replace(/[)\s]/g, '')) : it.options.findIndex((o) => mSame(o, fix)); if (j >= 0) { it.ans = j; it.fixed = true; return true; } }
-    if (it.kind === 'tf' && /^(true|false|صح|خطأ)$/i.test(fix)) { it.ans = /true|صح/i.test(fix); it.fixed = true; return true; }
-    if (it.kind === 'fill') { it.answer = fix; it.fixed = true; return true; }
+    // لا يقلب المراجع الإجابة: موافقته تُبقي الفقرة، ومخالفته تعيد كتابتها
+    if (it.kind === 'mcq') return it.og ? MLET.indexOf(fix.replace(/[)\s]/g, '')) === it.ans : mSame(it.options[it.ans], fix);
+    if (it.kind === 'tf' && /^(true|false|صح|خطأ)$/i.test(fix)) return /true|صح/i.test(fix) === it.ans;
+    if (it.kind === 'fill') return mSame(it.answer, fix);
     return false;
   };
   // المراجِع الثاني، ثم حَكَم ثالث مستقل لكل فقرة يرفضها: تُقبل الفقرة إن وافقها الحَكَم (اثنان من ثلاثة)،
-  // وإن رفضاها معاً تُصحَّح إجابتها بما اتفقا عليه، وإلا تُعاد كتابتها
+  // وإن رفضاها معاً تُعاد كتابتها
   const verdict = async (idx) => {
     const bad = []; idx = idx.filter((k) => !list[k].gok || list[k].nocorrect);
     idx.filter((k) => list[k].nocorrect).forEach((k) => bad.push({ k, why: list[k].why }));
@@ -19332,7 +19356,7 @@ async function mathReview(list, p) {
   let bad = await verdict(list.map((_, i) => i));
   const t0 = Date.now();
   for (let round = 0; round < 4 && bad.length && Date.now() - t0 < 60000; round++) { // يُعاد ما رُفض فوراً، ومن الجولة الثانية بهدف بديل من الدرس نفسه
-    const base = bad.map(({ k, why }) => ({ ...(round >= 1 ? mAltObj(list[k], p) : list[k]), angle: why ? 'تنبيه: النسخة السابقة رُفضت لأن ' + why + ' — أصلح ذلك (حلول وأعداد صحيحة ومنطقية، وخيار صحيح واحد فقط)' : (list[k].angle || '') }));
+    const base = bad.map(({ k, why }) => ({ ...(round >= 1 ? mAltObj(list[k], p) : list[k]), angle: why ? (list[k].kind === 'tf' && list[k].want === 'false' ? TF_FALSE : '') + 'تنبيه: النسخة السابقة رُفضت لأن ' + why + ' — أصلح ذلك (حلول وأعداد صحيحة ومنطقية، وخيار صحيح واحد فقط)' : (list[k].angle || '') }));
     try {
       const r = await mathCall('math', base.map(mspecOut), { avoid: [...bad.map(({ k }) => mText(list[k].q || list[k].s || list[k].a)), ...list.filter((x) => x.kind === 'match').map((x) => mText(x.a + ' ← ' + x.b))] }, p);
       const keep = [];
@@ -19362,7 +19386,7 @@ async function mathRun(ex, bp, avoid, onProg) {
       const miss = out.map((it, i) => (it.warn && it.kind !== 'calc' ? i : -1)).filter((i) => i >= 0);
       if (!miss.length) break;
       try {
-        const r = await mathCall('math', miss.map((i) => mspecOut(specs[i])), av(kind), p);
+        const r = await mathCall('math', miss.map((i) => mspecOut(specs[i].kind === 'tf' && specs[i].want === 'false' ? { ...specs[i], angle: TF_FALSE } : specs[i])), av(kind), p);
         miss.forEach((i, j) => { const it = mNorm((r.items || [])[j], specs[i]); if (!it.warn) out[i] = it; });
       } catch { break; }
     }
@@ -19382,7 +19406,7 @@ async function mathRun(ex, bp, avoid, onProg) {
     } catch (e) { st[k] = 'err'; errors.push(e.message); ex[k] = []; }
     onProg && onProg(st);
     // المراجعة تبدأ لكل قسم فور اكتمال توليده (دون انتظار بقية الأقسام)
-    if (ex[k].length) { st.review = 'rev'; onProg && onProg(st); try { await mathReview(ex[k].filter((x) => x.kind !== 'gfill'), p); } catch (e) { console.error(e); } }
+    if (ex[k].length) { st.review = 'rev'; onProg && onProg(st); const ix = ex[k].map((x, i) => (x.kind !== 'gfill' ? i : -1)).filter((i) => i >= 0); const L = ix.map((i) => ex[k][i]); try { await mathReview(L, p); } catch (e) { console.error(e); } ix.forEach((i, n) => { ex[k][i] = L[n]; }); } // ما أُعيدت كتابته يحلّ محل الأصل
   }));
   st.review = 'rev'; onProg && onProg(st);
   const all = [...ex.mcq, ...ex.tf, ...ex.essay, ...(ex.mt || [])];

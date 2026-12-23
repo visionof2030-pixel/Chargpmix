@@ -440,8 +440,8 @@ function mNorm(raw, spec) {
     gApplyVerify(it); return it;
   }
   if (spec.kind === 'tf') {
-    const a = raw?.answer === true || String(raw?.answer).toLowerCase() === 'true' || raw?.answer === 'صح';
-    return { ...base, s: mfix(raw?.s), ans: a, fix: mfix(raw?.fix), warn: !raw?.s || (!!spec.want && a !== (spec.want === 'true')) };
+    const a = raw?.answer === true || String(raw?.answer).toLowerCase() === 'true' || raw?.answer === 'صح'; const cl = tfClash(raw?.s, a, raw?.fix);
+    return { ...base, s: mfix(raw?.s), ans: a, fix: mfix(raw?.fix), warn: !raw?.s || !!cl || (!!spec.want && a !== (spec.want === 'true')), ...(cl ? { why: cl, nocorrect: true } : {}) };
   }
   if (spec.kind === 'fill') return { ...base, q: mfix(raw?.q), answer: mfix(raw?.answer), warn: !raw?.q || !raw?.answer };
   if (spec.kind === 'match') return { ...base, a: mfix(raw?.a), b: mfix(raw?.b), warn: !raw?.a || !raw?.b };

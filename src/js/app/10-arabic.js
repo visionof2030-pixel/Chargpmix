@@ -272,6 +272,13 @@ async function arCall(section, items, ctx, p) {
 const escU = (s) => esc(s).replace(/&lt;u&gt;/g, '<u>').replace(/&lt;\/u&gt;/g, '</u>');
 const arT = (s) => String(s ?? '').replace(/<(?!\/?u>)[^>]{0,40}>/g, '').replace(new RegExp('\u0645\u0648\u0642\u0639\\s*\u0645\u0646\u0647\u062c\u064a|\u0645\u0646\u0647\u062c\u064a\\.?\u0643\u0648\u0645|\u006d\u006e\u0068\u0061\u006a\u0069(\\.com)?', 'gi'), '').replace(/يربوع/g, 'جربوع').replace(/يرابيع/g, 'جرابيع').replace(/\s+/g, ' ').trim(); // لا أسماء مواقع في الورقة، وإملاء الكتاب (الجربوع)
 const AR_HAND = ['الْعِلْمُ نُورٌ وَالْجَهْلُ ظَلَامٌ', 'مَنْ جَدَّ وَجَدَ وَمَنْ زَرَعَ حَصَدَ', 'الصِّدْقُ مَنْجَاةٌ وَالْكَذِبُ مَهْلَكَةٌ', 'الْوَقْتُ كَالسَّيْفِ إِنْ لَمْ تَقْطَعْهُ قَطَعَكَ', 'الْأَمَانَةُ أَسَاسُ الثِّقَةِ بَيْنَ النَّاسِ', 'بِالْعِلْمِ وَالْعَمَلِ تَرْتَقِي الْأُمَمُ', 'الْوَطَنُ غَالٍ وَحُبُّهُ فِي الْقَلْبِ', 'الصَّبْرُ مِفْتَاحُ الْفَرَجِ', 'خَيْرُ الْكَلَامِ مَا قَلَّ وَدَلَّ', 'الْعَمَلُ الصَّالِحُ يَرْفَعُ صَاحِبَهُ'];
+// تناقض صح/خطأ: الحكم «خطأ» وتصويبه يقول إن العبارة صحيحة، أو يعيد العبارة نفسها
+function tfClash(s, ans, fix) {
+  if (ans || !fix) return '';
+  const n = (x) => String(x || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[.،؛:«»"'\s$]/g, ''); const f = String(fix).replace(/[\u064B-\u0652\u0640]/g, '').trim();
+  return /^(?:هذه\s+)?(?:ال)?عبارة\s+صحيحة(?!\s*(?:إذا|اذا|عندما|لو|بشرط|عند))/.test(f) || /^(?:صحيحة|صحيح|صح|true|لا يوجد خطأ)(?![\u0621-\u064Aa-z])/i.test(f) || n(f) === n(s) ? 'العبارة صحيحة وحُكم عليها بالخطأ' : '';
+}
+const TF_FALSE = 'اكتب عبارة خاطئة فعلًا: بدّل حكمًا أو قيمة أو سببًا في حقيقة صحيحة؛ ';
 function arNorm(raw, spec) {
   if (AR_AI_P.has(spec.kind)) return arNormP(raw, spec);
   const r = raw || {}; const base = { ...spec, warn: false, why: '' };
@@ -282,7 +289,7 @@ function arNorm(raw, spec) {
     while (options.length < n) options.push('');
     return { ...base, stem: arT(r.q || r.stem), options, ans: Math.max(0, ans), warn: ans0 < 0 || dup || !r.q, why: ans0 < 0 ? 'لم تُحدَّد الإجابة الصحيحة' : dup ? 'خياران متطابقان' : '' };
   }
-  if (spec.kind === 'tf') { const a = r.answer === true || String(r.answer).toLowerCase() === 'true' || r.answer === 'صح'; return { ...base, s: arT(r.s), ans: a, fix: arT(r.fix), warn: !r.s || (!!spec.want && a !== (spec.want === 'true')) }; }
+  if (spec.kind === 'tf') { const a = r.answer === true || String(r.answer).toLowerCase() === 'true' || r.answer === 'صح'; const cl = tfClash(r.s, a, r.fix); return { ...base, s: arT(r.s), ans: a, fix: arT(r.fix), warn: !r.s || !!cl || (!!spec.want && a !== (spec.want === 'true')), ...(cl ? { why: cl } : {}) }; }
   if (spec.kind === 'do') return arUlFix({ ...base, s: arT(r.s), ins: arT(r.ins || r.instruction).replace(/^\(|\)$/g, ''), answer: arT(r.answer), warn: !r.s || !r.ins }, r.ul);
   if (spec.kind === 'hand') { // عبارة تُنسخ بالخط فقط: لا سؤال ولا مطلوب ولا فراغ
     const got = arT(typeof raw === 'string' ? raw : (r.s || r.text || r.sentence || r.phrase || r.q || r.answer || ''));
@@ -353,12 +360,13 @@ async function arReview(ex, p) {
   };
   const apply = (res) => res.filter(([[pt, j], v]) => {
     if (v.ok) return false; const it = pt.items[j]; const fix = arT(v.fix);
-    if (fix && it.kind === 'mcq') { const k = it.options.findIndex((o) => o === fix) >= 0 ? it.options.findIndex((o) => o === fix) : MLET.indexOf(fix.replace(/[)\s]/g, '')); if (k >= 0 && k < it.options.length) { it.ans = k; return false; } }
-    if (fix && it.kind === 'tf' && /^(true|false|صح|خطأ)$/i.test(fix)) { it.ans = /true|صح/i.test(fix); return false; }
-    if (fix && it.kind === 'do') { it.answer = fix; return false; }
+    // لا يقلب المراجع الإجابة: موافقته تُبقي الفقرة، ومخالفته تعيد كتابتها
+    if (fix && it.kind === 'mcq' && (it.options[it.ans] === fix || MLET[it.ans] === fix.replace(/[)\s]/g, ''))) return false;
+    if (fix && it.kind === 'tf' && /^(true|false|صح|خطأ)$/i.test(fix) && /true|صح/i.test(fix) === it.ans) return false;
+    if (fix && it.kind === 'do' && it.answer === fix) return false;
     it.why = arT(v.why); return true;
   });
-  // المراجِع الثاني، ثم حَكَم ثالث مستقل لما يرفضه: تُقبل الفقرة إن وافقها الحَكَم، وإن رفضاها معاً يُعتمد التصويب المتفق عليه
+  // المراجِع الثاني، ثم حَكَم ثالث مستقل لما يرفضه: تُقبل الفقرة إن وافقها الحَكَم، وإن رفضاها معاً تُعاد كتابتها
   const check2 = async (pairs) => {
     const r1 = await check(pairs); const rej = r1.filter(([, v]) => !v.ok); if (!rej.length) return r1;
     const m = new Map((await check(rej.map(([x]) => x))).map(([x, v]) => [x, v]));
@@ -375,7 +383,7 @@ async function arReview(ex, p) {
   };
   let bad = await post(list);
   arExamDup(list).forEach(([x, k]) => { if (!bad.some(([y]) => y === x)) { const it = x[0].items[x[1]]; it.why = 'تكرار الكلمة «' + k.split('|')[0] + '» في سؤال آخر من الاختبار'; bad.push([x, { ok: false, why: it.why }]); } });
-  const hint = (it, why) => ({ ...arSpecOut(it), obj: ((it.obj || '') + ' — عيب السؤال السابق (تجنّبه): ' + String(why || it.why || '').slice(0, 150)).slice(0, 295) });
+  const hint = (it, why) => ({ ...arSpecOut(it), obj: ((it.obj || '') + ' — ' + (it.kind === 'tf' && it.want === 'false' ? TF_FALSE : '') + 'عيب السؤال السابق (تجنّبه): ' + String(why || it.why || '').slice(0, 150)).slice(0, 295) });
   for (let round = 0; round < 4 && bad.length; round++) {
     const regen = bad.filter(([[pt]]) => pt.kind !== 'read');
     const rbad = bad.filter(([[pt]]) => pt.kind === 'read');

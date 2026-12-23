@@ -109,8 +109,23 @@ function maSquareArea(it, q) { // «مربع مساحته كثيرة حدود»:
   const rs = maRuns(q).filter((r) => r.p && Object.keys(r.p).length >= 2 && deg(r.p) >= 2 && !r.afterEq && !r.beforeEq);
   if (rs.length !== 1) return false; const sq = maSqrtPoly(rs[0].p); if (sq === false) { maBad(it, 'مساحة المربع المعطاة ليست مربعًا كاملًا فلا يوجد طول ضلع كثيرة حدود (أعطِ المساحة على صورة مربع كامل مثل (س + ٣)² = س² + ٦س + ٩، أو اجعل الشكل مستطيلًا بدل المربع، ولا تجعل المساحة فرقًا بين مربعين لشكل مربع)'); return true; } return false;
 }
+function maSetTF(it, v) {
+  if (it.ans === v) { if (it.nocorrect) { it.nocorrect = false; it.fix = ''; } maGood(it); return; }
+  if (it.want) { it.ans = v; it.fix = ''; maBad(it, 'العبارة ' + (v ? 'صحيحة' : 'خاطئة') + ' بالحساب بخلاف المطلوب'); return; } // يُعاد التوليد ليبقى نمط الإجابات
+  it.ans = v; it.fix = ''; it.fixed = true; it.alg = true; maGood(it);
+}
+function maDiscTruth(s) { // «قيمة مميز المعادلة … = ٠ تساوي ك»: يُحسب المميز؛ null إن لم تُحسم العبارة
+  if (!/مميز/.test(s) || maNeg(s)) return null; const N = maNorm(s);
+  const m = N.match(/(?:تساوي|يساوي|هي|هو)\s*(-?\s*[0-9]+(?:\.[0-9]+)?|صفر(?:اً|ًا|ا)?)(?![0-9^.]*\s*[+\-*/^(سصأبج=])(.*)$/); if (!m) return null;
+  const r = maRuns(s).find((x) => x.p && x.beforeEq && /=\s*0(?![0-9.])/.test(N)); if (!r || /[أبج]/.test(r.src)) return null;
+  const d = maDeg2(r.p); if (!d || Math.abs(d[0]) < 1e-12) return null; const v = /صفر/.test(m[1]) ? 0 : parseFloat(m[1].replace(/\s/g, ''));
+  const ok = Math.abs(d[1] * d[1] - 4 * d[0] * d[2] - v) < 1e-9; if (!ok) return false; return /^[\s.،]*$/.test(m[2]) ? true : null;
+}
 function maCheckTF(it) {
   const s = mfix(it.s || ''); if (/(لأن|بينما|لكن|ولكن|تام)/.test(s)) return;
+  const dv = maDiscTruth(s); if (dv !== null) { maSetTF(it, dv); return; }
+  // عبارات عن خواص الدالة أو خطوة إكمال المربع: ليست مساواة بين عبارتين فلا يحكم عليها الجبر (يراجعها المراجِع)
+  if (/(مجال|مدى|رأس|محور|التماثل|مميز|المميز|القيمة (?:الصغرى|العظمى|التي)|تجعل|يجعل|لجعل|نضيف|إضافة|دالة|الدالة)/.test(s) || /(?:^|[^\u0621-\u064A])[دقهرعكلتحf]\s*\(\s*[سنصx]\s*\)\s*=/.test(s)) return;
   const rs = maRuns(s); const neg = maNeg(s); const N = maNorm(s); let truth = null;
   const eqRun = rs.find((r) => r.p && r.beforeEq && !r.afterEq);
   if (/مربع(?:اً|ًا|ا)?\s*كامل/.test(s) && rs.length === 1 && rs[0].p) { const sq = maSqrtPoly(rs[0].p); if (sq !== null) truth = sq; } // مربع كامل
@@ -120,7 +135,7 @@ function maCheckTF(it) {
   } else if (/القاسم المشترك الأكبر/.test(s) && rs.length === 3 && rs.every((r) => r.p)) { const g = maMonoGcd(rs[0].p, rs[1].p); if (g) truth = maEq(g, rs[2].p); } // ق.م.أ
   else if (rs.length === 2 && rs[0].p && rs[1].p && !/(مساحة|مساحتها|مساحته|ضلع|طول|عرض|محيط|حجم|قيمة)/.test(s) && (/(تحليل|يساوي|تساوي|\bهو\b|\bهي\b)/.test(s) || (rs[0].beforeEq && rs[1].afterEq))) truth = maEq(rs[0].p, rs[1].p); // تحليل A هو B / A = B
   if (truth === null) return;
-  const v = neg ? !truth : truth; if (it.ans !== v) { it.ans = v; it.fixed = true; it.alg = true; } maGood(it);
+  maSetTF(it, neg ? !truth : truth);
 }
 function maMonoGcd(a, b) { // ق.م.أ لوحيدتي حد (معاملات صحيحة)، أو null
   const ka = Object.keys(a); const kb = Object.keys(b); if (ka.length !== 1 || kb.length !== 1) return null; if (!maInt(a[ka[0]]) || !maInt(b[kb[0]])) return null;
