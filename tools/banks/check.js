@@ -14,6 +14,14 @@ for (const key in B) {
     (x.t || []).forEach((s) => uniq(s, x.g)); (x.f || []).forEach(([s, f]) => { uniq(s, x.g); if (!f) no('بلا تصويب', x.g, s); }); if (x.t && !(x.f || []).length) no('بلا عبارات خاطئة', x.g); if (x.T) x.D.forEach((s) => uniq(s, x.g)); (x.e || []).concat(x.ex || []).forEach((v) => v[0].forEach((s) => uniq(s, x.g)));
     (x.q || []).forEach((v) => { v[0].forEach((s) => uniq(s, x.g)); const a = [].concat(v[1]); if (v[2].length < 3 || a.some((z) => v[2].includes(z)) || new Set(v[2]).size !== v[2].length) no('خيارات', x.g, v[0][0]); });
   });
+  ideas.forEach((x) => { // أسئلة المتوسط: قارن، صنّف، رتّب، تجربة، صور
+    (x.cp || []).forEach((v) => { v[0].forEach((s) => uniq(s, x.g)); if (v[1].length !== 2 || v[2].length < 2 || v[2].some((w) => w.length !== 3 || w.some((z) => !z) || w[1] === w[2])) no('قارن', x.g); });
+    (x.xp || []).forEach((v) => { v[0].forEach((s) => uniq(s, x.g)); if (!v[1]) no('تجربة', x.g); });
+    if (x.cl && (x.cl[0].length !== 2 || x.cl[1].length < 3 || x.cl[2].length < 3 || new Set([...x.cl[1], ...x.cl[2]]).size !== x.cl[1].length + x.cl[2].length)) no('صنّف', x.g);
+    if (x.or) { x.or[0].forEach((s) => uniq(s, x.g)); if (x.or[1].length < 4 || new Set(x.or[1]).size !== x.or[1].length) no('رتّب', x.g); }
+    Object.entries(x.px || {}).forEach(([p, v]) => { v[0].forEach((s) => { uniq(s, x.g); if (!/الصورة/.test(s)) no('سؤال الصورة لا يذكرها', x.g, s); }); if (v[2].length < 3 || v[2].includes(v[1]) || new Set(v[2]).size !== v[2].length) no('خيارات الصورة', p); });
+    if (/^m[1-3]-/.test(key) && /[0-9]/.test(JSON.stringify([x.T, x.D, x.t, x.f, x.q, x.e, x.ex, x.cp, x.xp, x.cl, x.or, x.px && Object.values(x.px)]).replace(/[A-Za-z₀-₉]+[0-9]*/g, ''))) no('أرقام لاتينية', x.g);
+  });
   console.log(key, 'أفكار', ideas.length, '· صياغات', seen.size, '· قوالب مجرّبة', n);
 }
 console.log(bad ? 'أخطاء: ' + bad : 'سليم'); process.exit(bad ? 1 : 0);

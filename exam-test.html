@@ -9940,7 +9940,12 @@ function scPlan(p, chs) {
     // الرسم: في فصل له رسم، والأكثر رصيدًا (مجموع مستوياته)
     const chV = (ci) => cells.filter((x) => x.ci === ci).reduce((a, x) => a + x.v, 0);
     const pickCell = (lvs, strict) => cells.filter((x) => lvs.includes(x.lv) && (!strict || x.v >= sl.s.mk) && (sl.s.form !== 'calc' || calcOk(x.ci)) && (sl.s.kind !== 'diag' || dch.includes(x.ci))).sort((a, b) => (sl.s.kind === 'diag' ? chV(b.ci) - chV(a.ci) : 0) || b.v - a.v || lvs.indexOf(a.lv) - lvs.indexOf(b.lv))[0];
-    let c = null; for (const lv of sl.s.pref) { c = pickCell([lv], true); if (c) break; }
+    let c = null;
+    if (sl.s.kind === 'diag') { // الرسم الأقل استعمالًا عند هذا المعلم إن كان في فصله متسع
+      const bw = divCur().bw || {}; const nd = (ci) => Math.min(...chs[ci].lessons.flatMap((_, li) => scDiagsOf(p, chs[ci].n, li)).map((d) => bw['dg' + d] || 0));
+      const ok = dch.filter((ci) => chV(ci) >= sl.s.mk); const lo = Math.min(...ok.map(nd)); const go = ok.filter((ci) => nd(ci) === lo).sort((a, b) => chV(b) - chV(a)); if (go.length && go.length < ok.length) c = cells.filter((x) => x.ci === go[0] && sl.s.pref.includes(x.lv)).sort((a, b) => b.v - a.v)[0] || null;
+    }
+    for (const lv of c ? [] : sl.s.pref) { c = pickCell([lv], true); if (c) break; }
     if (!c && sl.s.kind === 'diag') c = pickCell(sl.s.pref, false) || pickCell(MLV, false);
     if (!c) c = pickCell(MLV, true) || pickCell(sl.s.pref, false) || pickCell(MLV, false);
     if (!c && sl.s.form === 'calc') { sl.s.form = 'explain'; c = cells.filter((x) => x.v >= sl.s.mk).sort((a, b) => b.v - a.v)[0] || cells.sort((a, b) => b.v - a.v)[0]; }
@@ -9972,7 +9977,7 @@ function scDiagPick(it, p, chs, avoid) {
   const c = chs[it.ci] || chs.find((x) => x.n === it.ch); if (!c) return it;
   const ls = c.lessons.map((_, li) => li).filter((li) => scDiagsOf(p, c.n, li).length);
   const li = ls.includes(it.li) && Math.random() < 0.5 ? it.li : shuffle(ls)[0]; if (li == null) return it;
-  const ds = scDiagsOf(p, c.n, li); const pic = shuffle(ds.filter((d) => d !== avoid))[0] || ds[0];
+  const ds = scDiagsOf(p, c.n, li); const nb = (d) => (divCur().bw || {})['dg' + d] || 0; const pic = shuffle(ds.filter((d) => d !== avoid)).sort((a, b) => nb(a) - nb(b))[0] || ds[0];
   const mk = SC_PIC.diag[pic].marks; const n = Math.min(it.n || 5, mk.length);
   const sel = shuffle(mk.map((_, i) => i)).slice(0, n).sort((a, b) => a - b);
   const L = c.lessons[li]; const obj = (L.k || []).find((o) => /أجزاء|تركيب|مكونات|أعضاء|عضو|يسمي|تسمية|يحدد|تحديد/.test(o)) || (L.k || [])[0] || L.name;
@@ -10574,6 +10579,8 @@ function scBankMake(src) {
     if (v.q) { if (!x.q) x.q = [v.q]; else v.q.forEach((l, i) => x.q[i][0].push(...l)); }
     if (v.e) x.e[0][0].push(...v.e); if (v.ex) { if (typeof v.ex[0] === 'string') x.ex[0][0].push(...v.ex); else x.ex = (x.ex || []).concat(v.ex); }
   }));
+  if (src.def) IDEAS.forEach((x) => { if (x.T && !x.nd) x.def = true; }); // «عرّف»: كل مصطلح أول أوصافه تعريفه
+  (src.p || []).forEach((f) => f((pic, g, st, a, d) => { if (by[g]) (by[g].px = by[g].px || {})[pic] = [st, a, d]; }));
   // لا تُستعمل إلا الأفكار المربوطة بهدف في جدول المواصفات
   (src.ob ? src.ob.split(';') : IDEAS.map((x) => x.g + ' ' + x.lv)).forEach((r) => { const [g, o] = r.split(' '); if (by[g]) by[g].ob = o.split(',').map((z) => [z[0], +z.slice(1)]); });
   // المسألة تحتاج قالبًا له خطوات حل
@@ -10587,10 +10594,15 @@ const SCB = (() => {
   const VF = [['مزج {N}', 'مزجت {N}'], ['يحتاج {N}', 'تحتاج {N}'], ['نتيجة يثق بها', 'نتيجة تثق بها'], ['أذاب {N}', 'أذابت {N}'], ['أضاف {N}', 'أضافت {N}'], ['زاد {N}', 'زادت {N}'], ['خفف {N}', 'خففت {N}'], ['مرّر {N}', 'مرّرت {N}'], ['رجّ {N}', 'رجّت {N}'], ['ثم لاحظ بعد', 'ثم لاحظت بعد'], ['فتح {N}', 'فتحت {N}'], ['طحن {N}', 'طحنت {N}'], ['أراد {N}', 'أرادت {N}'], ['يختار؟', 'تختار؟'], ['وضع {N}', 'وضعت {N}'], ['غمس {N}', 'غمست {N}'], ['عاير {N}', 'عايرت {N}'], ['الذي يريد معرفته', 'الذي تريد معرفته'], ['وزن {N}', 'وزنت {N}'], ['وصل {N}', 'وصلت {N}'], ['نزع {N}', 'نزعت {N}'], ['فحص {N}', 'فحصت {N}'], ['قارن {N}', 'قارنت {N}'], ['عرف {N}', 'عرفت {N}'], ['الذي يحتاج إليه', 'الذي تحتاج إليه'], ['ترك {N}', 'تركت {N}'], ['أخرج {N}', 'أخرجت {N}'], ['يشحن {N} هاتفه', 'تشحن {N} هاتفها'], ['ماذا يجعل الملعقة', 'ماذا تجعل الملعقة'], ['خلط {N}', 'خلطت {N}'], ['حضّر {N}', 'حضّرت {N}'], ['يريد {N}', 'تريد {N}'], ['مللترًا يأخذ', 'مللترًا تأخذ'], ['قاس {N}', 'قاست {N}'], ['استهلك {N}', 'استهلكت {N}'], ['كوّن {N}', 'كوّنت {N}'], ['كيف يقرر أنها', 'كيف تقرر أنها'], ['حكّ {N}', 'حكّت {N}'], ['أي خاصية اختبر؟', 'أي خاصية اختبرت؟'], ['وجد {N}', 'وجدت {N}'], ['كيف يتأكد', 'كيف تتأكد'], ['تتبع {N}', 'تتبعت {N}'], ['فوجد أن', 'فوجدت أن'], ['كسر {N}', 'كسرت {N}'], ['رأى {N}', 'رأت {N}'], ['بحث {N}', 'بحثت {N}'], ['فلم يجدها', 'فلم تجدها'], ['لاحظ {N}', 'لاحظت {N}'], ['رسم {N}', 'رسمت {N}'], ['ليحدد موقع', 'لتحدد موقع'], ['كُلف {N}', 'كُلفت {N}'], ['في مدينته', 'في مدينتها'], ['نظر {N}', 'نظرت {N}'], ['فدوّن:', 'فدوّنت:'], ['درس {N}', 'درست {N}'], ['كيف يصنفه', 'كيف تصنفه'], ['علّق {N}', 'علّقت {N}'], ['حلل {N}', 'حللت {N}'], ['فوجد فيه', 'فوجدت فيه'], ['حصل {N}', 'حصلت {N}'], ['يحتاج إليه {N}', 'تحتاج إليه {N}'], ['يصمم {N}', 'تصمم {N}'], ['أدار {N}', 'أدارت {N}'], ['أزال {N}', 'أزالت {N}'], ['أضاء {N}', 'أضاءت {N}'], ['أعد {N}', 'أعدت {N}'], ['أمسك {N}', 'أمسكت {N}'], ['اصطاد {N}', 'اصطادت {N}'], ['اعترض {N}', 'اعترضت {N}'], ['جرب {N}', 'جربت {N}'], ['جمع {N}', 'جمعت {N}'], ['حاول {N}', 'حاولت {N}'], ['ظنه {N}', 'ظنته {N}'], ['خدش {N}', 'خدشت {N}'], ['دهن {N}', 'دهنت {N}'], ['دوّن {N}', 'دوّنت {N}'], ['راقب {N}', 'راقبت {N}'], ['ربط {N}', 'ربطت {N}'], ['رتب {N}', 'رتبت {N}'], ['رج {N}', 'رجت {N}'], ['رش {N}', 'رشت {N}'], ['رفع {N}', 'رفعت {N}'], ['ركض {N}', 'ركضت {N}'], ['زرع {N}', 'زرعت {N}'], ['سجل {N}', 'سجلت {N}'], ['سخن {N}', 'سخنت {N}'], ['شاهد {N}', 'شاهدت {N}'], ['شبّه {N}', 'شبّهت {N}'], ['شعر {N}', 'شعرت {N}'], ['شق {N}', 'شقت {N}'], ['صمم {N}', 'صممت {N}'], ['صوّر {N}', 'صوّرت {N}'], ['ظن {N}', 'ظنت {N}'], ['عطل {N}', 'عطلت {N}'], ['غطى {N}', 'غطت {N}'], ['كتب {N}', 'كتبت {N}'], ['قام {N}', 'قامت {N}'], ['قضم {N}', 'قضمت {N}'], ['قطع {N}', 'قطعت {N}'], ['لمس {N}', 'لمست {N}'], ['مضغ {N}', 'مضغت {N}'], ['نقل {N}', 'نقلت {N}'], ['هز {N}', 'هزت {N}'], ['وصف {N}', 'وصفت {N}'], ['يبحث {N}', 'تبحث {N}'], ['يخلط {N}', 'تخلط {N}'], ['فانزلقت من يده', 'فانزلقت من يدها'], ['فوجده', 'فوجدته'], ['فوجدها', 'فوجدتها'], ['فوجد ثلاثة', 'فوجدت ثلاثة'], ['وأراد تحديد', 'وأرادت تحديد'], ['سيلاحظ', 'ستلاحظ'], ['فوسفات يرسم؟', 'فوسفات ترسم؟'], ['أثر يتوقع؟', 'أثر تتوقع؟'], ['، ورش به', '، ورشت به'], ['فأصبح تنفسه', 'فأصبح تنفسها'], ['إليه خلاياه؟', 'إليه خلاياها؟'], ['فارتفعت حرارته', 'فارتفعت حرارتها'], ['طاقة غذائه', 'طاقة غذائها'], ['فابتل جلده', 'فابتل جلدها'], ['كيف يصنف هذه', 'كيف تصنف هذه'], ['ثم برده', 'ثم بردته'], ['في عضلاته', 'في عضلاتها'], ['ماذا وجد في', 'ماذا وجدت في'], ['التي قلدها', 'التي قلدتها'], ['تصحح ظنه', 'تصحح ظنها'], ['وأضاءها', 'وأضاءتها'], ['فرأى أنابيب', 'فرأت أنابيب'], ['مشتركة وجد؟', 'مشتركة وجدت؟'], ['أين يجد ما', 'أين تجد ما'], ['استعملها أولًا', 'استعملتها أولًا'], ['وغرسه في', 'وغرسته في'], ['التي يكتبها', 'التي تكتبها'], ['فعلق بإصبعه', 'فعلق بإصبعها'], ['الجزء الذي لمسه', 'الجزء الذي لمسته'], ['في يده؟', 'في يدها؟'], ['تركيب أخذها؟', 'تركيب أخذتها؟'], ['مكان يختار', 'مكان تختار'], ['فحصها فوجد', 'فحصتها فوجد'], ['قاعدتين يلتزم بهما', 'قاعدتين تلتزم بهما'], ['مفصليات وجدها', 'مفصليات وجدتها'], ['تعرق {N}', 'تعرقت {N}'], ['يعمل {N}', 'تعمل {N}'], ['تناول {N}', 'تناولت {N}'], ['توقع {N}', 'توقعت {N}'], ['سقى {N}', 'سقت {N}'], ['داس {N}', 'داست {N}'], ['صنف {N}', 'صنفت {N}'], ['مر {N}', 'مرت {N}'], ['غاص {N}', 'غاصت {N}'], ['أكل {N}', 'أكلت {N}'], ['أنهى {N}', 'أنهت {N}'], ['أجرى {N}', 'أجرت {N}'], ['اشترى {N}', 'اشترت {N}'], ['اقترب {N}', 'اقتربت {N}'], ['ربى {N}', 'ربت {N}'], ['قرأ {N}', 'قرأت {N}'], ['اختار {N}', 'اختارت {N}'], ['استبعد {N}', 'استبعدت {N}'], ['أشار {N}', 'أشارت {N}'], ['أخذ {N}', 'أخذت {N}'], ['يعد {N}', 'تعد {N}'], ['عد {N}', 'عدت {N}'], ['حرارة جسمه ثابتة', 'حرارة جسمها ثابتة'], ['لا يعرف هل', 'لا تعرف هل'], ['ثم صمم تجربة ليتأكد', 'ثم صممت تجربة لتتأكد'], ['نسمي توقعه', 'نسمي توقعها'], ['فوجد ', 'فوجدت '], ['ماذا يستنتج', 'ماذا تستنتج'], ['وكتب ', 'وكتبت '], ['ماذا كتب؟', 'ماذا كتبت؟'], ['وأخطأ في', 'وأخطأت في'], ['قد يجدهما', 'قد تجدهما'], ['فضعف هضمه', 'فضعف هضمها'], ['أين يأخذها', 'أين تأخذها'], ['فرأى ', 'فرأت '], ['ليقرر هل', 'لتقرر هل'], ['صفات يبحث عنها', 'صفات تبحث عنها'], ['أيها يضعه', 'أيها تضعه'], ['ولم ينتبه لها', 'ولم تنتبه لها'], ['التي اعتمد عليها', 'التي اعتمدت عليها'], ['ماذا اعتمد؟', 'ماذا اعتمدت؟'], ['ما الذي يجده في', 'ما الذي تجده في'], ['فأصيب بدودة', 'فأصيبت بدودة'], ['في حديقته', 'في حديقتها'], ['ونباتاته قوية', 'ونباتاتها قوية'], ['ويريد وضع', 'وتريد وضع'], ['جزء يصلها', 'جزء تصلها'], ['يفحصهما ليعرف', 'تفحصهما لتعرف'], ['وأراد التأكد', 'وأرادت التأكد'], ['أي نشاط اختار؟', 'أي نشاط اختارت؟'], ['أي نشاط استبعد؟', 'أي نشاط استبعدت؟'], ['أي وحدة يستعمل؟', 'أي وحدة تستعمل؟'], ['في بحثه', 'في بحثها'], ['ماذا يفعل بعدها', 'ماذا تفعل بعدها'], ['التي أنهاها', 'التي أنهتها'], ['الذي غيّره عن', 'الذي غيّرته عن'], ['الذي قاسه نتيجة', 'الذي قاسته نتيجة'], ['ماذا يكتب', 'ماذا تكتب'], ['يتوقع أن يجد', 'تتوقع أن تجد'], ['يتوقع أن يرى', 'تتوقع أن ترى'], ['كيف يصنف شكلها', 'كيف تصنف شكلها'], ['مجموعة يضعها', 'مجموعة تضعها'], ['عبارة يضعها', 'عبارة تضعها'], ['المرحلة التي يضعها', 'المرحلة التي تضعها'], ['أين يضع', 'أين تضع'], ['حيوان رآه', 'حيوان رأته'], ['أي طبقة اختار؟', 'أي طبقة اختارت؟'], ['وحاول تقسيمها', 'وحاولت تقسيمها'], ['التناظر الذي يجده', 'التناظر الذي تجده'], ['كيف يصف', 'كيف تصف'], ['أين يكتب', 'أين تكتب'], ['طائفة يضع', 'طائفة تضع'], ['مجموعة وضعها؟', 'مجموعة وضعتها؟'], ['زوجًا وجد؟', 'زوجًا وجدت؟'], ['صفة يكتبها', 'صفة تكتبها'], ['ماذا يضع بعد', 'ماذا تضع بعد'], ['أي مثال يذكر؟', 'أي مثال تذكر؟']];
   const nm = (s) => { if (!s.includes('{N}')) return s; const n = R(NAMES); if (FEM.has(n)) VF.forEach(([m, f]) => { s = s.replace(m, (z, i) => (i && 'يتس'.includes(s[i - 1]) ? z : f)); }); return s.replace(/\{N\}/g, n); };
   const TERMQ = ['ما المصطلح العلمي الذي يعني: {D}؟', 'أي مصطلح مما يأتي يصف: {D}؟', '«{D}». إلى ماذا يشير هذا الوصف؟', 'ماذا نسمي ما يأتي: {D}؟', 'أي مما يأتي ينطبق عليه الوصف: {D}؟'];
-  const kindOf = (it) => (it.kind === 'essay' ? (['calc', 'explain', 'example'].includes(it.form) ? it.form : '') : ['mcq', 'tf', 'match', 'term'].includes(it.kind) ? it.kind : '');
-  const can = (x, k) => (k === 'mcq' ? !!(x.q || x.num || (x.T && x.D)) : k === 'tf' ? !!x.t : k === 'match' || k === 'term' ? !!(x.T && x.D) : k === 'explain' ? !!x.e : k === 'example' ? !!x.ex : k === 'calc' ? x.calc : false);
+  const kindOf = (it) => (it.kind === 'essay' ? (['calc', 'explain', 'example', 'compare', 'define', 'experiment'].includes(it.form) ? it.form : '') : it.kind === 'mcq' && it.pic ? 'pic' : ['mcq', 'tf', 'match', 'term', 'classify', 'order'].includes(it.kind) ? it.kind : '');
+  const can = (x, k) => (k === 'mcq' ? !!(x.q || x.num || (x.T && x.D)) : k === 'tf' ? !!x.t : k === 'match' || k === 'term' ? !!(x.T && x.D) : k === 'explain' ? !!x.e : k === 'example' ? !!x.ex : k === 'calc' ? x.calc : k === 'compare' ? !!x.cp : k === 'define' ? !!(x.def && x.T && x.D) : k === 'experiment' ? !!x.xp : k === 'classify' ? !!x.cl : k === 'order' ? !!x.or : k === 'pic' ? !!x.px : false);
+  const DEFQ = ['ما المقصود بالمصطلح «{T}»؟', 'عرّف المصطلح الآتي: {T}.', 'اكتب تعريفًا علميًا للمصطلح «{T}».', 'وضّح بعبارة قصيرة معنى المصطلح «{T}».'];
   const LV = { k: 'م', a: 'ت', r: 'س' }; const lvs = (x) => x.ob.map((o) => LV[o[0]]);
   const klv = (x, k) => (k === 'calc' || (k === 'mcq' && x.num && !x.q && !(x.T && x.D)) ? (lvs(x).includes('ت') ? ['ت'] : lvs(x)) : lvs(x)); // المستوى الذي تقيسه الفكرة فعلًا في هذا النوع: المسألة تطبيق
+  // معرّفات صياغات الفكرة في هذا النوع، ومنها يُعرف هل بقي لها جديد لم يره المعلم
+  const all0 = (gs) => gs.flatMap((v) => v[0]).map(divHash);
+  const defId = (x, j) => divHash(x.g + '#d' + j);
+  const wids = (x, k, want) => (k === 'mcq' ? [...all0(x.q || []), ...(x.T && x.D ? x.D.map(divHash) : []), ...(x.num ? [0, 1].map((j) => divHash(x.g + '#n' + j)) : [])] : k === 'tf' ? (want === 'true' ? x.t : want === 'false' ? x.f.map((y) => y[0]) : [...x.t, ...x.f.map((y) => y[0])]).map(divHash) : k === 'match' || k === 'term' ? x.D.map(divHash) : k === 'calc' ? [0, 1].map((j) => divHash(x.g + '#n' + j)) : k === 'define' ? DEFQ.map((_, j) => defId(x, j)) : k === 'order' ? all0([x.or]) : k === 'classify' ? [divHash(x.g + '#c')] : all0({ explain: x.e, experiment: x.xp, example: x.ex, compare: x.cp }[k] || []));
   const op2 = (s) => s.replace(/[«»]/g, '').split(' ').slice(0, 2).join(' ');
   // درجة الخطوة بأرباع الدرجة، والباقي للخطوة الأخيرة (الناتج)
   const stepMk = (m, n, j) => { const u = Math.floor(m / n * 4) / 4; return Number.isInteger(m / n * 4) ? m / n : u ? (j < n - 1 ? u : m - u * (n - 1)) : j < n - 1 ? 0 : m; };
@@ -10606,30 +10618,60 @@ const SCB = (() => {
     const calcOf = (x) => { for (let k = 0; k < 40; k++) { const v = bank.num[x.num](); if (v.st) return v; } return null; };
     const numOf = (x) => { for (let k = 0; k < 60; k++) { const v = bank.num[x.num](); if (v.d.length >= 3) return v; } return null; };
     const numQ = (x, v) => { const j = least(v.q.map((_, i) => i), (i) => uses(divHash(x.g + '#n' + i))); note(divHash(x.g + '#n' + j)); return nm(v.q[j]); };
+    // أقل مجموعة صياغات استعمالًا، ثم صياغتها الأقل استعمالًا
+    const pickG = (gs) => { const w = word(gs.flatMap((v) => v[0])); const v = gs.find((z) => z[0].includes(w)); return [v, say(w)]; };
+    const fresh = (x, k, want) => wids(x, k, want).some((id) => !C.own[id] && !said.has(id));
     const avail = bank.ideas.filter((x) => C.chs.some((c) => c.n === x.ch) && !C.off(x.ch, x.li));
     const tfs = slots.filter(([pt, i]) => pt.items[i].kind === 'tf' && !pt.items[i].want); const mix = new Set(tfs.map((s) => s[0])); const half = shuffle(tfs.map((_, i) => i < tfs.length / 2)); tfs.forEach(([pt, i], j) => { pt.items[i].want = half[j] ? 'true' : 'false'; });
-    const pr = { calc: 0, explain: 1, example: 1, match: 2, term: 2, tf: 3, mcq: 4 }; const left = []; const done = [];
+    const pr = { calc: 0, compare: 0, classify: 0, order: 0, experiment: 0, pic: 1, explain: 1, example: 1, define: 1, match: 2, term: 2, tf: 3, mcq: 4 }; const left = []; const done = [];
     const todo = slots.filter(([pt, i]) => { const k = kindOf(pt.items[i]); if (!k) left.push([pt, i]); return k; }).sort((a, b) => pr[kindOf(a[0].items[a[1]])] - pr[kindOf(b[0].items[b[1]])]);
     // المقالي والتوصيل أضيق من غيرهما: إن لم يكن في فصله ما يقيس مستوى الخانة تبادل المستوى مع فقرات أخرى من الفصل بالدرجة نفسها، فيبقى توزيع الجدول كما هو
     const lvm = new Map(todo.map(([pt, i]) => [pt.items[i], pt.items[i].lv]));
     todo.forEach(([pt, i]) => {
-      const it = pt.items[i]; const kd = kindOf(it); if (!['calc', 'explain', 'example', 'match', 'term'].includes(kd)) return;
-      const L = new Set(avail.filter((x) => x.ch === it.ch && can(x, kd)).flatMap((x) => klv(x, kd))); if (!L.size || L.has(lvm.get(it))) return;
-      for (const to of L) {
-        const got = []; let sum = 0; shuffle(todo.map(([q, j]) => q.items[j])).forEach((y) => { if (y.kind !== 'essay' && y.kind !== it.kind && y.ch === it.ch && lvm.get(y) === to && sum + y.mk <= it.mk) { got.push(y); sum += y.mk; } });
-        if (sum === it.mk) { got.forEach((y) => lvm.set(y, lvm.get(it))); lvm.set(it, to); return; }
+      const it = pt.items[i]; const kd = kindOf(it); if (['mcq', 'tf', 'pic'].includes(kd)) return;
+      const lvIn = (y, k, nw) => new Set(avail.filter((x) => x.ch === y.ch && can(x, k) && (!nw || fresh(x, k, y.want))).flatMap((x) => klv(x, k)));
+      const now = lvm.get(it); const F = lvIn(it, kd, true); if (F.has(now)) return; const A = lvIn(it, kd, false); // إن استُهلك مستوى الخانة عند هذا المعلم جُرّب مستوى فيه جديد
+      for (const to of F.size ? F : A.has(now) ? [] : A) {
+        const got = []; let sum = 0; shuffle(todo.map(([q, j]) => q.items[j])).forEach((y) => { if (y.kind !== 'essay' && y.kind !== it.kind && y.ch === it.ch && lvm.get(y) === to && sum + y.mk <= it.mk && (y.pic || lvIn(y, kindOf(y), true).has(now))) { got.push(y); sum += y.mk; } });
+        if (sum === it.mk) { got.forEach((y) => lvm.set(y, now)); lvm.set(it, to); return; }
+      }
+    });
+    // وإن لم يبق في الفصل جديد من هذا النوع كله بودل الفصل مع فقرات من فصل آخر بالمستوى والدرجة نفسيهما، فلا يتغير الجدول
+    todo.forEach(([pt, i]) => {
+      const it = pt.items[i]; const kd = kindOf(it); if (['mcq', 'tf', 'pic', 'match', 'term'].includes(kd) || avail.some((x) => x.ch === it.ch && can(x, kd) && fresh(x, kd, ''))) return; const lv = lvm.get(it);
+      for (const ch of shuffle([...new Set(avail.filter((x) => x.ch !== it.ch && can(x, kd) && fresh(x, kd, '') && klv(x, kd).includes(lv)).map((x) => x.ch))])) {
+        const got = []; let sum = 0; shuffle(todo.map(([q, j]) => q.items[j])).forEach((y) => { const k = kindOf(y); if (['mcq', 'tf', 'match', 'term'].includes(k) && k !== kd && y.ch === ch && lvm.get(y) === lv && sum + y.mk <= it.mk && avail.some((x) => x.ch === it.ch && can(x, k) && klv(x, k).includes(lv) && fresh(x, k, y.want))) { got.push(y); sum += y.mk; } });
+        if (sum === it.mk) { got.forEach((y) => { y.ch = it.ch; }); it.ch = ch; return; }
       }
     });
     todo.forEach(([pt, i]) => {
-      const it = pt.items[i]; const kd = kindOf(it); const want = lvm.get(it); const pend = new Set(slots.filter((s) => s[0] === pt && !done.includes(s)).map((s) => s[1]));
+      const it = pt.items[i]; let kd = kindOf(it); 
+      if (kd === 'pic') {
+        const ok = (pic) => avail.some((x) => x.ch === it.ch && x.px && x.px[pic] && !cnt[x.g] && x.px[pic][0].some((z) => !C.own[divHash(z)] && !said.has(divHash(z)))); const taken = new Set(slots.map(([q, j]) => q.items[j]).filter((y) => y !== it).map((y) => y.pic).filter(Boolean));
+        if (!ok(it.pic)) { const o2 = shuffle([...new Set(avail.filter((x) => x.ch === it.ch && x.px).flatMap((x) => Object.keys(x.px)))]).filter((z) => !taken.has(z) && ok(z) && (typeof SC_PIC === 'undefined' || SC_PIC.img[z]))[0]; if (o2) { it.pic = o2; it.picName = (typeof SC_PIC !== 'undefined' && SC_PIC.names[o2]) || ''; } else kd = 'mcq'; }
+      }
+      const want = lvm.get(it); const pend = new Set(slots.filter((s) => s[0] === pt && !done.includes(s)).map((s) => s[1]));
       const inPart = pt.items.filter((x, j) => x.bk && j !== i && !pend.has(j)).map((x) => x.bk);
-      const base = avail.filter((x) => can(x, kd) && !inPart.includes(x.g) && (kd !== 'match' && kd !== 'term' || !inPart.some((g) => clash(g, x.g))));
+      const base = avail.filter((x) => can(x, kd) && (kd !== 'pic' || (x.ch === it.ch && x.px[it.pic])) && !inPart.includes(x.g) && (kd !== 'match' && kd !== 'term' || !inPart.some((g) => clash(g, x.g))));
       let c = []; for (const lim of [0, 1]) { const f = base.filter((x) => (cnt[x.g] || 0) <= lim); c = f.filter((x) => x.ch === it.ch); if (!c.length) c = f; if (c.length) break; }
       if (!c.length) { left.push([pt, i]); return; }
-      const ways = (x) => ['mcq', 'tf', 'match', 'explain', 'example', 'calc'].filter((k) => can(x, k)).length;
-      const x = least(c, (y) => [cnt[y.g] || 0, bank.hint.some((h) => h.includes(y.g) && h.some((z) => z !== y.g && cnt[z])) ? 1 : 0, C.soft && C.soft.has(y.g) ? 1 : 0, klv(y, kd).includes(want) ? 0 : 1, ...uses('i' + divHash(y.g)).slice(1, 3), ways(y)]);
+      const ways = (x) => ['mcq', 'tf', 'match', 'explain', 'example', 'calc', 'compare', 'classify', 'order', 'experiment'].filter((k) => can(x, k)).length;
+      const x = least(c, (y) => [cnt[y.g] || 0, bank.hint.some((h) => h.includes(y.g) && h.some((z) => z !== y.g && cnt[z])) ? 1 : 0, C.soft && C.soft.has(y.g) ? 1 : 0, kd !== 'pic' && !fresh(y, kd, it.want) ? 1 : 0, klv(y, kd).includes(want) ? 0 : 1, ...uses('i' + divHash(y.g)).slice(1, 3), ways(y)]);
       const o = { kind: it.kind, form: it.form || '', n: it.n || 0, mk: it.mk, nopts: it.nopts || 0, want: it.want || '', bk: x.g, warn: false, why: '', gok: false }; let num = false;
-      if (kd === 'mcq') {
+      if (kd === 'pic') {
+        const v = x.px[it.pic]; o.pic = it.pic; o.picName = it.picName; o.stem = say(word(v[0])); o.options = shuffle([v[1], ...shuffle(v[2]).slice(0, (it.nopts || 4) - 1)]); o.ans = o.options.indexOf(v[1]);
+      } else if (kd === 'compare') {
+        const [v, q] = pickG(x.cp); o.q = q; o.answer = ''; const rows = shuffle(v[2].map((_, j) => j)).slice(0, Math.max(2, it.mk)).sort((a, b) => a - b).map((j) => v[2][j]);
+        o.table = { cols: [...v[1]], rows: rows.map(([aspect, a, b]) => ({ aspect, a, b })) }; o.steps = rows.map((w, j) => ({ t: 'المقارنة من حيث: ' + w[0], mk: stepMk(it.mk, rows.length, j) })); o.calc = null;
+      } else if (kd === 'define') {
+        const dj = least(DEFQ.map((_, j) => j), (j) => [...uses(defId(x, j)), opens[op2(DEFQ[j])] || 0]); const f = DEFQ[dj]; note(defId(x, dj)); opens[op2(f)] = (opens[op2(f)] || 0) + 1; o.q = f.replace('{T}', x.T); o.answer = x.D[0]; o.steps = [{ t: o.answer, mk: it.mk }]; o.table = null; o.calc = null;
+      } else if (kd === 'classify') {
+        const n = it.n || 4; note(divHash(x.g + '#c')); o.cats = [x.cl[0][0], x.cl[0][1]]; const half = Math.floor(n / 2); const A = shuffle(x.cl[1]).slice(0, n % 2 && Math.random() < 0.5 ? n - half : half); const B2 = shuffle(x.cl[2]).slice(0, n - A.length);
+        o.words = shuffle([...A.map((w) => ({ w, cat: o.cats[0] })), ...B2.map((w) => ({ w, cat: o.cats[1] }))]);
+      } else if (kd === 'order') {
+        const v = x.or; const n = Math.min(it.n || 4, v[1].length); o.head2 = say(word(v[0])); o.items = shuffle(v[1].map((_, j) => j)).slice(0, n).sort((a, b) => a - b).map((j) => v[1][j]);
+        o.perm = shuffle(o.items.map((_, j) => j)); if (o.perm.every((z, j) => z === j)) o.perm = [...o.perm.slice(1), o.perm[0]];
+      } else if (kd === 'mcq') {
         const W = []; (x.q || []).forEach((v) => v[0].forEach((s) => W.push({ id: divHash(s), s, v }))); if (x.T && x.D) x.D.forEach((d) => W.push({ id: divHash(d), d })); const nv = x.num ? numOf(x) : null; if (nv) nv.q.forEach((s, j) => W.push({ id: divHash(x.g + '#n' + j), s, nv }));
         const w = least(W, (z) => [...uses(z.id), z.d ? 1 : 0, opens[op2(z.s || '')] || 0]); note(w.id); let a; let d;
         if (w.d) { a = x.T; const oth = shuffle(bank.ideas.filter((y) => y.T && y.g !== x.g && !clash(y.g, x.g))); d = [...oth.filter((y) => y.ch === x.ch), ...oth.filter((y) => y.ch !== x.ch)].slice(0, Math.max(3, oth.filter((y) => y.ch === x.ch).length)).map((y) => y.T); const f = least(TERMQ, (z) => [opens[op2(z)] || 0]); opens[op2(f)] = (opens[op2(f)] || 0) + 1; o.stem = f.replace('{D}', w.d); }
@@ -10637,10 +10679,10 @@ const SCB = (() => {
         o.options = shuffle([a, ...shuffle([...new Set(d)].filter((z) => z !== a)).slice(0, (it.nopts || 4) - 1)]); o.ans = o.options.indexOf(a);
       } else if (kd === 'tf') {
         if (it.want === 'true') { o.s = say(word(x.t)); o.ans = true; o.fix = ''; } else { const s = word(x.f.map((y) => y[0])); o.fix = x.f.find((y) => y[0] === s)[1]; o.s = say(s); o.ans = false; }
-      } else if (kd === 'match') { o.a = x.T; o.b = say(word(x.D)); } else if (kd === 'term') { o.s = `«${say(word(x.D))}» وصف للمصطلح العلمي ..........`; o.answer = x.T; } else if (kd === 'explain') {
-        const v = R(x.e); o.q = say(word(v[0])); o.answer = v[1].replace(/^لأن /, ''); o.steps = [{ t: o.answer, mk: it.mk }]; o.table = null; o.calc = null;
+      } else if (kd === 'match') { o.a = x.T; o.b = say(word(x.D)); } else if (kd === 'term') { o.s = `«${say(word(x.D))}» وصف للمصطلح العلمي ..........`; o.answer = x.T; } else if (kd === 'explain' || kd === 'experiment') {
+        const [v, q] = pickG(kd === 'explain' ? x.e : x.xp); o.q = q; o.answer = v[1].replace(/^لأن /, ''); o.steps = [{ t: o.answer, mk: it.mk }]; o.table = null; o.calc = null;
       } else if (kd === 'example') {
-        const v = R(x.ex); o.q = say(word(v[0])); o.answer = `${v[1]}${v[1].split('،').length > 2 ? ' (يكفي اثنان)' : ''}`; o.steps = [{ t: o.answer, mk: it.mk }]; o.table = null; o.calc = null;
+        const [v, q] = pickG(x.ex); o.q = q; o.answer = `${v[1]}${v[1].split('،').length > 2 ? ' (يكفي اثنان)' : ''}`; o.steps = [{ t: o.answer, mk: it.mk }]; o.table = null; o.calc = null;
       } else {
         const v = calcOf(x); if (!v) { left.push([pt, i]); return; } num = true;
         o.q = numQ(x, v); o.answer = String(v.a); o.steps = v.st.map((t, j) => ({ t, mk: stepMk(it.mk, v.st.length, j) })); o.table = null; o.calc = null;
@@ -10669,6 +10711,7 @@ async function scBankFill(ex, slots, soft) {
   const all = await scBankUse(key); const cur = divCur(); cur.bw = cur.bw || {};
   const { left, ids } = SCB.fill(slots, { bank, chs, off, busy, soft, own: cur.bw, all });
   ids.forEach((id) => { cur.bw[id] = (cur.bw[id] || 0) + 1; });
+  slots.forEach(([pt, i]) => { const y = pt.items[i]; if (y.kind === 'diag' && y.pic) cur.bw['dg' + y.pic] = (cur.bw['dg' + y.pic] || 0) + 1; }); // تناوب رسوم «اكتب البيانات»
   if (ids.length) { await scBankUse(key, ids); divSave(); }
   return left;
 }

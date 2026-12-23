@@ -162,7 +162,12 @@ function scPlan(p, chs) {
     // الرسم: في فصل له رسم، والأكثر رصيدًا (مجموع مستوياته)
     const chV = (ci) => cells.filter((x) => x.ci === ci).reduce((a, x) => a + x.v, 0);
     const pickCell = (lvs, strict) => cells.filter((x) => lvs.includes(x.lv) && (!strict || x.v >= sl.s.mk) && (sl.s.form !== 'calc' || calcOk(x.ci)) && (sl.s.kind !== 'diag' || dch.includes(x.ci))).sort((a, b) => (sl.s.kind === 'diag' ? chV(b.ci) - chV(a.ci) : 0) || b.v - a.v || lvs.indexOf(a.lv) - lvs.indexOf(b.lv))[0];
-    let c = null; for (const lv of sl.s.pref) { c = pickCell([lv], true); if (c) break; }
+    let c = null;
+    if (sl.s.kind === 'diag') { // الرسم الأقل استعمالًا عند هذا المعلم إن كان في فصله متسع
+      const bw = divCur().bw || {}; const nd = (ci) => Math.min(...chs[ci].lessons.flatMap((_, li) => scDiagsOf(p, chs[ci].n, li)).map((d) => bw['dg' + d] || 0));
+      const ok = dch.filter((ci) => chV(ci) >= sl.s.mk); const lo = Math.min(...ok.map(nd)); const go = ok.filter((ci) => nd(ci) === lo).sort((a, b) => chV(b) - chV(a)); if (go.length && go.length < ok.length) c = cells.filter((x) => x.ci === go[0] && sl.s.pref.includes(x.lv)).sort((a, b) => b.v - a.v)[0] || null;
+    }
+    for (const lv of c ? [] : sl.s.pref) { c = pickCell([lv], true); if (c) break; }
     if (!c && sl.s.kind === 'diag') c = pickCell(sl.s.pref, false) || pickCell(MLV, false);
     if (!c) c = pickCell(MLV, true) || pickCell(sl.s.pref, false) || pickCell(MLV, false);
     if (!c && sl.s.form === 'calc') { sl.s.form = 'explain'; c = cells.filter((x) => x.v >= sl.s.mk).sort((a, b) => b.v - a.v)[0] || cells.sort((a, b) => b.v - a.v)[0]; }
@@ -194,7 +199,7 @@ function scDiagPick(it, p, chs, avoid) {
   const c = chs[it.ci] || chs.find((x) => x.n === it.ch); if (!c) return it;
   const ls = c.lessons.map((_, li) => li).filter((li) => scDiagsOf(p, c.n, li).length);
   const li = ls.includes(it.li) && Math.random() < 0.5 ? it.li : shuffle(ls)[0]; if (li == null) return it;
-  const ds = scDiagsOf(p, c.n, li); const pic = shuffle(ds.filter((d) => d !== avoid))[0] || ds[0];
+  const ds = scDiagsOf(p, c.n, li); const nb = (d) => (divCur().bw || {})['dg' + d] || 0; const pic = shuffle(ds.filter((d) => d !== avoid)).sort((a, b) => nb(a) - nb(b))[0] || ds[0];
   const mk = SC_PIC.diag[pic].marks; const n = Math.min(it.n || 5, mk.length);
   const sel = shuffle(mk.map((_, i) => i)).slice(0, n).sort((a, b) => a - b);
   const L = c.lessons[li]; const obj = (L.k || []).find((o) => /أجزاء|تركيب|مكونات|أعضاء|عضو|يسمي|تسمية|يحدد|تحديد/.test(o)) || (L.k || [])[0] || L.name;
