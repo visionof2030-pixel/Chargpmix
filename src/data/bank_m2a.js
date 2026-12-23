@@ -9,6 +9,8 @@ SC_BANKS['m2-1'] = scBankMake({
     return module.exports; })({}),
   p: [((module) => { /*@@include data/bank_m2a/p.js@@*/
     return module.exports; })({})],
+  w: ((module) => { /*@@include data/bank_m2a/w.js@@*/
+    return module.exports; })({}),
   num: ((module) => { /*@@include data/bank_m2a/num.js@@*/
     return module.exports; })({}),
   // أفكار يتداخل وصفها: لا تجتمع في توصيل واحد ولا في خيارات سؤال مصطلح

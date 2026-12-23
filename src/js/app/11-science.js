@@ -374,6 +374,7 @@ async function scRun(ex, avoid, onProg) {
     const ps = [...new Set(left.map((x) => x[0]))]; const tmp = ps.map((pt) => { const ix = left.filter((x) => x[0] === pt).map((x) => x[1]); return { pt, ix, np: { ...pt, items: ix.map((i) => pt.items[i]) } }; });
     errors = await scRunAI({ ...ex, sc: { Q: [{ parts: tmp.map((x) => x.np) }] } }, avoid, onProg); tmp.forEach(({ pt, ix, np }) => ix.forEach((i, j) => { pt.items[i] = np.items[j]; }));
   }
+  if (SC_GEN.includes(scKey(ex.meta))) { const lf = new Set(left.map(([pt, i]) => pt.items[i])); onProg && onProg({ sobj: 'ok', sess: 'ok', sreview: 'rev' }); try { await SCG.run(ex, parts.flatMap((pt) => pt.items.map((x, i) => [pt, i])).filter(([pt, i]) => !lf.has(pt.items[i]))); } catch (e) { console.warn('scgen', e); } onProg && onProg({ sobj: 'ok', sess: 'ok', sreview: 'ok' }); }
   parts.forEach((pt) => { if (pt.kind === 'mcq' || pt.kind === 'match' || (pt.kind === 'tf' && !pat)) pt.items = shuffle(pt.items); if (pt.kind === 'match') pt.perm = scPerm(pt.items.length); if (pt.kind === 'term') pt.bank = shuffle(pt.items.map((x) => x.answer).filter(Boolean)); });
   if (!left.length) onProg && onProg({ sobj: 'ok', sess: 'ok', sreview: 'ok' });
   return errors;
@@ -520,7 +521,7 @@ async function scRegen(section, idx) {
   const host = idx != null ? document.querySelector(`.it[data-sec="${section}"][data-i="${idx}"]`) : $('sec-' + section); rgBusy(host);
   try {
     let which = idx == null ? pt.items.map((_, i) => i) : [idx];
-    if (scBankOf(p)) { await divLoad('s:' + scKey(p)); which.forEach((i) => { const x = pt.items[i]; if (x.kind === 'tf' && !x.want) x.want = x.ans ? 'true' : 'false'; }); which = (await scBankFill(EXAM, which.map((i) => [pt, i]), new Set(which.map((i) => pt.items[i].bk)))).map((x) => x[1]); }
+    if (scBankOf(p)) { await divLoad('s:' + scKey(p)); which.forEach((i) => { const x = pt.items[i]; if (x.kind === 'tf' && !x.want) x.want = x.ans ? 'true' : 'false'; }); const w0 = which; which = (await scBankFill(EXAM, which.map((i) => [pt, i]), new Set(which.map((i) => pt.items[i].bk)))).map((x) => x[1]); if (SC_GEN.includes(scKey(p))) { try { await SCG.run(EXAM, w0.filter((i) => !which.includes(i)).map((i) => [pt, i])); } catch (e) { console.warn('scgen', e); } } }
     if (which.length) { divAssign(which.map((i) => pt.items[i]), 'sc', p, true);
     const r = await scCall('science', which.map((i) => scSpecOut(pt.items[i])), { nopts: pt.nopts || 4, avoid: [...which.map((i) => scText(pt.items[i])), ...pt.items.filter((_, i) => !which.includes(i)).map(scText)].filter(Boolean) }, p);
     const fresh = which.map((i, j) => scNorm((r.items || [])[j], pt.items[i]));
@@ -534,7 +535,7 @@ async function scRegen(section, idx) {
 
 // ----- التحرير -----
 function scEditor() {
-  const tg = (it) => `<span class="tag" title="${esc(it.obj)}"><b>ف${ARD(it.ch)}</b> · ${esc(it.lesson)} · ${MLVN[it.lv] || ''}${it.form ? ' · ' + SC_FORMN[it.form] : ''}${it.mk !== 1 ? ` · ${ARD(it.mk)} درجة` : ''}${it.gok ? ' · <span style="color:var(--acc)">✓ محسوبة</span>' : ''}${it.why ? `<em class="why">${esc(it.why)}</em>` : ''}</span>`;
+  const tg = (it) => `<span class="tag" title="${esc(it.obj)}"><b>ف${ARD(it.ch)}</b> · ${esc(it.lesson)} · ${MLVN[it.lv] || ''}${it.form ? ' · ' + SC_FORMN[it.form] : ''}${it.mk !== 1 ? ` · ${ARD(it.mk)} درجة` : ''}${it.gen ? ' · ✦ مولَّدة' : ''}${it.gok ? ' · <span style="color:var(--acc)">✓ محسوبة</span>' : ''}${it.why ? `<em class="why">${esc(it.why)}</em>` : ''}</span>`;
   const ar = (path, val, ph = '') => `<input type="text" dir="rtl" data-p="${path}" value="${esc(val)}" placeholder="${esc(ph)}">`;
   const opts = (path, it, uid) => `<div class="opts">${it.options.map((o, j) => `<label class="opt${it.ans === j ? ' ok' : ''}"><input type="radio" name="${uid}" data-ans="${path}" value="${j}"${it.ans === j ? ' checked' : ''} title="الإجابة الصحيحة"><span class="muted">${MLET[j]})</span><input type="text" dir="rtl" data-p="${path}.options.${j}" value="${esc(o)}"></label>`).join('')}</div>`;
   let h = ''; const nav = [];

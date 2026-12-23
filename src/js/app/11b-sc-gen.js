@@ -1,0 +1,100 @@
+// ============================================================
+// التوليد من بنك الحقائق: البنك يحدد الفكرة والإجابة والمشتتات المُراجَعة، والذكاء الاصطناعي يبتكر السؤال، ثم فحوص مستقلة.
+// - الاختيار من متعدد: نص السؤال مولَّد، والخيارات من مشتتات البنك المُراجَعة، ويُحكم على كل خيار وحده
+// - صح وخطأ والمقالي: يعيد صياغة عبارة أو سؤال من البنك، وتبقى الإجابة والتصويب من البنك
+// - التوصيل والمصطلح: وصف جديد للمصطلح نفسه، ويُفحص أنه لا ينطبق على بقية مصطلحات المجموعة
+// - ما لا يجتاز الفحص تبقى مكانه صياغة البنك، فلا يتعطل الاختبار أبدًا
+// ============================================================
+const SC_GEN = []; // مفاتيح المقررات المفعَّل لها التوليد، مثل: ['m2-1', 'm2-2']
+const SCG = (() => {
+  const nz = (s) => String(s || '').replace(/[\u064B-\u0652«»"'؟?.,،؛:()]/g, ' ').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
+  const tri = (s) => { s = nz(s); const r = new Set(); for (let i = 0; i < s.length - 2; i++) r.add(s.slice(i, i + 3)); return r; };
+  const sim = (x, y) => { let n = 0; x.forEach((t) => { if (y.has(t)) n++; }); return n / (x.size + y.size - n || 1); };
+  const HD = /[٠-٩]/; const arr = (x) => [].concat(x);
+  const phr = (x) => [...(x.D || []), ...(x.t || []), ...(x.f || []).map((v) => v[0]), ...(x.q || []).flatMap((v) => v[0]), ...(x.e || []).flatMap((v) => v[0]), ...(x.xp || []).flatMap((v) => v[0]), ...(x.ex || []).flatMap((v) => v[0])];
+  const facts = (x) => [...(x.T && x.D ? [x.T + ': ' + x.D.join(' / ')] : []), ...(x.t || []), ...(x.f || []).map((v) => `خطأ شائع: «${v[0]}» والصواب: ${v[1]}`), ...(x.e || []).map((v) => v[1])].join(' • ');
+  const F = { mcq: 'stem', tf: 's', match: 'b', term: 's', essay: 'q' }; const text = (i) => i[F[i.kind]] || '';
+  const pairs = (t) => (t.match(/[٠-٩٫]+ ?[^\s٠-٩،؟.)]*/g) || []).map(nz).sort().join(); // كل عدد مع وحدته
+  const ban = (a) => { const w = nz(a).split(' ').map((z) => z.replace(/^ال/, '')).filter((z) => z.length > 3); return w.length && w.length < 4 ? ` كلمات ممنوع كتابتها في النص بأي صورة: ${w.join('، ')}، فابدأ بكلمة تدل على نوعه بدقة (مادة، عملية، عضو، قوة، موجة، شخصان…).` : ''; };
+  const ANG = ['تنبؤ بما يحدث إذا تغير عامل', 'تفسير ملاحظة واقعية', 'استنتاج السبب من النتيجة', 'اختيار الإجراء المناسب', 'تمييز بين مفهومين متقاربين', 'مشاهدة في البيت أو المدرسة إن ناسبت الفكرة', 'نتيجة تجربة بسيطة', 'سؤال مباشر قصير بصياغة جديدة'];
+  const can = (i) => !!(i.bk && !i.pic && F[i.kind] && !(i.kind === 'essay' && (i.table || !['explain', 'calc', 'experiment', 'example'].includes(i.form))));
+  const isNum = (i) => HD.test(i.kind === 'mcq' ? i.options[i.ans] : i.kind === 'essay' && i.form === 'calc' ? i.answer : '') || (i.kind === 'mcq' && HD.test(i.stem));
+  function spec(i, x) {
+    let r = 'حقائق معتمدة: ' + facts(x).slice(0, 720) + ' • '; const a = i.kind === 'mcq' ? i.options[i.ans] : ''; const same = 'بالمعنى نفسه تمامًا، مع إبقاء كل الأعداد والوحدات والشروط كما هي: ';
+    if (i.kind === 'mcq') r += isNum(i) ? `أعد صياغة هذا السؤال ${same}«${i.stem}»، والإجابة: ${a}` : `ابتكر سؤالًا جديدًا مبنيًا على هذه الحقائق وحدها، ولا تنسخ عباراتها ولا تضف معلومة علمية ليست فيها. كل تفصيل يجب أن يخدم الفكرة ويكون صحيحًا وواقعيًا؛ لا مكان ولا شخص للزينة ولا تشبيهات. سمِّ المواد والأشياء بأسمائها ولا تكتب «مادة» أو «عضو» مبهمًا إلا إن كان اسمها هو الإجابة. الإجابة الصحيحة حرفيًا: «${a}»، فاجعل صيغة السؤال تناسبها (لماذا: سبب، ماذا يحدث: نتيجة، ما اسم: اسم). والخيارات الأخرى حرفيًا: «${i.options.filter((_, k) => k !== i.ans).join('»، «')}». جملة أو جملتان لا تزيدان على ٢٥ كلمة، ولا تذكر الإجابة في النص.${ban(a)}`;
+    if (i.kind === 'tf') r += `أعد صياغة هذه العبارة ${i.ans ? 'الصحيحة' : 'الخاطئة عمدًا'} بأسلوب جديد أو في موقف تطبيقي قصير، ${same}«${i.s}»${i.ans ? '' : ` (تصويبها: ${i.fix}) وتبقى خاطئة بالخطأ نفسه`}. لا تزيد على ١٨ كلمة، ولا تضف فكرة أخرى.`;
+    if (i.kind === 'match' || i.kind === 'term') { const t = i.kind === 'match' ? i.a : i.answer; r += `المصطلح المطلوب حرفيًا: «${t}». اكتب وصفًا جديدًا مختصرًا له (لا يزيد على ١٤ كلمة) من وظيفته أو موقعه أو أثره أو مثال حقيقي عليه، بلا تشبيه ولا مكان مقحم، ينطبق عليه وحده، ولا تذكر المصطلح ولا كلمة منه.${ban(t)}`; }
+    if (i.kind === 'essay') r += `أعد صياغة هذا السؤال بأسلوب جديد ${same}«${i.q}»، بحيث تبقى إجابته النموذجية: ${i.answer}. جملتان على الأكثر، ولا تضف تجربة أو نتيجة ليست فيه.`;
+    return { kind: i.kind === 'term' ? 'match' : i.kind, form: i.form || '', n: 0, ch: i.ch, chTitle: i.chTitle, lesson: i.lesson, obj: i.obj, lv: i.lv, mk: i.mk, ref: r.slice(0, 1490), pic: '', want: i.kind === 'tf' ? String(!!i.ans) : '', angle: i.kind === 'mcq' && !isNum(i) ? ANG[Math.floor(Math.random() * ANG.length)] + ' (إن لم تناسب الفكرة فاختر غيرها)' : '' };
+  }
+  // فحص البرنامج قبل المراجعة: يعيد سبب الرفض أو ''
+  function pre(i, x, o, n, seen) {
+    if (n.length < 10) return 'فارغ'; if (/صور[ةه]|الشكل المجاور|الرسم/.test(n)) return 'صورة';
+    if (n.split(/\s+/).length > { mcq: 28, tf: 22, match: 17, term: 17, essay: 45 }[i.kind]) return 'طويل';
+    if (i.kind === 'mcq' && /(زميلك|زميله|طالب) (أن|إن)|يدعي|يزعم|يعتقد|يظن/.test(n)) return 'ادعاء';
+    if ((isNum(i) || i.kind === 'tf' || i.kind === 'essay') && pairs(text(i)) !== pairs(n)) return 'أعداد';
+    const t = tri(n); const near = Math.max(0, ...seen.map((s) => sim(s, t))); if (near > (isNum(i) || i.kind === 'essay' ? 0.8 : 0.6)) return 'تكرار';
+    const a = i.kind === 'mcq' ? i.options[i.ans] : i.kind === 'match' ? i.a : i.kind === 'term' ? i.answer : '';
+    if (a && !isNum(i)) { const w = nz(a).split(' ').map((z) => z.replace(/^ال/, '')).filter((z) => z.length > 3); const oth = i.kind === 'mcq' ? nz(i.options.filter((_, k) => k !== i.ans).join(' ')) : ''; if (w.length < 4 && w.some((z) => !oth.includes(z) && nz(n).includes(z))) return 'كشف الإجابة'; }
+    return i.kind === 'tf' && typeof o.answer === 'boolean' && o.answer !== !!i.ans ? 'حكم' : '';
+  }
+  const pool = (i, x) => { const a = i.options[i.ans]; if (isNum(i)) return i.options.filter((_, k) => k !== i.ans); const l = (x.q || []).filter((v) => arr(v[1]).includes(a)).flatMap((v) => v[2]); return shuffle([...new Set([...l, ...((x.w || {})[a] || []), ...i.options])].filter((z) => z !== a)).slice(0, 5); };
+  // أسطر الفحص لفقرة واحدة: [النص، الحكم المتوقع، الخيار]
+  function checks(c, mates) {
+    const { i, x, n } = c; const L = []; const les = `[${i.lesson}] `; const src = `حقائق البنك: ${facts(x).slice(0, 520)} | ملخص الدرس من الكتاب: ${String(i.ref || '').slice(0, 480)}`; const add = (s, want, o) => L.push({ c, s: les + s, want, o }); const isF = i.kind === 'tf' && !i.ans;
+    const ans = i.kind === 'mcq' ? i.options[i.ans] : i.kind === 'match' ? i.a : i.answer;
+    add(`${src} | الفقرة: ${n}${i.kind === 'tf' ? (isF ? ' | التصويب: ' + i.fix : '') : ' | الإجابة: ' + ans} | المهمة: ${isF ? 'العبارة خاطئة عمدًا ليحكم عليها الطالب بالخطأ، فلا ترفضها لأنها خاطئة؛ ok=false إن كان التصويب لا يصلح لها، أو أمكن اعتبارها صحيحة.' : 'ok=false إن كان فيها معلومة لا تسندها الحقائق ولا ملخص الدرس، أو تناقض، أو تفصيل خاطئ أو غير واقعي، أو كانت الإجابة لا تجيب عن صيغة السؤال نفسها.'}`, true);
+    add(`مهمتك هنا تدقيق لغوي فقط لا علمي${isF ? ' (العبارة خاطئة علميًا عمدًا فتجاهل ذلك)' : ''}: ${n} | ok=false إن وُجد خطأ إملائي أو نحوي، أو كلمة مبتورة أو في غير موضعها، أو تركيب ركيك أو مبهم لا يفهمه طالب متوسط من أول قراءة. اكتب الخطأ في why.`, true);
+    // مطابقة تفصيلية: لا صفة زائدة ولا مصطلح محرَّف، ومعطيات السؤال كافية للوصول إلى الإجابة
+    add(`${src} | النص: ${n}${isF ? ` | (عبارة خاطئة عمدًا، والخطأ المقصود الوحيد فيها تصويبه: ${i.fix})` : ' | الإجابة: ' + (i.kind === 'tf' ? 'صح' : ans)} | المهمة: قارن كل صفة وكل مصطلح في النص بالحقائق كلمة كلمة. ok=false إن وُصف الشيء بصفة لا تنطبق عليه (صلب، سميك، تركيب، جهاز…)${isF ? ' غير الخطأ المقصود' : ''}، أو كُتب مصطلح علمي محرَّفًا أو بلفظ أعجمي ليس في الحقائق${i.kind === 'tf' ? '' : '، أو كان النص مبهمًا لا يذكر ما يكفي ليصل الطالب إلى الإجابة وحدها (مثل قوله «مادة» دون تسميتها وهي المطلوبة)'}.`, true);
+    if (i.kind === 'mcq') { c.pool = pool(i, x); c.no = new Set(); add(`احكم على خيار واحد فقط. السؤال: ${n} | الإجابة المعلَّمة: «${ans}» — ok إذا كانت إجابة صحيحة كاملة`, true); c.pool.forEach((p) => add(`احكم على خيار واحد فقط، ولا تفترض أن غيره هو الصحيح. السؤال: ${n} | الإجابة المعلَّمة: «${p}» — ok إذا كانت إجابة صحيحة، أو كان معلم علوم منصف قد يعطي الطالب عليها جزءًا من الدرجة`, false, p)); }
+    if (i.kind === 'tf') { add(`[صح أم خطأ] ${n} | الحكم المعلَّم: صح (true)`, !!i.ans); add(`العبارة: «${n}» | المفتاح: ${i.ans ? 'صح' : 'خطأ'} | المهمة: ok=false إن أمكن لمعلم علوم أن يعترض على المفتاح، أو كان الحكم يتوقف على شرط غير مذكور. ولا ترفضها لمجرد أنها خاطئة عمدًا.`, true); }
+    if (i.kind === 'match' || i.kind === 'term') mates.filter((z) => z.kind === i.kind).forEach((z) => add(`الوصف: «${n}» | المصطلح المعلَّم: «${z.a || z.answer}» — ok إذا كان الوصف ينطبق عليه علميًا`, z === i));
+    return L;
+  }
+  async function run(ex, slots, onP) {
+    const p = ex.meta; const bank = scBankOf(p); if (!bank || !SC_GEN.includes(scKey(p)) || (p.simple && p.diff === 'veasy')) return 0;
+    const by = {}; bank.ideas.forEach((x) => { by[x.g] = x; }); const all = scItems(ex); const cur = divCur(); cur.gt = cur.gt || []; const stat = { ok: 0, why: {}, calls: 0 }; SCG.stat = stat;
+    const t0 = Date.now(); const LIM = 110000; let dead = false; let fails = 0; let on = 0; const q = [];
+    const slot = () => new Promise((r) => { if (on < 6) { on++; r(); } else q.push(r); }); const free = () => { const n = q.shift(); if (n) n(); else on--; };
+    // طلب هادئ: فشله لا يُظهر صفحة التوقف لأن الاختبار مكتمل من البنك أصلًا
+    const api = async (section, items, ctx) => {
+      await slot(); try {
+        for (let a = 0; a < 2 && !dead && Date.now() - t0 < LIM; a++) {
+          stat.calls++; const s = scSpecOf(p); const body = { section, grade: s.grade, term: p.term === '2' ? 'الثاني' : 'الأول', difficulty: p.diff, items, ctx: { diff: p.diff, nopts: 4, ...ctx } };
+          const r = await Promise.race([sb.functions.invoke('exam-generate', { body }).catch(() => null), new Promise((z) => setTimeout(() => z(null), 45000))]); const d = r && !r.error && r.data;
+          if (d && Array.isArray(d.items)) { fails = -99; return d.items; } if (++fails >= 6) dead = true; // الخدمة متوقفة: نكتفي بالبنك بدل تكرار الطلبات
+          if (d && d.reason === 'keys_exhausted') dead = true;
+        }
+        return [];
+      } finally { free(); }
+    };
+    const chunk = (l, n) => { const o = []; for (let k = 0; k < l.length; k += n) o.push(l.slice(k, k + n)); return o; };
+    let todo = slots.map(([pt, k]) => pt.items[k]).filter(can); const total = todo.length; const said = all.map((i) => tri(text(i)));
+    for (let round = 0; round < 3 && todo.length && !dead && Date.now() - t0 < LIM * 0.75; round++) {
+      const cand = []; const next = []; const miss = (i, w) => { stat.why[w] = (stat.why[w] || 0) + 1; next.push(i); }; const G = {}; todo.forEach((i) => { const k = i.kind === 'term' ? 'match' : i.kind; (G[k] = G[k] || []).push(i); });
+      await Promise.all(Object.values(G).flatMap((l) => chunk(l, 4)).map(async (part) => {
+        const tags = new Set(part.map((i) => i.bk)); const old = cur.gt.filter((g) => tags.has(g[0])).map((g) => g[1]);
+        const r = await api('science', part.map((i) => spec(i, by[i.bk])), { avoid: [...old, ...part.map(text)].slice(0, 60) });
+        part.forEach((i, k) => {
+          const o = r[k] || {}; const x = by[i.bk]; let n = arT(i.kind === 'mcq' ? o.q || o.stem : i.kind === 'tf' ? o.s : i.kind === 'essay' ? o.q : o.b).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]); if (i.kind === 'match' || i.kind === 'term') n = n.replace(/[.»«]+$/, '');
+          const w = pre(i, x, o, n, [...phr(x).map(tri), ...cur.gt.filter((g) => g[0] === i.bk).map((g) => tri(g[1])), ...said]); if (w) miss(i, w); else { cand.push({ i, x, n, bad: '' }); said.push(tri(n)); }
+        });
+      }));
+      const L = shuffle(cand.flatMap((c) => checks(c, all)));
+      await Promise.all(chunk(L, 14).map(async (g) => {
+        const r = await api('science_review', [{ kind: 'mcq', ch: 1, lesson: 'مراجعة', obj: 'مراجعة', lv: 'ت' }], { review: g.map((y) => y.s), grade: '' });
+        g.forEach((y, k) => { const v = r[k]; const ok = v && typeof v.ok === 'boolean' ? v.ok : null; if (y.o != null) { if (ok !== false) y.c.no.add(y.o); } else if (ok !== y.want) y.c.bad = y.c.bad || 'مراجعة'; });
+      }));
+      cand.forEach((c) => {
+        const { i, n } = c; let D = null; if (i.kind === 'mcq' && !c.bad) { D = c.pool.filter((z) => !c.no.has(z)).slice(0, i.options.length - 1); if (D.length < i.options.length - 1) c.bad = 'خيارات'; }
+        if (c.bad) { miss(i, c.bad); return; }
+        if (D) { const a = i.options[i.ans]; i.options = shuffle([a, ...D]); i.ans = i.options.indexOf(a); }
+        i[F[i.kind]] = i.kind === 'term' ? `«${n}» وصف للمصطلح العلمي ..........` : n; i.gen = true; stat.ok++; cur.gt.unshift([i.bk, n.slice(0, 170)]);
+      });
+      todo = next; onP && onP(stat.ok, total);
+    }
+    cur.gt = cur.gt.slice(0, 450); stat.total = total; stat.ms = Date.now() - t0; if (stat.ok) divSave(); return stat.ok;
+  }
+  return { run, stat: null };
+})();

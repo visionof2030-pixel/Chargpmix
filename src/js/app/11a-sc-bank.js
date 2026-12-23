@@ -14,6 +14,8 @@ function scBankMake(src) {
     if (v.q) { if (!x.q) x.q = [v.q]; else v.q.forEach((l, i) => x.q[i][0].push(...l)); }
     if (v.e) x.e[0][0].push(...v.e); if (v.ex) { if (typeof v.ex[0] === 'string') x.ex[0][0].push(...v.ex); else x.ex = (x.ex || []).concat(v.ex); }
   }));
+  // مشتتات إضافية لكل إجابة: x.w = { الإجابة: [مشتتات] }
+  if (src.w) src.w.split('\n').forEach((r) => { const [g, v] = r.split('|'); const x = by[g]; if (!x) return; const A = [...new Set((x.q || []).flatMap((q) => [].concat(q[1])))]; x.w = {}; v.split(' / ').forEach((z, k) => { if (A[k] && z.trim() !== '-') x.w[A[k]] = z.trim().split('، '); }); });
   if (src.def) IDEAS.forEach((x) => { if (x.T && !x.nd) x.def = true; }); // «عرّف»: كل مصطلح أول أوصافه تعريفه
   (src.p || []).forEach((f) => f((pic, g, st, a, d) => { if (by[g]) (by[g].px = by[g].px || {})[pic] = [st, a, d]; }));
   // لا تُستعمل إلا الأفكار المربوطة بهدف في جدول المواصفات
@@ -110,7 +112,7 @@ const SCB = (() => {
         const W = []; (x.q || []).forEach((v) => v[0].forEach((s) => W.push({ id: divHash(s), s, v }))); if (x.T && x.D) x.D.forEach((d) => W.push({ id: divHash(d), d })); const nv = x.num ? numOf(x) : null; if (nv) nv.q.forEach((s, j) => W.push({ id: divHash(x.g + '#n' + j), s, nv }));
         const w = least(W, (z) => [...uses(z.id), z.d ? 1 : 0, opens[op2(z.s || '')] || 0]); note(w.id); let a; let d;
         if (w.d) { a = x.T; const oth = shuffle(bank.ideas.filter((y) => y.T && y.g !== x.g && !clash(y.g, x.g))); d = [...oth.filter((y) => y.ch === x.ch), ...oth.filter((y) => y.ch !== x.ch)].slice(0, Math.max(3, oth.filter((y) => y.ch === x.ch).length)).map((y) => y.T); const f = least(TERMQ, (z) => [opens[op2(z)] || 0]); opens[op2(f)] = (opens[op2(f)] || 0) + 1; o.stem = f.replace('{D}', w.d); }
-        else { opens[op2(w.s)] = (opens[op2(w.s)] || 0) + 1; o.stem = nm(w.s); if (w.nv) { a = w.nv.a; d = w.nv.d; num = true; } else { a = R(arr(w.v[1])); d = w.v[2]; } }
+        else { opens[op2(w.s)] = (opens[op2(w.s)] || 0) + 1; o.stem = nm(w.s); if (w.nv) { a = w.nv.a; d = w.nv.d; num = true; } else { a = R(arr(w.v[1])); d = [...w.v[2], ...((x.w || {})[a] || [])]; } }
         o.options = shuffle([a, ...shuffle([...new Set(d)].filter((z) => z !== a)).slice(0, (it.nopts || 4) - 1)]); o.ans = o.options.indexOf(a);
       } else if (kd === 'tf') {
         if (it.want === 'true') { o.s = say(word(x.t)); o.ans = true; o.fix = ''; } else { const s = word(x.f.map((y) => y[0])); o.fix = x.f.find((y) => y[0] === s)[1]; o.s = say(s); o.ans = false; }
