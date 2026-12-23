@@ -52,7 +52,7 @@ Object.assign(SEC_META, {
 });
 const SC_FORMN = { explain: 'علّل', compare: 'قارن', calc: 'مسألة', define: 'عرّف', example: 'أمثلة', experiment: 'تجربة', analyze: 'حلّل', discuss: 'ناقش' };
 // صيغتا «حلّل» و«ناقش»: تُرسَلان للموجّه في حقل «الزاوية المطلوبة» (يدعمه الموجّه الحالي) فلا يلزم تعديل الدالة
-const SC_FORM_HINT = { analyze: '«حلّل»: موقف أو نتائج أو جدول قصير من الدرس، يُحلَّل بتحديد العناصر والعلاقة بينها ثم الاستنتاج', discuss: '«ناقش»: فكرة أو قضية علمية من الدرس بذكر وجهين أو سببين (فوائد ومخاطر أو سبب وأثر) مع تعليل' };
+const SC_FORM_HINT = { compare: 'اكتب السؤال بصيغة «قارن بين ... و... من حيث ...»، واكتب في cols اسمي المفهومين نفسيهما كما في السؤال (لا عبارة «المفهوم الأول»)، واملأ خلايا الجدول كلها', analyze: '«حلّل»: موقف أو نتائج أو جدول قصير من الدرس، يُحلَّل بتحديد العناصر والعلاقة بينها ثم الاستنتاج', discuss: '«ناقش»: فكرة أو قضية علمية من الدرس بذكر وجهين أو سببين (فوائد ومخاطر أو سبب وأثر) مع تعليل' };
 const SC_LET = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح', 'ط', 'ي', 'ك', 'ل'];
 
 // ----- المخطط: الأسئلة وأجزاؤها حسب القالب -----
@@ -221,6 +221,14 @@ async function scCall(section, items, ctx, p) {
   const body = { section, grade: s ? s.grade : '', term: p.term === '2' ? 'الثاني' : 'الأول', difficulty: p.diff, items, ctx: { simple: !!p.simple && p.diff === 'veasy', names: pick(['محمد', 'خالد', 'فهد', 'سعد', 'عبدالله', 'فيصل', 'تركي', 'ناصر', 'نورة', 'سارة', 'هند', 'ريم'], 4), scenes: divScenes('sc', 3), diff: p.diff, ...(ctx || {}) } };
   return genInvoke(body);
 }
+// اسما المفهومين من نص السؤال «قارن بين س و ص من حيث…» حين يعيد الذكاء الاصطناعي عنوانين عامين
+const SC_CPH = /^(ال)?(مفهوم|عنصر|طرف|شيء)\s*(ال)?(أول|ثاني|[12١٢أب])$/;
+function scCmpNames(q) {
+  const t = String(q || ''); const end = '(?=\\s+(?:من\\s+حيث|من\\s+ناحية|في|كما|بناء|وفق)|\\s*[؟?.:،]|\\s*$)'; const W = '[^\\s؟?.:،]+';
+  const m = new RegExp(`بين\\s+(?:كل\\s+من\\s+)?(ال${W}(?:\\s+${W}){0,4}?)\\s+و(?:بين\\s+)?(ال${W}(?:\\s+${W}){0,3}?)${end}`).exec(t) || new RegExp(`بين\\s+(${W}(?:\\s+${W}){0,2}?)\\s+و(${W}(?:\\s+${W}){0,2}?)${end}`).exec(t);
+  if (!m || m[1] === m[2] || m[1].split(/\s+/).length !== m[2].split(/\s+/).length || / (و|اللذ|اللت|الذي|التي)/.test(` ${m[1].replace(/^\S+/, '')} ${m[2].replace(/^\S+/, '')}`)) return null;
+  return [m[1], m[2]];
+}
 // قانون من الذكاء الاصطناعي (حروف لاتينية) يُحسب هنا: لا يُقبل إلا أرقام ومتغيرات وعمليات
 function scEvalFormula(f, vars) {
   const m = /^\s*([A-Za-z]\w*)\s*=\s*(.+)$/.exec(String(f || '')); if (!m) return NaN;
@@ -261,6 +269,7 @@ function scNorm(raw, spec) {
   if (spec.form === 'compare' && r.table && Array.isArray(r.table.rows)) {
     const cols = (Array.isArray(r.table.cols) ? r.table.cols : []).map(arT).slice(0, 2);
     const rows = r.table.rows.map((x) => ({ aspect: arT(x && x.aspect), a: arT(x && x.a), b: arT(x && x.b) })).filter((x) => x.aspect).slice(0, Math.max(2, spec.mk));
+    const nm = cols.some((c) => SC_CPH.test(c)) ? scCmpNames(it.q) : null; if (nm) { cols[0] = nm[0]; cols[1] = nm[1]; }
     if (cols.length === 2 && rows.length) it.table = { cols, rows };
   }
   if (spec.form === 'calc' && r.calc && r.calc.formula) {
@@ -272,6 +281,8 @@ function scNorm(raw, spec) {
   const sum = it.steps.reduce((a, x) => a + x.mk, 0);
   if (it.steps.length && Math.abs(sum - spec.mk) > 0.01) { const each = Math.floor((spec.mk / it.steps.length) * 2) / 2; it.steps.forEach((x) => { x.mk = each; }); it.steps[it.steps.length - 1].mk = spec.mk - each * (it.steps.length - 1); }
   it.warn = !it.q || (!it.answer && !it.table);
+  // «قارن»: جدول كامل باسمي المفهومين، وإلا تُعاد كتابته
+  if (it.form === 'compare' && !it.warn) { const t = it.table; if (!t || t.cols.some((c) => !c || SC_CPH.test(c)) || t.rows.some((x) => !x.a || !x.b)) { it.warn = true; it.why = 'جدول المقارنة غير مكتمل'; } }
   return it;
 }
 const scText = (it) => it.stem || it.s || it.q || (it.a ? it.a + ' ← ' + it.b : '') || (it.items || []).join('، ') || (it.words || []).map((x) => x.w).join('، ');
@@ -337,7 +348,8 @@ async function scReview(ex, p) {
   const fixWith = (it, fix) => {
     if (!fix) return false;
     if (it.kind === 'mcq') { const k = it.options.findIndex((o) => o === fix); if (k >= 0) { it.ans = k; return true; } }
-    if (it.kind === 'tf' && /^(true|false|صح|خطأ)$/i.test(fix)) { it.ans = /true|صح/i.test(fix); return true; }
+    // صح وخطأ: لا يقلب المراجع الحكم (كان يفسد فقرة سليمة)؛ موافقته تُبقيها، ومخالفته تعيد كتابتها
+    if (it.kind === 'tf' && /^(true|false|صح|خطأ)$/i.test(fix)) return /true|صح/i.test(fix) === it.ans;
     if (it.kind === 'term' && fix.split(/\s+/).length <= 3) { it.answer = fix; return true; }
     return false;
   };
