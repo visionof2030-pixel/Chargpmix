@@ -122,12 +122,13 @@ function gvProg(gi, st) {
   GV.st[gi] = { ...st };
   for (const k of GV.secs) {
     const r = $(`gvr-${gi}-${k}`); if (!r) continue;
-    const s = st[k]; const cls = s === 'ok' ? 'ok' : s === 'err' ? 'err' : 'run';
+    const s = st[k]; const cls = s === 'ok' ? 'ok' : s === 'err' ? 'err' : s === 'wait' ? 'wait' : 'run';
     if (!r.classList.contains(cls)) {
       r.className = 'gv-r ' + cls;
       if (cls === 'err') r.querySelector('small').textContent = 'تعذّر — أعد توليده من التحرير';
     }
-    if (s === 'rev') r.querySelector('small').textContent = k === 'review' ? 'يحلّ كل فقرة من جديد ويتحقق من إجابتها…' : 'مراجعة ثانية: مطابقة القواعد للمنهج…';
+    if (st.txt && st.txt[k]) r.querySelector('small').textContent = st.txt[k]; // نص حيّ يصف ما يجري فعلًا
+    else if (s === 'rev') r.querySelector('small').textContent = k === 'review' ? 'يحلّ كل فقرة من جديد ويتحقق من إجابتها…' : 'مراجعة ثانية: مطابقة القواعد للمنهج…';
   }
   gvTick();
 }
@@ -137,7 +138,7 @@ function gvFrac() {
     const st = GV.st[gi];
     for (const k of GV.secs) {
       n++; if (!st) continue;
-      if (st[k] === 'ok' || st[k] === 'err') s += 1; else if (st[k] === 'rev') s += 0.9; else s += 0.9 * (1 - Math.exp(-(Date.now() - GV.t0[gi]) / 13000));
+      if (st[k] === 'ok' || st[k] === 'err') s += 1; else if (st[k] === 'wait') s += 0; else if (st.f && st.f[k] != null) s += 0.95 * st.f[k]; else if (st[k] === 'rev') s += 0.9; else s += 0.9 * (1 - Math.exp(-(Date.now() - GV.t0[gi]) / 13000));
     }
   });
   return n ? Math.min(s / n, 0.99) : 0;

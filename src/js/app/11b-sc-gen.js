@@ -6,6 +6,7 @@
 // - ما لا يجتاز الفحص تبقى مكانه صياغة البنك، فلا يتعطل الاختبار أبدًا
 // ============================================================
 const SC_GEN = ['m2-1', 'm2-2']; // مفاتيح المقررات المفعَّل لها التوليد
+const scGenOn = (p) => SC_GEN.includes(scKey(p)) && !!scBankOf(p) && !(p.simple && p.diff === 'veasy');
 const SCG = (() => {
   const nz = (s) => String(s || '').replace(/[\u064B-\u0652«»"'؟?.,،؛:()]/g, ' ').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
   const tri = (s) => { s = nz(s); const r = new Set(); for (let i = 0; i < s.length - 2; i++) r.add(s.slice(i, i + 3)); return r; };
@@ -54,7 +55,7 @@ const SCG = (() => {
     return L;
   }
   async function run(ex, slots, onP) {
-    const p = ex.meta; const bank = scBankOf(p); if (!bank || !SC_GEN.includes(scKey(p)) || (p.simple && p.diff === 'veasy')) return 0;
+    const p = ex.meta; const bank = scBankOf(p); if (!scGenOn(p)) return 0;
     const by = {}; bank.ideas.forEach((x) => { by[x.g] = x; }); const all = scItems(ex); const cur = divCur(); cur.gt = cur.gt || []; const stat = { ok: 0, why: {}, calls: 0 }; SCG.stat = stat;
     const t0 = Date.now(); const LIM = 110000; let dead = false; let fails = 0; let on = 0; const q = [];
     const slot = () => new Promise((r) => { if (on < 6) { on++; r(); } else q.push(r); }); const free = () => { const n = q.shift(); if (n) n(); else on--; };
@@ -71,9 +72,14 @@ const SCG = (() => {
       } finally { free(); }
     };
     const chunk = (l, n) => { const o = []; for (let k = 0; k < l.length; k += n) o.push(l.slice(k, k + n)); return o; };
-    let todo = slots.map(([pt, k]) => pt.items[k]).filter(can); const total = todo.length; const said = all.map((i) => tri(text(i)));
+    let todo = slots.map(([pt, k]) => pt.items[k]).filter(can); const total = todo.length; let wrote = 0;
+    // حالة الشاشة: كل نص هنا يصف ما يجري فعلًا، ولا تُعلَّم مرحلة «تمّت» قبل نهايتها
+    const okT = () => `اعتُمد ${ARD(stat.ok)} من ${ARD(total)}`;
+    const show = (ggen, grev, g, r, fg, fr) => onP && onP({ ggen, grev, txt: { ggen: g, grev: r }, f: { ggen: fg, grev: fr } });
+    const said = all.map((i) => tri(text(i)));
     for (let round = 0; round < 3 && todo.length && !dead && Date.now() - t0 < LIM * 0.75; round++) {
       const cand = []; const next = []; const miss = (i, w) => { stat.why[w] = (stat.why[w] || 0) + 1; next.push(i); }; const G = {}; todo.forEach((i) => { const k = i.kind === 'term' ? 'match' : i.kind; (G[k] = G[k] || []).push(i); });
+      wrote = 0; const nT = todo.length; const genS = () => show('', round ? '' : 'wait', round ? `يبتكر بدائل لما لم يجتز المراجعة: كُتب ${ARD(wrote)} من ${ARD(nT)}` : `الذكاء الاصطناعي يكتب أسئلة جديدة: كُتب ${ARD(wrote)} من ${ARD(nT)}`, round ? okT() : 'فحص الإجابة وكل خيار', round ? 0.9 : 0.8 * wrote / nT, stat.ok / total); genS();
       await Promise.all(Object.values(G).flatMap((l) => chunk(l, 4)).map(async (part) => {
         const tags = new Set(part.map((i) => i.bk)); const old = cur.gt.filter((g) => tags.has(g[0])).map((g) => g[1]);
         const r = await api('science', part.map((i) => spec(i, by[i.bk])), { avoid: [...old, ...part.map(text)].slice(0, 60) });
@@ -81,11 +87,14 @@ const SCG = (() => {
           const o = r[k] || {}; const x = by[i.bk]; let n = arT(i.kind === 'mcq' ? o.q || o.stem : i.kind === 'tf' ? o.s : i.kind === 'essay' ? o.q : o.b).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]); if (i.kind === 'match' || i.kind === 'term') n = n.replace(/[.»«]+$/, '');
           const w = pre(i, x, o, n, [...phr(x).map(tri), ...cur.gt.filter((g) => g[0] === i.bk).map((g) => tri(g[1])), ...said]); if (w) miss(i, w); else { cand.push({ i, x, n, bad: '' }); said.push(tri(n)); }
         });
+        wrote += part.filter((_, k) => r[k]).length; genS();
       }));
-      const L = shuffle(cand.flatMap((c) => checks(c, all)));
+      const L = shuffle(cand.flatMap((c) => checks(c, all))); let seenN = 0;
+      const revS = () => show('', '', `كُتب ${ARD(wrote)} من ${ARD(nT)}، ويُعاد ابتكار ما لا يجتاز المراجعة`, `فحص الإجابة وكل خيار: أُنجز ${ARD(seenN)} من ${ARD(L.length)} فحصًا${stat.ok ? ' · ' + okT() : ''}`, 0.9, Math.max(stat.ok / total, 0.8 * seenN / (L.length || 1))); if (L.length) revS();
       await Promise.all(chunk(L, 14).map(async (g) => {
         const r = await api('science_review', [{ kind: 'mcq', ch: 1, lesson: 'مراجعة', obj: 'مراجعة', lv: 'ت' }], { review: g.map((y) => y.s), grade: '' });
         g.forEach((y, k) => { const v = r[k]; const ok = v && typeof v.ok === 'boolean' ? v.ok : null; if (y.o != null) { if (ok !== false) y.c.no.add(y.o); } else if (ok !== y.want) y.c.bad = y.c.bad || 'مراجعة'; });
+        seenN += g.length; revS();
       }));
       cand.forEach((c) => {
         const { i, n } = c; let D = null; if (i.kind === 'mcq' && !c.bad) { D = c.pool.filter((z) => !c.no.has(z)).slice(0, i.options.length - 1); if (D.length < i.options.length - 1) c.bad = 'خيارات'; }
@@ -93,8 +102,9 @@ const SCG = (() => {
         if (D) { const a = i.options[i.ans]; i.options = shuffle([a, ...D]); i.ans = i.options.indexOf(a); }
         i[F[i.kind]] = i.kind === 'term' ? `«${n}» وصف للمصطلح العلمي ..........` : n; i.gen = true; stat.ok++; cur.gt.unshift([i.bk, n.slice(0, 170)]);
       });
-      todo = next; onP && onP(stat.ok, total);
+      todo = next;
     }
+    show('ok', 'ok', stat.ok ? 'انتهى الابتكار' : 'تعذّر الابتكار الآن', stat.ok ? okT() + (stat.ok < total ? '، والباقي بصياغة البنك' : '') : 'اكتملت الأسئلة بصياغة البنك');
     cur.gt = cur.gt.slice(0, 450); stat.total = total; stat.ms = Date.now() - t0; if (stat.ok) divSave(); return stat.ok;
   }
   return { run, stat: null };

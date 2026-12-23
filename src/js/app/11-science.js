@@ -45,7 +45,11 @@ const SC_TMPL = { prim: 'القالب الابتدائي (٣ أسئلة)', auto:
 };
 Object.keys(SC_X).forEach((k) => { SC_TMPL[k] = SC_X[k].name; });
 const SSECS = ['sobj', 'sess', 'sreview'];
+const SGSECS = ['gpick', 'ggen', 'grev']; // مراحل التوليد من بنك الحقائق
 Object.assign(SEC_META, {
+  gpick: ['اختيار الأفكار', 'من بنك الحقائق، دون تكرار أفكارك السابقة ما أمكن', 'fa-lightbulb'],
+  ggen: ['ابتكار الأسئلة', 'الذكاء الاصطناعي يكتب أسئلة جديدة', 'fa-pen-to-square'],
+  grev: ['المراجعة', 'فحص الإجابة وكل خيار', 'fa-magnifying-glass'],
   sobj: ['الأسئلة الموضوعية', 'اختيار · صح وخطأ · توصيل · مصطلحات', 'fa-list-check'],
   sess: ['الأسئلة المقالية والتطبيقية', 'فسّر · قارن · مسائل · صنّف · رتّب', 'fa-pen-to-square'],
   sreview: ['مراجعة الإجابات', 'حلّ كل فقرة مرة ثانية والتحقق منها', 'fa-magnifying-glass'],
@@ -368,15 +372,16 @@ const scText = (it) => it.stem || it.s || it.q || (it.a ? it.a + ' ← ' + it.b 
 async function scRun(ex, avoid, onProg) {
   if (!scBankOf(ex.meta)) return scRunAI(ex, avoid, onProg);
   const parts = ex.sc.Q.flatMap((q) => q.parts); const its = parts.flatMap((pt) => pt.items);
-  onProg && onProg({ sobj: '', sess: '', sreview: '' }); tfAssign(its, ex.meta); const pat = its.some((x) => x.want);
+  const gen = scGenOn(ex.meta); onProg && onProg(gen ? { gpick: '', ggen: 'wait', grev: 'wait' } : { sobj: '', sess: '', sreview: '' }); tfAssign(its, ex.meta); const pat = its.some((x) => x.want);
   const left = await scBankFill(ex, parts.flatMap((pt) => pt.items.map((_, i) => [pt, i]))); let errors = [];
+  if (gen) onProg && onProg({ gpick: 'ok', ggen: '', grev: 'wait' });
   if (left.length) {
     const ps = [...new Set(left.map((x) => x[0]))]; const tmp = ps.map((pt) => { const ix = left.filter((x) => x[0] === pt).map((x) => x[1]); return { pt, ix, np: { ...pt, items: ix.map((i) => pt.items[i]) } }; });
-    errors = await scRunAI({ ...ex, sc: { Q: [{ parts: tmp.map((x) => x.np) }] } }, avoid, onProg); tmp.forEach(({ pt, ix, np }) => ix.forEach((i, j) => { pt.items[i] = np.items[j]; }));
+    errors = await scRunAI({ ...ex, sc: { Q: [{ parts: tmp.map((x) => x.np) }] } }, avoid, gen ? null : onProg); tmp.forEach(({ pt, ix, np }) => ix.forEach((i, j) => { pt.items[i] = np.items[j]; }));
   }
-  if (SC_GEN.includes(scKey(ex.meta))) { const lf = new Set(left.map(([pt, i]) => pt.items[i])); onProg && onProg({ sobj: 'ok', sess: 'ok', sreview: 'rev' }); try { await SCG.run(ex, parts.flatMap((pt) => pt.items.map((x, i) => [pt, i])).filter(([pt, i]) => !lf.has(pt.items[i]))); } catch (e) { console.warn('scgen', e); } onProg && onProg({ sobj: 'ok', sess: 'ok', sreview: 'ok' }); }
+  if (gen) { const lf = new Set(left.map(([pt, i]) => pt.items[i])); try { await SCG.run(ex, parts.flatMap((pt) => pt.items.map((x, i) => [pt, i])).filter(([pt, i]) => !lf.has(pt.items[i])), onProg && ((s) => onProg({ gpick: 'ok', ...s }))); } catch (e) { console.warn('scgen', e); onProg && onProg({ gpick: 'ok', ggen: 'ok', grev: 'ok', txt: { grev: 'اكتملت الأسئلة بصياغة البنك' } }); } }
   parts.forEach((pt) => { if (pt.kind === 'mcq' || pt.kind === 'match' || (pt.kind === 'tf' && !pat)) pt.items = shuffle(pt.items); if (pt.kind === 'match') pt.perm = scPerm(pt.items.length); if (pt.kind === 'term') pt.bank = shuffle(pt.items.map((x) => x.answer).filter(Boolean)); });
-  if (!left.length) onProg && onProg({ sobj: 'ok', sess: 'ok', sreview: 'ok' });
+  if (!left.length && !gen) onProg && onProg({ sobj: 'ok', sess: 'ok', sreview: 'ok' });
   return errors;
 }
 async function scRunAI(ex, avoid, onProg) {
@@ -489,7 +494,7 @@ async function scGenerate() {
   const ex = scNewExam(p, chs, 'A');
   $('genBtn').disabled = true;
   const letters = p.forms && p.forms.length ? p.forms : ['A'];
-  GV.letters = letters; gvOpen(letters.length > 1 ? letters.map((l) => FORM_LABEL[l]) : [null], scSub(p, chs), SSECS);
+  GV.letters = letters; gvOpen(letters.length > 1 ? letters.map((l) => FORM_LABEL[l]) : [null], scSub(p, chs), scGenOn(p) ? SGSECS : SSECS);
   await scRun(ex, null, (st) => gvProg(0, st));
   FORMS = [ex]; CUR = 0; EXAM = ex;
   saveDraft(); renderEditor(); formsUI(); showStep(2);
@@ -507,7 +512,7 @@ async function scGenerateForm(letter, auto, gi = 0) {
   await divLoad('s:' + scKey(p));
   const ex = scNewExam(p, chs, letter);
   const btn = $('altBtn'); btn.disabled = true;
-  if (!auto) { GV.letters = [letter]; gvOpen([FORM_LABEL[letter]], scSub(p, chs), SSECS); }
+  if (!auto) { GV.letters = [letter]; gvOpen([FORM_LABEL[letter]], scSub(p, chs), scGenOn(p) ? SGSECS : SSECS); }
   await scRun(ex, scAvoid(others), (st) => gvProg(auto ? gi : 0, st));
   btn.disabled = false;
   FORMS = [...others, ex]; sortForms();
@@ -521,7 +526,7 @@ async function scRegen(section, idx) {
   const host = idx != null ? document.querySelector(`.it[data-sec="${section}"][data-i="${idx}"]`) : $('sec-' + section); rgBusy(host);
   try {
     let which = idx == null ? pt.items.map((_, i) => i) : [idx];
-    if (scBankOf(p)) { await divLoad('s:' + scKey(p)); which.forEach((i) => { const x = pt.items[i]; if (x.kind === 'tf' && !x.want) x.want = x.ans ? 'true' : 'false'; }); const w0 = which; which = (await scBankFill(EXAM, which.map((i) => [pt, i]), new Set(which.map((i) => pt.items[i].bk)))).map((x) => x[1]); if (SC_GEN.includes(scKey(p))) { try { await SCG.run(EXAM, w0.filter((i) => !which.includes(i)).map((i) => [pt, i])); } catch (e) { console.warn('scgen', e); } } }
+    if (scBankOf(p)) { await divLoad('s:' + scKey(p)); which.forEach((i) => { const x = pt.items[i]; if (x.kind === 'tf' && !x.want) x.want = x.ans ? 'true' : 'false'; }); const w0 = which; which = (await scBankFill(EXAM, which.map((i) => [pt, i]), new Set(which.map((i) => pt.items[i].bk)))).map((x) => x[1]); if (scGenOn(p)) { try { await SCG.run(EXAM, w0.filter((i) => !which.includes(i)).map((i) => [pt, i])); } catch (e) { console.warn('scgen', e); } } }
     if (which.length) { divAssign(which.map((i) => pt.items[i]), 'sc', p, true);
     const r = await scCall('science', which.map((i) => scSpecOut(pt.items[i])), { nopts: pt.nopts || 4, avoid: [...which.map((i) => scText(pt.items[i])), ...pt.items.filter((_, i) => !which.includes(i)).map(scText)].filter(Boolean) }, p);
     const fresh = which.map((i, j) => scNorm((r.items || [])[j], pt.items[i]));

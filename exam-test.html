@@ -1397,7 +1397,7 @@ html,body{background:#fff}
       <p class="th">شكرًا لثقتكم وصبركم وتفهّمكم.</p>
       <button type="button" id="maintRetry">إعادة المحاولة</button>
     </section></main>
-    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.106</span></footer>
+    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.107</span></footer>
   </div>
   <div id="gate" class="card gate">جارٍ التحقق من تسجيل الدخول…</div>
   <div id="auth" class="card auth" hidden>
@@ -1773,7 +1773,7 @@ html,body{background:#fff}
   <div id="rpDone" hidden style="text-align:center;padding:26px 8px"><i class="fas fa-circle-check" style="font-size:40px;color:var(--acc)"></i><h3 style="margin:10px 0 4px">شكراً لك</h3><p class="muted" style="margin:0 0 16px">وصل البلاغ وسنراجعه.</p><button class="btn" type="button" id="rpDoneClose">إغلاق</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
-<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.106</span></div>
+<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.107</span></div>
 
 <!-- الصفحة تظهر أولاً؛ مكتبة Supabase تُحمَّل دون حجب العرض ثم يُشغَّل كود التطبيق -->
 <script type="text/plain" class="app-src">
@@ -2253,12 +2253,13 @@ function gvProg(gi, st) {
   GV.st[gi] = { ...st };
   for (const k of GV.secs) {
     const r = $(`gvr-${gi}-${k}`); if (!r) continue;
-    const s = st[k]; const cls = s === 'ok' ? 'ok' : s === 'err' ? 'err' : 'run';
+    const s = st[k]; const cls = s === 'ok' ? 'ok' : s === 'err' ? 'err' : s === 'wait' ? 'wait' : 'run';
     if (!r.classList.contains(cls)) {
       r.className = 'gv-r ' + cls;
       if (cls === 'err') r.querySelector('small').textContent = 'تعذّر — أعد توليده من التحرير';
     }
-    if (s === 'rev') r.querySelector('small').textContent = k === 'review' ? 'يحلّ كل فقرة من جديد ويتحقق من إجابتها…' : 'مراجعة ثانية: مطابقة القواعد للمنهج…';
+    if (st.txt && st.txt[k]) r.querySelector('small').textContent = st.txt[k]; // نص حيّ يصف ما يجري فعلًا
+    else if (s === 'rev') r.querySelector('small').textContent = k === 'review' ? 'يحلّ كل فقرة من جديد ويتحقق من إجابتها…' : 'مراجعة ثانية: مطابقة القواعد للمنهج…';
   }
   gvTick();
 }
@@ -2268,7 +2269,7 @@ function gvFrac() {
     const st = GV.st[gi];
     for (const k of GV.secs) {
       n++; if (!st) continue;
-      if (st[k] === 'ok' || st[k] === 'err') s += 1; else if (st[k] === 'rev') s += 0.9; else s += 0.9 * (1 - Math.exp(-(Date.now() - GV.t0[gi]) / 13000));
+      if (st[k] === 'ok' || st[k] === 'err') s += 1; else if (st[k] === 'wait') s += 0; else if (st.f && st.f[k] != null) s += 0.95 * st.f[k]; else if (st[k] === 'rev') s += 0.9; else s += 0.9 * (1 - Math.exp(-(Date.now() - GV.t0[gi]) / 13000));
     }
   });
   return n ? Math.min(s / n, 0.99) : 0;
@@ -9823,7 +9824,11 @@ const SC_TMPL = { prim: 'القالب الابتدائي (٣ أسئلة)', auto:
 };
 Object.keys(SC_X).forEach((k) => { SC_TMPL[k] = SC_X[k].name; });
 const SSECS = ['sobj', 'sess', 'sreview'];
+const SGSECS = ['gpick', 'ggen', 'grev']; // مراحل التوليد من بنك الحقائق
 Object.assign(SEC_META, {
+  gpick: ['اختيار الأفكار', 'من بنك الحقائق، دون تكرار أفكارك السابقة ما أمكن', 'fa-lightbulb'],
+  ggen: ['ابتكار الأسئلة', 'الذكاء الاصطناعي يكتب أسئلة جديدة', 'fa-pen-to-square'],
+  grev: ['المراجعة', 'فحص الإجابة وكل خيار', 'fa-magnifying-glass'],
   sobj: ['الأسئلة الموضوعية', 'اختيار · صح وخطأ · توصيل · مصطلحات', 'fa-list-check'],
   sess: ['الأسئلة المقالية والتطبيقية', 'فسّر · قارن · مسائل · صنّف · رتّب', 'fa-pen-to-square'],
   sreview: ['مراجعة الإجابات', 'حلّ كل فقرة مرة ثانية والتحقق منها', 'fa-magnifying-glass'],
@@ -10146,15 +10151,16 @@ const scText = (it) => it.stem || it.s || it.q || (it.a ? it.a + ' ← ' + it.b 
 async function scRun(ex, avoid, onProg) {
   if (!scBankOf(ex.meta)) return scRunAI(ex, avoid, onProg);
   const parts = ex.sc.Q.flatMap((q) => q.parts); const its = parts.flatMap((pt) => pt.items);
-  onProg && onProg({ sobj: '', sess: '', sreview: '' }); tfAssign(its, ex.meta); const pat = its.some((x) => x.want);
+  const gen = scGenOn(ex.meta); onProg && onProg(gen ? { gpick: '', ggen: 'wait', grev: 'wait' } : { sobj: '', sess: '', sreview: '' }); tfAssign(its, ex.meta); const pat = its.some((x) => x.want);
   const left = await scBankFill(ex, parts.flatMap((pt) => pt.items.map((_, i) => [pt, i]))); let errors = [];
+  if (gen) onProg && onProg({ gpick: 'ok', ggen: '', grev: 'wait' });
   if (left.length) {
     const ps = [...new Set(left.map((x) => x[0]))]; const tmp = ps.map((pt) => { const ix = left.filter((x) => x[0] === pt).map((x) => x[1]); return { pt, ix, np: { ...pt, items: ix.map((i) => pt.items[i]) } }; });
-    errors = await scRunAI({ ...ex, sc: { Q: [{ parts: tmp.map((x) => x.np) }] } }, avoid, onProg); tmp.forEach(({ pt, ix, np }) => ix.forEach((i, j) => { pt.items[i] = np.items[j]; }));
+    errors = await scRunAI({ ...ex, sc: { Q: [{ parts: tmp.map((x) => x.np) }] } }, avoid, gen ? null : onProg); tmp.forEach(({ pt, ix, np }) => ix.forEach((i, j) => { pt.items[i] = np.items[j]; }));
   }
-  if (SC_GEN.includes(scKey(ex.meta))) { const lf = new Set(left.map(([pt, i]) => pt.items[i])); onProg && onProg({ sobj: 'ok', sess: 'ok', sreview: 'rev' }); try { await SCG.run(ex, parts.flatMap((pt) => pt.items.map((x, i) => [pt, i])).filter(([pt, i]) => !lf.has(pt.items[i]))); } catch (e) { console.warn('scgen', e); } onProg && onProg({ sobj: 'ok', sess: 'ok', sreview: 'ok' }); }
+  if (gen) { const lf = new Set(left.map(([pt, i]) => pt.items[i])); try { await SCG.run(ex, parts.flatMap((pt) => pt.items.map((x, i) => [pt, i])).filter(([pt, i]) => !lf.has(pt.items[i])), onProg && ((s) => onProg({ gpick: 'ok', ...s }))); } catch (e) { console.warn('scgen', e); onProg && onProg({ gpick: 'ok', ggen: 'ok', grev: 'ok', txt: { grev: 'اكتملت الأسئلة بصياغة البنك' } }); } }
   parts.forEach((pt) => { if (pt.kind === 'mcq' || pt.kind === 'match' || (pt.kind === 'tf' && !pat)) pt.items = shuffle(pt.items); if (pt.kind === 'match') pt.perm = scPerm(pt.items.length); if (pt.kind === 'term') pt.bank = shuffle(pt.items.map((x) => x.answer).filter(Boolean)); });
-  if (!left.length) onProg && onProg({ sobj: 'ok', sess: 'ok', sreview: 'ok' });
+  if (!left.length && !gen) onProg && onProg({ sobj: 'ok', sess: 'ok', sreview: 'ok' });
   return errors;
 }
 async function scRunAI(ex, avoid, onProg) {
@@ -10267,7 +10273,7 @@ async function scGenerate() {
   const ex = scNewExam(p, chs, 'A');
   $('genBtn').disabled = true;
   const letters = p.forms && p.forms.length ? p.forms : ['A'];
-  GV.letters = letters; gvOpen(letters.length > 1 ? letters.map((l) => FORM_LABEL[l]) : [null], scSub(p, chs), SSECS);
+  GV.letters = letters; gvOpen(letters.length > 1 ? letters.map((l) => FORM_LABEL[l]) : [null], scSub(p, chs), scGenOn(p) ? SGSECS : SSECS);
   await scRun(ex, null, (st) => gvProg(0, st));
   FORMS = [ex]; CUR = 0; EXAM = ex;
   saveDraft(); renderEditor(); formsUI(); showStep(2);
@@ -10285,7 +10291,7 @@ async function scGenerateForm(letter, auto, gi = 0) {
   await divLoad('s:' + scKey(p));
   const ex = scNewExam(p, chs, letter);
   const btn = $('altBtn'); btn.disabled = true;
-  if (!auto) { GV.letters = [letter]; gvOpen([FORM_LABEL[letter]], scSub(p, chs), SSECS); }
+  if (!auto) { GV.letters = [letter]; gvOpen([FORM_LABEL[letter]], scSub(p, chs), scGenOn(p) ? SGSECS : SSECS); }
   await scRun(ex, scAvoid(others), (st) => gvProg(auto ? gi : 0, st));
   btn.disabled = false;
   FORMS = [...others, ex]; sortForms();
@@ -10299,7 +10305,7 @@ async function scRegen(section, idx) {
   const host = idx != null ? document.querySelector(`.it[data-sec="${section}"][data-i="${idx}"]`) : $('sec-' + section); rgBusy(host);
   try {
     let which = idx == null ? pt.items.map((_, i) => i) : [idx];
-    if (scBankOf(p)) { await divLoad('s:' + scKey(p)); which.forEach((i) => { const x = pt.items[i]; if (x.kind === 'tf' && !x.want) x.want = x.ans ? 'true' : 'false'; }); const w0 = which; which = (await scBankFill(EXAM, which.map((i) => [pt, i]), new Set(which.map((i) => pt.items[i].bk)))).map((x) => x[1]); if (SC_GEN.includes(scKey(p))) { try { await SCG.run(EXAM, w0.filter((i) => !which.includes(i)).map((i) => [pt, i])); } catch (e) { console.warn('scgen', e); } } }
+    if (scBankOf(p)) { await divLoad('s:' + scKey(p)); which.forEach((i) => { const x = pt.items[i]; if (x.kind === 'tf' && !x.want) x.want = x.ans ? 'true' : 'false'; }); const w0 = which; which = (await scBankFill(EXAM, which.map((i) => [pt, i]), new Set(which.map((i) => pt.items[i].bk)))).map((x) => x[1]); if (scGenOn(p)) { try { await SCG.run(EXAM, w0.filter((i) => !which.includes(i)).map((i) => [pt, i])); } catch (e) { console.warn('scgen', e); } } }
     if (which.length) { divAssign(which.map((i) => pt.items[i]), 'sc', p, true);
     const r = await scCall('science', which.map((i) => scSpecOut(pt.items[i])), { nopts: pt.nopts || 4, avoid: [...which.map((i) => scText(pt.items[i])), ...pt.items.filter((_, i) => !which.includes(i)).map(scText)].filter(Boolean) }, p);
     const fresh = which.map((i, j) => scNorm((r.items || [])[j], pt.items[i]));
@@ -23276,6 +23282,7 @@ decib() { const n = R([1, 2, 3]); const b = R([20, 30, 40, 50, 60]); return mk([
 // - ما لا يجتاز الفحص تبقى مكانه صياغة البنك، فلا يتعطل الاختبار أبدًا
 // ============================================================
 const SC_GEN = ['m2-1', 'm2-2']; // مفاتيح المقررات المفعَّل لها التوليد
+const scGenOn = (p) => SC_GEN.includes(scKey(p)) && !!scBankOf(p) && !(p.simple && p.diff === 'veasy');
 const SCG = (() => {
   const nz = (s) => String(s || '').replace(/[\u064B-\u0652«»"'؟?.,،؛:()]/g, ' ').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
   const tri = (s) => { s = nz(s); const r = new Set(); for (let i = 0; i < s.length - 2; i++) r.add(s.slice(i, i + 3)); return r; };
@@ -23324,7 +23331,7 @@ const SCG = (() => {
     return L;
   }
   async function run(ex, slots, onP) {
-    const p = ex.meta; const bank = scBankOf(p); if (!bank || !SC_GEN.includes(scKey(p)) || (p.simple && p.diff === 'veasy')) return 0;
+    const p = ex.meta; const bank = scBankOf(p); if (!scGenOn(p)) return 0;
     const by = {}; bank.ideas.forEach((x) => { by[x.g] = x; }); const all = scItems(ex); const cur = divCur(); cur.gt = cur.gt || []; const stat = { ok: 0, why: {}, calls: 0 }; SCG.stat = stat;
     const t0 = Date.now(); const LIM = 110000; let dead = false; let fails = 0; let on = 0; const q = [];
     const slot = () => new Promise((r) => { if (on < 6) { on++; r(); } else q.push(r); }); const free = () => { const n = q.shift(); if (n) n(); else on--; };
@@ -23341,9 +23348,14 @@ const SCG = (() => {
       } finally { free(); }
     };
     const chunk = (l, n) => { const o = []; for (let k = 0; k < l.length; k += n) o.push(l.slice(k, k + n)); return o; };
-    let todo = slots.map(([pt, k]) => pt.items[k]).filter(can); const total = todo.length; const said = all.map((i) => tri(text(i)));
+    let todo = slots.map(([pt, k]) => pt.items[k]).filter(can); const total = todo.length; let wrote = 0;
+    // حالة الشاشة: كل نص هنا يصف ما يجري فعلًا، ولا تُعلَّم مرحلة «تمّت» قبل نهايتها
+    const okT = () => `اعتُمد ${ARD(stat.ok)} من ${ARD(total)}`;
+    const show = (ggen, grev, g, r, fg, fr) => onP && onP({ ggen, grev, txt: { ggen: g, grev: r }, f: { ggen: fg, grev: fr } });
+    const said = all.map((i) => tri(text(i)));
     for (let round = 0; round < 3 && todo.length && !dead && Date.now() - t0 < LIM * 0.75; round++) {
       const cand = []; const next = []; const miss = (i, w) => { stat.why[w] = (stat.why[w] || 0) + 1; next.push(i); }; const G = {}; todo.forEach((i) => { const k = i.kind === 'term' ? 'match' : i.kind; (G[k] = G[k] || []).push(i); });
+      wrote = 0; const nT = todo.length; const genS = () => show('', round ? '' : 'wait', round ? `يبتكر بدائل لما لم يجتز المراجعة: كُتب ${ARD(wrote)} من ${ARD(nT)}` : `الذكاء الاصطناعي يكتب أسئلة جديدة: كُتب ${ARD(wrote)} من ${ARD(nT)}`, round ? okT() : 'فحص الإجابة وكل خيار', round ? 0.9 : 0.8 * wrote / nT, stat.ok / total); genS();
       await Promise.all(Object.values(G).flatMap((l) => chunk(l, 4)).map(async (part) => {
         const tags = new Set(part.map((i) => i.bk)); const old = cur.gt.filter((g) => tags.has(g[0])).map((g) => g[1]);
         const r = await api('science', part.map((i) => spec(i, by[i.bk])), { avoid: [...old, ...part.map(text)].slice(0, 60) });
@@ -23351,11 +23363,14 @@ const SCG = (() => {
           const o = r[k] || {}; const x = by[i.bk]; let n = arT(i.kind === 'mcq' ? o.q || o.stem : i.kind === 'tf' ? o.s : i.kind === 'essay' ? o.q : o.b).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]); if (i.kind === 'match' || i.kind === 'term') n = n.replace(/[.»«]+$/, '');
           const w = pre(i, x, o, n, [...phr(x).map(tri), ...cur.gt.filter((g) => g[0] === i.bk).map((g) => tri(g[1])), ...said]); if (w) miss(i, w); else { cand.push({ i, x, n, bad: '' }); said.push(tri(n)); }
         });
+        wrote += part.filter((_, k) => r[k]).length; genS();
       }));
-      const L = shuffle(cand.flatMap((c) => checks(c, all)));
+      const L = shuffle(cand.flatMap((c) => checks(c, all))); let seenN = 0;
+      const revS = () => show('', '', `كُتب ${ARD(wrote)} من ${ARD(nT)}، ويُعاد ابتكار ما لا يجتاز المراجعة`, `فحص الإجابة وكل خيار: أُنجز ${ARD(seenN)} من ${ARD(L.length)} فحصًا${stat.ok ? ' · ' + okT() : ''}`, 0.9, Math.max(stat.ok / total, 0.8 * seenN / (L.length || 1))); if (L.length) revS();
       await Promise.all(chunk(L, 14).map(async (g) => {
         const r = await api('science_review', [{ kind: 'mcq', ch: 1, lesson: 'مراجعة', obj: 'مراجعة', lv: 'ت' }], { review: g.map((y) => y.s), grade: '' });
         g.forEach((y, k) => { const v = r[k]; const ok = v && typeof v.ok === 'boolean' ? v.ok : null; if (y.o != null) { if (ok !== false) y.c.no.add(y.o); } else if (ok !== y.want) y.c.bad = y.c.bad || 'مراجعة'; });
+        seenN += g.length; revS();
       }));
       cand.forEach((c) => {
         const { i, n } = c; let D = null; if (i.kind === 'mcq' && !c.bad) { D = c.pool.filter((z) => !c.no.has(z)).slice(0, i.options.length - 1); if (D.length < i.options.length - 1) c.bad = 'خيارات'; }
@@ -23363,8 +23378,9 @@ const SCG = (() => {
         if (D) { const a = i.options[i.ans]; i.options = shuffle([a, ...D]); i.ans = i.options.indexOf(a); }
         i[F[i.kind]] = i.kind === 'term' ? `«${n}» وصف للمصطلح العلمي ..........` : n; i.gen = true; stat.ok++; cur.gt.unshift([i.bk, n.slice(0, 170)]);
       });
-      todo = next; onP && onP(stat.ok, total);
+      todo = next;
     }
+    show('ok', 'ok', stat.ok ? 'انتهى الابتكار' : 'تعذّر الابتكار الآن', stat.ok ? okT() + (stat.ok < total ? '، والباقي بصياغة البنك' : '') : 'اكتملت الأسئلة بصياغة البنك');
     cur.gt = cur.gt.slice(0, 450); stat.total = total; stat.ms = Date.now() - t0; if (stat.ok) divSave(); return stat.ok;
   }
   return { run, stat: null };
