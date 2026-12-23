@@ -14,7 +14,7 @@ for (const key in B) {
     (x.t || []).forEach((s) => uniq(s, x.g)); (x.f || []).forEach(([s, f]) => { uniq(s, x.g); if (!f) no('بلا تصويب', x.g, s); }); if (x.t && !(x.f || []).length) no('بلا عبارات خاطئة', x.g); if (x.T) x.D.forEach((s) => uniq(s, x.g)); (x.e || []).concat(x.ex || []).forEach((v) => v[0].forEach((s) => uniq(s, x.g)));
     (x.q || []).forEach((v) => { v[0].forEach((s) => uniq(s, x.g)); const a = [].concat(v[1]); if (v[2].length < 3 || a.some((z) => v[2].includes(z)) || new Set(v[2]).size !== v[2].length) no('خيارات', x.g, v[0][0]); });
   });
-  ideas.forEach((x) => Object.entries(x.w || {}).forEach(([a, l]) => { const v = x.q.filter((z) => [].concat(z[1]).includes(a)); if (!v.length || new Set(l).size !== l.length || l.some((d) => !d || d === a || v.some((z) => z[2].includes(d) || [].concat(z[1]).includes(d)))) no('مشتت إضافي', x.g, a); }));
+  ideas.forEach((x) => Object.entries(x.w || {}).forEach(([a, l]) => { if (!x.q) { if (a !== x.T || l.length < 3 || new Set(l).size !== l.length || l.includes(a)) no('مشتت مصطلح', x.g, a); return; } const v = x.q.filter((z) => [].concat(z[1]).includes(a)); if (!v.length || new Set(l).size !== l.length || l.some((d) => !d || d === a || v.some((z) => z[2].includes(d) || [].concat(z[1]).includes(d)))) no('مشتت إضافي', x.g, a); }));
   ideas.forEach((x) => { // أسئلة المتوسط: قارن، صنّف، رتّب، تجربة، صور
     (x.cp || []).forEach((v) => { v[0].forEach((s) => uniq(s, x.g)); if (v[1].length !== 2 || v[2].length < 2 || v[2].some((w) => w.length !== 3 || w.some((z) => !z) || w[1] === w[2])) no('قارن', x.g); });
     (x.xp || []).forEach((v) => { v[0].forEach((s) => uniq(s, x.g)); if (!v[1]) no('تجربة', x.g); });

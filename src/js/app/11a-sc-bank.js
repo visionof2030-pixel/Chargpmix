@@ -15,7 +15,9 @@ function scBankMake(src) {
     if (v.e) x.e[0][0].push(...v.e); if (v.ex) { if (typeof v.ex[0] === 'string') x.ex[0][0].push(...v.ex); else x.ex = (x.ex || []).concat(v.ex); }
   }));
   // مشتتات إضافية لكل إجابة: x.w = { الإجابة: [مشتتات] }
-  if (src.w) src.w.split('\n').forEach((r) => { const [g, v] = r.split('|'); const x = by[g]; if (!x) return; const A = [...new Set((x.q || []).flatMap((q) => [].concat(q[1])))]; x.w = {}; v.split(' / ').forEach((z, k) => { if (A[k] && z.trim() !== '-') x.w[A[k]] = z.trim().split('، '); }); });
+  if (src.w) src.w.split('\n').forEach((r) => { const [g, v] = r.split('|'); const x = by[g]; if (!x) return; const A = x.q ? [...new Set(x.q.flatMap((q) => [].concat(q[1])))] : [x.T]; x.w = {}; v.split(' / ').forEach((z, k) => { if (A[k] && z.trim() !== '-') x.w[A[k]] = z.trim().split('، '); }); });
+  // مشتتات سؤال «ما المصطلح…» المُراجَعة (من جنس المصطلح)؛ والفكرة التي لها أسئلة ولا مشتتات لمصطلحها يُكتفى بأسئلتها
+  if (src.w) IDEAS.forEach((x) => { if (!x.T || !x.D) return; const l = [...new Set([...(x.q || []).filter((v) => [].concat(v[1]).includes(x.T)).flatMap((v) => v[2]), ...((x.w || {})[x.T] || [])])]; if (l.length > 2) x.td = l; else if (x.q) x.nt = true; });
   if (src.def) IDEAS.forEach((x) => { if (x.T && !x.nd) x.def = true; }); // «عرّف»: كل مصطلح أول أوصافه تعريفه
   (src.p || []).forEach((f) => f((pic, g, st, a, d) => { if (by[g]) (by[g].px = by[g].px || {})[pic] = [st, a, d]; }));
   // لا تُستعمل إلا الأفكار المربوطة بهدف في جدول المواصفات
@@ -39,7 +41,7 @@ const SCB = (() => {
   // معرّفات صياغات الفكرة في هذا النوع، ومنها يُعرف هل بقي لها جديد لم يره المعلم
   const all0 = (gs) => gs.flatMap((v) => v[0]).map(divHash);
   const defId = (x, j) => divHash(x.g + '#d' + j);
-  const wids = (x, k, want) => (k === 'mcq' ? [...all0(x.q || []), ...(x.T && x.D ? x.D.map(divHash) : []), ...(x.num ? [0, 1].map((j) => divHash(x.g + '#n' + j)) : [])] : k === 'tf' ? (want === 'true' ? x.t : want === 'false' ? x.f.map((y) => y[0]) : [...x.t, ...x.f.map((y) => y[0])]).map(divHash) : k === 'match' || k === 'term' ? x.D.map(divHash) : k === 'calc' ? [0, 1].map((j) => divHash(x.g + '#n' + j)) : k === 'define' ? DEFQ.map((_, j) => defId(x, j)) : k === 'order' ? all0([x.or]) : k === 'classify' ? [divHash(x.g + '#c')] : all0({ explain: x.e, experiment: x.xp, example: x.ex, compare: x.cp }[k] || []));
+  const wids = (x, k, want) => (k === 'mcq' ? [...all0(x.q || []), ...(x.T && x.D && !x.nt ? x.D.map(divHash) : []), ...(x.num ? [0, 1].map((j) => divHash(x.g + '#n' + j)) : [])] : k === 'tf' ? (want === 'true' ? x.t : want === 'false' ? x.f.map((y) => y[0]) : [...x.t, ...x.f.map((y) => y[0])]).map(divHash) : k === 'match' || k === 'term' ? x.D.map(divHash) : k === 'calc' ? [0, 1].map((j) => divHash(x.g + '#n' + j)) : k === 'define' ? DEFQ.map((_, j) => defId(x, j)) : k === 'order' ? all0([x.or]) : k === 'classify' ? [divHash(x.g + '#c')] : all0({ explain: x.e, experiment: x.xp, example: x.ex, compare: x.cp }[k] || []));
   const op2 = (s) => s.replace(/[«»]/g, '').split(' ').slice(0, 2).join(' ');
   // درجة الخطوة بأرباع الدرجة، والباقي للخطوة الأخيرة (الناتج)
   const stepMk = (m, n, j) => { const u = Math.floor(m / n * 4) / 4; return Number.isInteger(m / n * 4) ? m / n : u ? (j < n - 1 ? u : m - u * (n - 1)) : j < n - 1 ? 0 : m; };
@@ -109,9 +111,9 @@ const SCB = (() => {
         const v = x.or; const n = Math.min(it.n || 4, v[1].length); o.head2 = say(word(v[0])); o.items = shuffle(v[1].map((_, j) => j)).slice(0, n).sort((a, b) => a - b).map((j) => v[1][j]);
         o.perm = shuffle(o.items.map((_, j) => j)); if (o.perm.every((z, j) => z === j)) o.perm = [...o.perm.slice(1), o.perm[0]];
       } else if (kd === 'mcq') {
-        const W = []; (x.q || []).forEach((v) => v[0].forEach((s) => W.push({ id: divHash(s), s, v }))); if (x.T && x.D) x.D.forEach((d) => W.push({ id: divHash(d), d })); const nv = x.num ? numOf(x) : null; if (nv) nv.q.forEach((s, j) => W.push({ id: divHash(x.g + '#n' + j), s, nv }));
+        const W = []; (x.q || []).forEach((v) => v[0].forEach((s) => W.push({ id: divHash(s), s, v }))); if (x.T && x.D && !x.nt) x.D.forEach((d) => W.push({ id: divHash(d), d })); const nv = x.num ? numOf(x) : null; if (nv) nv.q.forEach((s, j) => W.push({ id: divHash(x.g + '#n' + j), s, nv }));
         const w = least(W, (z) => [...uses(z.id), z.d ? 1 : 0, opens[op2(z.s || '')] || 0]); note(w.id); let a; let d;
-        if (w.d) { a = x.T; const oth = shuffle(bank.ideas.filter((y) => y.T && y.g !== x.g && !clash(y.g, x.g))); d = [...oth.filter((y) => y.ch === x.ch), ...oth.filter((y) => y.ch !== x.ch)].slice(0, Math.max(3, oth.filter((y) => y.ch === x.ch).length)).map((y) => y.T); const f = least(TERMQ, (z) => [opens[op2(z)] || 0]); opens[op2(f)] = (opens[op2(f)] || 0) + 1; o.stem = f.replace('{D}', w.d); }
+        if (w.d) { a = x.T; if (x.td) d = [...x.td]; else { const oth = shuffle(bank.ideas.filter((y) => y.T && y.g !== x.g && !clash(y.g, x.g))); d = [...oth.filter((y) => y.ch === x.ch), ...oth.filter((y) => y.ch !== x.ch)].slice(0, Math.max(3, oth.filter((y) => y.ch === x.ch).length)).map((y) => y.T); } const f = least(TERMQ, (z) => [opens[op2(z)] || 0]); opens[op2(f)] = (opens[op2(f)] || 0) + 1; o.stem = f.replace('{D}', w.d); }
         else { opens[op2(w.s)] = (opens[op2(w.s)] || 0) + 1; o.stem = nm(w.s); if (w.nv) { a = w.nv.a; d = w.nv.d; num = true; } else { a = R(arr(w.v[1])); d = [...w.v[2], ...((x.w || {})[a] || [])]; } }
         o.options = shuffle([a, ...shuffle([...new Set(d)].filter((z) => z !== a)).slice(0, (it.nopts || 4) - 1)]); o.ans = o.options.indexOf(a);
       } else if (kd === 'tf') {
