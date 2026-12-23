@@ -100,7 +100,7 @@ async function scBankFill(ex, slots, soft) {
   return left;
 }
 // ----- عزل الصيغ والأعداد والوحدات باتجاه يسار–يمين عند العرض، حتى لا تنقلب الشحنات والأقواس داخل السطر العربي -----
-const SC_LTR = /[A-Za-z0-9₀-₉ₐ-ₜᵢᵣᵧ⁰¹²³⁴-⁹⁺⁻+−°α-ωΔ√½|\[(→⇌][A-Za-z0-9₀-₉ₐ-ₜᵢᵣᵧ⁰¹²³⁴-⁹⁺⁻+−°α-ωΔ√½÷%|\[\]()→⇌=/×.,·\- ]*/g;
+const SC_LTR = /[A-Za-z0-9₀-₉ₐ-ₜᵢᵣᵧ⁰¹²³⁴-⁹⁺⁻+−°α-ωΔ√½|\[(→⇌](?:[A-Za-z0-9₀-₉ₐ-ₜᵢᵣᵧ⁰¹²³⁴-⁹⁺⁻+−°α-ωΔ√½÷%|\[\]()→⇌=/×,·\- ]|\.(?! )|[–≡](?=[A-Z]))*/g; // «–» و«≡» رابطتان إذا تلاهما رمز عنصر: H–F
 // يقسم النص إلى مقاطع: [نص، هل هو يسار–يمين]
 function scLtrSplit(s) {
   const out = []; let at = 0; s = String(s ?? ''); const cn = (t, c) => t.split(c).length - 1;
@@ -112,7 +112,8 @@ function scLtrSplit(s) {
   });
   if (at < s.length) out.push([s.slice(at), false]); return out;
 }
-const scIso = (s) => (typeof s === 'string' ? scLtrSplit(s).map(([t, l]) => (l ? '\u2066' + t + '\u2069' : t)).join('') : s);
+const scNb = (t) => (t.length <= 16 ? t.replace(/ /g, '\u00a0') : t); // العدد لا ينفصل عن وحدته في آخر السطر
+const scIso = (s) => (typeof s === 'string' ? scLtrSplit(s).map(([t, l]) => (l ? '\u2066' + scNb(t) + '\u2069' : t)).join('') : s);
 const scIsoOpt = (s) => scIso(s).replace(/\u2066[^\u2069]*[→⇌][^\u2069]*\u2069/g, (m) => m.replace(/ /g, '\u202f')); // معادلة الخيار لا تنكسر على سطرين
 const scIsoOn = (f) => isScF(f) && /^[bcxe]\d$/.test(f.meta.sgrade || '');
 function scIsoExam(f) {

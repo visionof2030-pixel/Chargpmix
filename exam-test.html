@@ -10344,7 +10344,7 @@ function scReference() {
 function scDocx(D, ka) {
   const sb = { style: D.BorderStyle.SINGLE, size: 8, color: '000000' }; const nb = { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' };
   const ALL = { top: sb, bottom: sb, left: sb, right: sb }; const NONE = { top: nb, bottom: nb, left: nb, right: nb };
-  const LT = scIsoOn(EXAM); const T = (t, o = {}) => (LT && !o.ltr && /[A-Za-z0-9]/.test(t) ? scLtrSplit(t).map(([x, l]) => T(l ? '\u202a' + x + '\u202c' : x, { ...o, ltr: l ? 1 : 2 })) : T1(t, o));
+  const LT = scIsoOn(EXAM); const T = (t, o = {}) => (LT && !o.ltr && /[A-Za-z0-9]/.test(t) ? scLtrSplit(t).map(([x, l]) => T(l ? '\u202a' + scNb(x) + '\u202c' : x, { ...o, ltr: l ? 1 : 2 })) : T1(t, o));
   const T1 = (t, o) => new D.TextRun({ text: String(t ?? ''), font: 'Sakkal Majalla', size: o.size || 28, sizeComplexScript: o.size || 28, bold: o.b, boldComplexScript: o.b, color: o.red ? 'C00000' : undefined, border: o.red && (o.size || 28) < 28 ? { style: D.BorderStyle.SINGLE, size: 6, color: 'C00000', space: 1 } : undefined, rightToLeft: o.ltr !== 1 });
   const P = (runs, o = {}) => new D.Paragraph({ bidirectional: true, alignment: o.align || D.AlignmentType.RIGHT, keepNext: !!o.keep, keepLines: true, spacing: { before: o.before || 0, after: o.after ?? 40 }, children: (Array.isArray(runs) ? runs : [T(runs, o)]).flat() });
   const C = (ch, o = {}) => new D.TableCell({ children: Array.isArray(ch) ? ch : [ch], columnSpan: o.span, verticalAlign: D.VerticalAlign.CENTER, borders: o.borders || (/^FDE/.test(o.fill || '') ? { ...ALL, bottom: { style: D.BorderStyle.SINGLE, size: 18, color: 'C00000' } } : ALL), shading: o.fill ? { type: D.ShadingType.CLEAR, fill: o.fill, color: 'auto' } : undefined, margins: { top: 30, bottom: 30, left: 80, right: 80 } });
@@ -10555,7 +10555,7 @@ async function scBankFill(ex, slots, soft) {
   return left;
 }
 // ----- عزل الصيغ والأعداد والوحدات باتجاه يسار–يمين عند العرض، حتى لا تنقلب الشحنات والأقواس داخل السطر العربي -----
-const SC_LTR = /[A-Za-z0-9₀-₉ₐ-ₜᵢᵣᵧ⁰¹²³⁴-⁹⁺⁻+−°α-ωΔ√½|\[(→⇌][A-Za-z0-9₀-₉ₐ-ₜᵢᵣᵧ⁰¹²³⁴-⁹⁺⁻+−°α-ωΔ√½÷%|\[\]()→⇌=/×.,·\- ]*/g;
+const SC_LTR = /[A-Za-z0-9₀-₉ₐ-ₜᵢᵣᵧ⁰¹²³⁴-⁹⁺⁻+−°α-ωΔ√½|\[(→⇌](?:[A-Za-z0-9₀-₉ₐ-ₜᵢᵣᵧ⁰¹²³⁴-⁹⁺⁻+−°α-ωΔ√½÷%|\[\]()→⇌=/×,·\- ]|\.(?! )|[–≡](?=[A-Z]))*/g; // «–» و«≡» رابطتان إذا تلاهما رمز عنصر: H–F
 // يقسم النص إلى مقاطع: [نص، هل هو يسار–يمين]
 function scLtrSplit(s) {
   const out = []; let at = 0; s = String(s ?? ''); const cn = (t, c) => t.split(c).length - 1;
@@ -10567,7 +10567,8 @@ function scLtrSplit(s) {
   });
   if (at < s.length) out.push([s.slice(at), false]); return out;
 }
-const scIso = (s) => (typeof s === 'string' ? scLtrSplit(s).map(([t, l]) => (l ? '\u2066' + t + '\u2069' : t)).join('') : s);
+const scNb = (t) => (t.length <= 16 ? t.replace(/ /g, '\u00a0') : t); // العدد لا ينفصل عن وحدته في آخر السطر
+const scIso = (s) => (typeof s === 'string' ? scLtrSplit(s).map(([t, l]) => (l ? '\u2066' + scNb(t) + '\u2069' : t)).join('') : s);
 const scIsoOpt = (s) => scIso(s).replace(/\u2066[^\u2069]*[→⇌][^\u2069]*\u2069/g, (m) => m.replace(/ /g, '\u202f')); // معادلة الخيار لا تنكسر على سطرين
 const scIsoOn = (f) => isScF(f) && /^[bcxe]\d$/.test(f.meta.sgrade || '');
 function scIsoExam(f) {

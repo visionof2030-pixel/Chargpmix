@@ -6,8 +6,8 @@ const { B, S, scLtrSplit } = new Function('shuffle', 'divHash', inc(fs.readFileS
 let bad = 0; const no = (...x) => { bad++; if (bad < 30) console.log('✗', ...x); };
 for (const key in B) {
   const { ideas, num } = B[key]; const sp = S[key]; let n = 0; const seen = new Set();
-  const uniq = (s, g) => { if (seen.has(s)) no('صياغة مكررة', g, s); seen.add(s); if (/undefined|NaN/.test(s) || scLtrSplit(s).map((x) => x[0]).join('') !== s) no('نص', g, s); };
-  for (const k in num) for (let i = 0; i < 3000; i++) { const v = num[k](); n++; const all = [v.a, ...v.d]; if (new Set(all).size !== all.length || all.concat(v.q, v.st || []).some((x) => /NaN|undefined|Infinity/.test(x))) no('قالب', k, v.a, v.d.join(' / ')); }
+  const uniq = (s, g) => { if (seen.has(s)) no('صياغة مكررة', g, s); seen.add(s); if (/undefined|NaN(?![O₃])/.test(s) || scLtrSplit(s).map((x) => x[0]).join('') !== s) no('نص', g, s); };
+  for (const k in num) for (let i = 0; i < 3000; i++) { const v = num[k](); n++; const all = [v.a, ...v.d]; if (new Set(all).size !== all.length || all.concat(v.q, v.st || []).some((x) => /NaN(?![O₃])|undefined|Infinity/.test(x))) no('قالب', k, v.a, v.d.join(' / ')); }
   ideas.forEach((x) => {
     const c = sp.chapters.find((z) => z.n === x.ch); const L = c && c.lessons[x.li]; if (!L) return no('درس', x.g);
     x.ob.forEach(([o, i]) => { if (!L[o] || !L[o][i]) no('هدف', x.g, o + i); }); if (x.num && !num[x.num]) no('قالب مفقود', x.g);
