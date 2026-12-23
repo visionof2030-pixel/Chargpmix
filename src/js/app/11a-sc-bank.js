@@ -30,6 +30,7 @@ const SCB = (() => {
   const kindOf = (it) => (it.kind === 'essay' ? (['calc', 'explain'].includes(it.form) ? it.form : '') : ['mcq', 'tf', 'match', 'term'].includes(it.kind) ? it.kind : '');
   const can = (x, k) => (k === 'mcq' ? !!(x.q || x.num || (x.T && x.D)) : k === 'tf' ? !!x.t : k === 'match' || k === 'term' ? !!(x.T && x.D) : k === 'explain' ? !!x.e : k === 'calc' ? x.calc : false);
   const LV = { k: 'م', a: 'ت', r: 'س' }; const lvs = (x) => x.ob.map((o) => LV[o[0]]);
+  const klv = (x, k) => (k === 'calc' || (k === 'mcq' && x.num && !x.q && !(x.T && x.D)) ? (lvs(x).includes('ت') ? ['ت'] : lvs(x)) : lvs(x)); // المستوى الذي تقيسه الفكرة فعلًا في هذا النوع: المسألة تطبيق
   const op2 = (s) => s.replace(/[«»]/g, '').split(' ').slice(0, 2).join(' ');
   // درجة الخطوة بأرباع الدرجة، والباقي للخطوة الأخيرة (الناتج)
   const stepMk = (m, n, j) => { const u = Math.floor(m / n * 4) / 4; return Number.isInteger(m / n * 4) ? m / n : u ? (j < n - 1 ? u : m - u * (n - 1)) : j < n - 1 ? 0 : m; };
@@ -49,14 +50,24 @@ const SCB = (() => {
     const tfs = slots.filter(([pt, i]) => pt.items[i].kind === 'tf' && !pt.items[i].want); const mix = new Set(tfs.map((s) => s[0])); const half = shuffle(tfs.map((_, i) => i < tfs.length / 2)); tfs.forEach(([pt, i], j) => { pt.items[i].want = half[j] ? 'true' : 'false'; });
     const pr = { calc: 0, explain: 1, match: 2, term: 2, tf: 3, mcq: 4 }; const left = []; const done = [];
     const todo = slots.filter(([pt, i]) => { const k = kindOf(pt.items[i]); if (!k) left.push([pt, i]); return k; }).sort((a, b) => pr[kindOf(a[0].items[a[1]])] - pr[kindOf(b[0].items[b[1]])]);
+    // المقالي أضيق من غيره: إن لم يكن في فصله ما يقيس مستوى الخانة تبادل المستوى مع فقرات أخرى من الفصل بالدرجة نفسها، فيبقى توزيع الجدول كما هو
+    const lvm = new Map(todo.map(([pt, i]) => [pt.items[i], pt.items[i].lv]));
     todo.forEach(([pt, i]) => {
-      const it = pt.items[i]; const kd = kindOf(it); const pend = new Set(slots.filter((s) => s[0] === pt && !done.includes(s)).map((s) => s[1]));
+      const it = pt.items[i]; const kd = kindOf(it); if (kd !== 'calc' && kd !== 'explain') return;
+      const L = new Set(avail.filter((x) => x.ch === it.ch && can(x, kd)).flatMap((x) => klv(x, kd))); if (!L.size || L.has(lvm.get(it))) return;
+      for (const to of L) {
+        const got = []; let sum = 0; shuffle(todo.map(([q, j]) => q.items[j])).forEach((y) => { if (y.kind !== 'essay' && y.ch === it.ch && lvm.get(y) === to && sum + y.mk <= it.mk) { got.push(y); sum += y.mk; } });
+        if (sum === it.mk) { got.forEach((y) => lvm.set(y, lvm.get(it))); lvm.set(it, to); return; }
+      }
+    });
+    todo.forEach(([pt, i]) => {
+      const it = pt.items[i]; const kd = kindOf(it); const want = lvm.get(it); const pend = new Set(slots.filter((s) => s[0] === pt && !done.includes(s)).map((s) => s[1]));
       const inPart = pt.items.filter((x, j) => x.bk && j !== i && !pend.has(j)).map((x) => x.bk);
       const base = avail.filter((x) => can(x, kd) && !inPart.includes(x.g) && (kd !== 'match' && kd !== 'term' || !inPart.some((g) => clash(g, x.g))));
       let c = []; for (const lim of [0, 1]) { const f = base.filter((x) => (cnt[x.g] || 0) <= lim); c = f.filter((x) => x.ch === it.ch); if (!c.length) c = f; if (c.length) break; }
       if (!c.length) { left.push([pt, i]); return; }
       const ways = (x) => ['mcq', 'tf', 'match', 'explain', 'calc'].filter((k) => can(x, k)).length;
-      const x = least(c, (y) => [cnt[y.g] || 0, bank.hint.some((h) => h.includes(y.g) && h.some((z) => z !== y.g && cnt[z])) ? 1 : 0, C.soft && C.soft.has(y.g) ? 1 : 0, lvs(y).includes(it.lv) ? 0 : 1, ...uses('i' + divHash(y.g)).slice(1, 3), ways(y)]);
+      const x = least(c, (y) => [cnt[y.g] || 0, bank.hint.some((h) => h.includes(y.g) && h.some((z) => z !== y.g && cnt[z])) ? 1 : 0, C.soft && C.soft.has(y.g) ? 1 : 0, klv(y, kd).includes(want) ? 0 : 1, ...uses('i' + divHash(y.g)).slice(1, 3), ways(y)]);
       const o = { kind: it.kind, form: it.form || '', n: it.n || 0, mk: it.mk, nopts: it.nopts || 0, want: it.want || '', bk: x.g, warn: false, why: '', gok: false }; let num = false;
       if (kd === 'mcq') {
         const W = []; (x.q || []).forEach((v) => v[0].forEach((s) => W.push({ id: divHash(s), s, v }))); if (x.T && x.D) x.D.forEach((d) => W.push({ id: divHash(d), d })); const nv = x.num ? numOf(x) : null; if (nv) nv.q.forEach((s, j) => W.push({ id: divHash(x.g + '#n' + j), s, nv }));
@@ -74,7 +85,7 @@ const SCB = (() => {
       }
       o.gok = num;
       // الهدف من جدول المواصفات: بمستوى الخانة إن كانت الفكرة تقيسه، وإلا فمستوى الفكرة نفسه (فيبقى الجدول المحقق صادقًا)
-      const ci = C.chs.findIndex((z) => z.n === x.ch); const ch = C.chs[ci]; const L = ch.lessons[x.li]; const ob = (num && x.ob.find((z) => z[0] === 'a')) || x.ob.find((z) => LV[z[0]] === it.lv) || x.ob[0];
+      const ci = C.chs.findIndex((z) => z.n === x.ch); const ch = C.chs[ci]; const L = ch.lessons[x.li]; const ob = (num && x.ob.find((z) => z[0] === 'a')) || x.ob.find((z) => LV[z[0]] === want) || x.ob[0];
       Object.assign(o, { ci, ch: x.ch, chTitle: ch.title, li: x.li, lesson: L.name, page: L.p || 0, ref: L.nt || '', lv: LV[ob[0]], obj: (L[ob[0]] || [])[ob[1]] || L.name });
       cnt[x.g] = (cnt[x.g] || 0) + 1; note('i' + divHash(x.g)); pt.items[i] = o; done.push(slots.find((s) => s[0] === pt && s[1] === i));
     });
