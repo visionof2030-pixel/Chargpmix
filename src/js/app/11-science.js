@@ -201,14 +201,32 @@ function scDiagPick(it, p, chs, avoid) {
   return Object.assign(it, { li, lesson: L.name, page: L.p || 0, ref: L.nt || '', obj, pic, sel, names: sel.map((i) => mk[i].name), mk: n, gok: true, warn: false, why: '' });
 }
 // صور الاختيار من متعدد: فقرات (معرفة/تطبيق) لدروسها صور، بحد ٣ (٢ في قالب الدليل)، كل صورة مرة واحدة
+const SC_PICW = new Set(['صور', 'مجاور', 'ثلاث', 'نموذج', 'مستوي', 'تظهر', 'توضح']);
+const scPicRel = (name, text) => { // كم كلمة من وصف الصورة لها صلة بالنص
+  const cut = (t) => scTok(t).map((w) => w.replace(/ي$/, '')).filter((w) => w.length > 2 && !SC_PICW.has(w)); const Q = cut(text);
+  const rel = (x, y) => x === y || (Math.min(x.length, y.length) >= 4 && (x.includes(y) || y.includes(x))) || (x.slice(0, 3) === y.slice(0, 3) && Math.min(x.length, y.length) <= 5);
+  return cut(name).filter((w) => Q.some((q) => rel(w, q))).length;
+};
+// سؤال لا صلة له بالصورة (ذُكرت الصورة في أوله فقط): تُحذف الصورة وعبارتها ويبقى السؤال سليمًا
+function scPicFit(it) {
+  if (it.kind !== 'mcq' || !it.picName || it.warn) return it;
+  const m = it.stem.match(/^\s*(?:في الصور[ةه] المجاورة(?:\s+ل[^،؛]*)?|الصور[ةه] المجاورة (?:توضح|تظهر|تُظهر|تبين|تبيّن)[^،؛]*)\s*[،؛]\s*/); if (!m) return it;
+  const q = it.stem.slice(m[0].length); if (q.length < 12) return it;
+  if (/(?:^|\s)(?:[وفبكل]*(?:هذ[اهي]\S*|تلك|ذلك|الصور\S*|الظاهر\S*|الموضح\S*|المبين\S*|المشار|الأداة|الجهاز|الشكل)|لل(?:أداة|جهاز|شكل)|(?:من|في|ب|ل|علي|إلي|داخل|بين|عن)(?:ها|ه|هم|هما))(?=\s|$|[،؟])/.test(q)) return it;
+  if (!/^\s*في الصور[ةه] المجاورة\s*[،؛]/.test(m[0]) && /[\u0621-\u064A]{2,}(?:ها|هم|هما)(?=\s|$|[،؟.])/.test(q)) return it; // ضمير يعود على وصف الصورة المحذوف
+  if (scPicRel(it.picName, q + ' ' + it.options.join(' '))) return it;
+  const o = { ...it, stem: q }; delete o.pic; delete o.picName; delete o.pv; return o;
+}
 function scPlacePics(Q, p, chs) {
   Q.forEach((q) => q.parts.forEach((pt) => pt.items.forEach((it) => { if (it.kind === 'diag') scDiagPick(it, p, chs); })));
   if (p.spic === false || typeof SC_PIC === 'undefined') return;
   const used = new Set(); const max = SC_X[scTmplOf(p)] ? 5 : scTmplOf(p) === 'guide' ? 2 : 3; let k = 0;
   const mcq = shuffle(Q.flatMap((q) => q.parts.filter((pt) => pt.kind === 'mcq').flatMap((pt) => pt.items)).filter((it) => it.lv !== 'س'));
-  for (const it of mcq) {
+  // الهدف المتصل بالصورة أولًا، فيأتي السؤال عنها فعلًا
+  const cand = mcq.map((it) => { const L = shuffle(scLessonPics(p, it.ch, it.li).t.filter((x) => SC_PIC.img[x])).map((x) => [scPicRel(SC_PIC.names[x] || '', it.obj), x]).sort((a, b) => b[0] - a[0]); return [it, L]; }).filter((x) => x[1].length).sort((a, b) => b[1][0][0] - a[1][0][0]);
+  for (const [it, L] of cand) {
     if (k >= max) break;
-    const t = shuffle(scLessonPics(p, it.ch, it.li).t.filter((x) => !used.has(x) && SC_PIC.img[x]))[0]; if (!t) continue;
+    const t = (L.find((x) => !used.has(x[1])) || [])[1]; if (!t) continue;
     used.add(t); it.pic = t; it.picName = SC_PIC.names[t]; k++;
   }
 }
@@ -283,7 +301,10 @@ function scDig(it, spec) {
   return it;
 }
 function scNorm(raw, spec) {
-  const it = scDig(scNormBase(raw, spec), spec); if (it.warn || !['mcq', 'tf', 'match', 'term', 'essay'].includes(it.kind)) return it;
+  const it = scPicFit(scDig(scNormBase(raw, spec), spec));
+  // ذُكرت صورة أو رسم ولا شيء مطبوع مع الفقرة
+  if (!it.warn && !it.pic && !['diag', 'order', 'classify'].includes(it.kind) && /(?:الصور[ةه]|الشكل|الرسم(?: البياني)?) (?:المجاور|أعلاه|أدناه|التالي|الآتي|المرفق|الموضح)|^\s*في (?:الصور[ةه]|الشكل|الرسم)\s*[،؛]/.test(`${it.stem || ''} ${it.s || ''} ${it.q || ''}`)) return { ...it, warn: true, why: 'السؤال يذكر صورة غير موجودة' };
+  if (it.warn || !['mcq', 'tf', 'match', 'term', 'essay'].includes(it.kind)) return it;
   const why = scOff([it.stem, it.s, it.q, it.a, it.b, it.kind === 'tf' ? it.fix : it.answer, it.kind === 'mcq' ? it.options[it.ans] : ''].filter(Boolean).join(' '), spec);
   return why ? { ...it, warn: true, why } : it;
 }
