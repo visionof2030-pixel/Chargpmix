@@ -124,3 +124,4 @@ function scIsoExam(f) {
 /*@@include data/bank_c3.js@@*/
 /*@@include data/bank_x3.js@@*/
 /*@@include data/bank_c2.js@@*/
+/*@@include data/bank_x2.js@@*/
