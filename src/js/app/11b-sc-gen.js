@@ -38,6 +38,7 @@ const SCG = (() => {
     const a = i.kind === 'mcq' ? i.options[i.ans] : i.kind === 'match' ? i.a : i.kind === 'term' ? i.answer : '';
     if (a && !isNum(i)) { const w = nz(a).split(' ').map((z) => z.replace(/^ال/, '')).filter((z) => z.length > 3); const oth = i.kind === 'mcq' ? nz(i.options.filter((_, k) => k !== i.ans).join(' ')) : ''; if (w.length < 4 && w.some((z) => !oth.includes(z) && nz(n).includes(z))) return 'كشف الإجابة'; }
     if (i.kind === 'mcq' && i.options[i.ans] === x.T && /(^|[\s،؛:])(لماذا|لمَ|علل|كيف) /.test(n)) return 'صيغة'; // إجابته مصطلح فلا يُسأل عنه بـ«لماذا» أو «كيف»
+    if (i.kind === 'mcq' && /(^|[\s،؛:])(لماذا|لمَ) /.test(n) && !/^(ل|بسبب|حتى|كي|نتيجة)/.test(a)) return 'صيغة'; // «لماذا» يُجاب عنها بسبب لا باسم
     if (i.kind === 'mcq' && !isNum(i)) { const oth = nz(i.options.filter((_, k) => k !== i.ans).join(' ')); const w = nz(a).split(' ').map((z) => z.replace(/^ال/, '')).filter((z) => z.length > 3 && !oth.includes(z)); if (w.length > 1 && w.filter((z) => nz(n).includes(z)).length / w.length > 0.5) return 'كشف الإجابة'; } // إجابة طويلة تتكرر كلماتها في السؤال
     return i.kind === 'tf' && typeof o.answer === 'boolean' && o.answer !== !!i.ans ? 'حكم' : '';
   }
