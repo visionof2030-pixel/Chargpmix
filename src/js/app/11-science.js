@@ -141,6 +141,8 @@ function scLayout(p, chs) {
   }
   return isScCnt(p) ? L.filter((q) => q.parts.some((pt) => pt.items.length)).map((q) => ({ ...q, parts: q.parts.filter((pt) => pt.items.length) })) : L; }
 const SC_CALC_RE = /حساب|احسب|رياضي|قانون|الكثافة|الضغط|السرعة|التسارع|القوة|الشغل|القدرة|الطاقة الحركية|الزخم|الجهد|التيار|المقاومة/;
+// مقررات الثانوي: لا تُطلب مسألة من فصل ليس في بنكه مسائل، فلا تُؤلَّف مسألة بلا مرجع
+const scBankCalc = (p, c) => { const b = /^[bcex]/.test(p.sgrade) && scBankOf(p); return !b || b.ideas.some((x) => x.calc && x.ch === c.n); };
 function scPlan(p, chs) {
   const L = scLayout(p, chs); const cells = mathCells(chs, perTot(p), SC_X[scTmplOf(p)] ? 0.5 : 1).map((x) => ({ ...x })); const dch = scDiagChs(p, chs);
   // كل فقرة تأخذ خلية (فصل × مستوى) فيها درجات كافية، بالمستوى المفضل لنوعها، والفصل الأكثر رصيدًا (فتتوزع على الفصول)
@@ -150,7 +152,7 @@ function scPlan(p, chs) {
   const mixKinds = ['tf', 'mcq', 'match', 'essay'];
   const mixOK = chs.length > 0 && chs.every((c) => c.mix) && mixKinds.every((k) => chs.reduce((a, c) => a + c.mix[k].reduce((x, y) => x + y, 0), 0) === slots.filter((sl) => sl.s.kind === k).length);
   if (mixOK) {
-    const calcOk = (ci) => chs[ci].lessons.some((Lx) => SC_CALC_RE.test([...Lx.a, ...Lx.r, ...Lx.k].join(' ')));
+    const calcOk = (ci) => scBankCalc(p, chs[ci]) && chs[ci].lessons.some((Lx) => SC_CALC_RE.test([...Lx.a, ...Lx.r, ...Lx.k].join(' ')));
     mixKinds.forEach((k) => {
       const tok = shuffle(chs.flatMap((c, ci) => c.mix[k].flatMap((n, j) => Array.from({ length: n }, () => ({ ci, lv: MLV[j] })))));
       const sk = slots.filter((sl) => sl.s.kind === k).sort((a, b) => (b.s.form === 'calc') - (a.s.form === 'calc'));
@@ -162,7 +164,7 @@ function scPlan(p, chs) {
     });
   }
   for (const sl of mixOK ? [] : order) {
-    const calcOk = (ci) => chs[ci].lessons.some((Lx) => SC_CALC_RE.test([...Lx.a, ...Lx.r, ...Lx.k].join(' ')));
+    const calcOk = (ci) => scBankCalc(p, chs[ci]) && chs[ci].lessons.some((Lx) => SC_CALC_RE.test([...Lx.a, ...Lx.r, ...Lx.k].join(' ')));
     // الرسم: في فصل له رسم، والأكثر رصيدًا (مجموع مستوياته)
     const chV = (ci) => cells.filter((x) => x.ci === ci).reduce((a, x) => a + x.v, 0);
     const pickCell = (lvs, strict) => cells.filter((x) => lvs.includes(x.lv) && (!strict || x.v >= sl.s.mk) && (sl.s.form !== 'calc' || calcOk(x.ci)) && (sl.s.kind !== 'diag' || dch.includes(x.ci))).sort((a, b) => (sl.s.kind === 'diag' ? chV(b.ci) - chV(a.ci) : 0) || b.v - a.v || lvs.indexOf(a.lv) - lvs.indexOf(b.lv))[0];
@@ -716,7 +718,7 @@ function scDocx(D, ka) {
     q.parts.forEach((pt, pi) => {
       const mk = pt.items.reduce((a, x) => a + x.mk, 0);
       if (!one) k.push(P([T(`${SC_LET[pi]}) ${pt.head}`, { b: true }), T(`  ( ${mDeg(mk)} )`, { size: 22 })], { keep: true, after: 60 }));
-      if (pt.kind === 'mcq') pt.items.forEach((it, i) => { const n = it.options.length; const cw = Math.floor(W / n); const pim = it.pic && SC_PIC.img[it.pic] && scImg(it); k.push(Tb(Array(n).fill(cw), [R([C(P([T(`${ARD(i + 1)}- ${it.stem}`, { b: true })], { after: 0, keep: true }), { span: pim ? n - 1 : n }), ...(pim ? [C(new D.Paragraph({ alignment: CEN, keepNext: true, children: [docxImgRun(D, pim, /^M3/.test(it.pic) ? 150 : 110, /^M3/.test(it.pic) ? 150 : 110)] }))] : [])]), R(it.options.map((o, j) => C(P([T(`${MLET[j]}) `, { b: true }), T(o, { red: ka && it.ans === j, b: ka && it.ans === j })], { after: 0 }), { fill: ka && it.ans === j ? 'FDE8E8' : undefined })))])); });
+      if (pt.kind === 'mcq') pt.items.forEach((it, i) => { const n = it.options.length; const cw = Math.floor(W / n); const pim = it.pic && SC_PIC.img[it.pic] && scImg(it); k.push(Tb(Array(n).fill(cw), [R([C(P([T(`${ARD(i + 1)}- ${it.stem}`, { b: true })], { after: 0, keep: true }), { span: pim ? n - 1 : n }), ...(pim ? [C(new D.Paragraph({ alignment: CEN, keepNext: true, children: [docxImgRun(D, pim, /^(M3|S[BCXE]\d_)/.test(it.pic) ? 150 : 110, /^(M3|S[BCXE]\d_)/.test(it.pic) ? 150 : 110)] }))] : [])]), R(it.options.map((o, j) => C(P([T(`${MLET[j]}) `, { b: true }), T(o, { red: ka && it.ans === j, b: ka && it.ans === j })], { after: 0 }), { fill: ka && it.ans === j ? 'FDE8E8' : undefined })))])); });
       else if (pt.kind === 'tf' && scAcOf(m)) k.push(Tb([800, 8400, 1500], [R(['الرقم', 'العبارة', 'ص / خ'].map((x) => B(x, { fill: 'E7E6E6', size: 22 }))), ...pt.items.map((t, i) => R([B(ARD(i + 1)), C(P([T(t.s), ...(ka && !t.ans && t.fix ? [T(`  ( الصواب: ${t.fix} )`, { red: true })] : [])], { after: 0 })), cell(ka ? (t.ans ? 'ص' : 'خ') : '', { red: true, b: true })], { h: 420 }))]));
       else if (pt.kind === 'tf') k.push(Tb([700, 8600, 1400], pt.items.map((t, i) => R([B(`${ARD(i + 1)}-`), C(P([T(t.s), ...(ka && !t.ans && t.fix ? [T(`  ( الصواب: ${t.fix} )`, { red: true, size: 24 })] : [])], { after: 0 })), C(P([T(ka ? (t.ans ? '✓' : '✗') : '(        )', { red: ka, b: true })], { align: CEN, after: 0 }))], { h: 400 }))));
       else if (pt.kind === 'match' && scAcOf(m)) { const pm = pt.perm && pt.perm.length === pt.items.length ? pt.perm : pt.items.map((_, i) => i); k.push(Tb([800, 4200, 900, 3200, 1600], [R(['الرقم', 'عمود ( أ )', 'الحرف', 'عمود ( ب )', 'الإجابة'].map((x) => B(x, { fill: 'E7E6E6', size: 22 }))), ...pt.items.map((x, i) => R([B(ARD(i + 1)), C(P([T(x.a)], { after: 0 })), B(SC_LET[i]), C(P([T((pt.items[pm[i]] || {}).b || '')], { after: 0 })), cell(ka ? SC_LET[pm.indexOf(i)] : '', { red: true, b: true })], { h: 420 }))])); }

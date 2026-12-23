@@ -8,6 +8,11 @@ SC_BANKS['b1-1'] = scBankMake({
     return module.exports; })({}),
   v: [((module) => { /*@@include data/bank_b1/v.js@@*/
     return module.exports; })({})],
+  p: [((module) => { /*@@include data/bank_b1/p.js@@*/
+    return module.exports; })({})],
+  x: [((module) => { /*@@include data/bank_b1/x.js@@*/
+    return module.exports; })({})],
+  def: true, nd: 'benef muslim arist linn vgen red galga brown zygo earthw segment cephth foot mucus penic plasm',
   num: ((module) => { /*@@include data/bank_b1/num.js@@*/
     return module.exports; })({}),
   // أفكار يتداخل وصفها: لا تجتمع في توصيل واحد ولا في خيارات سؤال مصطلح

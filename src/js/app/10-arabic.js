@@ -525,7 +525,7 @@ function arMcqTable(items, n0, ka) {
     const n = it.options.length; const long = it.options.some((o) => String(o).length > (n === 3 ? 26 : 20));
     const cells = it.options.map((_, j) => arOptCell(it, j, ka));
     const rows = long && n === 4 ? `<tr>${cells[0]}${cells[1]}</tr><tr>${cells[2]}${cells[3]}</tr>` : `<tr>${cells.join('')}</tr>`;
-    const pic = it.pic && typeof SC_PIC !== 'undefined' && SC_PIC.img[it.pic] ? `<img class="qpic${/^M3/.test(it.pic) ? ' qbk' : ''}" src="${scImg(it)}" alt="">` : '';
+    const pic = it.pic && typeof SC_PIC !== 'undefined' && SC_PIC.img[it.pic] ? `<img class="qpic${/^(M3|S[BCXE]\d_)/.test(it.pic) ? ' qbk' : ''}" src="${scImg(it)}" alt="">` : '';
     return `<table class="mq"><tr><td class="st" colspan="${long && n === 4 ? 2 : n}">${pic}${ARD(n0 + i + 1)}- ${escU(it.stem)}</td></tr>${rows}</table>`;
   }).join('');
 }

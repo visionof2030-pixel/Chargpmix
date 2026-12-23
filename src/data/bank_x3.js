@@ -8,6 +8,11 @@ SC_BANKS['x3-1'] = scBankMake({
     return module.exports; })({}),
   v: [((module) => { /*@@include data/bank_x3/v.js@@*/
     return module.exports; })({})],
+  p: [((module) => { /*@@include data/bank_x3/p.js@@*/
+    return module.exports; })({})],
+  x: [((module) => { /*@@include data/bank_x3/x.js@@*/
+    return module.exports; })({})],
+  def: true, nd: 'malus young millq light',
   num: ((module) => { /*@@include data/bank_x3/num.js@@*/
     return module.exports; })({}),
   // أفكار يتداخل وصفها: لا تجتمع في توصيل واحد ولا في خيارات سؤال مصطلح

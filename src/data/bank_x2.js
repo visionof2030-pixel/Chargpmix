@@ -8,6 +8,11 @@ SC_BANKS['x2-1'] = scBankMake({
     return module.exports; })({}),
   v: [((module) => { /*@@include data/bank_x2/v.js@@*/
     return module.exports; })({})],
+  p: [((module) => { /*@@include data/bank_x2/p.js@@*/
+    return module.exports; })({})],
+  x: [((module) => { /*@@include data/bank_x2/x.js@@*/
+    return module.exports; })({})],
+  def: true, nd: 'Gconst gsurf vorb recoil',
   num: ((module) => { /*@@include data/bank_x2/num.js@@*/
     return module.exports; })({}),
   // أفكار يتداخل وصفها: لا تجتمع في توصيل واحد ولا في خيارات سؤال مصطلح

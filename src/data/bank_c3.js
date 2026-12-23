@@ -6,6 +6,11 @@ SC_BANKS['c3-1'] = scBankMake({
     return module.exports; })({}),
   c: ((module) => { /*@@include data/bank_c3/c.js@@*/
     return module.exports; })({}),
+  p: [((module) => { /*@@include data/bank_c3/p.js@@*/
+    return module.exports; })({})],
+  x: [((module) => { /*@@include data/bank_c3/x.js@@*/
+    return module.exports; })({})],
+  def: true, nd: 'rust lead lith drycell alum nacl water',
   num: ((module) => { /*@@include data/bank_c3/num.js@@*/
     return module.exports; })({}),
   v: [((module) => { /*@@include data/bank_c3/v1.js@@*/

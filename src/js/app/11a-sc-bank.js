@@ -18,6 +18,8 @@ function scBankMake(src) {
   if (src.w) src.w.split('\n').forEach((r) => { const [g, v] = r.split('|'); const x = by[g]; if (!x) return; const A = x.q ? [...new Set(x.q.flatMap((q) => [].concat(q[1])))] : [x.T]; x.w = {}; v.split(' / ').forEach((z, k) => { if (A[k] && z.trim() !== '-') x.w[A[k]] = z.trim().split('، '); }); });
   // مشتتات سؤال «ما المصطلح…» المُراجَعة (من جنس المصطلح)؛ والفكرة التي لها أسئلة ولا مشتتات لمصطلحها يُكتفى بأسئلتها
   if (src.w) IDEAS.forEach((x) => { if (!x.T || !x.D) return; const l = [...new Set([...(x.q || []).filter((v) => [].concat(v[1]).includes(x.T)).flatMap((v) => v[2]), ...((x.w || {})[x.T] || [])])]; if (l.length > 2) x.td = l; else if (x.q) x.nt = true; });
+  (src.x || []).forEach((f) => f((g, v) => { const x = by[g]; if (!x) return; if (v.cp) x.cp = (x.cp || []).concat(v.cp); if (v.ne) x.e = (x.e || []).concat(v.ne); })); // جداول «قارن» وأسئلة «علّل» تضاف إلى أفكار قائمة
+  if (src.nd) src.nd.split(' ').forEach((g) => { if (by[g]) by[g].nd = true; }); // مصطلحات لا يصلح أول أوصافها تعريفًا
   if (src.def) IDEAS.forEach((x) => { if (x.T && !x.nd) x.def = true; }); // «عرّف»: كل مصطلح أول أوصافه تعريفه
   (src.p || []).forEach((f) => f((pic, g, st, a, d) => { if (by[g]) (by[g].px = by[g].px || {})[pic] = [st, a, d]; }));
   // لا تُستعمل إلا الأفكار المربوطة بهدف في جدول المواصفات
