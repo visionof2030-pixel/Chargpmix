@@ -519,7 +519,7 @@ function patApply(ex, force) {
   ex._pat = sig;
   const list = []; patCollect(ex, list);
   list.forEach(({ o, key }, k) => {
-    const ar = o[key]; if (o.warn || patOrdered(ar)) return;
+    const ar = o[key]; if (o.warn || (!o.bk && patOrdered(ar))) return; // ترتيب أعداد خيارات البنك مصادفة، فلا يمنع النمط
     const t = seq[k % seq.length] % ar.length; const a = o.ans; if (a === t) return;
     [ar[a], ar[t]] = [ar[t], ar[a]]; if (Array.isArray(o.og) && o.og.length === ar.length) [o.og[a], o.og[t]] = [o.og[t], o.og[a]];
     o.ans = t;

@@ -121,3 +121,4 @@ function scIsoExam(f) {
   return { ...f, sc: { ...f.sc, Q: f.sc.Q.map((q) => ({ ...q, parts: q.parts.map((pt) => ({ ...pt, bank: pt.bank && pt.bank.map(scIso), items: pt.items.map(one) })) })) } };
 }
 /*@@include data/bank_c3.js@@*/
+/*@@include data/bank_x3.js@@*/
