@@ -14564,6 +14564,7 @@ function openSavedReports(noImagesOnly) {
 // إحصاءات، ثم غلاف لكل معيار تتبعه صفحات الشواهد (التقارير). المعاينة داخل التطبيق، والتصدير PDF/طباعة.
 const PF_CFG_KEY = 'enjaz_portfolio_cfg_v1';
 const PF_W = 794, PF_H = 1123;
+const PF_QR_WAIT_MS = 15000, PF_PAGE_WAIT_MS = 45000; // أقصى انتظار لرموز QR، ولتصوير صفحة واحدة
 const PF_LOW_MEM = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const PF_THEMES = {
     emerald: { name: 'زمردي وذهبي', p: '#065f46', a: '#c9a227' },
@@ -16241,6 +16242,44 @@ function pfNoUrl(v) {
     const keep = parts.filter(x => x && !/^url\(/.test(x) && x !== 'none');
     return keep.length ? keep.join(', ') : 'none';
 }
+// يوقف انتظار وعدٍ علِق (صورة أو شبكة) بعد مهلة، فلا يتجمّد التنزيل.
+function pfWithTimeout(promise, ms, msg) {
+    let t;
+    return Promise.race([promise, new Promise((_, rej) => { t = setTimeout(() => rej(new Error(msg || 'timeout')), ms); })]).finally(() => clearTimeout(t));
+}
+// html2canvas ينسخ المستند كله مع كل صفحة؛ نستثني كل ما عدا صفحة الملف الحالية وأنماطها،
+// وإلا نُسخت المعاينة بكل صورها مع كل صفحة ونفدت ذاكرة Safari على iPhone فتوقف التنزيل فجأة.
+function pfIgnoreForCapture(el) {
+    return el.parentNode === document.body && el.id !== 'pfPrintHost' && !/^(STYLE|LINK)$/.test(el.tagName);
+}
+// iPhone/iPad: الحفظ التلقائي بعد معالجة طويلة قد يمنعه النظام، فيُسلَّم الملف بضغطة جديدة عبر قائمة المشاركة.
+function pfOfferFile(blob, name) {
+    let file = null;
+    try { file = new File([blob], name, { type: 'application/pdf' }); } catch (_) { return false; }
+    if (!(navigator.canShare && navigator.canShare({ files: [file] }))) return false;
+    document.getElementById('pfReady')?.remove();
+    const el = document.createElement('div');
+    el.id = 'pfReady'; el.className = 'ds'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'pfReadyHead');
+    el.innerHTML = `<div class="ds-card"><button type="button" class="ds-x" aria-label="إغلاق"><i class="fas fa-xmark"></i></button>
+<div class="ds-burst"><span class="ds-ring"></span><span class="ds-check"><i class="fas fa-check"></i></span></div>
+<h2 id="pfReadyHead">الملف جاهز</h2><div class="ds-title">${pfEsc(name.replace(/\.pdf$/, ''))}</div>
+<ul class="ds-info"><li><i class="fas fa-folder-open"></i><span>اضغط الزر ثم اختر <b>«حفظ في الملفات»</b>، أو أرسله بواتساب.</span></li></ul>
+<div class="ds-actions" style="grid-template-columns:1fr"><button type="button" class="ds-pdf"><i class="fas fa-arrow-up-from-bracket"></i> حفظ / مشاركة</button></div></div>`;
+    el.querySelector('.ds-x').onclick = () => el.remove();
+    el.querySelector('.ds-pdf').onclick = async () => {
+        try { await navigator.share({ files: [file] }); el.remove(); }
+        catch (e) {
+            if (e && e.name === 'AbortError') return; // أغلق القائمة دون اختيار: تبقى النافذة ليعيد المحاولة
+            const u = URL.createObjectURL(blob), a = document.createElement('a');
+            a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(u), 120000);
+        }
+    };
+    document.body.appendChild(el);
+    el.style.display = 'flex';
+    requestAnimationFrame(() => el.classList.add('in'));
+    return true;
+}
 async function pfDownloadPdf(pages, fileName, btnId) {
     if (window.__pfBusy) return;
     let ok = false;
@@ -16251,23 +16290,29 @@ async function pfDownloadPdf(pages, fileName, btnId) {
     const btn = document.getElementById(btnId || 'pfPdfBtn'), label = btn ? btn.innerHTML : '';
     let host = null;
     try {
-        if (!Array.isArray(pages)) await pfPrepareQrForExport(btn);
-        host = pfMakeHost(Array.isArray(pages) ? pages : null);
-        await pfWaitImages(host); pfFit(host);
-        const pgEls = Array.from(host.querySelectorAll('.pf-page'));
+        if (!Array.isArray(pages)) {
+            try { await pfWithTimeout(pfPrepareQrForExport(btn), PF_QR_WAIT_MS, 'qr-timeout'); }
+            catch (e) { console.warn('pfDownloadPdf: qr', e); showNotification('الاتصال بطيء؛ سيُصدَّر الملف برموز QR الجاهزة فقط.', 'warning'); }
+        }
+        // صفحة واحدة فقط في المستند كل مرة (لا الملف كله) حتى تبقى الذاكرة صغيرة مهما زادت التقارير.
+        const pageHtml = Array.isArray(pages) ? pages : pfBuild(false).html;
         const pdf = new J({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
         // Safari على iPhone/iPad يحدّ ذاكرة الرسم، فتفشل الدقة 3× مع الملفات الطويلة؛ نبدأ هناك بدقة 2×
         // (كافية للطباعة)، وإن فشلت صفحة تُعاد بدقة أقل بدل أن يفشل الملف كله.
         // safe: إن رفض Safari قراءة الصفحة (SecurityError) بسبب صور الزخرفة، تُعاد بإزالة تدريجية لها
         // (المستوى يبقى لباقي الصفحات).
         let scale = PF_LOW_MEM ? 2 : 3, safe = 0;
-        for (let i = 0; i < pgEls.length; i++) {
-            if (btn) btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${pfNum(i + 1)} / ${pfNum(pgEls.length)}`;
+        for (let i = 0; i < pageHtml.length; i++) {
+            if (btn) btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${pfNum(i + 1)} / ${pfNum(pageHtml.length)}`;
+            host = pfMakeHost([pageHtml[i]]);
+            try { await pfWithTimeout(pfWaitImages(host), 10000); } catch (_) { /* نكمل بما حُمّل */ }
+            pfFit(host);
+            const pgEl = host.querySelector('.pf-page');
             let img = '';
             for (;;) {
                 let canvas = null;
                 try {
-                    canvas = await html2canvas(pgEls[i], { scale, backgroundColor: '#faf7ef', useCORS: true, scrollX: 0, scrollY: 0, windowWidth: PF_W, windowHeight: PF_H, width: PF_W, height: PF_H, onclone: doc => { const h = doc.getElementById('pfPrintHost'); if (h) { h.style.opacity = '1'; h.style.left = '0'; h.style.top = '0'; h.style.zIndex = '0'; if (safe) pfSafeClone(h, safe); } } });
+                    canvas = await pfWithTimeout(html2canvas(pgEl, { scale, logging: false, ignoreElements: pfIgnoreForCapture, backgroundColor: '#faf7ef', useCORS: true, scrollX: 0, scrollY: 0, windowWidth: PF_W, windowHeight: PF_H, width: PF_W, height: PF_H, onclone: doc => { const h = doc.getElementById('pfPrintHost'); if (h) { h.style.opacity = '1'; h.style.left = '0'; h.style.top = '0'; h.style.zIndex = '0'; if (safe) pfSafeClone(h, safe); } } }), PF_PAGE_WAIT_MS, 'page-timeout');
                     img = canvas.toDataURL('image/jpeg', 0.93);
                     if (img.length < 2000) throw new Error('empty canvas'); // ذاكرة الرسم نفدت فخرجت اللوحة فارغة
                     break;
@@ -16282,12 +16327,14 @@ async function pfDownloadPdf(pages, fileName, btnId) {
                 await new Promise(r => setTimeout(r, 50));
             }
             if (i) pdf.addPage();
-            pdf.addImage(img, 'JPEG', 0, 0, 210, 297);
+            pdf.addImage(img, 'JPEG', 0, 0, 210, 297, 'p' + i, 'NONE');
             img = '';
+            host.remove(); host = null;
             await new Promise(r => setTimeout(r, 0));
         }
         const nm = (pfProfile().name || 'ملف الإنجاز').replace(/[\\/:*?"<>|]/g, '').trim() || 'ملف الإنجاز';
-        pdf.save(fileName || ('ملف شواهد الأداء الوظيفي - ' + nm + '.pdf'));
+        const outName = fileName || ('ملف شواهد الأداء الوظيفي - ' + nm + '.pdf');
+        if (!(PF_LOW_MEM && pfOfferFile(pdf.output('blob'), outName))) pdf.save(outName);
         if (safe) showNotification('تم تنزيل الملف بزخارف مبسّطة لأن المتصفح منع بعضها. (وضع ' + safe + ')', 'info');
     } catch (e) {
         console.error('pfDownloadPdf:', e);
