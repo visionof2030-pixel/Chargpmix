@@ -1,7 +1,5 @@
 // supabase/functions/generate-report/index.ts
-// Deployed copy: comments stripped and non-ASCII characters \u-escaped for
-// transport safety. Readable, commented source: generate-report-edge-fn.ts
-// in the Chargpmix repository.
+// Full source: Chargpmix repository, supabase/functions/generate-report/index.ts.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const CORS_HEADERS: Record<string, string> = {
     "Access-Control-Allow-Origin": "*",
@@ -31,11 +29,13 @@ function shuffledKeyOrder(): string[] {
     return Array.from({ length: n }, (_, i) => GEMINI_KEYS[(start + i) % n]);
 }
 const PER_ATTEMPT_TIMEOUT_MS = 30000;
-const OVERALL_DEADLINE_MS = 75000;
-// النموذج الأساسي 3.1 Flash-Lite (حصته المجانية ٥٠٠ طلب/يوم لكل مشروع)، و2.5 Flash-Lite احتياطاً.
+const OVERALL_DEADLINE_MS = 60000;
+// النموذج الأساسي 3.1 Flash-Lite (حصته المجانية ٥٠٠ طلب/يوم لكل مشروع)، ثم 3.5 Flash-Lite، ثم 2.5 Flash-Lite احتياطاً.
 // المرور: الأساسي على كل المفاتيح أولاً، ثم الاحتياطي على كل المفاتيح.
 const PRIMARY_MODEL = "gemini-3.1-flash-lite";
-const GEMINI_MODELS = [PRIMARY_MODEL, "gemini-2.5-flash-lite"];
+const SECOND_MODEL = "gemini-3.5-flash-lite"; // حصته منفصلة عن 3.1
+const SECOND_TIMEOUT_MS = 20000;
+const GEMINI_MODELS = [PRIMARY_MODEL, SECOND_MODEL, "gemini-2.5-flash-lite"];
 // مهلة أقصر للنموذج الأساسي: لو تأخر ينتقل للاحتياطي بدل انتظار نصف دقيقة.
 const PRIMARY_TIMEOUT_MS = 15000;
 // بعد ردّين 503 (ضغط عالٍ لدى Google على النموذج نفسه) يُتجاوز إلى الاحتياطي.
@@ -109,6 +109,47 @@ function scheduleCallLogFlush(): Promise<void> | void {
   return flushCallLog();
 }
 
+// ملاذ أخير مدفوع (سرّ DEEPSEEK_API_KEY): يُستدعى لكتابة التقرير فقط بعد فشل كل نماذج Gemini.
+const DEEPSEEK_KEY = (Deno.env.get("DEEPSEEK_API_KEY") || "").trim();
+const DEEPSEEK_MODEL = "deepseek-chat";
+const DEEPSEEK_TIMEOUT_MS = 45000;
+async function callDeepSeek(fn: string, prompt: string): Promise<string | null> {
+  if (!DEEPSEEK_KEY) return null;
+  const t0 = Date.now();
+  const base = { fn, key_slot: 0, model: DEEPSEEK_MODEL };
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), DEEPSEEK_TIMEOUT_MS);
+  try {
+    const r = await fetch("https://api.deepseek.com/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + DEEPSEEK_KEY },
+      body: JSON.stringify({ model: DEEPSEEK_MODEL, messages: [{ role: "user", content: prompt }], max_tokens: 8000, stream: false }),
+      signal: ctl.signal,
+    });
+    if (!r.ok) {
+      CALL_LOG.push({ ...base, status: "http_" + r.status, http_status: r.status, ms: Date.now() - t0 });
+      console.error("DeepSeek HTTP " + r.status);
+      return null;
+    }
+    const j = await r.json();
+    const u = j?.usage || {};
+    CALL_LOG.push({ ...base, status: "ok", http_status: 200, ms: Date.now() - t0, prompt_tokens: u.prompt_tokens ?? null, output_tokens: u.completion_tokens ?? null, total_tokens: u.total_tokens ?? null });
+    const c = j?.choices?.[0];
+    const text = c?.message?.content;
+    if (c?.finish_reason === "length" || typeof text !== "string" || !text.trim()) {
+      console.error("DeepSeek unusable answer: " + (c?.finish_reason || "empty"));
+      return null;
+    }
+    return text;
+  } catch (e) {
+    CALL_LOG.push({ ...base, status: e instanceof Error && e.name === "AbortError" ? "timeout" : "error", http_status: null, ms: Date.now() - t0 });
+    console.error("DeepSeek threw: " + (e instanceof Error ? e.name : "error"));
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function jsonResponse(body: unknown, status = 200) {
     return new Response(JSON.stringify(body), {
         status,
@@ -168,7 +209,7 @@ async function callGeminiWithFailover(prompt: string): Promise<GeminiCallResult>
             }
             attempts++;
             const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), Math.min(model === PRIMARY_MODEL ? PRIMARY_TIMEOUT_MS : PER_ATTEMPT_TIMEOUT_MS, remaining));
+            const timer = setTimeout(() => controller.abort(), Math.min(model === PRIMARY_MODEL ? PRIMARY_TIMEOUT_MS : model === SECOND_MODEL ? SECOND_TIMEOUT_MS : PER_ATTEMPT_TIMEOUT_MS, remaining));
             try {
                 const geminiResp = await geminiFetch("generate-report", apiKey, model, {
                     method: "POST",
@@ -184,7 +225,7 @@ async function callGeminiWithFailover(prompt: string): Promise<GeminiCallResult>
                     // 400/404: النموذج نفسه غير متاح — لا فائدة من بقية المفاتيح عليه.
                     if (geminiResp.status === 400 || geminiResp.status === 404)
                         skipModel = true;
-                    if (geminiResp.status === 503 && model === PRIMARY_MODEL && ++count503 >= PRIMARY_MAX_503)
+                    if (geminiResp.status === 503 && (model === PRIMARY_MODEL || model === SECOND_MODEL) && ++count503 >= PRIMARY_MAX_503)
                         skipModel = true;
                     continue;
                 }
@@ -205,7 +246,7 @@ async function callGeminiWithFailover(prompt: string): Promise<GeminiCallResult>
                 lastErrorMessage = e instanceof Error ? e.message : String(e);
                 console.error(`Gemini attempt ${i + 1}/${totalKeys} (${model}) threw (${lastErrorMessage}), trying next...`);
                 // بطء النموذج الأساسي عام لا يخص مفتاحاً بعينه: انتقل للاحتياطي مباشرة.
-                if (model === PRIMARY_MODEL && e instanceof Error && e.name === "AbortError")
+                if ((model === PRIMARY_MODEL || model === SECOND_MODEL) && e instanceof Error && e.name === "AbortError")
                     skipModel = true;
             }
             finally {
@@ -356,7 +397,15 @@ const handleRequest = async (req: Request): Promise<Response> => {
     if (GEMINI_KEYS.length === 0) {
         return jsonResponse({ detail: "لم يتم إعداد مفتاح الذكاء الاصطناعي" }, 500);
     }
-    const geminiResult = await callGeminiWithFailover(body.gender === "female" ? prompt + FEMALE_NOTE : prompt);
+    const finalPrompt = body.gender === "female" ? prompt + FEMALE_NOTE : prompt;
+    const geminiResult = await callGeminiWithFailover(finalPrompt);
+    if (!geminiResult.content) {
+        const dsText = await callDeepSeek("generate-report", finalPrompt);
+        if (dsText) {
+            geminiResult.content = stripMarkdown(dsText);
+            geminiResult.model = DEEPSEEK_MODEL;
+        }
+    }
     if (!geminiResult.content) {
         console.error(`All ${geminiResult.attempts} configured Gemini key(s) failed for this request. Last error: ${geminiResult.lastErrorMessage}`);
         return jsonResponse({

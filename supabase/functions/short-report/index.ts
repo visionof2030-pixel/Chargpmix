@@ -17,10 +17,12 @@ for (let n = 1; n <= 10; n++) {
   if (k) GEMINI_KEYS.push(k);
 }
 
-// النموذج الأساسي 3.1 Flash-Lite (حصته المجانية ٥٠٠ طلب/يوم لكل مشروع)، ثم 2.5 احتياطاً.
+// النموذج الأساسي 3.1 Flash-Lite (حصته المجانية ٥٠٠ طلب/يوم لكل مشروع)، ثم 3.5 Flash-Lite، ثم 2.5 احتياطاً.
 // المرور: الأساسي على كل المفاتيح أولاً، ثم الاحتياطي.
 const PRIMARY_MODEL = "gemini-3.1-flash-lite";
-const ALL_MODELS = [PRIMARY_MODEL, "gemini-2.5-flash-lite", "gemini-2.5-flash"];
+const SECOND_MODEL = "gemini-3.5-flash-lite"; // حصته منفصلة عن 3.1
+const SECOND_TIMEOUT_MS = 20000;
+const ALL_MODELS = [PRIMARY_MODEL, SECOND_MODEL, "gemini-2.5-flash-lite", "gemini-2.5-flash"];
 const FALLBACK_MODELS = ALL_MODELS.slice(1);
 // مهلة أقصر للنموذج الأساسي، وتجاوزه بعد ردّين 503 (ضغط عالٍ لدى Google).
 const PRIMARY_TIMEOUT_MS = 15000;
@@ -154,6 +156,47 @@ function scheduleCallLogFlush(): Promise<void> | void {
   return flushCallLog();
 }
 
+// ملاذ أخير مدفوع (سرّ DEEPSEEK_API_KEY): يُستدعى لكتابة التقرير فقط بعد فشل كل نماذج Gemini.
+const DEEPSEEK_KEY = (Deno.env.get("DEEPSEEK_API_KEY") || "").trim();
+const DEEPSEEK_MODEL = "deepseek-chat";
+const DEEPSEEK_TIMEOUT_MS = 45000;
+async function callDeepSeek(fn: string, prompt: string): Promise<string | null> {
+  if (!DEEPSEEK_KEY) return null;
+  const t0 = Date.now();
+  const base = { fn, key_slot: 0, model: DEEPSEEK_MODEL };
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), DEEPSEEK_TIMEOUT_MS);
+  try {
+    const r = await fetch("https://api.deepseek.com/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + DEEPSEEK_KEY },
+      body: JSON.stringify({ model: DEEPSEEK_MODEL, messages: [{ role: "user", content: prompt }], max_tokens: 8000, stream: false }),
+      signal: ctl.signal,
+    });
+    if (!r.ok) {
+      CALL_LOG.push({ ...base, status: "http_" + r.status, http_status: r.status, ms: Date.now() - t0 });
+      console.error("DeepSeek HTTP " + r.status);
+      return null;
+    }
+    const j = await r.json();
+    const u = j?.usage || {};
+    CALL_LOG.push({ ...base, status: "ok", http_status: 200, ms: Date.now() - t0, prompt_tokens: u.prompt_tokens ?? null, output_tokens: u.completion_tokens ?? null, total_tokens: u.total_tokens ?? null });
+    const c = j?.choices?.[0];
+    const text = c?.message?.content;
+    if (c?.finish_reason === "length" || typeof text !== "string" || !text.trim()) {
+      console.error("DeepSeek unusable answer: " + (c?.finish_reason || "empty"));
+      return null;
+    }
+    return text;
+  } catch (e) {
+    CALL_LOG.push({ ...base, status: e instanceof Error && e.name === "AbortError" ? "timeout" : "error", http_status: null, ms: Date.now() - t0 });
+    console.error("DeepSeek threw: " + (e instanceof Error ? e.name : "error"));
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function jsonResponse(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -189,7 +232,7 @@ async function callGemini(
         return null;
       }
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), Math.min(model === PRIMARY_MODEL ? Math.min(perAttemptMs, PRIMARY_TIMEOUT_MS) : perAttemptMs, remaining));
+      const timer = setTimeout(() => controller.abort(), Math.min(model === PRIMARY_MODEL ? Math.min(perAttemptMs, PRIMARY_TIMEOUT_MS) : model === SECOND_MODEL ? Math.min(perAttemptMs, SECOND_TIMEOUT_MS) : perAttemptMs, remaining));
       try {
         const generationConfig: Record<string, unknown> = {};
         if (jsonMode) {
@@ -211,7 +254,7 @@ async function callGemini(
           lastGeminiIssue = model + " HTTP " + resp.status;
           console.error("Gemini key " + (i + 1) + "/" + keys.length + " (" + model + ") failed: HTTP " + resp.status + " " + detail);
           if (resp.status === 400 || resp.status === 404) skipModel = true;
-          if (resp.status === 503 && model === PRIMARY_MODEL && ++count503 >= PRIMARY_MAX_503) skipModel = true;
+          if (resp.status === 503 && (model === PRIMARY_MODEL || model === SECOND_MODEL) && ++count503 >= PRIMARY_MAX_503) skipModel = true;
           continue;
         }
         const data = await resp.json();
@@ -227,7 +270,7 @@ async function callGemini(
       } catch (e) {
         lastGeminiIssue = model + " " + (e instanceof Error ? e.name : "error");
         console.error("Gemini key " + (i + 1) + "/" + keys.length + " (" + model + ") threw: " + (e instanceof Error ? e.message : String(e)));
-        if (model === PRIMARY_MODEL && e instanceof Error && e.name === "AbortError") skipModel = true;
+        if ((model === PRIMARY_MODEL || model === SECOND_MODEL) && e instanceof Error && e.name === "AbortError") skipModel = true;
       } finally {
         clearTimeout(timer);
       }
@@ -317,7 +360,7 @@ const handleRequest = async (req: Request): Promise<Response> => {
     const prompt = fill(template, "{{TRANSCRIPT}}", transcript);
     let parsed: Record<string, unknown> | null = null;
     for (let attempt = 0; attempt < 2 && !parsed; attempt++) {
-      // المحاولة الثانية (بعد ردّ غير صالح أو فشل) بنماذج 2.5 الاحتياطية فقط.
+      // المحاولة الثانية (بعد ردّ غير صالح أو فشل) بالنماذج الاحتياطية فقط.
       const raw = await callGemini(prompt, attempt === 0, 7000, attempt === 0 ? 14000 : 5000, attempt === 0 ? ALL_MODELS : FALLBACK_MODELS);
       if (!raw) {
         console.error("extract attempt " + (attempt + 1) + ": no answer from Gemini");
@@ -351,8 +394,12 @@ const handleRequest = async (req: Request): Promise<Response> => {
   }
 
   if (body.gender === "female") prompt += FEMALE_NOTE;
-  const rawContent = await callGemini(prompt, false, 30000, 75000);
-  const usedModel = lastGeminiModel || null;
+  let rawContent = await callGemini(prompt, false, 30000, 60000);
+  let usedModel = rawContent ? (lastGeminiModel || null) : null;
+  if (!rawContent) {
+    rawContent = await callDeepSeek("short-report", prompt);
+    if (rawContent) usedModel = DEEPSEEK_MODEL;
+  }
   if (!rawContent) {
     return jsonResponse({ detail: "AI is unavailable right now", code: "ai_unavailable" }, 502);
   }
