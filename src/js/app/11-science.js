@@ -5,8 +5,11 @@ const isScF = (f) => !!f && f.subj === 'sc';
 const isSc = () => (EXAM ? isScF(EXAM) : prefs().subject === 'sc');
 const SGRADES = [['p3', 'الثالث الابتدائي'], ['g4', 'الرابع الابتدائي'], ['g5', 'الخامس الابتدائي'], ['g6', 'السادس الابتدائي'], ['m1', 'الأول المتوسط'], ['m2', 'الثاني المتوسط'], ['m3', 'الثالث المتوسط']];
 // اسم المادة بحسب الصف: الثانوي (نظام المسارات) أحياء/كيمياء/فيزياء/علوم الأرض والفضاء، وغيره «العلوم»
-const SC_SUBJ = { b: 'الأحياء', c: 'الكيمياء', x: 'الفيزياء', e: 'علوم الأرض والفضاء', so: 'الدراسات الاجتماعية', dg: 'المهارات الرقمية' };
-const scSubjName = (p) => { const g = (p && (p.sgrade || p)) || ''; return /^[bcxe]\d$/.test(g) ? SC_SUBJ[g[0]] : /^(so|dg)\d$/.test(g) ? SC_SUBJ[g.slice(0, 2)] : 'العلوم'; };
+const SC_SUBJ = { b: 'الأحياء', c: 'الكيمياء', x: 'الفيزياء', e: 'علوم الأرض والفضاء', so: 'الدراسات الاجتماعية', dg: 'المهارات الرقمية', is: 'الدراسات الإسلامية' };
+const scSubjName = (p) => { const g = (p && (p.sgrade || p)) || ''; return /^[bcxe]\d$/.test(g) ? SC_SUBJ[g[0]] : /^(so|dg|is)\d$/.test(g) ? SC_SUBJ[g.slice(0, 2)] : 'العلوم'; };
+// الدراسات الإسلامية: الفصل وحدة في قسم (توحيد، تفسير، حديث، فقه)، ويُذكر باسم قسمه ورقمه فيه
+const isIs = (p) => /^is\d$/.test((p && p.sgrade) || '');
+const scChNo = (p, n) => { const c = isIs(p) && ((scSpecOf(p) || {}).chapters || []).find((x) => x.n === n); return c ? `${c.sec} ${ARD(c.un)}` : ARD(n); };
 const scUn = (p) => (scNonSci(p) ? 'الوحدة' : 'الفصل');
 const scKey = (p) => `${p.sgrade}-${p.term}`;
 const scSpecOf = (p) => SC_SPECS[scKey(p)] || null;
@@ -88,12 +91,12 @@ function scLayout0(p, chs) {
     ...(noT ? [] : [{ skill: 'المصطلحات', parts: [{ ...TERM, items: R(SX10 ? 2 : 5, 'term', 1, ['م', 'ت']) }] }]),
   ];
   if (t === 'per' && scNonSci(p)) { // الاجتماعيات: اختيار · صح وخطأ · توصيل · مقالي — والمهارات الرقمية: اختيار · صح وخطأ · إكمال · مقالي
-    const dg = /^dg/.test(p.sgrade); const nf = SC_FIX[scModeOf(p.subject, p.sgrade, perK(p), p.stmpl)]; const C2 = CM || { ...SCS[scModeOf(p.subject, p.sgrade, perK(p), p.stmpl)], wmc: 1, wtf: 1 }; const es = CM ? CM.es : SC_ES[scModeOf(p.subject, p.sgrade, perK(p), p.stmpl)][C2.es].map(([form, mk]) => ({ kind: 'essay', form, mk, pref: SC_PREF[form] }));
+    const dg = /^dg/.test(p.sgrade); const isF = isIs(p) && isForms(p, chs); const nf = SC_FIX[scModeOf(p.subject, p.sgrade, perK(p), p.stmpl)]; const C2 = CM || { ...SCS[scModeOf(p.subject, p.sgrade, perK(p), p.stmpl)], wmc: 1, wtf: 1 }; const es = CM ? CM.es : SC_ES[scModeOf(p.subject, p.sgrade, perK(p), p.stmpl)][C2.es].map(([form, mk]) => ({ kind: 'essay', form, mk, pref: SC_PREF[form] }));
     return [
       { skill: 'اختر الإجابة الصحيحة', parts: [{ ...MCQ, nopts: 4, items: R(C2.mc, 'mcq', C2.wmc, []).map((x, i) => ({ ...x, pref: [['م', 'ت', 'س'], ['ت', 'م', 'س'], ['م', 'ت', 'س'], ['س', 'م', 'ت']][i % 4] })) }] }, // الاختيار يقيس المستويات الثلاثة
       { skill: 'صح أم خطأ', parts: [{ ...TF, items: R(C2.tf, 'tf', C2.wtf, []).map((x, i) => ({ ...x, pref: i % 4 === 3 ? ['ت', 'م'] : ['م', 'ت'] })) }] },
       ...(FS === 'none' ? [] : [dg ? { skill: 'أكمل الفراغات', parts: [{ ...TERM, head: 'أكمل الفراغات الآتية بالمصطلح المناسب من الصندوق:', items: R(nf, 'term', 1, ['م', 'ت']) }] } : { skill: 'التوصيل', parts: [{ ...MT, items: R(nf, 'match', 1, ['م', 'ت']) }] }]),
-      ...(es.length ? [{ skill: 'أجب عن الأسئلة', parts: ((L2) => [...(L2.some((x) => x.kind === 'essay') ? [{ ...ES, items: L2.filter((x) => x.kind === 'essay') }] : []), ...[['classify', 'صنّف ما يأتي في الجدول:'], ['order', 'رتّب ما يأتي ترتيبًا صحيحًا:']].filter(([k]) => L2.some((x) => x.kind === k)).map(([k, head]) => ({ kind: k, head, items: L2.filter((x) => x.kind === k) }))])(es.map((x) => { const f = x.form === 'mix' ? ['compare', 'classify', 'order'][Math.floor(Math.random() * 3)] : x.form; return ['classify', 'order'].includes(f) ? { kind: f, mk: x.mk, n: 4, pref: SC_PREF[f] } : { ...x, form: f }; })) }] : []),
+      ...(es.length ? [{ skill: 'أجب عن الأسئلة', parts: ((L2) => [...(L2.some((x) => x.kind === 'essay') ? [{ ...ES, items: L2.filter((x) => x.kind === 'essay') }] : []), ...[['classify', 'صنّف ما يأتي في الجدول:'], ['order', 'رتّب ما يأتي ترتيبًا صحيحًا:']].filter(([k]) => L2.some((x) => x.kind === k)).map(([k, head]) => ({ kind: k, head, items: L2.filter((x) => x.kind === k) }))])(es.map((x) => { const f = isF ? isF(x.form) : x.form === 'mix' ? ['compare', 'classify', 'order'][Math.floor(Math.random() * 3)] : x.form; return ['classify', 'order'].includes(f) ? { kind: f, mk: x.mk, n: 4, pref: SC_PREF[f] } : { ...x, form: f }; })) }] : []),
     ];
   }
   if (t === 'per') { // الفتري: اختيار ٦ · صح وخطأ ٤ · رسم أو توصيل ٤ · مقالي ٦ = ٢٠
@@ -153,8 +156,37 @@ function scLayout(p, chs) {
 const SC_CALC_RE = /حساب|احسب|رياضي|قانون|الكثافة|الضغط|السرعة|التسارع|القوة|الشغل|القدرة|الطاقة الحركية|الزخم|الجهد|التيار|المقاومة/;
 // مقررات الثانوي: لا تُطلب مسألة من فصل ليس في بنكه مسائل، فلا تُؤلَّف مسألة بلا مرجع
 const scBankCalc = (p, c) => { const b = /^[bcex]/.test(p.sgrade) && scBankOf(p); return !b || b.ideas.some((x) => x.calc && x.ch === c.n); };
+// ----- الدراسات الإسلامية: الدرجات بالتساوي بين الأقسام المختارة، ثم داخل كل قسم بعدد دروس وحداته -----
+const isIdeas = (p, chs) => { const b = scBankOf(p); return b ? b.ideas.filter((x) => { const c = chs.find((z) => z.n === x.ch); const L = c && c.lessons[x.li]; return L && L.k.length + L.a.length + L.r.length; }) : []; };
+// صيغة الفقرة المقالية من الصيغ المتاحة في الوحدات المختارة
+function isForms(p, chs) {
+  const I = isIdeas(p, chs); const ok = (f) => I.some((x) => SCB.can(x, f)); const used = {};
+  return (f) => { const l = f === 'mix' ? ['compare', 'classify', 'order', 'example'].filter(ok) : ok(f) ? [f] : ['explain', 'example', 'compare', 'classify'].filter(ok); const r = shuffle(l).sort((a, b) => (used[a] || 0) - (used[b] || 0))[0] || 'explain'; used[r] = (used[r] || 0) + 1; return r; };
+}
+// أقسام فيها ما يكفي لسؤال توصيل متجانس من n عناصر
+const isMatchSecs = (p, chs, n) => { const I = isIdeas(p, chs); const b = scBankOf(p); return [...new Set(chs.map((c) => c.sec))].filter((sec) => { const l = I.filter((x) => (chs.find((c) => c.n === x.ch) || {}).sec === sec); return ['v', 'p', 'w', 't', 'waqt', 'qawl'].some((k) => SCB.mset(l.filter((x) => x.T && SCB.cls(x) === k), n, b)); }); };
+function isShare(chs, tot) {
+  const secs = []; chs.forEach((c, ci) => { let s = secs.find((x) => x.sec === c.sec); if (!s) secs.push(s = { sec: c.sec, ci: [] }); s.ci.push(ci); });
+  const base = Math.floor(tot / secs.length); shuffle(secs).forEach((s, i) => { s.v = base + (i < tot - base * secs.length ? 1 : 0); });
+  const cells = []; secs.forEach((s) => { const part = mathCells(s.ci.map((ci) => chs[ci]), s.v); s.q = s.ci.map((ci, k) => ({ ci, v: part.filter((x) => x.ci === k).reduce((a, x) => a + x.v, 0) })); part.forEach((x) => cells.push({ ...x, ci: s.ci[x.ci], v: 0, act: 0 })); });
+  return { secs, cells };
+}
+function isAssign(p, chs, order, IS) {
+  const I = isIdeas(p, chs); const kd = (s) => (s.kind === 'essay' ? s.form : s.kind); const LV = { k: 'م', a: 'ت', r: 'س' };
+  const has = (ci, k) => I.filter((x) => x.ch === chs[ci].n && SCB.can(x, k)); const secHas = (s, k) => s.ci.reduce((a, ci) => a + has(ci, k).length, 0);
+  const put = (sl, S) => {
+    const k = kd(sl.s); const q = shuffle(S.q.filter((x) => has(x.ci, k).length)).sort((a, b) => b.v - a.v)[0] || shuffle(S.q)[0]; const L = new Set(has(q.ci, k).flatMap((x) => x.ob.map((o) => LV[o[0]])));
+    sl.ci = q.ci; sl.lv = sl.s.pref.find((l) => L.has(l)) || [...L][0] || sl.s.pref[0]; q.v -= sl.s.mk; S.v -= sl.s.mk; const c = IS.cells.find((x) => x.ci === sl.ci && x.lv === sl.lv); if (c) c.act += sl.s.mk;
+  };
+  // التوصيل كله من قسم واحد حتى تتجانس قائمته
+  const mt = order.filter((sl) => sl.s.kind === 'match'); if (mt.length) { const ms = isMatchSecs(p, chs, mt.length); const ok = IS.secs.filter((s) => ms.includes(s.sec)); const S = shuffle(ok.length ? ok : IS.secs)[0]; mt.forEach((sl) => put(sl, S)); }
+  order.filter((sl) => sl.s.kind !== 'match').forEach((sl) => { const k = kd(sl.s); const c = IS.secs.filter((s) => secHas(s, k)); put(sl, shuffle(c.length ? c : IS.secs).sort((a, b) => b.v - a.v)[0]); });
+}
 function scPlan(p, chs) {
-  const L = scLayout(p, chs); const cells = mathCells(chs, perTot(p), SC_X[scTmplOf(p)] ? 0.5 : 1).map((x) => ({ ...x })); const dch = scDiagChs(p, chs);
+  const L = scLayout(p, chs);
+  // لا توصيل في الدروس المختارة: تنتقل درجاته إلى الاختيار وصح وخطأ
+  if (isIs(p)) { const mi = L.findIndex((q) => q.parts.some((x) => x.kind === 'match')); if (mi >= 0 && !isMatchSecs(p, chs, L[mi].parts[0].items.length).length) { let m = L[mi].parts[0].items.length; L.splice(mi, 1); const T = ['mcq', 'tf'].map((k) => L.flatMap((q) => q.parts).find((x) => x.kind === k && x.items.length)).filter(Boolean); for (let j = 0; m > 1e-9 && T.length; j++) { const x = T[j % T.length]; const u = Math.min(m, x.items[0].mk); x.items.push({ ...x.items[0], mk: u }); m -= u; } } }
+  const IS = isIs(p) ? isShare(chs, perTot(p)) : null; const cells = IS ? IS.cells : mathCells(chs, perTot(p), SC_X[scTmplOf(p)] ? 0.5 : 1).map((x) => ({ ...x })); const dch = scDiagChs(p, chs);
   // كل فقرة تأخذ خلية (فصل × مستوى) فيها درجات كافية، بالمستوى المفضل لنوعها، والفصل الأكثر رصيدًا (فتتوزع على الفصول)
   const slots = []; L.forEach((q, qi) => q.parts.forEach((pt, pi) => pt.items.forEach((s, ii) => slots.push({ s, qi, pi, ii }))));
   const order = [...slots].sort((a, b) => b.s.mk - a.s.mk);
@@ -173,7 +205,8 @@ function scPlan(p, chs) {
       });
     });
   }
-  for (const sl of mixOK ? [] : order) {
+  if (IS) isAssign(p, chs, order, IS);
+  for (const sl of mixOK || IS ? [] : order) {
     const calcOk = (ci) => scBankCalc(p, chs[ci]) && chs[ci].lessons.some((Lx) => SC_CALC_RE.test([...Lx.a, ...Lx.r, ...Lx.k].join(' ')));
     // الرسم: في فصل له رسم، والأكثر رصيدًا (مجموع مستوياته)
     const chV = (ci) => cells.filter((x) => x.ci === ci).reduce((a, x) => a + x.v, 0);
@@ -385,7 +418,8 @@ async function scRun(ex, avoid, onProg) {
   if (!scBankOf(ex.meta)) return scRunAI(ex, avoid, onProg);
   const parts = ex.sc.Q.flatMap((q) => q.parts); const its = parts.flatMap((pt) => pt.items);
   const gen = scGenOn(ex.meta); onProg && onProg(gen ? { gpick: '', ggen: 'wait', grev: 'wait' } : { sobj: '', sess: '', sreview: '' }); tfAssign(its, ex.meta); const pat = its.some((x) => x.want);
-  const left = await scBankFill(ex, parts.flatMap((pt) => pt.items.map((_, i) => [pt, i]))); let errors = [];
+  let left = await scBankFill(ex, parts.flatMap((pt) => pt.items.map((_, i) => [pt, i]))); let errors = [];
+  if (isIs(ex.meta) && left.length) { left.forEach(([pt, i]) => { if (pt.kind === 'essay') pt.items[i].form = 'explain'; }); await scBankFill(ex, left, null, true); left = []; } // لا يُكتب سؤال شرعي من غير البنك أبدًا
   if (gen) onProg && onProg({ gpick: 'ok', ggen: '', grev: 'wait' });
   if (left.length) {
     const ps = [...new Set(left.map((x) => x[0]))]; const tmp = ps.map((pt) => { const ix = left.filter((x) => x[0] === pt).map((x) => x[1]); return { pt, ix, np: { ...pt, items: ix.map((i) => pt.items[i]) } }; });
@@ -500,6 +534,7 @@ async function scGenerate() {
   const p = prefs(); const chs = selectedChapters();
   if (!scSpecOf(p)) { toast('لا يتوفر جدول مواصفات لهذا الصف والفصل بعد'); return; }
   if (!chs.length) { toast('اختر فصلاً واحداً على الأقل'); return; }
+  if (isIs(p)) { if (!scBankOf(p)) { toast('أسئلة هذا الفصل قيد الإعداد'); return; } if (isIdeas(p, chs).length < 20) { toast('الدروس المختارة قليلة ولا تكفي لاختبار من ٢٠ درجة بلا تكرار: أضف دروسًا أو وحدة أخرى.', 5000); return; } }
   if (!scOk(p)) { toast('مجموع الدرجات لا يساوي ' + ARD(SC_TOT[scModeOf(p.subject, p.sgrade, perK(p), p.stmpl)]) + ': عدّل أعداد الفقرات أولاً.', 5000); return; }
   savePrefs();
   await divLoad('s:' + scKey(p), ((lsGet(SHIST_KEY) || {})[scKey(p)] || []));
@@ -539,6 +574,7 @@ async function scRegen(section, idx) {
   try {
     let which = idx == null ? pt.items.map((_, i) => i) : [idx];
     if (scBankOf(p)) { await divLoad('s:' + scKey(p)); which.forEach((i) => { const x = pt.items[i]; if (x.kind === 'tf' && !x.want) x.want = x.ans ? 'true' : 'false'; }); const w0 = which; which = (await scBankFill(EXAM, which.map((i) => [pt, i]), new Set(which.map((i) => pt.items[i].bk)))).map((x) => x[1]); if (scGenOn(p)) { try { await SCG.run(EXAM, w0.filter((i) => !which.includes(i)).map((i) => [pt, i])); } catch (e) { console.warn('scgen', e); } } }
+    if (isIs(p) && which.length) { toast('لا يوجد سؤال بديل كافٍ في الدروس المختارة'); which = []; }
     if (which.length) { divAssign(which.map((i) => pt.items[i]), 'sc', p, true);
     const r = await scCall('science', which.map((i) => scSpecOut(pt.items[i])), { nopts: pt.nopts || 4, avoid: [...which.map((i) => scText(pt.items[i])), ...pt.items.filter((_, i) => !which.includes(i)).map(scText)].filter(Boolean) }, p);
     const fresh = which.map((i, j) => scNorm((r.items || [])[j], pt.items[i]));
@@ -552,7 +588,7 @@ async function scRegen(section, idx) {
 
 // ----- التحرير -----
 function scEditor() {
-  const tg = (it) => `<span class="tag" title="${esc(it.obj)}"><b>ف${ARD(it.ch)}</b> · ${esc(it.lesson)} · ${MLVN[it.lv] || ''}${it.form ? ' · ' + SC_FORMN[it.form] : ''}${it.mk !== 1 ? ` · ${ARD(it.mk)} درجة` : ''}${it.gen ? ' · ✦ مولَّدة' : ''}${it.gok ? ' · <span style="color:var(--acc)">✓ محسوبة</span>' : ''}${it.why ? `<em class="why">${esc(it.why)}</em>` : ''}</span>`;
+  const tg = (it) => `<span class="tag" title="${esc(it.obj)}"><b>${isIs(EXAM.meta) ? scChNo(EXAM.meta, it.ch) : 'ف' + ARD(it.ch)}</b> · ${esc(it.lesson)} · ${MLVN[it.lv] || ''}${it.form ? ' · ' + SC_FORMN[it.form] : ''}${it.mk !== 1 ? ` · ${ARD(it.mk)} درجة` : ''}${it.gen ? ' · ✦ مولَّدة' : ''}${it.gok ? ' · <span style="color:var(--acc)">✓ محسوبة</span>' : ''}${it.why ? `<em class="why">${esc(it.why)}</em>` : ''}</span>`;
   const ar = (path, val, ph = '') => `<input type="text" dir="rtl" data-p="${path}" value="${esc(val)}" placeholder="${esc(ph)}">`;
   const opts = (path, it, uid) => `<div class="opts">${it.options.map((o, j) => `<label class="opt${it.ans === j ? ' ok' : ''}"><input type="radio" name="${uid}" data-ans="${path}" value="${j}"${it.ans === j ? ' checked' : ''} title="الإجابة الصحيحة"><span class="muted">${MLET[j]})</span><input type="text" dir="rtl" data-p="${path}.options.${j}" value="${esc(o)}"></label>`).join('')}</div>`;
   let h = ''; const nav = [];
@@ -683,12 +719,12 @@ function scReference() {
   const req = {}; ((f.bp && f.bp.cells) || []).forEach((x) => { req[x.ch + x.lv] = x.req; });
   const fx = (x) => ARD((x || 0).toFixed(1)).replace('.', '٫'); const per = chs.reduce((a, c) => a + c.periods, 0);
   let h = `<div class="mref keypage"><h3>المرجعية : جدول الوزن النسبي ومصدر كل فقرة</h3>
-  <p>المرجع: ${s.book ? esc(s.book) + '، و' : ''}${scNonSci(f.meta) ? 'أهداف مستخرجة من دروسه في' : 'جدول مواصفات'} ${scSubjName(f.meta)} ${esc(s.grade || '')} للفصل الدراسي ${f.meta.term === '2' ? 'الثاني' : 'الأول'} (${ARD(per)} حصة). وُزّعت الدرجات على ${scNonSci(f.meta) ? 'الوحدات' : 'الفصول'} بنسبة حصصها، ثم على مستويات الأهداف بنسبة عددها في كل ${scNonSci(f.meta) ? 'وحدة' : 'فصل'}.</p>
-  <table><tr><th rowspan="2">${scUn(f.meta)}</th><th rowspan="2">الحصص</th>${MLV.map((l) => `<th colspan="2">${MLVN[l]}</th>`).join('')}<th colspan="2">المجموع</th></tr><tr>${'<th>المطلوب</th><th>المحقق</th>'.repeat(4)}</tr>`;
-  chs.forEach((c) => { const r = MLV.map((l) => req[c.n + l] || 0); const a = MLV.map((l) => act[c.n + l] || 0); h += `<tr><td class="r">${scUn(f.meta)} ${ARD(c.n)}: ${esc(c.title)}</td><td>${ARD(c.periods)}</td>${r.map((v, j) => `<td>${fx(v)}</td><td><b>${ARD(a[j])}</b></td>`).join('')}<td>${fx(r[0] + r[1] + r[2])}</td><td><b>${ARD(a[0] + a[1] + a[2])}</b></td></tr>`; });
+  <p>المرجع: ${s.book ? esc(s.book) + '، و' : ''}${isIs(f.meta) && f.meta.term !== '2' ? 'الدليل الإرشادي لنواتج التعلم، وأهداف مستخرجة من دروس' : scNonSci(f.meta) ? 'أهداف مستخرجة من دروسه في' : 'جدول مواصفات'} ${scSubjName(f.meta)} ${esc(s.grade || '')} للفصل الدراسي ${f.meta.term === '2' ? 'الثاني' : 'الأول'} (${ARD(per)} ${isIs(f.meta) ? 'درسًا' : 'حصة'}). وُزّعت الدرجات ${isIs(f.meta) ? 'بالتساوي على الأقسام المختارة، ثم على وحدات كل قسم بنسبة دروسها' : `على ${scNonSci(f.meta) ? 'الوحدات' : 'الفصول'} بنسبة حصصها`}، ثم على مستويات الأهداف بنسبة عددها في كل ${scNonSci(f.meta) ? 'وحدة' : 'فصل'}.</p>
+  <table><tr><th rowspan="2">${scUn(f.meta)}</th><th rowspan="2">${isIs(f.meta) ? 'الدروس' : 'الحصص'}</th>${MLV.map((l) => `<th colspan="2">${MLVN[l]}</th>`).join('')}<th colspan="2">المجموع</th></tr><tr>${'<th>المطلوب</th><th>المحقق</th>'.repeat(4)}</tr>`;
+  chs.forEach((c) => { const r = MLV.map((l) => req[c.n + l] || 0); const a = MLV.map((l) => act[c.n + l] || 0); h += `<tr><td class="r">${isIs(f.meta) ? scChNo(f.meta, c.n) : `${scUn(f.meta)} ${ARD(c.n)}`}: ${esc(c.title)}</td><td>${ARD(c.periods)}</td>${r.map((v, j) => `<td>${fx(v)}</td><td><b>${ARD(a[j])}</b></td>`).join('')}<td>${fx(r[0] + r[1] + r[2])}</td><td><b>${ARD(a[0] + a[1] + a[2])}</b></td></tr>`; });
   h += `</table><h3>المخطط التفصيلي: مصدر كل فقرة</h3><table><tr><th>الفقرة</th><th>الإجابة</th><th>الدرجة</th><th>المستوى</th><th>${scUn(f.meta)} والدرس</th>${s.book ? '<th>الصفحة</th>' : ''}<th>الهدف (من ${scNonSci(f.meta) ? 'الكتاب' : 'جدول المواصفات'})</th></tr>`;
   const ansOf = (it) => (it.kind === 'mcq' ? `${MLET[it.ans]}) ${esc(it.options[it.ans] || '')}` : it.kind === 'tf' ? (it.ans ? '✓' : '✗') : it.kind === 'match' ? esc(it.b) : it.kind === 'term' ? esc(it.answer) : it.kind === 'classify' ? 'تصنيف' : it.kind === 'order' ? 'ترتيب' : it.kind === 'diag' ? esc((it.names || []).join('، ')) : esc(it.answer || SC_FORMN[it.form] || ''));
-  all.forEach((it) => { h += `<tr><td style="white-space:nowrap">${it.no}</td><td>${ansOf(it)}</td><td>${ARD(it.mk)}</td><td>${MLVN[it.lv]}</td><td class="r">${ARD(it.ch)}-${ARD(it.li + 1)} ${esc(it.lesson)}</td>${s.book ? `<td>${it.page ? ARD(it.page) : ''}</td>` : ''}<td class="r">${esc(it.obj)}</td></tr>`; });
+  all.forEach((it) => { h += `<tr><td style="white-space:nowrap">${it.no}</td><td>${ansOf(it)}</td><td>${ARD(it.mk)}</td><td>${MLVN[it.lv]}</td><td class="r">${isIs(f.meta) ? scChNo(f.meta, it.ch) + ': ' : `${ARD(it.ch)}-${ARD(it.li + 1)} `}${esc(it.lesson)}</td>${s.book ? `<td>${it.page ? ARD(it.page) : ''}</td>` : ''}<td class="r">${esc(it.obj)}</td></tr>`; });
   return h + '</table></div>';
 }
 
@@ -754,7 +790,7 @@ function scDocx(D, ka) {
     k.push(P([T('المخطط التفصيلي : مصدر كل فقرة', { b: true, size: 30 })], { align: CEN, after: 100 }));
     const S = (t, o = {}) => C(P([T(String(t), { size: 20, b: o.b })], { align: o.al || CEN, after: 0 }), { fill: o.fill });
     const rows = [R(['الفقرة', 'الفصل والدرس', 'المستوى', 'الدرجة', 'الهدف'].map((x) => S(x, { b: true, fill: 'EEEEEE' })))];
-    Q.forEach((q, qi) => q.parts.forEach((pt, pi) => pt.items.forEach((it, i) => rows.push(R([S(`س${ARD(qi + 1)}${q.parts.length > 1 ? SC_LET[pi] : ''} - ${ARD(i + 1)}`), S(`${ARD(it.ch)}-${ARD(it.li + 1)} ${it.lesson}`, { al: D.AlignmentType.RIGHT }), S(MLVN[it.lv] || ''), S(ARD(it.mk)), S(it.obj, { al: D.AlignmentType.RIGHT })])))));
+    Q.forEach((q, qi) => q.parts.forEach((pt, pi) => pt.items.forEach((it, i) => rows.push(R([S(`س${ARD(qi + 1)}${q.parts.length > 1 ? SC_LET[pi] : ''} - ${ARD(i + 1)}`), S(isIs(m) ? `${scChNo(m, it.ch)}: ${it.lesson}` : `${ARD(it.ch)}-${ARD(it.li + 1)} ${it.lesson}`, { al: D.AlignmentType.RIGHT }), S(MLVN[it.lv] || ''), S(ARD(it.mk)), S(it.obj, { al: D.AlignmentType.RIGHT })])))));
     k.push(Tb([1200, 3000, 1000, 800, 4700], rows));
   }
   return k;

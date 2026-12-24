@@ -1,7 +1,7 @@
 // أهداف الدراسات الإسلامية: k معرفة (تذكر وفهم) · a تطبيق · r مستويات عليا · nt ملخص الدرس من الكتاب
 // الفصل الأول: من «الدليل الإرشادي» لنواتج التعلم (١٤٤٦) في الدروس التي شملها، وما بقي مستخرج من كتاب الطالب
 // sec: القسم (توحيد، تفسير، حديث، فقه) · un: رقم الوحدة في قسمها · pr: الفترة المقترحة
-const IS_SPEC = (book, S) => { let n = 0; const chapters = []; S.forEach(([sec, U]) => U.forEach(([pr, title, L], i) => { n++; const c = { n, sec, un: i + 1, pr, title, periods: L.length, lessons: L.map(([name, p, k, a, r, nt]) => ({ name, p, k, a, r, nt })) }; c.cnt = ['k', 'a', 'r'].map((z) => c.lessons.reduce((t, x) => t + x[z].length, 0)); chapters.push(c); })); return { grade: 'الأول المتوسط', book, chapters }; };
+const IS_SPEC = (book, S) => { const hon = (t) => t.replace(/(النبي|للنبي|الرسول)(?=$|[\s،)])(?! ﷺ)/g, '$1 ﷺ'); let n = 0; const chapters = []; S.forEach(([sec, U]) => U.forEach(([pr, title, L], i) => { n++; const c = { n, sec, un: i + 1, pr, title, periods: L.length, lessons: L.map(([name, p, k, a, r, nt]) => ({ name: hon(name), p, k: k.map(hon), a: a.map(hon), r: r.map(hon), nt })) }; c.cnt = ['k', 'a', 'r'].map((z) => c.lessons.reduce((t, x) => t + x[z].length, 0)); chapters.push(c); })); return { grade: 'الأول المتوسط', book, chapters }; };
 SC_SPECS['is1-1'] = IS_SPEC('كتاب الدراسات الإسلامية للصف الأول المتوسط – الفصل الدراسي الأول', [
 ['التوحيد', [
   [1, 'مقدمات في التوحيد', [

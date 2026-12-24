@@ -121,16 +121,20 @@ function renderChapters() {
   mtHint();
   if (!s) { box.innerHTML = '<div class="muted">لا يتوفر جدول مواصفات لهذا الصف والفصل بعد.</div>'; $('mCount').textContent = ''; return; }
   LSK_KEY = `${s.grade}|${p.term}${p.subject === 'sc' && scNonSci(p) ? '|' + p.sgrade : ''}`; const sk = lsSkip();
-  box.innerHTML = s.chapters.map((c) => `<label title="${esc(c.title)}"><input type="checkbox" checked value="${c.n}"><span class="un">${scNonSci(p) && p.subject === 'sc' ? 'الوحدة' : 'الفصل'} ${ARD(c.n)}</span><bdi>${esc(c.title)}</bdi><small class="muted">${ARD(c.periods)} حصة · ${ARD(c.lessons.length)} دروس</small><button type="button" class="lsb-t" data-ch="${c.n}">الدروس <span class="lsn"></span> ▾</button></label><div class="lsp" data-ch="${c.n}" hidden><button type="button" class="lsx all" data-ch="${c.n}">كل الدروس</button>${c.lessons.map((L, li) => `<button type="button" class="lsx${(sk[c.n] || []).includes(li) ? '' : ' on'}" data-ch="${c.n}" data-li="${li}"><bdi>${esc(L.name)}</bdi></button>`).join('')}</div>`).join('');
+  box.innerHTML = s.chapters.map((c, i) => `${c.sec && (!i || s.chapters[i - 1].sec !== c.sec) ? `<div class="msec"><b>${esc(c.sec)}</b><button type="button" class="msec-b" data-sec="${esc(c.sec)}"></button></div>` : ''}<label title="${esc(c.title)}"><input type="checkbox" checked value="${c.n}"><span class="un">${scNonSci(p) && p.subject === 'sc' ? 'الوحدة' : 'الفصل'} ${ARD(c.un || c.n)}</span><bdi>${esc(c.title)}</bdi><small class="muted">${c.sec ? (c.lessons.length === 1 ? 'درس واحد' : c.lessons.length === 2 ? 'درسان' : ARD(c.lessons.length) + ' دروس') : `${ARD(c.periods)} حصة · ${ARD(c.lessons.length)} دروس`}</small><button type="button" class="lsb-t" data-ch="${c.n}">الدروس <span class="lsn"></span> ▾</button></label><div class="lsp" data-ch="${c.n}" hidden><button type="button" class="lsx all" data-ch="${c.n}">كل الدروس</button>${c.lessons.map((L, li) => `<button type="button" class="lsx${(sk[c.n] || []).includes(li) ? '' : ' on'}" data-ch="${c.n}" data-li="${li}"><bdi>${esc(L.name)}</bdi></button>`).join('')}</div>`).join('');
   lsCount();
   perApply('mchs', s.chapters.map((c) => c.periods));
   if (perOf(prefs())) s.chapters.forEach((c, i) => { const x = document.querySelectorAll('#mchs input'); if (c.opt && x.length === s.chapters.length) x[i].checked = false; }); // قسم إثرائي: يختاره المعلم إن أراد
   // الفترة الثانية في نماذج المعلمين: الثاني المتوسط (التناسب والتشابه + النسبة المئوية)، الثالث المتوسط (الدوال الخطية + المتباينات) — الفصل الأول
   { const per = perOf(p); const fix = { 'm2-1': [3, 4], 'm3-1': [3, 4] }[mspecKey(p)];
     if (per && fix) document.querySelectorAll('#mchs input').forEach((x) => { const on = fix.includes(+x.value); x.checked = per === '2' ? on : !on && +x.value <= 2; }); }
+  if (perOf(p)) s.chapters.forEach((c, i) => { const x = document.querySelectorAll('#mchs input'); if (c.pr && x.length === s.chapters.length) x[i].checked = c.pr === +perOf(p); }); // الدراسات الإسلامية: نصف كل قسم لكل فترة
   mchsUI();
 }
+// الدراسات الإسلامية: خانات قسم واحد، وزر يختارها أو يلغيها كلها
+const secInputs = (sec) => { const s = scSpecOf(prefs()); const ns = ((s && s.chapters) || []).filter((c) => c.sec === sec).map((c) => c.n); return [...document.querySelectorAll('#mchs input')].filter((x) => ns.includes(+x.value)); };
 function mchsUI() {
+  document.querySelectorAll('#mchs .msec-b').forEach((b) => { b.textContent = secInputs(b.dataset.sec).some((x) => x.checked) ? 'إلغاء القسم' : 'اختيار القسم'; });
   const all = [...document.querySelectorAll('#mchs input')]; const on = all.filter((x) => x.checked).length;
   $('mCount').textContent = all.length ? `(${ARD(on)} من ${ARD(all.length)})` : '';
   $('mAll').textContent = on === all.length ? 'إلغاء الكل' : 'تحديد الكل';

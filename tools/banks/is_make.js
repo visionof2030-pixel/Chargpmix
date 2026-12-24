@@ -4,7 +4,7 @@
 const fs = require('fs'); const path = require('path'); const zlib = require('zlib'); const D = __dirname; const OUT = path.join(D, '../../src/data/');
 const Q = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(D, 'quran.json.gz'))));
 // رسم المصحف نفسه بحروف تعرضها كل الخطوط: تُحذف علامات التجويد الصغيرة وحدها
-const show = (t) => t.replace(/نۢ/g, 'نْ').replace(/ٔ([ًٌٍَُِّْ]+)/g, '$1ٔ').replace(/ـَٔا/g, 'آ').replace(/ـَٔ/g, 'أَ').replace(/ـِٔ/g, 'ئِ').replace(/ـُٔ/g, 'ؤُ').replace(/ءَا/g, 'آ').replace(/ۦ(?=[ء-ي])/g, 'ي').replace(/ۥ(?=[ء-ي])/g, 'و').replace(/ۧ/g, 'ي').replace(/[ٓۖ-ۭ]/g, '').replace(/ٱ/g, 'ا').replace(/ى(?=[ًٌٍَُِّْ])/g, 'ي').replace(/ِى(?!ٰ)/g, 'ِي').replace(/ِّى(?!ٰ)/g, 'ِّي');
+const show = (t) => t.replace(/نۢ/g, 'نْ').replace(/ٔ([ًٌٍَُِّْ]+)/g, '$1ٔ').replace(/ـًٔ/g, 'ئً').replace(/ـَٔا/g, 'آ').replace(/ـَٔ/g, 'أَ').replace(/ـِٔ/g, 'ئِ').replace(/ـُٔ/g, 'ؤُ').replace(/ءَا/g, 'آ').replace(/ۦ(?=[ء-ي])/g, 'ي').replace(/ۥ(?=[ء-ي])/g, 'و').replace(/ۧ/g, 'ي').replace(/[ٓۖ-ۭ]/g, '').replace(/ٱ/g, 'ا').replace(/ى(?=[ًٌٍَُِّْ])/g, 'ي').replace(/ِى(?!ٰ)/g, 'ِي').replace(/ِّى(?!ٰ)/g, 'ِّي');
 const sk = (t) => t.replace(/[^ء-يٱ]/g, '').replace(/[اأإآٱىيءئؤوـ]/g, '').replace(/ة/g, 'ه').replace(/ت$/, 'ه');
 const W = {}; const all = []; Object.entries(Q).forEach(([ref, t]) => { const ws = t.replace(/^﻿/, '').split(' ').filter((w) => /[ء-يٱ]/.test(w)); const s = ws.map(sk); W[ref] = { ws, s }; all.push(ref); });
 const used = {}; const memo = {}; const warn = [];
