@@ -14,8 +14,8 @@ function scBankMake(src) {
     if (v.q) { if (!x.q) x.q = [v.q]; else v.q.forEach((l, i) => x.q[i][0].push(...l)); }
     if (v.e) x.e[0][0].push(...v.e); if (v.ex) { if (typeof v.ex[0] === 'string') x.ex[0][0].push(...v.ex); else x.ex = (x.ex || []).concat(v.ex); }
   }));
-  // مشتتات إضافية لكل إجابة: x.w = { الإجابة: [مشتتات] }
-  if (src.w) src.w.split('\n').forEach((r) => { const [g, v] = r.split('|'); const x = by[g]; if (!x) return; const A = x.q ? [...new Set(x.q.flatMap((q) => [].concat(q[1])))] : [x.T]; x.w = {}; v.split(' / ').forEach((z, k) => { if (A[k] && z.trim() !== '-') x.w[A[k]] = z.trim().split('، '); }); });
+  // مشتتات إضافية لكل إجابة: x.w = { الإجابة: [مشتتات] }، ومع wt هي مشتتات المصطلح وحده
+  if (src.w) src.w.split('\n').forEach((r) => { const [g, v] = r.split('|'); const x = by[g]; if (!x) return; const A = src.wt ? [x.T] : x.q ? [...new Set(x.q.flatMap((q) => [].concat(q[1])))] : [x.T]; x.w = {}; v.split(' / ').forEach((z, k) => { if (A[k] && z.trim() !== '-') x.w[A[k]] = z.trim().split('، '); }); });
   // مشتتات سؤال «ما المصطلح…» المُراجَعة (من جنس المصطلح)؛ والفكرة التي لها أسئلة ولا مشتتات لمصطلحها يُكتفى بأسئلتها
   if (src.w) IDEAS.forEach((x) => { if (!x.T || !x.D) return; const l = [...new Set([...(x.q || []).filter((v) => [].concat(v[1]).includes(x.T)).flatMap((v) => v[2]), ...((x.w || {})[x.T] || [])])]; if (l.length > 2) x.td = l; else if (x.q) x.nt = true; });
   (src.x || []).forEach((f) => f((g, v) => { const x = by[g]; if (!x) return; if (v.cp) x.cp = (x.cp || []).concat(v.cp); if (v.ne) x.e = (x.e || []).concat(v.ne); })); // جداول «قارن» وأسئلة «علّل» تضاف إلى أفكار قائمة
@@ -138,7 +138,7 @@ const SCB = (() => {
   }
   return { fill };
 })();
-const SC_SOON = ['so1-1', 'so1-2']; // بنوك مكتوبة لم تُعتمد بعد: لا تُستعمل حتى يُرفع مفتاحها من هنا
+const SC_SOON = ['so1-1', 'so1-2', 'dg1-1']; // بنوك مكتوبة لم تُعتمد بعد: لا تُستعمل حتى يُرفع مفتاحها من هنا
 const scBankOf = (p) => (p && !SC_SOON.includes(scKey(p)) && SC_BANKS[scKey(p)]) || null;
 const scChsOf = (p) => { const s = scSpecOf(p); const o = p.lsx || {}; return s ? s.chapters.filter((c) => p.chs.includes(c.n)).map((c) => (o[c.n] ? { ...c, lessons: c.lessons.map((L, li) => (o[c.n].includes(li) ? { ...L, k: [], a: [], r: [] } : L)) } : c)) : []; };
 // ----- مواد تستعمل محرك جدول المواصفات نفسه وليست علومًا: لها اختبارات فترية فقط -----
@@ -146,7 +146,7 @@ const scNonSci = (p) => /^(so|dg)\d$/.test((p && p.sgrade) || '');
 // «ﷺ» و«رضي الله عنه»: تضاف بعد اكتمال النص (لا تتكرر)، وفي الخيارات تضاف إن صلحت لها كلها أو لم يكن فيها غير الصحابة، حتى لا تكشف الإجابة
 const HON_SAH = /((?:أبو|أبي|أبا) بكر(?: الصديق)?|عمر بن الخطاب|عثمان بن عفان|علي بن أبي طالب|مصعب بن عمير|سلمان الفارسي|نعيم بن مسعود|أسامة بن زيد|خالد بن الوليد|زيد بن حارثة|حمزة بن عبدالمطلب|العباس بن عبدالمطلب|معاوية بن أبي سفيان|عمرو بن العاص|سعد بن أبي وقاص|أبو هريرة|حسان بن ثابت|زيد بن ثابت|(?:أبو|أبي|أبا) عبيدة عامر بن الجراح|النعمان بن مقرن|عقبة بن نافع|عبدالله بن مسعود|حذيفة بن اليمان|طلحة بن عبيدالله|(?:أبو|أبي) موسى الأشعري|(?:أبو|أبي) الدرداء)(?! الصديق| رضي| قبل إسلامه)/g;
 const HON_SAA = /(خديجة(?: بنت خويلد)?|عائشة(?: بنت أبي بكر)?|فاطمة(?: الزهراء| بنت النبي(?: ﷺ)?)?|حفصة(?: بنت عمر)?|رقية|أم كلثوم|أم سلمة|مارية القبطية)(?! بنت| الزهراء)(?! رضي)(?=$|[\s،؛:.؟»)])/g;
-const honS = (s) => String(s).replace(/اً/g, 'ًا').replace(/(مثل|من|إلى|عن|قصيدة|معلقة|شعر) امرؤ القيس/g, '$1 امرئ القيس').replace(/((?:^|[\s«(])[وفلبك]*(?:النبي|الرسول|للنبي|رسول الله)(?: محمد)?)(?! محمد)(?! ﷺ)(?=$|[\s،؛:.؟»)])/g, '$1 ﷺ').replace(HON_SAH, (m, a, k, t) => (/[ء-ي]/.test(t[k + m.length] || '') ? m : m + ' رضي الله عنه')).replace(HON_SAA, '$1 رضي الله عنها');
+const honS = (s) => String(s).replace(/اً/g, 'ًا').replace(/(مثل|من|إلى|عن|قصيدة|معلقة|شعر) امرؤ القيس/g, '$1 امرئ القيس').replace(/((?:^|[\s«(])[وفلبك]*(?:النبي|الرسول|للنبي|رسول الله)(?: محمد)?)(?! محمد)(?! ﷺ)(?=$|[\s،؛:.؟»)])/g, '$1 ﷺ').replace(HON_SAH, (m, a, k, t) => (/[ء-ي]/.test(t[k + m.length] || '') ? m : m + ' رضي الله عنه')).replace(HON_SAA, (m, x, k, t) => { const L = (z) => /[ء-ي]/.test(t[z] || ''); return L(k - 1) && (x === 'رقية' || !/[وفلبك]/.test(t[k - 1]) || L(k - 2)) ? m : m + ' رضي الله عنها'; }); // «رقية» داخل كلمة (الورقية، الشرقية) ليست اسمًا
 function scHon(it) {
   ['stem', 's', 'fix', 'a', 'b', 'q', 'answer', 'head2'].forEach((k) => { if (it[k]) it[k] = honS(it[k]); });
   if (it.items) it.items = it.items.map(honS); if (it.words) it.words = it.words.map((w) => ({ ...w, w: honS(w.w) })); if (it.cats) { const c0 = it.cats; it.cats = c0.map(honS); (it.words || []).forEach((w) => { w.cat = honS(w.cat); }); }
@@ -164,7 +164,7 @@ async function scBankFill(ex, slots, soft) {
   const key = scKey(p); const chs = scChsOf(p); const off = (ch, li) => ((p.lsx || {})[ch] || []).includes(li);
   const mine = new Set(slots.map(([pt, i]) => pt.items[i])); const busy = new Set(scItems(ex).filter((x) => x.bk && !mine.has(x)).map((x) => x.bk));
   const all = await scBankUse(key); const cur = divCur(); cur.bw = cur.bw || {};
-  const { left, ids } = SCB.fill(slots, { bank, chs, off, busy, soft, own: cur.bw, all, soc: scNonSci(p) }); if (scNonSci(p)) scItems(ex).forEach(scHon);
+  const { left, ids } = SCB.fill(slots, { bank, chs, off, busy, soft, own: cur.bw, all, soc: scNonSci(p) }); if (/^so/.test(p.sgrade)) scItems(ex).forEach(scHon);
   ids.forEach((id) => { cur.bw[id] = (cur.bw[id] || 0) + 1; });
   slots.forEach(([pt, i]) => { const y = pt.items[i]; if (y.kind === 'diag' && y.pic) cur.bw['dg' + y.pic] = (cur.bw['dg' + y.pic] || 0) + 1; }); // تناوب رسوم «اكتب البيانات»
   if (ids.length) { await scBankUse(key, ids); divSave(); }
@@ -172,13 +172,17 @@ async function scBankFill(ex, slots, soft) {
 }
 // ----- عزل الصيغ والأعداد والوحدات باتجاه يسار–يمين عند العرض، حتى لا تنقلب الشحنات والأقواس داخل السطر العربي -----
 const SC_LTR = /[A-Za-z0-9₀-₉ₐ-ₜᵢᵣᵧ⁰¹²³⁴-⁹⁺⁻+−°α-ωΔΣ√∛½|\[(→⇌](?:[A-Za-z0-9₀-₉ₐ-ₜᵢᵣᵧ⁰¹²³⁴-⁹⁺⁻+−°α-ωΔΣ√∛½′÷%|\[\]()→⇌=/×,·\- ]|\.(?! )|[–≡](?=[A-Z]))*/g; // «–» و«≡» رابطتان إذا تلاهما رمز عنصر: H–F
+// المهارات الرقمية: أوامر بايثون ودوال إكسل تُعزل كاملة بأقواسها وعلامات تنصيصها
+let SC_DGT = false; const DG_LTR = /(?:[A-Za-z0-9_"#=*<>!\[(+]|-(?=[0-9=])|\/(?==))(?:[A-Za-z0-9_"'#=+\-*\/<>!%&:\[\](){},.₀-₉ ])*/g;
+const dgKeep = (t) => /[A-Za-z0-9]/.test(t) || /^[=+\-*\/<>!]{2,3}$/.test(t);
 // يقسم النص إلى مقاطع: [نص، هل هو يسار–يمين]
 function scLtrSplit(s) {
+  if (SC_DGT && !/[ء-ي]/.test(s) && dgKeep(String(s ?? ''))) return [[String(s), true]];
   const out = []; let at = 0; s = String(s ?? ''); const cn = (t, c) => t.split(c).length - 1;
-  s.replace(SC_LTR, (m, k) => {
+  s.replace(SC_DGT ? DG_LTR : SC_LTR, (m, k) => {
     let a = 0; let b = m.length;
-    for (; a < b;) { const t = m.slice(a, b); const l = t[0]; const e = t[t.length - 1]; if (/[ .,=([]/.test(e) || (e === ')' && cn(t, ')') > cn(t, '('))) b--; else if (l === ' ' || (l === '(' && cn(t, '(') > cn(t, ')'))) a++; else break; }
-    const t = m.slice(a, b); if (!/[A-Za-z0-9|→]/.test(t)) return m;
+    for (; a < b;) { const t = m.slice(a, b); const l = t[0]; const e = t[t.length - 1]; if ((SC_DGT ? /[ .,:([]/ : /[ .,=([]/).test(e) || (e === ')' && cn(t, ')') > cn(t, '('))) b--; else if (l === ' ' || (l === '(' && cn(t, '(') > cn(t, ')'))) a++; else break; }
+    const t = m.slice(a, b); if (SC_DGT ? !dgKeep(t) : !/[A-Za-z0-9|→]/.test(t)) return m;
     if (k + a > at) out.push([s.slice(at, k + a), false]); out.push([t, true]); at = k + b; return m;
   });
   if (at < s.length) out.push([s.slice(at), false]); return out;
@@ -186,10 +190,10 @@ function scLtrSplit(s) {
 const scNb = (t) => (t.length <= 16 ? t.replace(/ /g, '\u00a0') : t); // العدد لا ينفصل عن وحدته في آخر السطر
 const scIso = (s) => (typeof s === 'string' ? scLtrSplit(s).map(([t, l]) => (l ? '\u2066' + scNb(t) + '\u2069' : t)).join('') : s);
 const scIsoOpt = (s) => scIso(s).replace(/\u2066[^\u2069]*[→⇌][^\u2069]*\u2069/g, (m) => m.replace(/ /g, '\u202f')); // معادلة الخيار لا تنكسر على سطرين
-const scIsoOn = (f) => isScF(f) && /^[bcxe]\d$/.test(f.meta.sgrade || '');
+const scIsoOn = (f) => { const g = isScF(f) ? f.meta.sgrade || '' : ''; SC_DGT = /^dg/.test(g); return /^([bcxe]|dg)\d$/.test(g); };
 function scIsoExam(f) {
   if (!scIsoOn(f)) return f;
-  const one = (it) => { if (it.pic && SC_PIC.img[it.pic]) scImg(it); const o = { ...it }; ['stem', 's', 'fix', 'a', 'b', 'q', 'answer', 'obj', 'lesson'].forEach((k) => { if (o[k]) o[k] = scIso(o[k]); }); if (o.options) o.options = o.options.map(scIsoOpt); if (o.steps) o.steps = o.steps.map((x) => ({ ...x, t: scIso(x.t) })); if (o.table) o.table = { cols: o.table.cols.map(scIso), rows: o.table.rows.map((r) => ({ ...r, aspect: scIso(r.aspect), a: scIso(r.a), b: scIso(r.b) })) }; return o; };
+  const one = (it) => { if (it.pic && SC_PIC.img[it.pic]) scImg(it); const o = { ...it }; ['stem', 's', 'fix', 'a', 'b', 'q', 'answer', 'obj', 'lesson'].forEach((k) => { if (o[k]) o[k] = scIso(o[k]); }); if (o.options) o.options = o.options.map(scIsoOpt); if (SC_DGT) { if (o.items) o.items = o.items.map(scIso); if (o.cats) o.cats = o.cats.map(scIso); if (o.words) o.words = o.words.map((w) => ({ ...w, w: scIso(w.w), cat: scIso(w.cat) })); } if (o.steps) o.steps = o.steps.map((x) => ({ ...x, t: scIso(x.t) })); if (o.table) o.table = { cols: o.table.cols.map(scIso), rows: o.table.rows.map((r) => ({ ...r, aspect: scIso(r.aspect), a: scIso(r.a), b: scIso(r.b) })) }; return o; };
   return { ...f, sc: { ...f.sc, Q: f.sc.Q.map((q) => ({ ...q, parts: q.parts.map((pt) => ({ ...pt, bank: pt.bank && pt.bank.map(scIso), items: pt.items.map(one) })) })) } };
 }
 /*@@include data/bank_c3.js@@*/
@@ -208,3 +212,4 @@ function scIsoExam(f) {
 /*@@include data/bank_m3a.js@@*/
 /*@@include data/bank_so1a.js@@*/
 /*@@include data/bank_so1b.js@@*/
+/*@@include data/bank_dg1a.js@@*/

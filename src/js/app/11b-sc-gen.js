@@ -5,7 +5,7 @@
 // - التوصيل والمصطلح: وصف جديد للمصطلح نفسه، ويُفحص أنه لا ينطبق على بقية مصطلحات المجموعة
 // - ما لا يجتاز الفحص تبقى مكانه صياغة البنك، فلا يتعطل الاختبار أبدًا
 // ============================================================
-const SC_GEN = ['b1-1', 'b2-1', 'c1-1', 'c2-1', 'c3-1', 'e3-1', 'x2-1', 'x3-1', 'm1-1', 'm1-2', 'm2-1', 'm2-2', 'm3-1', 'm3-2', 'so1-1', 'so1-2']; // مفاتيح المقررات المفعَّل لها التوليد
+const SC_GEN = ['b1-1', 'b2-1', 'c1-1', 'c2-1', 'c3-1', 'e3-1', 'x2-1', 'x3-1', 'm1-1', 'm1-2', 'm2-1', 'm2-2', 'm3-1', 'm3-2', 'so1-1', 'so1-2', 'dg1-1']; // مفاتيح المقررات المفعَّل لها التوليد
 const scGenOn = (p) => SC_GEN.includes(scKey(p)) && !!scBankOf(p) && !(p.simple && p.diff === 'veasy');
 const SCG = (() => {
   const nz = (s) => String(s || '').replace(/[\u064B-\u0652«»"'؟?.,،؛:()]/g, ' ').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
@@ -14,11 +14,15 @@ const SCG = (() => {
   let WHO = 'علوم'; // مادة المدقق في نصوص المراجعة
   const SOCW = 'دراسات اجتماعية'; const NSC = () => WHO === SOCW || WHO === 'مهارات رقمية'; // المواد غير العلمية ذات البنك
   const secG = (p) => /^[bcex]/.test(p.sgrade); // المقررات الثانوية أرقامها ورموزها لاتينية
+  const DGT = () => WHO === 'مهارات رقمية'; const CODE = /[A-Za-z_)\]"]\s*(\*\*|[+*\/-]?=|[+*])|#|print|\*\*/;
+  // المقاطع البرمجية في نص السؤال: تبقى كما هي حرفًا حرفًا
+  const codes = (t) => { SC_DGT = true; return scLtrSplit(t).filter((z) => z[1] && /[=()*+"#]/.test(z[0])).map((z) => z[0].replace(/\s+/g, '')); };
+  const dgNum = (n, src) => { if (/[0-9]/.test(src)) return n.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)); SC_DGT = true; return scLtrSplit(n).map(([t, l]) => (l && /[A-Za-z=*+]/.test(t) ? t : t.replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]))).join(''); };
   const HD = /[٠-٩0-9]/; const arr = (x) => [].concat(x);
   const phr = (x) => [...(x.D || []), ...(x.t || []), ...(x.f || []).map((v) => v[0]), ...(x.q || []).flatMap((v) => v[0]), ...(x.e || []).flatMap((v) => v[0]), ...(x.xp || []).flatMap((v) => v[0]), ...(x.ex || []).flatMap((v) => v[0])];
   const facts = (x) => [...(x.T && x.D ? [x.T + ': ' + x.D.join(' / ')] : []), ...(x.t || []), ...(x.f || []).map((v) => `خطأ شائع: «${v[0]}» والصواب: ${v[1]}`), ...(x.e || []).map((v) => v[1])].join(' • ');
   const F = { mcq: 'stem', tf: 's', match: 'b', term: 's', essay: 'q' }; const text = (i) => i[F[i.kind]] || '';
-  const pairs = (t) => (String(t).replace(/([0-9])\.(?=[0-9])/g, '$1٫').match(/[٠-٩0-9٫]+ ?[^\s٠-٩0-9،؟.)]*/g) || []).map(nz).sort().join(); // كل عدد مع وحدته، بأرقام الصف كما هي
+  const pairs = (t) => (DGT() ? (String(t).match(/[٠-٩]+|[0-9]+/g) || []).sort().join() : (String(t).replace(/([0-9])\.(?=[0-9])/g, '$1٫').match(/[٠-٩0-9٫]+ ?[^\s٠-٩0-9،؟.)]*/g) || []).map(nz).sort().join()); // كل عدد مع وحدته، بأرقام الصف كما هي
   const LT = (t) => String(t).match(/[A-Za-zΑ-ωµ°Ω][A-Za-zΑ-ωµ°Ω₀-₉⁰¹²³⁴-⁹⁺⁻/·]*|[⁰¹²³⁴-⁹⁺⁻]+/g) || []; // رموز ووحدات وأسس
   const ban = (a) => { const w = nz(a).split(' ').map((z) => z.replace(/^ال/, '')).filter((z) => z.length > 3); return w.length && w.length < 4 ? ` كلمات ممنوع كتابتها في النص بأي صورة: ${w.join('، ')}.` : ''; };
   const ANG = ['تنبؤ بما يحدث إذا تغير عامل', 'تفسير ملاحظة واقعية', 'استنتاج السبب من النتيجة', 'اختيار الإجراء المناسب', 'تمييز بين مفهومين متقاربين', 'مشاهدة في البيت أو المدرسة إن ناسبت الفكرة', 'نتيجة تجربة بسيطة', 'سؤال مباشر قصير بصياغة جديدة'];
@@ -26,9 +30,9 @@ const SCG = (() => {
   const ANGS = ['استنتاج الاسم أو المفهوم من وصفه', 'السؤال عن السبب أو النتيجة إن كانت الإجابة كذلك', 'تمييز بين مفهومين أو مكانين أو حدثين متقاربين', 'صياغة تذكر معلومة من الحقائق ثم تسأل عن المطلوب', 'سؤال مباشر قصير بصياغة جديدة', 'سؤال مباشر قصير بصياغة جديدة'];
   const ANGD = ['موقف قصير لمستخدم أمام الحاسب إن ناسب الفكرة', 'اختيار الأداة أو الإجراء المناسب', 'تمييز بين أداتين أو مفهومين متقاربين', 'توقع نتيجة خطوة', 'سؤال مباشر قصير بصياغة جديدة', 'سؤال مباشر قصير بصياغة جديدة'];
   const can = (i) => !!(i.bk && !i.pic && F[i.kind] && !(i.kind === 'essay' && (i.table || !['explain', 'calc', 'experiment', 'example'].includes(i.form))));
-  const isNum = (i) => HD.test(i.kind === 'mcq' ? i.options[i.ans] : i.kind === 'essay' && i.form === 'calc' ? i.answer : '') || (i.kind === 'mcq' && HD.test(i.stem));
+  const isNum = (i) => HD.test(i.kind === 'mcq' ? i.options[i.ans] : i.kind === 'essay' && i.form === 'calc' ? i.answer : '') || (i.kind === 'mcq' && HD.test(i.stem)) || (DGT() && i.kind === 'mcq' && (CODE.test(i.stem) || CODE.test(i.options[i.ans])));
   function spec(i, x) {
-    let r = (WHO === 'علوم' ? '' : `المادة ${WHO} لا علوم؛ لا تذكر اسم المادة أو المقرر أو الكتاب${NSC() ? '' : ' أو البلد'} في النص، واجعل النص مكتفيًا بنفسه يعرف الطالب منه وحده عمّ يُسأل. ${WHO === SOCW ? 'ممنوع كتابة آية أو حديث أو قول منسوب إلى أحد، وممنوع تخيّل حوار أو موقف أو تفصيل للنبي ﷺ أو الصحابة أو أي شخصية تاريخية؛ اكتف بما في الحقائق، ولا تغيّر اسمًا ولا سنة ولا عددًا، ولا تكتب كلمة «الشخص» بل الوصف الوارد في السؤال الأصلي، ولا تبدأ بطالب يدرس أو يقرأ. ' : ''}`) + 'حقائق معتمدة: ' + facts(x).slice(0, 720) + ' • '; const a = i.kind === 'mcq' ? i.options[i.ans] : ''; const same = 'بالمعنى نفسه تمامًا، مع إبقاء كل الأعداد والوحدات والشروط كما هي: ';
+    let r = (WHO === 'علوم' ? '' : `المادة ${WHO} لا علوم؛ لا تذكر اسم المادة أو المقرر أو الكتاب${NSC() ? '' : ' أو البلد'} في النص، واجعل النص مكتفيًا بنفسه يعرف الطالب منه وحده عمّ يُسأل. ${WHO === SOCW ? 'ممنوع كتابة آية أو حديث أو قول منسوب إلى أحد، وممنوع تخيّل حوار أو موقف أو تفصيل للنبي ﷺ أو الصحابة أو أي شخصية تاريخية؛ اكتف بما في الحقائق، ولا تغيّر اسمًا ولا سنة ولا عددًا، ولا تكتب كلمة «الشخص» بل الوصف الوارد في السؤال الأصلي، ولا تبدأ بطالب يدرس أو يقرأ. ' : DGT() ? 'الأوامر والدوال وأسماء المتغيرات والرموز والأعداد التي فيها تُكتب حرفيًا كما وردت، ولا تكتب أمرًا برمجيًا من عندك. ' : ''}`) + 'حقائق معتمدة: ' + facts(x).slice(0, 720) + ' • '; const a = i.kind === 'mcq' ? i.options[i.ans] : ''; const same = 'بالمعنى نفسه تمامًا، مع إبقاء كل الأعداد والوحدات والشروط كما هي: ';
     if (i.kind === 'mcq') r += isNum(i) ? `أعد صياغة هذا السؤال ${same}«${i.stem}»، والإجابة: ${a}` : `ابتكر سؤالًا جديدًا مبنيًا على هذه الحقائق وحدها، ولا تنسخ عباراتها ولا تضف معلومة علمية ليست فيها. كل تفصيل يجب أن يخدم الفكرة ويكون صحيحًا وواقعيًا؛ لا مكان ولا شخص للزينة ولا تشبيهات. سمِّ المواد والأشياء بأسمائها ولا تكتب «مادة» أو «عضو» مبهمًا إلا إن كان اسمها هو الإجابة. الإجابة الصحيحة حرفيًا: «${a}»، فاجعل السؤال تجيب عنه هذه العبارة وحدها تمامًا، وإن كان فيها ضمير (مثل: حمايته، وزنه، لأنها) فاذكر في السؤال الشيء الذي يعود عليه الضمير باسمه، ولا تغيّر موضوع الفكرة، واجعل صيغته تناسبها (لماذا: سبب، ماذا يحدث: نتيجة، ما اسم: اسم). والخيارات الأخرى حرفيًا: «${i.options.filter((_, k) => k !== i.ans).join('»، «')}». جملة أو جملتان لا تزيدان على ٢٥ كلمة، ولا تذكر الإجابة في النص.${ban(a)}`;
     if (i.kind === 'tf') r += `أعد صياغة هذه العبارة ${i.ans ? 'الصحيحة' : 'الخاطئة عمدًا'} بأسلوب جديد${WHO === SOCW ? '' : ' أو في موقف تطبيقي قصير'}، ${same}«${i.s}»${i.ans ? '' : ` (تصويبها: ${i.fix}) وتبقى خاطئة بالخطأ نفسه`}. لا تزيد على ١٨ كلمة، ولا تضف فكرة أخرى.`;
     if (i.kind === 'match' || i.kind === 'term') { const t = i.kind === 'match' ? i.a : i.answer; r += `المصطلح المطلوب حرفيًا: «${t}». اكتب وصفًا جديدًا مختصرًا له (لا يزيد على ١٤ كلمة) من وظيفته أو موقعه أو أثره أو مثال حقيقي عليه، بلا تشبيه ولا مكان مقحم، ينطبق عليه وحده. ابدأ بنوعه كما ورد في الحقائق حرفيًا، فإن لم يرد فيها نوعه فابدأ بـ«ما» أو «الذي/التي» ولا تخمّنه (لا تقل بروتين أو عضو أو تركيب أو جهاز من عندك)، ولا تذكر المصطلح ولا كلمة منه.${ban(t)}`; }
@@ -41,13 +45,14 @@ const SCG = (() => {
   const askBad = (i, x, n) => { const a = i.options[i.ans]; if ((x.D || []).includes(a)) return !nz(n).includes(nz(x.T)) || !/المقصود|تعريف|معنى|المراد|يراد|يُراد|مفهوم/.test(n); if (a === x.T) return ['why', 'on', 'how', 'where', 'when', 'cnt'].includes(askOf(n)); return askOf(i.stem) !== askOf(n); };
   // فحص البرنامج قبل المراجعة: يعيد سبب الرفض أو ''
   function pre(i, x, o, n, seen, sec) {
-    if (n.length < 10) return 'فارغ'; if (WHO === SOCW && /[﴿﴾]|قال (الله|تعالى|رسول|النبي)|قوله (تعالى|ﷺ)|رواه|«[^»]{25,}»/.test(n)) return 'نص منسوب'; if (WHO === SOCW && (/الشخص|شخصية|(أثناء|خلال|عند) (دراس|قراء|مراجع|بحث)|طالب(ة)? (يقرأ|تقرأ|يدرس|تدرس)|التوجيه النبوي/.test(n) || (/النبي/.test(text(i)) && !/النبي|الرسول|رسول الله/.test(n)))) return 'أسلوب'; if (NSC() && i.kind === 'mcq' && i.options.some((o, k) => k !== i.ans && o.length > 5 && n.includes(o))) return 'صيغة'; /* مشتت مذكور في السؤال نفسه */ if (NSC() && i.kind === 'mcq' && (x.q || []).some((v) => Array.isArray(v[1]) && v[1].includes(i.options[i.ans])) && !/(^|\s)[فو]?أي(ٌّ|ّ)?(\s|$)|مما يأتي/.test(n)) return 'صيغة'; /* إجابة من عدة أمثلة: يبقى السؤال «أي مما يأتي» */ if (WHO !== 'علوم' && i.kind === 'mcq' && (/^لأن |الإجراء العلمي/.test(n) || askBad(i, x, n))) return 'صيغة'; if (NSC() ? /الدراسات الاجتماعية|المهارات الرقمية|المقرر|صور[ةه]|الشكل المجاور|الرسم المجاور|الخريطة المجاورة/.test(n) : WHO !== 'علوم' ? /الكفايات|المقرر|بمقرر|المملكة|(وفق|حسب|في) (ال)?(دروس|درس|منهج)/.test(n) : /صور[ةه]|الشكل المجاور|الرسم/.test(n)) return 'صورة';
+    if (n.length < 10) return 'فارغ'; if (WHO === SOCW && /[﴿﴾]|قال (الله|تعالى|رسول|النبي)|قوله (تعالى|ﷺ)|رواه|«[^»]{25,}»/.test(n)) return 'نص منسوب'; if (WHO === SOCW && (/الشخص|شخصية|(أثناء|خلال|عند) (دراس|قراء|مراجع|بحث)|طالب(ة)? (يقرأ|تقرأ|يدرس|تدرس)|التوجيه النبوي/.test(n) || (/النبي/.test(text(i)) && !/النبي|الرسول|رسول الله/.test(n)))) return 'أسلوب'; if (NSC() && i.kind === 'mcq' && i.options.some((o, k) => k !== i.ans && o.length > 5 && n.includes(o))) return 'صيغة'; /* مشتت مذكور في السؤال نفسه */ if (NSC() && i.kind === 'mcq' && (x.q || []).some((v) => Array.isArray(v[1]) && v[1].includes(i.options[i.ans])) && !/(^|\s)[فو]?أي(ٌّ|ّ)?(\s|$)|مما يأتي/.test(n)) return 'صيغة'; /* إجابة من عدة أمثلة: يبقى السؤال «أي مما يأتي» */ if (WHO !== 'علوم' && i.kind === 'mcq' && (/^لأن |الإجراء العلمي/.test(n) || askBad(i, x, n))) return 'صيغة'; if (DGT() ? /المهارات الرقمية|المقرر|(الصورة|الشكل|الرسم|النافذة|الجدول|المخطط|الكود|المقطع البرمجي) (المجاورة?|الآتية?|التالية?|أدناه|أعلاه)/.test(n) : NSC() ? /الدراسات الاجتماعية|المهارات الرقمية|المقرر|صور[ةه]|الشكل المجاور|الرسم المجاور|الخريطة المجاورة/.test(n) : WHO !== 'علوم' ? /الكفايات|المقرر|بمقرر|المملكة|(وفق|حسب|في) (ال)?(دروس|درس|منهج)/.test(n) : /صور[ةه]|الشكل المجاور|الرسم/.test(n)) return 'صورة';
     if ((i.kind === 'match' || i.kind === 'term') && /^«?ما (هو|هي) /.test(n)) return 'صيغة'; // وصف المصطلح ليس سؤالًا
     if (n.split(/\s+/).length > { mcq: 28, tf: 22, match: 17, term: 17, essay: 45 }[i.kind]) return 'طويل';
     if (i.kind === 'mcq' && /(زميلك|زميله|طالب) (أن|إن)|يدعي|يزعم|يعتقد|يظن/.test(n)) return 'ادعاء';
     if ((isNum(i) || i.kind === 'tf' || i.kind === 'essay') && pairs(text(i)) !== pairs(n)) return 'أعداد';
     // الرموز والوحدات والصيغ اللاتينية تبقى كما هي في المسائل وصح وخطأ والمقالي
     if ((isNum(i) || i.kind === 'tf' || i.kind === 'essay') && LT(text(i)).some((z) => !LT(n).includes(z))) return 'رموز';
+    if (DGT()) { const z = n.replace(/\s+/g, ''); const c0 = isNum(i) || i.kind === 'tf' || i.kind === 'essay' ? codes(text(i)) : []; if (c0.some((c) => !z.includes(c)) || codes(n).some((c) => /[=*+"#]/.test(c) && !text(i).replace(/\s+/g, '').includes(c))) return 'رموز'; }
     const t = tri(n); const near = Math.max(0, ...seen.map((s) => sim(s, t))); if (near > (isNum(i) || i.kind === 'essay' ? 0.8 : 0.6)) return 'تكرار';
     const a = i.kind === 'mcq' ? i.options[i.ans] : i.kind === 'match' ? i.a : i.kind === 'term' ? i.answer : '';
     if (a && !isNum(i)) { const w = nz(a).split(' ').map((z) => z.replace(/^ال/, '')).filter((z) => z.length > 3); const oth = i.kind === 'mcq' ? nz(i.options.filter((_, k) => k !== i.ans).join(' ')) : ''; if (w.length < 4 && w.some((z) => !oth.includes(z) && nz(n).includes(z))) return 'كشف الإجابة'; }
@@ -108,7 +113,7 @@ const SCG = (() => {
         const tags = new Set(part.map((i) => i.bk)); const old = cur.gt.filter((g) => tags.has(g[0])).map((g) => g[1]);
         const r = await api('science', part.map((i) => spec(i, by[i.bk])), { avoid: [...old, ...part.map(text)].slice(0, 60) });
         part.forEach((i, k) => {
-          const o = r[k] || {}; const x = by[i.bk]; let n = arT(i.kind === 'mcq' ? o.q || o.stem : i.kind === 'tf' ? o.s : i.kind === 'essay' ? o.q : o.b).replace(/[0-9]/g, (d) => (latin ? d : '٠١٢٣٤٥٦٧٨٩'[d])); if (latin) n = n.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/([0-9])٫(?=[0-9])/g, '$1.'); if (latin) n = n.replace(/\?/g, '؟').replace(/ـ/g, '').replace(/(^|\s)و\s+(?=[ء-ي])/g, '$1و'); if (i.kind === 'match' || i.kind === 'term') n = n.replace(/[.»«]+$/, '');
+          const o = r[k] || {}; const x = by[i.bk]; let n = arT(i.kind === 'mcq' ? o.q || o.stem : i.kind === 'tf' ? o.s : i.kind === 'essay' ? o.q : o.b); n = DGT() ? dgNum(n, text(i)) : n.replace(/[0-9]/g, (d) => (latin ? d : '٠١٢٣٤٥٦٧٨٩'[d])); if (latin) n = n.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/([0-9])٫(?=[0-9])/g, '$1.'); if (latin) n = n.replace(/\?/g, '؟').replace(/ـ/g, '').replace(/(^|\s)و\s+(?=[ء-ي])/g, '$1و'); if (i.kind === 'match' || i.kind === 'term') n = n.replace(/[.»«]+$/, '');
           const w = pre(i, x, o, n, [...phr(x).map(tri), ...cur.gt.filter((g) => g[0] === i.bk).map((g) => tri(g[1])), ...said], dbl); if (w) miss(i, w); else { cand.push({ i, x, n, bad: '', sec: dbl }); said.push(tri(n)); }
         });
         wrote += part.filter((_, k) => r[k]).length; genS();
@@ -129,7 +134,7 @@ const SCG = (() => {
       todo = next;
     }
     show('ok', 'ok', stat.ok ? 'اكتملت كتابة الأسئلة' : 'اكتملت أسئلة الاختبار', stat.ok ? 'اكتملت المراجعة' : 'من الأسئلة المراجَعة مسبقًا');
-    cur.gt = cur.gt.slice(0, 450); stat.total = total; stat.ms = Date.now() - t0; if (stat.ok) divSave(); if (NSC()) all.forEach(scHon); return stat.ok;
+    cur.gt = cur.gt.slice(0, 450); stat.total = total; stat.ms = Date.now() - t0; if (stat.ok) divSave(); if (WHO === SOCW) all.forEach(scHon); return stat.ok;
   }
   return { run, stat: null, u: { tri, sim } };
 })();

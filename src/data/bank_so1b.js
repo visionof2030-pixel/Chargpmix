@@ -1,6 +1,6 @@
 // بنك حقائق الدراسات الاجتماعية أول متوسط (الفصل الدراسي الثاني). الفحص: node tools/banks/check.js
 SC_BANKS['so1-2'] = scBankMake({
-  def: true,
+  def: true, wt: true,
   a: ((module) => { /*@@include data/bank_so1b/a.js@@*/
     return module.exports; })({}),
   b: ((module) => { /*@@include data/bank_so1b/b.js@@*/
