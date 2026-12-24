@@ -4,6 +4,7 @@
 // - تُقدَّم الجملة أو الفكرة التي لم يستعملها المعلم، ثم الأقل استعمالًا بين كل المعلمين (السجل المشترك)
 // ============================================================
 /*@@include data/kf_gram.js@@*/
+/*@@include data/kf_gram_x.js@@*/
 /*@@include data/kf_bank.js@@*/
 const kfKey = (p) => `${p.agrade}-${p.term}`;
 const kfOn = (p) => !!p && arKG(p.agrade) && !!KF_B[kfKey(p)];
