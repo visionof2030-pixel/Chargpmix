@@ -44,7 +44,7 @@ const KFB = (() => {
   const isNew = (S, t) => !S.said.has(id(t));
   const T4 = (s) => s.split('|');
   const Cbad = (c) => c[0].replace(/[()]/g, ''); const Cok = (c) => c[0].replace(/\([^)]*\)/, c[1]); const Cclean = (c) => !/وهو فعل|وفعله|والخطاب|أحدهما/.test(c[0]);
-  const TR_X = { '،': ['؛', '-'], '؛': ['،', '.', ':'], '.': ['!', '...', '؛'], '!': ['.', '...'], ':': ['،', '-'], '؟': [] };
+  const TR_X = { '،': ['؛', '-', '...'], '؛': ['،', '.', ':', '...'], '.': ['!', '...', '؛'], '!': ['.', '...'], ':': ['،', '-', '...'], '؟': ['...'] };
   const mName = (m) => { const x = KF_G.trq.M.find((y) => y[0] === m); return `${x[1]} (${m})`; };
   const Pn = (P) => P.N || 'إعراب الكلمة التي تحتها خط';
   // خيارات: الإجابة ومشتتاتها المختلفة عنها
@@ -75,6 +75,9 @@ const KFB = (() => {
   const LVF = { id: 'k', where: 'k', rule: 'k', sign: 'a', irab: 'a', fill: 'a', mark: 'a', err: 'r', ok: 'r', say: 'k', word: 'r' };
   const setObj = (o, p, c, les, lv) => { const L = onLes(p, c, les) || lessonsOf(p, c)[0]; o.lesson = L.n; o.lv = lv; o.obj = (L[lv] || L.k || [])[0] || L.n; return o; };
   // سؤال نحوي أو إملائي: الموضوع الأقل ورودًا في الاختبار ثم صورة سؤال لم تتكرر
+  const nbsp = (o) => { ['stem', 's'].forEach((z) => { if (o[z]) o[z] = o[z].replace(/\( +\)/g, '(\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0)'); }); return o; };
+  // بناء الفقرة نفسها من صفوف ألّفها الذكاء الاصطناعي واجتازت المراجعة (10j)
+  const make = (kind, f, t, G, n, want) => { const o = FM[kind][f](t, G, mkS(), n, want); if (o) { delete o.k; nbsp(o); } return o; };
   function gram(it, p, S) {
     const kind = it.kind; const F = FM[kind]; if (!F) return null; const L = lessonsOf(p, it.comp).filter((l) => topics(l.n).length); if (!L.length) return null;
     let T = L.flatMap((l) => topics(l.n).map((t) => ({ l, t }))); if (kind === 'do') T = T.filter(({ t }) => (it.kf === 'punct' ? KF_G[t].D : KF_G[t].C)); if (!T.length) return null;
@@ -88,8 +91,8 @@ const KFB = (() => {
       }
     }
     return fb ? done(...fb) : null;
-    function done(o, l, t, f) { use(S, ...o.k); delete o.k; S.form[kind + f] = (S.form[kind + f] || 0) + 1; S.top[t] = (S.top[t] || 0) + 1; S.top['L' + l.n] = (S.top['L' + l.n] || 0) + 1; ['stem', 's'].forEach((z) => { if (o[z]) o[z] = o[z].replace(/\( +\)/g, '(\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0)'); }); // فراغ ثابت العرض لكتابة العلامة
-      const y = { ...it, ...o, gen: 'build', bk: '', warn: false, why: '' }; return setObj(y, p, it.comp, l.n, LVF[f] || 'a'); }
+    function done(o, l, t, f) { use(S, ...o.k); const src = { t, f, k: o.k }; delete o.k; S.form[kind + f] = (S.form[kind + f] || 0) + 1; S.top[t] = (S.top[t] || 0) + 1; S.top['L' + l.n] = (S.top['L' + l.n] || 0) + 1; nbsp(o); // فراغ ثابت العرض لكتابة العلامة
+      const y = { ...it, ...o, src, gen: 'build', bk: '', warn: false, why: '' }; return setObj(y, p, it.comp, l.n, LVF[f] || 'a'); }
   }
   // سؤال من فكرة في بنك الحقائق
   function idea(it, p, S) {
@@ -102,7 +105,7 @@ const KFB = (() => {
       if (!o) continue; if (isNew(S, o.k)) break; fb = fb || o; fx = fx || x; o = null;
     }
     if (!o) { o = fb; x = fx; } if (!o) return null; use(S, o.k, '#' + x.g); delete o.k; S.idea[x.g] = (S.idea[x.g] || 0) + 1; S.top['L' + x.les] = lesN(x) + 1;
-    return setObj({ ...it, ...o, gen: 'build', bk: x.g, warn: false, why: '' }, p, x.comp, x.les, lv);
+    return setObj({ ...it, ...o, src: null, gen: 'build', bk: x.g, warn: false, why: '' }, p, x.comp, x.les, lv);
   }
   const NW = { m: [, 'واحدًا', 'اثنين', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة'], f: [, 'واحدة', 'اثنتين', 'ثلاثًا', 'أربعًا', 'خمسًا', 'ستًا', 'سبعًا'] };
   const liL = (p, comps, n) => E(p).li.filter((x) => comps.includes(x[0]) && onLes(p, x[0], x[1]) && x[4].length >= n);
@@ -112,18 +115,18 @@ const KFB = (() => {
   const irL = (p) => lessonsOf(p, 'kn').flatMap((l) => topics(l.n).flatMap((t) => { const P = KF_G[t].P && KF_G[t].P[0]; return P && P.S ? P.S.map(T4).filter((x) => x[2] && P.L[x[1]][1]).map((x) => ({ l, P, x, t })) : []; }));
   // المطابقة: كلمة في جملة وإعرابها، بلا تكرار إعراب
   function stL(p, S, n) {
-    const rows = []; const got = new Set(); lessonsOf(p, 'kn').forEach((l) => topics(l.n).forEach((t) => (KF_G[t].P || []).filter((P) => P.S && !P.N || (P.S && t === 'mud')).forEach((P) => Object.keys(P.L).forEach((k) => { const lab = P.L[k][0]; if (lab === 'مفعول فيه' || got.has(lab)) return; const c = P.S.map(T4).filter((x) => x[1] === k); if (!c.length) return; got.add(lab); rows.push({ s: best(S, c, (z) => z[0])[0], style: lab, l: l.n }); }))));
+    const rows = []; const got = new Set(); lessonsOf(p, 'kn').forEach((l) => topics(l.n).forEach((t) => (KF_G[t].P || []).filter((P) => P.S && !P.N || (P.S && t === 'mud')).forEach((P) => Object.keys(P.L).forEach((k) => { const lab = P.L[k][0]; if (lab === 'مفعول فيه' || got.has(lab)) return; const c = P.S.map(T4).filter((x) => x[1] === k); if (!c.length) return; got.add(lab); const x = best(S, c, (z) => z[0]); rows.push({ s: x[0], style: lab, l: l.n, src: { t, P, x } }); }))));
     return rows.length >= n ? shuffle(rows).slice(0, n) : null;
   }
   const can = (p, it) => { const S = mkS(); const k = it.kf; return k === 'li' ? liL(p, it.cs || AR_KC, it.mk).length > 0 : k === 'seq' ? sqL(p, it.n).length > 0 : k === 'cl' ? clL(p).length > 0 : k === 'cs' ? csL(p).length > 0 : k === 'irab' ? irL(p).length > 0 : k === 'sty' ? !!stL(p, S, it.n) : k === 'punct' || k === 'corr' ? ['kn', 'ki'].some((c) => !!gram({ ...it, kind: 'do', comp: c }, p, S)) : k === 'mcq' ? true : false; };
   function essay(it, p, S) {
-    const base = { ...it, gen: 'build', warn: false, why: '' };
+    const base = { ...it, src: null, gen: 'build', warn: false, why: '' };
     if (it.kf === 'li') { const l = liL(p, it.cs || AR_KC, it.mk); const pl = l.filter((x) => isNew(S, 'li' + x[2])); const x = best(S, pl.length ? pl : l, (z) => 'li' + z[2]); if (!x) return null; use(S, 'li' + x[2]); const all = x[4].length === it.mk && x[5] !== 'o'; const f = x[3]; const df = { m: { 2: 'الاثنين', 3: 'الثلاثة', 4: 'الأربعة', 5: 'الخمسة', 6: 'الستة' }, f: { 2: 'الاثنتين', 3: 'الثلاث', 4: 'الأربع', 5: 'الخمس', 6: 'الست' } }[f][it.mk]; return setObj({ ...base, comp: x[0], qq: all ? `عدّد ${x[2]}${/ /.test(x[2]) && df ? ` (${df})` : ''}.` : `اذكر ${NW[f][it.mk]} من ${x[2]}.`, answer: (all ? '' : 'يُكتفى بالعدد المطلوب مما يأتي: ') + (x[4].join('، ') + '.').replace(/؟[،.]/g, '؟') }, p, x[0], x[1], 'k'); }
-    if (it.kf === 'seq') { const x = best(S, sqL(p, it.n), (z) => z[3][0]); if (!x) return null; use(S, x[3][0]); let perm = shuffle(x[3].map((_, i) => i)); for (let t = 0; t < 9 && perm.every((v, i) => v === i); t++) perm = shuffle(perm); return setObj({ ...base, comp: x[0], sents: x[3].slice(), perm, headK: `رتّب ${x[2]}، بوضع الأرقام (١–${ARD(it.n)}) أمامها:` }, p, x[0], x[1], 'a'); }
-    if (it.kf === 'cl') { const x = best(S, clL(p), (z) => 'cl' + z[4]); if (!x) return null; use(S, 'cl' + x[4]); const w = [0, 1].flatMap((i) => shuffle(x[2 + i]).slice(0, it.n / 2).map((t) => ({ w: t, cat: x[1][i] }))); const l = lessonsOf(p, 'kn').find((z) => x[0].test(z.n)); return setObj({ ...base, comp: 'kn', cats: x[1].slice(), words: shuffle(w), headK: `صنّف ${x[4]}:` }, p, 'kn', l.n, 'a'); }
-    if (it.kf === 'cs') { const x = best(S, csL(p), (z) => z[2]); if (!x) return null; use(S, x[2]); const fn = kfKey(p) === 'k2-2'; return setObj({ ...base, comp: x[0], qq: `«${x[2]}» — ${fn ? 'نوع النص' : 'الموضوع'}: ....................  ${fn ? 'الجزء' : 'الخطوة'}: ....................`, answer: `${fn ? 'نوع النص' : 'الموضوع'}: ${x[3]}، ${fn ? 'الجزء' : 'الخطوة'}: ${x[4]}`, headK: fn ? 'من خلال النص الوظيفي الآتي حدّد نوع النص والجزء الذي يمثله:' : 'من خلال النص العلمي الآتي حدّد موضوع الوصف العلمي والخطوة التي يمثلها:' }, p, x[0], x[1], 'r'); }
-    if (it.kf === 'irab') { const l = irL(p); const x = best(S, l, (z) => z.x[0]); if (!x) return null; use(S, x.x[0]); return setObj({ ...base, comp: 'kn', qq: `أعرب ما بين القوسين إعرابًا كاملًا: «${B(x.x[0])}».`, answer: `«${W(x.x[0])}»: ${irab(x.P, x.x)}.` }, p, 'kn', x.l.n, 'a'); }
-    if (it.kf === 'sty') { const rows = stL(p, S, it.n); if (!rows) return null; use(S, ...rows.map((r) => r.s)); const cats = shuffle(rows.map((r) => r.style)); let perm = shuffle(cats.map((_, i) => i)); for (let t = 0; t < 30 && rows.some((r, i) => cats[perm[i]] === r.style); t++) perm = shuffle(perm); return setObj({ ...base, comp: 'kn', cats, perm, rows: rows.map((r) => ({ s: B(r.s), style: r.style })) }, p, 'kn', rows[0].l, 'a'); }
+    if (it.kf === 'seq') { const x = best(S, sqL(p, it.n), (z) => z[3][0]); if (!x) return null; use(S, x[3][0]); let perm = shuffle(x[3].map((_, i) => i)); for (let t = 0; t < 9 && perm.every((v, i) => v === i); t++) perm = shuffle(perm); return setObj({ ...base, src: { f: 'seq', x }, comp: x[0], sents: x[3].slice(), perm, headK: `رتّب ${x[2]}، بوضع الأرقام (١–${ARD(it.n)}) أمامها:` }, p, x[0], x[1], 'a'); }
+    if (it.kf === 'cl') { const x = best(S, clL(p), (z) => 'cl' + z[4]); if (!x) return null; use(S, 'cl' + x[4]); const w = [0, 1].flatMap((i) => shuffle(x[2 + i]).slice(0, it.n / 2).map((t) => ({ w: t, cat: x[1][i] }))); const l = lessonsOf(p, 'kn').find((z) => x[0].test(z.n)); return setObj({ ...base, src: { f: 'cl', x }, comp: 'kn', cats: x[1].slice(), words: shuffle(w), headK: `صنّف ${x[4]}:` }, p, 'kn', l.n, 'a'); }
+    if (it.kf === 'cs') { const x = best(S, csL(p), (z) => z[2]); if (!x) return null; use(S, x[2]); const fn = kfKey(p) === 'k2-2'; return setObj({ ...base, src: { f: 'cs', x }, comp: x[0], qq: `«${x[2]}» — ${fn ? 'نوع النص' : 'الموضوع'}: ....................  ${fn ? 'الجزء' : 'الخطوة'}: ....................`, answer: `${fn ? 'نوع النص' : 'الموضوع'}: ${x[3]}، ${fn ? 'الجزء' : 'الخطوة'}: ${x[4]}`, headK: fn ? 'من خلال النص الوظيفي الآتي حدّد نوع النص والجزء الذي يمثله:' : 'من خلال النص العلمي الآتي حدّد موضوع الوصف العلمي والخطوة التي يمثلها:' }, p, x[0], x[1], 'r'); }
+    if (it.kf === 'irab') { const l = irL(p); const x = best(S, l, (z) => z.x[0]); if (!x) return null; use(S, x.x[0]); return setObj({ ...base, src: { f: 'irab', t: x.t, P: x.P, x: x.x }, comp: 'kn', qq: `أعرب ما بين القوسين إعرابًا كاملًا: «${B(x.x[0])}».`, answer: `«${W(x.x[0])}»: ${irab(x.P, x.x)}.` }, p, 'kn', x.l.n, 'a'); }
+    if (it.kf === 'sty') { const rows = stL(p, S, it.n); if (!rows) return null; use(S, ...rows.map((r) => r.s)); const cats = shuffle(rows.map((r) => r.style)); let perm = shuffle(cats.map((_, i) => i)); for (let t = 0; t < 30 && rows.some((r, i) => cats[perm[i]] === r.style); t++) perm = shuffle(perm); return setObj({ ...base, src: { f: 'sty', rows: rows.map((r) => r.src) }, comp: 'kn', cats, perm, rows: rows.map((r) => ({ s: B(r.s), style: r.style })) }, p, 'kn', rows[0].l, 'a'); }
     return null;
   }
   function one(it, p, S) {
@@ -143,7 +146,7 @@ const KFB = (() => {
     return left;
   }
   const env = (ex) => ({ bank: { ideas: ideas(kfKey(ex.meta)) }, items: arItems(ex), grade: (ex.meta.agrade === 'k1' ? 'الأول' : 'الثاني') + ' الثانوي — الكفايات اللغوية' });
-  return { can, fill, env, ideas };
+  return { can, fill, env, ideas, make, irab, sig: (c) => (c ? sg(c) : ''), pn: Pn, mn: mName, trx: TR_X, sq: sqL, cs: csL, onLes };
 })();
 // ----- المخطط: نماذج الكفايات للاختبار النهائي (٤٠) والفتري (٢٠ أو ١٠)، ودرجات الوحدة الملغاة تُوزَّع على الباقي -----
 const KF_PLAN = { // [متعدد، صح وخطأ، [المقالي: نوع، درجة، …]]
@@ -177,4 +180,5 @@ async function kfRun(ex, onProg) {
   await kfLive(ex, kfSlots(ex)); st.areview = 'ok'; if (onProg) onProg(st); return [];
 }
 // صياغة حية لما كان من بنك الحقائق (لا يمس النحو والإملاء المبنيين)
-async function kfLive(ex, slots, onP) { if (ex.meta.simple && ex.meta.diff === 'veasy') return; try { await SCG.run(ex, slots.filter(([pt, i]) => pt.items[i].bk), onP, KFB.env(ex)); } catch (e) { /* تبقى صياغة البنك */ } arItems(ex).forEach((x) => { if (x.gen === true) { x.gen = 'build'; ['stem', 's'].forEach((k) => { if (x[k]) x[k] = x[k].replace(/اً/g, 'ًا'); }); } }); }
+async function kfLive(ex, slots, onP) { if (ex.meta.simple && ex.meta.diff === 'veasy') return; await Promise.all([SCG.run(ex, slots.filter(([pt, i]) => pt.items[i].bk), onP, KFB.env(ex)), KFG.run(ex, slots)].map((z) => z.catch(() => 0))); // ما تعذّر يبقى نص البنك
+  arItems(ex).forEach((x) => { if (x.gen === true) { x.gen = 'build'; ['stem', 's'].forEach((k) => { if (x[k]) x[k] = x[k].replace(/اً/g, 'ًا'); }); } }); }

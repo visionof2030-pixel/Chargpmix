@@ -128,5 +128,5 @@ const SCG = (() => {
     show('ok', 'ok', stat.ok ? 'اكتملت كتابة الأسئلة' : 'اكتملت أسئلة الاختبار', stat.ok ? 'اكتملت المراجعة' : 'من الأسئلة المراجَعة مسبقًا');
     cur.gt = cur.gt.slice(0, 450); stat.total = total; stat.ms = Date.now() - t0; if (stat.ok) divSave(); return stat.ok;
   }
-  return { run, stat: null };
+  return { run, stat: null, u: { tri, sim } };
 })();
