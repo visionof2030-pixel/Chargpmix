@@ -138,7 +138,7 @@ const SCB = (() => {
   }
   return { fill };
 })();
-const SC_SOON = ['so1-1', 'so1-2', 'dg1-1', 'dg1-2']; // بنوك مكتوبة لم تُعتمد بعد: لا تُستعمل حتى يُرفع مفتاحها من هنا
+const SC_SOON = []; // بنوك مكتوبة لم تُعتمد بعد: لا تُستعمل حتى يُرفع مفتاحها من هنا
 const scBankOf = (p) => (p && !SC_SOON.includes(scKey(p)) && SC_BANKS[scKey(p)]) || null;
 const scChsOf = (p) => { const s = scSpecOf(p); const o = p.lsx || {}; return s ? s.chapters.filter((c) => p.chs.includes(c.n)).map((c) => (o[c.n] ? { ...c, lessons: c.lessons.map((L, li) => (o[c.n].includes(li) ? { ...L, k: [], a: [], r: [] } : L)) } : c)) : []; };
 // ----- مواد تستعمل محرك جدول المواصفات نفسه وليست علومًا: لها اختبارات فترية فقط -----
