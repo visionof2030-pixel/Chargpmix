@@ -66,8 +66,14 @@ function perStuHTML(m) {
   return `<table class="mh mn pn"><tr><td style="width:15%;white-space:nowrap">اسم الطالب :</td><td style="width:33%"></td>${prim ? '<td style="width:9%;white-space:nowrap">الفصل :</td><td style="width:9%"></td>' : '<td style="width:15%;white-space:nowrap">رقم الجلوس :</td><td style="width:9%"></td>'}<td class="pgc" style="width:19%;white-space:nowrap">الدرجة &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; من ${ARD(perTot(m))}</td></tr></table>`;
 }
 // المواد التي لها اختبارات فترية فقط (الدراسات الاجتماعية والمهارات الرقمية): يُخفى النهائي، ودرجة الاجتماعيات ٣٠ أو ٢٠
+// «إضافة صور»: خيار مستقل لهاتين المادتين، وهو غير محدد ما لم يختره المعلم، ولا يغيّر خيار بقية المواد
+const picPref = () => { const c = $('perPics'); if (!c) return {}; const s = c.dataset.so === '1'; return { picsG: s ? c.dataset.g === '1' : c.checked, picsN: s ? c.checked : c.dataset.n === '1' }; };
+function picSwap(only) {
+  const c = $('perPics'); if (!c || (c.dataset.so === '1') === only) return;
+  const s = picPref(); c.dataset.g = s.picsG ? '1' : ''; c.dataset.n = s.picsN ? '1' : ''; c.dataset.so = only ? '1' : ''; c.checked = only ? s.picsN : s.picsG; savePrefs();
+}
 function perOnlyUI() {
-  const pf = prefs(); const so = isSoc(pf); const only = so || isDgt(pf); const on = (id, v) => document.querySelectorAll('#' + id + ' button').forEach((x) => x.classList.toggle('on', x.dataset.v === v)); let ch = false;
+  const pf = prefs(); const so = isSoc(pf); const only = so || isDgt(pf); picSwap(only); const on = (id, v) => document.querySelectorAll('#' + id + ' button').forEach((x) => x.classList.toggle('on', x.dataset.v === v)); let ch = false;
   document.querySelector('#ptype [data-v=""]').hidden = only; if (only && !pf.period) { on('ptype', '1'); ch = true; $('ptype').dataset.fin = '1'; } else if (!only && $('ptype').dataset.fin) { delete $('ptype').dataset.fin; on('ptype', ''); ch = true; } // عند مغادرتها يعود النهائي كما كان
   const b = (v) => document.querySelector('#ptot [data-v="' + v + '"]'); b('30').hidden = !so; b('10').hidden = only; const now = document.querySelector('#ptot .on')?.dataset.v; const was = $('ptot').dataset.so === '1'; $('ptot').dataset.so = so ? '1' : '';
   if (so ? now === '10' || (!was && now !== '30' && !$('ptot').dataset.init) : now === '30' || (only && now === '10')) { on('ptot', so ? '30' : '20'); ch = true; } $('ptot').dataset.init = so ? '1' : '';
