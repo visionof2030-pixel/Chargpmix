@@ -181,7 +181,7 @@ async function kfRun(ex, onProg) {
   await kfLive(ex, kfSlots(ex), say); say({ gpick: 'ok', ggen: 'ok', grev: 'ok', txt: { ggen: 'اكتملت كتابة الأسئلة', grev: 'اكتملت المراجعة' } }); return [];
 }
 // صياغة حية لما كان من بنك الحقائق (لا يمس النحو والإملاء المبنيين)
-async function kfLive(ex, slots, onP) { if (ex.meta.simple && ex.meta.diff === 'veasy') return;
+async function kfLive(ex, slots, onP) {
   // تقدّم واحد من المسارين: أسئلة المعرفة وأسئلة القواعد، بنسبة ما أُنجز فعلًا، ولا يتراجع
   const w = slots.filter(([pt, i]) => pt.items[i].bk).length; const at = { a: [0, 0], b: [0, 0] }; let G = 0; let R = 0; const t0 = Date.now(); const up = (k, g, r) => { if (k) at[k] = [g, r]; const cap = (v, c) => (v >= 0.995 ? v : Math.min(v, 0.97 * (1 - Math.exp(-(Date.now() - t0) / c)))); // كتابة البدائل ومراجعتها تأخذ أكثر الوقت، فلا تسبقها النسبة
     const t = slots.length || 1; const mix = (z) => (w * at.a[z] + (t - w) * at.b[z]) / t; G = Math.max(G, cap(Math.min(1, mix(0)), 22000)); R = Math.max(R, cap(Math.min(1, mix(1)), 45000)); const pc = (v) => ARD(Math.round(100 * v)) + '٪'; if (onP) onP({ gpick: 'ok', ggen: G >= 0.995 ? 'ok' : '', grev: R > 0 ? '' : 'wait', f: { ggen: G, grev: R }, txt: { gpick: KT, ggen: G >= 0.995 ? 'اكتملت كتابة الأسئلة' : `أسئلة جديدة لكل اختبار: ${pc(G)}`, grev: R > 0 ? `التأكد من صحة الإجابات والخيارات: ${pc(R)}` : 'التأكد من صحة الإجابات والخيارات' } }); };

@@ -6,7 +6,7 @@
 // - ما لا يجتاز الفحص تبقى مكانه صياغة البنك، فلا يتعطل الاختبار أبدًا
 // ============================================================
 const SC_GEN = ['b1-1', 'b2-1', 'c1-1', 'c2-1', 'c3-1', 'e3-1', 'x2-1', 'x3-1', 'm1-1', 'm1-2', 'm2-1', 'm2-2', 'm3-1', 'm3-2', 'so1-1', 'so1-2', 'dg1-1', 'dg1-2']; // مفاتيح المقررات المفعَّل لها التوليد
-const scGenOn = (p) => SC_GEN.includes(scKey(p)) && !!scBankOf(p) && !(p.simple && p.diff === 'veasy');
+const scGenOn = (p) => SC_GEN.includes(scKey(p)) && !!scBankOf(p); // في كل مستويات الصعوبة، ومنها المبسَّط
 const SCG = (() => {
   const nz = (s) => String(s || '').replace(/[\u064B-\u0652«»"'؟?.,،؛:()]/g, ' ').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
   const tri = (s) => { s = nz(s); const r = new Set(); for (let i = 0; i < s.length - 2; i++) r.add(s.slice(i, i + 3)); return r; };
@@ -97,7 +97,7 @@ const SCG = (() => {
     const api = async (section, items, ctx) => {
       await slot(); try {
         for (let a = 0; a < 2 && !dead && Date.now() - t0 < LIM; a++) {
-          stat.calls++; const body = { section, grade: env ? env.grade : scSpecOf(p).grade, term: p.term === '2' ? 'الثاني' : 'الأول', difficulty: p.diff, items, ctx: { diff: p.diff, nopts: 4, ...ctx } };
+          stat.calls++; const body = { section, grade: env ? env.grade : scSpecOf(p).grade, term: p.term === '2' ? 'الثاني' : 'الأول', difficulty: p.diff, items, ctx: { diff: p.diff, nopts: 4, simple: !!p.simple && p.diff === 'veasy', ...ctx } };
           const r = await Promise.race([sb.functions.invoke('exam-generate', { body }).catch(() => null), new Promise((z) => setTimeout(() => z(null), 45000))]); const d = r && !r.error && r.data;
           if (d && Array.isArray(d.items)) { fails = -99; return d.items; } if (++fails >= 6) dead = true; // الخدمة متوقفة: نكتفي بالبنك بدل تكرار الطلبات
           if (d && d.reason === 'keys_exhausted') dead = true;
