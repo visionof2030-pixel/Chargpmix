@@ -174,11 +174,17 @@ function arPlanKf(p) {
   Q.forEach((q, qi) => { q.t = `السؤال ${AR_ORD[qi]}`; q.parts.forEach((pt) => pt.items.forEach((it) => { it.q = qi; })); }); return Q;
 }
 const kfSlots = (ex) => ex.ar.Q.flatMap((q) => q.parts.flatMap((pt) => pt.items.map((_, i) => [pt, i])));
+const KT = 'من الوحدات والدروس التي حددتها';
 async function kfRun(ex, onProg) {
-  const st = { aread: 'ok', alang: '', aext: 'ok', areview: '' }; const p = ex.meta; if (onProg) onProg(st); tfAssign(arItems(ex), p);
-  await KFB.fill(ex, kfSlots(ex)); st.alang = 'ok'; st.areview = 'rev'; if (onProg) onProg(st);
-  await kfLive(ex, kfSlots(ex)); st.areview = 'ok'; if (onProg) onProg(st); return [];
+  const p = ex.meta; const say = (o) => onProg && onProg(o); say({ gpick: '', ggen: 'wait', grev: 'wait', txt: { gpick: KT } }); tfAssign(arItems(ex), p);
+  await KFB.fill(ex, kfSlots(ex)); say({ gpick: 'ok', ggen: '', grev: 'wait', f: { ggen: 0 } });
+  await kfLive(ex, kfSlots(ex), say); say({ gpick: 'ok', ggen: 'ok', grev: 'ok', txt: { ggen: 'اكتملت كتابة الأسئلة', grev: 'اكتملت المراجعة' } }); return [];
 }
 // صياغة حية لما كان من بنك الحقائق (لا يمس النحو والإملاء المبنيين)
-async function kfLive(ex, slots, onP) { if (ex.meta.simple && ex.meta.diff === 'veasy') return; await Promise.all([SCG.run(ex, slots.filter(([pt, i]) => pt.items[i].bk), onP, KFB.env(ex)), KFG.run(ex, slots)].map((z) => z.catch(() => 0))); // ما تعذّر يبقى نص البنك
+async function kfLive(ex, slots, onP) { if (ex.meta.simple && ex.meta.diff === 'veasy') return;
+  // تقدّم واحد من المسارين: أسئلة المعرفة وأسئلة القواعد، بنسبة ما أُنجز فعلًا، ولا يتراجع
+  const w = slots.filter(([pt, i]) => pt.items[i].bk).length; const at = { a: [0, 0], b: [0, 0] }; let G = 0; let R = 0; const t0 = Date.now(); const up = (k, g, r) => { if (k) at[k] = [g, r]; const cap = (v, c) => (v >= 0.995 ? v : Math.min(v, 0.97 * (1 - Math.exp(-(Date.now() - t0) / c)))); // كتابة البدائل ومراجعتها تأخذ أكثر الوقت، فلا تسبقها النسبة
+    const t = slots.length || 1; const mix = (z) => (w * at.a[z] + (t - w) * at.b[z]) / t; G = Math.max(G, cap(Math.min(1, mix(0)), 22000)); R = Math.max(R, cap(Math.min(1, mix(1)), 45000)); const pc = (v) => ARD(Math.round(100 * v)) + '٪'; if (onP) onP({ gpick: 'ok', ggen: G >= 0.995 ? 'ok' : '', grev: R > 0 ? '' : 'wait', f: { ggen: G, grev: R }, txt: { gpick: KT, ggen: G >= 0.995 ? 'اكتملت كتابة الأسئلة' : `أسئلة جديدة لكل اختبار: ${pc(G)}`, grev: R > 0 ? `التأكد من صحة الإجابات والخيارات: ${pc(R)}` : 'التأكد من صحة الإجابات والخيارات' } }); };
+  const pa = (s) => up('a', s.ggen === 'ok' ? 1 : (s.f && s.f.ggen) || 0, s.grev === 'ok' ? 1 : (s.f && s.f.grev) || 0); const iv = onP && setInterval(() => up(), 1500); const end = (k) => (z) => { up(k, 1, 1); return z; };
+  await Promise.all([SCG.run(ex, slots.filter(([pt, i]) => pt.items[i].bk), pa, KFB.env(ex)).catch(() => 0).then(end('a')), KFG.run(ex, slots, (g, r) => up('b', g, r)).catch(() => 0).then(end('b'))]); clearInterval(iv); // ما تعذّر يبقى نص البنك
   arItems(ex).forEach((x) => { if (x.gen === true) { x.gen = 'build'; ['stem', 's'].forEach((k) => { if (x[k]) x[k] = x[k].replace(/اً/g, 'ًا'); }); } }); }

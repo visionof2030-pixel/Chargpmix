@@ -381,7 +381,7 @@ async function arGenerate() {
   const ex = arNewExam(p, 'A');
   $('genBtn').disabled = true;
   const letters = p.forms && p.forms.length ? p.forms : ['A'];
-  GV.letters = letters; gvOpen(letters.length > 1 ? letters.map((l) => FORM_LABEL[l]) : [null], arSub(p), ASECS);
+  GV.letters = letters; gvOpen(letters.length > 1 ? letters.map((l) => FORM_LABEL[l]) : [null], arSub(p), kfOn(p) ? SGSECS : ASECS);
   await arRun(ex, null, (st) => gvProg(0, st));
   FORMS = [ex]; CUR = 0; EXAM = ex;
   saveDraft(); renderEditor(); formsUI(); showStep(2);
@@ -397,7 +397,7 @@ async function arGenerateForm(letter, auto, gi = 0) {
   const others = FORMS.filter((f) => fLetter(f) !== letter);
   const p = { ...A.meta, form: letter }; await divLoad('a:' + aspecKey(p)); const ex = arNewExam(p, letter);
   const btn = $('altBtn'); btn.disabled = true;
-  if (!auto) { GV.letters = [letter]; gvOpen([FORM_LABEL[letter]], arSub(p), ASECS); }
+  if (!auto) { GV.letters = [letter]; gvOpen([FORM_LABEL[letter]], arSub(p), kfOn(p) ? SGSECS : ASECS); }
   await arRun(ex, arAvoid(others), (st) => gvProg(auto ? gi : 0, st));
   btn.disabled = false;
   FORMS = [...others, ex]; sortForms();
