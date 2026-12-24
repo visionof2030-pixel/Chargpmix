@@ -19,8 +19,7 @@ Object.assign(AR_SPECS, {"p1-1":{"grade":"الأول الابتدائي","subj":
 const AR_COMP = { read: 'فهم المقروء', cls: 'الصنف اللغوي', gram: 'الوظيفة النحوية', style: 'الأسلوب اللغوي', spell: 'الرسم الإملائي', hand: 'الرسم الكتابي', kn: 'الكفاية النحوية', ki: 'الكفاية الإملائية', kq: 'الكفاية القرائية', kk: 'كفاية الاتصال الكتابي', ks: 'كفاية التواصل الشفهي', struct: 'التراكيب اللغوية', write: 'الكتابة', dict: 'الإملاء' };
 const AR_LANG = ['cls', 'gram', 'style', 'spell'];
 const AR_LVN = { k: 'معرفة', a: 'تطبيق', r: 'استدلال' };
-Object.assign(AR_SPECS, {"k1-1": {"grade": "الأول الثانوي — الكفايات اللغوية", "subj": "الكفايات اللغوية", "est": 0, "comps": {"kn": {"mk": 12, "lessons": [{"n": "الابتداء ونواسخه", "k": ["تحديد المبتدأ والخبر وعلامة رفعهما", "تحديد النواسخ الفعلية (كان وأخواتها) والحرفية (إنّ وأخواتها)"], "a": ["ضبط المبتدأ والخبر بعد دخول كان أو إنّ وأخواتهما", "تحويل جملة اسمية إلى ما يناسب الناسخ المعطى"], "r": ["تصويب الخطأ في ضبط اسم الناسخ وخبره", "التمييز بين معاني النواسخ (لعلّ، ليت، كأنّ، لكنّ)"]}, {"n": "إعراب الفعل المضارع", "k": ["تحديد حالات الفعل المضارع (الرفع والنصب والجزم)", "تحديد أدوات النصب وأدوات الجزم"], "a": ["ضبط آخر الفعل المضارع بالعلامة المناسبة لحالته", "تصنيف أفعال مضارعة إلى مرفوعة ومنصوبة ومجزومة"], "r": ["بيان سبب نصب الفعل المضارع أو جزمه", "تصويب الخطأ في ضبط الفعل المضارع"]}, {"n": "الفاعل ونائب الفاعل", "k": ["تحديد الفاعل ونائب الفاعل في جملة", "تحديد الفعل المبني للمجهول"], "a": ["ضبط الفاعل ونائب الفاعل بعلامة الرفع", "تحويل الفعل من المبني للمعلوم إلى المبني للمجهول"], "r": ["التمييز بين الفاعل ونائب الفاعل", "تصويب الخطأ في ضبط الفاعل أو نائبه"]}]}, "ki": {"mk": 8, "lessons": [{"n": "علامات الترقيم", "k": ["تحديد اسم علامة الترقيم ووظيفتها (الفاصلة، الفاصلة المنقوطة، النقطة، النقطتان، علامة الاستفهام، علامة التعجب، علامتا التنصيص، الشرطة، القوسان)"], "a": ["وضع علامة الترقيم المناسبة في الفراغ داخل جملة أو فقرة"], "r": ["تصويب الخطأ في استعمال علامة الترقيم"]}, {"n": "أعراف الكتابة", "k": ["تحديد أعراف الكتابة الصحيحة (بدء الفقرة، الهوامش، ترك المسافات، الفقرات)"], "a": ["توظيف علامات الترقيم وأعراف الكتابة في فقرة قصيرة"], "r": ["الحكم على صحة استعمال علامة الاستفهام وعلامة التأثر في جمل معطاة"]}]}, "kq": {"mk": 8, "lessons": [{"n": "القراءة المركزة للاستذكار", "k": ["تحديد أسئلة ما قبل القراءة وفائدتها", "تحديد مراحل القراءة (التمهيدية والمتعمقة وما بعد القراءة)"], "a": ["اختيار أسئلة ما قبل القراءة المناسبة لموضوع معطى", "تحديد الفكرة الرئيسة والأفكار الفرعية في فقرة قصيرة"], "r": ["التمييز بين القراءة التمهيدية والقراءة المتعمقة", "اختيار استراتيجية مناسبة لزيادة التركيز والفهم"]}]}, "kk": {"mk": 8, "lessons": [{"n": "خطوات بناء الموضوع", "k": ["تحديد خطوات بناء الموضوع الكتابي (اختيار الفكرة، جمع المعلومات، التخطيط، الكتابة، المراجعة)"], "a": ["ترتيب أفكار موضوع معطى ترتيباً منطقياً"], "r": ["تصويب ترتيب خطوات بناء الموضوع"]}, {"n": "تصميم مخطط الموضوع", "k": ["تحديد أنواع مخططات الموضوع (الشجرة، العنكبوت، هيكل السمكة)"], "a": ["استخراج الأفكار الرئيسة والفرعية من مخطط معطى"], "r": ["اختيار المخطط المناسب لموضوع معطى"]}, {"n": "مهارات بناء الموضوع (العنوان والمقدمة والخاتمة)", "k": ["تحديد وظيفة العنوان والمقدمة والعرض والخاتمة"], "a": ["تحديد موضع جملة معطاة في الموضوع (مقدمة أو عرض أو خاتمة)"], "r": ["الحكم على جودة مقدمة أو خاتمة معطاة"]}]}, "ks": {"mk": 4, "lessons": [{"n": "الاستماع مهارة لغوية ومهارة تعلم", "k": ["تحديد مهارات الاستماع الفعّال", "تحديد آداب الاستماع"], "a": ["تطبيق استراتيجيات الاستماع في موقف معطى"], "r": ["التمييز بين الاستماع للفهم والاستماع للنقد"]}]}}}});
-Object.assign(AR_SPECS, {"k2-1": {"grade": "الثاني الثانوي — الكفايات اللغوية", "subj": "الكفايات اللغوية", "est": 0, "comps": {"kn": {"mk": 12, "lessons": [{"n": "التوابع: العطف والتوكيد", "k": ["تحديد المعطوف وحرف العطف وإعرابهما", "تحديد التوكيد اللفظي والمعنوي وألفاظ التوكيد المعنوي"], "a": ["ضبط المعطوف والمؤكَّد بحسب موقعه الإعرابي", "استعمال ألفاظ التوكيد (نفس، عين، كل، جميع، كلا، كلتا) مع الضمير المناسب"], "r": ["التمييز بين العطف والتوكيد في جملة معطاة", "تصويب الخطأ في علامة التابع"]}, {"n": "التوابع: النعت والبدل", "k": ["تحديد النعت الحقيقي والسببي والمنعوت", "تحديد البدل وأنواعه (بدل كل من كل، بعض من كل، اشتمال، مباين)"], "a": ["مطابقة النعت لمنعوته في الإعراب والتعريف والتذكير والعدد", "تحديد نوع البدل في جملة معطاة"], "r": ["التمييز بين النعت والبدل وعطف البيان", "تصويب الخطأ في إعراب التابع"]}, {"n": "الأساليب النحوية: النداء والاستثناء", "k": ["تحديد المنادى وأنواعه (مفرد علم، نكرة مقصودة، نكرة غير مقصودة، مضاف، شبيه بالمضاف) وحكمه", "تحديد المستثنى وأداة الاستثناء وحكمه بعد «إلا» وغير وسوى وخلا وعدا وحاشا"], "a": ["ضبط المنادى بحسب نوعه", "ضبط المستثنى بحسب نوع الكلام (تام مثبت، تام منفي، ناقص)"], "r": ["تصويب الخطأ في إعراب المنادى أو المستثنى"]}, {"n": "الأساليب النحوية: التعجب والعدد", "k": ["تحديد صيغتي التعجب القياسيتين: ما أفعله وأفعِل به", "تحديد حكم العدد من ١ إلى ١٠ ومن ١١ إلى ٩٩ في التذكير والتأنيث والتمييز"], "a": ["صوغ جملة تعجب من فعل معطى", "مطابقة العدد للمعدود في التذكير والتأنيث وضبط التمييز"], "r": ["تصويب الخطأ في استعمال العدد مع المعدود"]}]}, "ki": {"mk": 8, "lessons": [{"n": "الألف المتطرفة وحذف الحروف وزيادتها", "k": ["تحديد قاعدة كتابة الألف المتطرفة (قائمة أو مقصورة) في الاسم والفعل", "تحديد الكلمات التي تُحذف منها الألف أو تُزاد فيها الواو (عمرو، مئة)"], "a": ["كتابة الألف المتطرفة بصورتها الصحيحة في كلمات معطاة", "تحديد الصواب الإملائي لكلمات فيها حذف أو زيادة (هذا، لكن، أولئك، ذلك)"], "r": ["تصويب الخطأ الإملائي في الألف المتطرفة"]}, {"n": "الوصل والفصل", "k": ["تحديد مواضع وصل الكلمات وفصلها (ما الاستفهامية والموصولة، من، عن، لا النافية والناهية، إنْ الشرطية)", "تحديد الفرق بين (أنْ لا وألّا) و(عمّا وعن ما) و(مِمَّا ومن ما)"], "a": ["كتابة الكلمات المتصلة والمنفصلة كتابة صحيحة في جمل معطاة"], "r": ["تصويب الخطأ في وصل الكلمات أو فصلها"]}]}, "kq": {"mk": 8, "lessons": [{"n": "القراءة التحليلية الناقدة وعناصر الفعل القرائي", "k": ["تحديد عناصر الفعل القرائي (القارئ، النص، السياق)", "تحديد مراحل القراءة التحليلية الناقدة وأهدافها"], "a": ["تحديد الفكرة الرئيسة والأفكار الفرعية وأسلوب الكاتب في نص قصير"], "r": ["التمييز بين الحقيقة والرأي في النص", "نقد حجة الكاتب وبيان قوتها"]}, {"n": "مستويات القراءة ومهاراتها", "k": ["تحديد مستويات الفهم القرائي (حرفي، استنتاجي، ناقد، تذوقي)", "تحديد المهارات القرائية المرتبطة بكل مستوى"], "a": ["تحديد مستوى السؤال القرائي (حرفي، استنتاجي، ناقد)", "استنتاج معنى ضمني من النص"], "r": ["تقويم صحة استنتاج معطى بالعودة إلى النص"]}]}, "kk": {"mk": 8, "lessons": [{"n": "الكتابة العلمية: الوصف العلمي", "k": ["تحديد خصائص الوصف العلمي (الدقة والموضوعية والمصطلح العلمي)", "تحديد عناصر النص الوصفي العلمي"], "a": ["ترتيب أجزاء وصف علمي لظاهرة أو جهاز ترتيباً منطقياً"], "r": ["التمييز بين الوصف العلمي والأدبي"]}, {"n": "الكتابة العلمية: البرهنة والاستدلال", "k": ["تحديد عناصر البرهان (الدعوى، الدليل، التعليل)", "تحديد أنواع الأدلة (شواهد، إحصاءات، آراء خبراء)"], "a": ["اختيار الدليل المناسب لدعوى معطاة"], "r": ["تقويم قوة الاستدلال في فقرة معطاة"]}]}, "ks": {"mk": 4, "lessons": [{"n": "التواصل الإقناعي ونماذج التأثير", "k": ["تحديد عناصر التواصل الإقناعي (المرسل، الرسالة، المتلقي) ونماذج التأثير", "تحديد العناصر المؤثرة في الإقناع (الأدلة، العاطفة، مصداقية المتحدث)"], "a": ["تحديد الأسلوب الإقناعي المستعمل في موقف معطى"], "r": ["التمييز بين الإقناع والتأثير غير المشروع"]}]}}}});
+/*@@include data/kf_specs.js@@*/
 const AR_GRADES = [['p1', 'الأول الابتدائي'], ['p2', 'الثاني الابتدائي'], ['p3', 'الثالث الابتدائي'], ['g4', 'الرابع الابتدائي'], ['g5', 'الخامس الابتدائي'], ['g6', 'السادس الابتدائي'], ['m1', 'الأول المتوسط'], ['m2', 'الثاني المتوسط'], ['m3', 'الثالث المتوسط'], ['k1', 'الأول الثانوي — الكفايات اللغوية'], ['k2', 'الثاني الثانوي — الكفايات اللغوية']];
 // محاور الوحدات في كتاب الطالب (لموضوعات نصوص القراءة)
 const AR_THEMES = {
@@ -36,6 +35,7 @@ const AR_THEMES = {
 const AR_MODELS = { K1: 'النموذج الأول', K2: 'النموذج الثاني', K3: 'النموذج الثالث', K4: 'النموذج الأول', K5: 'النموذج الثاني', A: 'النموذج الأول', B: 'النموذج الثاني — حسب الأسئلة', T: 'النموذج الثاني', C: 'نموذج ٣ صفحات A3' };
 const arPrimG = (g) => /^[gp]/.test(g || '');
 const arKG = (g) => /^k/.test(g || '');
+const arGrN = (g) => String(g || '').replace(/\s*—\s*الكفايات اللغوية$/, ''); // الصف في الترويسة بلا اسم المادة
 const arModelOf = (p) => (arKG(p.agrade) ? ((p.agrade === 'k2' ? ['K4', 'K5'] : ['K1', 'K2', 'K3']).includes(p.model) ? p.model : p.agrade === 'k2' ? 'K4' : 'K1') : perOf(p) && !arPrimG(p.agrade) ? 'A' : arPrimG(p.agrade) ? (p.model === 'B' ? 'T' : p.model === 'T' ? 'T' : 'A') : (p.model === 'T' ? 'B' : p.model || 'A'));
 const AR_ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع'];
 const isArF = (f) => !!f && f.subj === 'ar';
@@ -61,7 +61,8 @@ const acwCur = () => { const k = acKeyDom(); return (ACW[k] = ACW[k] || {}); };
 const arWI = (total, w, mk) => (w === 0.5 ? Array.from({ length: total * 2 }, () => mk(0.5)) : w === 2 ? [...Array.from({ length: Math.floor(total / 2) }, () => mk(2)), ...(total % 2 ? [mk(1)] : [])] : Array.from({ length: total }, () => mk(1)));
 const acKeyDom = () => `${$('agrade') ? $('agrade').value : ''}-${$('term') ? $('term').value : ''}-${document.querySelector('#ptype .on')?.dataset.v || 'f'}${perKUI().replace(/^\d/, '')}`;
 const acOn = (p) => !!p && p.subject === 'ar' && !/^p/.test(p.agrade || '') && ['A', 'T'].includes(arModelOf(p));
-const aspecOf = (p) => { const b = aspecOf0(p); const sk = p && p.alsk; if (!b || !sk || !Object.keys(sk).length) return b; const comps = {}; for (const c of Object.keys(b.comps)) { const off = sk[c] || []; const ls = b.comps[c].lessons || []; const keep = ls.filter((_, i) => !off.includes(i)); comps[c] = off.length && keep.length ? { ...b.comps[c], lessons: keep } : b.comps[c]; } return { ...b, comps }; };
+const aspecOf = (p) => { const b = aspecOf0(p); const sk = p && p.alsk; if (!b || !sk || !Object.keys(sk).length) return b; const comps = {}; for (const c of Object.keys(b.comps)) { const off = sk[c] || []; if (arKG(p.agrade) && off.length >= b.comps[c].lessons.length) continue; // وحدة ملغاة كلها: توزَّع درجتها على الباقي
+  const ls = b.comps[c].lessons || []; const keep = ls.filter((_, i) => !off.includes(i)); comps[c] = off.length && keep.length ? { ...b.comps[c], lessons: keep } : b.comps[c]; } return { ...b, comps }; };
 const aspecOf0 = (p) => { const b = aspec0(p); if (!b || !p.acm || !acOn(p)) return b; const comps = {}; for (const c of Object.keys(b.comps)) comps[c] = { ...b.comps[c], mk: c in p.acm ? +p.acm[c] : b.comps[c].mk }; return { ...b, comps }; };
 const acSum = (m) => Object.values(m).reduce((a, x) => a + (+x), 0);
 const acCur = () => { const p = prefs(); const b = aspec0({ ...p, acm: null }); if (!b) return null; const k = acKeyDom(); if (!ACS[k]) ACS[k] = Object.fromEntries(Object.keys(b.comps).map((c) => [c, b.comps[c].mk])); return { m: ACS[k], base: b, tot: perTot(p) }; };
@@ -185,48 +186,9 @@ function arSplit(spec, comps, n) {
 // السؤال: { t: عنوان، skill، mk، parts:[{ kind, head, nopts, items:[spec] }] }
 // ----- الكفايات اللغوية (الأول الثانوي): ثلاثة نماذج ثابتة × ٤٠ درجة (كنماذج الوزارة) -----
 const AR_KC = ['kn', 'ki', 'kq', 'kk', 'ks'];
-const AR_K_PAIRS = ['اسم كان', 'خبر إنّ', 'فاعل', 'نائب فاعل', 'فعل مضارع منصوب', 'فعل مضارع مجزوم', 'علامة الاستفهام', 'علامة التعجب'];
-function arPlanK(p) {
-  const spec = aspecOf(p); if (!spec) return null; const pick = arPicker(spec); const model = arModelOf(p);
-  const S = (comp, kind, mk = 1, nopts, x) => ({ ...pick(comp, kind === 'tf' || kind === 'mcq' ? null : (lv) => lv !== 'k'), kind, mk, nopts, ...(x || {}) });
-  const many = (n, kind, nopts) => { const m = arSplit(spec, AR_KC, n); const its = []; AR_KC.forEach((c) => { for (let i = 0; i < m[c]; i++) its.push(S(c, kind, 1, nopts)); }); return shuffle(its); };
-  const MC = (n, no) => ({ kind: 'mcq', head: 'اختر الإجابة الصحيحة فيما يلي:', nopts: no, items: many(n, 'mcq', no) });
-  const TF = (n) => ({ kind: 'tf', head: 'ضع علامة ( ✓ ) أمام العبارة الصحيحة وعلامة ( ✗ ) أمام العبارة الخاطئة:', items: many(n, 'tf') });
-  const Q = [];
-  if (model === 'K1') {
-    Q.push({ skill: 'اختيار الإجابة الصحيحة', mk: 18, parts: [MC(18, 4)] });
-    Q.push({ skill: 'صواب أم خطأ', mk: 12, parts: [TF(12)] });
-    Q.push({ skill: 'أجب عن المطلوب', mk: 10, parts: [
-      { kind: 'cl', head: 'صنّف الأفعال المضارعة الآتية إلى مرفوعة ومنصوبة:', items: [S('kn', 'cl', 2, 0, { cats: ['مرفوع', 'منصوب'], n: 4 })] },
-      { kind: 'seq', head: 'رتّب الأفكار الآتية بوضع الأرقام (١–٣) أمام الجمل لتكوين موضوع مترابط:', items: [S('kk', 'seq', 3, 0, { own: 1, n: 3 })] },
-      { kind: 'do', head: 'ضع علامة الترقيم المناسبة في موضع النقاط (....) في كل جملة:', items: Array.from({ length: 5 }, () => S('ki', 'do', 1, 0, { obj: 'وضع علامة الترقيم المناسبة (فاصلة، نقطة، علامة استفهام، علامة تعجب، نقطتان، علامتا تنصيص) في موضع النقاط (....) داخل الجملة', lv: 'a' })) },
-    ] });
-  } else if (model === 'K4') {
-    Q.push({ skill: 'اختيار الإجابة الصحيحة', mk: 18, parts: [MC(18, 3)] });
-    Q.push({ skill: 'صواب أم خطأ', mk: 12, parts: [TF(12)] });
-    Q.push({ skill: 'أجب عن المطلوب', mk: 10, parts: [
-      { kind: 'do', head: 'صوّب الخطأ النحوي أو الإملائي فيما بين القوسين في كل جملة:', items: Array.from({ length: 4 }, (_, i) => S(i % 2 ? 'ki' : 'kn', 'do', 1, 0, { obj: 'تصويب الخطأ النحوي أو الإملائي في الكلمة الواقعة بين القوسين داخل الجملة', lv: 'a' })) },
-      { kind: 'seq', head: 'اكتب أرقاماً توضح الترتيب المناسب لجمل فقرة علمية وصفية:', items: [S('kk', 'seq', 4, 0, { own: 1, n: 4 })] },
-      { kind: 'qa', head: 'للكتابة العلمية (الوصف العلمي) موضوعات عديدة؛ من خلال النص الآتي حدّد اسم الموضوع واسم الخطوة:', items: [S('kk', 'qa', 2, 0, { own: 1 })] },
-    ] });
-  } else if (model === 'K5') {
-    Q.push({ skill: 'اختيار الإجابة الصحيحة', mk: 31, parts: [MC(31, 3)] });
-    Q.push({ skill: 'عدّد', mk: 9, parts: [{ kind: 'qa', head: 'عدّد ما يأتي:', items: [S('kq', 'qa', 5, 0, { own: 1 }), S('ks', 'qa', 4, 0, { own: 1 })] }] });
-  } else if (model === 'K2') {
-    Q.push({ skill: 'صح أم خطأ', mk: 20, parts: [TF(20)] });
-    Q.push({ skill: 'ضع دائرة حول الإجابة الصحيحة', mk: 12, parts: [MC(12, 3)] });
-    Q.push({ skill: 'المطابقة', mk: 8, parts: [{ kind: 'sty', head: 'طابق بين العمود (أ) والعمود (ب) بوضع الرقم الصحيح:', items: [S('kn', 'sty', 8, 0, { cats: AR_K_PAIRS })] }] });
-  } else {
-    Q.push({ skill: 'اختيار الإجابة الصحيحة', mk: 20, parts: [MC(20, 4)] });
-    Q.push({ skill: 'صح أم خطأ', mk: 10, parts: [TF(10)] });
-    Q.push({ skill: 'أجب عما هو مطلوب منك', mk: 10, parts: [{ kind: 'qa', head: 'أجب عن الأسئلة الآتية إجابة قصيرة:', items: [S('kk', 'qa', 4, 0, { own: 1 }), S('kq', 'qa', 3, 0, { own: 1 }), S('kn', 'qa', 3, 0, { own: 1 })] }] });
-  }
-  Q.forEach((q, qi) => { q.t = `السؤال ${AR_ORD[qi]}`; q.parts.forEach((pt) => pt.items.forEach((it) => { it.q = qi; })); });
-  return Q;
-}
 function arPlan(p) {
   if (/^p/.test(p.agrade)) return arPlanP(p);
-  if (arKG(p.agrade)) return arPlanK(p);
+  if (arKG(p.agrade)) return arPlanKf(p);
   const spec = aspecOf(p); if (!spec) return null;
   const pick = arPicker(spec); const S = (comp, kind, mk = 1, nopts) => ({ ...pick(comp, kind === 'tf' || kind === 'mcq' ? null : (lv) => lv !== 'k'), kind, mk, nopts });
   const M = (c) => (spec.comps[c] ? spec.comps[c].mk : 0); const Q = [];
@@ -305,6 +267,7 @@ function arBookPick(p, avoidT) { const b = arBookOf(p); if (!b) return null; con
 function arCurr(p) { const b = arBookOf(p); if (!b) return ''; const u = (k) => [...new Set(b.flatMap((l) => l[k]))].join('؛ '); if (!u('ph') && !u('st')) return ''; return 'الظواهر اللغوية المدروسة: ' + u('ph') + '. الأساليب والتراكيب المدروسة: ' + u('st') + '.'; }
 function arBookDict(p) { const b = arBookOf(p); if (!b) return null; const s = b.flatMap((l) => l.dict); if (!s.length) return null; const a = shuffle(s.slice()); return a.slice(0, 2).join(' '); }
 async function arRun(ex, avoid, onProg) {
+  if (kfOn(ex.meta)) return kfRun(ex, onProg);
   const p = ex.meta; const Q = ex.ar.Q; const st = { aread: '', alang: '', aext: '', areview: '' }; onProg && onProg(st); arbReset();
   divAssign(Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)), 'ar', p); tfAssign(Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)), p);
   const theme = shuffle(AR_THEMES[p.agrade] || ['قيم ومعارف عامة'])[0];
@@ -406,7 +369,7 @@ async function arReview(ex, p) {
 }
 const arText = (it) => it.stem || it.s || it.q || it.text || it.word || '';
 function arHistPush(f) { if (!isArF(f)) return; divRecord(arItems(f).filter((x) => x.kind !== 'hand'), arText); const t = f.ar.Q[0] && f.ar.Q[0].parts[0] && f.ar.Q[0].parts[0].title; if (t) { const c = divCur(); c.titles = [t, ...c.titles].slice(0, 20); divSave(); } }
-function arSub(p) { const s = aspecOf(p); return `لغتي · ${s ? s.grade : ''} · الفصل ${p.term === '2' ? 'الثاني' : 'الأول'} · ${AR_MODELS[arModelOf(p)] || ''}`; }
+function arSub(p) { const s = aspecOf(p); return `${arKG(p.agrade) ? '' : 'لغتي · '}${s ? s.grade : ''} · الفصل ${p.term === '2' ? 'الثاني' : 'الأول'} · ${AR_MODELS[arModelOf(p)] || ''}`; }
 function arNewExam(p, letter) { return { v: 1, subj: 'ar', meta: { ...p, tmpl: 'ar', form: letter }, ar: { Q: arPlan(p) }, mcq: [], tf: [], essay: [] }; }
 const arAvoid = (forms) => ({ read: forms.map((F) => (F.ar && F.ar.Q[0] && F.ar.Q[0].parts[0].title) || '').filter(Boolean), mcq: forms.flatMap((F) => arItems(F).filter((x) => x.kind === 'mcq').map((x) => x.stem)).slice(0, 40), tf: forms.flatMap((F) => arItems(F).filter((x) => x.kind === 'tf').map((x) => x.s)).slice(0, 30), do: forms.flatMap((F) => arItems(F).filter((x) => x.kind === 'do').map((x) => x.s)).slice(0, 30) });
 async function arGenerate() {
@@ -447,7 +410,8 @@ async function arRegen(section, idx) {
   const pt = EXAM.ar.Q[+m[1]].parts[+m[2]]; const p = EXAM.meta;
   const host = idx != null ? document.querySelector(`.it[data-sec="${section}"][data-i="${idx}"]`) : $('sec-' + section); rgBusy(host);
   try {
-    if (pt.items[0] && pt.items[0].local) { pt.items = pt.items.map((x) => ({ ...x, ...p1Local(x.kind, x.n) })); }
+    if (kfOn(p) && !(pt.items[0] && pt.items[0].local)) { const sl = (idx == null ? pt.items.map((_, i) => i) : [idx]).map((i) => [pt, i]); await KFB.fill(EXAM, sl); await kfLive(EXAM, sl); }
+    else if (pt.items[0] && pt.items[0].local) { pt.items = pt.items.map((x) => ({ ...x, ...p1Local(x.kind, x.n) })); }
     else if (pt.kind === 'read') {
       const theme = shuffle(AR_THEMES[p.agrade] || ['قيم ومعارف عامة'])[0];
       if (idx == null) { const r = await arCall('arabic_read', pt.items.map(arSpecOut), { theme, nq: pt.items.length, nopts: pt.nopts, avoid: [pt.title] }, p); const d = r.data || {}; pt.title = arPT(d.title); pt.paras = (d.paragraphs || []).map(arT).filter(Boolean); pt.items = pt.items.map((s, j) => arNorm((d.mcq || [])[j], s)); }
@@ -512,7 +476,7 @@ function arHeaderHTML(m, ka) {
   return `${ka ? '<div class="mkey">نموذج الإجابة</div>' : ''}<table class="mh"><tr>
   <td style="width:36%">المملكة العربية السعودية<br>وزارة التعليم<br>${esc(mDir(m))}<br>${hasAr(m.school) ? esc(m.school) : 'مدرسة ..................'}</td>
   <td class="c" style="width:28%"><img src="${LOGO}" alt="" style="height:58px"></td>
-  <td style="width:36%">المادة : ${esc(arSubjName(m.agrade))}<br>الصف : ${esc(spec.grade || '')}<br>الزمن : ${esc(tm)}<br>التاريخ : &nbsp;&nbsp; / &nbsp;&nbsp; / ${yr}هـ</td></tr>
+  <td style="width:36%">المادة : ${esc(arSubjName(m.agrade))}<br>الصف : ${esc(arGrN(spec.grade))}<br>الزمن : ${esc(tm)}<br>التاريخ : &nbsp;&nbsp; / &nbsp;&nbsp; / ${yr}هـ</td></tr>
   <tr><td colspan="3" class="c">${perOf(m) ? `اختبار ${perName(m)} – الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} للعام الدراسي ${yr}هـ` : `اختبار نهاية الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} ( ${roundAr(m)} ) للعام الدراسي ${yr}هـ${isAltM(m) ? ' — الاختبار البديل' : ''}`}</td></tr></table>
     ${perOf(m) ? perStuHTML(m) : `<table class="mh mn"><tr><td style="width:14%">اسم الطالب :</td><td style="width:50%"></td><td style="width:14%">رقم الجلوس :</td><td></td></tr></table>
   <table class="mh ag"><tr><th style="width:6%">س</th><th>${arModelOf(m) === 'A' ? 'المهارة' : 'السؤال'}</th><th style="width:9%">الدرجة</th><th style="width:11%">الدرجة بالأرقام</th><th style="width:17%">الدرجة بالأحرف</th><th style="width:11%">المصحح</th><th style="width:11%">المراجع</th><th style="width:11%">المدقق</th></tr>
@@ -541,8 +505,8 @@ function arBody(ka) {
         h += `<div class="ahd">${L}${pt.head}</div><div class="apas">${pt.title ? `<div class="t">${esc(pt.title)}</div>` : ''}${(pt.paras || []).map((x) => `<p>${esc(x)}</p>`).join('')}</div>`;
         h += arMcqTable(pt.items, n0, ka); n0 += pt.items.length;
       } else if (pt.kind === 'mcq') { h += `<div class="ahd">${L}${pt.head}</div>${arMcqTable(pt.items, n0, ka)}`; n0 += pt.items.length; }
-      else if (pt.kind === 'tf') h += `<div class="ahd">${L}${pt.head}</div><table class="mtf">${pt.items.map((t, i) => `<tr><td class="n">${ARD(i + 1)}-</td><td>${esc(t.s)}${ka && !t.ans && t.fix ? ` <span class="mka">( الصواب: ${esc(t.fix)} )</span>` : ''}</td><td class="a${ka ? ' mka' : ''}">${ka ? (t.ans ? '✓' : '✗') : ''}</td></tr>`).join('')}</table>`;
-      else if (pt.kind === 'do') h += `<div class="ahd">${L}${pt.head}</div>${pt.items.map((it, i) => `<div class="ado"><div>${ARD(i + 1)}- ${escU(it.s)} <b class="ains">( ${esc(it.ins)} )</b></div>${ka ? `<div class="mka">${esc(it.answer)}</div>` : '<div class="aln"></div>'}</div>`).join('')}`;
+      else if (pt.kind === 'tf') h += `<div class="ahd">${L}${pt.head}</div><table class="mtf">${pt.items.map((t, i) => `<tr><td class="n">${ARD(i + 1)}-</td><td>${escU(t.s)}${ka && !t.ans && t.fix ? ` <span class="mka">( الصواب: ${esc(t.fix)} )</span>` : ''}</td><td class="a${ka ? ' mka' : ''}">${ka ? (t.ans ? '✓' : '✗') : ''}</td></tr>`).join('')}</table>`;
+      else if (pt.kind === 'do') h += `<div class="ahd">${L}${pt.head}</div>${pt.items.map((it, i) => `<div class="ado"><div>${ARD(i + 1)}- ${escU(it.s)}${it.ins ? ` <b class="ains">( ${esc(it.ins)} )</b>` : ''}</div>${ka ? `<div class="mka">${esc(it.answer)}</div>` : '<div class="aln"></div>'}</div>`).join('')}`;
       else if (pt.kind === 'dict') h += `<div class="keep"><div class="ahd">${L}${pt.head}</div>${ka ? `<div class="mka adict">${esc(pt.items[0].text)}</div>` : '<div class="aln"></div>'.repeat(5)}</div>`;
       else if (pt.kind === 'hand') h += `<div class="keep"><div class="ahd">${L}${pt.head}</div><div class="ahand">${esc(pt.items[0].s)}</div>${'<div class="aln"></div>'.repeat(3)}</div>`;
       else { const x = arPartHTML(pt, ka); if (x != null) h += `<div class="keep"><div class="ahd">${L}${pt.head}</div>${x}</div>`; }
@@ -751,6 +715,8 @@ function arDocx(D, ka) {
   const sb = { style: D.BorderStyle.SINGLE, size: 8, color: '000000' }; const nb = { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' };
   const ALL = { top: sb, bottom: sb, left: sb, right: sb }; const NONE = { top: nb, bottom: nb, left: nb, right: nb };
   const T = (t, o = {}) => new D.TextRun({ text: String(t ?? ''), font: 'Arial', size: o.size || 24, bold: o.b, color: o.red ? 'C00000' : undefined, border: o.red && (o.size || 24) < 28 ? { style: D.BorderStyle.SINGLE, size: 6, color: 'C00000', space: 1 } : undefined, rightToLeft: true });
+  // نص فيه كلمة تحتها خط: <u>…</u> تصير تسطيرًا حقيقيًا في Word
+  const TU = (t, o = {}) => String(t ?? '').split(/(<u>.*?<\/u>)/).filter(Boolean).map((x) => (/^<u>/.test(x) ? new D.TextRun({ text: x.slice(3, -4), font: 'Arial', size: o.size || 24, bold: o.b, underline: { type: 'single' }, rightToLeft: true }) : T(x, o)));
   const P = (runs, o = {}) => new D.Paragraph({ bidirectional: true, alignment: o.align || D.AlignmentType.RIGHT, keepNext: !!o.keep, keepLines: true, spacing: { before: o.before || 0, after: o.after ?? 60 }, border: o.border, children: Array.isArray(runs) ? runs : [T(runs, o)] });
   const C = (ch, o = {}) => new D.TableCell({ children: Array.isArray(ch) ? ch : [ch], columnSpan: o.span, verticalAlign: D.VerticalAlign.CENTER, borders: o.borders || (/^FDE/.test(o.fill || '') ? { ...ALL, bottom: { style: D.BorderStyle.SINGLE, size: 18, color: 'C00000' } } : ALL), shading: o.fill ? { type: D.ShadingType.CLEAR, fill: o.fill, color: 'auto' } : undefined, margins: { top: 40, bottom: 40, left: 80, right: 80 } });
   const Tb = (cols, rows) => new D.Table({ visuallyRightToLeft: true, layout: D.TableLayoutType.FIXED, width: { size: cols.reduce((a, b) => a + b, 0), type: D.WidthType.DXA }, columnWidths: cols, rows });
@@ -760,7 +726,7 @@ function arDocx(D, ka) {
   if (ka) k.push(P([T('نموذج الإجابة', { b: true, red: true, size: 30 })], { align: CEN, after: 80 }));
   const lines = (arr) => arr.map((l) => P([T(l, { b: true })], { after: 20 }));
   k.push(Tb([3850, 3000, 3850], [
-    R([C(lines(['المملكة العربية السعودية', 'وزارة التعليم', mDir(m), hasAr(m.school) ? m.school : 'مدرسة ..................'])), C([new D.Paragraph({ alignment: CEN, children: [docxImgRun(D, LOGO, 116, 62)] })]), C(lines([`المادة : ${arSubjName(m.agrade)}`, `الصف : ${spec.grade || ''}`, `الزمن : ${perOf(m) ? perTimeAr(m) : hasAr(m.time) ? m.time : 'ساعتان'}`, `التاريخ :      /      / ${yr}هـ`]))]),
+    R([C(lines(['المملكة العربية السعودية', 'وزارة التعليم', mDir(m), hasAr(m.school) ? m.school : 'مدرسة ..................'])), C([new D.Paragraph({ alignment: CEN, children: [docxImgRun(D, LOGO, 116, 62)] })]), C(lines([`المادة : ${arSubjName(m.agrade)}`, `الصف : ${arGrN(spec.grade)}`, `الزمن : ${perOf(m) ? perTimeAr(m) : hasAr(m.time) ? m.time : 'ساعتان'}`, `التاريخ :      /      / ${yr}هـ`]))]),
     R([C(P([T(perOf(m) ? `اختبار ${perName(m)} – الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} للعام الدراسي ${yr}هـ` : `اختبار نهاية الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} ( ${roundAr(m)} ) للعام الدراسي ${yr}هـ${isAltM(m) ? ' — الاختبار البديل' : ''}`, { b: true })], { align: CEN, after: 0 }), { span: 3 })]),
   ]));
   gap(80);
@@ -775,7 +741,7 @@ function arDocx(D, ka) {
   const qhead = (t, mk) => { gap(160); k.push(Tb([8500, 1100, 1100], [R([C(P([T(t, { b: true })], { after: 0, keep: true }), { borders: NONE }), C(P('', { after: 0 })), C(P([T(mk, { b: true })], { align: CEN, after: 0 }))])])); gap(60); };
   const mcqs = (items, n0 = 0) => items.forEach((it, i) => {
     const n = it.options.length; const cw = Math.floor(W / n);
-    k.push(Tb(Array(n).fill(cw), [R([C(P([T(`${ARD(n0 + i + 1)}- ${it.stem}`, { b: true })], { after: 0, keep: true }), { span: n })]), R(it.options.map((o, j) => C(P([T(`${MLET[j]}) `, { b: true }), T(o, { red: ka && it.ans === j, b: ka && it.ans === j })], { after: 0 }), { fill: ka && it.ans === j ? 'FDE8E8' : undefined })))]));
+    k.push(Tb(Array(n).fill(cw), [R([C(P(TU(`${ARD(n0 + i + 1)}- ${it.stem}`, { b: true }), { after: 0, keep: true }), { span: n })]), R(it.options.map((o, j) => C(P([T(`${MLET[j]}) `, { b: true }), T(o, { red: ka && it.ans === j, b: ka && it.ans === j })], { after: 0 }), { fill: ka && it.ans === j ? 'FDE8E8' : undefined })))]));
   });
   Q.forEach((q, qi) => {
     if (arModelOf(m) === 'C' && qi === 1 && !ka) k.push(new D.Paragraph({ children: [new D.PageBreak()] }));
@@ -788,8 +754,8 @@ function arDocx(D, ka) {
         k.push(Tb([W], [R([C([...(pt.title ? [P([T(pt.title, { b: true })], { align: CEN, after: 40 })] : []), ...(pt.paras || []).map((x) => new D.Paragraph({ bidirectional: true, alignment: D.AlignmentType.JUSTIFIED, spacing: { after: 60, line: 340 }, indent: { firstLine: 360 }, children: [T(x)] }))], { borders: { top: thick, bottom: thick, left: thick, right: thick } })])]));
         gap(60); mcqs(pt.items, n0); n0 += pt.items.length;
       } else if (pt.kind === 'mcq') { mcqs(pt.items, n0); n0 += pt.items.length; }
-      else if (pt.kind === 'tf') k.push(Tb([700, 8600, 1400], pt.items.map((t, i) => R([B(`${ARD(i + 1)}-`), C(P([T(t.s), ...(ka && !t.ans && t.fix ? [T(`  ( الصواب: ${t.fix} )`, { red: true })] : [])], { after: 0 })), C(P([T(ka ? (t.ans ? '✓' : '✗') : '(        )', { red: ka, b: true })], { align: CEN, after: 0 }))], { h: 420 }))));
-      else if (pt.kind === 'do') pt.items.forEach((it, i) => { k.push(P([T(`${ARD(i + 1)}- ${it.s}  `), T(`( ${it.ins} )`, { b: true })], { keep: true, after: 40 })); k.push(ka ? P([T(it.answer, { red: true, b: true })], { after: 100 }) : P(''.padEnd(120, '.'), { after: 140 })); });
+      else if (pt.kind === 'tf') k.push(Tb([700, 8600, 1400], pt.items.map((t, i) => R([B(`${ARD(i + 1)}-`), C(P([...TU(t.s), ...(ka && !t.ans && t.fix ? [T(`  ( الصواب: ${t.fix} )`, { red: true })] : [])], { after: 0 })), C(P([T(ka ? (t.ans ? '✓' : '✗') : '(        )', { red: ka, b: true })], { align: CEN, after: 0 }))], { h: 420 }))));
+      else if (pt.kind === 'do') pt.items.forEach((it, i) => { k.push(P([...TU(`${ARD(i + 1)}- ${it.s}  `), ...(it.ins ? [T(`( ${it.ins} )`, { b: true })] : [])], { keep: true, after: 40 })); k.push(ka ? P([T(it.answer, { red: true, b: true })], { after: 100 }) : P(''.padEnd(120, '.'), { after: 140 })); });
       else if (pt.kind === 'dict') { if (ka) k.push(P([T(pt.items[0].text, { red: true, b: true })], { after: 100 })); else for (let i = 0; i < 5; i++) k.push(P(''.padEnd(120, '.'), { after: 200, keep: i < 4 })); }
       else if (pt.kind === 'hand') { k.push(P([T(pt.items[0].s, { b: true, size: 34 })], { align: CEN, after: 120, keep: true })); for (let i = 0; i < 3; i++) k.push(P(''.padEnd(120, '.'), { after: 200, keep: i < 2 })); }
       else { const x = arPartDocx(D, pt, ka, { T, P, C, Tb, R, W }); if (x) { k.push(...x); gap(60); } }

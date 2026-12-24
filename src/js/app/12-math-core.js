@@ -78,7 +78,7 @@ function renderArLessons() {
     const used = {}; const usedB = new Set();
     units.forEach((u, ui) => {
       let ch = ''; (u.book || []).forEach((i) => { if (book && book[i]) { usedB.add(i); ch += chip('book', i, book[i].n, 'نص'); } });
-      for (const c of Object.keys(u.les || {})) (u.les[c] || []).forEach((i) => { const L = spec && spec.comps[c] && spec.comps[c].lessons[i]; if (L) { (used[c] = used[c] || new Set()).add(i); ch += chip(c, i, L.n, AR_COMP[c]); } });
+      for (const c of Object.keys(u.les || {})) (u.les[c] || []).forEach((i) => { const L = spec && spec.comps[c] && spec.comps[c].lessons[i]; if (L) { (used[c] = used[c] || new Set()).add(i); ch += chip(c, i, L.n, arKG(raw) ? '' : AR_COMP[c]); } });
       if (ch) html += `<div class="alu"><div class="aluh"><b>${esc(u.t)}</b><button type="button" class="alub" data-u="${ui}">تحديد الوحدة / إلغاؤها</button></div><div class="lsp" data-u="${ui}">${ch}</div></div>`;
     });
     let gen = '';
@@ -95,19 +95,22 @@ function renderArLessons() {
 }
 function arLsCount() { const all = document.querySelectorAll('#alBox .lsx'); const on = document.querySelectorAll('#alBox .lsx.on'); const c = $('alCount'); if (c) c.textContent = all.length ? `(${ARD(on.length)} من ${ARD(all.length)})` : ''; const a = $('alAll'); if (a) a.textContent = on.length === all.length ? 'إلغاء الكل' : 'تحديد الكل'; }
 function arLsSaveAll() { const gs = new Set([...document.querySelectorAll('#alBox .lsx')].map((x) => x.dataset.g)); gs.forEach((g) => lsSave(g, [...document.querySelectorAll(`#alBox .lsx[data-g="${g}"]:not(.on)`)].map((x) => +x.dataset.li), arLsKey())); arLsCount(); savePrefs(); }
+// الكفايات: يجوز إلغاء وحدة كاملة (الاختبار الفتري) فيُشترط درس واحد في المقرر كله؛ ولغتي: درس في كل مجموعة
+const arLsLeft = (x) => document.querySelectorAll('#alBox .lsx.on' + (arKG($('agrade').value) ? '' : `[data-g="${x.dataset.g}"]`)).length;
 function arLsInit() {
   $('alBox').addEventListener('click', (e) => {
     const ub = e.target.closest('.alub');
     if (ub) {
       const items = [...ub.closest('.alu').querySelectorAll('.lsx')]; const allOn = items.every((x) => x.classList.contains('on'));
-      items.forEach((x) => { if (!allOn) x.classList.add('on'); else if (document.querySelectorAll(`#alBox .lsx.on[data-g="${x.dataset.g}"]`).length > 1) x.classList.remove('on'); });
+      items.forEach((x) => { if (!allOn) x.classList.add('on'); else if (arLsLeft(x) > 1) x.classList.remove('on'); });
+      if (arKG($('agrade').value) && !document.querySelector('#alBox .alu .lsx.on')) toast('اترك درساً واحداً على الأقل.');
       arLsSaveAll(); return;
     }
     const b = e.target.closest('.lsx'); if (!b) return;
-    if (b.classList.contains('on') && document.querySelectorAll(`#alBox .lsx.on[data-g="${b.dataset.g}"]`).length <= 1) { toast('اترك درساً واحداً على الأقل في كل مجموعة.'); return; }
+    if (b.classList.contains('on') && arLsLeft(b) <= 1) { toast(arKG($('agrade').value) ? 'اترك درساً واحداً على الأقل.' : 'اترك درساً واحداً على الأقل في كل مجموعة.'); return; }
     b.classList.toggle('on'); arLsSaveAll();
   });
-  $('alAll').onclick = () => { const all = [...document.querySelectorAll('#alBox .lsx')]; const allOn = all.every((x) => x.classList.contains('on')); const seen = new Set(); all.forEach((x) => { const first = !seen.has(x.dataset.g); seen.add(x.dataset.g); x.classList.toggle('on', allOn ? first : true); }); arLsSaveAll(); };
+  $('alAll').onclick = () => { const all = [...document.querySelectorAll('#alBox .lsx')]; const allOn = all.every((x) => x.classList.contains('on')); const seen = new Set(); all.forEach((x) => { const g = arKG($('agrade').value) ? 'k' : x.dataset.g; const first = !seen.has(g); seen.add(g); x.classList.toggle('on', allOn ? first : true); }); arLsSaveAll(); };
   for (const id of ['agrade', 'term']) $(id)?.addEventListener('change', () => setTimeout(() => { if (prefs().subject === 'ar') renderArLessons(); }, 0));
 }
 function renderChapters() {

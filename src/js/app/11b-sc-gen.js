@@ -11,6 +11,7 @@ const SCG = (() => {
   const nz = (s) => String(s || '').replace(/[\u064B-\u0652«»"'؟?.,،؛:()]/g, ' ').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
   const tri = (s) => { s = nz(s); const r = new Set(); for (let i = 0; i < s.length - 2; i++) r.add(s.slice(i, i + 3)); return r; };
   const sim = (x, y) => { let n = 0; x.forEach((t) => { if (y.has(t)) n++; }); return n / (x.size + y.size - n || 1); };
+  let WHO = 'علوم'; // مادة المدقق في نصوص المراجعة
   const secG = (p) => /^[bcex]/.test(p.sgrade); // المقررات الثانوية أرقامها ورموزها لاتينية
   const HD = /[٠-٩0-9]/; const arr = (x) => [].concat(x);
   const phr = (x) => [...(x.D || []), ...(x.t || []), ...(x.f || []).map((v) => v[0]), ...(x.q || []).flatMap((v) => v[0]), ...(x.e || []).flatMap((v) => v[0]), ...(x.xp || []).flatMap((v) => v[0]), ...(x.ex || []).flatMap((v) => v[0])];
@@ -20,19 +21,24 @@ const SCG = (() => {
   const LT = (t) => String(t).match(/[A-Za-zΑ-ωµ°Ω][A-Za-zΑ-ωµ°Ω₀-₉⁰¹²³⁴-⁹⁺⁻/·]*|[⁰¹²³⁴-⁹⁺⁻]+/g) || []; // رموز ووحدات وأسس
   const ban = (a) => { const w = nz(a).split(' ').map((z) => z.replace(/^ال/, '')).filter((z) => z.length > 3); return w.length && w.length < 4 ? ` كلمات ممنوع كتابتها في النص بأي صورة: ${w.join('، ')}.` : ''; };
   const ANG = ['تنبؤ بما يحدث إذا تغير عامل', 'تفسير ملاحظة واقعية', 'استنتاج السبب من النتيجة', 'اختيار الإجراء المناسب', 'تمييز بين مفهومين متقاربين', 'مشاهدة في البيت أو المدرسة إن ناسبت الفكرة', 'نتيجة تجربة بسيطة', 'سؤال مباشر قصير بصياغة جديدة'];
+  const ANGL = ['استنتاج المصطلح أو النوع من وصفه', 'موقف قصير لكاتب أو قارئ أو متحدث إن ناسب الفكرة', 'تمييز بين مفهومين متقاربين', 'السؤال عن السبب أو الفائدة إن كانت الإجابة سببًا', 'اختيار المثال المناسب', 'سؤال مباشر قصير بصياغة جديدة', 'سؤال مباشر قصير بصياغة جديدة'];
   const can = (i) => !!(i.bk && !i.pic && F[i.kind] && !(i.kind === 'essay' && (i.table || !['explain', 'calc', 'experiment', 'example'].includes(i.form))));
   const isNum = (i) => HD.test(i.kind === 'mcq' ? i.options[i.ans] : i.kind === 'essay' && i.form === 'calc' ? i.answer : '') || (i.kind === 'mcq' && HD.test(i.stem));
   function spec(i, x) {
-    let r = 'حقائق معتمدة: ' + facts(x).slice(0, 720) + ' • '; const a = i.kind === 'mcq' ? i.options[i.ans] : ''; const same = 'بالمعنى نفسه تمامًا، مع إبقاء كل الأعداد والوحدات والشروط كما هي: ';
+    let r = (WHO === 'علوم' ? '' : 'المادة لغة عربية لا علوم؛ لا تذكر اسم المادة أو المقرر أو الكتاب أو البلد في النص، واجعل النص مكتفيًا بنفسه يعرف الطالب منه وحده عمّ يُسأل. ') + 'حقائق معتمدة: ' + facts(x).slice(0, 720) + ' • '; const a = i.kind === 'mcq' ? i.options[i.ans] : ''; const same = 'بالمعنى نفسه تمامًا، مع إبقاء كل الأعداد والوحدات والشروط كما هي: ';
     if (i.kind === 'mcq') r += isNum(i) ? `أعد صياغة هذا السؤال ${same}«${i.stem}»، والإجابة: ${a}` : `ابتكر سؤالًا جديدًا مبنيًا على هذه الحقائق وحدها، ولا تنسخ عباراتها ولا تضف معلومة علمية ليست فيها. كل تفصيل يجب أن يخدم الفكرة ويكون صحيحًا وواقعيًا؛ لا مكان ولا شخص للزينة ولا تشبيهات. سمِّ المواد والأشياء بأسمائها ولا تكتب «مادة» أو «عضو» مبهمًا إلا إن كان اسمها هو الإجابة. الإجابة الصحيحة حرفيًا: «${a}»، فاجعل السؤال تجيب عنه هذه العبارة وحدها تمامًا، وإن كان فيها ضمير (مثل: حمايته، وزنه، لأنها) فاذكر في السؤال الشيء الذي يعود عليه الضمير باسمه، ولا تغيّر موضوع الفكرة، واجعل صيغته تناسبها (لماذا: سبب، ماذا يحدث: نتيجة، ما اسم: اسم). والخيارات الأخرى حرفيًا: «${i.options.filter((_, k) => k !== i.ans).join('»، «')}». جملة أو جملتان لا تزيدان على ٢٥ كلمة، ولا تذكر الإجابة في النص.${ban(a)}`;
     if (i.kind === 'tf') r += `أعد صياغة هذه العبارة ${i.ans ? 'الصحيحة' : 'الخاطئة عمدًا'} بأسلوب جديد أو في موقف تطبيقي قصير، ${same}«${i.s}»${i.ans ? '' : ` (تصويبها: ${i.fix}) وتبقى خاطئة بالخطأ نفسه`}. لا تزيد على ١٨ كلمة، ولا تضف فكرة أخرى.`;
     if (i.kind === 'match' || i.kind === 'term') { const t = i.kind === 'match' ? i.a : i.answer; r += `المصطلح المطلوب حرفيًا: «${t}». اكتب وصفًا جديدًا مختصرًا له (لا يزيد على ١٤ كلمة) من وظيفته أو موقعه أو أثره أو مثال حقيقي عليه، بلا تشبيه ولا مكان مقحم، ينطبق عليه وحده. ابدأ بنوعه كما ورد في الحقائق حرفيًا، فإن لم يرد فيها نوعه فابدأ بـ«ما» أو «الذي/التي» ولا تخمّنه (لا تقل بروتين أو عضو أو تركيب أو جهاز من عندك)، ولا تذكر المصطلح ولا كلمة منه.${ban(t)}`; }
     if (i.kind === 'essay') r += `أعد صياغة هذا السؤال بأسلوب جديد ${same}«${i.q}»، بحيث تبقى إجابته النموذجية: ${i.answer}. جملتان على الأكثر، ولا تضف تجربة أو نتيجة ليست فيه.`;
-    return { kind: i.kind === 'term' ? 'match' : i.kind, form: i.form || '', n: 0, ch: i.ch, chTitle: i.chTitle, lesson: i.lesson, obj: i.obj, lv: i.lv, mk: i.mk, ref: r.slice(0, 1490), pic: '', want: i.kind === 'tf' ? String(!!i.ans) : '', angle: i.kind === 'mcq' && !isNum(i) ? ANG[Math.floor(Math.random() * ANG.length)] + ' (إن لم تناسب الفكرة فاختر غيرها)' : '' };
+    return { kind: i.kind === 'term' ? 'match' : i.kind, form: i.form || '', n: 0, ch: i.ch, chTitle: i.chTitle, lesson: i.lesson, obj: i.obj, lv: i.lv, mk: i.mk, ref: (WHO !== 'علوم' && i.kind === 'mcq' ? r.replace(' • ابتكر', ` • السؤال الأصلي: «${i.stem}»، فأبقِ أداة الاستفهام ونوع المطلوب كما هما وغيّر الصياغة والموقف. ابتكر`) : r).slice(0, 1490), pic: '', want: i.kind === 'tf' ? String(!!i.ans) : '', angle: i.kind === 'mcq' && !isNum(i) ? shuffle(WHO === 'علوم' ? ANG : ANGL)[0] + ' (إن لم تناسب الفكرة فاختر غيرها)' : '' };
   }
+  // الكفايات: أداة السؤال تحدد نوع الإجابة، فلا يغيّرها الذكاء الاصطناعي (سبب، موضع، كيفية…)، وسؤال التعريف يبقى سؤال تعريف
+  const ASK = [['why', /لماذا|لِ?مَ |سبب|تعليل|يعلل|فس[ّ]?ر/], ['on', /عل(ا|ى )مَ?|يدل/], ['in', /فيمَ?(?=\s)/], ['by', /بمَ?(?=\s)|بماذا/], ['how', /كيف/], ['where', /(^|[\s،؛:])ف?أين(?=\s)/], ['when', /(^|[\s،؛:])ف?متى(?=\s)/], ['cnt', /(^|[\s،؛:])ف?كم(?=\s)/], ['mada', /ماذا/]];
+  const askOf = (t) => { const f = ASK.find(([, r]) => r.test(t)); return f ? f[0] : ''; };
+  const askBad = (i, x, n) => { const a = i.options[i.ans]; if ((x.D || []).includes(a)) return !nz(n).includes(nz(x.T)) || !/المقصود|تعريف|معنى|المراد|يراد|يُراد|مفهوم/.test(n); if (a === x.T) return ['why', 'on', 'how', 'where', 'when', 'cnt'].includes(askOf(n)); return askOf(i.stem) !== askOf(n); };
   // فحص البرنامج قبل المراجعة: يعيد سبب الرفض أو ''
   function pre(i, x, o, n, seen, sec) {
-    if (n.length < 10) return 'فارغ'; if (/صور[ةه]|الشكل المجاور|الرسم/.test(n)) return 'صورة';
+    if (n.length < 10) return 'فارغ'; if (WHO !== 'علوم' && i.kind === 'mcq' && (/^لأن |الإجراء العلمي/.test(n) || askBad(i, x, n))) return 'صيغة'; if (WHO !== 'علوم' ? /الكفايات|المقرر|بمقرر|المملكة|(وفق|حسب|في) (ال)?(دروس|درس|منهج)/.test(n) : /صور[ةه]|الشكل المجاور|الرسم/.test(n)) return 'صورة';
     if ((i.kind === 'match' || i.kind === 'term') && /^«?ما (هو|هي) /.test(n)) return 'صيغة'; // وصف المصطلح ليس سؤالًا
     if (n.split(/\s+/).length > { mcq: 28, tf: 22, match: 17, term: 17, essay: 45 }[i.kind]) return 'طويل';
     if (i.kind === 'mcq' && /(زميلك|زميله|طالب) (أن|إن)|يدعي|يزعم|يعتقد|يظن/.test(n)) return 'ادعاء';
@@ -61,22 +67,24 @@ const SCG = (() => {
     for (let v = 0; v < (c.sec ? 2 : 1); v++) add(`مهمتك هنا تدقيق لغوي فقط لا علمي${isF ? ' (العبارة خاطئة علميًا عمدًا فتجاهل ذلك)' : ''}: ${n} | ok=false إن وُجد خطأ إملائي أو نحوي، أو كلمة مبتورة أو في غير موضعها، أو تركيب ركيك أو مبهم لا يفهمه الطالب من أول قراءة. اكتب الخطأ في why.`, true); // الثانوي: تدقيقان لغويان مستقلان
     // مطابقة تفصيلية: لا صفة زائدة ولا مصطلح محرَّف، ومعطيات السؤال كافية للوصول إلى الإجابة
     for (let v = 0; v < (c.sec ? 2 : 1); v++) add(`${src} | النص: ${n}${isF ? ` | (عبارة خاطئة عمدًا، والخطأ المقصود الوحيد فيها تصويبه: ${i.fix})` : ' | الإجابة: ' + (i.kind === 'tf' ? 'صح' : ans)} | المهمة: قارن كل صفة وكل مصطلح في النص بالحقائق كلمة كلمة. ok=false إن وُصف الشيء بصفة لا تنطبق عليه أو نوع لم يرد في الحقائق (صلب، سميك، تركيب، عضو، بروتين…)${isF ? ' غير الخطأ المقصود' : ''}، ${i.kind === 'mcq' ? ' أو كان في الإجابة ضمير لا يذكر السؤال ما يعود عليه، أو كان السؤال عن شيء غير الذي تتحدث عنه الحقائق،' : ''} أو كُتب مصطلح علمي محرَّفًا أو بلفظ أعجمي ليس في الحقائق${c.sec ? '، أو نقص اسم كمية أو ثابت كلمة تغيّر معناه (مثل «السرعة» بدل «السرعة الزاوية»)' : ''}${i.kind === 'tf' ? '' : '، أو كان النص مبهمًا لا يذكر ما يكفي ليصل الطالب إلى الإجابة وحدها (مثل قوله «مادة» دون تسميتها وهي المطلوبة)'}.`, true);
-    if (i.kind === 'mcq') { c.pool = pool(i, x); c.no = new Set(); add(`احكم على خيار واحد فقط. السؤال: ${n} | الإجابة المعلَّمة: «${ans}» — ok إذا كانت إجابة صحيحة كاملة`, true); c.pool.forEach((p) => add(`احكم على خيار واحد فقط، ولا تفترض أن غيره هو الصحيح. السؤال: ${n} | الإجابة المعلَّمة: «${p}» — ok إذا كانت إجابة صحيحة، أو كان معلم علوم منصف قد يعطي الطالب عليها جزءًا من الدرجة`, false, p)); }
-    if (i.kind === 'tf') { add(`[صح أم خطأ] ${n} | الحكم المعلَّم: صح (true)`, !!i.ans); add(`العبارة: «${n}» | المفتاح: ${i.ans ? 'صح' : 'خطأ'} | المهمة: ok=false إن أمكن لمعلم علوم أن يعترض على المفتاح، أو كان الحكم يتوقف على شرط غير مذكور. ولا ترفضها لمجرد أنها خاطئة عمدًا.`, true); }
+    if (i.kind === 'mcq') { c.pool = pool(i, x); c.no = new Set(); add(`احكم على خيار واحد فقط. السؤال: ${n} | الإجابة المعلَّمة: «${ans}» — ok إذا كانت إجابة صحيحة كاملة`, true); c.pool.forEach((p) => add(`احكم على خيار واحد فقط، ولا تفترض أن غيره هو الصحيح. السؤال: ${n} | الإجابة المعلَّمة: «${p}» — ok إذا كانت إجابة صحيحة، أو كان معلم ${WHO} منصف قد يعطي الطالب عليها جزءًا من الدرجة`, false, p)); }
+    if (i.kind === 'mcq' && WHO !== 'علوم') add(`سؤال اختيار من متعدد: ${n} | الإجابة: «${ans}» | المهمة: اقرأ نص السؤال وحده دون الخيارات. ok=false إن لم يذكر النص الموضوع أو الفعل الذي تفسره الإجابة، أو كان فيه عطف أو تركيب لا يستقيم معناه، أو كانت الإجابة لا تترتب على ما ذُكر في النص. اكتب السبب في why.`, true);
+    if (i.kind === 'tf') { add(`[صح أم خطأ] ${n} | الحكم المعلَّم: صح (true)`, !!i.ans); add(`العبارة: «${n}» | المفتاح: ${i.ans ? 'صح' : 'خطأ'} | المهمة: ok=false إن أمكن لمعلم ${WHO} أن يعترض على المفتاح، أو كان الحكم يتوقف على شرط غير مذكور. ولا ترفضها لمجرد أنها خاطئة عمدًا.`, true); }
     if (isF) for (let v = 0; v < (c.sec ? 2 : 1); v++) add(`عبارة خاطئة عمدًا: «${n}» | تصويبها في نموذج الإجابة: «${i.fix}» | المهمة: حدد موضع الخطأ في العبارة ثم قارنه بالتصويب. ok=true فقط إذا كان التصويب يصحح هذا الخطأ نفسه، وok=false إذا كانت العبارة تقول أصلًا ما يقوله التصويب، أو كان خطؤها في أمر آخر لا يذكره التصويب.`, true);
     if (i.kind === 'match' || i.kind === 'term') mates.filter((z) => z.kind === i.kind).forEach((z) => add(`الوصف: «${n}» | المصطلح المعلَّم: «${z.a || z.answer}» — ok إذا كان الوصف ينطبق عليه علميًا`, z === i));
     return L;
   }
-  async function run(ex, slots, onP) {
-    const p = ex.meta; const bank = scBankOf(p); if (!scGenOn(p)) return 0;
-    const by = {}; bank.ideas.forEach((x) => { by[x.g] = x; }); const all = scItems(ex); const cur = divCur(); cur.gt = cur.gt || []; const stat = { ok: 0, why: {}, calls: 0 }; SCG.stat = stat;
+  // env: مادة أخرى تستعمل المحرك نفسه (الكفايات اللغوية): { bank, items, grade }
+  async function run(ex, slots, onP, env) {
+    const p = ex.meta; const bank = env ? env.bank : scBankOf(p); if (!env && !scGenOn(p)) return 0; WHO = env ? 'لغة عربية' : 'علوم'; const latin = !env && secG(p); const dbl = !!env || secG(p);
+    const by = {}; bank.ideas.forEach((x) => { by[x.g] = x; }); const all = env ? env.items : scItems(ex); const cur = divCur(); cur.gt = cur.gt || []; const stat = { ok: 0, why: {}, calls: 0 }; SCG.stat = stat;
     const t0 = Date.now(); const LIM = 110000; let dead = false; let fails = 0; let on = 0; const q = [];
     const slot = () => new Promise((r) => { if (on < 6) { on++; r(); } else q.push(r); }); const free = () => { const n = q.shift(); if (n) n(); else on--; };
     // طلب هادئ: فشله لا يُظهر صفحة التوقف لأن الاختبار مكتمل من البنك أصلًا
     const api = async (section, items, ctx) => {
       await slot(); try {
         for (let a = 0; a < 2 && !dead && Date.now() - t0 < LIM; a++) {
-          stat.calls++; const s = scSpecOf(p); const body = { section, grade: s.grade, term: p.term === '2' ? 'الثاني' : 'الأول', difficulty: p.diff, items, ctx: { diff: p.diff, nopts: 4, ...ctx } };
+          stat.calls++; const body = { section, grade: env ? env.grade : scSpecOf(p).grade, term: p.term === '2' ? 'الثاني' : 'الأول', difficulty: p.diff, items, ctx: { diff: p.diff, nopts: 4, ...ctx } };
           const r = await Promise.race([sb.functions.invoke('exam-generate', { body }).catch(() => null), new Promise((z) => setTimeout(() => z(null), 45000))]); const d = r && !r.error && r.data;
           if (d && Array.isArray(d.items)) { fails = -99; return d.items; } if (++fails >= 6) dead = true; // الخدمة متوقفة: نكتفي بالبنك بدل تكرار الطلبات
           if (d && d.reason === 'keys_exhausted') dead = true;
@@ -97,8 +105,8 @@ const SCG = (() => {
         const tags = new Set(part.map((i) => i.bk)); const old = cur.gt.filter((g) => tags.has(g[0])).map((g) => g[1]);
         const r = await api('science', part.map((i) => spec(i, by[i.bk])), { avoid: [...old, ...part.map(text)].slice(0, 60) });
         part.forEach((i, k) => {
-          const o = r[k] || {}; const x = by[i.bk]; let n = arT(i.kind === 'mcq' ? o.q || o.stem : i.kind === 'tf' ? o.s : i.kind === 'essay' ? o.q : o.b).replace(/[0-9]/g, (d) => (secG(p) ? d : '٠١٢٣٤٥٦٧٨٩'[d])); if (secG(p)) n = n.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/([0-9])٫(?=[0-9])/g, '$1.'); if (secG(p)) n = n.replace(/\?/g, '؟').replace(/ـ/g, '').replace(/(^|\s)و\s+(?=[ء-ي])/g, '$1و'); if (i.kind === 'match' || i.kind === 'term') n = n.replace(/[.»«]+$/, '');
-          const w = pre(i, x, o, n, [...phr(x).map(tri), ...cur.gt.filter((g) => g[0] === i.bk).map((g) => tri(g[1])), ...said], secG(p)); if (w) miss(i, w); else { cand.push({ i, x, n, bad: '', sec: secG(p) }); said.push(tri(n)); }
+          const o = r[k] || {}; const x = by[i.bk]; let n = arT(i.kind === 'mcq' ? o.q || o.stem : i.kind === 'tf' ? o.s : i.kind === 'essay' ? o.q : o.b).replace(/[0-9]/g, (d) => (latin ? d : '٠١٢٣٤٥٦٧٨٩'[d])); if (latin) n = n.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/([0-9])٫(?=[0-9])/g, '$1.'); if (latin) n = n.replace(/\?/g, '؟').replace(/ـ/g, '').replace(/(^|\s)و\s+(?=[ء-ي])/g, '$1و'); if (i.kind === 'match' || i.kind === 'term') n = n.replace(/[.»«]+$/, '');
+          const w = pre(i, x, o, n, [...phr(x).map(tri), ...cur.gt.filter((g) => g[0] === i.bk).map((g) => tri(g[1])), ...said], dbl); if (w) miss(i, w); else { cand.push({ i, x, n, bad: '', sec: dbl }); said.push(tri(n)); }
         });
         wrote += part.filter((_, k) => r[k]).length; genS();
       }));
