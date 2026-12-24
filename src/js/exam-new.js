@@ -16,17 +16,18 @@
       var STAGES=[['P','الابتدائية'],['M','المتوسطة'],['S','الثانوية']];
       var SUBJ={ // المواد بحسب المرحلة: [اسم, المفتاح, حرف العلوم]
         P:[['اللغة الإنجليزية','en'],['الرياضيات','math'],['لغتي','ar'],['العلوم','sc']],
-        M:[['اللغة الإنجليزية','en'],['الرياضيات','math'],['لغتي','ar'],['العلوم','sc']],
+        M:[['اللغة الإنجليزية','en'],['الرياضيات','math'],['لغتي','ar'],['العلوم','sc','m'],['الدراسات الاجتماعية','sc','so']],
         S:[['اللغة الإنجليزية','en'],['الرياضيات','math'],['اللغة العربية','ar'],['الأحياء','sc','b'],['الكيمياء','sc','c'],['الفيزياء','sc','x'],['علوم الأرض والفضاء','sc','e']]};
       function stageOf(sj,g){g=g||'';
         if(sj==='en')return /^(wc|tg)/.test(g)?'P':/^sg/.test(g)?'M':'S';
         if(sj==='math')return /^[pg]/.test(g)?'P':/^m[123]$/.test(g)?'M':'S';
         if(sj==='ar')return /^[pg]/.test(g)?'P':/^m/.test(g)?'M':'S';
-        return /^[pg]/.test(g)?'P':/^m/.test(g)?'M':'S'}
+        return /^[pg]/.test(g)?'P':/^(m|so|dg)/.test(g)?'M':'S'}
+      function lt(v){return /^(so|dg)/.test(v||'')?v.slice(0,2):(v||'')[0]} // حرف مادة محرك العلوم
       var gsel=function(sj){return document.getElementById(SEL[sj])};
       var ALL={};Object.keys(SEL).forEach(function(k){var g=gsel(k);ALL[k]=[].map.call(g.options,function(o){return[o.value,o.textContent]})});
       var cur={st:null,sc:null}; // المرحلة الحالية وحرف العلوم الثانوية
-      function keep(sj,st,sc){return ALL[sj].filter(function(o){if(stageOf(sj,o[0])!==st)return false;return !(sj==='sc'&&st==='S'&&sc&&o[0][0]!==sc)})}
+      function keep(sj,st,sc){return ALL[sj].filter(function(o){if(stageOf(sj,o[0])!==st)return false;return !(sj==='sc'&&st!=='P'&&sc&&lt(o[0])!==sc)})}
       function fill(sj,st,sc){var g=gsel(sj),v=g.value,l=keep(sj,st,sc);
         if(!l.length)return;
         var same=g.options.length===l.length&&l.every(function(o,i){return g.options[i].value===o[0]});
@@ -59,20 +60,20 @@
         if(ch)fire(sel);if(gch||ch)fire(gsel(sj));paint()}
       function setStage(st){
         cur.st=st;var sj=sel.value;
-        if(!subjOf(st,sj,cur.sc)){var f=SUBJ[st][0];sj=f[1];if(f[2])cur.sc=f[2]}
-        else if(sj==='sc'&&st==='S'&&!cur.sc){cur.sc=(gsel('sc').value||'b')[0]}
+        if(!subjOf(st,sj,cur.sc)){var f=SUBJ[st].filter(function(x){return x[1]===sj})[0]||SUBJ[st][0];sj=f[1];if(f[2])cur.sc=f[2]}
+        else if(sj==='sc'&&st==='S'&&!cur.sc){cur.sc=lt(gsel('sc').value||'b')}
         build();var ch=sel.value!==sj;sel.value=sj;
         var gch=fill(sj,st,cur.sc);
         if(ch)fire(sel);if(gch||ch)fire(gsel(sj));paint()}
       function sync(){ // مزامنة المرحلة والمادة مع القيم الحالية (تُحفظ/تُستعاد أو تتغير برمجياً)
         var sj=sel.value;if(!SEL[sj])return;var g=gsel(sj),v=g.value;
-        var st=stageOf(sj,v),sc=(sj==='sc'&&st==='S')?v[0]:cur.sc;
+        var st=stageOf(sj,v),sc=(sj==='sc'&&st!=='P')?lt(v):cur.sc;
         if(st!==cur.st||sc!==cur.sc){cur.st=st;cur.sc=sc;build()}
         fill(sj,cur.st,cur.sc);paint()}
       var lab=sel.closest('label');(lab||sel).insertAdjacentElement('beforebegin',seg);seg.insertAdjacentElement('afterend',wall);
       if(lab)lab.style.display='none';
       var soon=sel.querySelectorAll('option[disabled]').length;
-      if(soon){var so=document.createElement('div');so.className='soon';so.textContent='مواد أخرى قريباً: الدراسات الإسلامية والاجتماعية وغيرها.';wall.insertAdjacentElement('afterend',so)}
+      if(soon){var so=document.createElement('div');so.className='soon';so.textContent='مواد أخرى قريباً: الدراسات الإسلامية وغيرها.';wall.insertAdjacentElement('afterend',so)}
       var hd=document.querySelector('#setup .card .ch b');if(hd&&hd.textContent==='المادة')hd.textContent='المرحلة والمادة';
       var hs=document.querySelector('#setup .card .ch small');if(hs&&/اختر المادة/.test(hs.textContent))hs.textContent='اختر المرحلة ثم المادة، ثم تحدّد الصف في الخطوة التالية.';
       sel.addEventListener('change',sync);Object.keys(SEL).forEach(function(k){gsel(k).addEventListener('change',sync)});

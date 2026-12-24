@@ -120,8 +120,8 @@ function renderChapters() {
   else if (mh.dataset.orig && mh.firstChild.nodeValue !== mh.dataset.orig.split('<div')[0]) mh.firstChild.nodeValue = mh.dataset.orig.split('<div')[0];
   mtHint();
   if (!s) { box.innerHTML = '<div class="muted">لا يتوفر جدول مواصفات لهذا الصف والفصل بعد.</div>'; $('mCount').textContent = ''; return; }
-  LSK_KEY = `${s.grade}|${p.term}`; const sk = lsSkip();
-  box.innerHTML = s.chapters.map((c) => `<label title="${esc(c.title)}"><input type="checkbox" checked value="${c.n}"><span class="un">الفصل ${ARD(c.n)}</span><bdi>${esc(c.title)}</bdi><small class="muted">${ARD(c.periods)} حصة · ${ARD(c.lessons.length)} دروس</small><button type="button" class="lsb-t" data-ch="${c.n}">الدروس <span class="lsn"></span> ▾</button></label><div class="lsp" data-ch="${c.n}" hidden><button type="button" class="lsx all" data-ch="${c.n}">كل الدروس</button>${c.lessons.map((L, li) => `<button type="button" class="lsx${(sk[c.n] || []).includes(li) ? '' : ' on'}" data-ch="${c.n}" data-li="${li}"><bdi>${esc(L.name)}</bdi></button>`).join('')}</div>`).join('');
+  LSK_KEY = `${s.grade}|${p.term}${p.subject === 'sc' && scNonSci(p) ? '|' + p.sgrade : ''}`; const sk = lsSkip();
+  box.innerHTML = s.chapters.map((c) => `<label title="${esc(c.title)}"><input type="checkbox" checked value="${c.n}"><span class="un">${scNonSci(p) && p.subject === 'sc' ? 'الوحدة' : 'الفصل'} ${ARD(c.n)}</span><bdi>${esc(c.title)}</bdi><small class="muted">${ARD(c.periods)} حصة · ${ARD(c.lessons.length)} دروس</small><button type="button" class="lsb-t" data-ch="${c.n}">الدروس <span class="lsn"></span> ▾</button></label><div class="lsp" data-ch="${c.n}" hidden><button type="button" class="lsx all" data-ch="${c.n}">كل الدروس</button>${c.lessons.map((L, li) => `<button type="button" class="lsx${(sk[c.n] || []).includes(li) ? '' : ' on'}" data-ch="${c.n}" data-li="${li}"><bdi>${esc(L.name)}</bdi></button>`).join('')}</div>`).join('');
   lsCount();
   perApply('mchs', s.chapters.map((c) => c.periods));
   // الفترة الثانية في نماذج المعلمين: الثاني المتوسط (التناسب والتشابه + النسبة المئوية)، الثالث المتوسط (الدوال الخطية + المتباينات) — الفصل الأول

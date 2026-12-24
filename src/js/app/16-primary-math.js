@@ -690,7 +690,7 @@ const MATH_SHEET_CSS = `
 .msheet .mqh{display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px;font-weight:700;break-after:avoid;page-break-after:avoid}
 .msheet .mmk{border:1.3px solid #000;display:flex;font-weight:700;flex-shrink:0}.msheet .mmk span{padding:2px 10px}.msheet .mmk span:first-child{border-left:1.3px solid #000;min-width:56px}
 .msheet table.mq{margin-bottom:-1.2px;break-inside:avoid;page-break-inside:avoid}
-.msheet table.mq td.st{font-weight:700;padding:5px 8px}.msheet table.mq td.st .qpic{float:left;height:78px;width:78px;object-fit:contain;margin:0 8px 0 0}.msheet table.mq td.st .qpic.qbk{height:112px;width:auto;max-width:190px}
+.msheet table.mq td.st{font-weight:700;padding:5px 8px}.msheet table.mq td.st .qpic{float:left;height:78px;width:78px;object-fit:contain;margin:0 8px 0 0}.msheet table.mq td.st .qpic.qbk{height:112px;width:auto;max-width:190px}.msheet table.mq td.st .qpic.qwd{height:150px;max-width:270px}
 .msheet .sdg{text-align:center;margin:4px 0}.msheet .sdg svg,.msheet .sdg img.bwsvg{width:100%;max-width:150mm;height:auto}
 .msheet table.dlb{width:100%;margin:4px 0 8px}.msheet table.dlb td{border:0;width:50%;padding:6px 8px;font-size:13pt;font-weight:700}.msheet table.dlb .dl{display:inline-block;width:70%;border-bottom:1.2px dotted #000;height:18px}
 .msheet table.mq td.o{width:25%;padding:4px 8px}.msheet table.mq td.o b{margin-left:5px}

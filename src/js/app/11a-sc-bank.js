@@ -51,7 +51,7 @@ const SCB = (() => {
   const least = (list, f) => shuffle(list).map((x) => [f(x), x]).sort((a, b) => cmp(a[0], b[0]))[0][1];
   // slots: [[pt, i]] ؛ C: { bank, chs, off(ch, li), busy:Set, soft:Set, own:{}, all:{} } → يملأ ما يستطيع ويعيد { left, ids }
   function fill(slots, C) {
-    const { bank } = C; const clash = (a, b) => bank.conf.some((s) => s.includes(a) && s.includes(b)); const cnt = {}; const opens = {}; const ids = new Set(); const said = new Set(); (C.busy || []).forEach((g) => { cnt[g] = 1; });
+    const { bank } = C; const tw = (s) => (C.soc ? s.replace('المصطلح العلمي', 'المصطلح').replace('تعريفًا علميًا', 'تعريفًا') : s); /* المواد غير العلمية: بلا كلمة «علمي» */ const clash = (a, b) => bank.conf.some((s) => s.includes(a) && s.includes(b)); const cnt = {}; const opens = {}; const ids = new Set(); const said = new Set(); (C.busy || []).forEach((g) => { cnt[g] = 1; });
     const uses = (id) => [said.has(id) ? 1 : 0, C.own[id] || 0, (C.all[id] || [0])[0], (C.all[id] || [0, 0])[1]];
     const note = (id) => { ids.add(id); said.add(id); };
     const word = (list) => { const s = least(list, (z) => [...uses(divHash(z)), opens[op2(z)] || 0]); return s; };
@@ -105,7 +105,7 @@ const SCB = (() => {
         const [v, q] = pickG(x.cp); o.q = q; o.answer = ''; const rows = shuffle(v[2].map((_, j) => j)).slice(0, Math.max(2, it.mk)).sort((a, b) => a - b).map((j) => v[2][j]);
         o.table = { cols: [...v[1]], rows: rows.map(([aspect, a, b]) => ({ aspect, a, b })) }; o.steps = rows.map((w, j) => ({ t: 'المقارنة من حيث: ' + w[0], mk: stepMk(it.mk, rows.length, j) })); o.calc = null;
       } else if (kd === 'define') {
-        const dj = least(DEFQ.map((_, j) => j), (j) => [...uses(defId(x, j)), opens[op2(DEFQ[j])] || 0]); const f = DEFQ[dj]; note(defId(x, dj)); opens[op2(f)] = (opens[op2(f)] || 0) + 1; o.q = f.replace('{T}', x.T); o.answer = x.D[0]; o.steps = [{ t: o.answer, mk: it.mk }]; o.table = null; o.calc = null;
+        const dj = least(DEFQ.map((_, j) => j), (j) => [...uses(defId(x, j)), opens[op2(DEFQ[j])] || 0]); const f = DEFQ[dj]; note(defId(x, dj)); opens[op2(f)] = (opens[op2(f)] || 0) + 1; o.q = tw(f).replace('{T}', x.T); o.answer = x.D[0]; o.steps = [{ t: o.answer, mk: it.mk }]; o.table = null; o.calc = null;
       } else if (kd === 'classify') {
         const n = it.n || 4; note(divHash(x.g + '#c')); o.cats = [x.cl[0][0], x.cl[0][1]]; const half = Math.floor(n / 2); const A = shuffle(x.cl[1]).slice(0, n % 2 && Math.random() < 0.5 ? n - half : half); const B2 = shuffle(x.cl[2]).slice(0, n - A.length);
         o.words = shuffle([...A.map((w) => ({ w, cat: o.cats[0] })), ...B2.map((w) => ({ w, cat: o.cats[1] }))]);
@@ -115,12 +115,12 @@ const SCB = (() => {
       } else if (kd === 'mcq') {
         const W = []; (x.q || []).forEach((v) => v[0].forEach((s) => W.push({ id: divHash(s), s, v }))); if (x.T && x.D && !x.nt) x.D.forEach((d) => W.push({ id: divHash(d), d })); const nv = x.num ? numOf(x) : null; if (nv) nv.q.forEach((s, j) => W.push({ id: divHash(x.g + '#n' + j), s, nv }));
         const w = least(W, (z) => [...uses(z.id), z.d ? 1 : 0, opens[op2(z.s || '')] || 0]); note(w.id); let a; let d;
-        if (w.d) { a = x.T; if (x.td) d = [...x.td]; else { const oth = shuffle(bank.ideas.filter((y) => y.T && y.g !== x.g && !clash(y.g, x.g))); d = [...oth.filter((y) => y.ch === x.ch), ...oth.filter((y) => y.ch !== x.ch)].slice(0, Math.max(3, oth.filter((y) => y.ch === x.ch).length)).map((y) => y.T); } const f = least(TERMQ, (z) => [opens[op2(z)] || 0]); opens[op2(f)] = (opens[op2(f)] || 0) + 1; o.stem = f.replace('{D}', w.d); }
+        if (w.d) { a = x.T; if (x.td) d = [...x.td]; else { const oth = shuffle(bank.ideas.filter((y) => y.T && y.g !== x.g && !clash(y.g, x.g))); d = [...oth.filter((y) => y.ch === x.ch), ...oth.filter((y) => y.ch !== x.ch)].slice(0, Math.max(3, oth.filter((y) => y.ch === x.ch).length)).map((y) => y.T); } const f = least(TERMQ, (z) => [opens[op2(z)] || 0]); opens[op2(f)] = (opens[op2(f)] || 0) + 1; o.stem = tw(f).replace('{D}', w.d); }
         else { opens[op2(w.s)] = (opens[op2(w.s)] || 0) + 1; o.stem = nm(w.s); if (w.nv) { a = w.nv.a; d = w.nv.d; num = true; } else { a = R(arr(w.v[1])); d = [...w.v[2], ...((x.w || {})[a] || [])]; } }
         o.options = shuffle([a, ...shuffle([...new Set(d)].filter((z) => z !== a)).slice(0, (it.nopts || 4) - 1)]); o.ans = o.options.indexOf(a);
       } else if (kd === 'tf') {
         if (it.want === 'true') { o.s = say(word(x.t)); o.ans = true; o.fix = ''; } else { const s = word(x.f.map((y) => y[0])); o.fix = x.f.find((y) => y[0] === s)[1]; o.s = say(s); o.ans = false; }
-      } else if (kd === 'match') { o.a = x.T; o.b = say(word(x.D)); } else if (kd === 'term') { o.s = `«${say(word(x.D))}» وصف للمصطلح العلمي ..........`; o.answer = x.T; } else if (kd === 'explain' || kd === 'experiment') {
+      } else if (kd === 'match') { o.a = x.T; o.b = say(word(x.D)); } else if (kd === 'term') { o.s = `«${say(word(x.D))}» وصف للمصطلح ${C.soc ? '' : 'العلمي '}..........`; o.answer = x.T; } else if (kd === 'explain' || kd === 'experiment') {
         const [v, q] = pickG(kd === 'explain' ? x.e : x.xp); o.q = q; o.answer = v[1].replace(/^لأن /, ''); o.steps = [{ t: o.answer, mk: it.mk }]; o.table = null; o.calc = null;
       } else if (kd === 'example') {
         const [v, q] = pickG(x.ex); o.q = q; o.answer = `${v[1]}${v[1].split('،').length > 2 ? ' (يكفي اثنان)' : ''}`; o.steps = [{ t: o.answer, mk: it.mk }]; o.table = null; o.calc = null;
@@ -138,9 +138,22 @@ const SCB = (() => {
   }
   return { fill };
 })();
-const SC_SOON = []; // بنوك مكتوبة لم تُعتمد بعد: لا تُستعمل حتى يُرفع مفتاحها من هنا
+const SC_SOON = ['so1-1']; // بنوك مكتوبة لم تُعتمد بعد: لا تُستعمل حتى يُرفع مفتاحها من هنا
 const scBankOf = (p) => (p && !SC_SOON.includes(scKey(p)) && SC_BANKS[scKey(p)]) || null;
 const scChsOf = (p) => { const s = scSpecOf(p); const o = p.lsx || {}; return s ? s.chapters.filter((c) => p.chs.includes(c.n)).map((c) => (o[c.n] ? { ...c, lessons: c.lessons.map((L, li) => (o[c.n].includes(li) ? { ...L, k: [], a: [], r: [] } : L)) } : c)) : []; };
+// ----- مواد تستعمل محرك جدول المواصفات نفسه وليست علومًا: لها اختبارات فترية فقط -----
+const scNonSci = (p) => /^(so|dg)\d$/.test((p && p.sgrade) || '');
+// «ﷺ» و«رضي الله عنه»: تضاف بعد اكتمال النص (لا تتكرر)، وفي الخيارات تضاف إن صلحت لها كلها أو لم يكن فيها غير الصحابة، حتى لا تكشف الإجابة
+const HON_SAH = /((?:أبو|أبي|أبا) بكر(?: الصديق)?|عمر بن الخطاب|عثمان بن عفان|علي بن أبي طالب|مصعب بن عمير|سلمان الفارسي|نعيم بن مسعود|أسامة بن زيد|خالد بن الوليد|زيد بن حارثة|حمزة بن عبدالمطلب|العباس بن عبدالمطلب|معاوية بن أبي سفيان|عمرو بن العاص|سعد بن أبي وقاص|أبو هريرة|حسان بن ثابت)(?! الصديق| رضي| قبل إسلامه)/g;
+const HON_SAA = /(خديجة(?: بنت خويلد)?|عائشة(?: بنت أبي بكر)?|فاطمة(?: الزهراء)?|مارية القبطية)(?! بنت| الزهراء)(?! رضي)(?=$|[\s،؛:.؟»)])/g;
+const honS = (s) => String(s).replace(/(مثل|من|إلى|عن|قصيدة|معلقة|شعر) امرؤ القيس/g, '$1 امرئ القيس').replace(/((?:^|[\s«(])[وفلبك]*(?:النبي|الرسول|للنبي|رسول الله)(?: محمد)?)(?! محمد)(?! ﷺ)(?=$|[\s،؛:.؟»)])/g, '$1 ﷺ').replace(HON_SAH, (m, a, k, t) => (/[ء-ي]/.test(t[k + m.length] || '') ? m : m + ' رضي الله عنه')).replace(HON_SAA, '$1 رضي الله عنها');
+function scHon(it) {
+  ['stem', 's', 'fix', 'a', 'b', 'q', 'answer', 'head2'].forEach((k) => { if (it[k]) it[k] = honS(it[k]); });
+  if (it.items) it.items = it.items.map(honS); if (it.words) it.words = it.words.map((w) => ({ ...w, w: honS(w.w) })); if (it.cats) { const c0 = it.cats; it.cats = c0.map(honS); (it.words || []).forEach((w) => { w.cat = honS(w.cat); }); }
+  if (it.steps) it.steps = it.steps.map((x) => ({ ...x, t: honS(x.t) })); if (it.table) it.table = { cols: it.table.cols.map(honS), rows: it.table.rows.map((r) => ({ ...r, aspect: honS(r.aspect), a: honS(r.a), b: honS(r.b) })) };
+  if (it.options) { const o = it.options.map(honS); if (o.every((z, k) => z !== it.options[k] || / رضي الله عن| ﷺ/.test(z))) it.options = o; }
+  return it;
+}
 // السجل المشترك: قراءة قبل البناء وتسجيل بعده. بلا اتصال يُبنى الاختبار من سجل الحساب وحده
 async function scBankUse(key, add) {
   try { const r = await Promise.race([sb.rpc('bank_usage_sync', add ? { p_bank: key, p_add: add } : { p_bank: key }), new Promise((_, no) => setTimeout(() => no(new Error('t')), 3500))]); return (r && !r.error && r.data) || {}; } catch (e) { return {}; }
@@ -151,7 +164,7 @@ async function scBankFill(ex, slots, soft) {
   const key = scKey(p); const chs = scChsOf(p); const off = (ch, li) => ((p.lsx || {})[ch] || []).includes(li);
   const mine = new Set(slots.map(([pt, i]) => pt.items[i])); const busy = new Set(scItems(ex).filter((x) => x.bk && !mine.has(x)).map((x) => x.bk));
   const all = await scBankUse(key); const cur = divCur(); cur.bw = cur.bw || {};
-  const { left, ids } = SCB.fill(slots, { bank, chs, off, busy, soft, own: cur.bw, all });
+  const { left, ids } = SCB.fill(slots, { bank, chs, off, busy, soft, own: cur.bw, all, soc: scNonSci(p) }); if (scNonSci(p)) scItems(ex).forEach(scHon);
   ids.forEach((id) => { cur.bw[id] = (cur.bw[id] || 0) + 1; });
   slots.forEach(([pt, i]) => { const y = pt.items[i]; if (y.kind === 'diag' && y.pic) cur.bw['dg' + y.pic] = (cur.bw['dg' + y.pic] || 0) + 1; }); // تناوب رسوم «اكتب البيانات»
   if (ids.length) { await scBankUse(key, ids); divSave(); }
@@ -193,3 +206,4 @@ function scIsoExam(f) {
 /*@@include data/bank_m2b.js@@*/
 /*@@include data/bank_m3b.js@@*/
 /*@@include data/bank_m3a.js@@*/
+/*@@include data/bank_so1a.js@@*/

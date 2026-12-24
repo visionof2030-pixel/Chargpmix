@@ -32,10 +32,11 @@ const wkOf = (m) => wsgOf(m) && (m.period === '1' || m.period === '2') && m.wk =
 const scPerOn = () => document.querySelector('#subj .on')?.dataset.v === 'sc' && !!(document.querySelector('#ptype .on')?.dataset.v || '') && !!document.getElementById('perPics');
 const perOf = (m) => (m && (m.period === '1' || m.period === '2') ? m.period : '');
 const arPrimNo10 = (m) => !!m && m.subject === 'ar' && /^p/.test(m.agrade || ''); // العربي للصفوف الأولية: قوالب ثابتة، فالفتري ٢٠ فقط
-const perTot = (m) => (perOf(m) ? (lwOf(m) && m.ep ? Math.max(1, (+m.ep.g || 0) + (+m.ep.v || 0) + (+m.ep.s || 0)) : m && +m.ptot === 10 && !arPrimNo10(m) ? 10 : 20) : 40);
+const isSoc = (m) => !!m && m.subject === 'sc' && /^so\d/.test(m.sgrade || ''); const isDgt = (m) => !!m && m.subject === 'sc' && /^dg\d/.test(m.sgrade || ''); // الدراسات الاجتماعية ٣٠ أو ٢٠ · المهارات الرقمية ٢٠
+const perTot = (m) => (perOf(m) ? (lwOf(m) && m.ep ? Math.max(1, (+m.ep.g || 0) + (+m.ep.v || 0) + (+m.ep.s || 0)) : isSoc(m) ? (+m.ptot === 20 ? 20 : 30) : m && +m.ptot === 10 && !arPrimNo10(m) && !isDgt(m) ? 10 : 20) : 40);
 const perHalf = (m) => (perOf(m) && m && !lwOf(m) && perTot(m) === 10 ? (m.phalf === 'm' ? 'm' : 'q') : ''); // فتري ١٠ درجات: q = أسئلة أقل · m = نصف درجة لكل فقرة
-const perK = (m) => (perOf(m) ? perOf(m) + (perHalf(m) === 'q' ? 'q' : perHalf(m) === 'm' ? 'm' : '') : ''); // فتري + لاحقة ١٠ درجات
-const perKUI = () => { const v = document.querySelector('#ptype .on')?.dataset.v || ''; if (!v) return ''; const t = document.querySelector('#ptot .on')?.dataset.v === '10'; return v + (t ? (document.querySelector('#phalf .on')?.dataset.v === 'm' ? 'm' : 'q') : ''); };
+const perK = (m) => (perOf(m) ? perOf(m) + (perHalf(m) === 'q' ? 'q' : perHalf(m) === 'm' ? 'm' : isSoc(m) && perTot(m) === 30 ? 't' : '') : ''); // t = ٣٠ درجة // فتري + لاحقة ١٠ درجات
+const perKUI = () => { const v = document.querySelector('#ptype .on')?.dataset.v || ''; if (!v) return ''; const t = document.querySelector('#ptot .on')?.dataset.v === '10'; if (isSoc({ subject: document.querySelector('#subj .on')?.dataset.v, sgrade: $('sgrade')?.value })) return v + (document.querySelector('#ptot .on')?.dataset.v === '20' ? '' : 't'); if (isDgt({ subject: document.querySelector('#subj .on')?.dataset.v, sgrade: $('sgrade')?.value })) return v; return v + (t ? (document.querySelector('#phalf .on')?.dataset.v === 'm' ? 'm' : 'q') : ''); };
 const perSfx = (per) => (/q$/.test(per) ? '10' : /m$/.test(per) ? '10m' : '');
 const fmtMk = (n) => (Number.isInteger(n) ? String(n) : String(n).replace('.', '٫'));
 // الإنجليزي الفتري: درجات الأقسام الأربعة (قراءة · قواعد · مفردات · إملاء) وعدد فقرات كل قسم
@@ -64,7 +65,16 @@ function perStuHTML(m) {
   const prim = /^[pg]/.test(String(m.sgrade || m.mgrade || m.agrade || m.grade || ''));
   return `<table class="mh mn pn"><tr><td style="width:15%;white-space:nowrap">اسم الطالب :</td><td style="width:33%"></td>${prim ? '<td style="width:9%;white-space:nowrap">الفصل :</td><td style="width:9%"></td>' : '<td style="width:15%;white-space:nowrap">رقم الجلوس :</td><td style="width:9%"></td>'}<td class="pgc" style="width:19%;white-space:nowrap">الدرجة &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; من ${ARD(perTot(m))}</td></tr></table>`;
 }
+// المواد التي لها اختبارات فترية فقط (الدراسات الاجتماعية والمهارات الرقمية): يُخفى النهائي، ودرجة الاجتماعيات ٣٠ أو ٢٠
+function perOnlyUI() {
+  const pf = prefs(); const so = isSoc(pf); const only = so || isDgt(pf); const on = (id, v) => document.querySelectorAll('#' + id + ' button').forEach((x) => x.classList.toggle('on', x.dataset.v === v)); let ch = false;
+  document.querySelector('#ptype [data-v=""]').hidden = only; if (only && !pf.period) { on('ptype', '1'); ch = true; $('ptype').dataset.fin = '1'; } else if (!only && $('ptype').dataset.fin) { delete $('ptype').dataset.fin; on('ptype', ''); ch = true; } // عند مغادرتها يعود النهائي كما كان
+  const b = (v) => document.querySelector('#ptot [data-v="' + v + '"]'); b('30').hidden = !so; b('10').hidden = only; const now = document.querySelector('#ptot .on')?.dataset.v; const was = $('ptot').dataset.so === '1'; $('ptot').dataset.so = so ? '1' : '';
+  if (so ? now === '10' || (!was && now !== '30' && !$('ptot').dataset.init) : now === '30' || (only && now === '10')) { on('ptot', so ? '30' : '20'); ch = true; } $('ptot').dataset.init = so ? '1' : '';
+  if (ch) { savePrefs(); try { renderChapters(); scntUI(); } catch (e) {} }
+}
 function perUI() {
+  perOnlyUI();
   { // أول وثاني ابتدائي: الفتري يصير «اختبار قصير» (بلا فتري ثاني) وله خيار اختبار/ورقة عمل
     const pf0 = prefs(); const wsg = wsgOf(pf0); const b1 = document.querySelector('#ptype [data-v="1"]'); const b2 = document.querySelector('#ptype [data-v="2"]');
     if (b1) b1.textContent = wsg ? 'اختبار قصير' : 'فتري أول'; if (b2) b2.hidden = wsg;
@@ -77,7 +87,7 @@ function perUI() {
     if (on) { const t = (+pl.lwg || 0) + (+pl.lwv || 0) + (+pl.lws || 0); $('lwTot').textContent = `المجموع: ${ARD(t)} درجة (درجة لكل سؤال).`; }
     if (on) { $('tmplWrap').hidden = true; $('gcountBox').hidden = true; $('cmodeBox').hidden = true; } }
   const per = perOf(prefs()); const h = $('ptypeHint'); if (!h) return;
-  { const pf = prefs(); const no10 = arPrimNo10(pf); const wkp = wkOf(pf); $('ptotBox').hidden = !per || no10 || wkp; $('phalfBox').hidden = !(per && perTot(pf) === 10) || wkp; const sj = pf.subject;
+  { const pf = prefs(); const no10 = arPrimNo10(pf); const wkp = wkOf(pf); $('ptotBox').hidden = !per || no10 || wkp || isDgt(pf); $('phalfBox').hidden = !(per && perTot(pf) === 10) || wkp; const sj = pf.subject;
     const ex = { en: 'القراءة ٣ · القواعد ٢ · المفردات ٣ · الإملاء ٢', math: 'عدد الفقرات يُقسَّم على النصف وتبقى الدرجات صحيحة', sc: 'عدد الفقرات يُقسَّم على النصف وتبقى الدرجات صحيحة', ar: 'تبقى المهارات وتقل الفقرات' }[sj] || '';
     $('phalfHint').textContent = perHalf(pf) === 'm' ? 'الأسئلة نفسها كاملة، ودرجة كل فقرة نصف درجة (٠٫٥) فيصير المجموع ١٠.' : 'نصف عدد الأسئلة: ' + ex + '.'; }
   { const t = $('time'); const sj = prefs().subject; if (t && sj === 'en') { const v = t.value.trim(); if (per && /^1\.5 hours/i.test(v)) t.value = '45 minutes'; else if (!per && v === '45 minutes') t.value = '1.5 hours'; savePrefs(); const w = $('tmplWrap'); if (w) w.hidden = !!per; if (per) { $('gcountBox').hidden = true; $('cmodeBox').hidden = true; } else tmplUI(); } }

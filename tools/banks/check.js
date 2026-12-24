@@ -2,7 +2,7 @@
 const fs = require('fs'); const path = require('path'); const SRC = path.join(__dirname, '../../src/');
 const inc = (t) => t.replace(/\/\*@@include ([\w/.\-]+)@@\*\//g, (_, p) => inc(fs.readFileSync(SRC + p, 'utf8')));
 const code = inc(fs.readFileSync(SRC + 'js/app/11a-sc-bank.js', 'utf8'));
-const { B, S, scLtrSplit } = new Function('shuffle', 'divHash', inc(fs.readFileSync(SRC + 'data/sc_specs.js', 'utf8')) + ';' + inc(fs.readFileSync(SRC + 'data/sc_specs_sec.js', 'utf8')) + ';' + code + ';return { B: SC_BANKS, S: SC_SPECS, scLtrSplit };')((a) => a, String);
+const { B, S, scLtrSplit } = new Function('shuffle', 'divHash', inc(fs.readFileSync(SRC + 'data/sc_specs.js', 'utf8')) + ';' + inc(fs.readFileSync(SRC + 'data/sc_specs_sec.js', 'utf8')) + ';' + inc(fs.readFileSync(SRC + 'data/so_specs.js', 'utf8')) + ';' + code + ';return { B: SC_BANKS, S: SC_SPECS, scLtrSplit };')((a) => a, String);
 let bad = 0; const no = (...x) => { bad++; if (bad < 30) console.log('✗', ...x); };
 for (const key in B) {
   const { ideas, num, conf, hint } = B[key]; const tags = new Set(ideas.map((x) => x.g)); if (tags.size !== ideas.length) no('وسم مكرر', key); conf.concat(hint).flat().forEach((g) => { if (g && !tags.has(g)) no('وسم غير موجود', key, g); }); const sp = S[key]; let n = 0; const seen = new Set();
@@ -21,7 +21,7 @@ for (const key in B) {
     if (x.cl && (x.cl[0].length !== 2 || x.cl[1].length < 3 || x.cl[2].length < 3 || new Set([...x.cl[1], ...x.cl[2]]).size !== x.cl[1].length + x.cl[2].length)) no('صنّف', x.g);
     if (x.or) { x.or[0].forEach((s) => uniq(s, x.g)); if (x.or[1].length < 4 || new Set(x.or[1]).size !== x.or[1].length) no('رتّب', x.g); }
     Object.entries(x.px || {}).forEach(([p, v]) => { v[0].forEach((s) => { uniq(s, x.g); if (!/الصورة/.test(s)) no('سؤال الصورة لا يذكرها', x.g, s); }); if (v[2].length < 3 || v[2].includes(v[1]) || new Set(v[2]).size !== v[2].length) no('خيارات الصورة', p); });
-    if (/^m[1-3]-/.test(key) && /[0-9]/.test(JSON.stringify([x.T, x.D, x.t, x.f, x.q, x.e, x.ex, x.cp, x.xp, x.cl, x.or, x.px && Object.values(x.px)]).replace(/[A-Za-z₀-₉]+[0-9]*/g, ''))) no('أرقام لاتينية', x.g);
+    if (/^(m[1-3]|so\d)-/.test(key) && /[0-9]/.test(JSON.stringify([x.T, x.D, x.t, x.f, x.q, x.e, x.ex, x.cp, x.xp, x.cl, x.or, x.px && Object.values(x.px)]).replace(/[A-Za-z₀-₉]+[0-9]*/g, ''))) no('أرقام لاتينية', x.g);
   });
   console.log(key, 'أفكار', ideas.length, '· صياغات', seen.size, '· قوالب مجرّبة', n);
 }

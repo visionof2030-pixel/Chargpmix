@@ -509,6 +509,16 @@ function mathDocx(D, ka) {
   if (ka) k.push(...mathRefDocx(D, T, runs, P, Cc, Tb, R));
   return k;
 }
+// أبعاد الصورة من ترويستها (JPEG أو PNG) لتوضع في Word بنسبتها الأصلية داخل إطار أقصى
+function imgFit(dataUrl, mw, mh) {
+  try {
+    const b = b64u8(dataUrl); let w = 0, h = 0;
+    if (b[0] === 0x89) { w = (b[18] << 8) | b[19]; h = (b[22] << 8) | b[23]; }
+    else for (let i = 2; i < b.length - 9;) { if (b[i] !== 0xFF) { i++; continue; } const m = b[i + 1]; if (m >= 0xC0 && m <= 0xCF && ![0xC4, 0xC8, 0xCC].includes(m)) { h = (b[i + 5] << 8) | b[i + 6]; w = (b[i + 7] << 8) | b[i + 8]; break; } i += m === 0xFF ? 1 : 2 + ((b[i + 2] << 8) | b[i + 3]); }
+    if (w && h) { const k = Math.min(mw / w, mh / h); return [Math.round(w * k), Math.round(h * k)]; }
+  } catch (e) {}
+  return [Math.min(mw, mh), Math.min(mw, mh)];
+}
 function docxImgRun(D, dataUrl, w, h) { return new D.ImageRun({ data: b64u8(dataUrl), transformation: { width: w, height: h } }); }
 function mathRefDocx(D, T, runs, P, Cc, Tb, R) {
   const f = EXAM; const s = MATH_SPECS[mspecKey(f.meta)]; const chs = s.chapters.filter((c) => f.meta.chs.includes(c.n)); const CEN = D.AlignmentType.CENTER;
