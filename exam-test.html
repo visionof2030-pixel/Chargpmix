@@ -1397,7 +1397,7 @@ html,body{background:#fff}
       <p class="th">شكرًا لثقتكم وصبركم وتفهّمكم.</p>
       <button type="button" id="maintRetry">إعادة المحاولة</button>
     </section></main>
-    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.114</span></footer>
+    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.115</span></footer>
   </div>
   <div id="gate" class="card gate">جارٍ التحقق من تسجيل الدخول…</div>
   <div id="auth" class="card auth" hidden>
@@ -1773,7 +1773,7 @@ html,body{background:#fff}
   <div id="rpDone" hidden style="text-align:center;padding:26px 8px"><i class="fas fa-circle-check" style="font-size:40px;color:var(--acc)"></i><h3 style="margin:10px 0 4px">شكراً لك</h3><p class="muted" style="margin:0 0 16px">وصل البلاغ وسنراجعه.</p><button class="btn" type="button" id="rpDoneClose">إغلاق</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
-<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.114</span></div>
+<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.115</span></div>
 
 <!-- الصفحة تظهر أولاً؛ مكتبة Supabase تُحمَّل دون حجب العرض ثم يُشغَّل كود التطبيق -->
 <script type="text/plain" class="app-src">
@@ -6933,7 +6933,7 @@ async function arGenerate() {
   const ex = arNewExam(p, 'A');
   $('genBtn').disabled = true;
   const letters = p.forms && p.forms.length ? p.forms : ['A'];
-  GV.letters = letters; gvOpen(letters.length > 1 ? letters.map((l) => FORM_LABEL[l]) : [null], arSub(p), ASECS);
+  GV.letters = letters; gvOpen(letters.length > 1 ? letters.map((l) => FORM_LABEL[l]) : [null], arSub(p), kfOn(p) ? SGSECS : ASECS);
   await arRun(ex, null, (st) => gvProg(0, st));
   FORMS = [ex]; CUR = 0; EXAM = ex;
   saveDraft(); renderEditor(); formsUI(); showStep(2);
@@ -6949,7 +6949,7 @@ async function arGenerateForm(letter, auto, gi = 0) {
   const others = FORMS.filter((f) => fLetter(f) !== letter);
   const p = { ...A.meta, form: letter }; await divLoad('a:' + aspecKey(p)); const ex = arNewExam(p, letter);
   const btn = $('altBtn'); btn.disabled = true;
-  if (!auto) { GV.letters = [letter]; gvOpen([FORM_LABEL[letter]], arSub(p), ASECS); }
+  if (!auto) { GV.letters = [letter]; gvOpen([FORM_LABEL[letter]], arSub(p), kfOn(p) ? SGSECS : ASECS); }
   await arRun(ex, arAvoid(others), (st) => gvProg(auto ? gi : 0, st));
   btn.disabled = false;
   FORMS = [...others, ex]; sortForms();
@@ -11605,13 +11605,19 @@ function arPlanKf(p) {
   Q.forEach((q, qi) => { q.t = `السؤال ${AR_ORD[qi]}`; q.parts.forEach((pt) => pt.items.forEach((it) => { it.q = qi; })); }); return Q;
 }
 const kfSlots = (ex) => ex.ar.Q.flatMap((q) => q.parts.flatMap((pt) => pt.items.map((_, i) => [pt, i])));
+const KT = 'من الوحدات والدروس التي حددتها';
 async function kfRun(ex, onProg) {
-  const st = { aread: 'ok', alang: '', aext: 'ok', areview: '' }; const p = ex.meta; if (onProg) onProg(st); tfAssign(arItems(ex), p);
-  await KFB.fill(ex, kfSlots(ex)); st.alang = 'ok'; st.areview = 'rev'; if (onProg) onProg(st);
-  await kfLive(ex, kfSlots(ex)); st.areview = 'ok'; if (onProg) onProg(st); return [];
+  const p = ex.meta; const say = (o) => onProg && onProg(o); say({ gpick: '', ggen: 'wait', grev: 'wait', txt: { gpick: KT } }); tfAssign(arItems(ex), p);
+  await KFB.fill(ex, kfSlots(ex)); say({ gpick: 'ok', ggen: '', grev: 'wait', f: { ggen: 0 } });
+  await kfLive(ex, kfSlots(ex), say); say({ gpick: 'ok', ggen: 'ok', grev: 'ok', txt: { ggen: 'اكتملت كتابة الأسئلة', grev: 'اكتملت المراجعة' } }); return [];
 }
 // صياغة حية لما كان من بنك الحقائق (لا يمس النحو والإملاء المبنيين)
-async function kfLive(ex, slots, onP) { if (ex.meta.simple && ex.meta.diff === 'veasy') return; await Promise.all([SCG.run(ex, slots.filter(([pt, i]) => pt.items[i].bk), onP, KFB.env(ex)), KFG.run(ex, slots)].map((z) => z.catch(() => 0))); // ما تعذّر يبقى نص البنك
+async function kfLive(ex, slots, onP) { if (ex.meta.simple && ex.meta.diff === 'veasy') return;
+  // تقدّم واحد من المسارين: أسئلة المعرفة وأسئلة القواعد، بنسبة ما أُنجز فعلًا، ولا يتراجع
+  const w = slots.filter(([pt, i]) => pt.items[i].bk).length; const at = { a: [0, 0], b: [0, 0] }; let G = 0; let R = 0; const t0 = Date.now(); const up = (k, g, r) => { if (k) at[k] = [g, r]; const cap = (v, c) => (v >= 0.995 ? v : Math.min(v, 0.97 * (1 - Math.exp(-(Date.now() - t0) / c)))); // كتابة البدائل ومراجعتها تأخذ أكثر الوقت، فلا تسبقها النسبة
+    const t = slots.length || 1; const mix = (z) => (w * at.a[z] + (t - w) * at.b[z]) / t; G = Math.max(G, cap(Math.min(1, mix(0)), 22000)); R = Math.max(R, cap(Math.min(1, mix(1)), 45000)); const pc = (v) => ARD(Math.round(100 * v)) + '٪'; if (onP) onP({ gpick: 'ok', ggen: G >= 0.995 ? 'ok' : '', grev: R > 0 ? '' : 'wait', f: { ggen: G, grev: R }, txt: { gpick: KT, ggen: G >= 0.995 ? 'اكتملت كتابة الأسئلة' : `أسئلة جديدة لكل اختبار: ${pc(G)}`, grev: R > 0 ? `التأكد من صحة الإجابات والخيارات: ${pc(R)}` : 'التأكد من صحة الإجابات والخيارات' } }); };
+  const pa = (s) => up('a', s.ggen === 'ok' ? 1 : (s.f && s.f.ggen) || 0, s.grev === 'ok' ? 1 : (s.f && s.f.grev) || 0); const iv = onP && setInterval(() => up(), 1500); const end = (k) => (z) => { up(k, 1, 1); return z; };
+  await Promise.all([SCG.run(ex, slots.filter(([pt, i]) => pt.items[i].bk), pa, KFB.env(ex)).catch(() => 0).then(end('a')), KFG.run(ex, slots, (g, r) => up('b', g, r)).catch(() => 0).then(end('b'))]); clearInterval(iv); // ما تعذّر يبقى نص البنك
   arItems(ex).forEach((x) => { if (x.gen === true) { x.gen = 'build'; ['stem', 's'].forEach((k) => { if (x[k]) x[k] = x[k].replace(/اً/g, 'ًا'); }); } }); }
 // ===================== العلوم: اختبار وفق جدول المواصفات =====================
 // كل فقرة مرتبطة بفصل ودرس وهدف ومستوى من جدول المواصفات، والأسئلة مبنية على ملخص الدرس ومفرداته من كتاب الطالب.
@@ -28352,26 +28358,27 @@ const KFG = (() => {
     const PL = slots.map(([pt, k]) => pt.items[k]).map((i) => { const x = plan(i, ex); return x && { i, ...x }; }).filter(Boolean); PL.forEach((q) => q.jobs.forEach((j) => { j.K = K[j.ty](j); })); let todo = PL.flatMap((q) => q.jobs); stat.total = todo.length; if (!todo.length) { ends(); return 0; }
     let on = 0; const wait = []; const slot = () => new Promise((r) => { if (on < 10) { on++; r(); } else wait.push(r); }); const free = () => { const n = wait.shift(); if (n) n(); else on--; };
     const grade = KFB.env(ex).grade; const api = async (section, items, ctx) => { await slot(); try { for (let a = 0; a < 2 && !dead && Date.now() - t0 < LIM; a++) { stat.calls++; const body = { section, grade, term: p.term === '2' ? 'الثاني' : 'الأول', difficulty: p.diff, items, ctx: { diff: p.diff, nopts: 4, ...ctx } }; const r = await Promise.race([sb.functions.invoke('exam-generate', { body }).catch(() => null), new Promise((z) => setTimeout(() => z(null), 45000))]); const d = r && !r.error && r.data; if (d && Array.isArray(d.items)) { fails = -99; return d.items; } if (++fails >= 6 || (d && d.reason === 'keys_exhausted')) dead = true; } return []; } finally { free(); } };
-    const chunk = (l, n) => { const o = []; for (let k = 0; k < l.length; k += n) o.push(l.slice(k, k + n)); return o; }; const said = [...cur.kg.map(u.tri)]; const show = (f) => onP && onP(f); let dm = shuffle(DOM);
+    const chunk = (l, n) => { const o = []; for (let k = 0; k < l.length; k += n) o.push(l.slice(k, k + n)); return o; }; const said = [...cur.kg.map(u.tri)]; const show = (g, r) => onP && onP(g, Math.max(r, stat.rows / todo0)); const todo0 = todo.length; let dm = shuffle(DOM);
     for (let round = 0; round < 3 && todo.length && !dead && Date.now() - t0 < LIM * 0.72; round++) {
       const cand = []; const miss = (j, w, r) => { stat.why[w] = (stat.why[w] || 0) + 1; stat.log.push([j.ty, w, r || '', j.x[0]]); };
       const take = (j, o) => { let y = null; try { y = o ? j.K.read(o) : null; } catch (e) { y = null; } if (!y) return miss(j, o ? 'قالب' : 'فارغ', JSON.stringify(o || '').slice(0, 160)); const tr = u.tri(y); const src = u.tri(j.x[3] && j.ty === 'T' ? j.x[3].join(' ') : j.x[j.ty === 'N' ? 2 : 0]); if (j.ty !== 'L' && ((!'RE'.includes(j.ty) && u.sim(u.tri(T4(y)[0]), src) > (j.K.near || 0.6)) || said.some((z) => u.sim(z, tr) > (j.K.near || 0.6)))) return miss(j, 'تكرار', y); said.push(tr); cand.push({ j, y, bad: '' }); };
       const dom = () => { if (!dm.length) dm = shuffle(DOM); return dm.pop(); }; const A = todo.filter((j) => j.K.obj); const B = todo.filter((j) => !j.K.obj);
+      const nG = Math.ceil(A.length / 4) + Math.ceil(B.length * (round ? 2 : 1) / 4); let dG = 0; const g1 = () => { dG++; if (!round) show(0.85 * dG / nG, 0); };
       await Promise.all([...chunk(shuffle(A), 4).map(async (part) => { // جملتان مرشحتان لكل صف
         const l = part.flatMap((j) => (j.K.seq ? [j, j, j] : [j])); const r = await api('arabic', l.map((j) => ({ kind: j.K.seq ? 'seq' : 'sty', comp: 'نحو وإملاء', lesson: j.les, obj: j.K.obj.slice(0, 298), lv: 'a', mk: 1, n: j.K.seq ? j.n : 2, cats: j.K.seq ? [] : ['جملة'], angle: j.ty === 'T' || j.ty === 'N' ? '' : `جملة عن ${dom()} وجملة عن ${dom()}، إن ناسب القالب` })), { avoid: cur.kg.slice(0, 40), curr: CUR });
-        l.forEach((j, k) => { const o = r[k]; if (j.K.seq) return take(j, o && Array.isArray(o.sents) ? { q: o.sents.join('|') } : null); const w = (o && Array.isArray(o.rows) ? o.rows : []).slice(0, 2); if (!w.length) return take(j, null); w.forEach((z) => take(j, { q: String(z.s || '') })); });
+        l.forEach((j, k) => { const o = r[k]; if (j.K.seq) return take(j, o && Array.isArray(o.sents) ? { q: o.sents.join('|') } : null); const w = (o && Array.isArray(o.rows) ? o.rows : []).slice(0, 2); if (!w.length) return take(j, null); w.forEach((z) => take(j, { q: String(z.s || '') })); }); g1();
       }), ...chunk(shuffle(B.flatMap((j) => (round ? [j, j] : [j]))), 4).map(async (part) => {
-        const r = await api('science', part.map((j) => ({ kind: j.K.kind || 'essay', form: j.K.kind ? '' : 'explain', n: 0, ch: 1, chTitle: 'الكفايات اللغوية', lesson: j.les, obj: 'تأليف نص جديد لسؤال في الدرس', lv: 'a', mk: 1, ref: (HEAD + j.K.ref).slice(0, 1490), pic: '', want: '', angle: '' })), { avoid: cur.kg.slice(0, 40) }); part.forEach((j, k) => take(j, r[k]));
-      })]); show(0.3);
+        const r = await api('science', part.map((j) => ({ kind: j.K.kind || 'essay', form: j.K.kind ? '' : 'explain', n: 0, ch: 1, chTitle: 'الكفايات اللغوية', lesson: j.les, obj: 'تأليف نص جديد لسؤال في الدرس', lv: 'a', mk: 1, ref: (HEAD + j.K.ref).slice(0, 1490), pic: '', want: '', angle: '' })), { avoid: cur.kg.slice(0, 40) }); part.forEach((j, k) => take(j, r[k])); g1();
+      })]); show(round ? 0.95 : 0.85, 0);
       // مرحلتان: سلامة الجملة أولًا، ثم صحة الإجابة وكل خيار لما سلم منها فقط
       const L0 = cand.flatMap((c) => j2(c)); const lk = (z) => 'ABCZ'.includes(z.q || '-'); for (const L of [L0.filter(lk), null]) {
-        const l = L || L0.filter((z) => !lk(z) && !z.c.bad); const g3 = ['A', 'B', 'C', 'Z', 'I', 'V', undefined].flatMap((q) => chunk(shuffle(l.filter((z) => z.q === q)), 14));
-        await Promise.all(g3.map(async (g) => { const q = g[0].q; const it = [{ kind: 'mcq', comp: 'kn', lesson: 'مراجعة', obj: 'مراجعة', lv: 'a', mk: 1 }]; const r = await api(q === 'V' ? 'arabic_solve' : q === 'Z' ? 'science_review' : 'arabic_review', it, q === 'V' ? { solve: g.map((z) => z.s), grade } : { review: g.map((z) => z.s), grade: '' }); g.forEach((z, k) => { const v = r[k]; if (q === 'V') { const P = tidy(v && v.pick).replace(/[.«»]/g, ''); if (P !== tidy(z.want).replace(/[.«»]/g, '')) z.c.bad = z.c.bad || `حل مخالف: ${P} :: ${(v && v.why) || ''}`; return; } if (!v || typeof v.ok !== 'boolean' || v.ok !== z.want) z.c.bad = z.c.bad || (v ? `${z.want ? 'رُفض' : 'خيار محتمل'}: ${z.s.slice(-70)} :: ${v.why || ''}` : 'بلا رد'); }); })); show(L ? 0.6 : 0.9);
+        const l = L || L0.filter((z) => !lk(z) && !z.c.bad); let dR = 0; const g3 = ['A', 'B', 'C', 'Z', 'I', 'V', undefined].flatMap((q) => chunk(shuffle(l.filter((z) => z.q === q)), 14));
+        await Promise.all(g3.map(async (g) => { const q = g[0].q; const it = [{ kind: 'mcq', comp: 'kn', lesson: 'مراجعة', obj: 'مراجعة', lv: 'a', mk: 1 }]; const r = await api(q === 'V' ? 'arabic_solve' : q === 'Z' ? 'science_review' : 'arabic_review', it, q === 'V' ? { solve: g.map((z) => z.s), grade } : { review: g.map((z) => z.s), grade: '' }); g.forEach((z, k) => { const v = r[k]; if (q === 'V') { const P = tidy(v && v.pick).replace(/[.«»]/g, ''); if (P !== tidy(z.want).replace(/[.«»]/g, '')) z.c.bad = z.c.bad || `حل مخالف: ${P} :: ${(v && v.why) || ''}`; return; } if (!v || typeof v.ok !== 'boolean' || v.ok !== z.want) z.c.bad = z.c.bad || (v ? `${z.want ? 'رُفض' : 'خيار محتمل'}: ${z.s.slice(-70)} :: ${v.why || ''}` : 'بلا رد'); }); dR++; if (!round) show(0.85, 0.35 * dR / g3.length + (L ? 0 : 0.35)); }));
       }
       cand.forEach((c) => { if (c.bad) miss(c.j, 'مراجعة', c.y + ' ⇐ ' + c.bad); else if (!c.j.row) { c.j.row = c.y; stat.rows++; } }); todo = todo.filter((j) => !j.row);
     }
     PL.forEach((q) => { const rs = q.jobs.map((j) => j.row || null); if (!rs.some(Boolean) || (!q.part && !rs[0])) return; try { q.done(rs); q.i.fresh = rs.filter(Boolean).length / rs.length; stat.ok++; rs.forEach((r) => { if (r) cur.kg.unshift(r.slice(0, 110)); }); } catch (e) { stat.why.بناء = (stat.why.بناء || 0) + 1; } });
-    cur.kg = cur.kg.slice(0, 200); ends(); stat.items = PL.length; stat.ms = Date.now() - t0; if (stat.ok) divSave(); show(1); return stat.ok;
+    cur.kg = cur.kg.slice(0, 200); ends(); stat.items = PL.length; stat.ms = Date.now() - t0; if (stat.ok) divSave(); show(1, 1); return stat.ok;
   }
   const j2 = (c) => c.j.K.checks(c.y).map(([s, want, q]) => ({ c, s, want, q }));
   return { run, stat: null };
