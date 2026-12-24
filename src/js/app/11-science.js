@@ -767,6 +767,7 @@ function scDocx(D, ka) {
 /*@@include data/sc_specs_sec.js@@*/
 /*@@include data/so_specs.js@@*/
 /*@@include data/dg_specs.js@@*/
+/*@@include data/is_specs.js@@*/
 /*@@include data/sc_pic_bio.js@@*/
 /*@@include data/sc_pic_chem.js@@*/
 /*@@include data/sc_pic_sec2.js@@*/

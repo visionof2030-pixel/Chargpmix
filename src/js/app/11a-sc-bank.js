@@ -6,7 +6,7 @@
 const SC_BANKS = {};
 function scBankMake(src) {
   const IDEAS = []; const by = {};
-  const I = (ch, li, lv, g, o) => { by[g] = { ch, li, lv, g, ...o }; IDEAS.push(by[g]); }; ['a', 'b', 'c'].forEach((k) => src[k] && src[k](I));
+  const I = (ch, li, lv, g, o) => { by[g] = { ch, li, lv, g, ...o }; IDEAS.push(by[g]); }; ['a', 'b', 'c', 'd'].forEach((k) => src[k] && src[k](I));
   (src.v || []).forEach((f) => f((g, v) => {
     const x = by[g]; if (!x) return;
     if (v.D) x.D.push(...v.D); if (v.t) x.t.push(...v.t);
@@ -138,11 +138,11 @@ const SCB = (() => {
   }
   return { fill };
 })();
-const SC_SOON = []; // بنوك مكتوبة لم تُعتمد بعد: لا تُستعمل حتى يُرفع مفتاحها من هنا
+const SC_SOON = ['is1-1']; // بنوك مكتوبة لم تُعتمد بعد: لا تُستعمل حتى يُرفع مفتاحها من هنا
 const scBankOf = (p) => (p && !SC_SOON.includes(scKey(p)) && SC_BANKS[scKey(p)]) || null;
 const scChsOf = (p) => { const s = scSpecOf(p); const o = p.lsx || {}; return s ? s.chapters.filter((c) => p.chs.includes(c.n)).map((c) => (o[c.n] ? { ...c, lessons: c.lessons.map((L, li) => (o[c.n].includes(li) ? { ...L, k: [], a: [], r: [] } : L)) } : c)) : []; };
 // ----- مواد تستعمل محرك جدول المواصفات نفسه وليست علومًا: لها اختبارات فترية فقط -----
-const scNonSci = (p) => /^(so|dg)\d$/.test((p && p.sgrade) || '');
+const scNonSci = (p) => /^(so|dg|is)\d$/.test((p && p.sgrade) || '');
 // «ﷺ» و«رضي الله عنه»: تضاف بعد اكتمال النص (لا تتكرر)، وفي الخيارات تضاف إن صلحت لها كلها أو لم يكن فيها غير الصحابة، حتى لا تكشف الإجابة
 const HON_SAH = /((?:أبو|أبي|أبا) بكر(?: الصديق)?|عمر بن الخطاب|عثمان بن عفان|علي بن أبي طالب|مصعب بن عمير|سلمان الفارسي|نعيم بن مسعود|أسامة بن زيد|خالد بن الوليد|زيد بن حارثة|حمزة بن عبدالمطلب|العباس بن عبدالمطلب|معاوية بن أبي سفيان|عمرو بن العاص|سعد بن أبي وقاص|أبو هريرة|حسان بن ثابت|زيد بن ثابت|(?:أبو|أبي|أبا) عبيدة عامر بن الجراح|النعمان بن مقرن|عقبة بن نافع|عبدالله بن مسعود|حذيفة بن اليمان|طلحة بن عبيدالله|(?:أبو|أبي) موسى الأشعري|(?:أبو|أبي) الدرداء)(?! الصديق| رضي| قبل إسلامه)/g;
 const HON_SAA = /(خديجة(?: بنت خويلد)?|عائشة(?: بنت أبي بكر)?|فاطمة(?: الزهراء| بنت النبي(?: ﷺ)?)?|حفصة(?: بنت عمر)?|رقية|أم كلثوم|أم سلمة|مارية القبطية)(?! بنت| الزهراء)(?! رضي)(?=$|[\s،؛:.؟»)])/g;
@@ -214,3 +214,4 @@ function scIsoExam(f) {
 /*@@include data/bank_so1b.js@@*/
 /*@@include data/bank_dg1a.js@@*/
 /*@@include data/bank_dg1b.js@@*/
+/*@@include data/bank_is1a.js@@*/

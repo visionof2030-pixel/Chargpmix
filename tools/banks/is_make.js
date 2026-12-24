@@ -20,10 +20,12 @@ function verse(x) {
 }
 const fix = (v) => (typeof v === 'string' ? v.replace(/﴿([^﴾]*)﴾/g, (_, x) => `﴿${verse(x)}﴾`) : Array.isArray(v) ? v.map(fix) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, z]) => [k, fix(z)])) : v);
 const js = (v) => (typeof v === 'string' ? `'${v.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'` : Array.isArray(v) ? `[${v.map(js).join(',')}]` : v && typeof v === 'object' ? `{${Object.entries(v).map(([k, z]) => `${/^\w+$/.test(k) ? k : js(k)}:${js(z)}`).join(',')}}` : String(v));
+if (require.main === module) {
 const HEAD = '// ملف مولَّد: يُعدَّل مصدره tools/banks/is_src ثم يُشغَّل tools/banks/is_make.js\nmodule.exports = (I) => {\n';
+const tags = {};
 for (const t of ['1', '2']) for (const f of ['a', 'b', 'c', 'd']) {
   const src = path.join(D, 'is_src', t + f + '.js'); if (!fs.existsSync(src)) continue; const rows = [];
-  const I = (ch, li, lv, g, o) => rows.push(`I(${ch},${li},'${lv}','${g}',${js(fix(o))});`);
+  const I = (ch, li, lv, g, o) => { if (tags[t + g]) throw new Error('وسم مكرر: ' + g); tags[t + g] = 1; rows.push(`I(${ch},${li},'${lv}','${g}',${js(fix(o))});`); };
   // معنى كلمة قرآنية: سؤال وتوصيل وصح وخطأ وبيان معنى
   const Wd = (ch, li, lv, g, ref, w, v, m, d, o = {}) => { const k = `﴿${ref}|${w}﴾`; const ay = `﴿${ref.split(':')[0]}|${v}﴾`; I(ch, li, lv, g, { T: k, nd: true, nt: true, D: [m], t: [`معنى ${k} في قوله تعالى: ${ay}: ${m}.`], f: [[`معنى ${k} في قوله تعالى: ${ay}: ${o.f || d[0]}.`, `معناها: ${m}.`]], q: [[[`ما معنى ${k} في قوله تعالى: ${ay}؟`, `قال تعالى: ${ay}، فما المراد بقوله: ${k}؟`], m, d]], e: [[[`وضّح معنى ${k} في قوله تعالى: ${ay}.`, `فسّر الكلمة ${k} الواردة في قوله تعالى: ${ay}.`], m + '.']] }); };
   // معنى كلمة في حديث: نص الحديث بين « » من الكتاب
@@ -31,4 +33,5 @@ for (const t of ['1', '2']) for (const f of ['a', 'b', 'c', 'd']) {
   require(src)(I, Wd, Hd); const dir = OUT + 'bank_is1' + (t === '1' ? 'a' : 'b'); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(`${dir}/${f}.js`, HEAD + rows.join('\n') + '\n};\n'); console.log(t + f, rows.length);
 }
 fs.writeFileSync(path.join(D, 'is_verses.json'), JSON.stringify(used, null, 0)); console.log('آيات', Object.keys(used).length); if (process.argv[2]) console.log(warn.join('\n'));
+}
 module.exports = { show };
