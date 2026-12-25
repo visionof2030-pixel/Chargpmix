@@ -42,7 +42,7 @@ Object.keys(SC_FLOW).forEach((k) => { const [[ch, li], old, L, ai = 0] = SC_FLOW
   L.forEach(([nm, st], i) => B.ideas.push({ ch, li, lv: 'a' + ai, g: 'flow' + i, ob: [['a', ai]], fl: nm, or: [[`خوارزمية ${nm}`], st.split(' | ')] })); });
 const nfSteps = (it) => (it.items || []).filter((t) => !/^(بداية|نهاية|البداية|النهاية)/.test(t));
 const nfLeaves = (it) => String(it.answer || '').replace(/ \(يكفي [^)]*\)$/, '').split('،').map((t) => t.trim()).filter(Boolean);
-const nfDesc = (it) => { const m = String(it.s || '').match(/^«([\s\S]*)» (?:وصف للمصطلح(?: العلمي)?|معنى للكلمة القرآنية|معنى للفظ ورد في الحديث|هو|هذا هو) \.{5,}\s*$/); return m ? m[1] : String(it.s || '').replace(/\.{5,}/g, '……'); };
+const nfDesc = (it) => { const m = String(it.s || '').match(/^«([\s\S]*)» (?:وصف للمصطلح(?: العلمي)?|معنى للكلمة القرآنية|معنى للفظ ورد في الحديث|هذا معنى اسم الله تعالى|هو|هذا هو) \.{5,}\s*$/); return m ? m[1] : String(it.s || '').replace(/\.{5,}/g, '……'); };
 const nfPer = (m) => (m.period === '2' ? 'الفترة الثانية' : 'الفترة الأولى');
 
 // ----- الهيكل ----- (chs = null للمعاينة: كأن كل الأنواع متوفرة)
