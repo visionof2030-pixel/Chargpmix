@@ -134,7 +134,7 @@ const SCB = (() => {
         o.options = shuffle([a, ...shuffle([...new Set(d)].filter((z) => z !== a)).slice(0, (it.nopts || 4) - 1)]); o.ans = o.options.indexOf(a);
       } else if (kd === 'tf') {
         if (it.want === 'true') { o.s = say(word(x.t)); o.ans = true; o.fix = ''; } else { const s = word(x.f.map((y) => y[0])); o.fix = x.f.find((y) => y[0] === s)[1]; o.s = say(s); o.ans = false; }
-      } else if (kd === 'match' || kd === 'pmatch') { o.a = x.T; o.b = say(word(x.D)); if (kd === 'pmatch') { o.pic = SC_PM[x.g]; o.picName = x.T; } } else if (kd === 'term') { o.s = `«${say(word(x.D))}» وصف للمصطلح ${C.soc ? '' : 'العلمي '}..........`; o.answer = x.T; if (C.sec && (cls(x) === 'v' || (cls(x) === 'w' && C.sec[x.ch] === 'الحديث'))) o.mn = 1; } else if (kd === 'explain' || kd === 'experiment') {
+      } else if (kd === 'match' || kd === 'pmatch') { o.a = x.T; o.b = say(word(x.D)); if (kd === 'pmatch') { o.pic = SC_PM[x.g]; o.picName = x.T; } } else if (kd === 'term') { o.s = `«${say(word(x.D))}» ${C.sec && cls(x) === 'v' ? 'معنى للكلمة القرآنية' : C.sec && cls(x) === 'w' && C.sec[x.ch] === 'الحديث' && x.nt ? 'معنى للفظ ورد في الحديث' : `وصف للمصطلح ${C.soc ? '' : 'العلمي'}`.trim()} ..........`; o.answer = x.T; if (C.sec && (cls(x) === 'v' || (cls(x) === 'w' && C.sec[x.ch] === 'الحديث'))) o.mn = 1; } else if (kd === 'explain' || kd === 'experiment') {
         const [v, q] = pickG(kd === 'explain' ? x.e : x.xp); o.q = q; if (v[2]) o.code = v[2]; o.answer = C.sec ? v[1] : v[1].replace(/^لأن /, ''); o.steps = [{ t: o.answer, mk: it.mk }]; o.table = null; o.calc = null;
       } else if (kd === 'example') {
         const [v, q] = pickG(x.ex); o.q = q; if (v[2]) o.code = v[2]; o.answer = `${v[1]}${v[1].split('،').length > 2 ? ' (يكفي اثنان)' : ''}`; o.steps = [{ t: o.answer, mk: it.mk }]; o.table = null; o.calc = null;
@@ -156,7 +156,7 @@ const SCB = (() => {
   const mset = (l, n, bank, w = () => 0) => { l = l.filter((x) => x.T && x.D); for (let k = 0; k < 40; k++) { const s = []; for (const x of shuffle(l).sort((a, b) => w(a) - w(b))) { if (!s.some((y) => bank.conf.some((c) => c.includes(x.g) && c.includes(y.g)))) s.push(x); if (s.length === n) return s; } } return null; };
   return { fill, can, cls, mset };
 })();
-const SC_SOON = ['dg3-1', 'dg3-2', 'so2-1', 'so2-2', 'so3-1', 'so3-2', 'is2-1', 'is2-2']; // بنوك مكتوبة لم تُعتمد بعد: لا تُستعمل حتى يُرفع مفتاحها من هنا
+const SC_SOON = ['dg3-1', 'dg3-2', 'so2-1', 'so2-2', 'so3-1', 'so3-2', 'is2-1', 'is2-2', 'is3-1']; // بنوك مكتوبة لم تُعتمد بعد: لا تُستعمل حتى يُرفع مفتاحها من هنا
 const scBankOf = (p) => (p && !SC_SOON.includes(scKey(p)) && SC_BANKS[scKey(p)]) || null;
 const scChsOf = (p) => { const s = scSpecOf(p); const o = p.lsx || {}; return s ? s.chapters.filter((c) => p.chs.includes(c.n)).map((c) => (o[c.n] ? { ...c, lessons: c.lessons.map((L, li) => (o[c.n].includes(li) ? { ...L, k: [], a: [], r: [] } : L)) } : c)) : []; };
 // ----- مواد تستعمل محرك جدول المواصفات نفسه وليست علومًا: لها اختبارات فترية فقط -----
@@ -247,3 +247,4 @@ function scIsoExam(f) {
 /*@@include data/bank_is1b.js@@*/
 /*@@include data/bank_is2a.js@@*/
 /*@@include data/bank_is2b.js@@*/
+/*@@include data/bank_is3a.js@@*/
