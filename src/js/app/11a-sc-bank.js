@@ -257,6 +257,8 @@ function scIsoExam(f) {
 /*@@include data/bank_dg2b.js@@*/
 /*@@include data/bank_dg3a.js@@*/
 /*@@include data/bank_dg3b.js@@*/
+/*@@include data/bank_dg5a.js@@*/
+/*@@include data/bank_dg5b.js@@*/
 /*@@include data/bank_dg6a.js@@*/
 /*@@include data/bank_dg6b.js@@*/
 /*@@include data/bank_is1a.js@@*/
