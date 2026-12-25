@@ -249,6 +249,8 @@ function scIsoExam(f) {
 /*@@include data/bank_so2b.js@@*/
 /*@@include data/bank_so3a.js@@*/
 /*@@include data/bank_so3b.js@@*/
+/*@@include data/bank_so4a.js@@*/
+/*@@include data/bank_so4b.js@@*/
 /*@@include data/bank_so5a.js@@*/
 /*@@include data/bank_so5b.js@@*/
 /*@@include data/bank_so6a.js@@*/
@@ -259,6 +261,8 @@ function scIsoExam(f) {
 /*@@include data/bank_dg2b.js@@*/
 /*@@include data/bank_dg3a.js@@*/
 /*@@include data/bank_dg3b.js@@*/
+/*@@include data/bank_dg4a.js@@*/
+/*@@include data/bank_dg4b.js@@*/
 /*@@include data/bank_dg5a.js@@*/
 /*@@include data/bank_dg5b.js@@*/
 /*@@include data/bank_dg6a.js@@*/
