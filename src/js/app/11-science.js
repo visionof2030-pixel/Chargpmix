@@ -93,7 +93,7 @@ function scLayout0(p, chs) {
     ...(noT ? [] : [{ skill: 'المصطلحات', parts: [{ ...TERM, items: R(SX10 ? 2 : 5, 'term', 1, ['م', 'ت']) }] }]),
   ];
   if (t === 'per' && scNonSci(p)) { // الاجتماعيات: اختيار · صح وخطأ · توصيل · مقالي — والمهارات الرقمية: اختيار · صح وخطأ · إكمال · مقالي
-    const dg = /^dg/.test(p.sgrade); const isF = isIs(p) && isForms(p, chs); const nf = SC_FIX[scModeOf(p.subject, p.sgrade, perK(p), p.stmpl)]; const C2 = CM || { ...SCS[scModeOf(p.subject, p.sgrade, perK(p), p.stmpl)], wmc: 1, wtf: 1 }; const es = CM ? CM.es : SC_ES[scModeOf(p.subject, p.sgrade, perK(p), p.stmpl)][C2.es].map(([form, mk]) => ({ kind: 'essay', form, mk, pref: SC_PREF[form] }));
+    const dg = /^dg/.test(p.sgrade); const isF = (isIs(p) || /6$/.test(p.sgrade)) && isForms(p, chs); const nf = SC_FIX[scModeOf(p.subject, p.sgrade, perK(p), p.stmpl)]; const C2 = CM || { ...SCS[scModeOf(p.subject, p.sgrade, perK(p), p.stmpl)], wmc: 1, wtf: 1 }; const es = CM ? CM.es : SC_ES[scModeOf(p.subject, p.sgrade, perK(p), p.stmpl)][C2.es].map(([form, mk]) => ({ kind: 'essay', form, mk, pref: SC_PREF[form] }));
     return [
       { skill: 'اختر الإجابة الصحيحة', parts: [{ ...MCQ, nopts: 4, items: R(C2.mc, 'mcq', C2.wmc, []).map((x, i) => ({ ...x, pref: [['م', 'ت', 'س'], ['ت', 'م', 'س'], ['م', 'ت', 'س'], ['س', 'م', 'ت']][i % 4] })) }] }, // الاختيار يقيس المستويات الثلاثة
       { skill: 'صح أم خطأ', parts: [{ ...TF, items: R(C2.tf, 'tf', C2.wtf, []).map((x, i) => ({ ...x, pref: i % 4 === 3 ? ['ت', 'م'] : ['م', 'ت'] })) }] },
@@ -236,7 +236,7 @@ function scPlan(p, chs) {
     }
     return { li: 0, obj: chs[ci].title };
   };
-  const Q = L.map((q, qi) => ({ t: `السؤال ${AR_ORD[qi]}`, skill: q.skill, parts: q.parts.map((pt) => ({ kind: pt.kind, head: pt.head, nopts: pt.nopts, items: [] })) }));
+  const Q = L.map((q, qi) => ({ t: `السؤال ${AR_ORD[qi]}`, skill: q.skill, parts: q.parts.map((pt) => ({ kind: pt.kind, head: pt.head, nopts: pt.nopts, ...(pt.nocd && { nocd: 1 }), items: [] })) }));
   slots.forEach((sl) => {
     const c = chs[sl.ci]; const o = objFor(sl.ci, sl.lv, sl.s.form === 'calc'); const Lx = c.lessons[o.li] || {};
     Q[sl.qi].parts[sl.pi].items[sl.ii] = { kind: sl.s.kind, form: sl.s.form || '', n: sl.s.n || 0, mk: sl.s.mk, ...scFlags(sl.s), ci: sl.ci, ch: c.n, chTitle: c.title, lesson: Lx.name || '', li: o.li, page: Lx.p || 0, ref: Lx.nt || '', lv: sl.lv, obj: o.obj, nopts: Q[sl.qi].parts[sl.pi].nopts || 0 };
@@ -415,8 +415,9 @@ function scNormBase(raw, spec) {
   return it;
 }
 // المقطع البرمجي المرافق للسؤال (المهارات الرقمية): يبقى حرفيًا ومن اليسار إلى اليمين
-const scCodeH = (it) => (it && it.code ? `<pre class="pyc" dir="ltr">${esc(it.code)}</pre>` : '');
-const scCodeD = (D, it, keep = true) => (it && it.code ? it.code.split('\n').map((t) => new D.Paragraph({ bidirectional: false, alignment: D.AlignmentType.LEFT, keepNext: keep, keepLines: true, spacing: { before: 0, after: 0 }, indent: { left: 200 }, children: [new D.TextRun({ text: t, font: 'Courier New', size: 22, sizeComplexScript: 22 })] })) : []);
+const scCodeAr = (it) => /[ء-ي]/.test(it.code.replace(/#.*|"[^"]*"|'[^']*'/g, '')); // لبنات سكراتش وكودو عربية فتُعرض من اليمين
+const scCodeH = (it) => (it && it.code ? `<pre class="pyc" dir="${scCodeAr(it) ? 'rtl' : 'ltr'}"${scCodeAr(it) ? ' style="direction:rtl;text-align:right"' : ''}>${esc(it.code)}</pre>` : '');
+const scCodeD = (D, it, keep = true) => (it && it.code ? it.code.split('\n').map((t) => new D.Paragraph({ bidirectional: scCodeAr(it), alignment: scCodeAr(it) ? D.AlignmentType.RIGHT : D.AlignmentType.LEFT, keepNext: keep, keepLines: true, spacing: { before: 0, after: 0 }, indent: { left: 200 }, children: [new D.TextRun({ ...(scCodeAr(it) && { rightToLeft: true }), text: t, font: 'Courier New', size: 22, sizeComplexScript: 22 })] })) : []);
 const scText = (it) => (it.code ? `${it.stem || it.q} | المقطع: ${it.code.replace(/\n/g, ' ⏎ ')}` : '') || it.stem || it.s || it.q || (it.a ? it.a + ' ← ' + it.b : '') || (it.items || []).join('، ') || (it.words || []).map((x) => x.w).join('، ');
 // البنك أولًا (للمقررات التي لها بنك)، وما لا يغطيه يُكمله المسار المعتاد
 async function scRun(ex, avoid, onProg) {

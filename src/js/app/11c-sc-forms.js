@@ -47,6 +47,7 @@ const nfPer = (m) => (m.period === '2' ? 'الفترة الثانية' : 'الف
 
 // ----- الهيكل ----- (chs = null للمعاينة: كأن كل الأنواع متوفرة)
 function nfLayout(p, chs) {
+  if (NF[nfOf(p)].y) return nf6Layout(p, chs); // نماذج السادس الابتدائي في 11d
   const id = nfOf(p); const I = chs ? isIdeas(p, chs) : null; const have = (k, f) => (I ? I.filter((x) => SCB.can(x, k) && (!f || f(x))).length : 99);
   const R = (n, kind, mk, pref, x = {}) => Array.from({ length: n }, () => ({ kind, mk, pref, ...x })); const Q = (skill, ...parts) => ({ skill, parts });
   const MC = (n, no, mk = 1) => ({ kind: 'mcq', head: 'اختر الإجابة الصحيحة فيما يلي:', nopts: no, items: R(n, 'mcq', mk, []).map((x, i) => ({ ...x, pref: [['م', 'ت', 'س'], ['ت', 'م', 'س'], ['م', 'ت', 'س'], ['س', 'م', 'ت']][i % 4] })) });
@@ -71,6 +72,7 @@ const nfShape = (t, i, n) => (i === 0 || i === n - 1 ? 'ov' : /^(إدخال|أد
 
 // ----- الورقة -----
 function nfBody(ka) {
+  if (NF[nfOf(EXAM.meta)].y) return nf6Body(ka);
   const m = EXAM.meta; const id = nfOf(m); const Q = EXAM.sc.Q; const s = scSpecOf(m) || {}; const A = ARD; const e = esc; const L = SC_LET; const D = (n) => mDeg(n);
   const K = (t) => `<span class="nk">${t}</span>`; const dots = (n) => '.'.repeat(n); const O = (on) => `<span class="nci${on ? ' on' : ''}"></span>`; const TOT = Q.reduce((a, q) => a + q.mk, 0);
   const yr = A(String(m.year || '').trim()) + 'هـ'; const tm = `الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'}`; const per = nfPer(m); const subj = scSubjName(m); const gr = e(s.grade || ''); const sch = hasAr(m.school) ? e(m.school) : ''; const tch = hasAr(m.teacher) ? e(m.teacher) : '';
@@ -146,14 +148,14 @@ function nfPreview() {
 }
 // خيار «نموذج الورقة» في شاشة الإعداد
 function nfUI() {
-  const box = $('pformBox'); if (!box) return; const p = prefs(); const g = (String(p.sgrade || '').match(/^(so|dg|is)\d$/) || [])[1]; const on = p.subject === 'sc' && !!g && !!perOf(p); box.hidden = !on;
+  const box = $('pformBox'); if (!box) return; const p = prefs(); const g = /^(so|dg|is)\d$/.test(p.sgrade || '') ? nfG(p.sgrade) : ''; const on = p.subject === 'sc' && !!g && !!perOf(p); box.hidden = !on;
   const n = nfOf(p); const l = $('snoess') && $('snoess').closest('label'); if (l) l.style.display = n ? 'none' : '';
   if (!on) return; const L = [['', 'النموذج الأساسي', 'النموذج المعتمد في الأداة، وتوزيع أسئلته قابل للتعديل'], ...Object.keys(NF).filter((k) => NF[k].g === g).map((k) => [k, NF[k].t, NF[k].s])];
   $('pform').innerHTML = L.map(([v, t, s]) => `<button type="button" data-v="${v}"${(NFSEL[g] || '') === v ? ' class="on"' : ''}><b>${t}</b><small>${s}</small></button>`).join(''); $('pformPv').hidden = !n;
 }
 function nfInit() {
   if (!$('pform')) return;
-  $('pform').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const g = String(prefs().sgrade).slice(0, 2); NFSEL[g] = b.dataset.v; savePrefs(); perUI(); scntUI(); }); $('pformPv').onclick = nfPreview;
+  $('pform').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const g = nfG(prefs().sgrade); NFSEL[g] = b.dataset.v; savePrefs(); perUI(); scntUI(); }); $('pformPv').onclick = nfPreview;
 }
 
 // ----- Word ----- (H: أدوات scDocx نفسها)
@@ -165,6 +167,7 @@ function nfFlowPNG(it) {
       if (i < a.length - 1) { cx.beginPath(); cx.moveTo(W / 2, y + h); cx.lineTo(W / 2, y + h + gp); cx.moveTo(W / 2 - 4, y + h + gp - 6); cx.lineTo(W / 2, y + h + gp - 1); cx.lineTo(W / 2 + 4, y + h + gp - 6); cx.stroke(); } }); });
 }
 function nfDocx(D, ka, H) {
+  if (NF[nfOf(EXAM.meta)].y) return nf6Docx(D, ka, H);
   const { T, P, C, Tb, R, NONE, CEN, W } = H; const m = EXAM.meta; const id = nfOf(m); const s = scSpecOf(m) || {}; const Q = EXAM.sc.Q; const A = ARD; const L = SC_LET; const TOT = Q.reduce((a, q) => a + q.mk, 0); const RT = D.AlignmentType.RIGHT;
   const yr = A(String(m.year || '').trim()) + 'هـ'; const tm = `الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'}`; const per = nfPer(m); const subj = scSubjName(m); const gr = s.grade || ''; const sch = hasAr(m.school) ? m.school : 'مدرسة ....................'; const tch = hasAr(m.teacher) ? m.teacher : '';
   const COL = { d1: ['ECECEC', '000000'], d2: ['17694A', 'FFFFFF'], d3: ['DEDEDE', '000000'], d4: ['1D3F6E', 'FFFFFF'], i1: ['F1F1F1', '000000'], s1: ['EEEBDD', '000000'], s2: ['EEEBDD', '000000'] }[id]; const ZB = { d2: 'E9F3EC', d4: 'E8EDF6' }[id];

@@ -5,7 +5,7 @@
 // - التوصيل والمصطلح: وصف جديد للمصطلح نفسه، ويُفحص أنه لا ينطبق على بقية مصطلحات المجموعة
 // - ما لا يجتاز الفحص تبقى مكانه صياغة البنك، فلا يتعطل الاختبار أبدًا
 // ============================================================
-const SC_GEN = ['b1-1', 'b2-1', 'c1-1', 'c2-1', 'c3-1', 'e3-1', 'x2-1', 'x3-1', 'm1-1', 'm1-2', 'm2-1', 'm2-2', 'm3-1', 'm3-2', 'so1-1', 'so1-2', 'so2-1', 'so2-2', 'so3-1', 'so3-2', 'dg1-1', 'dg1-2', 'dg2-1', 'dg2-2', 'dg3-1', 'dg3-2', 'is1-1', 'is1-2', 'is2-1', 'is2-2', 'is3-1', 'is3-2']; // مفاتيح المقررات المفعَّل لها التوليد
+const SC_GEN = ['b1-1', 'b2-1', 'c1-1', 'c2-1', 'c3-1', 'e3-1', 'x2-1', 'x3-1', 'm1-1', 'm1-2', 'm2-1', 'm2-2', 'm3-1', 'm3-2', 'so1-1', 'so1-2', 'so2-1', 'so2-2', 'so3-1', 'so3-2', 'dg1-1', 'dg1-2', 'dg2-1', 'dg2-2', 'dg3-1', 'dg3-2', 'is1-1', 'is1-2', 'is2-1', 'is2-2', 'is3-1', 'is3-2', 'dg6-1', 'dg6-2', 'so6-1', 'so6-2', 'is6-1', 'is6-2']; // مفاتيح المقررات المفعَّل لها التوليد
 const scGenOn = (p) => SC_GEN.includes(scKey(p)) && !!scBankOf(p); // في كل مستويات الصعوبة، ومنها المبسَّط
 const SCG = (() => {
   const nz = (s) => String(s || '').replace(/[\u064B-\u0652«»"'؟?.,،؛:()]/g, ' ').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
@@ -22,7 +22,7 @@ const SCG = (() => {
   const phr = (x) => [...(x.D || []), ...(x.t || []), ...(x.f || []).map((v) => v[0]), ...(x.q || []).flatMap((v) => v[0]), ...(x.e || []).flatMap((v) => v[0]), ...(x.xp || []).flatMap((v) => v[0]), ...(x.ex || []).flatMap((v) => v[0])];
   const facts = (x) => [...(x.T && x.D ? [x.T + ': ' + x.D.join(' / ')] : []), ...(x.t || []), ...(x.f || []).map((v) => `خطأ شائع: «${v[0]}» والصواب: ${v[1]}`), ...(x.e || []).map((v) => v[1])].join(' • ');
   const F = { mcq: 'stem', tf: 's', match: 'b', term: 's', essay: 'q' }; const text = (i) => i[F[i.kind]] || '';
-  const pairs = (t) => (DGT() ? (String(t).match(/[٠-٩]+|[0-9]+/g) || []).sort().join() : (String(t).replace(/([0-9])\.(?=[0-9])/g, '$1٫').match(/[٠-٩0-9٫]+ ?[^\s٠-٩0-9،؟.)]*/g) || []).map(nz).sort().join()); // كل عدد مع وحدته، بأرقام الصف كما هي
+  const pairs = (t) => (DGT() ? (String(t).match(/[٠-٩]+|[0-9]+/g) || []).sort().join() : (String(SOC() ? String(t).replace(/(رؤية( المملكة)?( العربية السعودية)?) ٢٠٣٠/g, '$1') : t).replace(/([0-9])\.(?=[0-9])/g, '$1٫').match(/[٠-٩0-9٫]+ ?[^\s٠-٩0-9،؟.)]*/g) || []).map((z) => (SOC() ? z.replace(/^([٠-٩0-9]{3,4}) (?!هـ|م$|ميلادي|هجري).*$/, '$1') : z).trim()).map(nz).sort().join()); // كل عدد مع وحدته، بأرقام الصف كما هي
   const LT = (t) => String(t).match(/[A-Za-zΑ-ωµ°Ω][A-Za-zΑ-ωµ°Ω₀-₉⁰¹²³⁴-⁹⁺⁻/·]*|[⁰¹²³⁴-⁹⁺⁻]+/g) || []; // رموز ووحدات وأسس
   const ban = (a) => { const w = nz(a).split(' ').map((z) => z.replace(/^ال/, '')).filter((z) => z.length > 3); return w.length && w.length < 4 ? ` كلمات ممنوع كتابتها في النص بأي صورة: ${w.join('، ')}.` : ''; };
   const ANG = ['تنبؤ بما يحدث إذا تغير عامل', 'تفسير ملاحظة واقعية', 'استنتاج السبب من النتيجة', 'اختيار الإجراء المناسب', 'تمييز بين مفهومين متقاربين', 'مشاهدة في البيت أو المدرسة إن ناسبت الفكرة', 'نتيجة تجربة بسيطة', 'سؤال مباشر قصير بصياغة جديدة'];
@@ -33,6 +33,7 @@ const SCG = (() => {
   const holy = (i) => ISL() && ((i.kind === 'tf' && !i.ans && /النبي|الرسول|رسول الله|صحاب|رضي الله|عليه السلام|آل البيت|أهل السنة|لقمان/.test(text(i))) /* عبارة خاطئة فيها نبي أو صحابي: لا يصوغها إلا البنك */ || /[﴿﴾«»]/.test([text(i), i.a, i.answer, i.fix, ...(i.options || [])].join(' ')) || /[،.] ?(فما|ما|فماذا|ماذا|فهل|هل) [^؟]*؟$/.test(text(i))); /* موقف فقهي: تغيير تفاصيله قد يغيّر حكمه */ // ما فيه آية أو حديث يبقى نصه كما هو من البنك، وكذلك التعريفات ومعاني الكلمات (التوصيل)
   const can = (i) => !!(!i.map && !i.code /* سؤال عن مقطع برمجي: إجابته من المقطع نفسه */ && !holy(i) && !(ISL() && i.kind === 'match') && i.bk && !i.pic && F[i.kind] && !(i.kind === 'essay' && (i.table || !['explain', 'calc', 'experiment', 'example'].includes(i.form))));
   const isNum = (i) => HD.test(i.kind === 'mcq' ? i.options[i.ans] : i.kind === 'essay' && i.form === 'calc' ? i.answer : '') || (i.kind === 'mcq' && HD.test(i.stem)) || (DGT() && i.kind === 'mcq' && (CODE.test(i.stem) || CODE.test(i.options[i.ans])));
+  let PRM = false; const LNGP = 'شرط الصياغة: جملة قصيرة بكلمات سهلة يفهمها طفل عمره ١١ سنة، كأنها من كتابه المدرسي؛ فصيحة تطابق التذكير والتأنيث، بلا «تم/يتم» ولا «يقوم بـ» ولا «بشكل» ولا «يُعد» ولا «ما هو»'; // السادس الابتدائي
   const LNG = 'شرط الصياغة: عربية فصيحة سلسة؛ طابق الفعل والصفة والاسم الموصول مع الاسم تذكيرًا وتأنيثًا (ترتبط دلالة، تتغير قيمته)، ولا تكتب «تم/يتم» ولا «يقوم بـ» ولا «بشكل» ولا «ما هو/ما هي»'; // يُرسل مع الهدف حتى لا يزاحم الحقائق
   function spec(i, x, head = '') {
     const ft = facts(x).slice(0, 720);
@@ -43,7 +44,7 @@ const SCG = (() => {
     if (i.qtx) r += `«${QM}» رمز لآية أو حديث سيوضع مكانه: ${i.qtx}. اكتب الرمز «${QM}» كما هو مرة واحدة ولا تكتب نص الآية أو الحديث ولا كلمة «الآية» أو «الحديث»، وأبقِ ما بين القوسين كما هو. `; if (i.kind === 'essay') r += `أعد صياغة هذا السؤال بأسلوب جديد ${same}«${i.q}»، بحيث تبقى إجابته النموذجية: ${i.answer}. جملتان على الأكثر، ولا تضف تجربة أو نتيجة ليست فيه.`;
     if (WHO !== 'علوم' && !ISL() && i.kind === 'mcq') r = r.replace(' • ابتكر', () => ` • السؤال الأصلي: «${i.stem}»، فأبقِ أداة الاستفهام ونوع المطلوب كما هما وغيّر الصياغة والموقف. ابتكر`);
     if (r.length > 1485) { const k = r.indexOf(ft); const m = Math.max(ISL() ? 60 : 160, ft.length - (r.length - 1485)); if (k >= 0 && m < ft.length) r = r.slice(0, k) + ft.slice(0, m) + r.slice(k + ft.length); } // ضيق المساحة يُقتطع من الحقائق لا من المطلوب في آخر النص
-    return { kind: i.kind === 'term' ? 'match' : i.kind, form: i.form || '', n: 0, ch: i.ch, chTitle: i.chTitle, lesson: i.lesson, obj: `${String(i.obj || '').slice(0, 298 - LNG.length)} — ${LNG}`, lv: i.lv, mk: i.mk, ref: r.slice(0, 1490), pic: '', want: i.kind === 'tf' ? String(!!i.ans) : '', angle: i.kind === 'mcq' && !isNum(i) ? shuffle(WHO === 'علوم' ? ANG : ISL() ? ANGI : WHO === SOCW ? ANGS : WHO === 'مهارات رقمية' ? ANGD : ANGL)[0] + ' (إن لم تناسب الفكرة فاختر غيرها)' : '' };
+    return { kind: i.kind === 'term' ? 'match' : i.kind, form: i.form || '', n: 0, ch: i.ch, chTitle: i.chTitle, lesson: i.lesson, obj: `${String(i.obj || '').slice(0, 298 - (PRM ? LNGP : LNG).length)} — ${PRM ? LNGP : LNG}`, lv: i.lv, mk: i.mk, ref: r.slice(0, 1490), pic: '', want: i.kind === 'tf' ? String(!!i.ans) : '', angle: i.kind === 'mcq' && !isNum(i) ? shuffle(WHO === 'علوم' ? ANG : ISL() ? ANGI : WHO === SOCW ? ANGS : WHO === 'مهارات رقمية' ? ANGD : ANGL)[0] + ' (إن لم تناسب الفكرة فاختر غيرها)' : '' };
   }
   // الكفايات: أداة السؤال تحدد نوع الإجابة، فلا يغيّرها الذكاء الاصطناعي (سبب، موضع، كيفية…)، وسؤال التعريف يبقى سؤال تعريف
   const ASK = [['why', /لماذا|لِ?مَ |سبب|تعليل|يعلل|فس[ّ]?ر/], ['on', /عل(ا|ى )مَ?|يدل/], ['in', /فيمَ?(?=\s)/], ['by', /بمَ?(?=\s)|بماذا/], ['how', /كيف/], ['where', /(^|[\s،؛:])ف?أين(?=\s)/], ['when', /(^|[\s،؛:])ف?متى(?=\s)/], ['cnt', /(^|[\s،؛:])ف?كم(?=\s)/], ['mada', /ماذا/]];
@@ -111,7 +112,7 @@ const SCG = (() => {
     // الرموز والوحدات والصيغ اللاتينية تبقى كما هي في المسائل وصح وخطأ والمقالي
     if ((isNum(i) || i.kind === 'tf' || i.kind === 'essay') && LT(text(i)).some((z) => !LT(n).includes(z))) return 'رموز';
     if (DGT()) { const z = n.replace(/\s+/g, ''); const c0 = isNum(i) || i.kind === 'tf' || i.kind === 'essay' ? codes(text(i)) : []; if (c0.some((c) => !z.includes(c)) || codes(n).some((c) => /[=*+"#]/.test(c) && !text(i).replace(/\s+/g, '').includes(c))) return 'رموز'; }
-    const t = tri(n); const near = Math.max(0, ...seen.map((s) => sim(s, t))); if (near > (isNum(i) || i.kind === 'essay' ? 0.8 : ISL() || DGT() ? 0.7 : 0.6)) return 'تكرار';
+    const t = tri(n); const near = Math.max(0, ...seen.map((s) => sim(s, t))); if (near > (isNum(i) || i.kind === 'essay' ? 0.8 : ISL() || DGT() || SOC() ? 0.7 : 0.6)) return 'تكرار';
     const a = i.kind === 'mcq' ? i.options[i.ans] : i.kind === 'match' ? i.a : i.kind === 'term' ? i.answer : '';
     if (a && !isNum(i)) { const w = nz(a).split(' ').map((z) => z.replace(/^ال/, '')).filter((z) => z.length > 3); const oth = i.kind === 'mcq' ? nz(i.options.filter((_, k) => k !== i.ans).join(' ')) : ''; if (w.length < 4 && w.some((z) => !oth.includes(z) && nz(n).includes(z))) return 'كشف الإجابة'; }
     if (i.kind === 'mcq' && i.options[i.ans] === x.T && /(^|[\s،؛:])(لماذا|لمَ|علل|كيف) /.test(n)) return 'صيغة'; // إجابته مصطلح فلا يُسأل عنه بـ«لماذا» أو «كيف»
@@ -159,7 +160,7 @@ const SCG = (() => {
   }
   // env: مادة أخرى تستعمل المحرك نفسه (الكفايات اللغوية): { bank, items, grade }
   async function run0(ex, slots, onP, env) {
-    const p = ex.meta; const bank = env ? env.bank : scBankOf(p); if (!env && !scGenOn(p)) return 0; WHO = env ? 'لغة عربية' : /^so/.test(p.sgrade) ? SOCW : /^dg/.test(p.sgrade) ? 'مهارات رقمية' : isIs(p) ? ISLW : 'علوم'; const latin = !env && secG(p); const dbl = !!env || secG(p) || NSC();
+    const p = ex.meta; const bank = env ? env.bank : scBankOf(p); if (!env && !scGenOn(p)) return 0; PRM = !env && /6$/.test(p.sgrade || ''); WHO = env ? 'لغة عربية' : /^so/.test(p.sgrade) ? SOCW : /^dg/.test(p.sgrade) ? 'مهارات رقمية' : isIs(p) ? ISLW : 'علوم'; const latin = !env && secG(p); const dbl = !!env || secG(p) || NSC();
     const by = {}; bank.ideas.forEach((x) => { by[x.g] = x; }); const all = env ? env.items : scItems(ex); const cur = divCur(); cur.gt = cur.gt || []; const stat = { ok: 0, why: {}, calls: 0 }; SCG.stat = stat;
     const t0 = Date.now(); const LIM = 110000; let dead = false; let fails = 0; let on = 0; const q = [];
     const slot = () => new Promise((r) => { if (on < 6) { on++; r(); } else q.push(r); }); const free = () => { const n = q.shift(); if (n) n(); else on--; };

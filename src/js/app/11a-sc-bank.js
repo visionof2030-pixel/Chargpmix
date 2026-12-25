@@ -48,6 +48,7 @@ const SCB = (() => {
   const op2 = (s) => s.replace(/[«»]/g, '').split(' ').slice(0, 2).join(' ');
   // درجة الخطوة بأرباع الدرجة، والباقي للخطوة الأخيرة (الناتج)
   const stepMk = (m, n, j) => { const u = Math.floor(m / n * 4) / 4; return Number.isInteger(m / n * 4) ? m / n : u ? (j < n - 1 ? u : m - u * (n - 1)) : j < n - 1 ? 0 : m; };
+  const mapN = (x) => x.ex[0][1].split('،').length; // فروع خريطة المفاهيم
   const cmp = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; };
   const least = (list, f) => shuffle(list).map((x) => [f(x), x]).sort((a, b) => cmp(a[0], b[0]))[0][1];
   // slots: [[pt, i]] ؛ C: { bank, chs, off(ch, li), busy:Set, soft:Set, own:{}, all:{} } → يملأ ما يستطيع ويعيد { left, ids }
@@ -71,7 +72,7 @@ const SCB = (() => {
     const lvm = new Map(todo.map(([pt, i]) => [pt.items[i], pt.items[i].lv]));
     // أسئلة المقاطع البرمجية (صندوق متعدد الأسطر): لا تزيد على خُمسي فقرات الاختيار، فلا تطول الورقة
     const cdx = new Map(); const isCd = (x) => { if (!cdx.has(x.g)) cdx.set(x.g, !(x.T && x.D && !x.nt) && !!((x.num && bank.num[x.num]().code) || (x.q && x.q.every((v) => v[3])))); return cdx.get(x.g); };
-    const mcN = todo.filter(([pt, i]) => kindOf(pt.items[i]) === 'mcq').length; const cdMax = mcN > 4 ? Math.round(mcN * 0.4) : 99; let cdN = 0;
+    const mcN = todo.filter(([pt, i]) => kindOf(pt.items[i]) === 'mcq').length; const cdMax = todo.some(([pt]) => pt.nocd) ? 0 : mcN > 4 ? Math.round(mcN * 0.4) : 99; let cdN = 0;
     todo.forEach(([pt, i]) => {
       const it = pt.items[i]; const kd = kindOf(it); if (['mcq', 'tf', 'pic'].includes(kd)) return;
       const lvIn = (y, k, nw) => new Set(avail.filter((x) => x.ch === y.ch && can(x, k) && (!nw || fresh(x, k, y.want))).flatMap((x) => klv(x, k)));
@@ -81,7 +82,7 @@ const SCB = (() => {
         if (sum === it.mk) { got.forEach((y) => lvm.set(y, now)); lvm.set(it, to); return; }
       }
     });
-    const canN = (x, it, k) => can(x, k) && (k !== 'order' || !(it.n > 4) || x.or[1].length >= it.n); // ترتيب خمسة عناصر يحتاج فكرة فيها خمسة
+    const canN = (x, it, k) => can(x, k) && (k !== 'map' || mapN(x) >= (it.map || 2)) && (k !== 'order' || !(it.n > 4) || x.or[1].length >= it.n); // ترتيب خمسة عناصر يحتاج فكرة فيها خمسة
     // وإن لم يبق في الفصل جديد من هذا النوع كله بودل الفصل مع فقرات من فصل آخر بالمستوى والدرجة نفسيهما، فلا يتغير الجدول
     todo.forEach(([pt, i]) => {
       const it = pt.items[i]; const kd = kindOf(it); if (['mcq', 'tf', 'pic', 'match', 'term'].includes(kd) || avail.some((x) => x.ch === it.ch && canN(x, it, kd) && fresh(x, kd, ''))) return; const lv = lvm.get(it);
@@ -111,7 +112,7 @@ const SCB = (() => {
       }
       const want = lvm.get(it); const pend = new Set(slots.filter((s) => s[0] === pt && !done.includes(s)).map((s) => s[1]));
       const inPart = pt.items.filter((x, j) => x.bk && j !== i && !pend.has(j)).map((x) => x.bk);
-      let base = avail.filter((x) => can(x, kd) && (kd !== 'pic' || (x.ch === it.ch && x.px[it.pic])) && (C.force || !inPart.includes(x.g)) && (kd !== 'order' || !(it.n > 4) || x.or[1].length >= it.n || !avail.some((y) => can(y, 'order') && y.or[1].length >= it.n)) && (!['match', 'term', 'pmatch'].includes(kd) || !inPart.some((g) => clash(g, x.g))));
+      let base = avail.filter((x) => can(x, kd) && (kd !== 'pic' || (x.ch === it.ch && x.px[it.pic])) && (kd !== 'map' || mapN(x) >= (it.map || 2)) && (C.force || !inPart.includes(x.g)) && (kd !== 'order' || !(it.n > 4) || x.or[1].length >= it.n || !avail.some((y) => can(y, 'order') && y.or[1].length >= it.n)) && (!['match', 'term', 'pmatch'].includes(kd) || !inPart.some((g) => clash(g, x.g))));
       if (pick.size && kd !== 'match') { const rs = [...pick.values()].flat(); const b2 = base.filter((x) => !rs.includes(x)); if (b2.some((x) => x.ch === it.ch && !cnt[x.g])) base = b2; } let c = []; const homo = C.sec && cl.get(pt) ? base.filter((x) => C.sec[x.ch] === C.sec[it.ch] && cls(x) === cl.get(pt) && (!pick.has(pt) || pick.get(pt).includes(x))) : []; // إن لم تكف وحدة الخانة فمن قسمها نفسه، ثم من غيره
       for (const src of homo.length ? [homo, base] : [base]) { for (const lim of C.force ? [0, 1, 2, 9] : [0, 1]) { const f = src.filter((x) => (cnt[x.g] || 0) <= lim); c = f.filter((x) => x.ch === it.ch); if (!c.length && C.sec) c = f.filter((x) => C.sec[x.ch] === C.sec[it.ch]); if (!c.length && (!C.sec || lim)) c = f; if (c.length) break; } if (c.length) break; }
       if (!c.length) { left.push([pt, i]); return; }
@@ -143,10 +144,10 @@ const SCB = (() => {
         o.options = shuffle([a, ...shuffle([...new Set(d)].filter((z) => z !== a)).slice(0, (it.nopts || 4) - 1)]); o.ans = o.options.indexOf(a);
       } else if (kd === 'tf') {
         if (it.want === 'true') { o.s = say(word(x.t)); o.ans = true; o.fix = ''; } else { const s = word(x.f.map((y) => y[0])); o.fix = x.f.find((y) => y[0] === s)[1]; o.s = say(s); o.ans = false; }
-      } else if (kd === 'match' || kd === 'pmatch') { o.a = x.T; o.b = say(word(x.D)); if (kd === 'pmatch') { o.pic = SC_PM[x.g]; o.picName = x.T; } } else if (kd === 'term') { o.s = `«${say(word(x.D))}» ${C.sec && cls(x) === 'v' ? 'معنى للكلمة القرآنية' : C.sec && cls(x) === 'w' && C.sec[x.ch] === 'الحديث' && x.nt ? 'معنى للفظ ورد في الحديث' : `وصف للمصطلح ${C.soc ? '' : 'العلمي'}`.trim()} ..........`; o.answer = x.T; if (C.sec && (cls(x) === 'v' || (cls(x) === 'w' && C.sec[x.ch] === 'الحديث'))) o.mn = 1; } else if (kd === 'explain' || kd === 'experiment') {
+      } else if (kd === 'match' || kd === 'pmatch') { o.a = x.T; o.b = say(word(x.D)); if (kd === 'pmatch') { o.pic = SC_PM[x.g]; o.picName = x.T; } } else if (kd === 'term') { o.s = `«${say(word(x.D))}» ${C.sec && cls(x) === 'v' ? 'معنى للكلمة القرآنية' : C.sec && cls(x) === 'w' && /^الحديث/.test(C.sec[x.ch]) && x.nt ? 'معنى للفظ ورد في الحديث' : `وصف للمصطلح ${C.soc ? '' : 'العلمي'}`.trim()} ..........`; o.answer = x.T; if (C.sec && (cls(x) === 'v' || (cls(x) === 'w' && /^الحديث/.test(C.sec[x.ch])))) o.mn = 1; } else if (kd === 'explain' || kd === 'experiment') {
         const [v, q] = pickG(kd === 'explain' ? x.e : x.xp); o.q = q; if (v[2]) o.code = v[2]; o.answer = C.sec ? v[1] : v[1].replace(/^لأن /, ''); o.steps = [{ t: o.answer, mk: it.mk }]; o.table = null; o.calc = null;
       } else if (kd === 'example') {
-        const [v, q] = pickG(x.ex); o.q = q; if (v[2]) o.code = v[2]; o.answer = `${v[1]}${v[1].split('،').length > 2 ? ' (يكفي اثنان)' : ''}`; o.steps = [{ t: o.answer, mk: it.mk }]; o.table = null; o.calc = null;
+        const [v, q] = pickG(x.ex); o.q = q; if (v[2]) o.code = v[2]; o.answer = `${v[1]}${((k, n) => (n > k ? ` (يكفي ${k === 4 ? 'أربعة' : k === 3 ? 'ثلاثة' : 'اثنان'})` : ''))(/(^| )أربع/.test(q) ? 4 : /(^| )ثلاث/.test(q) ? 3 : /^(اذكر|عدّد) (شروط|أركان|واجبات|المواقيت|مصادر) /.test(q) ? 99 : 2, v[1].split('،').length)}`; o.steps = [{ t: o.answer, mk: it.mk }]; o.table = null; o.calc = null;
       } else {
         const v = calcOf(x); if (!v) { left.push([pt, i]); return; } num = true;
         o.q = numQ(x, v); o.answer = String(v.a); o.steps = v.st.map((t, j) => ({ t, mk: stepMk(it.mk, v.st.length, j) })); o.table = null; o.calc = null;
