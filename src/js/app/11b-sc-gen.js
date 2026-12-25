@@ -5,7 +5,7 @@
 // - التوصيل والمصطلح: وصف جديد للمصطلح نفسه، ويُفحص أنه لا ينطبق على بقية مصطلحات المجموعة
 // - ما لا يجتاز الفحص تبقى مكانه صياغة البنك، فلا يتعطل الاختبار أبدًا
 // ============================================================
-const SC_GEN = ['b1-1', 'b2-1', 'c1-1', 'c2-1', 'c3-1', 'e3-1', 'x2-1', 'x3-1', 'm1-1', 'm1-2', 'm2-1', 'm2-2', 'm3-1', 'm3-2', 'so1-1', 'so1-2', 'so2-1', 'so2-2', 'so3-1', 'so3-2', 'dg1-1', 'dg1-2', 'dg2-1', 'dg2-2', 'dg3-1', 'dg3-2', 'is1-1', 'is1-2', 'is2-1', 'is2-2', 'is3-1', 'is3-2', 'dg6-1', 'dg6-2', 'so6-1', 'so6-2', 'is6-1', 'is6-2', 'dg5-1', 'dg5-2', 'so5-1', 'so5-2', 'is5-1', 'is5-2']; // مفاتيح المقررات المفعَّل لها التوليد
+const SC_GEN = ['b1-1', 'b2-1', 'c1-1', 'c2-1', 'c3-1', 'e3-1', 'x2-1', 'x3-1', 'm1-1', 'm1-2', 'm2-1', 'm2-2', 'm3-1', 'm3-2', 'so1-1', 'so1-2', 'so2-1', 'so2-2', 'so3-1', 'so3-2', 'dg1-1', 'dg1-2', 'dg2-1', 'dg2-2', 'dg3-1', 'dg3-2', 'is1-1', 'is1-2', 'is2-1', 'is2-2', 'is3-1', 'is3-2', 'dg6-1', 'dg6-2', 'so6-1', 'so6-2', 'is6-1', 'is6-2', 'dg4-1', 'dg4-2', 'so4-1', 'so4-2', 'is4-1', 'is4-2', 'dg5-1', 'dg5-2', 'so5-1', 'so5-2', 'is5-1', 'is5-2']; // مفاتيح المقررات المفعَّل لها التوليد
 const scGenOn = (p) => SC_GEN.includes(scKey(p)) && !!scBankOf(p); // في كل مستويات الصعوبة، ومنها المبسَّط
 const SCG = (() => {
   const nz = (s) => String(s || '').replace(/[\u064B-\u0652«»"'؟?.,،؛:()]/g, ' ').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
@@ -169,7 +169,7 @@ const SCG = (() => {
   }
   // env: مادة أخرى تستعمل المحرك نفسه (الكفايات اللغوية): { bank, items, grade }
   async function run0(ex, slots, onP, env) {
-    const p = ex.meta; const bank = env ? env.bank : scBankOf(p); if (!env && !scGenOn(p)) return 0; PRM = !env && /^(so|dg|is)[56]$/.test(p.sgrade || ''); WHO = env ? 'لغة عربية' : /^so/.test(p.sgrade) ? SOCW : /^dg/.test(p.sgrade) ? 'مهارات رقمية' : isIs(p) ? ISLW : 'علوم'; const latin = !env && secG(p); const dbl = !!env || secG(p) || NSC();
+    const p = ex.meta; const bank = env ? env.bank : scBankOf(p); if (!env && !scGenOn(p)) return 0; PRM = !env && /^(so|dg|is)[456]$/.test(p.sgrade || ''); WHO = env ? 'لغة عربية' : /^so/.test(p.sgrade) ? SOCW : /^dg/.test(p.sgrade) ? 'مهارات رقمية' : isIs(p) ? ISLW : 'علوم'; const latin = !env && secG(p); const dbl = !!env || secG(p) || NSC();
     const by = {}; bank.ideas.forEach((x) => { by[x.g] = x; }); const all = env ? env.items : scItems(ex); const cur = divCur(); cur.gt = cur.gt || []; const stat = { ok: 0, why: {}, calls: 0 }; SCG.stat = stat;
     const t0 = Date.now(); const LIM = 110000; let dead = false; let fails = 0; let on = 0; const q = [];
     const slot = () => new Promise((r) => { if (on < 6) { on++; r(); } else q.push(r); }); const free = () => { const n = q.shift(); if (n) n(); else on--; };
