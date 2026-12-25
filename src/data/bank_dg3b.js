@@ -1,0 +1,19 @@
+// بنك حقائق المهارات الرقمية ثالث متوسط (الفصل الدراسي الثاني). الفحص: node tools/banks/check.js
+SC_BANKS['dg3-2'] = scBankMake({
+  def: true, wt: true,
+  a: ((module) => { /*@@include data/bank_dg3b/a.js@@*/
+    return module.exports; })({}),
+  b: ((module) => { /*@@include data/bank_dg3b/b.js@@*/
+    return module.exports; })({}),
+  c: ((module) => { /*@@include data/bank_dg3b/c.js@@*/
+    return module.exports; })({}),
+  w: ((module) => { /*@@include data/bank_dg3b/w.js@@*/
+    return module.exports; })({}),
+  p: [],
+  num: ((module) => { /*@@include data/bank_dg3b/num.js@@*/
+    return module.exports; })({}),
+  // أفكار يتداخل وصفها: لا تجتمع في توصيل واحد ولا في خيارات سؤال مصطلح
+  conf: 'majal unwanip dns;catalog namudhajawwali;cms localwp woocommerce plugins themes;raisa lawhatahakum;hawl raisa;tasnifat tasnifab;hamishribh takalif;seo kalimatmift awsaf nassbadil;muayana shashatmustajib;tajzia ilghatajzia hdd;hdd ssd;ilghatajzia tanzifqurs;muwajjih dhcp;sahabi drive;malafati musharakamai;upload download;mushahid muallaq muharrir adhunat;tadadnuqti qaimamuraqqama mutaadida;tahaqquq tamin;idadard ardmukhassas;slidemaster takhtitsharih unsurnaib;mustashir masafa laser ultrasonic aynamamiya aynsufliya istidam jurf jidar;murasil mantiqi;abad fihin intizarhatta;muqarana mantiqiya waw aww la;qiyadadhatiya miknasa;arr vrr mrr tawam3;ai3 copilot',
+  // أفكار يكشف نص بعضها إجابة بعض
+  hint: 'marahilmatjar takhtit namudhajawwali khutnashr ikhtibarmatjar;catalog safahatkhams hawl raisa talabat;majal unwanip dns khutdns majalipcp;awamilmajal majalpick majalmustaqbal shafahi;localwp cms;woocommerce plugins themes pluginthemecp;ajzaraisa tadhyilsafha;suraraisa idrajsura addblock;tahriras tahdith;suramurtabita wasailfaida aamida;muayana muayanaillah shashatmustajib;tasnifat tarttasnif tasnifab khuttasnif;taswir khalfiyabayda hamil flash zawaya;tasir takalif hamishribh suqmustahdaf munafis;istidafa khutnashr;baadnashr nuskhamawqi seo;seo nasaihseo kalimatmift nassbadil awsaf taskhir seomubakkir;ntahwil muaddaltahwil;siraikhtiyari ntakhfid khutmuntaj;mudirmaham khutinha muashirfara;altf4 ctrls ctrlp;layuid tarafisabab;tajzia ilghatajzia khuttahsin hdd ssd hddssdcp tanzifqurs;himayaqurs sawtgharib;lawhamafatih tanziflawha;lasawt bluetoothsawt;tabiamubyad hibr tabiaqaima ikhtibardhati waraqsamik;faralama faralaslaki;makanmuwajjih muwajjih muzawwid;dhcp istinfadip iptilqai;sahabi mazayasahab uyubsahab sahabcl himayasahab bilaint amansahab;drive misaha15 nmisaha;malafati musharakamai malafaticp;upload download updowncp khuttahmil sahbiflat;adhunat mushahid muallaq muharrir idhnpick mushahidmuharrircp;rabitmusharaka rabitsirri rabitasra;khutmusharaka iqafmusharaka;qalib qalibfaida qalibjadid suraqalib;jadwalmuhtawa namatunwan khutmuhtawa marajitab tahdithmuh jadwalyadawi jadwaltilqyadcp;tadadnuqti qaimamuraqqama qaimapick tadadraqmcp;nqaima taayinqima;mutaadida ziyadamasafa khutmutaadida;tarjama tarjamakamila khuttarjama tarjamacp;tahaqquq tahaqquqfaida tahaqquqpick khutqaimamunsadila fasilaqaima ntahaqquq;tamin taminbaad tajmidtamincp;murtabita jadwalmurtabit;tajmid ntajmid tajmidtamincp;ruustadhyil ruuspick;nahiyatibaa khuttibaa;slidemaster masterfaida khutmaster;takhtitsharih unsurnaib;khalfiyasharih shafafiya;minalbidaya idadard nsharaih;ardmukhassas khutmukhassas;tasdirard khuttasdir;tansiqhifz khuthifz;anwamustashir hawas mustashirpick istidam;masafa ultrasonic laser ultralasercp hisabmasafa;murasil mantiqi shaklmurasil wajadat masafafi;nhait ittibahait;ninitaf mutaghayyirmasafa;taliq taliqathar mutarjim;suratawaqquf nsura sura20;aynamamiya aynsufliya ayncp shuab;alwan nlawnqurs;qaribayn aynla;maghnatis khutqurs;miknasa jurf jidar miknasamustashirat;mantiqiya waw aww la wawawcp amaliyapick nmantiq nmurakkab;ai3 taallumai judatbayanat sayaratallum;arr vrr mrr taqniyacp arvrpick;akhtaai tahaqquqai;copilot tawjih khutcopilot',
+});
