@@ -5,7 +5,7 @@
 // - التوصيل والمصطلح: وصف جديد للمصطلح نفسه، ويُفحص أنه لا ينطبق على بقية مصطلحات المجموعة
 // - ما لا يجتاز الفحص تبقى مكانه صياغة البنك، فلا يتعطل الاختبار أبدًا
 // ============================================================
-const SC_GEN = ['b1-1', 'b2-1', 'c1-1', 'c2-1', 'c3-1', 'e3-1', 'x2-1', 'x3-1', 'm1-1', 'm1-2', 'm2-1', 'm2-2', 'm3-1', 'm3-2', 'so1-1', 'so1-2', 'dg1-1', 'dg1-2', 'is1-1', 'is1-2']; // مفاتيح المقررات المفعَّل لها التوليد
+const SC_GEN = ['b1-1', 'b2-1', 'c1-1', 'c2-1', 'c3-1', 'e3-1', 'x2-1', 'x3-1', 'm1-1', 'm1-2', 'm2-1', 'm2-2', 'm3-1', 'm3-2', 'so1-1', 'so1-2', 'dg1-1', 'dg1-2', 'dg2-1', 'is1-1', 'is1-2']; // مفاتيح المقررات المفعَّل لها التوليد
 const scGenOn = (p) => SC_GEN.includes(scKey(p)) && !!scBankOf(p); // في كل مستويات الصعوبة، ومنها المبسَّط
 const SCG = (() => {
   const nz = (s) => String(s || '').replace(/[\u064B-\u0652«»"'؟?.,،؛:()]/g, ' ').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
@@ -31,7 +31,7 @@ const SCG = (() => {
   const ANGI = ['استنتاج الاسم أو الحكم من وصفه', 'السؤال عن السبب أو الحكمة إن كانت الإجابة كذلك', 'تمييز بين مفهومين أو حكمين متقاربين', 'سؤال مباشر قصير بصياغة جديدة', 'سؤال مباشر قصير بصياغة جديدة', 'سؤال مباشر قصير بصياغة جديدة'];
   const ANGD = ['موقف قصير لمستخدم أمام الحاسب إن ناسب الفكرة', 'اختيار الأداة أو الإجراء المناسب', 'تمييز بين أداتين أو مفهومين متقاربين', 'توقع نتيجة خطوة', 'سؤال مباشر قصير بصياغة جديدة', 'سؤال مباشر قصير بصياغة جديدة'];
   const holy = (i) => ISL() && ((i.kind === 'tf' && !i.ans && /النبي|الرسول|رسول الله|صحاب|رضي الله|عليه السلام|آل البيت|أهل السنة|لقمان/.test(text(i))) /* عبارة خاطئة فيها نبي أو صحابي: لا يصوغها إلا البنك */ || /[﴿﴾«»]/.test([text(i), i.a, i.answer, i.fix, ...(i.options || [])].join(' ')) || /[،.] ?(فما|ما|فماذا|ماذا|فهل|هل) [^؟]*؟$/.test(text(i))); /* موقف فقهي: تغيير تفاصيله قد يغيّر حكمه */ // ما فيه آية أو حديث يبقى نصه كما هو من البنك، وكذلك التعريفات ومعاني الكلمات (التوصيل)
-  const can = (i) => !!(!i.map && !holy(i) && !(ISL() && i.kind === 'match') && i.bk && !i.pic && F[i.kind] && !(i.kind === 'essay' && (i.table || !['explain', 'calc', 'experiment', 'example'].includes(i.form))));
+  const can = (i) => !!(!i.map && !i.code /* سؤال عن مقطع برمجي: إجابته من المقطع نفسه */ && !holy(i) && !(ISL() && i.kind === 'match') && i.bk && !i.pic && F[i.kind] && !(i.kind === 'essay' && (i.table || !['explain', 'calc', 'experiment', 'example'].includes(i.form))));
   const isNum = (i) => HD.test(i.kind === 'mcq' ? i.options[i.ans] : i.kind === 'essay' && i.form === 'calc' ? i.answer : '') || (i.kind === 'mcq' && HD.test(i.stem)) || (DGT() && i.kind === 'mcq' && (CODE.test(i.stem) || CODE.test(i.options[i.ans])));
   function spec(i, x) {
     let r = (WHO === 'علوم' ? '' : `المادة ${WHO} لا علوم؛ لا تذكر اسم المادة أو المقرر أو الكتاب${NSC() ? '' : ' أو البلد'} في النص، واجعل النص مكتفيًا بنفسه يعرف الطالب منه وحده عمّ يُسأل. ${ISL() ? 'ممنوع كتابة آية أو حديث أو جزء منهما أو ذكر أن الله أو النبي ﷺ قال كذا، وممنوع تخيّل موقف أو حوار للنبي ﷺ أو نبي أو صحابي. الحكم الشرعي (واجب، سنة، مكروه، محرم، مباح…) وشرطه ومن يتعلق به والأعداد والأوقات والمواضع تبقى كما هي حرفيًا دون زيادة ولا نقص ولا تعميم، ولا تضف حكمًا ولا خلافًا ولا دليلًا من خارج الحقائق. اكتب بلغة محترمة واضحة، ولا تبدأ بطالب يدرس أو يقرأ، ولا تستعمل «ما هو» و«ما هي» و«من هم»، وسمِّ الشيء المسؤول عنه باسمه لا بضمير، واختم سؤال الاختيار بعلامة استفهام. ' : WHO === SOCW ? 'ممنوع كتابة آية أو حديث أو قول منسوب إلى أحد، وممنوع تخيّل حوار أو موقف أو تفصيل للنبي ﷺ أو الصحابة أو أي شخصية تاريخية؛ اكتف بما في الحقائق، ولا تغيّر اسمًا ولا سنة ولا عددًا، ولا تكتب كلمة «الشخص» بل الوصف الوارد في السؤال الأصلي، ولا تبدأ بطالب يدرس أو يقرأ. ' : DGT() ? 'الأوامر والدوال وأسماء المتغيرات والرموز والأعداد التي فيها تُكتب حرفيًا كما وردت، ولا تكتب أمرًا برمجيًا من عندك. ' : ''}`) + 'حقائق معتمدة: ' + facts(x).slice(0, 720) + ' • '; const a = i.kind === 'mcq' ? i.options[i.ans] : ''; const same = 'بالمعنى نفسه تمامًا، مع إبقاء كل الأعداد والوحدات والشروط كما هي: ';
@@ -44,7 +44,7 @@ const SCG = (() => {
   // الكفايات: أداة السؤال تحدد نوع الإجابة، فلا يغيّرها الذكاء الاصطناعي (سبب، موضع، كيفية…)، وسؤال التعريف يبقى سؤال تعريف
   const ASK = [['why', /لماذا|لِ?مَ |سبب|تعليل|يعلل|فس[ّ]?ر/], ['on', /عل(ا|ى )مَ?|يدل/], ['in', /فيمَ?(?=\s)/], ['by', /بمَ?(?=\s)|بماذا/], ['how', /كيف/], ['where', /(^|[\s،؛:])ف?أين(?=\s)/], ['when', /(^|[\s،؛:])ف?متى(?=\s)/], ['cnt', /(^|[\s،؛:])ف?كم(?=\s)/], ['mada', /ماذا/]];
   const askOf = (t) => { const f = ASK.find(([, r]) => r.test(t)); return f ? f[0] : ''; };
-  const askBad = (i, x, n) => { const a = i.options[i.ans]; if ((x.D || []).includes(a)) return !nz(n).includes(nz(x.T)) || !/المقصود|تعريف|معنى|المراد|يراد|يُراد|مفهوم/.test(n); if (a === x.T) return ['why', 'on', 'how', 'where', 'when', 'cnt'].includes(askOf(n)); return askOf(i.stem) !== askOf(n); };
+  const askBad = (i, x, n) => { const a = i.options[i.ans]; if ((x.D || []).includes(a)) return !nz(n).includes(nz(x.T)) || !/المقصود|تعريف|معنى|المراد|يراد|يُراد|مفهوم/.test(n); if (a === x.T) return ['why', 'on', 'how', 'where', 'when', 'cnt'].includes(askOf(n)); const q = (t) => { if (!DGT()) return askOf(t); if (/لماذا|(ما|أي) (ال)?سبب|علل/.test(t)) return 'why'; const k = askOf(t); return ['why', 'mada', 'by', 'when'].includes(k) ? '' : k; }; /* «فماذا يفعل» و«ما الإجراء» مطلوبهما واحد */ return q(i.stem) !== q(n); };
   // الدراسات الإسلامية: لا يظهر حكم ليس في الأصل أو حقائقه ولا يسقط حكم من العبارة، وتبقى أداة السؤال موافقة لصيغة الخيارات
   const HK = [/(^|\s)(و|ف)?(ال)?(تجب|يجب|واجب|واجبة|واجبا|يوجب|توجب|وجب|وجبت|اوجب|اوجبت|وجوب|يلزم|تلزم|ملزم|الزام|فرض|فرضا|فريضة|تفرض|يفرض|يفترض|لا بد)(?=\s|$)/, /(^|\s)(و|ف)?(ال)?(يستحب|تستحب|مستحب|مستحبة|استحباب|يسن|تسن|سنة|سنن|سنية|مندوب|يندب|يفضل|ينبغي)(?=\s|$)/, /(^|\s)(و|ف)?(ال)?(يكره|تكره|مكروه|مكروهة|كراهة)(?=\s|$)/, /(^|\s)(و|ف)?(ال)?(يحرم|تحرم|محرم|محرمة|حرام|حرمة|تحريم|يمنع|ممنوع|لا يحل)(?=\s|$)/, /(^|\s)(و|ف)?(ال)?(يجوز|تجوز|جائز|جائزة|يباح|تباح|مباح|مباحة|يصح|تصح)(?=\s|$)/, /(^|\s)(و|ف)?(ال)?(ركن|ركنا|اركان)(?=\s|$)/, /(^|\s)(و|ف)?(ال)?(شرط|شرطا|شروط|يشترط)(?=\s|$)/];
   const hn = (t) => String(t || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[«»"'؟?.,،؛:()]/g, ' ').replace(/[أإآ]/g, 'ا').replace(/\s+/g, ' ').trim(); /* يحذف التشكيل دون فصل الكلمة ويبقي التاء المربوطة */
@@ -76,7 +76,7 @@ const SCG = (() => {
     // الرموز والوحدات والصيغ اللاتينية تبقى كما هي في المسائل وصح وخطأ والمقالي
     if ((isNum(i) || i.kind === 'tf' || i.kind === 'essay') && LT(text(i)).some((z) => !LT(n).includes(z))) return 'رموز';
     if (DGT()) { const z = n.replace(/\s+/g, ''); const c0 = isNum(i) || i.kind === 'tf' || i.kind === 'essay' ? codes(text(i)) : []; if (c0.some((c) => !z.includes(c)) || codes(n).some((c) => /[=*+"#]/.test(c) && !text(i).replace(/\s+/g, '').includes(c))) return 'رموز'; }
-    const t = tri(n); const near = Math.max(0, ...seen.map((s) => sim(s, t))); if (near > (isNum(i) || i.kind === 'essay' ? 0.8 : ISL() ? 0.7 : 0.6)) return 'تكرار';
+    const t = tri(n); const near = Math.max(0, ...seen.map((s) => sim(s, t))); if (near > (isNum(i) || i.kind === 'essay' ? 0.8 : ISL() || DGT() ? 0.7 : 0.6)) return 'تكرار';
     const a = i.kind === 'mcq' ? i.options[i.ans] : i.kind === 'match' ? i.a : i.kind === 'term' ? i.answer : '';
     if (a && !isNum(i)) { const w = nz(a).split(' ').map((z) => z.replace(/^ال/, '')).filter((z) => z.length > 3); const oth = i.kind === 'mcq' ? nz(i.options.filter((_, k) => k !== i.ans).join(' ')) : ''; if (w.length < 4 && w.some((z) => !oth.includes(z) && nz(n).includes(z))) return 'كشف الإجابة'; }
     if (i.kind === 'mcq' && i.options[i.ans] === x.T && /(^|[\s،؛:])(لماذا|لمَ|علل|كيف) /.test(n)) return 'صيغة'; // إجابته مصطلح فلا يُسأل عنه بـ«لماذا» أو «كيف»
@@ -98,7 +98,7 @@ const SCG = (() => {
   const fidelD = (o, n) => `النص الأصلي الموثوق: «${o}» | الصياغة الجديدة: «${n}» | المهمة: حدد في كل نص: البرنامج أو الجهاز المقصود، والمهمة المطلوبة، والشرط أو الوقت (متى، إلى متى، قبل، بعد)، والأعداد. ok=false إن تغيّر نوع المطلوب (مثل «كيف تتصرف» إلى «ماذا يحدث»)، أو تغيّر معنى واحد منها (مثل «حتى الشريحة التالية» إلى «عند الشريحة التالية»، أو نسبة أداة إلى برنامج غير برنامجها)، أو صار الشيء المسؤول عنه مبهمًا أو غير الأصلي. تغيير الأسماء والموقف والأسلوب مقبول ما دام المعنى نفسه.`;
   // أسطر الفحص لفقرة واحدة: [النص، الحكم المتوقع، الخيار]
   function checks(c, mates) {
-    const { i, x, n } = c; const L = []; const les = `[${i.lesson}] `; const src = `حقائق البنك: ${facts(x).slice(0, 520)} | ملخص الدرس من الكتاب: ${String(i.ref || '').slice(0, 480)}`; const add = (s, want, o) => L.push({ c, s: les + s, want, o }); const isF = i.kind === 'tf' && !i.ans;
+    const { i, x, n } = c; const L = []; const les = `[${i.lesson}] `; const src = `حقائق البنك: ${DGT() && i.kind === 'mcq' ? `سؤال موثوق وإجابته: «${text(i)}» ← «${i.options[i.ans]}» • ` : ''}${facts(x).slice(0, 520)} | ملخص الدرس من الكتاب: ${String(i.ref || '').slice(0, 480)}`; const add = (s, want, o) => L.push({ c, s: les + s, want, o }); const isF = i.kind === 'tf' && !i.ans;
     const ans = i.kind === 'mcq' ? i.options[i.ans] : i.kind === 'match' ? i.a : i.answer;
     add(`${src} | الفقرة: ${n}${i.kind === 'tf' ? (isF ? ' | التصويب: ' + i.fix : '') : ' | الإجابة: ' + ans} | المهمة: ${isF ? 'العبارة خاطئة عمدًا ليحكم عليها الطالب بالخطأ، فلا ترفضها لأنها خاطئة؛ ok=false إن كان التصويب لا يصلح لها، أو أمكن اعتبارها صحيحة.' : 'ok=false إن كان فيها معلومة لا تسندها الحقائق ولا ملخص الدرس، أو تناقض، أو تفصيل خاطئ أو غير واقعي، أو كانت الإجابة لا تجيب عن صيغة السؤال نفسها.'}`, true);
     for (let v = 0; v < (c.sec ? 2 : 1); v++) add(`مهمتك هنا تدقيق لغوي فقط لا علمي${isF ? ' (العبارة خاطئة علميًا عمدًا فتجاهل ذلك)' : ''}: ${n} | ok=false إن وُجد خطأ إملائي أو نحوي، أو كلمة مبتورة أو في غير موضعها، أو تركيب ركيك أو مبهم لا يفهمه الطالب من أول قراءة. اكتب الخطأ في why.`, true); // الثانوي: تدقيقان لغويان مستقلان
@@ -112,6 +112,7 @@ const SCG = (() => {
     if (i.kind === 'match' || i.kind === 'term') mates.filter((z) => z.kind === i.kind).forEach((z) => add(`الوصف: «${n}» | المصطلح المعلَّم: «${z.a || z.answer}» — ok إذا كان الوصف ينطبق عليه علميًا`, z === i));
     return L;
   }
+  const WHYT = { 'تكرار': 'تكاد تطابق الأصل؛ ابدأ الجملة بداية أخرى وغيّر ترتيبها وأفعالها مع بقاء المعنى', 'كشف الإجابة': 'ذُكرت الإجابة أو بعض كلماتها في النص', 'طويل': 'طويلة؛ اختصرها', 'صيغة': 'تغيّر نوع المطلوب؛ أبقِ أداة الاستفهام والمطلوب كما في الأصل', 'رموز': 'تغيّر رمز أو أمر برمجي؛ انقله حرفيًا', 'أعداد': 'تغيّر عدد؛ أبقِ الأعداد كما هي' };
   // env: مادة أخرى تستعمل المحرك نفسه (الكفايات اللغوية): { bank, items, grade }
   async function run(ex, slots, onP, env) {
     const p = ex.meta; const bank = env ? env.bank : scBankOf(p); if (!env && !scGenOn(p)) return 0; WHO = env ? 'لغة عربية' : /^so/.test(p.sgrade) ? SOCW : /^dg/.test(p.sgrade) ? 'مهارات رقمية' : isIs(p) ? ISLW : 'علوم'; const latin = !env && secG(p); const dbl = !!env || secG(p) || NSC();
@@ -135,16 +136,16 @@ const SCG = (() => {
     // حالة الشاشة: كل نص هنا يصف ما يجري فعلًا، ولا تُعلَّم مرحلة «تمّت» قبل نهايتها
     const okT = () => `اعتُمد ${ARD(stat.ok)} من ${ARD(total)}`; const wT = (n) => `كُتب ${ARD(wrote)} من ${ARD(n)}`; const RV = 'التأكد من صحة الإجابات والخيارات';
     const show = (ggen, grev, g, r, fg, fr) => onP && onP({ ggen, grev, txt: { ggen: g, grev: r }, f: { ggen: fg, grev: fr } });
-    const said = all.map((i) => tri(text(i)));
-    for (let round = 0; round < (ISL() ? 5 : 3) && todo.length && !dead && Date.now() - t0 < LIM * 0.75; round++) {
+    const said = all.map((i) => tri(text(i))); const lastBad = new Map(); // آخر محاولة مرفوضة لكل فقرة وسببها، لتصححها المحاولة التالية
+    for (let round = 0; round < (ISL() ? 5 : DGT() ? 4 : 3) && todo.length && !dead && Date.now() - t0 < LIM * 0.75; round++) {
       const cand = []; const next = []; const miss = (i, w) => { stat.why[w] = (stat.why[w] || 0) + 1; next.push(i); }; const G = {}; todo.forEach((i) => { const k = i.kind === 'term' ? 'match' : i.kind; (G[k] = G[k] || []).push(i); });
       wrote = 0; const nT = todo.length; const genS = () => show('', round ? '' : 'wait', round ? `كتابة بدائل لما لم يجتز المراجعة: ${wT(nT)}` : wT(nT), round ? okT() : RV, round ? 0.9 : 0.8 * wrote / nT, stat.ok / total); genS();
       await Promise.all(Object.values(G).flatMap((l) => chunk(l, 4)).map(async (part) => {
         const tags = new Set(part.map((i) => i.bk)); const old = cur.gt.filter((g) => tags.has(g[0])).map((g) => g[1]);
-        const r = await api('science', part.map((i) => spec(i, by[i.bk])), { avoid: [...old, ...part.map(text)].slice(0, 60) });
+        const r = await api('science', part.map((i) => { const o = spec(i, by[i.bk]); const b = DGT() && lastBad.get(i); if (b) o.ref = `محاولتك السابقة «${b[1].slice(0, 160)}» رُفضت: ${WHYT[b[0]] || 'لم تطابق المطلوب أو كان فيها خطأ لغوي'}. ${o.ref}`.slice(0, 1490); return o; }), { avoid: [...old, ...part.map(text)].slice(0, 60) });
         part.forEach((i, k) => {
           const o = r[k] || {}; const x = by[i.bk]; let n = arT(i.kind === 'mcq' ? o.q || o.stem : i.kind === 'tf' ? o.s : i.kind === 'essay' ? o.q : o.b); if (ISL()) n = n.replace(/النَّبي/g, 'النبي').replace(/["“]([^"“”]+)["”]/g, '($1)'); n = DGT() ? dgNum(n, text(i)) : n.replace(/[0-9]/g, (d) => (latin ? d : '٠١٢٣٤٥٦٧٨٩'[d])); if (latin) n = n.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/([0-9])٫(?=[0-9])/g, '$1.'); n = n.replace(/\?\s*$/, '؟'); if (latin) n = n.replace(/\?/g, '؟').replace(/ـ/g, '').replace(/(^|\s)و\s+(?=[ء-ي])/g, '$1و'); if (i.kind === 'match' || i.kind === 'term') n = n.replace(/[.»«]+$/, '');
-          const w = pre(i, x, o, n, [...phr(x).map(tri), ...cur.gt.filter((g) => g[0] === i.bk).map((g) => tri(g[1])), ...said], dbl); if (w) miss(i, w); else { cand.push({ i, x, n, bad: '', sec: dbl }); said.push(tri(n)); }
+          const w = pre(i, x, o, n, [...phr(x).map(tri), ...cur.gt.filter((g) => g[0] === i.bk).map((g) => tri(g[1])), ...said], dbl); if (w) { if (n) lastBad.set(i, [w, n]); miss(i, w); } else { cand.push({ i, x, n, bad: '', sec: dbl }); said.push(tri(n)); }
         });
         wrote += part.filter((_, k) => r[k]).length; genS();
       }));
@@ -157,7 +158,7 @@ const SCG = (() => {
       }));
       cand.forEach((c) => {
         const { i, n } = c; let D = null; if (i.kind === 'mcq' && !c.bad) { D = c.pool.filter((z) => !c.no.has(z) && !(NSC() && z.length > 3 && n.includes(z))).slice(0, i.options.length - 1); if (D.length < i.options.length - 1) c.bad = 'خيارات'; }
-        if (c.bad) { miss(i, c.bad); return; }
+        if (c.bad) { lastBad.set(i, [c.bad, n]); miss(i, c.bad); return; }
         if (D) { const a = i.options[i.ans]; i.options = shuffle([a, ...D]); i.ans = i.options.indexOf(a); }
         (stat.log = stat.log || []).push([text(i), n]); i[F[i.kind]] = i.kind === 'term' ? `«${n}» وصف للمصطلح ${NSC() ? '' : 'العلمي '}..........` : n; i.gen = true; stat.ok++; cur.gt.unshift([i.bk, n.slice(0, 170)]);
       });

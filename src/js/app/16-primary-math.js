@@ -677,6 +677,7 @@ function mathDocxPrim(D, ka, k, h) {
 // ورقة الرياضيات: نفس القالب في المعاينة والطباعة
 const MATH_SHEET_CSS = `
 .nf{line-height:1.5}.nf .c{text-align:center}.nf u{text-underline-offset:3px}.nf .n1{width:38px}.nf .n2{width:56px}.nf .n3{width:84px}.nf .n4{width:80px}.nf .nk{color:#c00000;font-weight:700}.nf table{table-layout:fixed}.nf table.up{margin-top:-1.2px}.nf .nsp{margin-top:14px}
+pre.pyc{direction:ltr;text-align:left;unicode-bidi:isolate;font:700 13px/1.55 'Courier New',Consolas,monospace;white-space:pre-wrap;background:#fff;color:#000;border:1px solid #777;border-radius:4px;padding:5px 10px;margin:5px 0 3px;clear:none}
 .nf .nlg{height:58px}.nf .nqp{float:left;max-height:120px;max-width:200px;margin:2px 0 2px 6px}.nf .npm{height:56px;max-width:130px;object-fit:contain;display:block;margin:auto}
 .nf .nci{display:inline-block;width:14px;height:14px;border:1.4px solid #000;border-radius:50%;vertical-align:-2px}.nf .nci.on{background:#c00000;border-color:#c00000}
 .nf .nbx{border:1.4px solid #000;width:60px;text-align:center;line-height:1.3}.nf .nbx i{display:block;height:26px;border-bottom:1.2px solid #000}.nf .nbx b{display:block;padding:2px}.nf .nbx.mid{margin:4px auto 12px;border-radius:8px}.nf .nbx.lft{margin:0 auto 0 0}.nf .nbx.w{width:96px}

@@ -69,6 +69,9 @@ const SCB = (() => {
     const todo = slots.filter(([pt, i]) => { const k = kindOf(pt.items[i]); if (!k) left.push([pt, i]); return k; }).sort((a, b) => pr[kindOf(a[0].items[a[1]])] - pr[kindOf(b[0].items[b[1]])]);
     // المقالي والتوصيل أضيق من غيرهما: إن لم يكن في فصله ما يقيس مستوى الخانة تبادل المستوى مع فقرات أخرى من الفصل بالدرجة نفسها، فيبقى توزيع الجدول كما هو
     const lvm = new Map(todo.map(([pt, i]) => [pt.items[i], pt.items[i].lv]));
+    // أسئلة المقاطع البرمجية (صندوق متعدد الأسطر): لا تزيد على خُمسي فقرات الاختيار، فلا تطول الورقة
+    const cdx = new Map(); const isCd = (x) => { if (!cdx.has(x.g)) cdx.set(x.g, !(x.T && x.D && !x.nt) && !!((x.num && bank.num[x.num]().code) || (x.q && x.q.every((v) => v[3])))); return cdx.get(x.g); };
+    const mcN = todo.filter(([pt, i]) => kindOf(pt.items[i]) === 'mcq').length; const cdMax = mcN > 4 ? Math.round(mcN * 0.4) : 99; let cdN = 0;
     todo.forEach(([pt, i]) => {
       const it = pt.items[i]; const kd = kindOf(it); if (['mcq', 'tf', 'pic'].includes(kd)) return;
       const lvIn = (y, k, nw) => new Set(avail.filter((x) => x.ch === y.ch && can(x, k) && (!nw || fresh(x, k, y.want))).flatMap((x) => klv(x, k)));
@@ -104,7 +107,7 @@ const SCB = (() => {
       for (const src of homo.length ? [homo, base] : [base]) { for (const lim of C.force ? [0, 1, 2, 9] : [0, 1]) { const f = src.filter((x) => (cnt[x.g] || 0) <= lim); c = f.filter((x) => x.ch === it.ch); if (!c.length && C.sec) c = f.filter((x) => C.sec[x.ch] === C.sec[it.ch]); if (!c.length && (!C.sec || lim)) c = f; if (c.length) break; } if (c.length) break; }
       if (!c.length) { left.push([pt, i]); return; }
       const ways = (x) => ['mcq', 'tf', 'match', 'explain', 'example', 'calc', 'compare', 'classify', 'order', 'experiment'].filter((k) => can(x, k)).length;
-      const x = least(c, (y) => [cnt[y.g] || 0, bank.hint.some((h) => h.includes(y.g) && h.some((z) => z !== y.g && cnt[z])) ? 1 : 0, C.soft && C.soft.has(y.g) ? 1 : 0, kd !== 'pic' && !fresh(y, kd, it.want) ? 1 : 0, klv(y, kd).includes(want) ? 0 : 1, ...uses('i' + divHash(y.g)).slice(1, 3), ways(y)]);
+      const x = least(c, (y) => [cnt[y.g] || 0, bank.hint.some((h) => h.includes(y.g) && h.some((z) => z !== y.g && cnt[z])) ? 1 : 0, C.soft && C.soft.has(y.g) ? 1 : 0, kd === 'mcq' && cdN >= cdMax && isCd(y) ? 1 : 0, kd !== 'pic' && !fresh(y, kd, it.want) ? 1 : 0, klv(y, kd).includes(want) ? 0 : 1, ...uses('i' + divHash(y.g)).slice(1, 3), ways(y) + Math.random() * 3]);
       const o = { kind: it.kind, form: it.form || '', n: it.n || 0, mk: it.mk, nopts: it.nopts || 0, ...scFlags(it), want: it.want || '', bk: x.g, warn: false, why: '', gok: false }; let num = false;
       if (kd === 'pic') {
         const v = x.px[it.pic]; o.pic = it.pic; o.picName = it.picName; o.stem = say(word(v[0])); o.options = shuffle([v[1], ...shuffle(v[2]).slice(0, (it.nopts || 4) - 1)]); o.ans = o.options.indexOf(v[1]);
@@ -127,19 +130,20 @@ const SCB = (() => {
         const W = []; (x.q || []).forEach((v) => v[0].forEach((s) => W.push({ id: divHash(s), s, v }))); if (x.T && x.D && !x.nt) x.D.forEach((d) => W.push({ id: divHash(d), d })); const nv = x.num ? numOf(x) : null; if (nv) nv.q.forEach((s, j) => W.push({ id: divHash(x.g + '#n' + j), s, nv }));
         const w = least(W, (z) => [...uses(z.id), z.d ? 1 : 0, opens[op2(z.s || '')] || 0]); note(w.id); let a; let d;
         if (w.d) { a = x.T; if (x.td) d = [...x.td]; else { const oth = shuffle(bank.ideas.filter((y) => y.T && y.g !== x.g && !clash(y.g, x.g))); d = [...oth.filter((y) => y.ch === x.ch), ...oth.filter((y) => y.ch !== x.ch)].slice(0, Math.max(3, oth.filter((y) => y.ch === x.ch).length)).map((y) => y.T); } const f = least(C.sec ? TERMQ.filter((z) => z[0] !== '«') : TERMQ, (z) => [opens[op2(z)] || 0]); opens[op2(f)] = (opens[op2(f)] || 0) + 1; o.stem = tw(f).replace('{D}', w.d); }
-        else { opens[op2(w.s)] = (opens[op2(w.s)] || 0) + 1; o.stem = nm(w.s); if (w.nv) { a = w.nv.a; d = w.nv.d; num = true; } else { a = R(arr(w.v[1])); d = [...w.v[2], ...((x.w || {})[a] || [])]; } }
+        else { opens[op2(w.s)] = (opens[op2(w.s)] || 0) + 1; o.stem = nm(w.s); if (w.nv) { a = w.nv.a; d = w.nv.d; if (w.nv.code) o.code = w.nv.code; num = true; } else { if (w.v[3]) o.code = w.v[3]; a = R(arr(w.v[1])); d = [...w.v[2], ...((x.w || {})[a] || [])]; } }
         o.options = shuffle([a, ...shuffle([...new Set(d)].filter((z) => z !== a)).slice(0, (it.nopts || 4) - 1)]); o.ans = o.options.indexOf(a);
       } else if (kd === 'tf') {
         if (it.want === 'true') { o.s = say(word(x.t)); o.ans = true; o.fix = ''; } else { const s = word(x.f.map((y) => y[0])); o.fix = x.f.find((y) => y[0] === s)[1]; o.s = say(s); o.ans = false; }
       } else if (kd === 'match' || kd === 'pmatch') { o.a = x.T; o.b = say(word(x.D)); if (kd === 'pmatch') { o.pic = SC_PM[x.g]; o.picName = x.T; } } else if (kd === 'term') { o.s = `«${say(word(x.D))}» وصف للمصطلح ${C.soc ? '' : 'العلمي '}..........`; o.answer = x.T; if (C.sec && (cls(x) === 'v' || (cls(x) === 'w' && C.sec[x.ch] === 'الحديث'))) o.mn = 1; } else if (kd === 'explain' || kd === 'experiment') {
-        const [v, q] = pickG(kd === 'explain' ? x.e : x.xp); o.q = q; o.answer = C.sec ? v[1] : v[1].replace(/^لأن /, ''); o.steps = [{ t: o.answer, mk: it.mk }]; o.table = null; o.calc = null;
+        const [v, q] = pickG(kd === 'explain' ? x.e : x.xp); o.q = q; if (v[2]) o.code = v[2]; o.answer = C.sec ? v[1] : v[1].replace(/^لأن /, ''); o.steps = [{ t: o.answer, mk: it.mk }]; o.table = null; o.calc = null;
       } else if (kd === 'example') {
-        const [v, q] = pickG(x.ex); o.q = q; o.answer = `${v[1]}${v[1].split('،').length > 2 ? ' (يكفي اثنان)' : ''}`; o.steps = [{ t: o.answer, mk: it.mk }]; o.table = null; o.calc = null;
+        const [v, q] = pickG(x.ex); o.q = q; if (v[2]) o.code = v[2]; o.answer = `${v[1]}${v[1].split('،').length > 2 ? ' (يكفي اثنان)' : ''}`; o.steps = [{ t: o.answer, mk: it.mk }]; o.table = null; o.calc = null;
       } else {
         const v = calcOf(x); if (!v) { left.push([pt, i]); return; } num = true;
         o.q = numQ(x, v); o.answer = String(v.a); o.steps = v.st.map((t, j) => ({ t, mk: stepMk(it.mk, v.st.length, j) })); o.table = null; o.calc = null;
       }
       o.gok = num;
+      if (kd === 'mcq' && o.code) cdN++;
       // الهدف من جدول المواصفات: بمستوى الخانة إن كانت الفكرة تقيسه، وإلا فمستوى الفكرة نفسه (فيبقى الجدول المحقق صادقًا)
       const ci = C.chs.findIndex((z) => z.n === x.ch); const ch = C.chs[ci]; const L = ch.lessons[x.li]; const ob = (num && x.ob.find((z) => z[0] === 'a')) || x.ob.find((z) => LV[z[0]] === want) || x.ob[0];
       Object.assign(o, { ci, ch: x.ch, chTitle: ch.title, li: x.li, lesson: L.name, page: L.p || 0, ref: L.nt || '', lv: LV[ob[0]], obj: (L[ob[0]] || [])[ob[1]] || L.name });
@@ -152,7 +156,7 @@ const SCB = (() => {
   const mset = (l, n, bank, w = () => 0) => { l = l.filter((x) => x.T && x.D); for (let k = 0; k < 40; k++) { const s = []; for (const x of shuffle(l).sort((a, b) => w(a) - w(b))) { if (!s.some((y) => bank.conf.some((c) => c.includes(x.g) && c.includes(y.g)))) s.push(x); if (s.length === n) return s; } } return null; };
   return { fill, can, cls, mset };
 })();
-const SC_SOON = []; // بنوك مكتوبة لم تُعتمد بعد: لا تُستعمل حتى يُرفع مفتاحها من هنا
+const SC_SOON = ['dg2-1']; // بنوك مكتوبة لم تُعتمد بعد: لا تُستعمل حتى يُرفع مفتاحها من هنا
 const scBankOf = (p) => (p && !SC_SOON.includes(scKey(p)) && SC_BANKS[scKey(p)]) || null;
 const scChsOf = (p) => { const s = scSpecOf(p); const o = p.lsx || {}; return s ? s.chapters.filter((c) => p.chs.includes(c.n)).map((c) => (o[c.n] ? { ...c, lessons: c.lessons.map((L, li) => (o[c.n].includes(li) ? { ...L, k: [], a: [], r: [] } : L)) } : c)) : []; };
 // ----- مواد تستعمل محرك جدول المواصفات نفسه وليست علومًا: لها اختبارات فترية فقط -----
@@ -231,5 +235,6 @@ function scIsoExam(f) {
 /*@@include data/bank_so1b.js@@*/
 /*@@include data/bank_dg1a.js@@*/
 /*@@include data/bank_dg1b.js@@*/
+/*@@include data/bank_dg2a.js@@*/
 /*@@include data/bank_is1a.js@@*/
 /*@@include data/bank_is1b.js@@*/
