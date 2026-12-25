@@ -1,4 +1,4 @@
-// بناء بنوك الدراسات الإسلامية من tools/banks/is_src إلى src/data/bank_is1a وbank_is1b (ملفات الصف الأول 1a..2d، والصف الثاني 21a..22d، والصف الثالث 31a..32d، والسادس الابتدائي 61a..62d)
+// بناء بنوك الدراسات الإسلامية من tools/banks/is_src إلى src/data/bank_is1a وbank_is1b (ملفات الصف الأول 1a..2d، والصف الثاني 21a..22d، والصف الثالث 31a..32d، والخامس الابتدائي 51a..52d، والسادس الابتدائي 61a..62d)
 // الآية تُكتب في المصدر بلا تشكيل بين ﴿ ﴾ (أو ﴿سورة:آية|كلمات﴾ أو ﴿سورة|كلمات﴾)، وهذا الملف يضع مكانها نص المصحف حرفيًا من quran.json.gz ويتوقف إن لم يجدها
 // التشغيل: node tools/banks/is_make.js  ويكتب أيضًا is_verses.json (الآيات المستعملة) ليطابقها check.js
 const fs = require('fs'); const path = require('path'); const zlib = require('zlib'); const D = __dirname; const OUT = path.join(D, '../../src/data/');
@@ -23,7 +23,7 @@ const js = (v) => (typeof v === 'string' ? `'${v.replace(/\\/g, '\\\\').replace(
 if (require.main === module) {
 const HEAD = '// ملف مولَّد: يُعدَّل مصدره tools/banks/is_src ثم يُشغَّل tools/banks/is_make.js\nmodule.exports = (I) => {\n';
 const tags = {}; const errs = [];
-for (const t of ['1', '2', '21', '22', '31', '32', '61', '62']) for (const f of ['a', 'b', 'c', 'd']) {
+for (const t of ['1', '2', '21', '22', '31', '32', '51', '52', '61', '62']) for (const f of ['a', 'b', 'c', 'd']) {
   const src = path.join(D, 'is_src', t + f + '.js'); if (!fs.existsSync(src)) continue; const rows = [];
   const I = (ch, li, lv, g, o) => { if (tags[t + g]) throw new Error('وسم مكرر: ' + g); tags[t + g] = 1; try { rows.push(`I(${ch},${li},'${lv}','${g}',${js(fix(o))});`); } catch (e) { errs.push(`${t}${f} ${g}: ${e.message}`); } };
   // معنى كلمة قرآنية: سؤال وتوصيل وصح وخطأ وبيان معنى

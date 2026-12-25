@@ -267,5 +267,6 @@ function scIsoExam(f) {
 /*@@include data/bank_is2b.js@@*/
 /*@@include data/bank_is3a.js@@*/
 /*@@include data/bank_is3b.js@@*/
+/*@@include data/bank_is5a.js@@*/
 /*@@include data/bank_is6a.js@@*/
 /*@@include data/bank_is6b.js@@*/
