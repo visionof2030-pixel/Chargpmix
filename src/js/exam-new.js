@@ -22,7 +22,7 @@
         if(sj==='en')return /^(wc|tg)/.test(g)?'P':/^sg/.test(g)?'M':'S';
         if(sj==='math')return /^[pg]/.test(g)?'P':/^m[123]$/.test(g)?'M':'S';
         if(sj==='ar')return /^[pg]/.test(g)?'P':/^m/.test(g)?'M':'S';
-        return /^[pg]|^(so|dg|is)[456]/.test(g)?'P':/^(m|so|dg|is)/.test(g)?'M':'S'}
+        return /^[pg]|^(so|dg|is)[4-7]/.test(g)?'P':/^(m|so|dg|is)/.test(g)?'M':'S'}
       function lt(v){return /^(so|dg|is)/.test(v||'')?v.slice(0,2):/^[pg]/.test(v||'')?'p':(v||'')[0]} // حرف مادة محرك العلوم
       var gsel=function(sj){return document.getElementById(SEL[sj])};
       var ALL={};Object.keys(SEL).forEach(function(k){var g=gsel(k);ALL[k]=[].map.call(g.options,function(o){return[o.value,o.textContent]})});

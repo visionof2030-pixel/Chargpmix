@@ -44,7 +44,7 @@ const NF = {
   y2: { g: 'is6', y: 'ylw', t: 'النموذج الأصفر', s: 'اختيار ٧ · صح وخطأ ٦ · أكمل ٥ · سؤالان مقاليان ٢' }, y4: { g: 'is6', y: 'ylw', t: 'النموذج الأصفر المطوّل', s: 'ثلاثون فقرة: اختيار ١٠ وصح وخطأ ١٠ (نصف درجة لكل فقرة) · توصيل ٥ · أكمل ٥' }, g2: { g: 'is6', y: 'gry', t: 'النموذج المرقَّم', s: 'اختيار ١٢ · توصيل ٥ · أسئلة قصيرة ٣' }, m2: { g: 'is6', y: 'map', t: 'نموذج خرائط المفاهيم', s: 'اختيار ١٢ (ثلاثة خيارات) · المصطلح المناسب ٤ · خريطتا مفاهيم ٤' }, b2: { g: 'is6', y: 'smp', t: 'النموذج البسيط', s: 'اختيار ١٥ (ثلاثة خيارات) · أسئلة قصيرة ٥' }, k2: { g: 'is6', y: 'fil', t: 'نموذج أكمل ثم اختر', s: 'أكمل ١٠ · اختيار ٥ (ثلاثة خيارات) · الكلمة المناسبة ٥' },
   y3: { g: 'so6', y: 'ylw', tot: 20, t: 'النموذج الأصفر', s: 'اختيار ١٠ · صح وخطأ ١٠ (٢٠ درجة)' }, g3: { g: 'so6', y: 'gry', t: 'النموذج المرقَّم', s: 'اختيار ٢٠ · صح وخطأ ١٠ (٣٠ درجة)' }, b3: { g: 'so6', y: 'bub', t: 'نموذج ورقة التظليل', s: 'اختيار ١٢ · صح وخطأ ١٨ مع ورقة تظليل (٣٠ درجة)' }, f3: { g: 'so6', y: 'frm', t: 'النموذج المؤطر', s: 'اختيار ١٥ · صح وخطأ ١٥ (٣٠ درجة)' },
 };
-const nfG = (g) => (/^(so|dg|is)[456]$/.test(g || '') ? g.slice(0, 2) + '6' : String(g || '').slice(0, 2)); // مجموعة نماذج الصف: للرابع والخامس والسادس الابتدائي نماذجهما المشتركة
+const nfG = (g) => (/^(so|dg|is)[4-7]$/.test(g || '') ? g.slice(0, 2) + '6' : String(g || '').slice(0, 2)); // مجموعة نماذج الصف: للرابع والخامس والسادس الابتدائي نماذجهما المشتركة
 const NFSEL = { dg: '', is: '', so: '', dg6: 'y1', is6: 'y2', so6: 'y3' }; // اختيار المعلم لكل مادة
 const nfOf = (p) => { const f = p && p.pform && NF[p.pform]; return f && p.subject === 'sc' && (p.period === '1' || p.period === '2') && nfG(p.sgrade) === f.g ? p.pform : ''; };
 const perTot = (m) => (perOf(m) ? (lwOf(m) && m.ep ? Math.max(1, (+m.ep.g || 0) + (+m.ep.v || 0) + (+m.ep.s || 0)) : isSoc(m) ? (nfOf(m) ? NF[nfOf(m)].tot || 30 : +m.ptot === 20 ? 20 : 30) : m && +m.ptot === 10 && !arPrimNo10(m) && !isDgt(m) && !isIsl(m) ? 10 : 20) : 40);
@@ -76,7 +76,7 @@ function perApply(boxId, w) {
   all.forEach((x, i) => { x.checked = per === '1' ? half[i] : !half[i]; });
 }
 function perStuHTML(m) {
-  const prim = /^[pg]|^(so|dg|is)[456]/.test(String(m.sgrade || m.mgrade || m.agrade || m.grade || ''));
+  const prim = /^[pg]|^(so|dg|is)[4-7]/.test(String(m.sgrade || m.mgrade || m.agrade || m.grade || ''));
   return `<table class="mh mn pn"><tr><td style="width:15%;white-space:nowrap">اسم الطالب :</td><td style="width:33%"></td>${prim ? '<td style="width:9%;white-space:nowrap">الفصل :</td><td style="width:9%"></td>' : '<td style="width:15%;white-space:nowrap">رقم الجلوس :</td><td style="width:9%"></td>'}<td class="pgc" style="width:19%;white-space:nowrap">الدرجة &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; من ${ARD(perTot(m))}</td></tr></table>`;
 }
 // المواد التي لها اختبارات فترية فقط (الدراسات الاجتماعية والمهارات الرقمية): يُخفى النهائي، ودرجة الاجتماعيات ٣٠ أو ٢٠
