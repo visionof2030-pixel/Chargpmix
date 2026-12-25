@@ -1398,7 +1398,7 @@ html,body{background:#fff}
       <p class="th">شكرًا لثقتكم وصبركم وتفهّمكم.</p>
       <button type="button" id="maintRetry">إعادة المحاولة</button>
     </section></main>
-    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.119</span></footer>
+    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.120</span></footer>
   </div>
   <div id="gate" class="card gate">جارٍ التحقق من تسجيل الدخول…</div>
   <div id="auth" class="card auth" hidden>
@@ -1518,6 +1518,7 @@ html,body{background:#fff}
         <div class="f" id="ptypeWrap" style="margin-top:16px"><span>نوع الاختبار</span>
           <div class="seg" id="ptype" style="margin-top:6px"><button type="button" data-v="" class="on">اختبار نهائي (الفصل الدراسي)</button><button type="button" data-v="1">فتري أول</button><button type="button" data-v="2">فتري ثاني</button></div>
           <div id="pkindBox" hidden style="margin-top:10px"><span style="font-size:13px;font-weight:600">ماذا تريد في الاختبار القصير؟</span><div class="seg" id="pkind" style="margin-top:6px"><button type="button" data-v="" class="on">اختبار قصير</button><button type="button" data-v="w">ورقة عمل</button></div></div>
+          <div id="pformBox" hidden style="margin-top:12px"><div class="lbl2">نموذج الورقة</div><div class="seg big" id="pform"></div><button type="button" class="btn sec" id="pformPv" hidden style="margin-top:8px"><i class="fas fa-file-lines"></i> معاينة شكل النموذج</button></div>
           <div id="perPicsBox" hidden style="margin-top:10px"><label class="fchk"><input type="checkbox" id="perPics" checked><span><b>إضافة صور</b><small>أسئلة بالصور في الاختبار. أزل العلامة لاختبار بلا صور.</small></span></label></div>
           <div class="muted" id="ptypeHint" style="font-size:12.5px;margin-top:6px" hidden></div>
           <div id="ptotBox" hidden style="margin-top:10px"><span style="font-size:13px;font-weight:600">درجة الاختبار الفتري</span>
@@ -1771,7 +1772,7 @@ html,body{background:#fff}
   <div id="rpDone" hidden style="text-align:center;padding:26px 8px"><i class="fas fa-circle-check" style="font-size:40px;color:var(--acc)"></i><h3 style="margin:10px 0 4px">شكراً لك</h3><p class="muted" style="margin:0 0 16px">وصل البلاغ وسنراجعه.</p><button class="btn" type="button" id="rpDoneClose">إغلاق</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
-<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.119</span></div>
+<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.120</span></div>
 
 <!-- الصفحة تظهر أولاً؛ مكتبة Supabase تُحمَّل دون حجب العرض ثم يُشغَّل كود التطبيق -->
 <script type="text/plain" class="app-src">
@@ -2162,7 +2163,16 @@ const scPerOn = () => document.querySelector('#subj .on')?.dataset.v === 'sc' &&
 const perOf = (m) => (m && (m.period === '1' || m.period === '2') ? m.period : '');
 const arPrimNo10 = (m) => !!m && m.subject === 'ar' && /^p/.test(m.agrade || ''); // العربي للصفوف الأولية: قوالب ثابتة، فالفتري ٢٠ فقط
 const isSoc = (m) => !!m && m.subject === 'sc' && /^so\d/.test(m.sgrade || ''); const isDgt = (m) => !!m && m.subject === 'sc' && /^dg\d/.test(m.sgrade || ''); const isIsl = (m) => !!m && m.subject === 'sc' && /^is\d/.test(m.sgrade || ''); // الدراسات الاجتماعية ٣٠ أو ٢٠ · المهارات الرقمية ٢٠
-const perTot = (m) => (perOf(m) ? (lwOf(m) && m.ep ? Math.max(1, (+m.ep.g || 0) + (+m.ep.v || 0) + (+m.ep.s || 0)) : isSoc(m) ? (+m.ptot === 20 ? 20 : 30) : m && +m.ptot === 10 && !arPrimNo10(m) && !isDgt(m) && !isIsl(m) ? 10 : 20) : 40);
+// نماذج ورقة إضافية (التفاصيل في 11c-sc-forms.js): g = بادئة الصف، t = الاسم، s = الوصف
+const NF = {
+  d1: { g: 'dg', t: 'النموذج البسيط', s: 'اختيار ٨ (ثلاثة خيارات) · صح وخطأ ٨ · رسم مخطط انسيابي ٤' }, d2: { g: 'dg', t: 'النموذج الأخضر', s: 'اختيار ٨ · صح وخطأ ٨ · رسم مخطط انسيابي ٤، بترويسة ملونة' },
+  d3: { g: 'dg', t: 'نموذج ورقة التظليل', s: 'عشرون فقرة: اختيار ١٢ وصح وخطأ ٨، تُظلَّل في الورقة نفسها' }, d4: { g: 'dg', t: 'النموذج الكحلي', s: 'اختيار ٨ · صح وخطأ ٨ · توصيل الصورة بوظيفتها ٤' },
+  i1: { g: 'is', t: 'نموذج الأربعين فقرة', s: 'كلمات ومعانٍ ٥ · إكمال ٥ · صح وخطأ ١٠ · اختيار ٢٠ (نصف درجة لكل فقرة)' },
+  s1: { g: 'so', t: 'نموذج خريطة المفاهيم', s: 'اختيار ١٠ · خريطة مفاهيم ٥ · صح وخطأ ١٠ · أكمل وعلّل ٥ (٣٠ درجة)' }, s2: { g: 'so', t: 'نموذج الترتيب والمفاهيم', s: 'اختيار ١٠ · صح وخطأ ١٠ · رتّب ٥ · اكتب المفهوم ٥ (٣٠ درجة)' },
+};
+const NFSEL = { dg: '', is: '', so: '' }; // اختيار المعلم لكل مادة
+const nfOf = (p) => { const f = p && p.pform && NF[p.pform]; return f && p.subject === 'sc' && (p.period === '1' || p.period === '2') && String(p.sgrade || '').slice(0, 2) === f.g ? p.pform : ''; };
+const perTot = (m) => (perOf(m) ? (lwOf(m) && m.ep ? Math.max(1, (+m.ep.g || 0) + (+m.ep.v || 0) + (+m.ep.s || 0)) : isSoc(m) ? (+m.ptot === 20 && !nfOf(m) ? 20 : 30) : m && +m.ptot === 10 && !arPrimNo10(m) && !isDgt(m) && !isIsl(m) ? 10 : 20) : 40);
 const perHalf = (m) => (perOf(m) && m && !lwOf(m) && perTot(m) === 10 ? (m.phalf === 'm' ? 'm' : 'q') : ''); // فتري ١٠ درجات: q = أسئلة أقل · m = نصف درجة لكل فقرة
 const perK = (m) => (perOf(m) ? perOf(m) + (perHalf(m) === 'q' ? 'q' : perHalf(m) === 'm' ? 'm' : isSoc(m) && perTot(m) === 30 ? 't' : '') : ''); // t = ٣٠ درجة // فتري + لاحقة ١٠ درجات
 const perKUI = () => { const v = document.querySelector('#ptype .on')?.dataset.v || ''; if (!v) return ''; const t = document.querySelector('#ptot .on')?.dataset.v === '10'; if (isSoc({ subject: document.querySelector('#subj .on')?.dataset.v, sgrade: $('sgrade')?.value })) return v + (document.querySelector('#ptot .on')?.dataset.v === '20' ? '' : 't'); { const m = { subject: document.querySelector('#subj .on')?.dataset.v, sgrade: $('sgrade')?.value }; if (isDgt(m) || isIsl(m)) return v; } return v + (t ? (document.querySelector('#phalf .on')?.dataset.v === 'm' ? 'm' : 'q') : ''); };
@@ -2222,7 +2232,7 @@ function perUI() {
     if (on) { const t = (+pl.lwg || 0) + (+pl.lwv || 0) + (+pl.lws || 0); $('lwTot').textContent = `المجموع: ${ARD(t)} درجة (درجة لكل سؤال).`; }
     if (on) { $('tmplWrap').hidden = true; $('gcountBox').hidden = true; $('cmodeBox').hidden = true; } }
   const per = perOf(prefs()); const h = $('ptypeHint'); if (!h) return;
-  { const pf = prefs(); const no10 = arPrimNo10(pf); const wkp = wkOf(pf); $('ptotBox').hidden = !per || no10 || wkp || isDgt(pf) || isIsl(pf); $('phalfBox').hidden = !(per && perTot(pf) === 10) || wkp; const sj = pf.subject;
+  { const pf = prefs(); const no10 = arPrimNo10(pf); const wkp = wkOf(pf); $('ptotBox').hidden = !per || no10 || wkp || isDgt(pf) || isIsl(pf) || !!nfOf(pf); nfUI(); $('phalfBox').hidden = !(per && perTot(pf) === 10) || wkp; const sj = pf.subject;
     const ex = { en: 'القراءة ٣ · القواعد ٢ · المفردات ٣ · الإملاء ٢', math: 'عدد الفقرات يُقسَّم على النصف وتبقى الدرجات صحيحة', sc: 'عدد الفقرات يُقسَّم على النصف وتبقى الدرجات صحيحة', ar: 'تبقى المهارات وتقل الفقرات' }[sj] || '';
     $('phalfHint').textContent = perHalf(pf) === 'm' ? 'الأسئلة نفسها كاملة، ودرجة كل فقرة نصف درجة (٠٫٥) فيصير المجموع ١٠.' : 'نصف عدد الأسئلة: ' + ex + '.'; }
   { const t = $('time'); const sj = prefs().subject; if (t && sj === 'en') { const v = t.value.trim(); if (per && /^1\.5 hours/i.test(v)) t.value = '45 minutes'; else if (!per && v === '45 minutes') t.value = '1.5 hours'; savePrefs(); const w = $('tmplWrap'); if (w) w.hidden = !!per; if (per) { $('gcountBox').hidden = true; $('cmodeBox').hidden = true; } else tmplUI(); } }
@@ -2456,7 +2466,7 @@ const scEtOf = (p) => { const md = scModeOf(p.subject, p.sgrade, perK(p), p.stmp
 const scModeOf = (subj, g, per, tm) => (subj === 'sc' ? (/^so/.test(g || '') ? (/t$/.test(per) ? 'so30' : 'so20') : /^dg/.test(g || '') ? 'dg20' : /^is/.test(g || '') ? 'is20' : /^[gp]/.test(g || '') ? (per ? 'pprim' + perSfx(per) : '') : per ? 'per' + perSfx(per) : (tm || 'auto') === 'auto' ? 'auto' : '') : '');
 const scMode = () => scModeOf(document.querySelector('#subj .on')?.dataset.v, $('sgrade') ? $('sgrade').value : '', perKUI(), document.querySelector('#stmpl .on')?.dataset.v);
 const SCcur = () => SCS[scMode()] || SCS.per;
-const isScCnt = (p) => !!p && !!scModeOf(p.subject, p.sgrade, perK(p), p.stmpl) && p.smc != null && p.ses != null;
+const isScCnt = (p) => !!p && !!scModeOf(p.subject, p.sgrade, perK(p), p.stmpl) && p.smc != null && p.ses != null && !nfOf(p);
 // القيم الافتراضية للتوزيع (لزر «إعادة ضبط التوزيع»)
 const DEF = JSON.parse(JSON.stringify({ MCS, MCW, SCS, SCW, ECS }));
 const resetObj = (cur, def) => { if (!cur || !def) return; for (const k of Object.keys(cur)) delete cur[k]; Object.assign(cur, JSON.parse(JSON.stringify(def))); };
@@ -2477,7 +2487,7 @@ function prefs() {
     diff: document.querySelector('#diff .on')?.dataset.v || 'medium', cmode: document.querySelector('#cmode .on')?.dataset.v || 'guided',
     tmpl: ((v) => (v === 'autoL' ? 'auto' : v))(document.querySelector('#tmpl .on')?.dataset.v || 'ministry'), bigHead: document.querySelector('#tmpl .on')?.dataset.v === 'autoL', gcount: +(document.querySelector('#gcount .on')?.dataset.v || 9),
     forms: ['A', ...['B', 'C', 'D'].filter((l) => $('f' + l)?.checked)], twoForms: !!$('fB')?.checked, gender: document.querySelector('#gender .on')?.dataset.v || 'm', gman: !!($('gender') && $('gender').dataset.man === '1'),
-    period: document.querySelector('#ptype .on')?.dataset.v || '', wk: document.querySelector('#pkind .on')?.dataset.v || '', lw: document.querySelector('#lw .on')?.dataset.v || '', pics: $('perPics') ? $('perPics').checked : true, ...picPref(), lwg: +($('lwG') || {}).value || 5, lwv: +($('lwV') || {}).value || 0, lws: +($('lwS') || {}).value || 0, ep: { ...EPcur() }, ptot: +(document.querySelector('#ptot .on')?.dataset.v || 20), phalf: document.querySelector('#phalf .on')?.dataset.v === 'm' ? 'm' : 'q', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), acm: ACS[acKeyDom()] ? { ...ACS[acKeyDom()] } : null, acw: ACW[acKeyDom()] ? { ...ACW[acKeyDom()] } : null, eg: ECS.g, es: ECS.s, ev: ECS.v, er: ECS.r, ew: ECS.w ? 1 : 0, ewt: { ...ECS.wt }, alsk: arSkipNow(), mmc: MCcur().mc, mtf: MCcur().tf, mess: MCcur().es, mwt: { ...MCWcur() }, smc: SCcur().mc, swt: { ...SCWcur() }, sset: [...(SCET[scMode()] || [])], stf2: SCcur().tf, ses: SCcur().es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', stf: !!($('stf') && $('stf').checked), sfix: scFixSel(scMode()), snoess: !!($('snoess') && $('snoess').checked), snocmp: !!($('scNoCmp') && $('scNoCmp').checked), snoblank: !!($('scNoBlank') && $('scNoBlank').checked), sdiag: scPerOn() ? $('perPics').checked : (!$('sdiag') || $('sdiag').checked), spic: scPerOn() ? $('perPics').checked : (!$('spic') || $('spic').checked), model: document.querySelector('#amodel .on')?.dataset.v || 'A',
+    period: document.querySelector('#ptype .on')?.dataset.v || '', wk: document.querySelector('#pkind .on')?.dataset.v || '', lw: document.querySelector('#lw .on')?.dataset.v || '', pics: $('perPics') ? $('perPics').checked : true, ...picPref(), lwg: +($('lwG') || {}).value || 5, lwv: +($('lwV') || {}).value || 0, lws: +($('lwS') || {}).value || 0, ep: { ...EPcur() }, ptot: +(document.querySelector('#ptot .on')?.dataset.v || 20), phalf: document.querySelector('#phalf .on')?.dataset.v === 'm' ? 'm' : 'q', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), acm: ACS[acKeyDom()] ? { ...ACS[acKeyDom()] } : null, acw: ACW[acKeyDom()] ? { ...ACW[acKeyDom()] } : null, eg: ECS.g, es: ECS.s, ev: ECS.v, er: ECS.r, ew: ECS.w ? 1 : 0, ewt: { ...ECS.wt }, alsk: arSkipNow(), mmc: MCcur().mc, mtf: MCcur().tf, mess: MCcur().es, mwt: { ...MCWcur() }, smc: SCcur().mc, swt: { ...SCWcur() }, sset: [...(SCET[scMode()] || [])], stf2: SCcur().tf, ses: SCcur().es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', pform: NFSEL[String($('sgrade') ? $('sgrade').value : '').slice(0, 2)] || '', pforms: { ...NFSEL }, stf: !!($('stf') && $('stf').checked), sfix: scFixSel(scMode()), snoess: !!($('snoess') && $('snoess').checked), snocmp: !!($('scNoCmp') && $('scNoCmp').checked), snoblank: !!($('scNoBlank') && $('scNoBlank').checked), sdiag: scPerOn() ? $('perPics').checked : (!$('sdiag') || $('sdiag').checked), spic: scPerOn() ? $('perPics').checked : (!$('spic') || $('spic').checked), model: document.querySelector('#amodel .on')?.dataset.v || 'A',
   };
 }
 function termUnits(g, t) { const b = C[g]; const r = b.terms[t] || b.terms[1]; const [a, z] = r; return b.units.filter((u) => u.u >= a && u.u <= z); }
@@ -2742,7 +2752,7 @@ function skelModal(note, html, wrapOpen, frame) {
 // ----- عدّادات العلوم ومعاينة شكل الورقة -----
 function scntUI() {
   const md = scMode(); const box = $('scnt'); if (!box) return;
-  box.hidden = !md; if (!md) return;
+  box.hidden = !md || !!nfOf(prefs()); if (box.hidden) return;
   const C = SCS[md]; const T = SC_TOT[md]; const F = scFixOf(md, scFixSel(md)); const esOpts = Object.keys(SC_ES[md]).map(Number).sort((a, b) => b - a);
   $('scTitle').textContent = `(المجموع ${ARD(T)} درجة)`;
   $('scEsRow').hidden = esOpts.length < 2;
@@ -2953,6 +2963,7 @@ function initUI() {
   if (sp.lw) document.querySelectorAll('#lw button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(sp.lw)));
   if (sp.lwg) $('lwG').value = String(sp.lwg); if (sp.lwv != null) $('lwV').value = String(sp.lwv); if (sp.lws != null) $('lwS').value = String(sp.lws);
   if (sp.wk) document.querySelectorAll('#pkind button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(sp.wk)));
+  if (sp.pforms) Object.keys(NFSEL).forEach((k) => { if (NF[sp.pforms[k]] && NF[sp.pforms[k]].g === k) NFSEL[k] = sp.pforms[k]; }); nfInit();
   if (sp.period) document.querySelectorAll('#ptype button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(sp.period)));
   for (const id of ['subjSel', 'agrade', 'mgrade', 'sgrade', 'grade']) $(id)?.addEventListener('change', () => setTimeout(perUI, 0));
   for (const id of ['ptot', 'phalf']) $(id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $(id).querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); savePrefs(); try { renderUnits(); renderChapters(); } catch {} subjUI(); perUI(); try { mcntUI(); scntUI(); ecntUI(); epntUI(); acntUI(); } catch {} });
@@ -4800,7 +4811,7 @@ function arabicToImages(html) {
 // تقسيم الصفحات: يمر على وحدات الورقة بالترتيب؛ أي وحدة (سؤال مع خياراته، كتلة توصيل/صور، عنوان مع أول فقرة)
 // تعبر حدّ الصفحة تُنقل كاملة للصفحة التالية، وصفحة نموذج الإجابة تبدأ دائماً بصفحة جديدة.
 function paginate(root, pageH) {
-  const sel = '.keypage, .keep, .pi, .ado, .ahd, table.at, table.xq, table.xr, .mqh, table.mq, table.mtf, .mes, .mend, .match, .passage, .box, .qhead, .ash, table.ak, .kmodel, .endsig, .pend, .pq, .pqh, table.ptf, .pfl, .pvs, .pwd, .mref tr';
+  const sel = '.keypage, .npg, .keep, .pi, .ado, .ahd, table.at, table.xq, table.xr, .mqh, table.mq, table.mtf, .mes, .mend, .match, .passage, .box, .qhead, .ash, table.ak, .kmodel, .endsig, .pend, .pq, .pqh, table.ptf, .pfl, .pvs, .pwd, .mref tr';
   const base = () => root.getBoundingClientRect().top;
   root.querySelectorAll(sel).forEach((el) => {
     const r = el.getBoundingClientRect(); const b0 = base();
@@ -4816,7 +4827,7 @@ function paginate(root, pageH) {
       }
     }
     let pad = 0;
-    if (el.classList.contains('keypage')) { if (rem > 14) pad = pageH - rem + 6; }
+    if (el.classList.contains('keypage') || (el.classList.contains('npg') && rem > pageH * 0.35)) { if (rem > 14) pad = pageH - rem + 6; }
     else if (el.classList.contains('endsig') || el.classList.contains('mend') || el.classList.contains('pend')) { // أسفل الصفحة الحالية، أو أسفل التالية إن لم يتسع
       const gap = el.classList.contains('endsig') ? 14 : 18; // هامش أمان حتى لا تنتقل للصفحة التالية عند الطباعة
       let h = r.height + gap;
@@ -4960,7 +4971,7 @@ function genderAuto() {
   const g = document.querySelector('#gender .on')?.dataset.v || 'm';
   $('genderHint').textContent = man ? 'اخترتها يدوياً.' : d ? `حُدِّدت تلقائياً ${d.why}: ${g === 'f' ? 'معلمة وطالبات' : 'معلم وطلاب'} — يمكنك تغييرها.` : 'تُحدَّد تلقائياً من اسم المعلم/ة أو المدرسة، ويمكنك تغييرها.';
 }
-const GZ = [[/عزيزي الطالب(?!ة)/g, 'عزيزتي الطالبة'], [/اسم الطالب(?![ةا])/g, 'اسم الطالبة'], [/المصحح(?!ة)/g, 'المصححة'], [/المراجع(?![ةي])/g, 'المراجعة'], [/المدقق(?!ة)/g, 'المدققة'], [/توقيعه(?!ا)/g, 'توقيعها'], [/معلم المادة/g, 'معلمة المادة'], [/المعلم:/g, 'المعلمة:'], [/استعن بالله ثم أجب/g, 'استعيني بالله ثم أجيبي'], [/تأكد من/g, 'تأكدي من'], [/أجب عن/g, 'أجيبي عن'], [/أجب عمّا/g, 'أجيبي عمّا'], [/يا أبطال/g, 'يا بطلات']];
+const GZ = [[/عزيزي الطالب(?!ة)/g, 'عزيزتي الطالبة'], [/اسم الطالب(?![ةا])/g, 'اسم الطالبة'], [/المصحح(?!ة)/g, 'المصححة'], [/المراجع(?![ةي])/g, 'المراجعة'], [/المدقق(?!ة)/g, 'المدققة'], [/توقيعه(?!ا)/g, 'توقيعها'], [/معلم المادة/g, 'معلمة المادة'], [/مدير المدرسة/g, 'مديرة المدرسة'], [/المعلم:/g, 'المعلمة:'], [/استعن بالله ثم أجب/g, 'استعيني بالله ثم أجيبي'], [/تأكد من/g, 'تأكدي من'], [/أجب عن/g, 'أجيبي عن'], [/أجب عمّا/g, 'أجيبي عمّا'], [/يا أبطال/g, 'يا بطلات']];
 const isFemF = (f) => !!(f && f.meta && f.meta.gender === 'f');
 const gz = (t) => (isFemF(EXAM) && typeof t === 'string' ? GZ.reduce((x, [a, b]) => x.replace(a, b), t) : t);
 // Word: نسخة من مكتبة docx يمر فيها كل نص بالتأنيث عند الحاجة
@@ -11708,7 +11719,9 @@ const scLessonPics = (p, ch, li) => scPicMap(p)[`${ch}-${li}`] || { d: [], t: []
 const scDiagMin = (p) => (perOf(p) ? 4 : 5);
 const scDiagsOf = (p, ch, li) => scLessonPics(p, ch, li).d.filter((d) => SC_PIC.diag[d] && SC_PIC.diag[d].marks.length >= scDiagMin(p));
 const scDiagChs = (p, chs) => (chs || []).map((c, ci) => (c.lessons.some((_, li) => scDiagsOf(p, c.n, li).length) ? ci : -1)).filter((ci) => ci >= 0);
+const scFlags = (x) => ({ ...(x.flow && { flow: 1 }), ...(x.map && { map: x.map }), ...(x.pm && { pm: 1 }) }); // علامات فقرات النماذج الإضافية
 function scLayout0(p, chs) {
+  if (nfOf(p)) return nfLayout(p, chs);
   const t = scTmplOf(p); const prim = t === 'prim'; const SX10 = perTot(p) === 10; const FS = p.sfix || 'all'; const noM = FS === 'none' || FS === 't'; const noT = FS === 'none' || FS === 'm';
   const CM = isScCnt(p) ? { wmc: scWof(p).mc, wtf: scWof(p).tf, mc: +p.smc, tf: +p.stf2, es: ((SC_ES[scModeOf(p.subject, p.sgrade, perK(p), p.stmpl)] || {})[+p.ses] || []).map(([f, mk], i) => { const f2 = (scEtOf(p) || [])[i]; const ff = SC_PREF[f2] ? f2 : f; return { kind: 'essay', form: ff, mk, pref: SC_PREF[ff] }; }) } : null;
   const DIAG = p.sdiag !== false && scDiagChs(p, chs).length ? { kind: 'diag', head: 'اكتب البيانات المشار إليها بالأرقام على الرسم:', items: [{ kind: 'diag', mk: 5, n: 5, pref: ['م'] }] } : null;
@@ -11772,7 +11785,7 @@ function scLayout0(p, chs) {
   ];
 }
 function scLayout(p, chs) {
-  let L = scLayout0(p, chs);
+  let L = scLayout0(p, chs); if (nfOf(p)) return L;
   if (p.snocmp || p.snoblank || p.snoess) {
     let Rc = 0; let Rb = 0; let Rm = 0; let Re = 0; const ess = []; let mcqPart = null; let tfPart = null; const sm = (a) => a.reduce((x, it) => x + it.mk, 0);
     L = L.map((q) => ({ ...q, skill: p.snoblank ? q.skill.replace(/\s*·\s*المصطلحات( العلمية)?|المصطلحات( العلمية)?\s*·\s*/g, '') : q.skill, parts: q.parts.map((pt) => {
@@ -11808,7 +11821,7 @@ function isShare(chs, tot) {
   return { secs, cells };
 }
 function isAssign(p, chs, order, IS) {
-  const I = isIdeas(p, chs); const kd = (s) => (s.kind === 'essay' ? s.form : s.kind); const LV = { k: 'م', a: 'ت', r: 'س' };
+  const I = isIdeas(p, chs); const kd = (s) => (s.flow ? 'flow' : s.map ? 'map' : s.pm ? 'pmatch' : s.kind === 'essay' ? s.form : s.kind); const LV = { k: 'م', a: 'ت', r: 'س' };
   const has = (ci, k) => I.filter((x) => x.ch === chs[ci].n && SCB.can(x, k)); const secHas = (s, k) => s.ci.reduce((a, ci) => a + has(ci, k).length, 0);
   const put = (sl, S) => {
     const k = kd(sl.s); const q = shuffle(S.q.filter((x) => has(x.ci, k).length)).sort((a, b) => b.v - a.v)[0] || shuffle(S.q)[0]; const L = new Set(has(q.ci, k).flatMap((x) => x.ob.map((o) => LV[o[0]])));
@@ -11873,7 +11886,7 @@ function scPlan(p, chs) {
   const Q = L.map((q, qi) => ({ t: `السؤال ${AR_ORD[qi]}`, skill: q.skill, parts: q.parts.map((pt) => ({ kind: pt.kind, head: pt.head, nopts: pt.nopts, items: [] })) }));
   slots.forEach((sl) => {
     const c = chs[sl.ci]; const o = objFor(sl.ci, sl.lv, sl.s.form === 'calc'); const Lx = c.lessons[o.li] || {};
-    Q[sl.qi].parts[sl.pi].items[sl.ii] = { kind: sl.s.kind, form: sl.s.form || '', n: sl.s.n || 0, mk: sl.s.mk, ci: sl.ci, ch: c.n, chTitle: c.title, lesson: Lx.name || '', li: o.li, page: Lx.p || 0, ref: Lx.nt || '', lv: sl.lv, obj: o.obj, nopts: Q[sl.qi].parts[sl.pi].nopts || 0 };
+    Q[sl.qi].parts[sl.pi].items[sl.ii] = { kind: sl.s.kind, form: sl.s.form || '', n: sl.s.n || 0, mk: sl.s.mk, ...scFlags(sl.s), ci: sl.ci, ch: c.n, chTitle: c.title, lesson: Lx.name || '', li: o.li, page: Lx.p || 0, ref: Lx.nt || '', lv: sl.lv, obj: o.obj, nopts: Q[sl.qi].parts[sl.pi].nopts || 0 };
   });
   Q.forEach((q) => { q.mk = q.parts.reduce((a, pt) => a + pt.items.reduce((b, x) => b + x.mk, 0), 0); });
   scPlacePics(Q, p, chs);
@@ -12171,6 +12184,7 @@ async function scGenerate() {
   if (!scSpecOf(p)) { toast('لا يتوفر جدول مواصفات لهذا الصف والفصل بعد'); return; }
   if (!chs.length) { toast('اختر فصلاً واحداً على الأقل'); return; }
   if (isIs(p)) { if (!scBankOf(p)) { toast('أسئلة هذا الفصل قيد الإعداد'); return; } if (isIdeas(p, chs).length < 20) { toast('الدروس المختارة قليلة ولا تكفي لاختبار من ٢٠ درجة بلا تكرار: أضف دروسًا أو وحدة أخرى.', 5000); return; } }
+  if (nfOf(p) && scBankOf(p) && isIdeas(p, chs).length < nfNeed[nfOf(p)]) { toast(`الدروس المختارة قليلة ولا تكفي لأسئلة «${NF[nfOf(p)].t}» بلا تكرار: أضف دروسًا أو وحدة أخرى، أو اختر النموذج الأساسي.`, 6000); return; }
   if (!scOk(p)) { toast('مجموع الدرجات لا يساوي ' + ARD(SC_TOT[scModeOf(p.subject, p.sgrade, perK(p), p.stmpl)]) + ': عدّل أعداد الفقرات أولاً.', 5000); return; }
   savePrefs();
   await divLoad('s:' + scKey(p), ((lsGet(SHIST_KEY) || {})[scKey(p)] || []));
@@ -12211,6 +12225,7 @@ async function scRegen(section, idx) {
     let which = idx == null ? pt.items.map((_, i) => i) : [idx];
     if (scBankOf(p)) { await divLoad('s:' + scKey(p)); which.forEach((i) => { const x = pt.items[i]; if (x.kind === 'tf' && !x.want) x.want = x.ans ? 'true' : 'false'; }); const w0 = which; which = (await scBankFill(EXAM, which.map((i) => [pt, i]), new Set(which.map((i) => pt.items[i].bk)))).map((x) => x[1]); if (scGenOn(p)) { try { await SCG.run(EXAM, w0.filter((i) => !which.includes(i)).map((i) => [pt, i])); } catch (e) { console.warn('scgen', e); } } }
     if (isIs(p) && which.length) { toast('لا يوجد سؤال بديل كافٍ في الدروس المختارة'); which = []; }
+    if (nfOf(p) && which.some((i) => Object.keys(scFlags(pt.items[i])).length || pt.kind === 'order')) { toast('لا يوجد سؤال بديل من هذا النوع في الدروس المختارة'); which = []; }
     if (which.length) { divAssign(which.map((i) => pt.items[i]), 'sc', p, true);
     const r = await scCall('science', which.map((i) => scSpecOut(pt.items[i])), { nopts: pt.nopts || 4, avoid: [...which.map((i) => scText(pt.items[i])), ...pt.items.filter((_, i) => !which.includes(i)).map(scText)].filter(Boolean) }, p);
     const fresh = which.map((i, j) => scNorm((r.items || [])[j], pt.items[i]));
@@ -12236,7 +12251,7 @@ function scEditor() {
       else if (it.kind === 'tf') b = `${ar(P + '.s', it.s)}<div class="seg tfseg" data-stf="${P}"><button data-v="1"${it.ans ? ' class="on"' : ''}>✓ صح</button><button data-v="0"${!it.ans ? ' class="on"' : ''}>✗ خطأ</button></div>${it.ans ? '' : `<label class="f" style="margin-top:6px">التصويب (في نموذج الإجابة)${ar(P + '.fix', it.fix)}</label>`}`;
       else if (it.kind === 'match') b = `<div class="row" style="gap:8px"><label class="f" style="flex:1">العمود (أ)${ar(P + '.a', it.a)}</label><label class="f" style="flex:1">ما يناسبه في العمود (ب)${ar(P + '.b', it.b)}</label></div>`;
       else if (it.kind === 'term') b = `<label class="f">الجملة (الفراغ = ..........)${ar(P + '.s', it.s)}</label><label class="f" style="margin-top:4px">المصطلح${ar(P + '.answer', it.answer)}</label>`;
-      else if (it.kind === 'essay') b = `<label class="f">السؤال${ar(P + '.q', it.q)}</label>${it.table ? `<div class="msheet" style="border:0;padding:4px">${scCompareHTML(it, true)}</div>` : `<label class="f" style="margin-top:4px">الإجابة النموذجية${ar(P + '.answer', it.answer)}</label>`}`;
+      else if (it.kind === 'essay') b = `<label class="f">السؤال${ar(P + '.q', it.q)}</label>${it.table ? `<div class="msheet" style="border:0;padding:4px">${scCompareHTML(it, true)}</div>` : it.map ? `<label class="f" style="margin-top:4px">عنوان الخريطة${ar(P + '.mt', it.mt)}</label><label class="f" style="margin-top:4px">الفروع بالترتيب، وبينها فاصلة «،» (يُطبع أول ${ARD(it.map)} في نموذج الإجابة)${ar(P + '.answer', it.answer)}</label>` : `<label class="f" style="margin-top:4px">الإجابة النموذجية${ar(P + '.answer', it.answer)}</label>`}`;
       else b = `<div class="msheet" style="border:0;padding:4px">${scPartHTML({ ...pt, items: [it] }, true)}</div>`;
       s += `<div class="it${it.warn ? ' warn' : ''}" data-sec="${sec}" data-i="${i}"><div class="it-h">${tg(it)}${rbtn(sec, i)}</div>${b}</div>`;
     });
@@ -12262,7 +12277,7 @@ function scCoverage() {
     const tr = MLV.reduce((a, l) => a + (req[c.n + l] || 0), 0); const ta = MLV.reduce((a, l) => a + (act[c.n + l] || 0), 0);
     h += `<tr><td title="${esc(c.title)}">ف${ARD(c.n)}</td>${MLV.map((l) => `<td>${ARD((req[c.n + l] || 0).toFixed(1)).replace('.', '٫')} ← <b>${ARD(act[c.n + l] || 0)}</b></td>`).join('')}<td>${ARD(tr.toFixed(1)).replace('.', '٫')} ← <b>${ARD(ta)}</b></td></tr>`;
   });
-  h += `</table><div class="muted" style="margin-top:8px">المجموع: <b>${ARD(all.reduce((a, x) => a + x.mk, 0))}</b> درجة · ${ARD(all.length)} فقرة · ${esc(SC_TMPL[scTmplOf(f.meta)])}${warn ? ` · <span style="color:var(--pen)">${ARD(warn)} للمراجعة</span>` : ''}</div>`;
+  h += `</table><div class="muted" style="margin-top:8px">المجموع: <b>${ARD(all.reduce((a, x) => a + x.mk, 0))}</b> درجة · ${ARD(all.length)} فقرة · ${esc(nfOf(f.meta) ? NF[nfOf(f.meta)].t : SC_TMPL[scTmplOf(f.meta)])}${warn ? ` · <span style="color:var(--pen)">${ARD(warn)} للمراجعة</span>` : ''}</div>`;
   $('coverage').innerHTML = h;
 }
 
@@ -12330,6 +12345,7 @@ function scPartHTML(pt, ka) {
 }
 function scBody(ka) { const X = EXAM; EXAM = scIsoExam(X); try { return scBody0(ka).replace(/\u2066([^\u2069]*)\u2069/g, '<bdi dir="ltr">$1</bdi>'); } finally { EXAM = X; } }
 function scBody0(ka) {
+  if (nfOf(EXAM.meta)) return nfBody(ka);
   const m = EXAM.meta; let h = scHeaderHTML(m, ka); const AC = scAcOf(m); if (AC) h += '<div class="sacw">';
   EXAM.sc.Q.forEach((q) => {
     const one = q.parts.length === 1;
@@ -12350,7 +12366,7 @@ function scBody0(ka) {
 }
 function scReference() {
   const f = EXAM; const s = scSpecOf(f.meta) || {}; const chs = (s.chapters || []).filter((c) => f.meta.chs.includes(c.n));
-  const all = []; f.sc.Q.forEach((q, qi) => q.parts.forEach((pt, pi) => pt.items.forEach((it, i) => all.push({ ...it, no: `س${ARD(qi + 1)}${q.parts.length > 1 ? SC_LET[pi] : ''} - ${ARD(i + 1)}` }))));
+  const all = []; if (nfOf(f.meta) === 'd3') nfFlat(f.sc.Q).forEach((it, i) => all.push({ ...it, no: ARD(i + 1) })); else f.sc.Q.forEach((q, qi) => q.parts.forEach((pt, pi) => pt.items.forEach((it, i) => all.push({ ...it, no: `س${ARD(qi + 1)}${q.parts.length > 1 ? SC_LET[pi] : ''} - ${ARD(i + 1)}` }))));
   const act = {}; all.forEach((it) => { act[it.ch + it.lv] = (act[it.ch + it.lv] || 0) + it.mk; });
   const req = {}; ((f.bp && f.bp.cells) || []).forEach((x) => { req[x.ch + x.lv] = x.req; });
   const fx = (x) => ARD((x || 0).toFixed(1)).replace('.', '٫'); const per = chs.reduce((a, c) => a + c.periods, 0);
@@ -12369,8 +12385,8 @@ function scDocx(D, ka) {
   const sb = { style: D.BorderStyle.SINGLE, size: 8, color: '000000' }; const nb = { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' };
   const ALL = { top: sb, bottom: sb, left: sb, right: sb }; const NONE = { top: nb, bottom: nb, left: nb, right: nb };
   const LT = scIsoOn(EXAM); const T = (t, o = {}) => (LT && !o.ltr && /[A-Za-z0-9]/.test(t) ? scLtrSplit(t).map(([x, l]) => T(l ? '\u202a' + scNb(x) + '\u202c' : x, { ...o, ltr: l ? 1 : 2 })) : T1(t, o));
-  const T1 = (t, o) => new D.TextRun({ text: String(t ?? ''), font: 'Sakkal Majalla', size: o.size || 28, sizeComplexScript: o.size || 28, bold: o.b, boldComplexScript: o.b, color: o.red ? 'C00000' : undefined, border: o.red && (o.size || 28) < 28 ? { style: D.BorderStyle.SINGLE, size: 6, color: 'C00000', space: 1 } : undefined, rightToLeft: o.ltr !== 1 });
-  const P = (runs, o = {}) => new D.Paragraph({ bidirectional: true, alignment: o.align || D.AlignmentType.RIGHT, keepNext: !!o.keep, keepLines: true, spacing: { before: o.before || 0, after: o.after ?? 40 }, children: (Array.isArray(runs) ? runs : [T(runs, o)]).flat() });
+  const T1 = (t, o) => new D.TextRun({ text: String(t ?? ''), font: 'Sakkal Majalla', size: o.size || 28, sizeComplexScript: o.size || 28, bold: o.b, boldComplexScript: o.b, color: o.white ? 'FFFFFF' : o.red ? 'C00000' : undefined, border: o.red && (o.size || 28) < 28 ? { style: D.BorderStyle.SINGLE, size: 6, color: 'C00000', space: 1 } : undefined, rightToLeft: o.ltr !== 1 });
+  const P = (runs, o = {}) => new D.Paragraph({ bidirectional: true, alignment: o.align || D.AlignmentType.RIGHT, keepNext: !!o.keep, keepLines: true, spacing: { before: o.before || 0, after: o.after ?? 40, ...(o.tiny && { line: 20, lineRule: 'exact' }) }, children: (Array.isArray(runs) ? runs : [T(runs, o)]).flat() });
   const C = (ch, o = {}) => new D.TableCell({ children: Array.isArray(ch) ? ch : [ch], columnSpan: o.span, verticalAlign: D.VerticalAlign.CENTER, borders: o.borders || (/^FDE/.test(o.fill || '') ? { ...ALL, bottom: { style: D.BorderStyle.SINGLE, size: 18, color: 'C00000' } } : ALL), shading: o.fill ? { type: D.ShadingType.CLEAR, fill: o.fill, color: 'auto' } : undefined, margins: { top: 30, bottom: 30, left: 80, right: 80 } });
   const Tb = (cols, rows) => new D.Table({ visuallyRightToLeft: true, layout: D.TableLayoutType.FIXED, width: { size: cols.reduce((a, b) => a + b, 0), type: D.WidthType.DXA }, columnWidths: cols, rows });
   const R = (cells, o = {}) => new D.TableRow({ children: cells, cantSplit: true, height: o.h ? { value: o.h, rule: D.HeightRule.ATLEAST } : undefined });
@@ -12379,6 +12395,19 @@ function scDocx(D, ka) {
   const B = (t, o = {}) => C(P([T(t, { b: true, size: o.size || 24 })], { align: CEN, after: 0 }), o); const E = () => C(P('', { after: 0 }));
   const dots = () => P(''.padEnd(110, '.'), { after: 120 });
   if (ka) k.push(P([T('نموذج الإجابة', { b: true, red: true, size: 32 })], { align: CEN, after: 80 }));
+  const refD = (k) => {
+    const Q = EXAM.sc.Q;
+  if (ka) {
+    k.push(new D.Paragraph({ children: [new D.PageBreak()] }));
+    k.push(P([T('المخطط التفصيلي : مصدر كل فقرة', { b: true, size: 30 })], { align: CEN, after: 100 }));
+    const S = (t, o = {}) => C(P([T(String(t), { size: 20, b: o.b })], { align: o.al || CEN, after: 0 }), { fill: o.fill });
+    const rows = [R(['الفقرة', 'الفصل والدرس', 'المستوى', 'الدرجة', 'الهدف'].map((x) => S(x, { b: true, fill: 'EEEEEE' })))];
+    Q.forEach((q, qi) => q.parts.forEach((pt, pi) => pt.items.forEach((it, i) => rows.push(R([S(nfOf(m) === 'd3' ? ARD(nfFlat(Q).indexOf(it) + 1) : `س${ARD(qi + 1)}${q.parts.length > 1 ? SC_LET[pi] : ''} - ${ARD(i + 1)}`), S(isIs(m) ? `${scChNo(m, it.ch)}: ${it.lesson}` : `${ARD(it.ch)}-${ARD(it.li + 1)} ${it.lesson}`, { al: D.AlignmentType.RIGHT }), S(MLVN[it.lv] || ''), S(ARD(it.mk)), S(it.obj, { al: D.AlignmentType.RIGHT })])))));
+    if (nfOf(m) === 'd3') { const fl = nfFlat(Q); const src = Q.flatMap((q) => q.parts.flatMap((x) => x.items)); const b = rows.slice(1); fl.forEach((it, i) => { rows[i + 1] = b[src.indexOf(it)]; }); }
+    k.push(Tb([1200, 3000, 1000, 800, 4700], rows));
+  }
+  };
+  if (nfOf(m)) { const o = nfDocx(D, ka, { T, P, C, Tb, R, NONE, CEN, W }); refD(o); return o; }
   const lines = (arr) => arr.map((l) => P([T(l, { b: true })], { after: 0 }));
   k.push(Tb([3850, 3000, 3850], [
     R([C(lines(['المملكة العربية السعودية', 'وزارة التعليم', mDir(m), hasAr(m.school) ? m.school : 'مدرسة ..................'])), C([new D.Paragraph({ alignment: CEN, children: [docxImgRun(D, LOGO, 116, 62)] })]), C(lines([`المادة : ${scSubjName(m)}`, `الصف : ${s.grade || ''}`, `الزمن : ${perOf(m) ? perTimeAr(m) : hasAr(m.time) ? m.time : 'ساعتان'}`, `التاريخ :      /      / ${yr}هـ`]))]),
@@ -12421,14 +12450,7 @@ function scDocx(D, ka) {
   { const tch = m.teacher && hasAr(m.teacher) ? m.teacher : '';
     k.push(new D.Paragraph({ alignment: CEN, bidirectional: true, children: [T('انتهت الأسئلة      مع تمنياتي لكم بالتوفيق والنجاح', { b: true }), ...(tch ? [new D.TextRun({ text: 'المعلم: ' + tch, bold: true, rightToLeft: true, break: 1, font: 'Sakkal Majalla', size: 28 })] : [])],
       frame: { type: 'alignment', width: 9000, height: tch ? 750 : 420, anchor: { horizontal: D.FrameAnchorType.MARGIN, vertical: D.FrameAnchorType.MARGIN }, alignment: { x: D.HorizontalPositionAlign.CENTER, y: D.VerticalPositionAlign.BOTTOM } } })); }
-  if (ka) {
-    k.push(new D.Paragraph({ children: [new D.PageBreak()] }));
-    k.push(P([T('المخطط التفصيلي : مصدر كل فقرة', { b: true, size: 30 })], { align: CEN, after: 100 }));
-    const S = (t, o = {}) => C(P([T(String(t), { size: 20, b: o.b })], { align: o.al || CEN, after: 0 }), { fill: o.fill });
-    const rows = [R(['الفقرة', 'الفصل والدرس', 'المستوى', 'الدرجة', 'الهدف'].map((x) => S(x, { b: true, fill: 'EEEEEE' })))];
-    Q.forEach((q, qi) => q.parts.forEach((pt, pi) => pt.items.forEach((it, i) => rows.push(R([S(`س${ARD(qi + 1)}${q.parts.length > 1 ? SC_LET[pi] : ''} - ${ARD(i + 1)}`), S(isIs(m) ? `${scChNo(m, it.ch)}: ${it.lesson}` : `${ARD(it.ch)}-${ARD(it.li + 1)} ${it.lesson}`, { al: D.AlignmentType.RIGHT }), S(MLVN[it.lv] || ''), S(ARD(it.mk)), S(it.obj, { al: D.AlignmentType.RIGHT })])))));
-    k.push(Tb([1200, 3000, 1000, 800, 4700], rows));
-  }
+  refD(k);
   return k;
 }
 
@@ -12764,7 +12786,7 @@ Object.assign(SC_PIC.map['e3-1'] = SC_PIC.map['e3-1'] || {}, {"1-0": {"d": [], "
 // - لا ترد الفكرة مرتين في الاختبار ما دامت الأفكار تكفي
 // - تُقدَّم الصياغة التي لم يستعملها المعلم (سجل حسابه)، ثم الأقل استعمالًا والأقدم بين كل المعلمين (السجل المشترك bank_usage)
 // ============================================================
-const SC_BANKS = {};
+const SC_BANKS = {}; const SC_PM = {}; // SC_PM: صورة المصطلح في سؤال التوصيل بالصور (11c)
 function scBankMake(src) {
   const IDEAS = []; const by = {};
   const I = (ch, li, lv, g, o) => { by[g] = { ch, li, lv, g, ...o }; IDEAS.push(by[g]); }; ['a', 'b', 'c', 'd'].forEach((k) => src[k] && src[k](I));
@@ -12797,15 +12819,15 @@ const SCB = (() => {
   let BOYS = false; // الدراسات الإسلامية: أسماء مذكرة فقط، فأفعالها كثيرة
   const nm = (s) => { if (!s.includes('{N}')) return s; const n = R(BOYS ? NAMES.filter((z) => !FEM.has(z)) : NAMES); if (FEM.has(n)) VF.forEach(([m, f]) => { s = s.replace(m, (z, i) => (i && 'يتس'.includes(s[i - 1]) ? z : f)); }); return s.replace(/\{N\}/g, n); };
   const TERMQ = ['ما المصطلح العلمي الذي يعني: {D}؟', 'أي مصطلح مما يأتي يصف: {D}؟', '«{D}». إلى ماذا يشير هذا الوصف؟', 'ماذا نسمي ما يأتي: {D}؟', 'أي مما يأتي ينطبق عليه الوصف: {D}؟'];
-  const kindOf = (it) => (it.kind === 'essay' ? (['calc', 'explain', 'example', 'compare', 'define', 'experiment'].includes(it.form) ? it.form : '') : it.kind === 'mcq' && it.pic ? 'pic' : ['mcq', 'tf', 'match', 'term', 'classify', 'order'].includes(it.kind) ? it.kind : '');
-  const can = (x, k) => (k === 'mcq' ? !!(x.q || x.num || (x.T && x.D)) : k === 'tf' ? !!x.t : k === 'match' || k === 'term' ? !!(x.T && x.D) : k === 'explain' ? !!x.e : k === 'example' ? !!x.ex : k === 'calc' ? x.calc : k === 'compare' ? !!x.cp : k === 'define' ? !!(x.def && x.T && x.D) : k === 'experiment' ? !!x.xp : k === 'classify' ? !!x.cl : k === 'order' ? !!x.or : k === 'pic' ? !!x.px : false);
+  const kindOf = (it) => (it.flow ? 'flow' : it.map ? 'map' : it.pm ? 'pmatch' : it.kind === 'essay' ? (['calc', 'explain', 'example', 'compare', 'define', 'experiment'].includes(it.form) ? it.form : '') : it.kind === 'mcq' && it.pic ? 'pic' : ['mcq', 'tf', 'match', 'term', 'classify', 'order'].includes(it.kind) ? it.kind : '');
+  const can = (x, k) => (k === 'mcq' ? !!(x.q || x.num || (x.T && x.D)) : k === 'tf' ? !!x.t : k === 'match' || k === 'term' ? !!(x.T && x.D) : k === 'explain' ? !!x.e : k === 'example' ? !!x.ex : k === 'calc' ? x.calc : k === 'compare' ? !!x.cp : k === 'define' ? !!(x.def && x.T && x.D) : k === 'experiment' ? !!x.xp : k === 'classify' ? !!x.cl : k === 'order' ? !!x.or && !(x.fl && !x.fo) : k === 'flow' ? !!x.fl : k === 'map' ? !!x.mt : k === 'pmatch' ? !!(x.T && x.D && x.px && x.px[SC_PM[x.g]]) : k === 'pic' ? !!x.px : false);
   const DEFQ = ['ما المقصود بالمصطلح «{T}»؟', 'عرّف المصطلح الآتي: {T}.', 'اكتب تعريفًا علميًا للمصطلح «{T}».', 'وضّح بعبارة قصيرة معنى المصطلح «{T}».'];
   const LV = { k: 'م', a: 'ت', r: 'س' }; const lvs = (x) => x.ob.map((o) => LV[o[0]]);
   const klv = (x, k) => (k === 'calc' || (k === 'mcq' && x.num && !x.q && !(x.T && x.D)) ? (lvs(x).includes('ت') ? ['ت'] : lvs(x)) : lvs(x)); // المستوى الذي تقيسه الفكرة فعلًا في هذا النوع: المسألة تطبيق
   // معرّفات صياغات الفكرة في هذا النوع، ومنها يُعرف هل بقي لها جديد لم يره المعلم
   const all0 = (gs) => gs.flatMap((v) => v[0]).map(divHash);
   const defId = (x, j) => divHash(x.g + '#d' + j);
-  const wids = (x, k, want) => (k === 'mcq' ? [...all0(x.q || []), ...(x.T && x.D && !x.nt ? x.D.map(divHash) : []), ...(x.num ? [0, 1].map((j) => divHash(x.g + '#n' + j)) : [])] : k === 'tf' ? (want === 'true' ? x.t : want === 'false' ? x.f.map((y) => y[0]) : [...x.t, ...x.f.map((y) => y[0])]).map(divHash) : k === 'match' || k === 'term' ? x.D.map(divHash) : k === 'calc' ? [0, 1].map((j) => divHash(x.g + '#n' + j)) : k === 'define' ? DEFQ.map((_, j) => defId(x, j)) : k === 'order' ? all0([x.or]) : k === 'classify' ? [divHash(x.g + '#c')] : all0({ explain: x.e, experiment: x.xp, example: x.ex, compare: x.cp }[k] || []));
+  const wids = (x, k, want) => (k === 'mcq' ? [...all0(x.q || []), ...(x.T && x.D && !x.nt ? x.D.map(divHash) : []), ...(x.num ? [0, 1].map((j) => divHash(x.g + '#n' + j)) : [])] : k === 'tf' ? (want === 'true' ? x.t : want === 'false' ? x.f.map((y) => y[0]) : [...x.t, ...x.f.map((y) => y[0])]).map(divHash) : k === 'match' || k === 'term' || k === 'pmatch' ? x.D.map(divHash) : k === 'calc' ? [0, 1].map((j) => divHash(x.g + '#n' + j)) : k === 'define' ? DEFQ.map((_, j) => defId(x, j)) : k === 'order' || k === 'flow' ? all0([x.or]) : k === 'map' ? all0(x.ex) : k === 'classify' ? [divHash(x.g + '#c')] : all0({ explain: x.e, experiment: x.xp, example: x.ex, compare: x.cp }[k] || []));
   const op2 = (s) => s.replace(/[«»]/g, '').split(' ').slice(0, 2).join(' ');
   // درجة الخطوة بأرباع الدرجة، والباقي للخطوة الأخيرة (الناتج)
   const stepMk = (m, n, j) => { const u = Math.floor(m / n * 4) / 4; return Number.isInteger(m / n * 4) ? m / n : u ? (j < n - 1 ? u : m - u * (n - 1)) : j < n - 1 ? 0 : m; };
@@ -12826,7 +12848,7 @@ const SCB = (() => {
     const fresh = (x, k, want) => wids(x, k, want).some((id) => !C.own[id] && !said.has(id));
     const avail = bank.ideas.filter((x) => C.chs.some((c) => c.n === x.ch) && !C.off(x.ch, x.li));
     const tfs = slots.filter(([pt, i]) => pt.items[i].kind === 'tf' && !pt.items[i].want); const mix = new Set(tfs.map((s) => s[0])); const half = shuffle(tfs.map((_, i) => i < tfs.length / 2)); tfs.forEach(([pt, i], j) => { pt.items[i].want = half[j] ? 'true' : 'false'; });
-    const pr = { calc: 0, compare: 0, classify: 0, order: 0, experiment: 0, pic: 1, explain: 1, example: 1, define: 1, match: 2, term: 2, tf: 3, mcq: 4 }; const left = []; const done = [];
+    const pr = { flow: 0, map: 0, pmatch: 1, calc: 0, compare: 0, classify: 0, order: 0, experiment: 0, pic: 1, explain: 1, example: 1, define: 1, match: 2, term: 2, tf: 3, mcq: 4 }; const left = []; const done = [];
     const todo = slots.filter(([pt, i]) => { const k = kindOf(pt.items[i]); if (!k) left.push([pt, i]); return k; }).sort((a, b) => pr[kindOf(a[0].items[a[1]])] - pr[kindOf(b[0].items[b[1]])]);
     // المقالي والتوصيل أضيق من غيرهما: إن لم يكن في فصله ما يقيس مستوى الخانة تبادل المستوى مع فقرات أخرى من الفصل بالدرجة نفسها، فيبقى توزيع الجدول كما هو
     const lvm = new Map(todo.map(([pt, i]) => [pt.items[i], pt.items[i].lv]));
@@ -12860,13 +12882,13 @@ const SCB = (() => {
       }
       const want = lvm.get(it); const pend = new Set(slots.filter((s) => s[0] === pt && !done.includes(s)).map((s) => s[1]));
       const inPart = pt.items.filter((x, j) => x.bk && j !== i && !pend.has(j)).map((x) => x.bk);
-      let base = avail.filter((x) => can(x, kd) && (kd !== 'pic' || (x.ch === it.ch && x.px[it.pic])) && (C.force || !inPart.includes(x.g)) && (kd !== 'match' && kd !== 'term' || !inPart.some((g) => clash(g, x.g))));
+      let base = avail.filter((x) => can(x, kd) && (kd !== 'pic' || (x.ch === it.ch && x.px[it.pic])) && (C.force || !inPart.includes(x.g)) && (kd !== 'order' || !(it.n > 4) || x.or[1].length >= it.n || !avail.some((y) => can(y, 'order') && y.or[1].length >= it.n)) && (!['match', 'term', 'pmatch'].includes(kd) || !inPart.some((g) => clash(g, x.g))));
       if (pick.size && kd !== 'match') { const rs = [...pick.values()].flat(); const b2 = base.filter((x) => !rs.includes(x)); if (b2.some((x) => x.ch === it.ch && !cnt[x.g])) base = b2; } let c = []; const homo = C.sec && cl.get(pt) ? base.filter((x) => C.sec[x.ch] === C.sec[it.ch] && cls(x) === cl.get(pt) && (!pick.has(pt) || pick.get(pt).includes(x))) : []; // إن لم تكف وحدة الخانة فمن قسمها نفسه، ثم من غيره
       for (const src of homo.length ? [homo, base] : [base]) { for (const lim of C.force ? [0, 1, 2, 9] : [0, 1]) { const f = src.filter((x) => (cnt[x.g] || 0) <= lim); c = f.filter((x) => x.ch === it.ch); if (!c.length && C.sec) c = f.filter((x) => C.sec[x.ch] === C.sec[it.ch]); if (!c.length && (!C.sec || lim)) c = f; if (c.length) break; } if (c.length) break; }
       if (!c.length) { left.push([pt, i]); return; }
       const ways = (x) => ['mcq', 'tf', 'match', 'explain', 'example', 'calc', 'compare', 'classify', 'order', 'experiment'].filter((k) => can(x, k)).length;
       const x = least(c, (y) => [cnt[y.g] || 0, bank.hint.some((h) => h.includes(y.g) && h.some((z) => z !== y.g && cnt[z])) ? 1 : 0, C.soft && C.soft.has(y.g) ? 1 : 0, kd !== 'pic' && !fresh(y, kd, it.want) ? 1 : 0, klv(y, kd).includes(want) ? 0 : 1, ...uses('i' + divHash(y.g)).slice(1, 3), ways(y)]);
-      const o = { kind: it.kind, form: it.form || '', n: it.n || 0, mk: it.mk, nopts: it.nopts || 0, want: it.want || '', bk: x.g, warn: false, why: '', gok: false }; let num = false;
+      const o = { kind: it.kind, form: it.form || '', n: it.n || 0, mk: it.mk, nopts: it.nopts || 0, ...scFlags(it), want: it.want || '', bk: x.g, warn: false, why: '', gok: false }; let num = false;
       if (kd === 'pic') {
         const v = x.px[it.pic]; o.pic = it.pic; o.picName = it.picName; o.stem = say(word(v[0])); o.options = shuffle([v[1], ...shuffle(v[2]).slice(0, (it.nopts || 4) - 1)]); o.ans = o.options.indexOf(v[1]);
       } else if (kd === 'compare') {
@@ -12877,6 +12899,10 @@ const SCB = (() => {
       } else if (kd === 'classify') {
         const n = it.n || 4; note(divHash(x.g + '#c')); o.cats = [x.cl[0][0], x.cl[0][1]]; const half = Math.floor(n / 2); const A = shuffle(x.cl[1]).slice(0, n % 2 && Math.random() < 0.5 ? n - half : half); const B2 = shuffle(x.cl[2]).slice(0, n - A.length);
         o.words = shuffle([...A.map((w) => ({ w, cat: o.cats[0] })), ...B2.map((w) => ({ w, cat: o.cats[1] }))]);
+      } else if (kd === 'flow') {
+        note(divHash(x.or[0][0])); o.head2 = `خوارزمية ${x.fl}`; o.items = [...x.or[1]]; o.perm = o.items.map((_, j) => j);
+      } else if (kd === 'map') {
+        const v = x.ex[0]; note(divHash(v[0][0])); o.q = `أكمل خريطة المفاهيم: ${x.mt}`; o.mt = x.mt; const l = v[1].split('،').map((t) => t.trim()); o.answer = l.join('، '); o.steps = [{ t: o.answer, mk: it.mk }]; o.table = null; o.calc = null;
       } else if (kd === 'order') {
         const v = x.or; const n = Math.min(it.n || 4, v[1].length); o.head2 = say(word(v[0])); o.items = shuffle(v[1].map((_, j) => j)).slice(0, n).sort((a, b) => a - b).map((j) => v[1][j]);
         o.perm = shuffle(o.items.map((_, j) => j)); if (o.perm.every((z, j) => z === j)) o.perm = [...o.perm.slice(1), o.perm[0]];
@@ -12888,7 +12914,7 @@ const SCB = (() => {
         o.options = shuffle([a, ...shuffle([...new Set(d)].filter((z) => z !== a)).slice(0, (it.nopts || 4) - 1)]); o.ans = o.options.indexOf(a);
       } else if (kd === 'tf') {
         if (it.want === 'true') { o.s = say(word(x.t)); o.ans = true; o.fix = ''; } else { const s = word(x.f.map((y) => y[0])); o.fix = x.f.find((y) => y[0] === s)[1]; o.s = say(s); o.ans = false; }
-      } else if (kd === 'match') { o.a = x.T; o.b = say(word(x.D)); } else if (kd === 'term') { o.s = `«${say(word(x.D))}» وصف للمصطلح ${C.soc ? '' : 'العلمي '}..........`; o.answer = x.T; } else if (kd === 'explain' || kd === 'experiment') {
+      } else if (kd === 'match' || kd === 'pmatch') { o.a = x.T; o.b = say(word(x.D)); if (kd === 'pmatch') { o.pic = SC_PM[x.g]; o.picName = x.T; } } else if (kd === 'term') { o.s = `«${say(word(x.D))}» وصف للمصطلح ${C.soc ? '' : 'العلمي '}..........`; o.answer = x.T; if (C.sec && (cls(x) === 'v' || (cls(x) === 'w' && C.sec[x.ch] === 'الحديث'))) o.mn = 1; } else if (kd === 'explain' || kd === 'experiment') {
         const [v, q] = pickG(kd === 'explain' ? x.e : x.xp); o.q = q; o.answer = C.sec ? v[1] : v[1].replace(/^لأن /, ''); o.steps = [{ t: o.answer, mk: it.mk }]; o.table = null; o.calc = null;
       } else if (kd === 'example') {
         const [v, q] = pickG(x.ex); o.q = q; o.answer = `${v[1]}${v[1].split('،').length > 2 ? ' (يكفي اثنان)' : ''}`; o.steps = [{ t: o.answer, mk: it.mk }]; o.table = null; o.calc = null;
@@ -12922,7 +12948,7 @@ const honS0 = (s) => String(s).replace(/اً/g, 'ًا').replace(/(مثل|من|إ
 const honI = (s) => { const honS = honS0; let seen = {}; return String(s).split(/(﴿[^﴾]*﴾|«[^»]*»)/).map((t, i) => (i % 2 ? t : honS(t.replace(/ ?(?:ﷺ )?صلى الله عليه وسلم/g, ' ﷺ')).replace(/ﷺ( ﷺ)+/g, 'ﷺ').replace(/محمدًا رسول الله ﷺ/g, 'محمدًا رسول الله').replace(/(^|[^ء-ي])([وفلب]?)(موسى|سليمان|إبراهيم|نوح|عيسى)(?=$|[^ء-ي])/g, (m, a, b, n, k, z) => { if (seen[n]) return m; if (/(أبو|أبي|أبا|أم|أخت|سورة|آل) ?$/.test(z.slice(0, k + a.length)) || /الأشعري/.test(z.slice(k + m.length, k + m.length + 9))) return m; seen[n] = 1; return /^ عليه(ما)? السلام/.test(z.slice(k + m.length)) ? m : m + ' عليه السلام'; }))).join(''); };
 const scHonAll = (p, l) => { if (/^so/.test(p.sgrade)) l.forEach((x) => scHon(x)); else if (isIs(p)) l.forEach((x) => scHon(x, honI)); };
 function scHon(it, honS = honS0) {
-  ['stem', 's', 'fix', 'a', 'b', 'q', 'answer', 'head2'].forEach((k) => { if (it[k]) it[k] = honS(it[k]); });
+  ['stem', 's', 'fix', 'a', 'b', 'q', 'answer', 'head2', 'mt'].forEach((k) => { if (it[k]) it[k] = honS(it[k]); });
   if (it.items) it.items = it.items.map(honS); if (it.words) it.words = it.words.map((w) => ({ ...w, w: honS(w.w) })); if (it.cats) { const c0 = it.cats; it.cats = c0.map(honS); (it.words || []).forEach((w) => { w.cat = honS(w.cat); }); }
   if (it.steps) it.steps = it.steps.map((x) => ({ ...x, t: honS(x.t) })); if (it.table) it.table = { cols: it.table.cols.map(honS), rows: it.table.rows.map((r) => ({ ...r, aspect: honS(r.aspect), a: honS(r.a), b: honS(r.b) })) };
   if (it.options) { const o = it.options.map(honS); if (honS === honI || o.every((z, k) => z !== it.options[k] || / رضي الله عن| ﷺ| عليه السلام/.test(z))) it.options = o; }
@@ -12947,7 +12973,7 @@ async function scBankFill(ex, slots, soft, force) {
 // ----- عزل الصيغ والأعداد والوحدات باتجاه يسار–يمين عند العرض، حتى لا تنقلب الشحنات والأقواس داخل السطر العربي -----
 const SC_LTR = /[A-Za-z0-9₀-₉ₐ-ₜᵢᵣᵧ⁰¹²³⁴-⁹⁺⁻+−°α-ωΔΣ√∛½|\[(→⇌](?:[A-Za-z0-9₀-₉ₐ-ₜᵢᵣᵧ⁰¹²³⁴-⁹⁺⁻+−°α-ωΔΣ√∛½′÷%|\[\]()→⇌=/×,·\- ]|\.(?! )|[–≡](?=[A-Z]))*/g; // «–» و«≡» رابطتان إذا تلاهما رمز عنصر: H–F
 // المهارات الرقمية: أوامر بايثون ودوال إكسل تُعزل كاملة بأقواسها وعلامات تنصيصها
-let SC_DGT = false; const DG_LTR = /(?:[A-Za-z0-9_"#=*<>!\[(+]|-(?=[0-9=])|\/(?==))(?:[A-Za-z0-9_"'#=+\-*\/<>!%&:\[\](){},.₀-₉ ])*/g;
+let SC_DGT = false; const DG_LTR = /(?:[A-Za-z0-9_"#=*<>!\[(+]|\.(?=[A-Za-z])|-(?=[0-9=])|\/(?==))(?:[A-Za-z0-9_"'#=+\-*\/<>!%&:\[\](){},.@₀-₉ ])*/g;
 const dgKeep = (t) => /[A-Za-z0-9]/.test(t) || /^[=+\-*\/<>!]{2,3}$/.test(t);
 // يقسم النص إلى مقاطع: [نص، هل هو يسار–يمين]
 function scLtrSplit(s) {
@@ -32021,7 +32047,7 @@ const SCG = (() => {
   const ANGI = ['استنتاج الاسم أو الحكم من وصفه', 'السؤال عن السبب أو الحكمة إن كانت الإجابة كذلك', 'تمييز بين مفهومين أو حكمين متقاربين', 'سؤال مباشر قصير بصياغة جديدة', 'سؤال مباشر قصير بصياغة جديدة', 'سؤال مباشر قصير بصياغة جديدة'];
   const ANGD = ['موقف قصير لمستخدم أمام الحاسب إن ناسب الفكرة', 'اختيار الأداة أو الإجراء المناسب', 'تمييز بين أداتين أو مفهومين متقاربين', 'توقع نتيجة خطوة', 'سؤال مباشر قصير بصياغة جديدة', 'سؤال مباشر قصير بصياغة جديدة'];
   const holy = (i) => ISL() && ((i.kind === 'tf' && !i.ans && /النبي|الرسول|رسول الله|صحاب|رضي الله|عليه السلام|آل البيت|أهل السنة|لقمان/.test(text(i))) /* عبارة خاطئة فيها نبي أو صحابي: لا يصوغها إلا البنك */ || /[﴿﴾«»]/.test([text(i), i.a, i.answer, i.fix, ...(i.options || [])].join(' ')) || /[،.] ?(فما|ما|فماذا|ماذا|فهل|هل) [^؟]*؟$/.test(text(i))); /* موقف فقهي: تغيير تفاصيله قد يغيّر حكمه */ // ما فيه آية أو حديث يبقى نصه كما هو من البنك، وكذلك التعريفات ومعاني الكلمات (التوصيل)
-  const can = (i) => !!(!holy(i) && !(ISL() && i.kind === 'match') && i.bk && !i.pic && F[i.kind] && !(i.kind === 'essay' && (i.table || !['explain', 'calc', 'experiment', 'example'].includes(i.form))));
+  const can = (i) => !!(!i.map && !holy(i) && !(ISL() && i.kind === 'match') && i.bk && !i.pic && F[i.kind] && !(i.kind === 'essay' && (i.table || !['explain', 'calc', 'experiment', 'example'].includes(i.form))));
   const isNum = (i) => HD.test(i.kind === 'mcq' ? i.options[i.ans] : i.kind === 'essay' && i.form === 'calc' ? i.answer : '') || (i.kind === 'mcq' && HD.test(i.stem)) || (DGT() && i.kind === 'mcq' && (CODE.test(i.stem) || CODE.test(i.options[i.ans])));
   function spec(i, x) {
     let r = (WHO === 'علوم' ? '' : `المادة ${WHO} لا علوم؛ لا تذكر اسم المادة أو المقرر أو الكتاب${NSC() ? '' : ' أو البلد'} في النص، واجعل النص مكتفيًا بنفسه يعرف الطالب منه وحده عمّ يُسأل. ${ISL() ? 'ممنوع كتابة آية أو حديث أو جزء منهما أو ذكر أن الله أو النبي ﷺ قال كذا، وممنوع تخيّل موقف أو حوار للنبي ﷺ أو نبي أو صحابي. الحكم الشرعي (واجب، سنة، مكروه، محرم، مباح…) وشرطه ومن يتعلق به والأعداد والأوقات والمواضع تبقى كما هي حرفيًا دون زيادة ولا نقص ولا تعميم، ولا تضف حكمًا ولا خلافًا ولا دليلًا من خارج الحقائق. اكتب بلغة محترمة واضحة، ولا تبدأ بطالب يدرس أو يقرأ، ولا تستعمل «ما هو» و«ما هي» و«من هم»، وسمِّ الشيء المسؤول عنه باسمه لا بضمير، واختم سؤال الاختيار بعلامة استفهام. ' : WHO === SOCW ? 'ممنوع كتابة آية أو حديث أو قول منسوب إلى أحد، وممنوع تخيّل حوار أو موقف أو تفصيل للنبي ﷺ أو الصحابة أو أي شخصية تاريخية؛ اكتف بما في الحقائق، ولا تغيّر اسمًا ولا سنة ولا عددًا، ولا تكتب كلمة «الشخص» بل الوصف الوارد في السؤال الأصلي، ولا تبدأ بطالب يدرس أو يقرأ. ' : DGT() ? 'الأوامر والدوال وأسماء المتغيرات والرموز والأعداد التي فيها تُكتب حرفيًا كما وردت، ولا تكتب أمرًا برمجيًا من عندك. ' : ''}`) + 'حقائق معتمدة: ' + facts(x).slice(0, 720) + ' • '; const a = i.kind === 'mcq' ? i.options[i.ans] : ''; const same = 'بالمعنى نفسه تمامًا، مع إبقاء كل الأعداد والوحدات والشروط كما هي: ';
@@ -32133,7 +32159,7 @@ const SCG = (() => {
         const tags = new Set(part.map((i) => i.bk)); const old = cur.gt.filter((g) => tags.has(g[0])).map((g) => g[1]);
         const r = await api('science', part.map((i) => spec(i, by[i.bk])), { avoid: [...old, ...part.map(text)].slice(0, 60) });
         part.forEach((i, k) => {
-          const o = r[k] || {}; const x = by[i.bk]; let n = arT(i.kind === 'mcq' ? o.q || o.stem : i.kind === 'tf' ? o.s : i.kind === 'essay' ? o.q : o.b); if (ISL()) n = n.replace(/النَّبي/g, 'النبي').replace(/["“]([^"“”]+)["”]/g, '($1)'); n = DGT() ? dgNum(n, text(i)) : n.replace(/[0-9]/g, (d) => (latin ? d : '٠١٢٣٤٥٦٧٨٩'[d])); if (latin) n = n.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/([0-9])٫(?=[0-9])/g, '$1.'); if (latin) n = n.replace(/\?/g, '؟').replace(/ـ/g, '').replace(/(^|\s)و\s+(?=[ء-ي])/g, '$1و'); if (i.kind === 'match' || i.kind === 'term') n = n.replace(/[.»«]+$/, '');
+          const o = r[k] || {}; const x = by[i.bk]; let n = arT(i.kind === 'mcq' ? o.q || o.stem : i.kind === 'tf' ? o.s : i.kind === 'essay' ? o.q : o.b); if (ISL()) n = n.replace(/النَّبي/g, 'النبي').replace(/["“]([^"“”]+)["”]/g, '($1)'); n = DGT() ? dgNum(n, text(i)) : n.replace(/[0-9]/g, (d) => (latin ? d : '٠١٢٣٤٥٦٧٨٩'[d])); if (latin) n = n.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/([0-9])٫(?=[0-9])/g, '$1.'); n = n.replace(/\?\s*$/, '؟'); if (latin) n = n.replace(/\?/g, '؟').replace(/ـ/g, '').replace(/(^|\s)و\s+(?=[ء-ي])/g, '$1و'); if (i.kind === 'match' || i.kind === 'term') n = n.replace(/[.»«]+$/, '');
           const w = pre(i, x, o, n, [...phr(x).map(tri), ...cur.gt.filter((g) => g[0] === i.bk).map((g) => tri(g[1])), ...said], dbl); if (w) miss(i, w); else { cand.push({ i, x, n, bad: '', sec: dbl }); said.push(tri(n)); }
         });
         wrote += part.filter((_, k) => r[k]).length; genS();
@@ -32158,6 +32184,203 @@ const SCG = (() => {
   }
   return { run, stat: null, u: { tri, sim } };
 })();
+// ============================================================
+// نماذج ورقة إضافية للمرحلة المتوسطة (مهارات رقمية · دراسات إسلامية · دراسات اجتماعية)
+// كل نموذج: هيكل ثابت (nfLayout) + رسم الورقة (nfBody) + ملف Word (nfDocx)؛ والأسئلة من المحرك نفسه (البنك ثم الصياغة ثم المراجعة)
+// NF و nfOf معرّفان في 03-generation-screen-midterm.js
+// ============================================================
+// صور واضحة تدل على مصطلحها وحده: لسؤال «صل الصورة بالوظيفة»
+Object.assign(SC_PM, { hdd: 'DG_16', ram: 'DG_15', lawhaum: 'DG_18', khadim: 'DG_20', lawhi: 'DG_22', mahmul: 'DG_21', muazzaz: 'DG_10', tatabbu: 'DG_07', scanner: 'DG_05', video: 'DG_17', iftiradi: 'DG_11', flash: 'DG_13', memcard: 'DG_14',
+  murfaq: 'DG_63', radd: 'DG_62', tawjih: 'DG_64', flag: 'DG_67', taqwim: 'DG_68', router: 'DG_60', turwada: 'DG_69', duda: 'DG_70', tajassus: 'DG_71', phishing: 'DG_74', chain: 'DG_75', diaiya: 'DG_72', smartart: 'DG_80', dairi: 'DG_81', khatti: 'DG_79', gyro: 'DG_83' });
+// عناوين خرائط المفاهيم (المقرر: الفكرة ← العنوان)؛ وفروعها من قائمة الإجابات في الفكرة نفسها
+const SC_MAPT = { 'so1-1': { khasai: 'الخصائص المشتركة بين كواكب المجموعة الشمسية', nataij: 'نتائج دوران الأرض حول محورها', rafid: 'شعوب حضارة بلاد الرافدين', osus: 'أسس الحضارة الإسلامية', funun: 'ملامح الفنون الإسلامية', ziraa: 'مظاهر عناية المسلمين بالزراعة', sinaa: 'الصناعات في العصر الإسلامي', ahdaf: 'أهداف التخطيط', khutuwat: 'خطوات تنظيم الوقت', fawaid: 'فوائد تنظيم الوقت', akhlaq: 'أخلاق حسنة عرف بها العرب قبل الإسلام', asalib: 'أساليب قريش في مواجهة الدعوة', fawaidh: 'فوائد من الهجرة النبوية', afw: 'نتائج فتح مكة المكرمة', tawadu: 'صور من تواضع النبي', jar: 'حقوق الجار', ghish: 'صور الغش التي يجب تجنبها' },
+  'so1-2': { fadail: 'فضائل الخلفاء الراشدين', islahat: 'إصلاحات عامة في عصر الخلفاء الراشدين', asbabridda: 'أسباب ارتداد بعض المسلمين بعد وفاة النبي', natusama: 'نتائج بعث جيش أسامة بن زيد إلى الشام', mutatlabat: 'متطلبات النمو السليم', anasirhuw: 'عناصر الهوية الذاتية', fawaidtan: 'فوائد التنمية الذاتية للفرد', asalib: 'أساليب التنمية الذاتية', malik: 'صفات الملك عبدالعزيز التي أعانته على توحيد البلاد', madrasa: 'التفاعل الاجتماعي الإيجابي داخل المدرسة', sadiq: 'صفات الصديق الصالح', fawaidtaf: 'فوائد التفاعل الاجتماعي', nataij: 'نتائج الأمن', rakaiz: 'ركائز الأمن الوطني', majalat: 'مجالات الأمن الوطني', fikrijuhud: 'إجراءات الدولة لتحقيق الأمن الفكري', iqtisadi: 'سياسات الدولة لتحقيق الأمن الاقتصادي', qitaatdifa: 'قطاعات وزارة الدفاع', dakhiliya: 'مهام وزارة الداخلية', qitaatdawla: 'قطاعات رئاسة أمن الدولة', wajibat: 'واجبات المواطن لتحقيق الأمن الوطني', fawaidh: 'فوائد الحوار', usus: 'أسس الحوار', adab: 'آداب الحوار', anwa: 'أنواع الحوار', ahdaf: 'أهداف الحوار الوطني', hiwarukum: 'برامج مركز الملك عبدالعزيز للتواصل الحضاري' } };
+Object.keys(SC_MAPT).forEach((k) => SC_BANKS[k].ideas.forEach((x) => { if (SC_MAPT[k][x.g] && x.ex) x.mt = SC_MAPT[k][x.g]; }));
+// خوارزميات سؤال «ارسم المخطط الانسيابي»: الاسم ← الخطوات بين البداية والنهاية
+const SC_FLOW = { 'dg1-1': [[4, 0], 'tartmisaha tartmutawassit', [
+  ['حساب محيط المستطيل', 'إدخال الطول والعرض | جمع الطول والعرض | ضرب الناتج في ٢ | عرض المحيط'], ['حساب مساحة المربع', 'إدخال طول الضلع | ضرب طول الضلع في نفسه | عرض المساحة'],
+  ['حساب محيط المربع', 'إدخال طول الضلع | ضرب طول الضلع في ٤ | عرض المحيط'], ['حساب مساحة المثلث', 'إدخال القاعدة والارتفاع | ضرب القاعدة في الارتفاع | قسمة الناتج على ٢ | عرض المساحة'],
+  ['حساب مساحة الدائرة', 'إدخال نصف القطر | ضرب نصف القطر في نفسه | ضرب الناتج في ٣٫١٤ | عرض المساحة'], ['حساب محيط الدائرة', 'إدخال نصف القطر | ضرب نصف القطر في ٢ | ضرب الناتج في ٣٫١٤ | عرض المحيط'],
+  ['حساب السعر بعد الخصم', 'إدخال السعر وقيمة الخصم | طرح قيمة الخصم من السعر | عرض السعر الجديد'], ['حساب ثمن مجموعة أقلام', 'إدخال سعر القلم وعدد الأقلام | ضرب السعر في العدد | عرض الثمن الكلي'],
+  ['حساب المبلغ المتبقي بعد الشراء', 'إدخال المبلغ وثمن المشتريات | طرح ثمن المشتريات من المبلغ | عرض المبلغ المتبقي'], ['تحويل الساعات إلى دقائق', 'إدخال عدد الساعات | ضرب عدد الساعات في ٦٠ | عرض عدد الدقائق'],
+  ['تحويل الكيلومترات إلى أمتار', 'إدخال المسافة بالكيلومتر | ضرب المسافة في ١٠٠٠ | عرض المسافة بالمتر'], ['تحويل درجة الحرارة من سيلسيوس إلى فهرنهايت', 'إدخال الدرجة بالسيلسيوس | ضرب الدرجة في ١٫٨ | إضافة ٣٢ إلى الناتج | عرض الدرجة بالفهرنهايت'],
+  ['حساب السرعة المتوسطة', 'إدخال المسافة والزمن | قسمة المسافة على الزمن | عرض السرعة المتوسطة'], ['حساب عمر الطالب', 'إدخال السنة الحالية وسنة الميلاد | طرح سنة الميلاد من السنة الحالية | عرض العمر'],
+  ['حساب نصيب كل صديق من فاتورة', 'إدخال قيمة الفاتورة وعدد الأصدقاء | قسمة القيمة على العدد | عرض نصيب كل صديق'], ['حساب مجموع عددين', 'إدخال العدد الأول والعدد الثاني | جمع العددين | عرض المجموع'],
+  ['حساب متوسط عددين', 'إدخال العددين | جمع العددين | قسمة المجموع على ٢ | عرض المتوسط'], ['حساب ثمن الوقود', 'إدخال عدد اللترات وسعر اللتر | ضرب عدد اللترات في سعر اللتر | عرض الثمن']]] };
+Object.keys(SC_FLOW).forEach((k) => { const [[ch, li], old, L] = SC_FLOW[k]; const B = SC_BANKS[k]; B.ideas.forEach((x) => { if (old.split(' ').includes(x.g)) { x.fl = x.or[0][0].replace(/^رتّب خطوات خوارزمية |\.$/g, ''); x.fo = 1; } });
+  L.forEach(([nm, st], i) => B.ideas.push({ ch, li, lv: 'a0', g: 'flow' + i, ob: [['a', 0]], fl: nm, or: [[`خوارزمية ${nm}`], st.split(' | ')] })); });
+const nfSteps = (it) => (it.items || []).filter((t) => !/^(بداية|نهاية|البداية|النهاية)/.test(t));
+const nfLeaves = (it) => String(it.answer || '').replace(/ \(يكفي [^)]*\)$/, '').split('،').map((t) => t.trim()).filter(Boolean);
+const nfDesc = (it) => { const m = String(it.s || '').match(/^«([\s\S]*)» وصف للمصطلح (?:العلمي )?\.{5,}\s*$/); return m ? m[1] : String(it.s || '').replace(/\.{5,}/g, '……'); };
+const nfPer = (m) => (m.period === '2' ? 'الفترة الثانية' : 'الفترة الأولى');
+
+// ----- الهيكل ----- (chs = null للمعاينة: كأن كل الأنواع متوفرة)
+function nfLayout(p, chs) {
+  const id = nfOf(p); const I = chs ? isIdeas(p, chs) : null; const have = (k, f) => (I ? I.filter((x) => SCB.can(x, k) && (!f || f(x))).length : 99);
+  const R = (n, kind, mk, pref, x = {}) => Array.from({ length: n }, () => ({ kind, mk, pref, ...x })); const Q = (skill, ...parts) => ({ skill, parts });
+  const MC = (n, no, mk = 1) => ({ kind: 'mcq', head: 'اختر الإجابة الصحيحة فيما يلي:', nopts: no, items: R(n, 'mcq', mk, []).map((x, i) => ({ ...x, pref: [['م', 'ت', 'س'], ['ت', 'م', 'س'], ['م', 'ت', 'س'], ['س', 'م', 'ت']][i % 4] })) });
+  const TF = (n, mk = 1) => ({ kind: 'tf', head: 'حدد العبارة الصحيحة والعبارة الخاطئة:', items: R(n, 'tf', mk, []).map((x, i) => ({ ...x, pref: i % 4 === 3 ? ['ت', 'م'] : ['م', 'ت'] })) });
+  const TM = (n, mk = 1, head = 'اكتب المفهوم الدال على كل عبارة من العبارات الآتية:') => ({ kind: 'term', head, items: R(n, 'term', mk, ['م', 'ت']) });
+  const MT = (n, x = {}) => ({ kind: 'match', head: x.pm ? 'صل الصورة بالوظيفة المناسبة:' : 'اختر من العمود ( ب ) ما يناسبه من العمود ( أ ):', items: R(n, 'match', 1, ['م', 'ت'], x) });
+  const OR = (n, mk, x = {}) => ({ kind: 'order', head: x.flow ? 'ارسم المخطط الانسيابي للخوارزمية الآتية:' : 'رتّب ما يأتي ترتيبًا صحيحًا:', items: [{ kind: 'order', mk, n, pref: ['ت', 'س'], ...x }] });
+  if (id === 'd1' || id === 'd2') return [Q('اختر الإجابة الصحيحة', MC(8, 3)), Q('صح أم خطأ', TF(8)), have('flow') ? Q('المخطط الانسيابي', OR(99, 4, { flow: 1 })) : have('order') ? Q('رتّب', OR(4, 4)) : Q('المفاهيم', TM(4))];
+  if (id === 'd3') return [Q('اختر الإجابة الصحيحة ثم ظلّلها', MC(12, 4), TF(8))];
+  if (id === 'd4') return [Q('اختر الإجابة الصحيحة', MC(8, 3)), Q('صح أم خطأ', TF(8)), Q('التوصيل', have('pmatch') > 3 ? MT(4, { pm: 1 }) : have('match') > 7 || !have('order') ? MT(4) : OR(4, 4))];
+  if (id === 'i1') return [Q('المفاهيم · صح أم خطأ', TM(5, 0.5, 'ضع الكلمة المناسبة أمام المعنى المناسب:'), TM(5, 0.5, 'أكمل الفراغات الآتية بما يناسبها:'), TF(10, 0.5)), Q('اختر الإجابة الصحيحة', MC(20, 4, 0.5))];
+  const EX = { kind: 'essay', head: 'أجب عما يأتي:', items: [{ kind: 'essay', form: 'explain', mk: 2, pref: SC_PREF.explain }] };
+  if (id === 's1') return [Q('اختر الإجابة الصحيحة', MC(10, 4)), have('map') > 1 ? Q('خريطة المفاهيم', { kind: 'essay', head: 'أكمل خريطة المفاهيم الآتية:', items: [3, 2].map((n) => ({ kind: 'essay', form: 'example', map: n, mk: n, pref: SC_PREF.example })) }) : Q('التوصيل', MT(5)), Q('صح أم خطأ', TF(10)), Q('أكمل وعلّل', TM(3, 1, 'أكمل العبارات الآتية:'), EX)];
+  const o5 = have('order', (x) => x.or[1].length > 4); const o = o5 ? 5 : have('order') ? 4 : 0;
+  return [Q('اختر الإجابة الصحيحة', MC(10, 4)), Q('صح أم خطأ', TF(10)), Q(o ? 'الترتيب والمفاهيم' : have('term') > 14 ? 'التوصيل والمفاهيم' : 'المقالي والمفاهيم', o ? OR(o, o) : have('term') > 14 ? MT(5) : { ...EX, items: [['example', 2], ['explain', 2], ['example', 2], ['explain', 1]].map(([form, mk]) => ({ kind: 'essay', form, mk, pref: SC_PREF[form] })) }, TM(o ? 10 - o : have('term') > 14 ? 5 : 3))];
+}
+const nfNeed = { d1: 17, d2: 17, d3: 20, d4: 20, i1: 40, s1: 26, s2: 24 }; // أقل عدد من الأفكار يكفي بلا تكرار
+// ترتيب نموذج التظليل: اختيار ثم صح وخطأ ثم اختيار ثم صح وخطأ، بترقيم واحد متصل
+function nfFlat(Q) { const g = (k) => Q.flatMap((q) => q.parts).filter((x) => x.kind === k).flatMap((x) => x.items); const M = g('mcq'); const F = g('tf'); const a = Math.ceil(M.length / 2); const b = Math.ceil(F.length / 2); return [...M.slice(0, a), ...F.slice(0, b), ...M.slice(a), ...F.slice(b)]; }
+const nfAns = (x) => (x.kind === 'mcq' ? x.ans : x.ans ? 0 : 1);
+const nfShape = (t, i, n) => (i === 0 || i === n - 1 ? 'ov' : /^(إدخال|أدخل|عرض|اعرض|طباعة|اطبع)/.test(t) ? 'pa' : 're');
+
+// ----- الورقة -----
+function nfBody(ka) {
+  const m = EXAM.meta; const id = nfOf(m); const Q = EXAM.sc.Q; const s = scSpecOf(m) || {}; const A = ARD; const e = esc; const L = SC_LET; const D = (n) => mDeg(n);
+  const K = (t) => `<span class="nk">${t}</span>`; const dots = (n) => '.'.repeat(n); const O = (on) => `<span class="nci${on ? ' on' : ''}"></span>`; const TOT = Q.reduce((a, q) => a + q.mk, 0);
+  const yr = A(String(m.year || '').trim()) + 'هـ'; const tm = `الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'}`; const per = nfPer(m); const subj = scSubjName(m); const gr = e(s.grade || ''); const sch = hasAr(m.school) ? e(m.school) : ''; const tch = hasAr(m.teacher) ? e(m.teacher) : '';
+  const logo = `<img class="nlg" src="${LOGO}" alt="">`; const keyT = ka ? '<div class="mkey">نموذج الإجابة</div>' : ''; const cov = coverAny(); const top = (h) => (cov ? (ka ? keyT : coverHTML()) : h);
+  const box = (n, c = '') => `<div class="nbx ${c}"><i></i><b>${A(n).replace('.', '٫')}</b></div>`; const fix = (x) => (ka && !x.ans && x.fix ? ` ${K('( الصواب: ' + e(x.fix) + ' )')}` : '');
+  const pic = (x) => (x.pic && SC_PIC.img[x.pic] && x.kind === 'mcq' ? `<img class="nqp" src="${scImg(x)}" alt="">` : ''); const keep = (h, c = '') => `<div class="keep ${c}">${h}</div>`;
+  const flow = (it) => { const a = ['البداية', ...nfSteps(it), 'النهاية']; return a.map((t, i) => `<div class="nsh ${nfShape(t, i, a.length)}"><span>${e(t)}</span></div>`).join('<div class="nar">↓</div>'); };
+  const ordT = (it) => `<div class="nfb">${e(it.head2 || '')}</div>${it.perm.map((k) => `<div class="nfb nod"><span class="nov">${ka ? K(A(k + 1)) : ''}</span> ${e(it.items[k])}</div>`).join('')}`;
+  const why = (pt, n0 = 0) => pt.items.map((it, i) => `<div class="nfb">${pt.items.length > 1 ? A(n0 + i + 1) + '- ' : ''}${e(it.q)}</div>${it.form === 'compare' ? scCompareHTML(it, ka) : ka ? `<div class="nfb">${K(e(it.answer))}</div>` : '<div class="aln"></div>'.repeat(it.mk >= 2 ? 2 : 1)}`).join('');
+  const terms = (pt, f) => pt.items.map((x, i) => `<div class="nfb">${A(i + 1)}- ${f(x)}</div>`).join('');
+  const mtx = (pt) => { const pm = pt.perm && pt.perm.length === pt.items.length ? pt.perm : pt.items.map((_, i) => i); return { pm, let: (i) => (ka ? K(L[pm.indexOf(i)]) : '') }; };
+  const mtT = (pt, c) => { const { pm, let: lt } = mtx(pt); return `<table class="${c}"><tr class="nz"><td class="c n2">م</td><td class="c" style="width:27%">${pt.items.some((x) => x.pic || x.pm) ? 'الصورة' : 'المصطلح'}</td><td class="c n3">الإجابة</td><td class="c">${pt.items.some((x) => x.pic || x.pm) ? 'الوظيفة' : 'المعنى'}</td></tr>${pt.items.map((x, i) => `<tr><td class="c">${A(i + 1)}</td><td class="c">${x.pic && SC_PIC.img[x.pic] ? `<img class="npm" src="${scImg(x)}" alt="">` : e(x.a)}</td><td class="c">(${ka ? lt(i) : '&emsp;&emsp;'})</td><td>(${L[i]}) ${e((pt.items[pm[i]] || {}).b || '')}</td></tr>`).join('')}</table>`; };
+  // أي جزء غير الأنواع الأساسية في النموذج (عند تعذر النوع الأصلي)
+  const other = (pt, c) => (pt.kind === 'match' ? mtT(pt, c) : pt.kind === 'order' ? ordT(pt.items[0]) : pt.kind === 'term' ? terms(pt, (x) => `${e(nfDesc(x))} <span style="white-space:nowrap">( ${ka ? K(e(x.answer)) : dots(28)} )</span>`) : pt.kind === 'essay' ? why(pt) : scPartHTML(pt, ka));
+  let h = '';
+  if (id === 'd1') {
+    h = top(`${box(TOT, 'mid')}${keyT}<div class="ntt">اختبار ${per} لمنهج ${subj} للصف ${gr} ${tm} عام ${yr}</div><div class="nnm">اسم الطالب : ${dots(78)} الصف : ${dots(20)}</div>`);
+    Q.forEach((q, qi) => q.parts.forEach((pt) => { const no = `السؤال ${AR_ORD[qi]}`;
+      if (pt.kind === 'mcq') pt.items.forEach((x, i) => { h += keep(`${i ? '' : `<table class="nfg"><tr><th>${no} : اختر الإجابة الصحيحة :</th><th class="c n2">${A(q.mk)}</th></tr></table>`}<table class="nfg up"><tr><td colspan="${x.options.length}">${pic(x)}<b>${A(i + 1)}- ${e(x.stem)}</b></td></tr><tr>${x.options.map((o, j) => `<td class="c" style="width:${100 / x.options.length}%">${ka && j === x.ans ? K(e(o)) : e(o)}</td>`).join('')}</tr></table>`); });
+      else if (pt.kind === 'tf') { const row = (x, i) => `<tr><td>${A(i + 1)}- ${e(x.s)}${fix(x)}</td><td class="c n2">${O(ka && x.ans)}</td><td class="c n2">${O(ka && !x.ans)}</td></tr>`; pt.items.forEach((x, i) => { h += keep(`<table class="nfg${i ? ' up' : ''}"><colgroup><col><col class="n2"><col class="n2"></colgroup>${i ? '' : `<tr><th>${no} : حدد العبارة الصحيحة والعبارة الخاطئة :</th><th class="c n2">صح</th><th class="c n2">خطأ</th></tr>`}${row(x, i)}</table>`, i ? '' : 'nsp npg'); }); }
+      else if (pt.kind === 'order' && pt.items[0].flow) { const it = pt.items[0]; h += keep(`<table class="nfg"><tr><th colspan="2">${no} : ارسم مخطط الانسياب للخوارزمية الآتية : ${e((it.head2 || '').replace(/\.$/, ''))}<span class="nfl">${A(q.mk)}</span></th></tr><tr><td style="width:38%">${nfSteps(it).map((t, i) => `<div class="nst">${A(i + 1)}- ${e(t)}</div>`).join('')}</td><td class="ndr c">${ka ? flow(it) : ''}</td></tr></table>`, 'nsp'); }
+      else h += keep(`<table class="nfg"><tr><th>${no} : ${pt.head}</th><th class="c n2">${A(q.mk)}</th></tr></table>${other(pt, 'nfg')}`, 'nsp'); }));
+    h += `<div class="keep"><div class="nen">انتهت الأسئلة، مع تمنياتي لكم بالتوفيق والنجاح</div><div class="nsg"><span>معلم المادة : ${tch}</span><span>مدير المدرسة :</span></div></div>`;
+  } else if (id === 'd2' || id === 'd4') {
+    const g = id === 'd2'; const bar = (t, n) => `<div class="nbar"><span>${t}</span><b>${D(n)}</b></div>`; const rows = [['المادة', subj], ['الاختبار', per], ['الصف', gr], ['الفصل', m.term === '2' ? 'الدراسي الثاني' : 'الدراسي الأول'], ['العام الدراسي', yr]];
+    h = top(`<table class="nhd"><tr><td rowspan="5" class="c" style="width:32%">المملكة العربية السعودية<br>وزارة التعليم<br>${e(mDir(m))}<br>${sch || 'مدرسة ' + dots(20)}</td><td rowspan="5" class="c" style="width:28%">${logo}${keyT}</td><td class="nlb">${rows[0][0]}</td><td class="c">${rows[0][1]}</td></tr>${rows.slice(1).map((r) => `<tr><td class="nlb">${r[0]}</td><td class="c">${r[1]}</td></tr>`).join('')}</table>
+<table class="nhd"><tr><td class="nlb">اسم الطالب</td><td class="c">${dots(66)}</td><td class="nlb">الدرجة</td><td class="c" style="width:18%">${dots(6)} من ${A(TOT)}</td></tr></table>`);
+    Q.forEach((q, qi) => q.parts.forEach((pt) => { const no = `السؤال ${AR_ORD[qi]}`;
+      if (pt.kind === 'mcq') pt.items.forEach((x, i) => { h += keep(`${i ? '' : bar(no + ' | اختر الإجابة الصحيحة', q.mk)}<table class="nfs up"><tr><td colspan="${x.options.length}">${pic(x)}${A(i + 1)}. ${e(x.stem)}</td></tr><tr>${x.options.map((o, j) => { const t = `(${L[j]}) ${e(o)}`; return `<td class="c" style="width:${100 / x.options.length}%">${ka && j === x.ans ? K(t) : t}</td>`; }).join('')}</tr></table>`); });
+      else if (pt.kind === 'tf') { const row = (x, i) => `<tr><td>${A(i + 1)}. ${e(x.s)}${fix(x)}</td>${g ? `<td class="c n3">${ka ? K(x.ans ? 'صح' : 'خطأ') : '(&emsp;&emsp;)'}</td>` : `<td class="c n2">(${ka && x.ans ? K('✓') : '&emsp;'})</td><td class="c n2">(${ka && !x.ans ? K('✓') : '&emsp;'})</td>`}</tr>`;
+        pt.items.forEach((x, i) => { h += keep(`${i ? '' : bar(no + ' | ميّز العبارة الصحيحة من الخاطئة', q.mk)}<table class="nfs up"><colgroup><col>${g ? '<col class="n3">' : '<col class="n2"><col class="n2">'}</colgroup>${i ? '' : `<tr class="nz"><td colspan="${g ? 2 : 3}">${g ? 'اكتب «صح» أو «خطأ» أمام كل عبارة.' : 'ضع علامة في الخانة المناسبة لكل عبارة.'}</td></tr><tr class="nz"><td class="c">العبارة</td>${g ? '<td class="c n3">الإجابة</td>' : '<td class="c n2">صح</td><td class="c n2">خطأ</td>'}</tr>`}${row(x, i)}</table>`, i ? '' : 'npg'); }); }
+      else if (pt.kind === 'order' && pt.items[0].flow) { const it = pt.items[0]; h += keep(`${bar(no + ' | ارسم المخطط الانسيابي', q.mk)}<table class="nfs"><tr><td class="nz2"><b>${e(it.head2 || '')}</b>${nfSteps(it).map((t, i) => `<p>${A(i + 1)}. ${e(t)}</p>`).join('')}<p>أضف رمزي البداية والنهاية، واربط الأشكال بالأسهم بالترتيب.</p></td><td class="ndr c">${ka ? flow(it) : '<small>مساحة الرسم</small>'}</td></tr></table>`, 'nsp'); }
+      else h += keep(`${bar(`${no} | ${pt.kind === 'match' && pt.items.some((x) => x.pic) ? 'صل الصورة بالوظيفة المناسبة' : pt.head.replace(/:$/, '')}`, q.mk)}${pt.kind === 'match' ? '<div class="nzl">اكتب الحرف المناسب في خانة الإجابة.</div>' : ''}${other(pt, 'nfs')}`, 'nsp'); }));
+    h += `<div class="keep"><div class="nen">انتهت الأسئلة، مع تمنياتي لكم بالتوفيق والنجاح</div><div class="nen sm">لكل فقرة درجة واحدة${tch ? ' &emsp; معلم المادة : ' + tch : ''}</div></div>`;
+  } else if (id === 'd3') {
+    const all = nfFlat(Q); const n = all.length; const mid = Math.ceil(n / 2); const bub = (a, b) => `<table class="nbb"><tr><td></td>${L.slice(0, 4).map((l) => `<th>${l}</th>`).join('')}</tr>${all.slice(a, b).map((x, k) => `<tr><td>${A(a + k + 1)}</td>${[0, 1, 2, 3].map((j) => `<td>${O(ka && nfAns(x) === j)}</td>`).join('')}</tr>`).join('')}</table>`;
+    h = top(`<table class="nh3"><tr><td>${logo}</td><td style="width:44%">المادة : ${subj}<br>الصف : ${gr}<br>المدرسة : ${sch || dots(24)}</td></tr></table>${keyT}<div class="nt3">أسئلة اختبار ${per} – ${tm} – ${yr}</div><div class="nn3">اسم الطالب : ${dots(72)} الصف : ${dots(22)}</div>`)
+      + keep(`<div class="ntp"><div class="nb3">الأسئلة من ١ إلى ${A(n)}<br>اختر الإجابة الصحيحة ثم ظلّلها<br>في ورقة التظليل</div>${bub(0, mid)}${bub(mid, n)}${box(TOT)}</div>`);
+    all.forEach((x, i) => { const o = x.kind === 'mcq' ? x.options : ['صح', 'خطأ', '', '']; h += keep(`<div class="ngq">${pic(x)}${A(i + 1)}. ${e(x.stem || x.s)}${x.kind === 'tf' ? fix(x) : ''}</div><table class="nfg no3"><tr>${o.map((t, j) => `<th>${t ? L[j] : ''}</th><td class="c">${ka && nfAns(x) === j ? K(e(t)) : e(t)}</td>`).join('')}</tr></table>`, 'nq3'); });
+    h += keep(`<div class="nen big">تمنياتي لكم بالتوفيق${tch ? '<br>معلم المادة : ' + tch : ''}</div>`);
+  } else if (id === 'i1') {
+    h = top(`${box(TOT, 'lft')}${keyT}<div class="nti">اختبار ${subj} <span>${per}</span> ${tm} للعام الدراسي ${yr}</div><table class="nfg nhb"><tr class="nbl"><th>الصف</th><td>${gr}</td></tr><tr><th>اسم الطالب</th><td></td></tr></table>`);
+    Q.forEach((q, qi) => { const hd = `<div class="nqh${qi ? ' npg' : ''}"><u>السؤال ${AR_ORD[qi]} :</u>${box(q.mk, 'in')}</div>`; let tk = 0;
+      q.parts.forEach((pt, pi) => { const lt = q.parts.length > 1 ? L[pi] + ' – ' : ''; const h0 = pi ? '' : hd;
+        if (pt.kind === 'term') { const wb = !tk++; const bk = pt.bank && pt.bank.length === pt.items.length ? pt.bank : pt.items.map((x) => x.answer);
+          h += keep(`${h0}<div class="nrd">${lt}${wb ? `ضع الكلمة المناسبة أمام المعنى المناسب : <span>( ${bk.map(e).join(' – ')} )</span>` : 'أكمل الفراغات الآتية بما يناسبها :'}</div>${terms(pt, (x) => (wb ? `${e(nfDesc(x))} <span style="white-space:nowrap">( ${ka ? K(e(x.answer)) : '&emsp;'.repeat(9)} )</span>` : x.mn ? `معنى ${e(x.answer)} : ${ka ? K(e(nfDesc(x))) : dots(52)}` : `${e(nfDesc(x))} : ${ka ? K(e(x.answer)) : dots(40)}`))}`); }
+        else if (pt.kind === 'tf') pt.items.forEach((x, i) => { h += keep(`${i ? '' : h0}<table class="nfg${i ? ' up' : ''}"><colgroup><col class="n1"><col><col class="n4"><col class="n4"></colgroup>${i ? '' : `<tr><td colspan="4" class="nrd">${lt}حدد كلمة صح أو خطأ لكل فقرة من الفقرات الآتية :</td></tr>`}<tr><td class="c n1">${A(i + 1)}.</td><td><b>${e(x.s)}</b>${fix(x)}</td><td class="c n4">${O(ka && x.ans)} صح</td><td class="c n4">${O(ka && !x.ans)} خطأ</td></tr></table>`, i ? '' : 'nsp'); });
+        else if (pt.kind === 'mcq') pt.items.forEach((x, i) => { h += keep(`${i ? '' : `${h0}<table class="nfg"><tr><td><b>اختر الإجابة الصحيحة لكل فقرة من الفقرات الآتية :</b></td></tr></table>`}<table class="nfg up"><colgroup><col class="n1">${'<col>'.repeat(x.options.length)}</colgroup><tr><td rowspan="2" class="c n1"><b>${A(i + 1)}.</b></td><td colspan="${x.options.length}" class="ngy">${e(x.stem)}</td></tr><tr>${x.options.map((o, j) => `<td class="c">${ka && j === x.ans ? K(e(o)) : e(o)}</td>`).join('')}</tr></table>`, !i && qi && pi === 0 ? 'npg' : ''); });
+        else h += keep(`${h0}<div class="nrd">${lt}${pt.head}</div>${other(pt, 'nfg')}`); }); });
+    h += keep(`<div class="nen bl2">تمنياتي لكم بالتوفيق والسداد${tch ? '<br>معلم المادة : ' + tch : ''}</div>`);
+  } else {
+    const Qh = (t, d, n) => `<div class="nqs"><span>${t ? `<u>${t} :</u> ` : ''}${d}</span><span>( ${D(n)} )</span></div>`; const map = (it, c) => { const n = it.map || 2; const l = nfLeaves(it); return `<div class="nmp ${c}" style="flex:${n}"><div class="nnd">${e(it.mt || it.q)}</div><div class="nln"></div><div class="nlv">${Array.from({ length: n }, (_, i) => `<div class="nlf">${ka ? K(e(l[i] || '')) : dots(18)}</div>`).join('')}</div></div>`; };
+    h = top(`<table class="nh3"><tr><td>${logo}</td><td style="width:46%">المادة : ${subj}<br>الصف : ${gr}<br>اليوم : ${dots(12)} التاريخ : &emsp;/&emsp;/ ${yr}<br>اختبار ${per} – ${tm}</td></tr></table>${keyT}<div class="nns"><div class="npl">اسم الطالب رباعيًا / ${dots(56)} الفصل : ${dots(10)}</div><div class="nbx w"><i></i><b>${A(TOT)} درجة</b></div></div><div class="nhr"></div>`);
+    Q.forEach((q, qi) => q.parts.forEach((pt, pi) => { const many = q.parts.length > 1; const t = pi ? '' : `السؤال ${AR_ORD[qi]}`; const lt = many ? L[pi] + ' – ' : ''; const mk = many ? pt.items.reduce((a, x) => a + x.mk, 0) : q.mk; const c = qi === 1 && !pi ? 'npg' : pt.kind === 'mcq' ? '' : 'nsp';
+      if (pt.kind === 'mcq') pt.items.forEach((x, i) => { h += keep(`${i ? '' : Qh(t, lt + 'اختر الإجابة الصحيحة فيما يلي بوضع دائرة حول الخيار المناسب :', mk)}<table class="nfg up nbe"><colgroup><col class="n1">${'<col class="nlx"><col>'.repeat(x.options.length)}</colgroup><tr><td rowspan="2" class="c n1"><b>${A(i + 1)}</b></td><td colspan="${x.options.length * 2}" class="ngy">${pic(x)}<b>${e(x.stem)}</b></td></tr><tr>${x.options.map((o, j) => `<td class="c nlx">${L[j]}-</td><td>${ka && j === x.ans ? K(e(o)) : e(o)}</td>`).join('')}</tr></table>`); });
+      else if (pt.kind === 'tf') pt.items.forEach((x, i) => { h += keep(`${i ? '' : Qh(t, lt + 'ضع علامة ( ✓ ) أمام العبارة الصحيحة وعلامة ( ✗ ) أمام العبارة الخاطئة :', mk)}<table class="nfg up"><tr><td class="c n1">${A(i + 1)}</td><td><b>${e(x.s)}</b>${fix(x)}</td><td class="c n3">${ka ? K(x.ans ? '✓' : '✗') : ''}</td></tr></table>`, i ? '' : c); });
+      else if (pt.kind === 'essay' && pt.items.some((x) => x.map)) h += keep(`${Qh(t, lt + 'أكمل خريطة المفاهيم الآتية :', mk)}<div class="nms">${pt.items.map((x, i) => map(x, i ? 'nor' : '')).join('')}</div>`, c);
+      else if (pt.kind === 'order') h += keep(`${Qh(t, lt + e(pt.items[0].head2 || pt.head), mk)}${ordT({ ...pt.items[0], head2: '' })}`, c);
+      else if (pt.kind === 'term') h += keep(`${Qh(t, lt + pt.head.replace(/:$/, ' :'), mk)}${terms(pt, (x) => (id === 's1' ? `${e(nfDesc(x))} : ${ka ? K(e(x.answer)) : dots(40)}` : `${e(nfDesc(x))} <span style="white-space:nowrap">( ${ka ? K(e(x.answer)) : dots(28)} )</span>`))}`, c);
+      else h += keep(`${Qh(t, lt + pt.head.replace(/:$/, ' :'), mk)}${other(pt, 'nfg')}`, c); }));
+    h += keep(`<div class="nen">مع تمنياتي للجميع بالتوفيق / معلم المادة : ${tch || dots(20)}</div>`);
+  }
+  return `<div class="nf nf-${id}">${h}</div>${ka ? scReference() : ''}`;
+}
+// معاينة الشكل من شاشة الإعداد بنصوص بديلة
+function nfPreview() {
+  const p = prefs(); const ph = '…………………………'; const st = ['الخطوة الأولى', 'الخطوة الثانية', 'الخطوة الثالثة', 'الخطوة الرابعة', 'الخطوة الخامسة'];
+  const Q = nfLayout(p, null).map((q, qi) => ({ t: `السؤال ${AR_ORD[qi]}`, skill: q.skill, parts: q.parts.map((pt) => ({ kind: pt.kind, head: pt.head, nopts: pt.nopts, items: pt.items.map((it) => ({ ...it, ch: 0, li: 0, lv: 'م', stem: 'نص السؤال يظهر هنا ' + ph, options: ['الخيار الأول', 'الخيار الثاني', 'الخيار الثالث', 'الخيار الرابع'].slice(0, pt.nopts || 4), ans: 0, ...(it.kind === 'mcq' ? {} : { stem: undefined }), s: it.kind === 'term' ? '«وصف المصطلح يظهر هنا» وصف للمصطلح ..........' : 'نص العبارة يظهر هنا ' + ph, answer: 'مصطلح', q: 'علّل: نص السؤال يظهر هنا ' + ph, mt: 'عنوان الخريطة', a: it.pm ? '( صورة )' : 'المصطلح', b: 'وصف الوظيفة يظهر هنا', head2: it.flow ? 'خوارزمية تظهر هنا' : 'رتّب ما يأتي:', items: st.slice(0, Math.min(it.n || 4, it.flow ? 4 : 5)), perm: st.map((_, i) => i).slice(0, Math.min(it.n || 4, 5)) })) })) }));
+  Q.forEach((q) => { q.mk = q.parts.reduce((a, pt) => a + pt.items.reduce((b, x) => b + x.mk, 0), 0); });
+  const ex = { v: 1, subj: 'sc', meta: { ...p, tmpl: 'sc', chs: [], form: 'A' }, sc: { Q }, bp: { cells: [] }, mcq: [], tf: [], essay: [] };
+  let html = ''; try { html = withForm(ex, () => scBody(false)); } catch (e) { console.error(e); toast('تعذّر عرض معاينة الشكل.'); return; }
+  return skelModal('', html, '<div class="msheet">', 'one');
+}
+// خيار «نموذج الورقة» في شاشة الإعداد
+function nfUI() {
+  const box = $('pformBox'); if (!box) return; const p = prefs(); const g = (String(p.sgrade || '').match(/^(so|dg|is)\d$/) || [])[1]; const on = p.subject === 'sc' && !!g && !!perOf(p); box.hidden = !on;
+  const n = nfOf(p); const l = $('snoess') && $('snoess').closest('label'); if (l) l.style.display = n ? 'none' : '';
+  if (!on) return; const L = [['', 'النموذج الأساسي', 'النموذج المعتمد في الأداة، وتوزيع أسئلته قابل للتعديل'], ...Object.keys(NF).filter((k) => NF[k].g === g).map((k) => [k, NF[k].t, NF[k].s])];
+  $('pform').innerHTML = L.map(([v, t, s]) => `<button type="button" data-v="${v}"${(NFSEL[g] || '') === v ? ' class="on"' : ''}><b>${t}</b><small>${s}</small></button>`).join(''); $('pformPv').hidden = !n;
+}
+function nfInit() {
+  if (!$('pform')) return;
+  $('pform').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const g = String(prefs().sgrade).slice(0, 2); NFSEL[g] = b.dataset.v; savePrefs(); perUI(); scntUI(); }); $('pformPv').onclick = nfPreview;
+}
+
+// ----- Word ----- (H: أدوات scDocx نفسها)
+function nfFlowPNG(it) {
+  const a = ['البداية', ...nfSteps(it), 'النهاية']; const h = 34; const gp = 20; const W = 250;
+  return mCanvasPNG(W, a.length * (h + gp) - gp + 4, (cx) => { cx.font = '15px Arial, Tahoma, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.direction = 'rtl'; cx.lineWidth = 1.3; cx.strokeStyle = '#223344';
+    a.forEach((t, i) => { const y = 2 + i * (h + gp); const k = nfShape(t, i, a.length); cx.beginPath(); if (k === 'pa') { cx.moveTo(14, y); cx.lineTo(W - 2, y); cx.lineTo(W - 14, y + h); cx.lineTo(2, y + h); cx.closePath(); } else if (k === 'ov') { const r = h / 2; cx.moveTo(10 + r, y); cx.lineTo(W - 10 - r, y); cx.arc(W - 10 - r, y + r, r, -Math.PI / 2, Math.PI / 2); cx.lineTo(10 + r, y + h); cx.arc(10 + r, y + r, r, Math.PI / 2, Math.PI * 1.5); cx.closePath(); } else cx.rect(8, y, W - 16, h);
+      cx.fillStyle = { ov: '#eceaf6', pa: '#e6f1e8', re: '#fbeedd' }[k]; cx.fill(); cx.stroke(); cx.fillStyle = '#000'; cx.fillText(t, W / 2, y + h / 2 + 1, W - 34);
+      if (i < a.length - 1) { cx.beginPath(); cx.moveTo(W / 2, y + h); cx.lineTo(W / 2, y + h + gp); cx.moveTo(W / 2 - 4, y + h + gp - 6); cx.lineTo(W / 2, y + h + gp - 1); cx.lineTo(W / 2 + 4, y + h + gp - 6); cx.stroke(); } }); });
+}
+function nfDocx(D, ka, H) {
+  const { T, P, C, Tb, R, NONE, CEN, W } = H; const m = EXAM.meta; const id = nfOf(m); const s = scSpecOf(m) || {}; const Q = EXAM.sc.Q; const A = ARD; const L = SC_LET; const TOT = Q.reduce((a, q) => a + q.mk, 0); const RT = D.AlignmentType.RIGHT;
+  const yr = A(String(m.year || '').trim()) + 'هـ'; const tm = `الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'}`; const per = nfPer(m); const subj = scSubjName(m); const gr = s.grade || ''; const sch = hasAr(m.school) ? m.school : 'مدرسة ....................'; const tch = hasAr(m.teacher) ? m.teacher : '';
+  const COL = { d1: ['ECECEC', '000000'], d2: ['17694A', 'FFFFFF'], d3: ['DEDEDE', '000000'], d4: ['1D3F6E', 'FFFFFF'], i1: ['F1F1F1', '000000'], s1: ['EEEBDD', '000000'], s2: ['EEEBDD', '000000'] }[id]; const ZB = { d2: 'E9F3EC', d4: 'E8EDF6' }[id];
+  const k = []; const gap = (n = 60) => k.push(P('', { after: n })); const d = (n) => '.'.repeat(n);
+  // خلية نصية: o.b عريض، o.red إجابة، o.c توسيط، o.f تعبئة، o.w نص أبيض، o.none بلا إطار، o.keep مع ما بعدها
+  const X = (t, o = {}) => C(P(Array.isArray(t) ? t : [T(String(t ?? ''), { b: o.b, red: o.red, size: o.size || 26, ...(o.w ? { white: 1 } : {}) })], { align: o.c ? CEN : RT, after: 0, keep: o.keep }), { fill: o.f, span: o.span, ...(o.none ? { borders: NONE } : {}) });
+  const row = (cs, h) => R(cs, { h: h || 380 }); const line = (t, o = {}) => k.push(P(Array.isArray(t) ? t : [T(t, { b: o.b !== false, size: o.size || 26, red: o.red })], { align: o.c ? CEN : RT, after: o.after ?? 80, keep: o.keep, before: o.before }));
+  const fix = (x) => (ka && !x.ans && x.fix ? [T(`  ( الصواب: ${x.fix} )`, { red: true, size: 24 })] : []); const st = (t, b) => T(t, { b, size: 26 }); const an = (t) => T(t, { red: true, b: true, size: 26 });
+  const im = (x, w, h) => { const u = x.pic && SC_PIC.img[x.pic] && scImg(x); return u ? [new D.Paragraph({ alignment: CEN, keepNext: true, children: [docxImgRun(D, u, ...imgFit(u, w, h))] })] : []; };
+  const head = (t, mk, keep = true) => { gap(100); const w = [W - 1700, 1700]; const wt = COL[1] === 'FFFFFF'; if (id[0] === 'd') k.push(Tb(w, [row([X(t, { b: 1, f: COL[0], w: wt, keep }), X(mk == null ? '' : mDeg(mk), { b: 1, c: 1, f: COL[0], w: wt, keep })])])); else k.push(Tb(w, [row([X(t, { b: 1, none: 1, keep }), X(mk == null ? '' : `( ${mDeg(mk)} )`, { b: 1, c: 1, none: 1, keep })])])); };
+  const lg = () => C([new D.Paragraph({ alignment: CEN, children: [docxImgRun(D, LOGO, 116, 62)] })], { borders: id === 'd2' || id === 'd4' ? undefined : NONE }); const key = () => { if (ka) line([T('نموذج الإجابة', { b: true, red: true, size: 32 })], { c: 1 }); };
+  // الترويسة
+  if (coverAny()) { if (ka) key(); else coverDocx(D, k); } else if (id === 'd1') { k.push(new D.Table({ alignment: CEN, visuallyRightToLeft: true, width: { size: 1100, type: D.WidthType.DXA }, columnWidths: [1100], rows: [row([X('')]), row([X(A(TOT), { b: 1, c: 1 })])] })); gap(40); key(); line(`اختبار ${per} لمنهج ${subj} للصف ${gr} ${tm} عام ${yr}`, { c: 1, size: 28 }); line(`اسم الطالب : ${d(70)} الصف : ${d(18)}`); } else if (id === 'd2' || id === 'd4') {
+    const rw = [['المادة', subj], ['الاختبار', per], ['الصف', gr], ['الفصل', m.term === '2' ? 'الدراسي الثاني' : 'الدراسي الأول'], ['العام الدراسي', yr]]; key();
+    k.push(Tb([3700, 3000, 4000], [row([C(['المملكة العربية السعودية', 'وزارة التعليم', mDir(m), sch].map((t) => P([T(t, { b: true, size: 26 })], { align: CEN, after: 0 }))), lg(), C(rw.map(([a, b]) => P([T(`${a} : `, { b: true, size: 26 }), T(b, { size: 26 })], { after: 0 })), { fill: ZB })])])); gap(40);
+    k.push(Tb([1500, 5700, 1300, 2200], [row([X('اسم الطالب', { b: 1, f: ZB }), X(''), X('الدرجة', { b: 1, f: ZB }), X(`....... من ${A(TOT)}`, { c: 1 })], 440)]));
+  } else if (id === 'i1') { k.push(new D.Table({ alignment: D.AlignmentType.RIGHT, visuallyRightToLeft: true, width: { size: 1100, type: D.WidthType.DXA }, columnWidths: [1100], rows: [row([X('')]), row([X(A(TOT), { b: 1, c: 1 })])] })); gap(40); key(); line(`اختبار ${subj} ${per} ${tm} للعام الدراسي ${yr}`, { c: 1, size: 28 }); k.push(Tb([2200, W - 2200], [row([X('الصف', { b: 1, c: 1, f: '8DB4E2' }), X(gr, { b: 1, f: '8DB4E2' })]), row([X('اسم الطالب', { b: 1, c: 1, f: 'ECECEC' }), X('')])])); } else {
+    k.push(Tb([5700, 5000], [row([lg(), C([`المادة : ${subj}`, `الصف : ${gr}`, id === 'd3' ? `المدرسة : ${hasAr(m.school) ? m.school : d(24)}` : `اليوم : ${d(12)} التاريخ :     /     / ${yr}`, ...(id === 'd3' ? [] : [`اختبار ${per} – ${tm}`])].map((t) => P([T(t, { b: true, size: 26 })], { after: 0 })), { borders: NONE })])])); key();
+    if (id === 'd3') { line(`أسئلة اختبار ${per} – ${tm} – ${yr}`, { c: 1 }); line(`اسم الطالب : ${d(68)} الصف : ${d(18)}`); } else k.push(Tb([W - 1900, 1000, 900], [row([X(`اسم الطالب رباعيًا / ${d(50)} الفصل : ${d(10)}`, { b: 1 }), X(''), X(`/ ${A(TOT)}`, { b: 1, c: 1 })], 480)]));
+  }
+  const mcqT = (x, i) => { const n = x.options.length; const side = id[0] !== 'd'; const p = im(x, 210, 140); const sep = id === 'd2' || id === 'd4' ? '. ' : '- '; const cw = Math.floor((W - (side ? 700 : 0)) / n); const stem = [st(side ? x.stem : `${A(i + 1)}${sep}${x.stem}`, id !== 'd2' && id !== 'd4')];
+    const o = x.options.map((t, j) => X([...(id === 'd1' || id === 'i1' ? [] : [st(id[0] === 'd' ? `(${L[j]}) ` : `${L[j]}- `, true)]), ka && j === x.ans ? an(t) : st(t)], { c: 1 }));
+    const sc = C([...p, P(stem, { after: 0, keep: true })], { span: n, fill: side ? COL[0] : undefined });
+    k.push(Tb([...(side ? [700] : []), ...Array(n).fill(cw)], [row([...(side ? [new D.TableCell({ rowSpan: 2, verticalAlign: D.VerticalAlign.CENTER, children: [P([st(A(i + 1), true)], { align: CEN, after: 0, keep: true })] })] : []), sc]), row(o)])); k.push(P('', { after: 0, tiny: 1 })); };
+  const tfT = (its) => { const kp = (i) => i < 2 || i === its.length - 2; if (id === 'd2' || id === 's1' || id === 's2') k.push(Tb([700, W - 2100, 1400], its.map((x, i) => row([X(A(i + 1), { c: 1, b: 1, keep: kp(i) }), X([st(x.s, id !== 'd2'), ...fix(x)]), X([ka ? an(id === 'd2' ? (x.ans ? 'صح' : 'خطأ') : x.ans ? '✓' : '✗') : st(id === 'd2' ? '(        )' : '')], { c: 1 })])))); else { const c = (x, v) => X([ka && x.ans === v ? an(id === 'd4' ? '(✓)' : '●') : st(id === 'd4' ? '(    )' : '○')], { c: 1 }); k.push(Tb([700, W - 2700, 1000, 1000], [row([X('م', { b: 1, c: 1, f: ZB || 'ECECEC', keep: true }), X('العبارة', { b: 1, c: 1, f: ZB || 'ECECEC' }), X('صح', { b: 1, c: 1, f: ZB || 'ECECEC' }), X('خطأ', { b: 1, c: 1, f: ZB || 'ECECEC' })]), ...its.map((x, i) => row([X(A(i + 1), { c: 1, b: 1, keep: kp(i) }), X([st(x.s), ...fix(x)]), c(x, true), c(x, false)]))])); } };
+  const part = (pt, h0) => { const it0 = pt.items[0];
+    if (pt.kind === 'mcq') pt.items.forEach(mcqT); else if (pt.kind === 'tf') tfT(pt.items);
+    else if (pt.kind === 'order' && it0.flow) { const S = nfSteps(it0); const g = ka && nfFlowPNG(it0); k.push(Tb([4300, W - 4300], [R([C([P([st(it0.head2 || '', true)], { after: 80 }), ...S.map((t, i) => P([st(`${A(i + 1)}- ${t}`)], { after: 80 })), P([T('أضف رمزي البداية والنهاية، واربط الأشكال بالأسهم بالترتيب.', { size: 24 })], { after: 0 })], { fill: ZB }), C(g ? [new D.Paragraph({ alignment: CEN, children: [new D.ImageRun({ data: g.data, transformation: { width: g.w, height: g.h } })] })] : [P([T('مساحة الرسم', { size: 20 })], { align: CEN, after: 0 })])], { h: 3900 })])); }
+    else if (pt.kind === 'order') { if (it0.head2 && !h0) line(it0.head2); k.push(Tb([1200, W - 1200], it0.perm.map((j) => row([X([ka ? an(A(j + 1)) : st('(      )')], { c: 1 }), X(it0.items[j])])))); }
+    else if (pt.kind === 'match') { const pm = pt.perm && pt.perm.length === pt.items.length ? pt.perm : pt.items.map((_, i) => i); const pc = pt.items.some((x) => x.pic); k.push(Tb([700, 2900, 1400, W - 5000], [row(['م', pc ? 'الصورة' : 'المصطلح', 'الإجابة', pc ? 'الوظيفة' : 'المعنى'].map((t) => X(t, { b: 1, c: 1, f: ZB || 'ECECEC', keep: true }))), ...pt.items.map((x, i) => { const g = im(x, 120, 66); return row([X(A(i + 1), { c: 1, b: 1 }), g.length ? C(g) : X(x.a, { c: 1, keep: i < pt.items.length - 1 }), X([ka ? an(L[pm.indexOf(i)]) : st('(      )')], { c: 1 }), X(`(${L[i]}) ${(pt.items[pm[i]] || {}).b || ''}`)], 460); })])); }
+    else if (pt.kind === 'term') pt.items.forEach((x, i) => { const ds = nfDesc(x); const w2 = id === 'i1' && h0 !== 1; if (w2 && x.mn) line([st(`${A(i + 1)}- معنى ${x.answer} : `, true), ka ? an(ds) : st(d(50))]); else if (id === 's1' || w2) line([st(`${A(i + 1)}- ${ds} : `, true), ka ? an(x.answer) : st(d(44))]); else line([st(`${A(i + 1)}- ${ds} ( `, true), ka ? an(x.answer) : st(d(30)), st(' )', true)]); });
+    else if (pt.kind === 'essay' && pt.items.some((x) => x.map)) pt.items.forEach((x) => { const n = x.map || 2; const l = nfLeaves(x); const cw = Math.floor(W / n); k.push(Tb(Array(n).fill(cw), [row([X(x.mt || x.q, { b: 1, c: 1, span: n, f: 'E4EDF7' })]), row(Array.from({ length: n }, (_, i) => X([ka ? an(l[i] || '') : st(d(22))], { c: 1 })), 620)])); gap(80); });
+    else if (pt.kind === 'essay') pt.items.forEach((x) => { line(x.q, { keep: true }); if (x.form === 'compare' && x.table) k.push(Tb([2700, 4000, 4000], [row(['وجه المقارنة', ...x.table.cols].map((t) => X(t, { b: 1, c: 1, f: 'EEEEEE' }))), ...x.table.rows.map((r) => row([X(r.aspect, { b: 1 }), X(ka ? r.a : '', { red: ka }), X(ka ? r.b : '', { red: ka })], 520))])); else if (ka) line([an(x.answer)]); else for (let j = 0; j < (x.mk >= 2 ? 2 : 1); j++) line(d(120), { b: false }); });
+    else if (pt.kind === 'classify' && it0.cats) { line(shuffle(it0.words.map((x) => x.w)).join('   –   '), { c: 1 }); k.push(Tb(it0.cats.map(() => Math.floor(W / it0.cats.length)), [row(it0.cats.map((c) => X(c, { b: 1, c: 1, f: 'EEEEEE' }))), row(it0.cats.map((c) => X([an(ka ? it0.words.filter((x) => x.cat === c).map((x) => x.w).join('، ') : '')], { c: 1 })), 800)])); }
+  };
+  if (id === 'd3') { const all = nfFlat(Q); const n = all.length; const mid = Math.ceil(n / 2); const bb = (i) => (i < n ? [X(A(i + 1), { c: 1, b: 1, size: 22 }), ...[0, 1, 2, 3].map((j) => X([ka && nfAns(all[i]) === j ? T('●', { red: true, size: 22 }) : T('○', { size: 22 })], { c: 1 }))] : Array(5).fill(0).map(() => X('')));
+    gap(60); k.push(P([T(`الأسئلة من ١ إلى ${A(n)} : اختر الإجابة الصحيحة ثم ظلّلها في ورقة التظليل     ( ........ من ${A(TOT)} )`, { b: true })], { align: CEN, after: 80 }));
+    k.push(Tb([...Array(5).fill(1000), 700, ...Array(5).fill(1000)], [row([...['', ...L.slice(0, 4)].map((t) => X(t, { b: 1, c: 1, f: 'DEDEDE', size: 22 })), X('', { none: 1 }), ...['', ...L.slice(0, 4)].map((t) => X(t, { b: 1, c: 1, f: 'DEDEDE', size: 22 }))], 260), ...Array.from({ length: mid }, (_, i) => row([...bb(i), X('', { none: 1 }), ...bb(mid + i)], 260))])); gap(100);
+    all.forEach((x, i) => { const o = x.kind === 'mcq' ? x.options : ['صح', 'خطأ']; const cw = Math.floor(W / o.length); k.push(Tb(Array(o.length).fill(cw), [row([C([...im(x, 210, 140), P([st(`${A(i + 1)}. ${x.stem || x.s}`, true), ...(x.kind === 'tf' ? fix(x) : [])], { after: 0, keep: true })], { span: o.length, fill: 'DEDEDE' })]), row(o.map((t, j) => X([st(`${L[j]}) `, true), ka && nfAns(x) === j ? an(t) : st(t)], { c: 1 })))])); k.push(P('', { after: 0, tiny: 1 })); k.push(P('', { after: 50, tiny: 1 })); }); }
+  else Q.forEach((q, qi) => { const many = q.parts.length > 1; const no = `السؤال ${AR_ORD[qi]}`; if (many && id === 'i1') head(`${no} :`, q.mk); let tk = 0;
+    q.parts.forEach((pt, pi) => { const mk = pt.items.reduce((a, x) => a + x.mk, 0); const lt = many ? `${L[pi]} – ` : ''; let t = pt.head; let h0 = 0;
+      if (id === 'i1' && pt.kind === 'term') { h0 = tk++ ? 2 : 1; if (h0 === 1) t = `ضع الكلمة المناسبة أمام المعنى المناسب : ( ${(pt.bank && pt.bank.length === pt.items.length ? pt.bank : pt.items.map((x) => x.answer)).join(' – ')} )`; }
+      if (id[0] === 's' && pt.kind === 'mcq') t = 'اختر الإجابة الصحيحة فيما يلي بوضع دائرة حول الخيار المناسب :'; if (pt.kind === 'order' && pt.items[0].head2 && !pt.items[0].flow) { t = pt.items[0].head2; h0 = 1; }
+      if (many && id === 'i1') line(lt + t, { keep: true, before: 100 }); else head(`${pi ? '' : no + ' : '}${lt}${t}`, many ? mk : q.mk); part(pt, h0); }); });
+  k.push(P('', { after: 120, tiny: 1 })); line('انتهت الأسئلة، مع تمنياتي لكم بالتوفيق والنجاح', { c: 1 }); if (id === 'd1' || tch) line(id === 'd1' ? `معلم المادة : ${tch || d(20)}                    مدير المدرسة : ${d(20)}` : `معلم المادة : ${tch}`, { c: 1 });
+  return k;
+}
 // ============================================================
 // الكفايات اللغوية: التأليف الحي لما كان جاهزًا في البنك
 // - النحو والإملاء والترقيم: البرنامج يحدد الدرس والإعراب والعلامة، والذكاء الاصطناعي يؤلف جملة جديدة على القالب نفسه، ثم تُبنى منها الفقرة
@@ -35011,6 +35234,19 @@ function mathDocxPrim(D, ka, k, h) {
 
 // ورقة الرياضيات: نفس القالب في المعاينة والطباعة
 const MATH_SHEET_CSS = `
+.nf{line-height:1.5}.nf .c{text-align:center}.nf u{text-underline-offset:3px}.nf .n1{width:38px}.nf .n2{width:56px}.nf .n3{width:84px}.nf .n4{width:80px}.nf .nk{color:#c00000;font-weight:700}.nf table{table-layout:fixed}.nf table.up{margin-top:-1.2px}.nf .nsp{margin-top:14px}
+.nf .nlg{height:58px}.nf .nqp{float:left;max-height:120px;max-width:200px;margin:2px 0 2px 6px}.nf .npm{height:56px;max-width:130px;object-fit:contain;display:block;margin:auto}
+.nf .nci{display:inline-block;width:14px;height:14px;border:1.4px solid #000;border-radius:50%;vertical-align:-2px}.nf .nci.on{background:#c00000;border-color:#c00000}
+.nf .nbx{border:1.4px solid #000;width:60px;text-align:center;line-height:1.3}.nf .nbx i{display:block;height:26px;border-bottom:1.2px solid #000}.nf .nbx b{display:block;padding:2px}.nf .nbx.mid{margin:4px auto 12px;border-radius:8px}.nf .nbx.lft{margin:0 auto 0 0}.nf .nbx.w{width:96px}
+.nf .nen{text-align:center;font-weight:700;margin-top:18px}.nf .nen.sm{font-weight:400;font-size:.88em;margin-top:2px}.nf .nen.big{font-size:1.2em}.nf .nen.bl2{color:#2a6ebb}.nf .nsg{display:flex;justify-content:space-around;margin-top:14px;font-weight:700}
+.nf .nfg th{background:#ececec}.nf .ngy{background:#f1f1f1}.nf .nfb{font-weight:700;margin:7px 4px}.nf-d1 .nfg td,.nf-d1 .nfg th{padding:6px 8px;text-align:right}.nf-d1 .nfg .c{text-align:center}.nf .ntt{text-align:center;font-weight:700;font-size:1.12em;margin-bottom:10px}.nf .nnm{margin:0 6px 12px;font-weight:700}.nf .nfl{float:left}
+.nf .nst{border:1.2px solid #000;border-radius:9px;padding:7px;text-align:center;margin:12px 6px;font-weight:700}.nf .ndr{height:270px;padding:8px}.nf-d2 .ndr{vertical-align:top}.nf .nsh{width:230px;margin:0 auto;border:1.4px solid #223344;padding:4px 14px;text-align:center}.nf .nsh.ov{border-radius:18px;background:#eceaf6}.nf .nsh.pa{transform:skewX(-16deg);background:#e6f1e8}.nf .nsh.pa span{display:inline-block;transform:skewX(16deg)}.nf .nsh.re{background:#fbeedd}.nf .nar{line-height:17px;font-family:Arial,sans-serif;font-size:13px}
+.nf .nbar{color:#fff;display:flex;justify-content:space-between;padding:6px 12px;font-weight:700}.nf .nbar span{flex:1;text-align:center}.nf-d2 .nbar{background:#17694a}.nf-d4 .nbar{background:#1d3f6e}.nf .nhd{margin-bottom:10px}.msheet .nf .nhd td,.msheet .nf .nfs td{border:1px solid #c3cec8;padding:6px 10px}.msheet .nf .nhd td{padding:4px 6px}.nf .nlb{font-weight:700;text-align:center;width:15%}.nf-d2 .nlb,.nf-d2 .nz td,.nf-d2 .nz2,.nf-d2 .nzl{background:#e9f3ec}.nf-d4 .nlb,.nf-d4 .nz td,.nf-d4 .nz2,.nf-d4 .nzl{background:#e8edf6}.nf .nz2{width:42%}.nf .nz2 p{margin:7px 0}.nf .nzl{padding:6px 10px;border:1px solid #c3cec8;border-bottom:0}
+.msheet .nf .nh3 td{border:0;font-weight:700}.nf .nt3{text-align:center;font-weight:700;border-bottom:1.3px solid #000;padding:3px}.nf .nn3{border-bottom:1.3px solid #000;padding:6px 8px;margin-bottom:12px;font-weight:700}.nf .ntp{display:flex;align-items:center;justify-content:space-between;margin:0 6px 12px}.nf .nb3{border:5px double #000;padding:12px 8px;font-size:1.1em;font-weight:700;text-align:center;width:250px}.nf table.nbb{width:165px;border:1.2px solid #555566;background:#f7f8fc}.msheet .nf .nbb td,.msheet .nf .nbb th{border:0;padding:0 2px;text-align:center;font-size:.8em;line-height:18px}.nf .nbb .nci{width:17px;height:11px}.nf .nq3{margin-bottom:6px}.nf .ngq{background:#dedede;font-weight:700;padding:2px 8px;overflow:hidden}.nf table.no3{width:96%;margin:3px auto}.nf .no3 th{width:28px;background:#c9c9c9;text-align:center}
+.nf .nti{text-align:center;color:#6b5a10;font-weight:700;font-size:1.12em;margin:4px 0 10px}.nf .nti span,.nf .nrd{color:#b00020}.nf .nrd{font-weight:700;margin:8px 0}.nf .nrd span{color:#000}.nf .nhb th{width:120px;text-align:center}.nf .nhb .nbl th,.nf .nhb .nbl td{background:#8db4e2;color:#fff;font-weight:700}.nf .nqh{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin:8px 0}
+.nf .nns{display:flex;justify-content:space-between;align-items:center;margin:6px 0}.nf .npl{border:1.4px solid #000;border-radius:16px;padding:6px 14px;font-weight:700}.nf .nhr{border-top:2px solid #000;margin:6px 0 10px}.nf .nqs{display:flex;justify-content:space-between;font-weight:700;margin:6px 2px}.nf .nqs span:last-child{white-space:nowrap}.nf .nbe .ngy{background:#eeebdd}.msheet .nf .nbe .nlx{width:28px;padding:3px 1px}.nf .nod{margin:5px 4px}.nf .nov{display:inline-block;width:38px;height:24px;border:1.8px solid #e08a2e;border-radius:50%;text-align:center;line-height:20px;vertical-align:middle;margin-left:6px}
+.nf .nms{display:flex;justify-content:space-between}.nf .nmp{text-align:center;padding:0 8px}.nf .nnd{display:inline-block;border:2px solid #3a6ea5;padding:4px 14px;font-weight:700;border-radius:4px}.nf .nln{height:10px;width:2px;background:#3a6ea5;margin:auto}.nf .nlv{display:flex;border-top:2px solid #3a6ea5;padding-top:9px}.nf .nlf{flex:1;border:2px solid #3a6ea5;border-radius:7px;min-height:46px;margin:0 4px;padding:8px 3px;background:#f4f8fd;overflow:hidden}.nf .nor .nnd,.nf .nor .nlf{border-color:#e08a2e}.nf .nor .nlv{border-top-color:#e08a2e}.nf .nor .nln{background:#e08a2e}.nf .nor .nlf{background:#fff}
+.nf table.nhb{table-layout:fixed}.nf col.nlx{width:28px}
 .mh.pn td{padding:6px 8px}.mh.pn td.pgc{text-align:center;border:1.5px solid #000}
 .mframe{position:fixed;top:0;left:0;right:0;bottom:0;border:1.6px solid #000;pointer-events:none}
 .msheet{direction:rtl;text-align:right;color:#000;background:#fff;font-family:'Traditional Arabic','Simplified Arabic',Arial,Tahoma,sans-serif;font-size:12.5pt;line-height:1.55;border:0;padding:8px 10px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
