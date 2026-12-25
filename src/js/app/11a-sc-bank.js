@@ -107,7 +107,7 @@ const SCB = (() => {
       for (const src of homo.length ? [homo, base] : [base]) { for (const lim of C.force ? [0, 1, 2, 9] : [0, 1]) { const f = src.filter((x) => (cnt[x.g] || 0) <= lim); c = f.filter((x) => x.ch === it.ch); if (!c.length && C.sec) c = f.filter((x) => C.sec[x.ch] === C.sec[it.ch]); if (!c.length && (!C.sec || lim)) c = f; if (c.length) break; } if (c.length) break; }
       if (!c.length) { left.push([pt, i]); return; }
       const ways = (x) => ['mcq', 'tf', 'match', 'explain', 'example', 'calc', 'compare', 'classify', 'order', 'experiment'].filter((k) => can(x, k)).length;
-      const x = least(c, (y) => [cnt[y.g] || 0, bank.hint.some((h) => h.includes(y.g) && h.some((z) => z !== y.g && cnt[z])) ? 1 : 0, C.soft && C.soft.has(y.g) ? 1 : 0, kd === 'mcq' && cdN >= cdMax && isCd(y) ? 1 : 0, kd !== 'pic' && !fresh(y, kd, it.want) ? 1 : 0, klv(y, kd).includes(want) ? 0 : 1, ...uses('i' + divHash(y.g)).slice(1, 3), ways(y) + Math.random() * 3]);
+      const x = least(c, (y) => [cnt[y.g] || 0, bank.hint.some((h) => h.includes(y.g) && h.some((z) => z !== y.g && cnt[z])) ? 1 : 0, C.soft && C.soft.has(y.g) ? 1 : 0, kd === 'mcq' && cdN >= cdMax && isCd(y) ? 1 : 0, kd !== 'pic' && !fresh(y, kd, it.want) ? 1 : 0, klv(y, kd).includes(want) ? 0 : 1, ...uses('i' + divHash(y.g)).slice(1, 3), ways(y) + Math.random() * 5]);
       const o = { kind: it.kind, form: it.form || '', n: it.n || 0, mk: it.mk, nopts: it.nopts || 0, ...scFlags(it), want: it.want || '', bk: x.g, warn: false, why: '', gok: false }; let num = false;
       if (kd === 'pic') {
         const v = x.px[it.pic]; o.pic = it.pic; o.picName = it.picName; o.stem = say(word(v[0])); o.options = shuffle([v[1], ...shuffle(v[2]).slice(0, (it.nopts || 4) - 1)]); o.ans = o.options.indexOf(v[1]);
@@ -156,7 +156,7 @@ const SCB = (() => {
   const mset = (l, n, bank, w = () => 0) => { l = l.filter((x) => x.T && x.D); for (let k = 0; k < 40; k++) { const s = []; for (const x of shuffle(l).sort((a, b) => w(a) - w(b))) { if (!s.some((y) => bank.conf.some((c) => c.includes(x.g) && c.includes(y.g)))) s.push(x); if (s.length === n) return s; } } return null; };
   return { fill, can, cls, mset };
 })();
-const SC_SOON = ['dg2-1']; // بنوك مكتوبة لم تُعتمد بعد: لا تُستعمل حتى يُرفع مفتاحها من هنا
+const SC_SOON = ['dg2-1', 'dg2-2']; // بنوك مكتوبة لم تُعتمد بعد: لا تُستعمل حتى يُرفع مفتاحها من هنا
 const scBankOf = (p) => (p && !SC_SOON.includes(scKey(p)) && SC_BANKS[scKey(p)]) || null;
 const scChsOf = (p) => { const s = scSpecOf(p); const o = p.lsx || {}; return s ? s.chapters.filter((c) => p.chs.includes(c.n)).map((c) => (o[c.n] ? { ...c, lessons: c.lessons.map((L, li) => (o[c.n].includes(li) ? { ...L, k: [], a: [], r: [] } : L)) } : c)) : []; };
 // ----- مواد تستعمل محرك جدول المواصفات نفسه وليست علومًا: لها اختبارات فترية فقط -----
@@ -236,5 +236,6 @@ function scIsoExam(f) {
 /*@@include data/bank_dg1a.js@@*/
 /*@@include data/bank_dg1b.js@@*/
 /*@@include data/bank_dg2a.js@@*/
+/*@@include data/bank_dg2b.js@@*/
 /*@@include data/bank_is1a.js@@*/
 /*@@include data/bank_is1b.js@@*/
