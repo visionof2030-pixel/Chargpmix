@@ -3,7 +3,7 @@
 // - لا ترد الفكرة مرتين في الاختبار ما دامت الأفكار تكفي
 // - تُقدَّم الصياغة التي لم يستعملها المعلم (سجل حسابه)، ثم الأقل استعمالًا والأقدم بين كل المعلمين (السجل المشترك bank_usage)
 // ============================================================
-const SC_BANKS = {};
+const SC_BANKS = {}; const SC_PM = {}; // SC_PM: صورة المصطلح في سؤال التوصيل بالصور (11c)
 function scBankMake(src) {
   const IDEAS = []; const by = {};
   const I = (ch, li, lv, g, o) => { by[g] = { ch, li, lv, g, ...o }; IDEAS.push(by[g]); }; ['a', 'b', 'c', 'd'].forEach((k) => src[k] && src[k](I));
@@ -36,15 +36,15 @@ const SCB = (() => {
   let BOYS = false; // الدراسات الإسلامية: أسماء مذكرة فقط، فأفعالها كثيرة
   const nm = (s) => { if (!s.includes('{N}')) return s; const n = R(BOYS ? NAMES.filter((z) => !FEM.has(z)) : NAMES); if (FEM.has(n)) VF.forEach(([m, f]) => { s = s.replace(m, (z, i) => (i && 'يتس'.includes(s[i - 1]) ? z : f)); }); return s.replace(/\{N\}/g, n); };
   const TERMQ = ['ما المصطلح العلمي الذي يعني: {D}؟', 'أي مصطلح مما يأتي يصف: {D}؟', '«{D}». إلى ماذا يشير هذا الوصف؟', 'ماذا نسمي ما يأتي: {D}؟', 'أي مما يأتي ينطبق عليه الوصف: {D}؟'];
-  const kindOf = (it) => (it.kind === 'essay' ? (['calc', 'explain', 'example', 'compare', 'define', 'experiment'].includes(it.form) ? it.form : '') : it.kind === 'mcq' && it.pic ? 'pic' : ['mcq', 'tf', 'match', 'term', 'classify', 'order'].includes(it.kind) ? it.kind : '');
-  const can = (x, k) => (k === 'mcq' ? !!(x.q || x.num || (x.T && x.D)) : k === 'tf' ? !!x.t : k === 'match' || k === 'term' ? !!(x.T && x.D) : k === 'explain' ? !!x.e : k === 'example' ? !!x.ex : k === 'calc' ? x.calc : k === 'compare' ? !!x.cp : k === 'define' ? !!(x.def && x.T && x.D) : k === 'experiment' ? !!x.xp : k === 'classify' ? !!x.cl : k === 'order' ? !!x.or : k === 'pic' ? !!x.px : false);
+  const kindOf = (it) => (it.flow ? 'flow' : it.map ? 'map' : it.pm ? 'pmatch' : it.kind === 'essay' ? (['calc', 'explain', 'example', 'compare', 'define', 'experiment'].includes(it.form) ? it.form : '') : it.kind === 'mcq' && it.pic ? 'pic' : ['mcq', 'tf', 'match', 'term', 'classify', 'order'].includes(it.kind) ? it.kind : '');
+  const can = (x, k) => (k === 'mcq' ? !!(x.q || x.num || (x.T && x.D)) : k === 'tf' ? !!x.t : k === 'match' || k === 'term' ? !!(x.T && x.D) : k === 'explain' ? !!x.e : k === 'example' ? !!x.ex : k === 'calc' ? x.calc : k === 'compare' ? !!x.cp : k === 'define' ? !!(x.def && x.T && x.D) : k === 'experiment' ? !!x.xp : k === 'classify' ? !!x.cl : k === 'order' ? !!x.or && !(x.fl && !x.fo) : k === 'flow' ? !!x.fl : k === 'map' ? !!x.mt : k === 'pmatch' ? !!(x.T && x.D && x.px && x.px[SC_PM[x.g]]) : k === 'pic' ? !!x.px : false);
   const DEFQ = ['ما المقصود بالمصطلح «{T}»؟', 'عرّف المصطلح الآتي: {T}.', 'اكتب تعريفًا علميًا للمصطلح «{T}».', 'وضّح بعبارة قصيرة معنى المصطلح «{T}».'];
   const LV = { k: 'م', a: 'ت', r: 'س' }; const lvs = (x) => x.ob.map((o) => LV[o[0]]);
   const klv = (x, k) => (k === 'calc' || (k === 'mcq' && x.num && !x.q && !(x.T && x.D)) ? (lvs(x).includes('ت') ? ['ت'] : lvs(x)) : lvs(x)); // المستوى الذي تقيسه الفكرة فعلًا في هذا النوع: المسألة تطبيق
   // معرّفات صياغات الفكرة في هذا النوع، ومنها يُعرف هل بقي لها جديد لم يره المعلم
   const all0 = (gs) => gs.flatMap((v) => v[0]).map(divHash);
   const defId = (x, j) => divHash(x.g + '#d' + j);
-  const wids = (x, k, want) => (k === 'mcq' ? [...all0(x.q || []), ...(x.T && x.D && !x.nt ? x.D.map(divHash) : []), ...(x.num ? [0, 1].map((j) => divHash(x.g + '#n' + j)) : [])] : k === 'tf' ? (want === 'true' ? x.t : want === 'false' ? x.f.map((y) => y[0]) : [...x.t, ...x.f.map((y) => y[0])]).map(divHash) : k === 'match' || k === 'term' ? x.D.map(divHash) : k === 'calc' ? [0, 1].map((j) => divHash(x.g + '#n' + j)) : k === 'define' ? DEFQ.map((_, j) => defId(x, j)) : k === 'order' ? all0([x.or]) : k === 'classify' ? [divHash(x.g + '#c')] : all0({ explain: x.e, experiment: x.xp, example: x.ex, compare: x.cp }[k] || []));
+  const wids = (x, k, want) => (k === 'mcq' ? [...all0(x.q || []), ...(x.T && x.D && !x.nt ? x.D.map(divHash) : []), ...(x.num ? [0, 1].map((j) => divHash(x.g + '#n' + j)) : [])] : k === 'tf' ? (want === 'true' ? x.t : want === 'false' ? x.f.map((y) => y[0]) : [...x.t, ...x.f.map((y) => y[0])]).map(divHash) : k === 'match' || k === 'term' || k === 'pmatch' ? x.D.map(divHash) : k === 'calc' ? [0, 1].map((j) => divHash(x.g + '#n' + j)) : k === 'define' ? DEFQ.map((_, j) => defId(x, j)) : k === 'order' || k === 'flow' ? all0([x.or]) : k === 'map' ? all0(x.ex) : k === 'classify' ? [divHash(x.g + '#c')] : all0({ explain: x.e, experiment: x.xp, example: x.ex, compare: x.cp }[k] || []));
   const op2 = (s) => s.replace(/[«»]/g, '').split(' ').slice(0, 2).join(' ');
   // درجة الخطوة بأرباع الدرجة، والباقي للخطوة الأخيرة (الناتج)
   const stepMk = (m, n, j) => { const u = Math.floor(m / n * 4) / 4; return Number.isInteger(m / n * 4) ? m / n : u ? (j < n - 1 ? u : m - u * (n - 1)) : j < n - 1 ? 0 : m; };
@@ -65,7 +65,7 @@ const SCB = (() => {
     const fresh = (x, k, want) => wids(x, k, want).some((id) => !C.own[id] && !said.has(id));
     const avail = bank.ideas.filter((x) => C.chs.some((c) => c.n === x.ch) && !C.off(x.ch, x.li));
     const tfs = slots.filter(([pt, i]) => pt.items[i].kind === 'tf' && !pt.items[i].want); const mix = new Set(tfs.map((s) => s[0])); const half = shuffle(tfs.map((_, i) => i < tfs.length / 2)); tfs.forEach(([pt, i], j) => { pt.items[i].want = half[j] ? 'true' : 'false'; });
-    const pr = { calc: 0, compare: 0, classify: 0, order: 0, experiment: 0, pic: 1, explain: 1, example: 1, define: 1, match: 2, term: 2, tf: 3, mcq: 4 }; const left = []; const done = [];
+    const pr = { flow: 0, map: 0, pmatch: 1, calc: 0, compare: 0, classify: 0, order: 0, experiment: 0, pic: 1, explain: 1, example: 1, define: 1, match: 2, term: 2, tf: 3, mcq: 4 }; const left = []; const done = [];
     const todo = slots.filter(([pt, i]) => { const k = kindOf(pt.items[i]); if (!k) left.push([pt, i]); return k; }).sort((a, b) => pr[kindOf(a[0].items[a[1]])] - pr[kindOf(b[0].items[b[1]])]);
     // المقالي والتوصيل أضيق من غيرهما: إن لم يكن في فصله ما يقيس مستوى الخانة تبادل المستوى مع فقرات أخرى من الفصل بالدرجة نفسها، فيبقى توزيع الجدول كما هو
     const lvm = new Map(todo.map(([pt, i]) => [pt.items[i], pt.items[i].lv]));
@@ -99,13 +99,13 @@ const SCB = (() => {
       }
       const want = lvm.get(it); const pend = new Set(slots.filter((s) => s[0] === pt && !done.includes(s)).map((s) => s[1]));
       const inPart = pt.items.filter((x, j) => x.bk && j !== i && !pend.has(j)).map((x) => x.bk);
-      let base = avail.filter((x) => can(x, kd) && (kd !== 'pic' || (x.ch === it.ch && x.px[it.pic])) && (C.force || !inPart.includes(x.g)) && (kd !== 'match' && kd !== 'term' || !inPart.some((g) => clash(g, x.g))));
+      let base = avail.filter((x) => can(x, kd) && (kd !== 'pic' || (x.ch === it.ch && x.px[it.pic])) && (C.force || !inPart.includes(x.g)) && (kd !== 'order' || !(it.n > 4) || x.or[1].length >= it.n || !avail.some((y) => can(y, 'order') && y.or[1].length >= it.n)) && (!['match', 'term', 'pmatch'].includes(kd) || !inPart.some((g) => clash(g, x.g))));
       if (pick.size && kd !== 'match') { const rs = [...pick.values()].flat(); const b2 = base.filter((x) => !rs.includes(x)); if (b2.some((x) => x.ch === it.ch && !cnt[x.g])) base = b2; } let c = []; const homo = C.sec && cl.get(pt) ? base.filter((x) => C.sec[x.ch] === C.sec[it.ch] && cls(x) === cl.get(pt) && (!pick.has(pt) || pick.get(pt).includes(x))) : []; // إن لم تكف وحدة الخانة فمن قسمها نفسه، ثم من غيره
       for (const src of homo.length ? [homo, base] : [base]) { for (const lim of C.force ? [0, 1, 2, 9] : [0, 1]) { const f = src.filter((x) => (cnt[x.g] || 0) <= lim); c = f.filter((x) => x.ch === it.ch); if (!c.length && C.sec) c = f.filter((x) => C.sec[x.ch] === C.sec[it.ch]); if (!c.length && (!C.sec || lim)) c = f; if (c.length) break; } if (c.length) break; }
       if (!c.length) { left.push([pt, i]); return; }
       const ways = (x) => ['mcq', 'tf', 'match', 'explain', 'example', 'calc', 'compare', 'classify', 'order', 'experiment'].filter((k) => can(x, k)).length;
       const x = least(c, (y) => [cnt[y.g] || 0, bank.hint.some((h) => h.includes(y.g) && h.some((z) => z !== y.g && cnt[z])) ? 1 : 0, C.soft && C.soft.has(y.g) ? 1 : 0, kd !== 'pic' && !fresh(y, kd, it.want) ? 1 : 0, klv(y, kd).includes(want) ? 0 : 1, ...uses('i' + divHash(y.g)).slice(1, 3), ways(y)]);
-      const o = { kind: it.kind, form: it.form || '', n: it.n || 0, mk: it.mk, nopts: it.nopts || 0, want: it.want || '', bk: x.g, warn: false, why: '', gok: false }; let num = false;
+      const o = { kind: it.kind, form: it.form || '', n: it.n || 0, mk: it.mk, nopts: it.nopts || 0, ...scFlags(it), want: it.want || '', bk: x.g, warn: false, why: '', gok: false }; let num = false;
       if (kd === 'pic') {
         const v = x.px[it.pic]; o.pic = it.pic; o.picName = it.picName; o.stem = say(word(v[0])); o.options = shuffle([v[1], ...shuffle(v[2]).slice(0, (it.nopts || 4) - 1)]); o.ans = o.options.indexOf(v[1]);
       } else if (kd === 'compare') {
@@ -116,6 +116,10 @@ const SCB = (() => {
       } else if (kd === 'classify') {
         const n = it.n || 4; note(divHash(x.g + '#c')); o.cats = [x.cl[0][0], x.cl[0][1]]; const half = Math.floor(n / 2); const A = shuffle(x.cl[1]).slice(0, n % 2 && Math.random() < 0.5 ? n - half : half); const B2 = shuffle(x.cl[2]).slice(0, n - A.length);
         o.words = shuffle([...A.map((w) => ({ w, cat: o.cats[0] })), ...B2.map((w) => ({ w, cat: o.cats[1] }))]);
+      } else if (kd === 'flow') {
+        note(divHash(x.or[0][0])); o.head2 = `خوارزمية ${x.fl}`; o.items = [...x.or[1]]; o.perm = o.items.map((_, j) => j);
+      } else if (kd === 'map') {
+        const v = x.ex[0]; note(divHash(v[0][0])); o.q = `أكمل خريطة المفاهيم: ${x.mt}`; o.mt = x.mt; const l = v[1].split('،').map((t) => t.trim()); o.answer = l.join('، '); o.steps = [{ t: o.answer, mk: it.mk }]; o.table = null; o.calc = null;
       } else if (kd === 'order') {
         const v = x.or; const n = Math.min(it.n || 4, v[1].length); o.head2 = say(word(v[0])); o.items = shuffle(v[1].map((_, j) => j)).slice(0, n).sort((a, b) => a - b).map((j) => v[1][j]);
         o.perm = shuffle(o.items.map((_, j) => j)); if (o.perm.every((z, j) => z === j)) o.perm = [...o.perm.slice(1), o.perm[0]];
@@ -127,7 +131,7 @@ const SCB = (() => {
         o.options = shuffle([a, ...shuffle([...new Set(d)].filter((z) => z !== a)).slice(0, (it.nopts || 4) - 1)]); o.ans = o.options.indexOf(a);
       } else if (kd === 'tf') {
         if (it.want === 'true') { o.s = say(word(x.t)); o.ans = true; o.fix = ''; } else { const s = word(x.f.map((y) => y[0])); o.fix = x.f.find((y) => y[0] === s)[1]; o.s = say(s); o.ans = false; }
-      } else if (kd === 'match') { o.a = x.T; o.b = say(word(x.D)); } else if (kd === 'term') { o.s = `«${say(word(x.D))}» وصف للمصطلح ${C.soc ? '' : 'العلمي '}..........`; o.answer = x.T; } else if (kd === 'explain' || kd === 'experiment') {
+      } else if (kd === 'match' || kd === 'pmatch') { o.a = x.T; o.b = say(word(x.D)); if (kd === 'pmatch') { o.pic = SC_PM[x.g]; o.picName = x.T; } } else if (kd === 'term') { o.s = `«${say(word(x.D))}» وصف للمصطلح ${C.soc ? '' : 'العلمي '}..........`; o.answer = x.T; if (C.sec && (cls(x) === 'v' || (cls(x) === 'w' && C.sec[x.ch] === 'الحديث'))) o.mn = 1; } else if (kd === 'explain' || kd === 'experiment') {
         const [v, q] = pickG(kd === 'explain' ? x.e : x.xp); o.q = q; o.answer = C.sec ? v[1] : v[1].replace(/^لأن /, ''); o.steps = [{ t: o.answer, mk: it.mk }]; o.table = null; o.calc = null;
       } else if (kd === 'example') {
         const [v, q] = pickG(x.ex); o.q = q; o.answer = `${v[1]}${v[1].split('،').length > 2 ? ' (يكفي اثنان)' : ''}`; o.steps = [{ t: o.answer, mk: it.mk }]; o.table = null; o.calc = null;
@@ -161,7 +165,7 @@ const honS0 = (s) => String(s).replace(/اً/g, 'ًا').replace(/(مثل|من|إ
 const honI = (s) => { const honS = honS0; let seen = {}; return String(s).split(/(﴿[^﴾]*﴾|«[^»]*»)/).map((t, i) => (i % 2 ? t : honS(t.replace(/ ?(?:ﷺ )?صلى الله عليه وسلم/g, ' ﷺ')).replace(/ﷺ( ﷺ)+/g, 'ﷺ').replace(/محمدًا رسول الله ﷺ/g, 'محمدًا رسول الله').replace(/(^|[^ء-ي])([وفلب]?)(موسى|سليمان|إبراهيم|نوح|عيسى)(?=$|[^ء-ي])/g, (m, a, b, n, k, z) => { if (seen[n]) return m; if (/(أبو|أبي|أبا|أم|أخت|سورة|آل) ?$/.test(z.slice(0, k + a.length)) || /الأشعري/.test(z.slice(k + m.length, k + m.length + 9))) return m; seen[n] = 1; return /^ عليه(ما)? السلام/.test(z.slice(k + m.length)) ? m : m + ' عليه السلام'; }))).join(''); };
 const scHonAll = (p, l) => { if (/^so/.test(p.sgrade)) l.forEach((x) => scHon(x)); else if (isIs(p)) l.forEach((x) => scHon(x, honI)); };
 function scHon(it, honS = honS0) {
-  ['stem', 's', 'fix', 'a', 'b', 'q', 'answer', 'head2'].forEach((k) => { if (it[k]) it[k] = honS(it[k]); });
+  ['stem', 's', 'fix', 'a', 'b', 'q', 'answer', 'head2', 'mt'].forEach((k) => { if (it[k]) it[k] = honS(it[k]); });
   if (it.items) it.items = it.items.map(honS); if (it.words) it.words = it.words.map((w) => ({ ...w, w: honS(w.w) })); if (it.cats) { const c0 = it.cats; it.cats = c0.map(honS); (it.words || []).forEach((w) => { w.cat = honS(w.cat); }); }
   if (it.steps) it.steps = it.steps.map((x) => ({ ...x, t: honS(x.t) })); if (it.table) it.table = { cols: it.table.cols.map(honS), rows: it.table.rows.map((r) => ({ ...r, aspect: honS(r.aspect), a: honS(r.a), b: honS(r.b) })) };
   if (it.options) { const o = it.options.map(honS); if (honS === honI || o.every((z, k) => z !== it.options[k] || / رضي الله عن| ﷺ| عليه السلام/.test(z))) it.options = o; }
@@ -186,7 +190,7 @@ async function scBankFill(ex, slots, soft, force) {
 // ----- عزل الصيغ والأعداد والوحدات باتجاه يسار–يمين عند العرض، حتى لا تنقلب الشحنات والأقواس داخل السطر العربي -----
 const SC_LTR = /[A-Za-z0-9₀-₉ₐ-ₜᵢᵣᵧ⁰¹²³⁴-⁹⁺⁻+−°α-ωΔΣ√∛½|\[(→⇌](?:[A-Za-z0-9₀-₉ₐ-ₜᵢᵣᵧ⁰¹²³⁴-⁹⁺⁻+−°α-ωΔΣ√∛½′÷%|\[\]()→⇌=/×,·\- ]|\.(?! )|[–≡](?=[A-Z]))*/g; // «–» و«≡» رابطتان إذا تلاهما رمز عنصر: H–F
 // المهارات الرقمية: أوامر بايثون ودوال إكسل تُعزل كاملة بأقواسها وعلامات تنصيصها
-let SC_DGT = false; const DG_LTR = /(?:[A-Za-z0-9_"#=*<>!\[(+]|-(?=[0-9=])|\/(?==))(?:[A-Za-z0-9_"'#=+\-*\/<>!%&:\[\](){},.₀-₉ ])*/g;
+let SC_DGT = false; const DG_LTR = /(?:[A-Za-z0-9_"#=*<>!\[(+]|\.(?=[A-Za-z])|-(?=[0-9=])|\/(?==))(?:[A-Za-z0-9_"'#=+\-*\/<>!%&:\[\](){},.@₀-₉ ])*/g;
 const dgKeep = (t) => /[A-Za-z0-9]/.test(t) || /^[=+\-*\/<>!]{2,3}$/.test(t);
 // يقسم النص إلى مقاطع: [نص، هل هو يسار–يمين]
 function scLtrSplit(s) {

@@ -33,7 +33,16 @@ const scPerOn = () => document.querySelector('#subj .on')?.dataset.v === 'sc' &&
 const perOf = (m) => (m && (m.period === '1' || m.period === '2') ? m.period : '');
 const arPrimNo10 = (m) => !!m && m.subject === 'ar' && /^p/.test(m.agrade || ''); // العربي للصفوف الأولية: قوالب ثابتة، فالفتري ٢٠ فقط
 const isSoc = (m) => !!m && m.subject === 'sc' && /^so\d/.test(m.sgrade || ''); const isDgt = (m) => !!m && m.subject === 'sc' && /^dg\d/.test(m.sgrade || ''); const isIsl = (m) => !!m && m.subject === 'sc' && /^is\d/.test(m.sgrade || ''); // الدراسات الاجتماعية ٣٠ أو ٢٠ · المهارات الرقمية ٢٠
-const perTot = (m) => (perOf(m) ? (lwOf(m) && m.ep ? Math.max(1, (+m.ep.g || 0) + (+m.ep.v || 0) + (+m.ep.s || 0)) : isSoc(m) ? (+m.ptot === 20 ? 20 : 30) : m && +m.ptot === 10 && !arPrimNo10(m) && !isDgt(m) && !isIsl(m) ? 10 : 20) : 40);
+// نماذج ورقة إضافية (التفاصيل في 11c-sc-forms.js): g = بادئة الصف، t = الاسم، s = الوصف
+const NF = {
+  d1: { g: 'dg', t: 'النموذج البسيط', s: 'اختيار ٨ (ثلاثة خيارات) · صح وخطأ ٨ · رسم مخطط انسيابي ٤' }, d2: { g: 'dg', t: 'النموذج الأخضر', s: 'اختيار ٨ · صح وخطأ ٨ · رسم مخطط انسيابي ٤، بترويسة ملونة' },
+  d3: { g: 'dg', t: 'نموذج ورقة التظليل', s: 'عشرون فقرة: اختيار ١٢ وصح وخطأ ٨، تُظلَّل في الورقة نفسها' }, d4: { g: 'dg', t: 'النموذج الكحلي', s: 'اختيار ٨ · صح وخطأ ٨ · توصيل الصورة بوظيفتها ٤' },
+  i1: { g: 'is', t: 'نموذج الأربعين فقرة', s: 'كلمات ومعانٍ ٥ · إكمال ٥ · صح وخطأ ١٠ · اختيار ٢٠ (نصف درجة لكل فقرة)' },
+  s1: { g: 'so', t: 'نموذج خريطة المفاهيم', s: 'اختيار ١٠ · خريطة مفاهيم ٥ · صح وخطأ ١٠ · أكمل وعلّل ٥ (٣٠ درجة)' }, s2: { g: 'so', t: 'نموذج الترتيب والمفاهيم', s: 'اختيار ١٠ · صح وخطأ ١٠ · رتّب ٥ · اكتب المفهوم ٥ (٣٠ درجة)' },
+};
+const NFSEL = { dg: '', is: '', so: '' }; // اختيار المعلم لكل مادة
+const nfOf = (p) => { const f = p && p.pform && NF[p.pform]; return f && p.subject === 'sc' && (p.period === '1' || p.period === '2') && String(p.sgrade || '').slice(0, 2) === f.g ? p.pform : ''; };
+const perTot = (m) => (perOf(m) ? (lwOf(m) && m.ep ? Math.max(1, (+m.ep.g || 0) + (+m.ep.v || 0) + (+m.ep.s || 0)) : isSoc(m) ? (+m.ptot === 20 && !nfOf(m) ? 20 : 30) : m && +m.ptot === 10 && !arPrimNo10(m) && !isDgt(m) && !isIsl(m) ? 10 : 20) : 40);
 const perHalf = (m) => (perOf(m) && m && !lwOf(m) && perTot(m) === 10 ? (m.phalf === 'm' ? 'm' : 'q') : ''); // فتري ١٠ درجات: q = أسئلة أقل · m = نصف درجة لكل فقرة
 const perK = (m) => (perOf(m) ? perOf(m) + (perHalf(m) === 'q' ? 'q' : perHalf(m) === 'm' ? 'm' : isSoc(m) && perTot(m) === 30 ? 't' : '') : ''); // t = ٣٠ درجة // فتري + لاحقة ١٠ درجات
 const perKUI = () => { const v = document.querySelector('#ptype .on')?.dataset.v || ''; if (!v) return ''; const t = document.querySelector('#ptot .on')?.dataset.v === '10'; if (isSoc({ subject: document.querySelector('#subj .on')?.dataset.v, sgrade: $('sgrade')?.value })) return v + (document.querySelector('#ptot .on')?.dataset.v === '20' ? '' : 't'); { const m = { subject: document.querySelector('#subj .on')?.dataset.v, sgrade: $('sgrade')?.value }; if (isDgt(m) || isIsl(m)) return v; } return v + (t ? (document.querySelector('#phalf .on')?.dataset.v === 'm' ? 'm' : 'q') : ''); };
@@ -93,7 +102,7 @@ function perUI() {
     if (on) { const t = (+pl.lwg || 0) + (+pl.lwv || 0) + (+pl.lws || 0); $('lwTot').textContent = `المجموع: ${ARD(t)} درجة (درجة لكل سؤال).`; }
     if (on) { $('tmplWrap').hidden = true; $('gcountBox').hidden = true; $('cmodeBox').hidden = true; } }
   const per = perOf(prefs()); const h = $('ptypeHint'); if (!h) return;
-  { const pf = prefs(); const no10 = arPrimNo10(pf); const wkp = wkOf(pf); $('ptotBox').hidden = !per || no10 || wkp || isDgt(pf) || isIsl(pf); $('phalfBox').hidden = !(per && perTot(pf) === 10) || wkp; const sj = pf.subject;
+  { const pf = prefs(); const no10 = arPrimNo10(pf); const wkp = wkOf(pf); $('ptotBox').hidden = !per || no10 || wkp || isDgt(pf) || isIsl(pf) || !!nfOf(pf); nfUI(); $('phalfBox').hidden = !(per && perTot(pf) === 10) || wkp; const sj = pf.subject;
     const ex = { en: 'القراءة ٣ · القواعد ٢ · المفردات ٣ · الإملاء ٢', math: 'عدد الفقرات يُقسَّم على النصف وتبقى الدرجات صحيحة', sc: 'عدد الفقرات يُقسَّم على النصف وتبقى الدرجات صحيحة', ar: 'تبقى المهارات وتقل الفقرات' }[sj] || '';
     $('phalfHint').textContent = perHalf(pf) === 'm' ? 'الأسئلة نفسها كاملة، ودرجة كل فقرة نصف درجة (٠٫٥) فيصير المجموع ١٠.' : 'نصف عدد الأسئلة: ' + ex + '.'; }
   { const t = $('time'); const sj = prefs().subject; if (t && sj === 'en') { const v = t.value.trim(); if (per && /^1\.5 hours/i.test(v)) t.value = '45 minutes'; else if (!per && v === '45 minutes') t.value = '1.5 hours'; savePrefs(); const w = $('tmplWrap'); if (w) w.hidden = !!per; if (per) { $('gcountBox').hidden = true; $('cmodeBox').hidden = true; } else tmplUI(); } }

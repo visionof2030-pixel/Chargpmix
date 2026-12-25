@@ -72,7 +72,9 @@ const scLessonPics = (p, ch, li) => scPicMap(p)[`${ch}-${li}`] || { d: [], t: []
 const scDiagMin = (p) => (perOf(p) ? 4 : 5);
 const scDiagsOf = (p, ch, li) => scLessonPics(p, ch, li).d.filter((d) => SC_PIC.diag[d] && SC_PIC.diag[d].marks.length >= scDiagMin(p));
 const scDiagChs = (p, chs) => (chs || []).map((c, ci) => (c.lessons.some((_, li) => scDiagsOf(p, c.n, li).length) ? ci : -1)).filter((ci) => ci >= 0);
+const scFlags = (x) => ({ ...(x.flow && { flow: 1 }), ...(x.map && { map: x.map }), ...(x.pm && { pm: 1 }) }); // علامات فقرات النماذج الإضافية
 function scLayout0(p, chs) {
+  if (nfOf(p)) return nfLayout(p, chs);
   const t = scTmplOf(p); const prim = t === 'prim'; const SX10 = perTot(p) === 10; const FS = p.sfix || 'all'; const noM = FS === 'none' || FS === 't'; const noT = FS === 'none' || FS === 'm';
   const CM = isScCnt(p) ? { wmc: scWof(p).mc, wtf: scWof(p).tf, mc: +p.smc, tf: +p.stf2, es: ((SC_ES[scModeOf(p.subject, p.sgrade, perK(p), p.stmpl)] || {})[+p.ses] || []).map(([f, mk], i) => { const f2 = (scEtOf(p) || [])[i]; const ff = SC_PREF[f2] ? f2 : f; return { kind: 'essay', form: ff, mk, pref: SC_PREF[ff] }; }) } : null;
   const DIAG = p.sdiag !== false && scDiagChs(p, chs).length ? { kind: 'diag', head: 'اكتب البيانات المشار إليها بالأرقام على الرسم:', items: [{ kind: 'diag', mk: 5, n: 5, pref: ['م'] }] } : null;
@@ -136,7 +138,7 @@ function scLayout0(p, chs) {
   ];
 }
 function scLayout(p, chs) {
-  let L = scLayout0(p, chs);
+  let L = scLayout0(p, chs); if (nfOf(p)) return L;
   if (p.snocmp || p.snoblank || p.snoess) {
     let Rc = 0; let Rb = 0; let Rm = 0; let Re = 0; const ess = []; let mcqPart = null; let tfPart = null; const sm = (a) => a.reduce((x, it) => x + it.mk, 0);
     L = L.map((q) => ({ ...q, skill: p.snoblank ? q.skill.replace(/\s*·\s*المصطلحات( العلمية)?|المصطلحات( العلمية)?\s*·\s*/g, '') : q.skill, parts: q.parts.map((pt) => {
@@ -172,7 +174,7 @@ function isShare(chs, tot) {
   return { secs, cells };
 }
 function isAssign(p, chs, order, IS) {
-  const I = isIdeas(p, chs); const kd = (s) => (s.kind === 'essay' ? s.form : s.kind); const LV = { k: 'م', a: 'ت', r: 'س' };
+  const I = isIdeas(p, chs); const kd = (s) => (s.flow ? 'flow' : s.map ? 'map' : s.pm ? 'pmatch' : s.kind === 'essay' ? s.form : s.kind); const LV = { k: 'م', a: 'ت', r: 'س' };
   const has = (ci, k) => I.filter((x) => x.ch === chs[ci].n && SCB.can(x, k)); const secHas = (s, k) => s.ci.reduce((a, ci) => a + has(ci, k).length, 0);
   const put = (sl, S) => {
     const k = kd(sl.s); const q = shuffle(S.q.filter((x) => has(x.ci, k).length)).sort((a, b) => b.v - a.v)[0] || shuffle(S.q)[0]; const L = new Set(has(q.ci, k).flatMap((x) => x.ob.map((o) => LV[o[0]])));
@@ -237,7 +239,7 @@ function scPlan(p, chs) {
   const Q = L.map((q, qi) => ({ t: `السؤال ${AR_ORD[qi]}`, skill: q.skill, parts: q.parts.map((pt) => ({ kind: pt.kind, head: pt.head, nopts: pt.nopts, items: [] })) }));
   slots.forEach((sl) => {
     const c = chs[sl.ci]; const o = objFor(sl.ci, sl.lv, sl.s.form === 'calc'); const Lx = c.lessons[o.li] || {};
-    Q[sl.qi].parts[sl.pi].items[sl.ii] = { kind: sl.s.kind, form: sl.s.form || '', n: sl.s.n || 0, mk: sl.s.mk, ci: sl.ci, ch: c.n, chTitle: c.title, lesson: Lx.name || '', li: o.li, page: Lx.p || 0, ref: Lx.nt || '', lv: sl.lv, obj: o.obj, nopts: Q[sl.qi].parts[sl.pi].nopts || 0 };
+    Q[sl.qi].parts[sl.pi].items[sl.ii] = { kind: sl.s.kind, form: sl.s.form || '', n: sl.s.n || 0, mk: sl.s.mk, ...scFlags(sl.s), ci: sl.ci, ch: c.n, chTitle: c.title, lesson: Lx.name || '', li: o.li, page: Lx.p || 0, ref: Lx.nt || '', lv: sl.lv, obj: o.obj, nopts: Q[sl.qi].parts[sl.pi].nopts || 0 };
   });
   Q.forEach((q) => { q.mk = q.parts.reduce((a, pt) => a + pt.items.reduce((b, x) => b + x.mk, 0), 0); });
   scPlacePics(Q, p, chs);
@@ -535,6 +537,7 @@ async function scGenerate() {
   if (!scSpecOf(p)) { toast('لا يتوفر جدول مواصفات لهذا الصف والفصل بعد'); return; }
   if (!chs.length) { toast('اختر فصلاً واحداً على الأقل'); return; }
   if (isIs(p)) { if (!scBankOf(p)) { toast('أسئلة هذا الفصل قيد الإعداد'); return; } if (isIdeas(p, chs).length < 20) { toast('الدروس المختارة قليلة ولا تكفي لاختبار من ٢٠ درجة بلا تكرار: أضف دروسًا أو وحدة أخرى.', 5000); return; } }
+  if (nfOf(p) && scBankOf(p) && isIdeas(p, chs).length < nfNeed[nfOf(p)]) { toast(`الدروس المختارة قليلة ولا تكفي لأسئلة «${NF[nfOf(p)].t}» بلا تكرار: أضف دروسًا أو وحدة أخرى، أو اختر النموذج الأساسي.`, 6000); return; }
   if (!scOk(p)) { toast('مجموع الدرجات لا يساوي ' + ARD(SC_TOT[scModeOf(p.subject, p.sgrade, perK(p), p.stmpl)]) + ': عدّل أعداد الفقرات أولاً.', 5000); return; }
   savePrefs();
   await divLoad('s:' + scKey(p), ((lsGet(SHIST_KEY) || {})[scKey(p)] || []));
@@ -575,6 +578,7 @@ async function scRegen(section, idx) {
     let which = idx == null ? pt.items.map((_, i) => i) : [idx];
     if (scBankOf(p)) { await divLoad('s:' + scKey(p)); which.forEach((i) => { const x = pt.items[i]; if (x.kind === 'tf' && !x.want) x.want = x.ans ? 'true' : 'false'; }); const w0 = which; which = (await scBankFill(EXAM, which.map((i) => [pt, i]), new Set(which.map((i) => pt.items[i].bk)))).map((x) => x[1]); if (scGenOn(p)) { try { await SCG.run(EXAM, w0.filter((i) => !which.includes(i)).map((i) => [pt, i])); } catch (e) { console.warn('scgen', e); } } }
     if (isIs(p) && which.length) { toast('لا يوجد سؤال بديل كافٍ في الدروس المختارة'); which = []; }
+    if (nfOf(p) && which.some((i) => Object.keys(scFlags(pt.items[i])).length || pt.kind === 'order')) { toast('لا يوجد سؤال بديل من هذا النوع في الدروس المختارة'); which = []; }
     if (which.length) { divAssign(which.map((i) => pt.items[i]), 'sc', p, true);
     const r = await scCall('science', which.map((i) => scSpecOut(pt.items[i])), { nopts: pt.nopts || 4, avoid: [...which.map((i) => scText(pt.items[i])), ...pt.items.filter((_, i) => !which.includes(i)).map(scText)].filter(Boolean) }, p);
     const fresh = which.map((i, j) => scNorm((r.items || [])[j], pt.items[i]));
@@ -600,7 +604,7 @@ function scEditor() {
       else if (it.kind === 'tf') b = `${ar(P + '.s', it.s)}<div class="seg tfseg" data-stf="${P}"><button data-v="1"${it.ans ? ' class="on"' : ''}>✓ صح</button><button data-v="0"${!it.ans ? ' class="on"' : ''}>✗ خطأ</button></div>${it.ans ? '' : `<label class="f" style="margin-top:6px">التصويب (في نموذج الإجابة)${ar(P + '.fix', it.fix)}</label>`}`;
       else if (it.kind === 'match') b = `<div class="row" style="gap:8px"><label class="f" style="flex:1">العمود (أ)${ar(P + '.a', it.a)}</label><label class="f" style="flex:1">ما يناسبه في العمود (ب)${ar(P + '.b', it.b)}</label></div>`;
       else if (it.kind === 'term') b = `<label class="f">الجملة (الفراغ = ..........)${ar(P + '.s', it.s)}</label><label class="f" style="margin-top:4px">المصطلح${ar(P + '.answer', it.answer)}</label>`;
-      else if (it.kind === 'essay') b = `<label class="f">السؤال${ar(P + '.q', it.q)}</label>${it.table ? `<div class="msheet" style="border:0;padding:4px">${scCompareHTML(it, true)}</div>` : `<label class="f" style="margin-top:4px">الإجابة النموذجية${ar(P + '.answer', it.answer)}</label>`}`;
+      else if (it.kind === 'essay') b = `<label class="f">السؤال${ar(P + '.q', it.q)}</label>${it.table ? `<div class="msheet" style="border:0;padding:4px">${scCompareHTML(it, true)}</div>` : it.map ? `<label class="f" style="margin-top:4px">عنوان الخريطة${ar(P + '.mt', it.mt)}</label><label class="f" style="margin-top:4px">الفروع بالترتيب، وبينها فاصلة «،» (يُطبع أول ${ARD(it.map)} في نموذج الإجابة)${ar(P + '.answer', it.answer)}</label>` : `<label class="f" style="margin-top:4px">الإجابة النموذجية${ar(P + '.answer', it.answer)}</label>`}`;
       else b = `<div class="msheet" style="border:0;padding:4px">${scPartHTML({ ...pt, items: [it] }, true)}</div>`;
       s += `<div class="it${it.warn ? ' warn' : ''}" data-sec="${sec}" data-i="${i}"><div class="it-h">${tg(it)}${rbtn(sec, i)}</div>${b}</div>`;
     });
@@ -626,7 +630,7 @@ function scCoverage() {
     const tr = MLV.reduce((a, l) => a + (req[c.n + l] || 0), 0); const ta = MLV.reduce((a, l) => a + (act[c.n + l] || 0), 0);
     h += `<tr><td title="${esc(c.title)}">ف${ARD(c.n)}</td>${MLV.map((l) => `<td>${ARD((req[c.n + l] || 0).toFixed(1)).replace('.', '٫')} ← <b>${ARD(act[c.n + l] || 0)}</b></td>`).join('')}<td>${ARD(tr.toFixed(1)).replace('.', '٫')} ← <b>${ARD(ta)}</b></td></tr>`;
   });
-  h += `</table><div class="muted" style="margin-top:8px">المجموع: <b>${ARD(all.reduce((a, x) => a + x.mk, 0))}</b> درجة · ${ARD(all.length)} فقرة · ${esc(SC_TMPL[scTmplOf(f.meta)])}${warn ? ` · <span style="color:var(--pen)">${ARD(warn)} للمراجعة</span>` : ''}</div>`;
+  h += `</table><div class="muted" style="margin-top:8px">المجموع: <b>${ARD(all.reduce((a, x) => a + x.mk, 0))}</b> درجة · ${ARD(all.length)} فقرة · ${esc(nfOf(f.meta) ? NF[nfOf(f.meta)].t : SC_TMPL[scTmplOf(f.meta)])}${warn ? ` · <span style="color:var(--pen)">${ARD(warn)} للمراجعة</span>` : ''}</div>`;
   $('coverage').innerHTML = h;
 }
 
@@ -694,6 +698,7 @@ function scPartHTML(pt, ka) {
 }
 function scBody(ka) { const X = EXAM; EXAM = scIsoExam(X); try { return scBody0(ka).replace(/\u2066([^\u2069]*)\u2069/g, '<bdi dir="ltr">$1</bdi>'); } finally { EXAM = X; } }
 function scBody0(ka) {
+  if (nfOf(EXAM.meta)) return nfBody(ka);
   const m = EXAM.meta; let h = scHeaderHTML(m, ka); const AC = scAcOf(m); if (AC) h += '<div class="sacw">';
   EXAM.sc.Q.forEach((q) => {
     const one = q.parts.length === 1;
@@ -714,7 +719,7 @@ function scBody0(ka) {
 }
 function scReference() {
   const f = EXAM; const s = scSpecOf(f.meta) || {}; const chs = (s.chapters || []).filter((c) => f.meta.chs.includes(c.n));
-  const all = []; f.sc.Q.forEach((q, qi) => q.parts.forEach((pt, pi) => pt.items.forEach((it, i) => all.push({ ...it, no: `س${ARD(qi + 1)}${q.parts.length > 1 ? SC_LET[pi] : ''} - ${ARD(i + 1)}` }))));
+  const all = []; if (nfOf(f.meta) === 'd3') nfFlat(f.sc.Q).forEach((it, i) => all.push({ ...it, no: ARD(i + 1) })); else f.sc.Q.forEach((q, qi) => q.parts.forEach((pt, pi) => pt.items.forEach((it, i) => all.push({ ...it, no: `س${ARD(qi + 1)}${q.parts.length > 1 ? SC_LET[pi] : ''} - ${ARD(i + 1)}` }))));
   const act = {}; all.forEach((it) => { act[it.ch + it.lv] = (act[it.ch + it.lv] || 0) + it.mk; });
   const req = {}; ((f.bp && f.bp.cells) || []).forEach((x) => { req[x.ch + x.lv] = x.req; });
   const fx = (x) => ARD((x || 0).toFixed(1)).replace('.', '٫'); const per = chs.reduce((a, c) => a + c.periods, 0);
@@ -733,8 +738,8 @@ function scDocx(D, ka) {
   const sb = { style: D.BorderStyle.SINGLE, size: 8, color: '000000' }; const nb = { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' };
   const ALL = { top: sb, bottom: sb, left: sb, right: sb }; const NONE = { top: nb, bottom: nb, left: nb, right: nb };
   const LT = scIsoOn(EXAM); const T = (t, o = {}) => (LT && !o.ltr && /[A-Za-z0-9]/.test(t) ? scLtrSplit(t).map(([x, l]) => T(l ? '\u202a' + scNb(x) + '\u202c' : x, { ...o, ltr: l ? 1 : 2 })) : T1(t, o));
-  const T1 = (t, o) => new D.TextRun({ text: String(t ?? ''), font: 'Sakkal Majalla', size: o.size || 28, sizeComplexScript: o.size || 28, bold: o.b, boldComplexScript: o.b, color: o.red ? 'C00000' : undefined, border: o.red && (o.size || 28) < 28 ? { style: D.BorderStyle.SINGLE, size: 6, color: 'C00000', space: 1 } : undefined, rightToLeft: o.ltr !== 1 });
-  const P = (runs, o = {}) => new D.Paragraph({ bidirectional: true, alignment: o.align || D.AlignmentType.RIGHT, keepNext: !!o.keep, keepLines: true, spacing: { before: o.before || 0, after: o.after ?? 40 }, children: (Array.isArray(runs) ? runs : [T(runs, o)]).flat() });
+  const T1 = (t, o) => new D.TextRun({ text: String(t ?? ''), font: 'Sakkal Majalla', size: o.size || 28, sizeComplexScript: o.size || 28, bold: o.b, boldComplexScript: o.b, color: o.white ? 'FFFFFF' : o.red ? 'C00000' : undefined, border: o.red && (o.size || 28) < 28 ? { style: D.BorderStyle.SINGLE, size: 6, color: 'C00000', space: 1 } : undefined, rightToLeft: o.ltr !== 1 });
+  const P = (runs, o = {}) => new D.Paragraph({ bidirectional: true, alignment: o.align || D.AlignmentType.RIGHT, keepNext: !!o.keep, keepLines: true, spacing: { before: o.before || 0, after: o.after ?? 40, ...(o.tiny && { line: 20, lineRule: 'exact' }) }, children: (Array.isArray(runs) ? runs : [T(runs, o)]).flat() });
   const C = (ch, o = {}) => new D.TableCell({ children: Array.isArray(ch) ? ch : [ch], columnSpan: o.span, verticalAlign: D.VerticalAlign.CENTER, borders: o.borders || (/^FDE/.test(o.fill || '') ? { ...ALL, bottom: { style: D.BorderStyle.SINGLE, size: 18, color: 'C00000' } } : ALL), shading: o.fill ? { type: D.ShadingType.CLEAR, fill: o.fill, color: 'auto' } : undefined, margins: { top: 30, bottom: 30, left: 80, right: 80 } });
   const Tb = (cols, rows) => new D.Table({ visuallyRightToLeft: true, layout: D.TableLayoutType.FIXED, width: { size: cols.reduce((a, b) => a + b, 0), type: D.WidthType.DXA }, columnWidths: cols, rows });
   const R = (cells, o = {}) => new D.TableRow({ children: cells, cantSplit: true, height: o.h ? { value: o.h, rule: D.HeightRule.ATLEAST } : undefined });
@@ -743,6 +748,19 @@ function scDocx(D, ka) {
   const B = (t, o = {}) => C(P([T(t, { b: true, size: o.size || 24 })], { align: CEN, after: 0 }), o); const E = () => C(P('', { after: 0 }));
   const dots = () => P(''.padEnd(110, '.'), { after: 120 });
   if (ka) k.push(P([T('نموذج الإجابة', { b: true, red: true, size: 32 })], { align: CEN, after: 80 }));
+  const refD = (k) => {
+    const Q = EXAM.sc.Q;
+  if (ka) {
+    k.push(new D.Paragraph({ children: [new D.PageBreak()] }));
+    k.push(P([T('المخطط التفصيلي : مصدر كل فقرة', { b: true, size: 30 })], { align: CEN, after: 100 }));
+    const S = (t, o = {}) => C(P([T(String(t), { size: 20, b: o.b })], { align: o.al || CEN, after: 0 }), { fill: o.fill });
+    const rows = [R(['الفقرة', 'الفصل والدرس', 'المستوى', 'الدرجة', 'الهدف'].map((x) => S(x, { b: true, fill: 'EEEEEE' })))];
+    Q.forEach((q, qi) => q.parts.forEach((pt, pi) => pt.items.forEach((it, i) => rows.push(R([S(nfOf(m) === 'd3' ? ARD(nfFlat(Q).indexOf(it) + 1) : `س${ARD(qi + 1)}${q.parts.length > 1 ? SC_LET[pi] : ''} - ${ARD(i + 1)}`), S(isIs(m) ? `${scChNo(m, it.ch)}: ${it.lesson}` : `${ARD(it.ch)}-${ARD(it.li + 1)} ${it.lesson}`, { al: D.AlignmentType.RIGHT }), S(MLVN[it.lv] || ''), S(ARD(it.mk)), S(it.obj, { al: D.AlignmentType.RIGHT })])))));
+    if (nfOf(m) === 'd3') { const fl = nfFlat(Q); const src = Q.flatMap((q) => q.parts.flatMap((x) => x.items)); const b = rows.slice(1); fl.forEach((it, i) => { rows[i + 1] = b[src.indexOf(it)]; }); }
+    k.push(Tb([1200, 3000, 1000, 800, 4700], rows));
+  }
+  };
+  if (nfOf(m)) { const o = nfDocx(D, ka, { T, P, C, Tb, R, NONE, CEN, W }); refD(o); return o; }
   const lines = (arr) => arr.map((l) => P([T(l, { b: true })], { after: 0 }));
   k.push(Tb([3850, 3000, 3850], [
     R([C(lines(['المملكة العربية السعودية', 'وزارة التعليم', mDir(m), hasAr(m.school) ? m.school : 'مدرسة ..................'])), C([new D.Paragraph({ alignment: CEN, children: [docxImgRun(D, LOGO, 116, 62)] })]), C(lines([`المادة : ${scSubjName(m)}`, `الصف : ${s.grade || ''}`, `الزمن : ${perOf(m) ? perTimeAr(m) : hasAr(m.time) ? m.time : 'ساعتان'}`, `التاريخ :      /      / ${yr}هـ`]))]),
@@ -785,14 +803,7 @@ function scDocx(D, ka) {
   { const tch = m.teacher && hasAr(m.teacher) ? m.teacher : '';
     k.push(new D.Paragraph({ alignment: CEN, bidirectional: true, children: [T('انتهت الأسئلة      مع تمنياتي لكم بالتوفيق والنجاح', { b: true }), ...(tch ? [new D.TextRun({ text: 'المعلم: ' + tch, bold: true, rightToLeft: true, break: 1, font: 'Sakkal Majalla', size: 28 })] : [])],
       frame: { type: 'alignment', width: 9000, height: tch ? 750 : 420, anchor: { horizontal: D.FrameAnchorType.MARGIN, vertical: D.FrameAnchorType.MARGIN }, alignment: { x: D.HorizontalPositionAlign.CENTER, y: D.VerticalPositionAlign.BOTTOM } } })); }
-  if (ka) {
-    k.push(new D.Paragraph({ children: [new D.PageBreak()] }));
-    k.push(P([T('المخطط التفصيلي : مصدر كل فقرة', { b: true, size: 30 })], { align: CEN, after: 100 }));
-    const S = (t, o = {}) => C(P([T(String(t), { size: 20, b: o.b })], { align: o.al || CEN, after: 0 }), { fill: o.fill });
-    const rows = [R(['الفقرة', 'الفصل والدرس', 'المستوى', 'الدرجة', 'الهدف'].map((x) => S(x, { b: true, fill: 'EEEEEE' })))];
-    Q.forEach((q, qi) => q.parts.forEach((pt, pi) => pt.items.forEach((it, i) => rows.push(R([S(`س${ARD(qi + 1)}${q.parts.length > 1 ? SC_LET[pi] : ''} - ${ARD(i + 1)}`), S(isIs(m) ? `${scChNo(m, it.ch)}: ${it.lesson}` : `${ARD(it.ch)}-${ARD(it.li + 1)} ${it.lesson}`, { al: D.AlignmentType.RIGHT }), S(MLVN[it.lv] || ''), S(ARD(it.mk)), S(it.obj, { al: D.AlignmentType.RIGHT })])))));
-    k.push(Tb([1200, 3000, 1000, 800, 4700], rows));
-  }
+  refD(k);
   return k;
 }
 
