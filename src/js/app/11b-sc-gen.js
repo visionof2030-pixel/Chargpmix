@@ -31,7 +31,7 @@ const SCG = (() => {
   const ANGI = ['استنتاج الاسم أو الحكم من وصفه', 'السؤال عن السبب أو الحكمة إن كانت الإجابة كذلك', 'تمييز بين مفهومين أو حكمين متقاربين', 'سؤال مباشر قصير بصياغة جديدة', 'سؤال مباشر قصير بصياغة جديدة', 'سؤال مباشر قصير بصياغة جديدة'];
   const ANGD = ['موقف قصير لمستخدم أمام الحاسب إن ناسب الفكرة', 'اختيار الأداة أو الإجراء المناسب', 'تمييز بين أداتين أو مفهومين متقاربين', 'توقع نتيجة خطوة', 'سؤال مباشر قصير بصياغة جديدة', 'سؤال مباشر قصير بصياغة جديدة'];
   const holy = (i) => ISL() && ((i.kind === 'tf' && !i.ans && /النبي|الرسول|رسول الله|صحاب|رضي الله|عليه السلام|آل البيت|أهل السنة|لقمان/.test(text(i))) /* عبارة خاطئة فيها نبي أو صحابي: لا يصوغها إلا البنك */ || /[﴿﴾«»]/.test([text(i), i.a, i.answer, i.fix, ...(i.options || [])].join(' ')) || /[،.] ?(فما|ما|فماذا|ماذا|فهل|هل) [^؟]*؟$/.test(text(i))); /* موقف فقهي: تغيير تفاصيله قد يغيّر حكمه */ // ما فيه آية أو حديث يبقى نصه كما هو من البنك، وكذلك التعريفات ومعاني الكلمات (التوصيل)
-  const can = (i) => !!(!i.map && !i.code /* سؤال عن مقطع برمجي: إجابته من المقطع نفسه */ && !holy(i) && !(ISL() && i.kind === 'match') && i.bk && !i.pic && F[i.kind] && !(i.kind === 'essay' && (i.table || !['explain', 'calc', 'experiment', 'example'].includes(i.form))));
+  const can = (i) => !!(!i.map && !i.lit /* نص ذكر: لا يُعاد صوغه */ && !i.code /* سؤال عن مقطع برمجي: إجابته من المقطع نفسه */ && !holy(i) && !(ISL() && i.kind === 'match') && i.bk && !i.pic && F[i.kind] && !(i.kind === 'essay' && (i.table || !['explain', 'calc', 'experiment', 'example'].includes(i.form))));
   const isNum = (i) => HD.test(i.kind === 'mcq' ? i.options[i.ans] : i.kind === 'essay' && i.form === 'calc' ? i.answer : '') || (i.kind === 'mcq' && HD.test(i.stem)) || (DGT() && i.kind === 'mcq' && (CODE.test(i.stem) || CODE.test(i.options[i.ans])));
   let PRM = false; const LNGP = 'شرط الصياغة: ابنِ جملة جديدة البداية والترتيب ولا تنقل الأصل؛ قصيرة بكلمات سهلة يفهمها طفل عمره ١١ سنة؛ فصيحة تطابق التذكير والتأنيث، بلا «تم/يتم» ولا «يقوم بـ» ولا «بشكل» ولا «يُعد» ولا «ما هو»'; // السادس الابتدائي
   const LNG = 'شرط الصياغة: عربية فصيحة سلسة؛ طابق الفعل والصفة والاسم الموصول مع الاسم تذكيرًا وتأنيثًا (ترتبط دلالة، تتغير قيمته)، ولا تكتب «تم/يتم» ولا «يقوم بـ» ولا «بشكل» ولا «ما هو/ما هي»'; // يُرسل مع الهدف حتى لا يزاحم الحقائق
@@ -212,7 +212,7 @@ const SCG = (() => {
         const { i, n } = c; if (i.gen) return; let D = null; if (i.kind === 'mcq' && !c.bad) { D = c.pool.filter((z) => !c.no.has(z) && !(NSC() && z.length > 3 && n.includes(z))).slice(0, i.options.length - 1); if (D.length < i.options.length - 1) c.bad = 'خيارات'; }
         if (c.bad) { lastBad.set(i, [c.bad, n, c.why]); miss(i, c.bad); return; }
         if (D) { const a = i.options[i.ans]; i.options = shuffle([a, ...D]); i.ans = i.options.indexOf(a); }
-        (stat.log = stat.log || []).push([text(i), n]); i[F[i.kind]] = i.kind === 'term' ? `«${n}» وصف للمصطلح ${NSC() ? '' : 'العلمي '}..........` : n; i.gen = true; stat.ok++; cur.gt.unshift([i.bk, n.slice(0, 170)]);
+        (stat.log = stat.log || []).push([text(i), n]); i[F[i.kind]] = i.kind === 'term' ? `«${n}» ${/» هو \.{5,}/.test(i.s) ? 'هو' : `وصف للمصطلح${NSC() ? '' : ' العلمي'}`} ..........` : n; i.gen = true; stat.ok++; cur.gt.unshift([i.bk, n.slice(0, 170)]);
       });
       todo = [...new Set(next)].filter((i) => !i.gen);
     }
