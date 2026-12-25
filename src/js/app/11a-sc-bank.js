@@ -156,7 +156,7 @@ const SCB = (() => {
   const mset = (l, n, bank, w = () => 0) => { l = l.filter((x) => x.T && x.D); for (let k = 0; k < 40; k++) { const s = []; for (const x of shuffle(l).sort((a, b) => w(a) - w(b))) { if (!s.some((y) => bank.conf.some((c) => c.includes(x.g) && c.includes(y.g)))) s.push(x); if (s.length === n) return s; } } return null; };
   return { fill, can, cls, mset };
 })();
-const SC_SOON = ['dg3-1', 'dg3-2', 'so2-1', 'so2-2', 'so3-1', 'so3-2']; // بنوك مكتوبة لم تُعتمد بعد: لا تُستعمل حتى يُرفع مفتاحها من هنا
+const SC_SOON = ['dg3-1', 'dg3-2', 'so2-1', 'so2-2', 'so3-1', 'so3-2', 'is2-1']; // بنوك مكتوبة لم تُعتمد بعد: لا تُستعمل حتى يُرفع مفتاحها من هنا
 const scBankOf = (p) => (p && !SC_SOON.includes(scKey(p)) && SC_BANKS[scKey(p)]) || null;
 const scChsOf = (p) => { const s = scSpecOf(p); const o = p.lsx || {}; return s ? s.chapters.filter((c) => p.chs.includes(c.n)).map((c) => (o[c.n] ? { ...c, lessons: c.lessons.map((L, li) => (o[c.n].includes(li) ? { ...L, k: [], a: [], r: [] } : L)) } : c)) : []; };
 // ----- مواد تستعمل محرك جدول المواصفات نفسه وليست علومًا: لها اختبارات فترية فقط -----
@@ -245,3 +245,4 @@ function scIsoExam(f) {
 /*@@include data/bank_dg3b.js@@*/
 /*@@include data/bank_is1a.js@@*/
 /*@@include data/bank_is1b.js@@*/
+/*@@include data/bank_is2a.js@@*/
