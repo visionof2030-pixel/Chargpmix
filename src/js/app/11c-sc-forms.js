@@ -60,7 +60,7 @@ function nfLayout(p, chs) {
   if (id === 'i1') return [Q('المفاهيم · صح أم خطأ', TM(5, 0.5, 'ضع الكلمة المناسبة أمام المعنى المناسب:'), TM(5, 0.5, 'أكمل الفراغات الآتية بما يناسبها:'), TF(10, 0.5)), Q('اختر الإجابة الصحيحة', MC(20, 4, 0.5))];
   const EX = { kind: 'essay', head: 'أجب عما يأتي:', items: [{ kind: 'essay', form: 'explain', mk: 2, pref: SC_PREF.explain }] };
   if (id === 's1') return [Q('اختر الإجابة الصحيحة', MC(10, 4)), have('map') > 1 ? Q('خريطة المفاهيم', { kind: 'essay', head: 'أكمل خريطة المفاهيم الآتية:', items: [3, 2].map((n) => ({ kind: 'essay', form: 'example', map: n, mk: n, pref: SC_PREF.example })) }) : Q('التوصيل', MT(5)), Q('صح أم خطأ', TF(10)), Q('أكمل وعلّل', TM(3, 1, 'أكمل العبارات الآتية:'), EX)];
-  const o5 = have('order', (x) => x.or[1].length > 4); const o = o5 ? 5 : have('order') ? 4 : 0;
+  const o5 = have('order', (x) => x.or[1].length > 4); const o = o5 > 1 ? 5 : have('order') > 1 ? 4 : 0; /* فكرة ترتيب واحدة تعني تكرار السؤال نفسه كل مرة */
   return [Q('اختر الإجابة الصحيحة', MC(10, 4)), Q('صح أم خطأ', TF(10)), Q(o ? 'الترتيب والمفاهيم' : have('term') > 14 ? 'التوصيل والمفاهيم' : 'المقالي والمفاهيم', o ? OR(o, o) : have('term') > 14 ? MT(5) : { ...EX, items: [['example', 2], ['explain', 2], ['example', 2], ['explain', 1]].map(([form, mk]) => ({ kind: 'essay', form, mk, pref: SC_PREF[form] })) }, TM(o ? 10 - o : have('term') > 14 ? 5 : 3))];
 }
 const nfNeed = { d1: 17, d2: 17, d3: 20, d4: 20, i1: 40, s1: 26, s2: 24 }; // أقل عدد من الأفكار يكفي بلا تكرار

@@ -37,7 +37,7 @@ const SCB = (() => {
   const nm = (s) => { if (!s.includes('{N}')) return s; const n = R(BOYS ? NAMES.filter((z) => !FEM.has(z)) : NAMES); if (FEM.has(n)) VF.forEach(([m, f]) => { s = s.replace(m, (z, i) => (i && 'يتس'.includes(s[i - 1]) ? z : f)); }); return s.replace(/\{N\}/g, n); };
   const TERMQ = ['ما المصطلح العلمي الذي يعني: {D}؟', 'أي مصطلح مما يأتي يصف: {D}؟', '«{D}». إلى ماذا يشير هذا الوصف؟', 'ماذا نسمي ما يأتي: {D}؟', 'أي مما يأتي ينطبق عليه الوصف: {D}؟'];
   const kindOf = (it) => (it.flow ? 'flow' : it.map ? 'map' : it.pm ? 'pmatch' : it.kind === 'essay' ? (['calc', 'explain', 'example', 'compare', 'define', 'experiment'].includes(it.form) ? it.form : '') : it.kind === 'mcq' && it.pic ? 'pic' : ['mcq', 'tf', 'match', 'term', 'classify', 'order'].includes(it.kind) ? it.kind : '');
-  const can = (x, k) => (k === 'mcq' ? !!(x.q || x.num || (x.T && x.D)) : k === 'tf' ? !!x.t : k === 'match' || k === 'term' ? !!(x.T && x.D) : k === 'explain' ? !!x.e : k === 'example' ? !!x.ex : k === 'calc' ? x.calc : k === 'compare' ? !!x.cp : k === 'define' ? !!(x.def && x.T && x.D) : k === 'experiment' ? !!x.xp : k === 'classify' ? !!x.cl : k === 'order' ? !!x.or && !(x.fl && !x.fo) : k === 'flow' ? !!x.fl : k === 'map' ? !!x.mt : k === 'pmatch' ? !!(x.T && x.D && x.px && x.px[SC_PM[x.g]]) : k === 'pic' ? !!x.px : false);
+  const can = (x, k) => (k === 'mcq' ? !!(x.q || x.num || (x.T && x.D && !x.nt)) : k === 'tf' ? !!x.t : k === 'match' || k === 'term' ? !!(x.T && x.D) : k === 'explain' ? !!x.e : k === 'example' ? !!x.ex : k === 'calc' ? x.calc : k === 'compare' ? !!x.cp : k === 'define' ? !!(x.def && x.T && x.D) : k === 'experiment' ? !!x.xp : k === 'classify' ? !!x.cl : k === 'order' ? !!x.or && !(x.fl && !x.fo) : k === 'flow' ? !!x.fl : k === 'map' ? !!x.mt : k === 'pmatch' ? !!(x.T && x.D && x.px && x.px[SC_PM[x.g]]) : k === 'pic' ? !!x.px : false);
   const DEFQ = ['ما المقصود بالمصطلح «{T}»؟', 'عرّف المصطلح الآتي: {T}.', 'اكتب تعريفًا علميًا للمصطلح «{T}».', 'وضّح بعبارة قصيرة معنى المصطلح «{T}».'];
   const LV = { k: 'م', a: 'ت', r: 'س' }; const lvs = (x) => x.ob.map((o) => LV[o[0]]);
   const klv = (x, k) => (k === 'calc' || (k === 'mcq' && x.num && !x.q && !(x.T && x.D)) ? (lvs(x).includes('ت') ? ['ت'] : lvs(x)) : lvs(x)); // المستوى الذي تقيسه الفكرة فعلًا في هذا النوع: المسألة تطبيق
@@ -81,19 +81,28 @@ const SCB = (() => {
         if (sum === it.mk) { got.forEach((y) => lvm.set(y, now)); lvm.set(it, to); return; }
       }
     });
+    const canN = (x, it, k) => can(x, k) && (k !== 'order' || !(it.n > 4) || x.or[1].length >= it.n); // ترتيب خمسة عناصر يحتاج فكرة فيها خمسة
     // وإن لم يبق في الفصل جديد من هذا النوع كله بودل الفصل مع فقرات من فصل آخر بالمستوى والدرجة نفسيهما، فلا يتغير الجدول
     todo.forEach(([pt, i]) => {
-      const it = pt.items[i]; const kd = kindOf(it); if (['mcq', 'tf', 'pic', 'match', 'term'].includes(kd) || avail.some((x) => x.ch === it.ch && can(x, kd) && fresh(x, kd, ''))) return; const lv = lvm.get(it);
-      for (const ch of shuffle([...new Set(avail.filter((x) => x.ch !== it.ch && (!C.sec || C.sec[x.ch] === C.sec[it.ch]) && can(x, kd) && fresh(x, kd, '') && klv(x, kd).includes(lv)).map((x) => x.ch))])) {
-        const got = []; let sum = 0; shuffle(todo.map(([q, j]) => q.items[j])).forEach((y) => { const k = kindOf(y); if (['mcq', 'tf', 'match', 'term'].includes(k) && k !== kd && y.ch === ch && lvm.get(y) === lv && sum + y.mk <= it.mk && avail.some((x) => x.ch === it.ch && can(x, k) && klv(x, k).includes(lv) && fresh(x, k, y.want))) { got.push(y); sum += y.mk; } });
+      const it = pt.items[i]; const kd = kindOf(it); if (['mcq', 'tf', 'pic', 'match', 'term'].includes(kd) || avail.some((x) => x.ch === it.ch && canN(x, it, kd) && fresh(x, kd, ''))) return; const lv = lvm.get(it);
+      for (const strict of [true, false]) for (const ch of shuffle([...new Set(avail.filter((x) => x.ch !== it.ch && (!C.sec || C.sec[x.ch] === C.sec[it.ch]) && canN(x, it, kd) && fresh(x, kd, '') && (!strict || klv(x, kd).includes(lv))).map((x) => x.ch))])) {
+        const got = []; let sum = 0; shuffle(todo.map(([q, j]) => q.items[j])).forEach((y) => { const k = kindOf(y); if (['mcq', 'tf', 'match', 'term'].includes(k) && k !== kd && y.ch === ch && (!strict || lvm.get(y) === lv) && sum + y.mk <= it.mk && avail.some((x) => x.ch === it.ch && can(x, k) && (!strict || klv(x, k).includes(lv)) && fresh(x, k, y.want))) { got.push(y); sum += y.mk; } });
         if (sum === it.mk) { got.forEach((y) => { y.ch = it.ch; }); it.ch = ch; return; }
       }
     });
     // الدراسات الإسلامية: قائمة التوصيل من جنس واحد (كلمات آيات، أو كلمات أحاديث، أو أعلام، أو مصطلحات) في قسم واحد
     const cl = new Map(); const pick = new Map();
     if (C.sec) todo.forEach(([pt, i]) => { const it = pt.items[i]; if (it.kind !== 'match' || cl.has(pt)) return; const mine = pt.items.filter((y, j) => y.bk && !todo.some((s) => s[0] === pt && s[1] === j)).map((y) => bank.ideas.find((x) => x.g === y.bk)).filter(Boolean); if (mine.length) { cl.set(pt, cls(mine[0])); return; }
-      const n = {}; avail.filter((x) => C.sec[x.ch] === C.sec[it.ch] && can(x, 'match')).forEach((x) => { const k = cls(x); n[k] = (n[k] || 0) + (fresh(x, 'match', '') ? 1 : 0.5); }); const need = pt.items.length + 1; const ok = Object.keys(n).filter((k) => mset(avail.filter((x) => C.sec[x.ch] === C.sec[it.ch] && cls(x) === k), need - 1, bank)); const L = ok.length ? ok : [Object.keys(n).sort((a, b) => n[b] - n[a])[0]]; let r = Math.random() * L.reduce((a, k) => a + n[k], 0); cl.set(pt, L.find((k) => (r -= n[k]) <= 0) || L[0]);
-      const S = mset(avail.filter((x) => C.sec[x.ch] === C.sec[it.ch] && cls(x) === cl.get(pt)), pt.items.length, bank, (x) => (fresh(x, 'match', '') ? 0 : 1)); if (S) pick.set(pt, S); });
+      const n = {}; avail.filter((x) => C.sec[x.ch] === C.sec[it.ch] && can(x, 'match')).forEach((x) => { const k = cls(x); n[k] = (n[k] || 0) + (fresh(x, 'match', '') ? 1 : 0.5); }); const sec = avail.filter((x) => C.sec[x.ch] === C.sec[it.ch] && can(x, 'match')); const need0 = {}; const cap = {}; pt.items.forEach((y) => { need0[y.ch] = (need0[y.ch] || 0) + 1; });
+      const sw = todo.map(([q, j]) => q.items[j]).filter((y) => ['mcq', 'tf'].includes(kindOf(y)) && y.mk === it.mk && !y.pic); sw.forEach((y) => { cap[y.ch] = (cap[y.ch] || 0) + 1; });
+      // لكل جنس: أقرب مجموعة إلى نصيب كل وحدة في الجدول (بعد ما يمكن أن تعوضه فقرات الاختيار وصح وخطأ)، ثم الأقل تكرارًا عند المعلم
+      const best = (cs) => { const P0 = sec.filter((x) => cls(x) === cs); let S = null; let b0 = null; for (let k = 0; k < 25; k++) { const seen = {}; const rk = new Map(shuffle(P0).sort((a, b) => fresh(b, 'match', '') - fresh(a, 'match', '')).map((x) => { seen[x.ch] = (seen[x.ch] || 0) + 1; return [x, (fresh(x, 'match', '') ? 0 : 2) + (seen[x.ch] <= (need0[x.ch] || 0) ? 0 : 1)]; })); const Z = mset(P0, pt.items.length, bank, (x) => rk.get(x)); if (!Z) break; const h = {}; Z.forEach((x) => { h[x.ch] = (h[x.ch] || 0) + 1; }); const ov = (g) => Object.keys(h).reduce((m, z) => m + Math.max(0, h[z] - (need0[z] || 0) - g(z)), 0); const c0 = [ov((z) => cap[z] || 0), Z.filter((x) => !fresh(x, 'match', '')).length, ov(() => 0)]; if (!b0 || cmp(c0, b0) < 0) { b0 = c0; S = Z; } if (!c0[0] && !c0[1] && !c0[2]) break; } return S && [b0, S]; };
+      const R0 = Object.keys(n).map((k) => [k, best(k)]).filter((x) => x[1]); if (!R0.length) { cl.set(pt, Object.keys(n).sort((a, b) => n[b] - n[a])[0]); return; }
+      const lo = Math.min(...R0.map((x) => x[1][0][0])); const L = R0.filter((x) => x[1][0][0] === lo); let r = Math.random() * L.reduce((a, x) => a + n[x[0]], 0); const [k0, [, S]] = L.find((x) => (r -= n[x[0]]) <= 0) || L[0]; cl.set(pt, k0); pick.set(pt, S);
+      // خانات التوصيل تتبع وحدات المجموعة، وما زاد في وحدة تعوضه فقرة اختيار أو صح وخطأ تنتقل إلى الوحدة الناقصة، فيبقى الجدول كما هو
+      const need = shuffle(pt.items.map((y) => y.ch)); const got = S.map((x) => x.ch).filter((c) => { const z = need.indexOf(c); if (z >= 0) need.splice(z, 1); return z < 0; }); S.forEach((x, j) => { pt.items[j].ch = x.ch; });
+      got.forEach((c) => { for (const d of need) { const y = sw.find((v) => v.ch === c && avail.some((x) => x.ch === d && can(x, kindOf(v)) && !cnt[x.g] && !S.includes(x))); if (y) { y.ch = d; need.splice(need.indexOf(d), 1); return; } } });
+    });
     todo.forEach(([pt, i]) => {
       const it = pt.items[i]; let kd = kindOf(it); 
       if (kd === 'pic') {
