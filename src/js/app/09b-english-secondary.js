@@ -53,9 +53,10 @@ function mgGvSecs(p) {
   const mk = { composition: sp.comp, grammar: sum(sp.gr, gw) / 2, vocab: sum(sp.vo) / 2, reading: ((sp.rd.mcq || 0) * (rw.mcq || 2) + (sp.rd.tf || 0) * (rw.tf || 2)) / 2 + (sp.rd.short || 0) };
   const meta = { composition: ['التعبير', 'Composition', 'fa-pen-nib'], reading: ['القراءة', 'Reading', 'fa-book-open'], grammar: ['القواعد', 'Grammar', 'fa-spell-check'], vocab: ['المفردات', 'Vocabulary', 'fa-language'] };
   sp.order.forEach((k) => { const n = mk[k]; SEC_META[MG_K[k]] = [meta[k][0], `${meta[k][1]} · ${mgMk(n)} ${n > 10 ? 'درجة' : 'درجات'}`, meta[k][2]]; });
-  return sp.order.map((k) => MG_K[k]);
+  SEC_META.mgf = ['المراجعة النهائية', 'مراجع مستقل يقرأ الورقة كاملة', 'fa-clipboard-check'];
+  return [...sp.order.map((k) => MG_K[k]), 'mgf'];
 }
-const mgGvSt = (st) => ({ mgc: st.composition, mgr: st.reading, mgg: st.grammar, mgv: st.vocab });
+const mgGvSt = (st) => ({ mgc: st.composition, mgr: st.reading, mgg: st.grammar, mgv: st.vocab, mgf: st.final, txt: { mgf: st.ftxt } });
 
 // ----- مخطط الأسئلة -----
 function buildBlueprintMG(units, p, exclude) {
@@ -122,10 +123,66 @@ async function mgRead(spec, ctx, p) {
   for (let k = 0; k < 2; k++) { const r = await callSection('reading', [spec], ctx, p); rd = mgNormReading(r.data, spec, p); nm = rdNames(rd); bad = nm.length ? [] : await tfReview(rd, p); if (!bad.length && !nm.length) return rd; }
   rd.warn = true; rd.why = nm.length ? 'في الأسئلة اسم لم يرد في النص: ' + nm.join('، ') : 'تحقّق من مفتاح عبارات الصح والخطأ: ' + bad.map((i) => i + 1).join('، '); return rd;
 }
+// ----- المراجع النهائي: نموذج أقوى يقرأ الورقة كاملة مرة، ويُستبدل ما يرفضه ثم يُراجَع البديل -----
+// طلب واحد بلا إعادة ولا نسخة ثانية (حصة النموذج محدودة). null = المراجع غير متاح الآن
+async function finAsk(lines, passage, p) {
+  const body = { section: 'english_final', grade: C[p.grade].name, term: p.term, items: [], ctx: { review: lines, passage: passage || '' } };
+  try {
+    const r = await Promise.race([sb.functions.invoke('exam-generate', { body }), new Promise((z) => setTimeout(() => z(null), 68000))]);
+    if (!r || r.error || !r.data || r.data.failed || !Array.isArray(r.data.items)) return null;
+    return new Map(r.data.items.map((x) => [x.id, norm(x.why)]));
+  } catch { return null; }
+}
+const finMC = (id, x, tag) => `${id}) [${tag}] ${x.stem} || options: ${x.options.join(' | ')} || key: ${x.options[x.ans]}`;
+function finLine(id, x, box) {
+  if (x.kind === 'do') return `${id}) [do as shown: ${x.instruction}] ${x.sentence} || key: ${x.answer}`;
+  if (x.kind === 'odd') return `${id}) [odd one out] ${x.options.join(' | ')} || key: ${x.options[x.ans]}`;
+  if (x.kind === 'fill') return `${id}) [fill from the word box] ${x.stem} || options: ${box.join(' | ')} || key: ${x.options[x.ans]}`;
+  return x.kind === 'mcq' ? finMC(id, x, 'choose') : '';
+}
+const finRead = (rd) => (rd ? [...(rd.mcq || []).map((x, i) => finMC('m' + i, x, 'reading')), ...(rd.tf || []).map((x, i) => `t${i}) [reading true/false] ${x.s} || key: ${x.ans ? 'True' : 'False'}`), ...(rd.short || []).map((x, i) => `s${i}) [reading short answer] ${x.q} || key: ${x.a}`)] : []);
+const finBad = (m) => [...m.keys()].filter((k) => /^[mts]/.test(k));
+async function mgFinal(ex, p, say) {
+  const T = { g: 'grammar', v: 'vocab' }; const boxOf = () => ex.vocab.filter((x) => x.kind === 'fill').map((x) => x.options[x.ans]);
+  try {
+    say('مراجع مستقل يحلّ الورقة كاملة ويتحقق من كل إجابة…');
+    const box = boxOf();
+    const L = [...ex.grammar.map((x, i) => finLine('g' + i, x, box)), ...ex.vocab.map((x, i) => finLine('v' + i, x, box)), ...finRead(ex.reading)].filter(Boolean);
+    const no = await finAsk(L, ex.reading && ex.reading.passage, p); if (!no) { ex.fin = 'off'; return; }
+    ex.fin = 'ok'; ex.finN = no.size; if (!no.size) return;
+    say('يستبدل ما لم يجتز المراجعة، ثم يراجع البديل…');
+    // بديلان لكل فقرة مرفوضة، ويُعتمد أول ما يجتاز القواعد البرمجية والمراجع معًا
+    const cand = {}; let rd2 = null; const rb = finBad(no);
+    const okP = (x, k) => x && !x.warn && !ambigPrep(x) && !enDoOff(x) && !(k === 'v' && vocabBad(x, p.grade).length);
+    await Promise.all([...['g', 'v'].map(async (k) => {
+      const ids = [...no.keys()].filter((id) => id[0] === k && ex[T[k]][+id.slice(1)]); if (!ids.length) return;
+      const sp = ids.flatMap((id) => { const o = ex[T[k]][+id.slice(1)]; const s = { kind: o.kind, unit: o.unit, unitTitle: o.unitTitle, target: o.target, words: o.words }; return [s, s]; });
+      const old = ids.map((id) => { const o = ex[T[k]][+id.slice(1)]; return o.stem || o.sentence; }).filter(Boolean);
+      try { const r = await callSection(T[k], sp, old.length ? { avoid: old } : {}, p); ids.forEach((id, j) => { cand[id] = [0, 1].map((n) => (k === 'g' ? normGrammar : normVocab)((r.items || [])[j * 2 + n], sp[j * 2 + n])).filter((x) => okP(x, k)); }); } catch { /* يبقى الأصل ويُعلَّم */ }
+    }), (async () => {
+      if (!rb.length) return; const o = ex.reading; const sp = mgSpec(p);
+      try { const r = await callSection('reading', [{ kind: 'reading', unit: o.unit, unitTitle: o.unitTitle, target: o.target, words: o.words }], { words: mgReadWords(p), rmix: mgRMix(sp), avoid: [o.title] }, p); const n = mgNormReading(r.data, { kind: 'reading', unit: o.unit, unitTitle: o.unitTitle, target: o.target, words: o.words }, p); if (!n.warn && !rdNames(n).length) rd2 = n; } catch { /* يبقى الأصل */ }
+    })()]);
+    const L2 = [...Object.entries(cand).flatMap(([id, c]) => c.map((x, n) => finLine(id + 'ab'[n], x, x.kind === 'fill' ? box.map((w) => (w === ex.vocab[+id.slice(1)].options[ex.vocab[+id.slice(1)].ans] ? x.options[x.ans] : w)) : box))), ...finRead(rd2)];
+    let no2 = L2.length ? await finAsk(L2, rd2 && rd2.passage, p) : new Map();
+    if (!no2) { // تعذّر المراجع في الجولة الثانية: مراجعة الأداة المعتادة للبدائل
+      no2 = new Map(); const all = Object.entries(cand).flatMap(([id, c]) => c.map((x, n) => [id + 'ab'[n], x]));
+      for (const k of ['g', 'v']) { const l = all.filter(([id]) => id[0] === k); if (l.length) { const ok = await grammarReview(l.map((x) => x[1]), p, k === 'v' ? 'vocab' : undefined); l.forEach(([id], j) => { if (!ok[j]) no2.set(id, ''); }); } }
+      if (rd2) (await tfReview(rd2, p)).forEach((i) => no2.set('t' + i, ''));
+    }
+    const mark = (x, w) => { x.warn = true; x.why = 'تحقّق: ' + (w || 'لم يجتز المراجعة النهائية'); };
+    for (const [id, w] of no) {
+      const k = T[id[0]]; if (!k) continue; const i = +id.slice(1); if (!ex[k][i]) continue;
+      const n = (cand[id] || []).findIndex((_, j) => !no2.has(id + 'ab'[j]));
+      if (n >= 0) ex[k][i] = cand[id][n]; else mark(ex[k][i], w);
+    }
+    if (rb.length) { const b2 = finBad(no2); if (rd2 && b2.length < rb.length) ex.reading = rd2; const cur = ex.reading === rd2 ? [b2, no2] : [rb, no]; if (cur[0].length) mark(ex.reading, cur[0].map((id) => `${{ m: 'الاختيار', t: 'الصح والخطأ', s: 'الإجابة القصيرة' }[id[0]]} ${ARD(+id.slice(1) + 1)}: ${cur[1].get(id) || 'راجع المفتاح'}`).join('؛ ')); }
+  } catch { if (!ex.fin) ex.fin = 'off'; } // تعذّر المراجعة النهائية لا يُسقط الاختبار
+}
 async function runMG(ex, bp, units, avoid, onProg) {
   const p = ex.meta; const sp = mgSpec(p); const grammarCtx = units.flatMap((u) => u.grammar).join('; ');
   GEN_META = p; const av = (k) => (avoid && avoid[k] && avoid[k].length ? { avoid: avoid[k] } : {});
-  const st = { composition: '', reading: '', grammar: '', vocab: '', spelling: 'ok' }; onProg && onProg(st);
+  const st = { composition: '', reading: '', grammar: '', vocab: '', spelling: 'ok', final: 'wait' }; onProg && onProg(st);
   const jobs = {
     composition: () => (sp.cmode === 'wordbox') ? genCloze(bp.composition, { mode: 'wordbox', nwords: 0, nblanks: 8, ...av('composition') }, p, 8).then((c) => { ex.composition = { ...c, free: mgFree(bp.composition) }; }) : mgComp(bp.composition, { mode: sp.cmode, nwords: sp.cmode === 'words' ? 8 : 0, ...av('composition') }, p).then((c) => { ex.composition = c; }),
     reading: () => mgRead(bp.reading, { words: mgReadWords(p), grammar: grammarCtx, rmix: mgRMix(sp), ...av('reading') }, p).then((r) => { ex.reading = r; }),
@@ -138,6 +195,7 @@ async function runMG(ex, bp, units, avoid, onProg) {
       try { await fn(); st[k] = 'ok'; onProg && onProg(st); return; } catch (e) { if (attempt === 1) { st[k] = 'err'; onProg && onProg(st); errors.push(e.message); } }
     }
   }));
+  st.final = ''; onProg && onProg(st); await mgFinal(ex, p, (t) => { st.ftxt = t; onProg && onProg(st); }); st.final = 'ok'; onProg && onProg(st);
   GEN_META = null; return errors;
 }
 // إعادة توليد قسم أو فقرة (نماذج الثانوي)
@@ -190,7 +248,7 @@ function mgEditor() {
     if ((r.mcq || []).length) ri += `<div class="sub">اختيار من متعدد — اختر الدائرة عند الإجابة الصحيحة</div>${r.mcq.map((q, i) => `<div class="it${q.warn ? ' warn' : ''}">${inp(`reading.mcq.${i}.stem`, q.stem)}${optsHTML(`reading.mcq.${i}`, q, 'rq' + i)}</div>`).join('')}`;
     if ((r.short || []).length) ri += `<div class="sub">أسئلة بإجابة قصيرة (السؤال ثم الإجابة النموذجية)</div>${r.short.map((q, i) => `<div class="it"><div class="two"><div>${inp(`reading.short.${i}.q`, q.q, 'Question')}</div><div>${inp(`reading.short.${i}.a`, q.a, 'Answer')}</div></div></div>`).join('')}`;
     if ((r.tf || []).length) ri += `<div class="sub">صح أو خطأ</div>${r.tf.map((t, i) => `<div class="it tf">${inp(`reading.tf.${i}.s`, t.s)}<div class="seg" data-tf="${i}"><button class="${t.ans ? 'on' : ''}" data-v="1">T</button><button class="${t.ans ? '' : 'on'}" data-v="0">F</button></div></div>`).join('')}`;
-    if (r.warn) ri += '<div class="muted" style="color:var(--warn);margin-top:6px">⚠ عدد الأسئلة أقل من المطلوب — اضغط «↻ القسم» أو أضف الأسئلة يدوياً.</div>';
+    if (r.warn && !r.why) ri += '<div class="muted" style="color:var(--warn);margin-top:6px">⚠ عدد الأسئلة أقل من المطلوب — اضغط «↻ القسم» أو أضف الأسئلة يدوياً.</div>';
   }
   cards.reading = secCard('reading', 'القراءة — Reading Comprehension', mk.reading, ri);
   // القواعد
