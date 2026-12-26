@@ -127,7 +127,7 @@ function renderChapters() {
   if (perOf(prefs())) s.chapters.forEach((c, i) => { const x = document.querySelectorAll('#mchs input'); if (c.opt && x.length === s.chapters.length) x[i].checked = false; }); // قسم إثرائي: يختاره المعلم إن أراد
   // الفترة الثانية في نماذج المعلمين: الثاني المتوسط (التناسب والتشابه + النسبة المئوية)، الثالث المتوسط (الدوال الخطية + المتباينات) — الفصل الأول
   { const per = perOf(p); const fix = { 'm2-1': [3, 4], 'm3-1': [3, 4] }[mspecKey(p)];
-    if (per && fix) document.querySelectorAll('#mchs input').forEach((x) => { const on = fix.includes(+x.value); x.checked = per === '2' ? on : !on && +x.value <= 2; }); }
+    if (per && fix && p.subject === 'math') document.querySelectorAll('#mchs input').forEach((x) => { const on = fix.includes(+x.value); x.checked = per === '2' ? on : !on && +x.value <= 2; }); }
   if (perOf(p)) s.chapters.forEach((c, i) => { const x = document.querySelectorAll('#mchs input'); if (c.pr && x.length === s.chapters.length) x[i].checked = c.pr === +perOf(p); }); // الدراسات الإسلامية: نصف كل قسم لكل فترة
   mchsUI();
 }

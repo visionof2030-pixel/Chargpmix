@@ -3,7 +3,7 @@
 // ثلاثة قوالب: الابتدائي (٣ أسئلة)، المتوسط للتصحيح الآلي (٤ أسئلة)، ودليل الوزارة (٤ أسئلة × ١٠).
 const isScF = (f) => !!f && f.subj === 'sc';
 const isSc = () => (EXAM ? isScF(EXAM) : prefs().subject === 'sc');
-const SGRADES = [['p3', 'الثالث الابتدائي'], ['g4', 'الرابع الابتدائي'], ['g5', 'الخامس الابتدائي'], ['g6', 'السادس الابتدائي'], ['m1', 'الأول المتوسط'], ['m2', 'الثاني المتوسط'], ['m3', 'الثالث المتوسط']];
+const SGRADES = [['p2', 'الثاني الابتدائي'], ['p3', 'الثالث الابتدائي'], ['g4', 'الرابع الابتدائي'], ['g5', 'الخامس الابتدائي'], ['g6', 'السادس الابتدائي'], ['m1', 'الأول المتوسط'], ['m2', 'الثاني المتوسط'], ['m3', 'الثالث المتوسط']];
 // اسم المادة بحسب الصف: الثانوي (نظام المسارات) أحياء/كيمياء/فيزياء/علوم الأرض والفضاء، وغيره «العلوم»
 const SC_SUBJ = { b: 'الأحياء', c: 'الكيمياء', x: 'الفيزياء', e: 'علوم الأرض والفضاء', so: 'الدراسات الاجتماعية', dg: 'المهارات الرقمية', is: 'الدراسات الإسلامية' };
 const scSubjName = (p) => { const g = (p && (p.sgrade || p)) || ''; return /^[bcxe]\d$/.test(g) ? SC_SUBJ[g[0]] : /^(so|dg|is)\d$/.test(g) ? SC_SUBJ[g.slice(0, 2)] : 'العلوم'; };
@@ -72,7 +72,7 @@ const scLessonPics = (p, ch, li) => scPicMap(p)[`${ch}-${li}`] || { d: [], t: []
 const scDiagMin = (p) => (perOf(p) ? 4 : 5);
 const scDiagsOf = (p, ch, li) => scLessonPics(p, ch, li).d.filter((d) => SC_PIC.diag[d] && SC_PIC.diag[d].marks.length >= scDiagMin(p));
 const scDiagChs = (p, chs) => (chs || []).map((c, ci) => (c.lessons.some((_, li) => scDiagsOf(p, c.n, li).length) ? ci : -1)).filter((ci) => ci >= 0);
-const scFlags = (x) => ({ ...(x.flow && { flow: 1 }), ...(x.map && { map: x.map }), ...(x.pm && { pm: 1 }) }); // علامات فقرات النماذج الإضافية
+const scFlags = (x) => ({ ...(x.flow && { flow: 1 }), ...(x.map && { map: x.map }), ...(x.pm && { pm: 1 }), ...(x.pc && { pc: 1 }) }); // علامات فقرات النماذج الإضافية
 function scLayout0(p, chs) {
   if (nfOf(p)) return nfLayout(p, chs);
   const t = scTmplOf(p); const prim = t === 'prim'; const SX10 = perTot(p) === 10; const FS = p.sfix || 'all'; const noM = FS === 'none' || FS === 't'; const noT = FS === 'none' || FS === 'm';
@@ -93,7 +93,7 @@ function scLayout0(p, chs) {
     ...(noT ? [] : [{ skill: 'المصطلحات', parts: [{ ...TERM, items: R(SX10 ? 2 : 5, 'term', 1, ['م', 'ت']) }] }]),
   ];
   if (t === 'per' && scNonSci(p)) { // الاجتماعيات: اختيار · صح وخطأ · توصيل · مقالي — والمهارات الرقمية: اختيار · صح وخطأ · إكمال · مقالي
-    const dg = /^dg/.test(p.sgrade); const isF = (isIs(p) || /^(so|dg|is)[4-7]$/.test(p.sgrade)) && isForms(p, chs); const nf = SC_FIX[scModeOf(p.subject, p.sgrade, perK(p), p.stmpl)]; const C2 = CM || { ...SCS[scModeOf(p.subject, p.sgrade, perK(p), p.stmpl)], wmc: 1, wtf: 1 }; const es = CM ? CM.es : SC_ES[scModeOf(p.subject, p.sgrade, perK(p), p.stmpl)][C2.es].map(([form, mk]) => ({ kind: 'essay', form, mk, pref: SC_PREF[form] }));
+    const dg = /^dg/.test(p.sgrade); const isF = (isIs(p) || /^(so|dg|is)[4-8]$/.test(p.sgrade)) && isForms(p, chs); const nf = SC_FIX[scModeOf(p.subject, p.sgrade, perK(p), p.stmpl)]; const C2 = CM || { ...SCS[scModeOf(p.subject, p.sgrade, perK(p), p.stmpl)], wmc: 1, wtf: 1 }; const es = CM ? CM.es : SC_ES[scModeOf(p.subject, p.sgrade, perK(p), p.stmpl)][C2.es].map(([form, mk]) => ({ kind: 'essay', form, mk, pref: SC_PREF[form] }));
     return [
       { skill: 'اختر الإجابة الصحيحة', parts: [{ ...MCQ, nopts: 4, items: R(C2.mc, 'mcq', C2.wmc, []).map((x, i) => ({ ...x, pref: [['م', 'ت', 'س'], ['ت', 'م', 'س'], ['م', 'ت', 'س'], ['س', 'م', 'ت']][i % 4] })) }] }, // الاختيار يقيس المستويات الثلاثة
       { skill: 'صح أم خطأ', parts: [{ ...TF, items: R(C2.tf, 'tf', C2.wtf, []).map((x, i) => ({ ...x, pref: i % 4 === 3 ? ['ت', 'م'] : ['م', 'ت'] })) }] },
@@ -236,7 +236,7 @@ function scPlan(p, chs) {
     }
     return { li: 0, obj: chs[ci].title };
   };
-  const Q = L.map((q, qi) => ({ t: `السؤال ${AR_ORD[qi]}`, skill: q.skill, parts: q.parts.map((pt) => ({ kind: pt.kind, head: pt.head, nopts: pt.nopts, ...(pt.nocd && { nocd: 1 }), items: [] })) }));
+  const Q = L.map((q, qi) => ({ t: `السؤال ${AR_ORD[qi]}`, skill: q.skill, parts: q.parts.map((pt) => ({ kind: pt.kind, head: pt.head, nopts: pt.nopts, ...(pt.nocd && { nocd: 1 }), ...(pt.ck && { ck: 1 }), ...(pt.nm && { nm: 1 }), ...(pt.pq && { pq: 1 }), items: [] })) }));
   slots.forEach((sl) => {
     const c = chs[sl.ci]; const o = objFor(sl.ci, sl.lv, sl.s.form === 'calc'); const Lx = c.lessons[o.li] || {};
     Q[sl.qi].parts[sl.pi].items[sl.ii] = { kind: sl.s.kind, form: sl.s.form || '', n: sl.s.n || 0, mk: sl.s.mk, ...scFlags(sl.s), ci: sl.ci, ch: c.n, chTitle: c.title, lesson: Lx.name || '', li: o.li, page: Lx.p || 0, ref: Lx.nt || '', lv: sl.lv, obj: o.obj, nopts: Q[sl.qi].parts[sl.pi].nopts || 0 };
@@ -278,10 +278,10 @@ function scPicFit(it) {
 function scPlacePics(Q, p, chs) {
   Q.forEach((q) => q.parts.forEach((pt) => pt.items.forEach((it) => { if (it.kind === 'diag') scDiagPick(it, p, chs); })));
   if (p.spic === false || typeof SC_PIC === 'undefined') return;
-  const used = new Set(); const max = SC_X[scTmplOf(p)] ? 5 : scTmplOf(p) === 'guide' ? 2 : 3; let k = 0;
+  const used = new Set(); const max = SC_X[scTmplOf(p)] ? 5 : scTmplOf(p) === 'guide' ? 2 : p.sgrade === 'p2' ? (perTot(p) === 10 ? 2 : perOf(p) ? 4 : 6) : 3; let k = 0; /* الثاني الابتدائي: صور الكتاب أكثر */ const PQ = new Set(Q.flatMap((q) => q.parts.filter((pt) => pt.pq).flatMap((pt) => pt.items)));
   const mcq = shuffle(Q.flatMap((q) => q.parts.filter((pt) => pt.kind === 'mcq').flatMap((pt) => pt.items)).filter((it) => it.lv !== 'س'));
   // الهدف المتصل بالصورة أولًا، فيأتي السؤال عنها فعلًا
-  const cand = mcq.map((it) => { const L = shuffle(scLessonPics(p, it.ch, it.li).t.filter((x) => SC_PIC.img[x])).map((x) => [scPicRel(SC_PIC.names[x] || '', it.obj), x]).sort((a, b) => b[0] - a[0]); return [it, L]; }).filter((x) => x[1].length).sort((a, b) => b[1][0][0] - a[1][0][0]);
+  const cand = mcq.map((it) => { const L = shuffle(scLessonPics(p, it.ch, it.li).t.filter((x) => SC_PIC.img[x])).map((x) => [scPicRel(SC_PIC.names[x] || '', it.obj), x]).sort((a, b) => b[0] - a[0]); return [it, L]; }).filter((x) => x[1].length).sort((a, b) => PQ.has(b[0]) - PQ.has(a[0]) || b[1][0][0] - a[1][0][0]);
   for (const [it, L] of cand) {
     if (k >= max) break;
     const t = (L.find((x) => !used.has(x[1])) || [])[1]; if (!t) continue;
@@ -728,10 +728,10 @@ function scReference() {
   const req = {}; ((f.bp && f.bp.cells) || []).forEach((x) => { req[x.ch + x.lv] = x.req; });
   const fx = (x) => ARD((x || 0).toFixed(1)).replace('.', '٫'); const per = chs.reduce((a, c) => a + c.periods, 0);
   let h = `<div class="mref keypage"><h3>المرجعية : جدول الوزن النسبي ومصدر كل فقرة</h3>
-  <p>المرجع: ${s.book ? esc(s.book) + '، و' : ''}${/^is[1237]$/.test(f.meta.sgrade || '') && f.meta.term !== '2' ? 'الدليل الإرشادي لنواتج التعلم، وأهداف مستخرجة من دروس' : scNonSci(f.meta) ? 'أهداف مستخرجة من دروسه في' : 'جدول مواصفات'} ${scSubjName(f.meta)} ${esc(s.grade || '')} للفصل الدراسي ${f.meta.term === '2' ? 'الثاني' : 'الأول'} (${ARD(per)} ${isIs(f.meta) ? 'درسًا' : 'حصة'}). وُزّعت الدرجات ${isIs(f.meta) ? 'بالتساوي على الأقسام المختارة، ثم على وحدات كل قسم بنسبة دروسها' : `على ${scNonSci(f.meta) ? 'الوحدات' : 'الفصول'} بنسبة حصصها`}، ثم على مستويات الأهداف بنسبة عددها في كل ${scNonSci(f.meta) ? 'وحدة' : 'فصل'}.</p>
+  <p>المرجع: ${s.book ? esc(s.book) + '، و' : ''}${/^is[1237]$/.test(f.meta.sgrade || '') && f.meta.term !== '2' ? 'الدليل الإرشادي لنواتج التعلم، وأهداف مستخرجة من دروس' : scNonSci(f.meta) || f.meta.sgrade === 'p2' ? 'أهداف مستخرجة من دروسه في' : 'جدول مواصفات'} ${scSubjName(f.meta)} ${esc(s.grade || '')} للفصل الدراسي ${f.meta.term === '2' ? 'الثاني' : 'الأول'} (${ARD(per)} ${isIs(f.meta) ? 'درسًا' : 'حصة'}). وُزّعت الدرجات ${isIs(f.meta) ? 'بالتساوي على الأقسام المختارة، ثم على وحدات كل قسم بنسبة دروسها' : `على ${scNonSci(f.meta) ? 'الوحدات' : 'الفصول'} بنسبة حصصها`}، ثم على مستويات الأهداف بنسبة عددها في كل ${scNonSci(f.meta) ? 'وحدة' : 'فصل'}.</p>
   <table><tr><th rowspan="2">${scUn(f.meta)}</th><th rowspan="2">${isIs(f.meta) ? 'الدروس' : 'الحصص'}</th>${MLV.map((l) => `<th colspan="2">${MLVN[l]}</th>`).join('')}<th colspan="2">المجموع</th></tr><tr>${'<th>المطلوب</th><th>المحقق</th>'.repeat(4)}</tr>`;
   chs.forEach((c) => { const r = MLV.map((l) => req[c.n + l] || 0); const a = MLV.map((l) => act[c.n + l] || 0); h += `<tr><td class="r">${isIs(f.meta) ? scChNo(f.meta, c.n) : `${scUn(f.meta)} ${ARD(c.n)}`}: ${esc(c.title)}</td><td>${ARD(c.periods)}</td>${r.map((v, j) => `<td>${fx(v)}</td><td><b>${ARD(a[j])}</b></td>`).join('')}<td>${fx(r[0] + r[1] + r[2])}</td><td><b>${ARD(a[0] + a[1] + a[2])}</b></td></tr>`; });
-  h += `</table><h3>المخطط التفصيلي: مصدر كل فقرة</h3><table><tr><th>الفقرة</th><th>الإجابة</th><th>الدرجة</th><th>المستوى</th><th>${scUn(f.meta)} والدرس</th>${s.book ? '<th>الصفحة</th>' : ''}<th>الهدف (من ${scNonSci(f.meta) ? 'الكتاب' : 'جدول المواصفات'})</th></tr>`;
+  h += `</table><h3>المخطط التفصيلي: مصدر كل فقرة</h3><table><tr><th>الفقرة</th><th>الإجابة</th><th>الدرجة</th><th>المستوى</th><th>${scUn(f.meta)} والدرس</th>${s.book ? '<th>الصفحة</th>' : ''}<th>الهدف (من ${scNonSci(f.meta) || f.meta.sgrade === 'p2' ? 'الكتاب' : 'جدول المواصفات'})</th></tr>`;
   const ansOf = (it) => (it.kind === 'mcq' ? `${MLET[it.ans]}) ${esc(it.options[it.ans] || '')}` : it.kind === 'tf' ? (it.ans ? '✓' : '✗') : it.kind === 'match' ? esc(it.b) : it.kind === 'term' ? esc(it.answer) : it.kind === 'classify' ? 'تصنيف' : it.kind === 'order' ? 'ترتيب' : it.kind === 'diag' ? esc((it.names || []).join('، ')) : esc(it.answer || SC_FORMN[it.form] || ''));
   all.forEach((it) => { h += `<tr><td style="white-space:nowrap">${it.no}</td><td>${ansOf(it)}</td><td>${ARD(it.mk)}</td><td>${MLVN[it.lv]}</td><td class="r">${isIs(f.meta) ? scChNo(f.meta, it.ch) + ': ' : `${ARD(it.ch)}-${ARD(it.li + 1)} `}${esc(it.lesson)}</td>${s.book ? `<td>${it.page ? ARD(it.page) : ''}</td>` : ''}<td class="r">${esc(it.obj)}</td></tr>`; });
   return h + '</table></div>';
@@ -819,6 +819,7 @@ function scDocx(D, ka) {
 /*@@include data/so_specs.js@@*/
 /*@@include data/dg_specs.js@@*/
 /*@@include data/is_specs.js@@*/
+/*@@include data/p2_specs.js@@*/
 /*@@include data/sc_pic_bio.js@@*/
 /*@@include data/sc_pic_chem.js@@*/
 /*@@include data/sc_pic_sec2.js@@*/

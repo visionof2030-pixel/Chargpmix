@@ -538,7 +538,7 @@ function initUI() {
   if (sp.lw) document.querySelectorAll('#lw button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(sp.lw)));
   if (sp.lwg) $('lwG').value = String(sp.lwg); if (sp.lwv != null) $('lwV').value = String(sp.lwv); if (sp.lws != null) $('lwS').value = String(sp.lws);
   if (sp.wk) document.querySelectorAll('#pkind button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(sp.wk)));
-  if (sp.pforms) Object.keys(NFSEL).forEach((k) => { if (sp.pforms[k] === '' || (NF[sp.pforms[k]] && NF[sp.pforms[k]].g === k)) NFSEL[k] = sp.pforms[k]; }); nfInit();
+  if (sp.pforms) Object.keys(NFSEL).forEach((k) => { if (sp.pforms[k] === '' || nfIn(sp.pforms[k], k)) NFSEL[k] = sp.pforms[k]; }); nfInit();
   if (sp.period) document.querySelectorAll('#ptype button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(sp.period)));
   for (const id of ['subjSel', 'agrade', 'mgrade', 'sgrade', 'grade']) $(id)?.addEventListener('change', () => setTimeout(perUI, 0));
   for (const id of ['ptot', 'phalf']) $(id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $(id).querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); savePrefs(); try { renderUnits(); renderChapters(); } catch {} subjUI(); perUI(); try { mcntUI(); scntUI(); ecntUI(); epntUI(); acntUI(); } catch {} });

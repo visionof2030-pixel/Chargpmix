@@ -140,7 +140,7 @@ function nfBody(ka) {
 // معاينة الشكل من شاشة الإعداد بنصوص بديلة
 function nfPreview() {
   const p = prefs(); const ph = '…………………………'; const st = ['الخطوة الأولى', 'الخطوة الثانية', 'الخطوة الثالثة', 'الخطوة الرابعة', 'الخطوة الخامسة'];
-  const Q = nfLayout(p, null).map((q, qi) => ({ t: `السؤال ${AR_ORD[qi]}`, skill: q.skill, parts: q.parts.map((pt) => ({ kind: pt.kind, head: pt.head, nopts: pt.nopts, items: pt.items.map((it) => ({ ...it, ch: 0, li: 0, lv: 'م', stem: 'نص السؤال يظهر هنا ' + ph, options: ['الخيار الأول', 'الخيار الثاني', 'الخيار الثالث', 'الخيار الرابع'].slice(0, pt.nopts || 4), ans: 0, ...(it.kind === 'mcq' ? {} : { stem: undefined }), s: it.kind === 'term' ? '«وصف المصطلح يظهر هنا» وصف للمصطلح ..........' : 'نص العبارة يظهر هنا ' + ph, answer: 'مصطلح', q: 'علّل: نص السؤال يظهر هنا ' + ph, mt: 'عنوان الخريطة', a: it.pm ? '( صورة )' : 'المصطلح', b: 'وصف الوظيفة يظهر هنا', head2: it.flow ? 'خوارزمية تظهر هنا' : 'رتّب ما يأتي:', items: st.slice(0, Math.min(it.n || 4, it.flow ? 4 : 5)), perm: st.map((_, i) => i).slice(0, Math.min(it.n || 4, 5)) })) })) }));
+  const Q = nfLayout(p, null).map((q, qi) => ({ t: `السؤال ${AR_ORD[qi]}`, skill: q.skill, parts: q.parts.map((pt) => ({ kind: pt.kind, head: pt.head, nopts: pt.nopts, nm: pt.nm, ck: pt.ck, items: pt.items.map((it) => ({ ...it, cats: ['التصنيف الأول', 'التصنيف الثاني'], words: ['كلمة ١', 'كلمة ٢', 'كلمة ٣', 'كلمة ٤'].map((w, j) => ({ w, cat: j % 2 ? 'التصنيف الثاني' : 'التصنيف الأول' })), ch: 0, li: 0, lv: 'م', stem: 'نص السؤال يظهر هنا ' + ph, options: ['الخيار الأول', 'الخيار الثاني', 'الخيار الثالث', 'الخيار الرابع'].slice(0, pt.nopts || 4), ans: 0, ...(it.kind === 'mcq' ? {} : { stem: undefined }), s: it.kind === 'term' ? '«وصف المصطلح يظهر هنا» وصف للمصطلح ..........' : 'نص العبارة يظهر هنا ' + ph, answer: 'مصطلح', q: 'علّل: نص السؤال يظهر هنا ' + ph, mt: 'عنوان الخريطة', a: it.pm ? '( صورة )' : 'المصطلح', b: 'وصف الوظيفة يظهر هنا', head2: it.flow ? 'خوارزمية تظهر هنا' : 'رتّب ما يأتي:', items: st.slice(0, Math.min(it.n || 4, it.flow ? 4 : 5)), perm: st.map((_, i) => i).slice(0, Math.min(it.n || 4, 5)) })) })) }));
   Q.forEach((q) => { q.mk = q.parts.reduce((a, pt) => a + pt.items.reduce((b, x) => b + x.mk, 0), 0); });
   const ex = { v: 1, subj: 'sc', meta: { ...p, tmpl: 'sc', chs: [], form: 'A' }, sc: { Q }, bp: { cells: [] }, mcq: [], tf: [], essay: [] };
   let html = ''; try { html = withForm(ex, () => scBody(false)); } catch (e) { console.error(e); toast('تعذّر عرض معاينة الشكل.'); return; }
@@ -148,9 +148,9 @@ function nfPreview() {
 }
 // خيار «نموذج الورقة» في شاشة الإعداد
 function nfUI() {
-  const box = $('pformBox'); if (!box) return; const p = prefs(); const g = /^(so|dg|is)\d$/.test(p.sgrade || '') ? nfG(p.sgrade) : ''; const on = p.subject === 'sc' && !!g && !!perOf(p); box.hidden = !on;
+  const box = $('pformBox'); if (!box) return; const p = prefs(); const g = /^((so|dg|is)\d|p2)$/.test(p.sgrade || '') ? nfG(p.sgrade) : ''; const on = p.subject === 'sc' && !!g && !!perOf(p); box.hidden = !on;
   const n = nfOf(p); const l = $('snoess') && $('snoess').closest('label'); if (l) l.style.display = n ? 'none' : '';
-  if (!on) return; const L = [['', 'النموذج الأساسي', 'النموذج المعتمد في الأداة، وتوزيع أسئلته قابل للتعديل'], ...Object.keys(NF).filter((k) => NF[k].g === g).map((k) => [k, NF[k].t, NF[k].s])];
+  if (!on) return; const L = [['', 'النموذج الأساسي', 'النموذج المعتمد في الأداة، وتوزيع أسئلته قابل للتعديل'], ...Object.keys(NF).filter((k) => nfIn(k, g)).map((k) => [k, NF[k].t, NF[k].s])];
   $('pform').innerHTML = L.map(([v, t, s]) => `<button type="button" data-v="${v}"${(NFSEL[g] || '') === v ? ' class="on"' : ''}><b>${t}</b><small>${s}</small></button>`).join(''); $('pformPv').hidden = !n;
 }
 function nfInit() {
