@@ -148,7 +148,7 @@ function nfPreview() {
 }
 // خيار «نموذج الورقة» في شاشة الإعداد
 function nfUI() {
-  const box = $('pformBox'); if (!box) return; const p = prefs(); const g = /^((so|dg|is)\d|p2)$/.test(p.sgrade || '') ? nfG(p.sgrade) : ''; const on = p.subject === 'sc' && !!g && !!perOf(p); box.hidden = !on;
+  const box = $('pformBox'); if (!box) return; const p = prefs(); const g = /^((so|dg|is)\d|p[12])$/.test(p.sgrade || '') ? nfG(p.sgrade) : ''; const on = p.subject === 'sc' && !!g && !!perOf(p); box.hidden = !on;
   const n = nfOf(p); const l = $('snoess') && $('snoess').closest('label'); if (l) l.style.display = n ? 'none' : '';
   if (!on) return; const L = [['', 'النموذج الأساسي', 'النموذج المعتمد في الأداة، وتوزيع أسئلته قابل للتعديل'], ...Object.keys(NF).filter((k) => nfIn(k, g)).map((k) => [k, NF[k].t, NF[k].s])];
   $('pform').innerHTML = L.map(([v, t, s]) => `<button type="button" data-v="${v}"${(NFSEL[g] || '') === v ? ' class="on"' : ''}><b>${t}</b><small>${s}</small></button>`).join(''); $('pformPv').hidden = !n;

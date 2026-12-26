@@ -109,17 +109,17 @@ const SCB = (() => {
     todo.forEach(([pt, i]) => {
       const it = pt.items[i]; let kd = kindOf(it); 
       if (kd === 'pic') {
-        const ok = (pic) => avail.some((x) => x.ch === it.ch && x.px && x.px[pic] && !cnt[x.g] && x.px[pic][0].some((z) => !C.own[divHash(z)] && !said.has(divHash(z)))); const taken = new Set(slots.map(([q, j]) => q.items[j]).filter((y) => y !== it).map((y) => y.pic).filter(Boolean));
+        const ok = (pic) => avail.some((x) => x.ch === it.ch && x.px && x.px[pic] && !cnt[x.g] && ![...pick.values()].flat().includes(x) && x.px[pic][0].some((z) => !C.own[divHash(z)] && !said.has(divHash(z)))); const taken = new Set(slots.map(([q, j]) => q.items[j]).filter((y) => y !== it).map((y) => y.pic).filter(Boolean));
         if (!ok(it.pic)) { const o2 = shuffle([...new Set(avail.filter((x) => x.ch === it.ch && x.px).flatMap((x) => Object.keys(x.px)))]).filter((z) => !taken.has(z) && ok(z) && (typeof SC_PIC === 'undefined' || SC_PIC.img[z]))[0]; if (o2) { it.pic = o2; it.picName = (typeof SC_PIC !== 'undefined' && SC_PIC.names[o2]) || ''; } else kd = 'mcq'; }
       }
       const want = lvm.get(it); const pend = new Set(slots.filter((s) => s[0] === pt && !done.includes(s)).map((s) => s[1]));
       const inPart = pt.items.filter((x, j) => x.bk && j !== i && !pend.has(j)).map((x) => x.bk);
       let base = avail.filter((x) => can(x, kd) && (kd !== 'pic' || (x.ch === it.ch && x.px[it.pic])) && (kd !== 'map' || mapN(x) >= (it.map || 2)) && (C.force || !inPart.includes(x.g)) && (kd !== 'order' || !(it.n > 4) || x.or[1].length >= it.n || !avail.some((y) => can(y, 'order') && y.or[1].length >= it.n)) && (!['match', 'term', 'pmatch'].includes(kd) || !inPart.some((g) => clash(g, x.g))));
-      if (pick.size && kd !== 'match') { const rs = [...pick.values()].flat(); const b2 = base.filter((x) => !rs.includes(x)); if (b2.some((x) => x.ch === it.ch && !cnt[x.g])) base = b2; } let c = []; const homo = C.sec && cl.get(pt) ? base.filter((x) => C.sec[x.ch] === C.sec[it.ch] && cls(x) === cl.get(pt) && (!pick.has(pt) || pick.get(pt).includes(x))) : []; // إن لم تكف وحدة الخانة فمن قسمها نفسه، ثم من غيره
+      if (pick.size && kd !== 'match') { const rs = [...pick.values()].flat(); const b2 = base.filter((x) => !rs.includes(x)); if (b2.some((x) => x.ch === it.ch && !cnt[x.g]) || (C.sec && b2.some((x) => C.sec[x.ch] === C.sec[it.ch] && !cnt[x.g]))) base = b2; } let c = []; const homo = C.sec && cl.get(pt) ? base.filter((x) => C.sec[x.ch] === C.sec[it.ch] && cls(x) === cl.get(pt) && (!pick.has(pt) || pick.get(pt).includes(x))) : []; // إن لم تكف وحدة الخانة فمن قسمها نفسه، ثم من غيره
       for (const src of homo.length ? [homo, base] : [base]) { for (const lim of C.force ? [0, 1, 2, 9] : [0, 1]) { const f = src.filter((x) => (cnt[x.g] || 0) <= lim); c = f.filter((x) => x.ch === it.ch); if (!c.length && C.sec) c = f.filter((x) => C.sec[x.ch] === C.sec[it.ch]); if (!c.length && (!C.sec || lim)) c = f; if (c.length) break; } if (c.length) break; }
       if (!c.length) { left.push([pt, i]); return; }
       const ways = (x) => ['mcq', 'tf', 'match', 'explain', 'example', 'calc', 'compare', 'classify', 'order', 'experiment'].filter((k) => can(x, k)).length;
-      const x = least(c, (y) => [cnt[y.g] || 0, bank.hint.some((h) => h.includes(y.g) && h.some((z) => z !== y.g && cnt[z])) ? 1 : 0, C.soft && C.soft.has(y.g) ? 1 : 0, kd === 'mcq' && cdN >= cdMax && isCd(y) ? 1 : 0, kd !== 'pic' && !fresh(y, kd, it.want) ? 1 : 0, klv(y, kd).includes(want) ? 0 : 1, ...uses('i' + divHash(y.g)).slice(1, 3), ways(y) + Math.random() * 5]);
+      const x = least(c, (y) => [cnt[y.g] || 0, bank.hint.some((h) => h.includes(y.g) && h.some((z) => z !== y.g && cnt[z])) ? 1 : 0, C.soft && C.soft.has(y.g) ? 1 : 0, kd === 'mcq' && cdN >= cdMax && isCd(y) ? 1 : 0, kd !== 'pic' && !fresh(y, kd, it.want) ? 1 : 0, kd === 'term' && pt.pb && typeof SC_PM !== 'undefined' && !SC_PM[y.g] ? 1 : 0, klv(y, kd).includes(want) ? 0 : 1, ...uses('i' + divHash(y.g)).slice(1, 3), ways(y) + Math.random() * 5]);
       const o = { kind: it.kind, form: it.form || '', n: it.n || 0, mk: it.mk, nopts: it.nopts || 0, ...scFlags(it), want: it.want || '', bk: x.g, warn: false, why: '', gok: false }; let num = false;
       if (kd === 'pic') {
         const v = x.px[it.pic]; o.pic = it.pic; o.picName = it.picName; o.stem = say(word(v[0])); o.options = shuffle([v[1], ...shuffle(v[2]).slice(0, (it.nopts || 4) - 1)]); o.ans = o.options.indexOf(v[1]);
@@ -279,6 +279,10 @@ function scIsoExam(f) {
 /*@@include data/bank_is8b.js@@*/
 /*@@include data/bank_is7a.js@@*/
 /*@@include data/bank_is7b.js@@*/
+/*@@include data/bank_is9a.js@@*/
+/*@@include data/bank_is9b.js@@*/
+/*@@include data/bank_p1a.js@@*/
+/*@@include data/bank_p1b.js@@*/
 /*@@include data/bank_p2a.js@@*/
 /*@@include data/bank_p2b.js@@*/
 /*@@include data/bank_is4a.js@@*/
