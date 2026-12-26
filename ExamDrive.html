@@ -19534,7 +19534,7 @@ XD.example = (p) => {
         if (!B) { bar(0.15); say('نقرأ فهرس الوحدات…'); B = await readIndex(P, id); }
         say('نقرأ صفحات القواعد والمفردات…'); await readTerm(P, B, t, (k) => bar(0.3 + 0.6 * k)); if (FILE) await readTerm(P, B, t === '1' ? '2' : '1'); /* من الجهاز: الفصلان معًا */ B.mb = +(P.src.st.bytes / 1e6).toFixed(1); B.at = Date.now(); lsSet(BK, B);
       }
-      BOOK = B; apply(); say(`تمت القراءة: ${B.units.length} وحدة، وقواعد الفصل ${t === '2' ? 'الثاني' : 'الأول'} ومفرداته جاهزة.`, 'ok');
+      BOOK = B; apply(); say(`تمت القراءة: ${B.units.length} وحدة، والقواعد والمفردات جاهزة.`, 'ok');
     } catch (e) { console.error(e); say(whyOf(e), 'bad'); if (BOOK && hasTerm(BOOK, t)) document.body.classList.remove('xd-wait'); } finally { P && P.close(); clearInterval(tick); bar(null); $('xdNet').textContent = $('xdSec').textContent = ''; busy = false; $('xdGo').disabled = $('term').disabled = false; }
   }
   const hasTerm = (B, t) => { const [a] = TERMS[t] || TERMS[1]; return !!(B && B.vocab && B.gr[a]); };
