@@ -68,6 +68,7 @@
 
   // ----- تركيب المقروء على شكل المنهج الذي يعرفه المحرك -----
   function apply() {
+    SENT = XQ.sentences(Object.values(BOOK.gr).flat());
     const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
     C[G].units = BOOK.units.map((u) => { const w = String(u.writing || ''); return { u: u.u, title: u.title, pages: [u.page, u.page + 13], grammar: (BOOK.gr[u.u] || []).map((p) => `${p.title} · p. ${p.page}`), vocab: BOOK.vocab[u.u] || [], func: [], expr: [], topics: [u.topic ? cap(u.topic) : u.reading || u.title, u.title], reading: u.reading || u.title, writing: cap(w.replace(/^Write (about )?/, '')) || u.title }; });
     try { VOCAB_FOR = ''; VOCAB_SET = null; } catch {}
@@ -84,16 +85,38 @@
   const blank = (x) => { if (!x || !Array.isArray(x.options) || x.kind === 'odd' || !x.answer) return x; const st = String(x.stem || ''); if (/_{2,}/.test(st)) return x; const re = new RegExp('\\b' + String(x.answer).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi'); const m = st.match(re); return m && m.length === 1 ? { ...x, stem: st.replace(re, '____') } : { ...x, stem: '', options: [] }; };
   // سؤال قواعد خياراته كلمات لا صيغ (contestant / guest / panel): الجواب ليس أداة نحوية ولا صيغة من كلمة خيار آخر
   const FN = /^(a|an|the|-|–|this|that|these|those|who|whom|whose|which|where|when|why|what|how|if|unless|until|while|before|after|since|for|to|by|with|in|on|at|of|from|and|or|but|nor|so|such|too|enough|very|both|either|neither|none|all|some|any|few|little|much|many|a few|a little|a lot of|not|as|than|did|does|do|is|are|am|was|were|be|been|being|has|have|had|having|will|would|can|could|may|might|must|should|shall|going to|used to|need|needs|get|gets|got|my|his|her|its|their|our|your|he|she|it|they|we|i|me|him|us|them)\b/i;
-  const offForm = (x, p) => { if (!x || !Array.isArray(x.options) || x.options.length < 3 || /Time|Adverb|Phrasal|Order|Expression|Sequence|Adjectives$/i.test(p ? p.title : '')) return false; const a = String(x.answer || '').toLowerCase().trim(); if (!a || FN.test(a)) return false; const st = (w) => w.split(/\s+/).filter((q) => q.length > 2).map((q) => q.slice(0, 3)); const A = new Set(st(a)); return !x.options.some((o) => { const q = String(o).toLowerCase().trim(); return q !== a && st(q).some((k) => A.has(k)); }) && !/^(went|bought|thought|taught|caught|saw|ate)$/.test(a); };
+  const offForm = (x, p) => { if (!x || !Array.isArray(x.options) || x.options.length < 3 || /Time|Adverb|Phrasal|Order|Expression|Sequence|Adjectives$/i.test(p ? p.title : '')) return false; const a = String(x.answer || '').toLowerCase().trim(); if (!a || FN.test(a) || /n't$/.test(a)) return false; const st = (w) => w.split(/\s+/).filter((q) => q.length > 2).map((q) => q.slice(0, 3)); const A = new Set(st(a)); return !x.options.some((o) => { const q = String(o).toLowerCase().trim(); return q !== a && st(q).some((k) => A.has(k)); }) && !/^(went|bought|thought|taught|caught|saw|ate)$/.test(a); };
+  XQ.log = [];
+  let SENT = [];
+  // ما بقي فيه عيب بعد الإعادة يحمل سببه إلى المحرر
+  const ng0 = normGrammar; normGrammar = (raw, spec) => { const n = ng0(raw, spec); if (raw && raw._why) { n.warn = true; n.xdWhy = raw._why; } return n; };
+  const cg0 = checkGrammar; checkGrammar = async (list, p, cb) => { const L = await cg0(list, p, cb); return L.map((it) => { if (it && it.xdWhy && it.warn) it.why = it.xdWhy; if (it) delete it.xdWhy; const t = it && point(it); return it && it.kind === 'do' ? XQ.accept(it, t ? t.title : '') : it; }); };
+  // التعبير الحر: موضوعان من وحدتين مختلفتين، غير وحدة التعبير الموجّه
+  const bp0 = buildBlueprintMG; buildBlueprintMG = (units, p, ex) => {
+    const b = bp0(units, p, ex); const c = b && b.composition; if (!BOOK || !c) return b; const T = (u) => (u.topics || [])[0]; const rest = shuffle(units.filter((u) => u.u !== c.unit && T(u))).sort((x, y) => (x.u === b.reading.unit) - (y.u === b.reading.unit)); const own = units.find((u) => u.u === c.unit);
+    const t = [...new Set([...rest.map(T), ...((own && own.topics) || [])])].slice(0, 2); if (t.length === 2) c.topics = t; return b;
+  };
   const call0 = callSection;
   callSection = async function (section, items, ctx, meta) {
-    // ما وصل بلا فراغ لا يُردّ، أو خرج عن القاعدة، يُطلب وحده مرة أخرى فورًا؛ فإن بقي عُلِّم ناقصًا ليراه المعلم
-    const isQ = (i) => items[i] && (items[i].kind === 'mcq' || items[i].kind === 'fill');
+    // ما وصل بلا فراغ لا يُردّ، أو خرج عن القاعدة، أو نقل جملة الكتاب، أو صحّ فيه خياران: يُطلب وحده مرتين على الأكثر؛ فإن بقي عُلِّم ليراه المعلم
+    const isQ = (i) => items[i] && (items[i].kind === 'mcq' || items[i].kind === 'fill'); const isDo = (i) => section === 'grammar' && items[i] && items[i].kind === 'do';
     const fix = async (r, sent, c) => {
       if ((section !== 'grammar' && section !== 'vocab') || !r || !Array.isArray(r.items)) return r;
-      const good = (x, i) => { const y = blank(x); return y && y.stem && !(section === 'grammar' && offForm(y, ps0[i])) ? y : null; };
-      const out = r.items.slice(); const bad = []; items.forEach((_, i) => { if (!isQ(i) || !out[i]) return; const y = good(out[i], i); if (y) out[i] = y; else bad.push(i); });
-      if (bad.length) { let q = null; try { q = await call0(section, bad.map((i) => sent[i]), c, meta); } catch {} bad.forEach((i, j) => { const y = q && q.items && q.items[j] && good(q.items[j], i); out[i] = y || { ...out[i], options: (out[i].options || []).slice(0, 2) }; }); }
+      const why = []; const hits = [];
+      const good = (x, i) => {
+        why[i] = ''; let y = x; if (!x) return null;
+        if (isQ(i)) { y = blank(x); if (!y || !y.stem) return null; if (section === 'grammar' && offForm(y, ps0[i])) return null; const t = section === 'grammar' ? XQ.twoRight(y, ps0[i] && ps0[i].title) : ''; if (t) { why[i] = 'تحقّق: ' + t; return null; } }
+        else { if (/^\s*(identify|find|name|underline|circle|state)\b/i.test(x.instruction || '')) { why[i] = 'تحقّق: السؤال سهل جدًا، فالجواب ظاهر في الجملة'; return null; } if (/mistake|error/i.test(x.instruction || '') && /_{2,}/.test(x.sentence || '')) { why[i] = 'تحقّق: المطلوب تصحيح خطأ والجملة فيها فراغ'; return null; } y = XQ.underline(XQ.mix(XQ.split(x))); if (!y) { why[i] = 'تحقّق: حدّد الكلمات التي تحتها خط'; return null; } }
+        if (section === 'grammar') { const h = XQ.copied(XQ.texts(y), SENT); if (h) { hits.push(h); why[i] = 'تحقّق: الجملة قريبة جدًا من جملة في الكتاب'; return null; } }
+        return y;
+      };
+      const out = r.items.slice(); let bad = []; items.forEach((_, i) => { if ((!isQ(i) && !isDo(i)) || !out[i]) return; const y = good(out[i], i); if (y) out[i] = y; else bad.push(i); });
+      for (let k = 0; k < 2 && bad.length; k++) {
+        let q = null; try { q = await call0(section, bad.map((i) => (ps0[i] && (isDo(i) || XQ.hint(ps0[i].title)) ? sent[i] : bare[i])), { ...(c || {}), ...(hits.length ? { avoid: [...((c && c.avoid) || []), ...hits.slice(-12)] } : {}) }, meta); } catch {}
+        const left = []; bad.forEach((i, j) => { const n = q && q.items && q.items[j]; const y = n && good(n, i); if (y) out[i] = y; else left.push(i); }); bad = left;
+      }
+      bad.forEach((i) => { out[i] = why[i] ? { ...out[i], _why: why[i] } : { ...out[i], options: (out[i].options || []).slice(0, 2) }; });
+      XQ.log.push({ section, n: items.length, bad: bad.length, hits: hits.slice() });
       return { ...r, items: out };
     };
     if (!Array.isArray(items)) return call0(section, items, ctx, meta);
@@ -102,10 +125,14 @@
       const review = ((ctx && ctx.review) || []).map((t, i) => { const p = ps0[i]; const r = p && fullRule(p, Math.max(0, 375 - String(t).length - 30)); return r ? `${t} [Textbook rule: ${r}]` : t; });
       return call0(section, bare, { ...ctx, review, ...(ps0.some(Boolean) ? { allowed: [...new Set(ps0.filter(Boolean).map((p) => p.title))].join('; ') } : {}) }, meta);
     }
+    if (section === 'composition' && BOOK) { // بلا قائمة مفردات: كانت تُحشر في الأسئلة في غير معناها، والموضوع نفسه من كتابة الوحدة
+      const it = bare[0]; if (!ctx || ctx.mode !== 'guided') return call0(section, bare, ctx, meta); const m = /(\d+-\d+) words/.exec(it.target); const t = String(it.target).replace(/\.? IMPORTANT:.*$/, '').slice(0, 60);
+      return call0(section, [{ ...it, words: [], target: `${t}. The model answer MUST have ${m ? m[1] : '90-105'} words (8-9 sentences). Ask simple, natural, realistic questions` }], ctx, meta).then((r) => { const d = r && r.data; if (d && d.instructions) d.instructions = String(d.instructions).replace(/,?\s*(?:and\s+)?(?:use|using)\s+(?:the\s+)?(?:words|vocabulary)[^.]*?Unit \d+/i, '').trim(); return r; });
+    }
     if (section !== 'grammar' || !BOOK) return fix(await call0(section, bare, ctx, meta), bare, ctx);
     const ps = [...new Set(ps0.filter(Boolean))]; let allowed = '';
     for (const room of [170, 140, 110, 90, 0]) { allowed = ps.map((p) => { const r = room && fullRule(p, room); return r ? `${p.title} (${r})` : p.title; }).join('; '); if (allowed.length < 1450) break; }
-    const out = bare.map((x, i) => { const e = ps0[i] && XD.example(ps0[i]); return e && x.target.length + e.length < 140 ? { ...x, target: `${x.target} — book example: ${e}` } : x; });
+    const out = bare.map((x, i) => { const hn = ps0[i] && (x.kind === 'do' ? XQ.DO : XQ.hint(ps0[i].title)); if (hn) return { ...x, target: `${x.target} — ${hn}` }; const e = ps0[i] && XD.example(ps0[i]); return e && x.target.length + e.length < 140 ? { ...x, target: `${x.target} — pattern only, never reuse: ${e}` } : x; });
     const c2 = ps.length ? { ...(ctx || {}), allowed } : ctx; return fix(await call0(section, out, c2, meta), out, c2);
   };
 

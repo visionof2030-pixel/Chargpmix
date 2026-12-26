@@ -13,8 +13,8 @@ one('<head>', "<head>\n<script>(function(){var P=Storage.prototype,k=function(s,
 one('<title>محك الاختبارات</title>', '<title>ExamDrive — تجريبي</title>')
 one('</head>', '<style>' + rd(X / 'ui.css') + '</style>\n</head>', True)
 m = [x for x in re.finditer(r'<script type="text/plain" class="app-src" id="exam-new-js">.*?</script>', h, re.S)]; assert len(m) == 1
-h = h[:m[0].end()] + '\n<script type="text/plain" class="app-src" id="examdrive-js">' + rd(X / 'book.js') + rd(X / 'ui.js') + '</script>' + h[m[0].end():]
-no = rd(R / 'src/UPDATE_NO').strip(); h = h.replace('التحديث رقم ' + no, 'ExamDrive تجريبي 0.2 (على محرك ' + no + ')')
+h = h[:m[0].end()] + '\n<script type="text/plain" class="app-src" id="examdrive-js">' + rd(X / 'book.js') + rd(X / 'checks.js') + rd(X / 'ui.js') + '</script>' + h[m[0].end():]
+no = rd(R / 'src/UPDATE_NO').strip(); h = h.replace('التحديث رقم ' + no, 'ExamDrive تجريبي 0.3 (على محرك ' + no + ')')
 O = R / 'ExamDrive.html'
 if '--check' in sys.argv: ok = O.exists() and rd(O) == h; print('مطابق' if ok else 'غير مطابق'); sys.exit(0 if ok else 1)
 O.write_text(h, encoding='utf-8'); print('تم: ExamDrive.html (%.2f MB)' % (len(h.encode()) / 1e6))
