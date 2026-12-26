@@ -426,6 +426,9 @@ table.xv th.g,table.xv td.g{border:0 !important}
 table.xv td{border-bottom:1px solid #d6d6d6;height:76px;padding:2px 6px;vertical-align:middle}
 table.xv td.n,table.xv td.L{font-weight:700}
 table.xv td.vi{text-align:center}
+table.xv.xw{margin-top:2px}table.xv.xw td{height:27px}
+.xqt.xsub{margin-top:8px}
+ol.xfree{margin:3px 0 4px 26px;padding:0}
 table.xv td.vi img{max-height:66px;max-width:96%}
 table.xv td.a{color:#444}
 table.xv td.bl{padding:0 8px 0 0}

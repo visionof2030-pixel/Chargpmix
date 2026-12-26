@@ -68,7 +68,29 @@ function reviewText(it) {
 }
 // حروف الجر ومفردات المكان: إذا كانت كل الخيارات منها والجملة قصيرة بلا قرينة فأكثر من خيار قد يصح (مثل: The cat is ___ the bed)
 const PREP_PL = new Set(['in', 'on', 'under', 'near', 'next to', 'behind', 'between', 'across from', 'far from', 'in front of', 'beside', 'above', 'below', 'over', 'at', 'opposite', 'around', 'inside', 'outside', 'by', 'across', 'along', 'among', 'close to', 'on the corner of', 'at the corner of', 'next', 'far']);
+// أداة نكرة وthe معًا بين الخيارات بلا قرينة تحسم (ذكر سابق للاسم، أو صفة تفضيل ونحوها): قد يصح الاثنان (watched ___ documentary)
+function ambigArt(it) {
+  if (!it || !Array.isArray(it.options)) return false; const ol = it.options.map((o) => String(o || '').toLowerCase().trim());
+  if (!ol.includes('the') || !['a', 'an', 'the', 'one'].includes(ol[it.ans])) return false;
+  const [pre, aft = ''] = String(it.stem || '').toLowerCase().split(/_{2,}/); const w = aft.trim().match(/[a-z'-]+/g) || []; if (!w.length) return false;
+  const vow = /^[aeiou]/.test(w[0]); if (!ol.includes(vow ? 'an' : 'a') && !(ol.includes('one') && !vow)) return false; // الأداة المناسبة لفظًا غير موجودة: the وحدها
+  if (/^(most|best|worst|least|first|second|third|last|same|only|sun|moon|earth|world|sky|sea|internet|north|south|east|west)$/.test(w[0]) || /[a-z]{3,}est$/.test(w[0])) return false;
+  if (w.slice(0, 3).some((x) => x.length > 3 && pre.includes(x.replace(/s$/, '')))) return false; // ذُكر الاسم قبل الفراغ
+  return !/\b(is|are|was|were|am|became|become|as|there)\b[^a-z]*$/.test(pre); // الخبر النكرة: a وحدها
+}
+// أزواج يصح طرفاها معًا في الموضع نفسه: as if/as though، if/whether بعد السؤال، who|which/that في الصلة المحددة
+function ambigPair(it) {
+  if (!it || !Array.isArray(it.options)) return false; const ol = it.options.map((o) => String(o || '').toLowerCase().trim()); const has = (a, b) => ol.includes(a) && ol.includes(b) && [a, b].includes(ol[it.ans]);
+  const [pre, aft = ''] = String(it.stem || '').toLowerCase().split(/_{2,}/);
+  if (has('if', 'though') && /\bas\s*$/.test(pre)) return true; if (has('as if', 'as though')) return true;
+  if (has('if', 'whether') && /\b(ask|asked|wonder|wondered|know|knew|sure)\b/.test(pre) && !/\bor not\b/.test(aft)) return true;
+  // جملة الشرط: would/could/might بالفعل نفسه كلها تصح (would have been / could have been)
+  if (/\bif\b/.test(pre + ' ' + aft)) { const sp = ol.map((o) => /^(would|could|might)\b\s*(.*)$/.exec(o)); const an = sp[it.ans]; if (an && sp.filter((x) => x && x[2] === an[2]).length > 1) return true; }
+  const hum = /\b(man|woman|men|women|boy|girl|student|people|person|friend|child|children|[a-z]{2,}(?:er|or|ist|ian))s?\s+$/.test(pre);
+  return ((hum && has('who', 'that')) || (!hum && has('which', 'that'))) && /\b(the|a|an|this|these|those)\s+(?:[a-z'-]+\s+){1,3}$/.test(pre) && !/\b(is|are|was|were|said|says|believes?|thinks?|knows?|told|believed|thought|knew)\s+$/.test(pre);
+}
 function ambigPrep(it) {
+  if (ambigArt(it) || ambigPair(it)) return true;
   if (!it || it.kind !== 'mcq' || !Array.isArray(it.options) || it.options.length < 3) return false;
   if (!it.options.every((o) => PREP_PL.has(String(o || '').toLowerCase().trim()))) return false;
   const st = String(it.stem || '').replace(/_+/g, ' ');
@@ -77,7 +99,7 @@ function ambigPrep(it) {
   if (/\b(hidden|hiding|hides?|can'?t see|cannot see|not see)\b/i.test(st) && ol.filter((o) => ['in', 'inside', 'behind', 'under', 'below', 'beside', 'next to'].includes(o)).length >= 2) return true;
   return st.trim().split(/\s+/).length < 10 && !/[,;]|\b(so|because|but|when|while|which|who|where|can't|cannot|than)\b/i.test(st);
 }
-// إعادة توليد ما بقي غامضاً (حروف جر مكانية) حتى مرتين إضافيتين قبل التعليم بـ ⚠
+// إعادة توليد ما بقي غامضاً (حروف جر أو أدوات أو روابط) حتى مرتين إضافيتين قبل التعليم بـ ⚠
 async function regenAmbig(list, p, section) {
   for (let r = 0; r < 2; r++) {
     const bad = list.map((it, i) => (ambigPrep(list[i]) ? i : -1)).filter((i) => i >= 0);
@@ -114,9 +136,9 @@ async function checkGrammar(list, p, onReview) {
       bad = left;
     } catch { break; }
   }
-  bad.forEach((i) => { const it = list[i]; it.why = it.warn ? 'الفقرة ناقصة: أعد توليدها' : enDoOff(it) ? 'تحقّق: الإجابة لا تطابق الجملة' : ambigPrep(it) ? 'تحقّق: قد يصحّ أكثر من خيار (حروف جر مكانية)' : 'تحقّق: قد يختبر قاعدة من خارج المنهج'; it.warn = true; });
+  bad.forEach((i) => { const it = list[i]; it.why = it.warn ? 'الفقرة ناقصة: أعد توليدها' : enDoOff(it) ? 'تحقّق: الإجابة لا تطابق الجملة' : ambigPrep(it) ? 'تحقّق: قد يصحّ أكثر من خيار (حروف جر أو أدوات أو روابط)' : 'تحقّق: قد يختبر قاعدة من خارج المنهج'; it.warn = true; });
   await regenAmbig(list, p, 'grammar');
-  list.forEach((it) => { if (ambigPrep(it)) { it.warn = true; it.why = 'تحقّق: قد يصحّ أكثر من خيار (حروف جر مكانية)'; } });
+  list.forEach((it) => { if (ambigPrep(it)) { it.warn = true; it.why = 'تحقّق: قد يصحّ أكثر من خيار (حروف جر أو أدوات أو روابط)'; } });
   return list;
 }
 // بعد توليد المفردات: أي خيار من خارج كلمات المنهج يُعاد توليد فقرته مرة، وما بقي يُعلَّم
@@ -135,7 +157,7 @@ async function checkVocab(list, p) {
     if (em.length) { const r2 = await callSection('vocab', em.map((x) => x[1]), {}, p); em.forEach(([i, sp], j) => { list[i] = normVocab((r2.items || [])[j], sp); }); }
   } catch { /* نُبقي الأصل ونعلّمه */ }
   await regenAmbig(list, p, 'vocab');
-  bad.forEach((i) => { const w = vocabBad(list[i], p.grade); if (w.length) { list[i].warn = true; list[i].why = 'كلمات من خارج المنهج: ' + w.join('، '); } else if (ambigPrep(list[i])) { list[i].warn = true; list[i].why = 'تحقّق: قد يصحّ أكثر من خيار (حروف جر مكانية)'; } });
+  bad.forEach((i) => { const w = vocabBad(list[i], p.grade); if (w.length) { list[i].warn = true; list[i].why = 'كلمات من خارج المنهج: ' + w.join('، '); } else if (ambigPrep(list[i])) { list[i].warn = true; list[i].why = 'تحقّق: قد يصحّ أكثر من خيار (حروف جر أو أدوات أو روابط)'; } });
   return list;
 }
 

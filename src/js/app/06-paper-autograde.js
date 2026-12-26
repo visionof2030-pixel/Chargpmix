@@ -162,11 +162,11 @@ function ministryBody(ka) {
 // ===================== قالب التصحيح الآلي =====================
 // ===================== قالب التصحيح الآلي (وفق نموذج المعلم) =====================
 // الترتيب: Grammar (9) · Orthography (5) · Vocabulary صور (9) · Reading صح/خطأ (9) · Writing (8) = 40
-const LA = 'ABC';
-const L9 = 'ABCDEFGHI';
+const LA = 'ABCD';
+const L9 = 'ABCDEFGHIJKL';
 const ORD = (n) => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
 const GRADE_N = { sg1: 1, sg2: 2, sg3: 3, mg1: 1, mg2: 2, mg3: 3 };
-const schoolDef = (m) => (C[m.grade] && C[m.grade].primary ? 'Primary School' : 'Intermediate School');
+const schoolDef = (m) => (C[m.grade] && C[m.grade].primary ? 'Primary School' : isSecG(m.grade) ? 'Secondary School' : 'Intermediate School');
 const SEC_COL = { Grammar: '#0e7c7b', Orthography: '#1f1fd1', Vocabulary: '#0a6a0a', Reading: '#e10000', Writing: '#7d8f1b' };
 function autoYear(m) { const y = String(m.year || '').trim(); return /^14\d\d$/.test(y) ? `${y}-${+y + 579}` : y; }
 function autoHeadLines(m) {
@@ -181,18 +181,19 @@ function spellGap(q) {
 }
 function autoParts() {
   const V = EXAM.vocab; const pics = V.filter((x) => x.kind === 'picture');
-  return { gm: EXAM.grammar.filter((x) => x.kind === 'mcq'), vm: V.filter((x) => x.kind === 'mcq'), pics, r: EXAM.reading, c: EXAM.composition, sp: EXAM.spelling };
+  return { mt: isMgF(EXAM) ? V.filter((x) => x.kind === 'match') : [], gm: EXAM.grammar.filter((x) => x.kind === 'mcq'), vm: V.filter((x) => x.kind === 'mcq'), pics, r: EXAM.reading, c: EXAM.composition, sp: EXAM.spelling };
 }
-const autoMk = () => { const { gm, vm, pics, r } = autoParts(); const cu = EXAM.bp && EXAM.bp.custom; const wt = (EXAM.bp && EXAM.bp.wt) || { g: 1, s: 1, v: 1, r: 1 }; return cu ? { g: gm.length * wt.g, s: EXAM.spelling.length * wt.s, v: (vm.length + pics.length) * wt.v, r: (r ? r.tf.length + r.mcq.length : 0) * wt.r, w: 8 } : { g: 9, s: 5, v: 9, r: 9, w: 8 }; };
+const autoMk = () => { if (isMgF(EXAM)) { const k = mgMarks(EXAM); return { g: k.grammar, s: 0, v: k.vocab, r: k.reading, w: k.composition, tot: k.tot }; } const { gm, vm, pics, r } = autoParts(); const cu = EXAM.bp && EXAM.bp.custom; const wt = (EXAM.bp && EXAM.bp.wt) || { g: 1, s: 1, v: 1, r: 1 }; return cu ? { g: gm.length * wt.g, s: EXAM.spelling.length * wt.s, v: (vm.length + pics.length) * wt.v, r: (r ? r.tf.length + r.mcq.length : 0) * wt.r, w: 8 } : { g: 9, s: 5, v: 9, r: 9, w: 8 }; };
 function autoMarks() { const g = EXAM.grammar.length; return { gEach: g > 9 ? '½' : '1' }; }
 function autoKeyRows() {
-  const { gm, vm, pics, r, sp } = autoParts(); const rows = [];
+  const { gm, vm, pics, r, sp, mt } = autoParts(); const rows = []; const MGA = isMgF(EXAM);
   if (gm.length) rows.push(['Grammar', gm.map((q) => LA[q.ans] || '')]);
   if (sp.length) rows.push(['Orthography', sp.map((q) => LA[q.ans] || ''), gm.length]);
   if (vm.length) rows.push(['Vocabulary (choose)', vm.map((q) => LA[q.ans] || '')]);
-  if (pics.length) rows.push(['Vocabulary (pictures)', pics.map((_, k) => L9[EXAM.picBox.indexOf(k)])]);
+  if (mt.length) rows.push(['Vocabulary (match)', mt.map((_, k) => L9[EXAM.matchOrder.indexOf(k)]), vm.length]);
+  if (pics.length) rows.push(['Vocabulary (pictures)', pics.map((_, k) => L9[EXAM.picBox.indexOf(k)]), MGA ? vm.length + mt.length : 0]);
   if (r && r.mcq.length) rows.push(['Reading (choose)', r.mcq.map((q) => LA[q.ans] || '')]);
-  if (r && r.tf.length) rows.push(['Reading (T/F)', r.tf.map((t) => (t.ans ? 'T' : 'F'))]);
+  if (r && r.tf.length) rows.push(['Reading (T/F)', r.tf.map((t) => (t.ans ? 'T' : 'F')), MGA ? r.mcq.length : 0]);
   return rows;
 }
 const AUTO_TXT = {
@@ -242,9 +243,44 @@ function autoBigHeadHTML(m) {
     <tr><th style="width:9%">${A('رقمًا')}</th><th style="width:11%">${A('كتابة')}</th></tr>
     ${[...I.qs, 'المجموع'].map((q) => `<tr><th>${A(q)}</th><td></td><td></td><td></td><td></td></tr>`).join('')}</table></div>`;
 }
+// الثانوي: أقسام المفردات والقراءة والتعبير داخل قالب التصحيح الآلي (الترقيم متصل داخل كل قسم ليطابق مفتاح التصحيح)
+const AS_TXT = {
+  v: ['Choose the correct answer.', 'Match each word with its meaning. Write the letter.', 'Look at the pictures and match each one with the correct word.'],
+  r: ['Read the passage, then choose the correct answer.', 'Choose T for True and F for False.'],
+  w: (sp, c) => `Write a coherent paragraph of no less than (${sp.wA || 80}) words about "${c.title || ''}". Use the following words:`,
+  f: (sp) => `Choose ONE topic and write a paragraph about it of no less than (${sp.wB || 70}) words.`,
+  rub: 'Marking: vocabulary & language accuracy (3) · punctuation (1) · coherence & sequence of ideas (2) · relevance to the topic (2).',
+};
+function autoSecHTML({ ka, MK, A, cell, mcq, head, QN, vm, mt, pics, r, c }) {
+  const E = EXAM; const spc = mgSpec(E.meta); let h = ''; let n = 0;
+  const cols = (w) => `<colgroup>${w.map((x) => `<col${x ? ` style="width:${x}%"` : ''}>`).join('')}</colgroup>`;
+  const ans = (l) => `<td class="a">Answer:</td><td class="bl"><span>${ka ? A(l) : ''}</span></td><td class="g"></td>`;
+  const V = [];
+  if (vm.length) V.push([AS_TXT.v[0], vm.map((q) => mcq(++n, esc(q.stem), q))]);
+  if (mt.length) V.push([AS_TXT.v[1], [`<table class="xv xw">${cols([6, 20, 10, 10, 3, 6, 0])}<tr><th colspan="4">Words</th><th class="g"></th><th colspan="2">Meanings</th></tr>${mt.map((it, k) => `<tr><td class="n">${++n}.</td><td>${esc(it.word)}</td>${ans(L9[E.matchOrder.indexOf(k)])}<td class="L">(${L9[k]})</td><td>${esc(mt[E.matchOrder[k]].meaning)}</td></tr>`).join('')}</table>`]]);
+  if (pics.length) V.push([AS_TXT.v[2], [`<table class="xv">${cols([6, 17, 10, 16, 6, 8, 0])}<tr><th colspan="4">Pictures</th><th class="g"></th><th colspan="2">Words</th></tr>${pics.map((it, k) => `<tr><td class="n">${++n}.</td><td class="vi">${it.img ? `<img src="${it.img}" alt="">` : ''}</td>${ans(L9[E.picBox.indexOf(k)])}<td class="L">(${L9[k]})</td><td>${esc(pics[E.picBox[k]].word)}</td></tr>`).join('')}</table>`]]);
+  V.forEach(([t, bl], i) => { const tt = `${V.length > 1 ? LA[i] + ') ' : ''}${t}`; h += `<div class="keep">${i ? `<div class="xqt xsub">${tt}</div>` : head('Vocabulary', QN(), tt + ' (½ mark each)', MK.v)}${bl[0]}</div>${bl.slice(1).join('')}`; });
+  if (r) {
+    const two = r.mcq.length && r.tf.length; let k = 0;
+    h += `<div class="keep">${head('Reading', QN(), (two ? 'A) ' : '') + (r.mcq.length ? AS_TXT.r[0] : AUTO_TXT.r) + ' (1 mark each)', MK.r)}<div class="xp">${r.title ? `<p style="text-align:center;font-weight:700">${esc(r.title)}</p>` : ''}${passageParas(r).map((p) => `<p>${esc(p)}</p>`).join('')}</div></div>`;
+    r.mcq.forEach((q) => { h += mcq(++k, esc(q.stem), q); });
+    const bx = (ok, t) => cell(ok, `<i>${ok && ka ? '✓' : ''}</i>${t}`, 'c');
+    if (r.tf.length) h += `<div class="keep">${two ? `<div class="xqt xsub">B) ${AS_TXT.r[1]}</div>` : ''}<table class="xr"><colgroup><col><col style="width:13%"><col style="width:13%"></colgroup>${r.tf.map((t) => `<tr><td>${++k}. ${esc(t.s)}</td>${bx(t.ans, 'True')}${bx(!t.ans, 'False')}</tr>`).join('')}</table></div>`;
+  }
+  if (c) {
+    const ln = (x) => '<div class="xdl"></div>'.repeat(x); const rub = `<div class="k">${A(esc(AS_TXT.rub))}</div>`; const g = mgMk(spc.cg); const fr = mgMk(spc.comp - spc.cg); let g1;
+    if (c.mode === 'wordbox') {
+      const an = c.answers || []; const bo = c.boxOrder && c.boxOrder.length === an.length ? c.boxOrder : an.map((_, i) => i); let k = 0;
+      g1 = `<div class="xwt">${esc(c.title || '')}</div><div class="box">${bo.map((i) => esc(an[i])).join(' &nbsp;–&nbsp; ')}</div><div class="xwp">${esc(c.paragraph || '').replace(/_{2,}/g, () => (ka ? `<u>${A(esc(an[k++] || ''))}</u>` : '__________'))}</div>`;
+    } else g1 = `<div class="xwl">(${(c.words || []).slice(0, 10).map(esc).join(' – ')})</div>${ka ? `<div class="kmodel">${A(esc(c.model || ''))}</div>${rub}` : ln(7)}`;
+    h += `<div class="keep"><hr class="xhr">${head('Writing', QN(), `A) Guided composition (${g} marks): ${esc(c.mode === 'wordbox' ? AUTO_TXT.wb : AS_TXT.w(spc, c))}`, MK.w)}${g1}</div>`;
+    h += `<div class="keep"><div class="xqt xsub">B) Free composition (${fr} marks): ${AS_TXT.f(spc)}</div><ol class="xfree">${(c.free || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ol>${ka ? rub : ln(7)}</div>`;
+  }
+  return h;
+}
 function autoBody(ka) {
   const m = EXAM.meta; const MK = autoMk(); let qn = 0; const QN = (x = '.') => (++qn) + x;
-  const { gm, vm, pics, r, c, sp } = autoParts();
+  const { gm, vm, pics, r, c, sp, mt } = autoParts(); const MGA = isMgF(EXAM);
   const A = (t) => (ka ? `<span class="ka">${t}</span>` : t);
   const cell = (ok, html, cls = '') => `<td class="${cls}${ok && ka ? ' kc' : ''}">${ok && ka ? A(html) : html}</td>`;
   const mcq = (n, stem, q) => `<table class="xq"><tr><td class="st" colspan="${q.options.length}">${n}. ${stem}</td></tr><tr class="o">${q.options.map((x, j) => cell(q.ans === j, `<b>${LA[j]})</b>${esc(x)}`)).join('')}</tr></table>`;
@@ -256,12 +292,12 @@ function autoBody(ka) {
     <img class="logo" src="${LOGO}" alt="">
     <div class="xb2">${hl.map(esc).join('<br>')}</div>
   </div>
-  <div class="xm"><div class="xl">Written Exam<br>40</div><div class="xl">Written</div><div class="xl">${art('المصحح')}</div><div class="xl">${art('المراجع')}</div><div class="xe"></div><div class="xe"></div><div class="xe"></div><div class="xe"></div></div>
+  <div class="xm"><div class="xl">Written Exam<br>${MGA ? mgMk(MK.tot) : 40}</div><div class="xl">Written</div><div class="xl">${art('المصحح')}</div><div class="xl">${art('المراجع')}</div><div class="xe"></div><div class="xe"></div><div class="xe"></div><div class="xe"></div></div>
   <div class="xn"><div class="xf"></div><div class="xnl">${art('رقم الجلوس')}</div><div class="xf"></div><div class="xnl">${art('اسم الطالب')}</div></div>`;
   if (coverAny()) h = ka ? keyBanner() : coverHTML();
   let n = 0;
   if (gm.length) {
-    h += `<div class="keep">${head('Grammar', QN(), AUTO_TXT.g, MK.g)}${mcq(++n, esc(gm[0].stem), gm[0])}</div>`;
+    h += `<div class="keep">${head('Grammar', QN(), AUTO_TXT.g + (MGA ? ' (½ mark each)' : ''), MK.g)}${mcq(++n, esc(gm[0].stem), gm[0])}</div>`;
     gm.slice(1).forEach((q) => { h += mcq(++n, esc(q.stem), q); });
   }
   if (sp.length) {
@@ -269,7 +305,8 @@ function autoBody(ka) {
     h += `<div class="keep">${head('Orthography', QN(), AUTO_TXT.g, MK.s)}${sq(sp[0])}</div>`;
     sp.slice(1).forEach((q) => { h += sq(q); });
   }
-  if (vm.length || pics.length) {
+  if (MGA) h += autoSecHTML({ ka, MK, A, cell, mcq, head, QN, vm, mt, pics, r, c });
+  else if (vm.length || pics.length) {
     h += `<div class="keep">${head('Vocabulary', QN(), AUTO_TXT.v, MK.v)}`;
     if (vm.length) { h += mcq(1, esc(vm[0].stem), vm[0]); h += '</div>'; vm.slice(1).forEach((q, i) => { h += mcq(i + 2, esc(q.stem), q); }); h += '<div class="keep">'; }
     if (pics.length) {
@@ -281,14 +318,14 @@ function autoBody(ka) {
     }
     h += '</div>';
   }
-  if (r) {
+  if (r && !MGA) {
     h += `<div class="keep">${head('Reading', QN(), AUTO_TXT.r, MK.r)}<div class="xp">${passageParas(r).map((p) => `<p>${esc(p)}</p>`).join('')}</div>`;
     if (r.mcq.length) { h += '</div>'; r.mcq.forEach((q, i) => { h += mcq(i + 1, esc(q.stem), q); }); h += '<div class="keep">'; }
     const bx = (ok, t) => cell(ok, `<i>${ok && ka ? '✓' : ''}</i>${t}`, 'c');
     if (r.tf.length) h += `<table class="xr"><colgroup><col><col style="width:13%"><col style="width:13%"></colgroup>${r.tf.map((t, i) => `<tr><td>${i + 1}. ${esc(t.s)}</td>${bx(t.ans, 'True')}${bx(!t.ans, 'False')}</tr>`).join('')}</table>`;
     h += '</div>';
   }
-  if (c && c.mode === 'wordbox') {
+  if (MGA) { /* رُسم التعبير في autoSecHTML */ } else if (c && c.mode === 'wordbox') {
     const bo = c.boxOrder && c.boxOrder.length === c.answers.length ? c.boxOrder : c.answers.map((_, i) => i); let k = 0;
     const para = esc(c.paragraph || '').replace(/_{2,}/g, () => (ka ? `<u>${A(esc(c.answers[k++] || ''))}</u>` : '__________'));
     h += `<div class="keep"><hr class="xhr">${head('Writing', QN('-'), AUTO_TXT.wb, MK.w)}<div class="xwt">${esc(c.title || '')}</div><div class="box">${bo.map((i) => esc(c.answers[i])).join(' &nbsp;–&nbsp; ')}</div><div class="xwp">${para}</div></div>`;

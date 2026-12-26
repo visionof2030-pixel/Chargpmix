@@ -316,7 +316,7 @@ function autoBigHeadDocx(D, kids, m) {
 function autoDocx(D, ka) {
   const K = docxKit(D, 20); const { T, P, TC, fixedW, noB, fracCell } = K;
   const m = EXAM.meta; const CTR = D.AlignmentType.CENTER; const MK = autoMk(); let qn = 0; const QN = (x = '.') => (++qn) + x;
-  const { gm, vm, pics, r, c, sp } = autoParts();
+  const { gm, vm, pics, r, c, sp, mt } = autoParts(); const MGA = isMgF(EXAM);
   const red = (t, o = {}) => T(t, { ...o, red: true });
   const kids = [];
   const W = 10300;
@@ -362,7 +362,7 @@ function autoDocx(D, ka) {
   const lab = (runs) => cellX([P(runs, { align: CTR, after: 0 })], { fill: 'EDEDED', borders: { top: nb, bottom: nb, left: nb, right: nb } });
   const box = () => cellX([P(' ', { after: 0, size: 20 })], { borders: { top: blue, bottom: blue, left: blue, right: blue } });
   kids.push(new D.Table({ ...fixedW([2350, 300, 2350, 300, 2350, 300, 2350]), borders: noB, rows: [
-    new D.TableRow({ children: [lab([T('Written Exam', { bold: true, size: 16 }), new D.TextRun({ text: '40', bold: true, size: 16, font: 'Arial', break: 1 })]), gap(), lab([T('Written', { bold: true, size: 18 })]), gap(), lab([T('المصحح', { bold: true, rtl: true })]), gap(), lab([T('المراجع', { bold: true, rtl: true })])] }),
+    new D.TableRow({ children: [lab([T('Written Exam', { bold: true, size: 16 }), new D.TextRun({ text: MGA ? mgMk(MK.tot) : '40', bold: true, size: 16, font: 'Arial', break: 1 })]), gap(), lab([T('Written', { bold: true, size: 18 })]), gap(), lab([T('المصحح', { bold: true, rtl: true })]), gap(), lab([T('المراجع', { bold: true, rtl: true })])] }),
     new D.TableRow({ height: { value: 160, rule: D.HeightRule.EXACT }, children: [gap(), gap(), gap(), gap(), gap(), gap(), gap()] }),
     new D.TableRow({ height: { value: 480, rule: D.HeightRule.ATLEAST }, children: [box(), gap(), box(), gap(), box(), gap(), box()] }),
   ] }));
@@ -377,9 +377,52 @@ function autoDocx(D, ka) {
   }
   if (coverAny() && !ka) { kids.length = 0; coverDocx(D, kids); }
   let n = 0;
-  if (gm.length) { head('Grammar', QN(), AUTO_TXT.g, MK.g); gm.forEach((q) => kids.push(mcqT(++n, q.stem, q))); }
+  if (gm.length) { head('Grammar', QN(), AUTO_TXT.g + (MGA ? ' (½ mark each)' : ''), MK.g); gm.forEach((q) => kids.push(mcqT(++n, q.stem, q))); }
   if (sp.length) { head('Orthography', QN(), AUTO_TXT.g, MK.s); sp.forEach((q) => kids.push(mcqT(++n, orthoStem(q), { options: q.choices, ans: q.ans }))); }
-  if (vm.length || pics.length) {
+  if (MGA) { // الثانوي: المفردات والقراءة والتعبير (كما في autoSecHTML)
+    const spc = mgSpec(m); const E = EXAM; let k = 0; const hb = { style: D.BorderStyle.SINGLE, size: 10, color: '9A9A9A' }; const RB = { top: nb, left: nb, right: nb, bottom: lg };
+    const sub = (t) => kids.push(new D.Paragraph({ keepNext: true, keepLines: true, spacing: { before: 160, after: 60 }, children: [new D.TextRun({ text: t, font: 'Arial', size: 20, bold: true, italics: true, underline: {} })] }));
+    const tx = (t, o = {}) => [P([T(t, o)], { after: 0, keep: o.keep !== false, align: o.align })]; const th = (t, span) => cellX(tx(t, { bold: true }), { span, borders: { top: nb, left: nb, right: nb, bottom: hb } });
+    const matchT = (w, h1, h2, list, ord, left, right, hgt) => kids.push(new D.Table({ ...fixedW(w), borders: noB, rows: [
+      new D.TableRow({ cantSplit: true, children: [th(h1, 4), cellX(tx(''), { borders: NB }), th(h2, 2)] }),
+      ...list.map((it, i) => { const kp = { keep: i < list.length - 1 }; return new D.TableRow({ cantSplit: true, height: { value: hgt, rule: D.HeightRule.ATLEAST }, children: [
+        cellX(tx(`${++k}.`, { bold: true, ...kp }), { borders: RB }), cellX(left(it), { borders: RB }), cellX(tx('Answer:', { color: '444444', ...kp }), { borders: RB }),
+        cellX([P([ka ? red(L9[ord.indexOf(i)]) : T(' ')], { align: CTR, after: 0, ...kp, border: { bottom: { style: D.BorderStyle.SINGLE, size: 8, color: '333333' } } })], { borders: RB }),
+        cellX(tx('', kp), { borders: NB }), cellX(tx(`(${L9[i]})`, { bold: true, ...kp }), { borders: RB }), cellX(tx(right(list[ord[i]]), kp), { borders: RB })] }); })] }));
+    const V = [];
+    if (vm.length) V.push([AS_TXT.v[0], () => vm.forEach((q) => kids.push(mcqT(++k, q.stem, q)))]);
+    if (mt.length) V.push([AS_TXT.v[1], () => matchT([620, 2100, 1000, 1000, 300, 620, 4660], 'Words', 'Meanings', mt, E.matchOrder, (it) => tx(it.word), (it) => it.meaning, 420)]);
+    if (pics.length) V.push([AS_TXT.v[2], () => matchT([620, 1750, 1000, 1650, 600, 820, 3860], 'Pictures', 'Words', pics, E.picBox, (it) => (it.img ? [docxImg(D, it.img, 96, 64)] : tx(' ')), (it) => it.word, 1180)]);
+    V.forEach(([t, fn], i) => { const tt = `${V.length > 1 ? LA[i] + ') ' : ''}${t}`; if (i) sub(tt); else head('Vocabulary', QN(), tt + ' (½ mark each)', MK.v); fn(); });
+    if (r) {
+      const two = r.mcq.length && r.tf.length; let q = 0; head('Reading', QN(), (two ? 'A) ' : '') + (r.mcq.length ? AS_TXT.r[0] : AUTO_TXT.r) + ' (1 mark each)', MK.r);
+      if (r.title) kids.push(P(r.title, { bold: true, align: CTR, keep: true }));
+      passageParas(r).forEach((p) => kids.push(new D.Paragraph({ alignment: D.AlignmentType.JUSTIFIED, keepLines: true, spacing: { after: 80 }, children: [new D.TextRun({ text: p, font: 'Cambria', size: 23 })] })));
+      r.mcq.forEach((x) => kids.push(mcqT(++q, x.stem, x)));
+      if (r.tf.length) {
+        if (two) sub('B) ' + AS_TXT.r[1]);
+        const tfc = (ok, t, last) => cellX([P([ka && ok ? red('☑ ') : T('☐ ', { color: '555555' }), ka && ok ? red(t) : T(t, { bold: true, size: 19 })], { after: 0, keep: !last })], { fill: ka && ok ? 'FDE8E8' : undefined, borders: RB });
+        kids.push(new D.Table({ ...fixedW([7300, 1500, 1500]), borders: noB, rows: r.tf.map((t, i) => { const last = i === r.tf.length - 1; return new D.TableRow({ cantSplit: true, height: { value: 480, rule: D.HeightRule.ATLEAST }, children: [cellX(tx(`${++q}. ${t.s}`, { keep: !last }), { borders: RB }), tfc(t.ans, 'True', last), tfc(!t.ans, 'False', last)] }); }) }));
+      }
+    }
+    if (c) {
+      const lines = () => { const dl = { style: D.BorderStyle.DOTTED, size: 6, color: '666666' }; kids.push(new D.Table({ ...fixedW([W]), borders: noB, rows: Array.from({ length: 7 }, (_, i) => new D.TableRow({ cantSplit: true, height: { value: 460, rule: D.HeightRule.EXACT }, children: [cellX([P('', { after: 0, keep: i < 6 })], { borders: { top: nb, left: nb, right: nb, bottom: dl } })] })) })); };
+      const rub = () => kids.push(P([T(AS_TXT.rub, { red: true, size: 18 })]));
+      head('Writing', QN(), `A) Guided composition (${mgMk(spc.cg)} marks): ${c.mode === 'wordbox' ? AUTO_TXT.wb : AS_TXT.w(spc, c)}`, MK.w);
+      if (c.mode === 'wordbox') {
+        const an = c.answers || []; const bo = c.boxOrder && c.boxOrder.length === an.length ? c.boxOrder : an.map((_, i) => i);
+        kids.push(new D.Paragraph({ keepNext: true, alignment: CTR, spacing: { after: 60 }, children: [T(c.title || '', { bold: true })] }));
+        kids.push(new D.Table({ ...fixedW([W]), rows: [new D.TableRow({ cantSplit: true, children: [cellX([new D.Paragraph({ alignment: CTR, keepNext: true, spacing: { before: 40, after: 40 }, children: [T(bo.map((i) => an[i]).join('  –  '), { bold: true })] })], { borders: allB })] })] }));
+        const parts = String(c.paragraph || '').split(/_{2,}/); const runs = []; parts.forEach((pt, i) => { runs.push(T(pt)); if (i < parts.length - 1) runs.push(ka ? red(an[i] || '') : T('__________')); });
+        kids.push(new D.Paragraph({ spacing: { before: 100, after: 80, line: 400 }, children: runs }));
+      } else {
+        kids.push(new D.Paragraph({ keepNext: true, keepLines: true, spacing: { after: 80 }, children: [new D.TextRun({ text: `(${(c.words || []).slice(0, 10).join(' – ')})`, font: 'Cambria', size: 23 })] }));
+        if (ka) { kids.push(P([red(c.model || '')], { keep: true })); rub(); } else lines();
+      }
+      sub(`B) Free composition (${mgMk(spc.comp - spc.cg)} marks): ${AS_TXT.f(spc)}`); (c.free || []).forEach((t, i) => kids.push(P(`${i + 1}. ${t}`, { indent: 300, keep: true })));
+      if (ka) rub(); else lines();
+    }
+  } else if (vm.length || pics.length) {
     if (!pics.length) head('Vocabulary', QN(), AUTO_TXT.v, MK.v);
     vm.forEach((q, i) => kids.push(mcqT(i + 1, q.stem, q)));
     if (pics.length) {
@@ -403,7 +446,7 @@ function autoDocx(D, ka) {
         ] }))] }));
     }
   }
-  if (r) {
+  if (r && !MGA) {
     sep();
     const RB = { top: nb, left: nb, right: nb, bottom: lg };
     const tfc = (ok, tx, last) => cellX([P([ka && ok ? red('☑ ') : T('☐ ', { color: '555555' }), ka && ok ? red(tx) : T(tx, { bold: true, size: 19 })], { after: 0, keep: !last })], { fill: ka && ok ? 'FDE8E8' : undefined, borders: RB });
@@ -417,7 +460,7 @@ function autoDocx(D, ka) {
     // اختبارات قديمة فيها أسئلة اختيار للقراءة
     r.mcq.forEach((q, i) => kids.push(mcqT(i + 1, q.stem, q)));
   }
-  if (c && c.mode === 'wordbox') {
+  if (MGA) { /* رُسم التعبير أعلاه */ } else if (c && c.mode === 'wordbox') {
     kids.push(new D.Paragraph({ keepNext: true, spacing: { before: 240, after: 0 }, border: { bottom: { style: D.BorderStyle.SINGLE, size: 8, color: '9A9A9A' } }, children: [T('', { size: 4 })] }));
     head('Writing', QN('-'), AUTO_TXT.wb, MK.w);
     const bo = c.boxOrder && c.boxOrder.length === c.answers.length ? c.boxOrder : c.answers.map((_, i) => i);

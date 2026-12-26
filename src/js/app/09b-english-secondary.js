@@ -23,12 +23,18 @@ MG.mi3 = { ...MG.mh1, n: 3 }; MG.mi4 = { ...MG.mg2, n: 4 }; // نموذجان ب
 // نموذج ٤٠ درجة (جدول مواصفات تعليم مكة المكرمة للثانوي، للفصلين): تعبير موجّه ٨ + حر ٨ · قراءة ٨ فقرات · قواعد ١٦ فقرة · مفردات ١٦ فقرة = ٤٢ فقرة
 MG.mg5 = { n: 5, order: ['composition', 'reading', 'grammar', 'vocab'], comp: 16, cg: 8, cmode: 'guided', wA: 80, wB: 70, rd: { mcq: 4, short: 2, tf: 2 }, gr: { mcq: 10, do: 6 }, vo: { mcq: 4, fill: 4, match: 6, odd: 2 }, vOrd: ['mcq', 'fill', 'match', 'odd'] };
 MG.mh5 = { ...MG.mg5 }; MG.mi5 = { ...MG.mg5, cmode: 'words', wA: 90, wB: 80 };
-const MG_GR = { mh5: 2, mi5: 3, mh1: 2, mh2: 2, mh3: 2, mh4: 2, mi1: 3, mi2: 3, mi3: 3, mi4: 3 }; // الصف لكل نموذج (غير المذكور = الأول الثانوي)
+MG.mg5.n = MG.mh5.n = MG.mi5.n = 1;
+// قالب التصحيح الآلي للمتوسط مكيَّفًا لجدول الثانوي: الشكل نفسه (autoBody/autoDocx)، والأقسام والدرجات وعدد الفقرات من الجدول، ولا إملاء
+MG.mg6 = { n: 2, auto: true, order: ['grammar', 'vocab', 'reading', 'composition'], comp: 16, cg: 8, cmode: 'words', wA: 80, wB: 70, rd: { mcq: 4, tf: 4 }, gr: { mcq: 16 }, vo: { mcq: 6, match: 6, picture: 4 }, vOrd: ['mcq', 'match', 'picture'] };
+MG.mh6 = { ...MG.mg6 }; MG.mi6 = { ...MG.mg6, wA: 90, wB: 80 };
+const MG_GR = { mh6: 2, mi6: 3, mh5: 2, mi5: 3, mh1: 2, mh2: 2, mh3: 2, mh4: 2, mi1: 3, mi2: 3, mi3: 3, mi4: 3 }; // الصف لكل نموذج (غير المذكور = الأول الثانوي)
 const mgGradeN = (m) => MG_GR[m && m.tmpl] || 1;
 const MG_NAME = { composition: 'Writing', reading: 'Reading Comprehension', vocab: 'Vocabulary', grammar: 'Grammar' };
 const MG_AR = { composition: 'التعبير', reading: 'القراءة', vocab: 'المفردات', grammar: 'القواعد' };
 const isMgF = (f) => !!f && !isMathF(f) && isMgT(f.meta && f.meta.tmpl);
-const mgSpec = (m) => MG[(m && m.tmpl)] || MG.mg1;
+const mgSpec = (m) => { const s = MG[(m && m.tmpl)] || MG.mg1; return s.auto && m.cmode === 'wordbox' ? { ...s, cmode: 'wordbox' } : s; };
+// درجات الأسئلة بترتيبها (للكليشة): من الاختبار، أو من النموذج قبل التوليد
+const mgSecMk = (ex, m) => { const sp = mgSpec(m); if (ex) { const k = mgMarks(ex); return sp.order.map((x) => k[x]); } const n = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0); return sp.order.map((x) => (x === 'composition' ? sp.comp : x === 'reading' ? n(sp.rd) : x === 'grammar' ? (n(sp.gr) + (sp.gw && sp.gw.do ? sp.gr.do : 0)) / 2 : n(sp.vo) / 2)); };
 const mgHalf = (n) => n / 2;
 // درجات الأقسام الفعلية (تتبع عدد الفقرات الموجودة فعلاً بعد الحذف والإضافة)
 function mgMarks(E) {
@@ -59,11 +65,13 @@ function buildBlueprintMG(units, p, exclude) {
   const grammar = g.map((s, i) => ({ ...s, kind: gKinds[i] || 'mcq' }));
   const used = new Set(exclude || []); const recentW = recentWords(p.grade);
   const rr = (us, listOf, n) => { const u2 = new Set([...used, ...recentW]); const a = roundRobin(us, listOf, n, u2); a.forEach((x) => used.add(x.target.toLowerCase())); if (a.length < n) { const b = roundRobin(us, listOf, n - a.length, used); return a.concat(b); } return a; };
-  const kinds = sp.vOrd.flatMap((k) => Array(sp.vo[k] || 0).fill(k));
-  const nPic = kinds.filter((k) => k === 'picture').length;
+  let kinds = sp.vOrd.flatMap((k) => Array(sp.vo[k] || 0).fill(k));
+  let nPic = kinds.filter((k) => k === 'picture').length;
   PIC_GRADE = p.grade;
   // الصور: الأولوية لكلمات لها صورة في المكتبة، ثم الكلمات المحسوسة (يرفع المعلم صورتها من الكتاب)
   let pw = nPic ? rr(units, (u) => u.vocab.filter((w) => picW(w)), nPic) : [];
+  // قالب التصحيح الآلي: لا صورة ناقصة ولا من خارج الوحدات؛ ما لا صورة له يصبح توصيلًا بالمعنى
+  if (sp.auto && pw.length < nPic) { if (pw.length < 3) pw = []; const d = nPic - pw.length; nPic = pw.length; kinds = sp.vOrd.flatMap((k) => Array((sp.vo[k] || 0) + (k === 'match' ? d : k === 'picture' ? -d : 0)).fill(k)); }
   if (pw.length < nPic) pw = pw.concat(roundRobin(units, (u) => u.vocab.filter((w) => PICTURABLE.has(w.toLowerCase()) && /^[a-z ]+$/i.test(w)), nPic - pw.length, used));
   if (pw.length < nPic) pw = pw.concat(roundRobin(C[p.grade].units, (u) => u.vocab.filter((w) => PICTURABLE.has(w.toLowerCase())), nPic - pw.length, used));
   const single = (u) => u.vocab.filter((w) => /^[a-z]+(?: [a-z]+)?$/i.test(w));
@@ -106,7 +114,7 @@ async function runMG(ex, bp, units, avoid, onProg) {
   GEN_META = p; const av = (k) => (avoid && avoid[k] && avoid[k].length ? { avoid: avoid[k] } : {});
   const st = { composition: '', reading: '', grammar: '', vocab: '', spelling: 'ok' }; onProg && onProg(st);
   const jobs = {
-    composition: () => callSection('composition', [bp.composition], { mode: sp.cmode, nwords: sp.cmode === 'words' ? 8 : 0, ...av('composition') }, p).then((r) => { ex.composition = mgNormComp(r.data, bp.composition, p); }),
+    composition: () => (sp.cmode === 'wordbox') ? genCloze(bp.composition, { mode: 'wordbox', nwords: 0, nblanks: 8, ...av('composition') }, p, 8).then((c) => { ex.composition = { ...c, free: mgFree(bp.composition) }; }) : callSection('composition', [bp.composition], { mode: sp.cmode, nwords: sp.cmode === 'words' ? 8 : 0, ...av('composition') }, p).then((r) => { ex.composition = mgNormComp(r.data, bp.composition, p); }),
     reading: () => callSection('reading', [bp.reading], { words: mgReadWords(p), grammar: grammarCtx, rmix: mgRMix(sp), ...av('reading') }, p).then((r) => { ex.reading = mgNormReading(r.data, bp.reading, p); }),
     grammar: () => callSection('grammar', bp.grammar, av('grammar'), p).then((r) => checkGrammar(bp.grammar.map((s, i) => normGrammar((r.items || [])[i], s)), p, () => { st.grammar = 'rev'; onProg && onProg(st); })).then((l) => { ex.grammar = l; }),
     vocab: () => callSection('vocab', bp.vocab, av('vocab'), p).then((r) => checkVocab(bp.vocab.map((s, i) => normVocab((r.items || [])[i], s)), p)).then((l) => { ex.vocab = l; }),
@@ -128,6 +136,7 @@ async function mgRegen(section, idx) {
     if (section === 'reading' || section === 'composition') {
       const cur = EXAM[section]; const bp = EXAM.bp || buildBlueprintMG(units, p);
       const spec = cur ? { kind: section, unit: cur.unit, unitTitle: cur.unitTitle, target: cur.target, words: cur.words, topics: cur.free } : bp[section];
+      if (section === 'composition' && sp.cmode === 'wordbox') { const keep = cur && cur.free; EXAM.composition = { ...(await genCloze(spec, { mode: 'wordbox', nwords: 0, nblanks: 8 }, p, 8)), free: keep || mgFree(spec) }; patApply(EXAM, true); saveDraft(); renderEditor(); GEN_META = null; return; }
       const r = await callSection(section, [spec], section === 'reading' ? { words: mgReadWords(p), grammar: units.flatMap((u) => u.grammar).join('; '), rmix: mgRMix(sp) } : { mode: sp.cmode, nwords: sp.cmode === 'words' ? 8 : 0 }, p);
       if (section === 'reading') EXAM.reading = mgNormReading(r.data, spec, p);
       else { const keep = cur && cur.free; EXAM.composition = mgNormComp(r.data, { ...spec, topics: keep }, p); if (keep) EXAM.composition.free = keep; }
@@ -156,8 +165,9 @@ function mgEditor() {
     ci = `<div class="row" style="margin-bottom:6px">${tagOf(c)}</div>${sp.comp > sp.cg ? `<div class="sub">أ) التعبير الموجّه (${mgMk(sp.cg)} درجات)</div>` : ''}`;
     if (c.mode === 'words') ci += `<label class="f">الموضوع: Write a paragraph about (...)${inp('composition.title', c.title)}</label>
       <label class="f" style="margin-top:6px">الكلمات المساعدة (افصل بينها بفاصلة)<input type="text" class="en" data-words="1" value="${esc((c.words || []).join(', '))}"></label>`;
+    else if (c.mode === 'wordbox') ci += `<label class="f">العنوان${inp('composition.title', c.title)}</label><label class="f" style="margin-top:8px">الفقرة (الفراغ = ____)${area('composition.paragraph', c.paragraph, 4)}</label><div class="sub">كلمات الصندوق (بالترتيب الصحيح)</div><div class="opts">${(c.answers || []).map((a, i) => `<div class="opt">${inp(`composition.answers.${i}`, a)}</div>`).join('')}</div>${c.warn ? `<div class="muted" style="color:var(--warn);margin-top:6px">⚠ ${esc(c.why || 'راجع الفقرة')}</div>` : ''}`;
     else ci += `<div class="two" style="direction:rtl"><label class="f">العنوان${inp('composition.title', c.title)}</label><label class="f">التعليمات${inp('composition.instructions', c.instructions)}</label></div><div class="sub">الأسئلة الموجّهة</div>${(c.questions || []).map((q, i) => `<div style="margin-bottom:6px">${inp(`composition.questions.${i}`, q)}</div>`).join('')}`;
-    ci += `<label class="f" style="margin-top:6px">نموذج إجابة (يظهر في نموذج الإجابة فقط)${area('composition.model', c.model, 3)}</label>
+    ci += `${c.mode === 'wordbox' ? '' : `<label class="f" style="margin-top:6px">نموذج إجابة (يظهر في نموذج الإجابة فقط)${area('composition.model', c.model, 3)}</label>`}
       ${sp.comp > sp.cg ? `<div class="sub">ب) التعبير الحر (${mgMk(sp.comp - sp.cg)} درجات) — موضوعان يختار الطالب أحدهما</div>${(c.free || []).map((t, i) => `<div style="margin-bottom:6px">${inp(`composition.free.${i}`, t)}</div>`).join('')}` : ''}`;
   }
   cards.composition = secCard('composition', 'التعبير — Writing', mk.composition, ci);
@@ -233,7 +243,7 @@ function mgOptTable(it, ka, st) {
   return `<table class="mgo"><tr>${it.options.map((o, j) => `<td>${'abcd'[j]}- ${it.ans === j && ka ? `<span class="ka">${esc(o)}</span>` : esc(o)}</td>`).join('')}</tr></table>`;
 }
 function mgBody(ka) {
-  mgOrders(); const E = EXAM; const m = E.meta; const book = C[m.grade]; const sp = mgSpec(m); const mk = mgMarks(E);
+  mgOrders(); const E = EXAM; const m = E.meta; const book = C[m.grade]; const sp = mgSpec(m); const mk = mgMarks(E); if (sp.auto) return autoBody(ka);
   const A = (t) => (ka ? `<span class="ka">${t}</span>` : t);
   let h = ka ? keyBanner() : '';
   const Q = sp.order.map((k, i) => `<td>Q${i + 1}</td>`).join('');
@@ -301,7 +311,7 @@ function mgBody(ka) {
 
 // ----- Word -----
 function mgDocx(D, ka) {
-  mgOrders(); const K = docxKit(D, 24); const { T, P, TC, Rows, fixedW, FULLW, noB, fracCell } = K;
+  mgOrders(); if (mgSpec(EXAM.meta).auto) return autoDocx(D, ka); const K = docxKit(D, 24); const { T, P, TC, Rows, fixedW, FULLW, noB, fracCell } = K;
   const E = EXAM; const m = E.meta; const book = C[m.grade]; const sp = mgSpec(m); const mk = mgMarks(E); const R = D.AlignmentType.RIGHT; const CTR = D.AlignmentType.CENTER;
   const kids = []; const red = (t) => T(t, { red: true });
   const optRuns = (it, sep, pre = () => '') => it.options.flatMap((o, j) => [...(j ? [T(sep)] : []), ...(pre(j) ? [T(pre(j))] : []), ka && it.ans === j ? red(o) : T(o)]);
@@ -391,7 +401,7 @@ function mgPreviewModal() {
   for (const k of sp.vOrd) { const n = sp.vo[k] || 0; if (k === 'mcq' || k === 'fill') V.push(...mcq(n, k)); else if (k === 'match') V.push(...mk(n, (i) => ({ kind: 'match', word: 'word ' + (i + 1), meaning: 'meaning ' + (i + 1) }))); else if (k === 'picture') V.push(...mk(n, (i) => ({ kind: 'picture', word: 'picture ' + (i + 1), img: '' }))); else if (k === 'odd') V.push(...mk(n, () => ({ kind: 'odd', options: ['word', 'word', 'word', 'word'], ans: 0 }))); else if (k === 'opp') V.push(...mk(n, (i) => ({ kind: 'opp', word: 'word ' + (i + 1), opposite: 'opposite' }))); }
   const ex = { v: 1, meta: { ...p, form: 'A', units: [] }, grammar: [...mcq(sp.gr.mcq || 0), ...mk(sp.gr.tense || 0, (i) => ({ kind: 'tense', tense: 'Tense ' + (i + 1), example: 'Example sentence ' + (i + 1) })), ...mk(sp.gr.do || 0, () => ({ kind: 'do', sentence: 'Sentence appears here ' + ph.slice(0, 5), instruction: 'instruction', answer: '' }))], vocab: V, spelling: [],
     reading: { title: 'Reading passage', passage: 'The passage appears here after generation. ' + ph + '\n' + ph, mcq: mcq(sp.rd.mcq || 0).map((q) => ({ ...q, stem: q.stem })), short: mk(sp.rd.short || 0, () => ({ q: 'Question appears here ' + ph.slice(0, 5), a: '' })), tf: mk(sp.rd.tf || 0, () => ({ s: 'Statement text appears here ' + ph.slice(0, 5), ans: true })) },
-    composition: sp.cmode === 'words' ? { mode: 'words', title: 'Topic title', words: ['word1', 'word2', 'word3', 'word4', 'word5', 'word6'], model: '', free: ['Topic 1', 'Topic 2'] } : { mode: 'guided', title: 'Topic title', instructions: 'Write a paragraph answering the following questions:', questions: ['Question 1?', 'Question 2?', 'Question 3?', 'Question 4?', 'Question 5?'], model: '', free: ['Topic 1', 'Topic 2'] }, bp: {}, matchOrder: [], picBox: [], oppOrder: [], tenseOrder: [] };
+    composition: sp.cmode === 'wordbox' ? { mode: 'wordbox', title: 'Topic title', paragraph: Array(8).fill('Text appears here ____').join(' ') + '.', answers: Array.from({ length: 8 }, (_, i) => 'word' + (i + 1)), free: ['Topic 1', 'Topic 2'] } : sp.cmode === 'words' ? { mode: 'words', title: 'Topic title', words: ['word1', 'word2', 'word3', 'word4', 'word5', 'word6'], model: '', free: ['Topic 1', 'Topic 2'] } : { mode: 'guided', title: 'Topic title', instructions: 'Write a paragraph answering the following questions:', questions: ['Question 1?', 'Question 2?', 'Question 3?', 'Question 4?', 'Question 5?'], model: '', free: ['Topic 1', 'Topic 2'] }, bp: {}, matchOrder: [], picBox: [], oppOrder: [], tenseOrder: [] };
   let html = ''; try { html = withForm(ex, () => mgBody(false)); } catch (e) { console.error(e); toast('تعذّر عرض معاينة الشكل.'); return; }
-  return skelModal(' — نموذج ' + ARD(sp.n), html, '<div class="sheet exp" dir="ltr">', '');
+  return skelModal(' — نموذج ' + ARD(sp.n), html, `<div class="sheet exp${sp.auto ? ' auto' : ''}" dir="ltr">`, '');
 }
