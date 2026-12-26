@@ -65,7 +65,7 @@ XD.printed = (it) => { const lo = it.filter((i) => i.y < 60 && /^\s*\d{1,3}\s*$/
 
 // ----- صفحات Vocabulary -----
 XD.vocab = (pages) => {
-  const out = {}; const exp = {}; let cur = null;
+  const out = {}; const exp = {}; let cur = null; const cat = {};
   for (const it of pages) {
     const big = it.filter((i) => i.h >= 17); const heads = XD.lines(big).map((l) => { const t = XD.clean(l.t); let m = /^(\d{1,2})\s+(.+)$/.exec(t); if (m) return { y: l.y, u: +m[1] }; m = /^EXPANSION.*?(\d+)\s*[–-]\s*(\d+)/i.exec(t); return m ? { y: l.y, x: +m[2] } : null; }).filter(Boolean).sort((a, b) => b.y - a.y);
     const secs = [{ y: 1e4, ...(cur || {}) }, ...heads];
@@ -76,18 +76,21 @@ XD.vocab = (pages) => {
       const hf = new Set(all.filter((i) => /^(Nouns?|Verbs?|Adjectives?|Adverbs?)\b/.test(i.s.trim())).map((i) => i.f));
       // عمود بدأ عنوانه فوق EXPRESSIONS قد يمتد إلى ما تحتها
       const cs = XD.cells(all).map((l) => ({ x: l[0].x, y: l[0].y, hd: l.every((i) => hf.has(i.f)), t: l.map((i) => i.s).join(' ') }));
+      // عنوان العمود في الكتاب (Nouns / Verbs / TV programs…): أقرب صف عناوين فوق الكلمة، وآخر عنوان يبدأ عند عمودها أو قبله
+      const hs = []; for (const q of cs.filter((q) => q.hd).sort((a, b) => b.y - a.y)) { const up = hs.find((o) => Math.abs(o.x - q.x) < 4 && o.y1 - q.y > 5 && o.y1 - q.y < 15); if (up) { up.t += ' ' + q.t; up.y1 = q.y; } else hs.push({ x: q.x, y: q.y, y1: q.y, t: q.t }); }
+      const catOf = (c) => { const ab = hs.filter((q) => q.y1 > c.y); if (!ab.length) return ''; const row = Math.min(...ab.filter((q) => q.x <= c.x + 6).map((q) => q.y)); const r = ab.filter((q) => Math.abs(q.y - row) < 4 && q.x <= c.x + 6).sort((a, b) => b.x - a.x)[0]; return r ? XD.clean(r.t) : ''; };
       const words = []; let last = [];
       for (const c of cs) {
         if (c.hd) continue; if (c.y <= bot) { const hh = cs.filter((q) => q.hd && Math.abs(q.x - c.x) < 4 && q.y > c.y).sort((a, b) => a.y - b.y)[0]; if (!hh || hh.y <= bot) continue; }
         const up = last.find((q) => q.y - c.y > 6 && q.y - c.y < 14 && c.x - q.x > 5 && c.x - q.x < 12); if (up) { up.o.t += ' ' + c.t; up.y = c.y; continue; } // سطر تابع بمسافة بادئة
-        const o = { t: c.t }; words.push(o); last.push({ x: c.x, y: c.y, o });
+        const o = { t: c.t, c: catOf(c) }; words.push(o); last.push({ x: c.x, y: c.y, o });
       }
-      const W = words.map((o) => XD.word(o.t)).filter(Boolean);
+      const W = words.map((o) => { const w = XD.word(o.t); if (w && o.c) (cat[w.toLowerCase()] = cat[w.toLowerCase()] || []).push([h.u != null ? h.u : h.x, o.c]); return w; }).filter(Boolean);
       (h.u != null ? (out[h.u] = out[h.u] || []) : (exp[h.x] = exp[h.x] || [])).push(...W);
     });
     if (heads.length) cur = heads[heads.length - 1];
   }
-  for (const k in exp) if (out[k]) out[k].push(...exp[k]); for (const k in out) out[k] = [...new Set(out[k])]; return out;
+  for (const k in exp) if (out[k]) out[k].push(...exp[k]); for (const k in out) out[k] = [...new Set(out[k])]; XD.cat = cat; return out;
 };
 XD.cells = (it) => { const C = []; for (const l of XD.lines(it)) { let c = []; let e = null; for (const i of l.it) { if (e != null && i.x - e > 5) { C.push(c); c = []; } c.push(i); e = i.x + i.w; } if (c.length) C.push(c); } return C; };
 XD.word = (s) => { s = XD.clean(s).replace(/\s*\([^)]*\)\s*$/, '').replace(/\s*\(.*$/, '').trim(); return s && s.length < 32 && /[a-z]/i.test(s) && !/\d/.test(s) ? s : ''; };
