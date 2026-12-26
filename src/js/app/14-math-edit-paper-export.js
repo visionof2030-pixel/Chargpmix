@@ -416,14 +416,14 @@ function mathDocx(D, ka) {
     const mat = (x) => omX('m:d', null, omX('m:dPr', null, omX('m:begChr', { 'm:val': x.det ? '|' : '[' }), omX('m:endChr', { 'm:val': x.det ? '|' : ']' })), omX('m:e', null, omX('m:m', null, omX('m:mPr', null, omX('m:mcs', null, omX('m:mc', null, omX('m:mcPr', null, omX('m:count', { 'm:val': String(x.rows[0].length) }), omX('m:mcJc', { 'm:val': 'center' }))))), x.rows.map((r) => omX('m:mr', null, r.map((c) => omX('m:e', null, X(atoms(mSecSym(c))))))))));
     const grp = (t, i, a, b) => { let d = 0; for (let k = i; k < t.length; k++) { if (t[k] === a) d++; else if (t[k] === b && !--d) return k; } return -1; };
     const close = (t, i) => { const st = []; for (let k = i; k < t.length; k++) { if (/[(\[{⌊⌈]/.test(t[k])) st.push(t[k]); else if (/[)\]}⌋⌉]/.test(t[k])) { st.pop(); if (!st.length) return k; } } return -1; }; // يقبل الفترة نصف المفتوحة [٠ ، ∞)
-    const arg = (t, i) => { while (t[i] === ' ') i++; const c = t[i]; if (c === '{' || c === '(') { const e = grp(t, i, c, c === '{' ? '}' : ')'); if (e > 0) return [t.slice(i + 1, e), e + 1]; } const m = t.slice(i).match(/^[-−+]?(?:[٠-٩]+(?:٫[٠-٩]+)?|[A-Za-zء-يθπ∞])|^[+−-]/); return m ? [m[0], i + m[0].length] : ['', i]; };
+    const arg = (t, i) => { while (t[i] === ' ') i++; const c = t[i]; if (c === '{' || c === '(') { const e = grp(t, i, c, c === '{' ? '}' : ')'); if (e > 0) return [t.slice(i + 1, e), e + 1]; } const m = t.slice(i).match(/^[-−+]?(?:[٠-٩]+(?:٫[٠-٩]+)?|[A-Za-zء-يθπ∞])|^[+−⁺⁻-]/); return m ? [m[0], i + m[0].length] : ['', i]; };
     function atoms(t, l = []) {
       let i = 0; const T0 = /^(?:[٠-٩]+(?:٫[٠-٩]+)?|\\?(?:sin|cos|tan|sec|csc|cot|log|ln|lim|det))/;
       while (i < t.length) {
         const r = t.slice(i); let m;
         if (/^\\frac\s*\{/.test(r)) { const a = arg(t, i + r.indexOf('{')); const b = arg(t, a[1]); l.push(omX('m:f', null, omX('m:num', null, X(atoms(a[0]))), omX('m:den', null, X(atoms(b[0]))))); i = b[1]; }
         else if (r[0] === '√') { const n = r.match(/^√\s*\[([^\[\]]*)\]/); const a = arg(t, i + (n ? n[0].length : 1)); l.push(omX('m:rad', null, n ? null : omX('m:radPr', null, omX('m:degHide', { 'm:val': '1' })), omX('m:deg', null, n ? X(atoms(n[1])) : null), omX('m:e', null, X(atoms(a[0]))))); i = Math.max(a[1], i + 1); }
-        else if ((r[0] === '^' || r[0] === '_') && l.length) { const a = arg(t, i + 1); if (!a[0]) { i++; continue; } const bs = l.pop(); const up = r[0] === '^'; if (!up && bs === 'lim') { l.push(omX('m:limLow', null, omX('m:e', null, X([bs])), omX('m:lim', null, X(atoms(a[0]))))); i = a[1]; continue; } l.push(omX(up ? 'm:sSup' : 'm:sSub', null, omX('m:e', null, X([bs])), omX(up ? 'm:sup' : 'm:sub', null, X(atoms(a[0]))))); i = a[1]; }
+        else if ((r[0] === '^' || r[0] === '_') && l.length) { const a = arg(t, i + 1); if (!a[0]) { i++; continue; } const bs = l.pop(); const up = r[0] === '^'; if (!up && bs === 'lim') { l.push(omX('m:limLow', null, omX('m:e', null, X([bs])), omX('m:lim', null, X(atoms(a[0]))))); i = a[1]; continue; } l.push(omX(up ? 'm:sSup' : 'm:sSub', null, omX('m:e', null, X([bs])), omX(up ? 'm:sup' : 'm:sub', null, /^[+−⁺⁻-]$/.test(a[0]) ? omX('m:r', null, omX('m:rPr', null, omX('m:nor')), omX('m:t', null, /[+⁺]/.test(a[0]) ? '+' : '−')) : X(atoms(a[0]))))); i = a[1]; }
         else if ((m = r.match(/^<([^<>=≤≥]*[,،][^<>=≤≥]*)>/))) { l.push(omX('m:d', null, omX('m:dPr', null, omX('m:begChr', { 'm:val': '⟨' }), omX('m:endChr', { 'm:val': '⟩' })), omX('m:e', null, X(atoms(m[1]))))); i += m[0].length; } // متجه
         else if (/[(\[{⌊⌈|]/.test(r[0])) { const e = r[0] === '|' ? t.indexOf('|', i + 1) : close(t, i); if (e < 0 || e === i + 1) { l.push(r[0]); i++; } else { l.push(omX('m:d', null, omX('m:dPr', null, omX('m:begChr', { 'm:val': r[0] }), omX('m:endChr', { 'm:val': t[e] })), omX('m:e', null, X(atoms(t.slice(i + 1, e)))))); i = e + 1; } }
         else if ((m = r.match(T0))) { l.push(m[0].replace('\\', '')); i += m[0].length; } else { l.push(r[0]); i++; }
@@ -440,7 +440,7 @@ function mathDocx(D, ka) {
     const fl = () => { if (eq.length) { out(); res.push(omml(eq, o)); tx(eq.sp); } eq = []; }; // sp: المسافة بين المعادلة والكلمة التي بعدها
     (mMatSplit(src) || [src]).forEach((x) => {
       if (typeof x !== 'string') { eq.push(x); eq.sp = ''; return; } let prev = '';
-      mSecSym(x).split(/([^ء-ي\u064B-\u0652ـ«»؟؛]+)/).forEach((c, k) => {
+      mSecSym(x).replace(/(?<![ء-ي\u064B-\u0652])لو(?=\s*[_₀-₉(])/g, 'log').replace(/(?<![ء-ي\u064B-\u0652])[سص](?![ء-ي\u064B-\u0652])/g, (c) => (c === 'س' ? 'x' : 'y')).split(/([^ء-ي\u064B-\u0652ـ«»؟؛]+)/).forEach((c, k) => {
         if (!c) return; if (!(k % 2)) { fl(); tx(c); prev = c; return; }
         if (/^\^/.test(c) && !eq.length) { const m = c.match(/^\^\{?([-−]?[٠-٩]+)\}?/); if (m) { out(); res.push(T(m[1], { ...o, sup: true })); c = c.slice(m[0].length); } }
         const sn = /خطوة\s*$/.test(prev) && c.match(/^\s*[٠-٩]+\s*:\s*/); if (sn) { tx(sn[0]); c = c.slice(sn[0].length); }
@@ -510,11 +510,11 @@ function mathDocx(D, ka) {
   const ow = Math.floor(W / 4);
   EXAM.mcq.forEach((q, i) => {
     const long = q.options.some((o) => mText(o).length > 22); const w = long ? ow * 2 : ow;
- const gImg = (g, w0) => { const im = GPNG.get(gSVG(g, { w: w0 })); return im ? new D.ImageRun({ data: im.data, transformation: { width: Math.round(im.w * 0.9), height: Math.round(im.h * 0.9) } }) : T(''); };
-    const opt = (j) => { const ok = ka && q.ans === j; return Cc([P([T(`${MLET[j]})  `, { b: true, red: ok }), ...runs(q.options[j], { red: ok, b: ok })], { after: 0 }), ...(q.og ? [new D.Paragraph({ alignment: CEN, children: [gImg(q.og[j], gWo(q.og[j]))] })] : [])], { w, fill: ok ? 'FDE2E2' : undefined }); };
+ const gImg = (g, w0, mx) => { const im = GPNG.get(gSVG(g, { w: w0 })); if (!im) return T(''); const z = Math.min(0.9, (mx || 1e4) / im.w); return new D.ImageRun({ data: im.data, transformation: { width: Math.round(im.w * z), height: Math.round(im.h * z) } }); }; // mx: عرض الخلية، فلا يُقص الرسم
+    const opt = (j) => { const ok = ka && q.ans === j; return Cc([P([T(`${MLET[j]})  `, { b: true, red: ok }), ...runs(q.options[j], { red: ok, b: ok })], { after: 0 }), ...(q.og ? [new D.Paragraph({ alignment: CEN, children: [gImg(q.og[j], gWo(q.og[j]), Math.floor((w - 180) / 15) - 2)] })] : [])], { w, fill: ok ? 'FDE2E2' : undefined }); };
     const stem = P([T(`${ARD(i + 1)}/ `, { b: true }), ...runs(q.q, { b: true })], { after: 0, keep: true });
     if (q.g && gWide(q.g)) { k.push(Tb([ow, ow, ow, ow], [R([Cc([stem, new D.Paragraph({ alignment: CEN, children: [gImg(q.g, gW(q.g))] })], { span: 4 })]), R([0, 1, 2, 3].map(opt), { h: 480 })])); return; }
-    if (q.g) { k.push(Tb([ow, ow, ow, ow], [R([Cc(stem, { span: 3 }), Cc(new D.Paragraph({ alignment: CEN, children: [gImg(q.g, gW(q.g))] }))]), R([0, 1, 2, 3].map(opt), { h: 480 })])); return; }
+    if (q.g) { k.push(Tb([ow, ow, ow, ow], [R([Cc(stem, { span: 3 }), Cc(new D.Paragraph({ alignment: CEN, children: [gImg(q.g, gW(q.g), Math.floor((ow - 180) / 15) - 2)] }))]), R([0, 1, 2, 3].map(opt), { h: 480 })])); return; }
     k.push(long ? Tb([w, w], [R([Cc(stem, { span: 2 })], { h: 480 }), R([opt(0), opt(1)], { h: 440 }), R([opt(2), opt(3)], { h: 440 })]) : Tb([ow, ow, ow, ow], [R([Cc(stem, { span: 4 })], { h: 480 }), R([0, 1, 2, 3].map(opt), { h: 480 })]));
   });
   if ((EXAM.mt || []).length) {

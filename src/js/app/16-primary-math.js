@@ -272,7 +272,7 @@ function gGeoSVG(g) {
     const pos = { 1: [P[0] - o1, y1 - 9], 2: [P[0] + o2 + 4, y1 - 9], 3: [P[0] - o1 + 2, y1 + 21], 4: [P[0] + o2, y1 + 21], 5: [Q[0] - o1, y2 - 9], 6: [Q[0] + o2 + 4, y2 - 9], 7: [Q[0] - o1 + 2, y2 + 21], 8: [Q[0] + o2, y2 + 21] };
     const lx = (y) => 172 - (y - 12) * (103 / 128); // موضع القاطع عند ارتفاع y
     for (let k = 1; k <= 8; k++) { const t = g.lab && g.lab[k] != null ? g.lab[k] : g.nums === false ? '' : ARD(k); if (t === '') continue; const fs = g.lab && g.lab[k] != null ? 13 : 14;
-      if (lg && g.lab && g.lab[k] != null) { const left = k % 2 === 1; const yy = pos[k][1]; s += gT(left ? lx(yy - 4) - 9 : lx(yy - 4) + 9, yy, t, { fs, b: 1, a: left ? 'start' : 'end' }); } else s += gT(pos[k][0], pos[k][1], t, { fs, b: 1 }); }
+      if (lg && g.lab && g.lab[k] != null) { const left = k % 2 === 1; const yy = pos[k][1]; s += gT(left ? lx(yy - 4) - 9 : lx(yy - 4) + 9, yy, t, { fs, b: 1, a: left ? 'end' : 'start' }); } else s += gT(pos[k][0], pos[k][1], t, { fs, b: 1 }); }
     const hasL = (k) => !!(g.lab && g.lab[k] != null); const nm = (t, yy, kL, kR) => (!lg ? gT(20, yy - 8, t, { fs: 15, b: 1 }) : !hasL(kR) ? gT(238, yy - 8, t, { fs: 15, b: 1 }) : !hasL(kL) ? gT(20, yy - 8, t, { fs: 15, b: 1 }) : gT(238, yy + 20, t, { fs: 15, b: 1 }));
     s += nm('ℓ', y1, 1, 2) + nm('m', y2, 5, 6);
     return wrap();

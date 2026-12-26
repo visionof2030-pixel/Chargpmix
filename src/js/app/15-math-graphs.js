@@ -200,7 +200,7 @@ function gSVG(g, opt = {}) {
   if (!g) return '';
   if (g.type === 'numberline') return gNumberLineSVG(g, opt);
   if (g.type === 'shape' || g.type === 'tframe' || g.type === 'pnl' || g.type === 'pos') return gP1SVG(g);
-  if (['fcirc', 'fbar', 'fgrid', 'angle', 'tri3', 'poly', 'rtri', 'apair', 'solid', 'stem', 'box', 'parr', 'pv', 'rline', 'bmodel', 'trans', 'venn2'].includes(g.type)) return gGeoSVG(g);
+  if (['fcirc', 'fbar', 'fgrid', 'angle', 'tri3', 'poly', 'rtri', 'apair', 'solid', 'stem', 'box', 'parr', 'pv', 'rline', 'bmodel', 'trans', 'venn2'].includes(g.type)) { const v = gGeoSVG(g); return mLat() ? v.replace(/text-anchor="(start|end|middle)"([^>]*)>([^<]+)<\/text>/g, (m, a, r, t) => { const c = t.replace(/[\u202A-\u202E]/g, ''); const l = mSubDigits(mLatTxt(mSecSym(c))).replace(/<[^>]*>/g, ''); if (l === c || /[ء-ي]/.test(l)) return m; return `text-anchor="${a}"${r}>${l}</text>`; }) : v; } // الثانوي: x و100° لا س و١٠٠°
   if (g.type === 'objs' || g.type === 'blocks') return gObjSVG(g, opt);
   if (g.type === 'bar' || g.type === 'linechart') return gChartSVG(g, opt);
   if (g.type === 'dotplot') return gDotSVG(g, opt);
@@ -254,8 +254,8 @@ function gSVG(g, opt = {}) {
       if (!it.lab) return;
       const nf = (v) => (v < 0 ? '\u2212' + (-v) : v); const txt = `(${nf(p[0])} , ${nf(p[1])})`; const w = txt.length * 5.6 + 4; const px = X(p[0]); const py = Y(p[1]);
       const spots = [[1, -6], [1, 14], [-1, -6], [-1, 14]]; if (px > W * 0.62) spots.sort((a, b) => b[0] - a[0]);
-      let pick = spots[0]; for (const sp of spots) { const x0b = sp[0] > 0 ? px + 6 : px - 6 - w; const box = [x0b, x0b + w, py + sp[1] - 10, py + sp[1] + 2]; if (!lbl.some((q) => box[0] < q[1] && box[1] > q[0] && box[2] < q[3] && box[3] > q[2])) { pick = sp; break; } }
-      const x0b = pick[0] > 0 ? px + 6 : px - 6 - w; lbl.push([x0b, x0b + w, py + pick[1] - 10, py + pick[1] + 2]);
+      let pick = null; for (const inn of [1, 0]) for (const sp of spots) { if (pick) break; const x0b = sp[0] > 0 ? px + 6 : px - 6 - w; const box = [x0b, x0b + w, py + sp[1] - 10, py + sp[1] + 2]; if (inn && (box[0] < 1 || box[1] > W - 1 || box[2] < 0 || box[3] > H)) continue; if (!lbl.some((q) => box[0] < q[1] && box[1] > q[0] && box[2] < q[3] && box[3] > q[2])) { pick = sp; break; } }
+      pick = pick || spots[0]; const x0b = pick[0] > 0 ? px + 6 : px - 6 - w; lbl.push([x0b, x0b + w, py + pick[1] - 10, py + pick[1] + 2]);
       s += `<text x="${px + pick[0] * 6}" y="${py + pick[1]}" font-size="10.5" font-weight="bold" font-family="Arial" text-anchor="${pick[0] < 0 ? 'end' : 'start'}" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke" style="direction:ltr;unicode-bidi:isolate">${txt}</text>`;
     });
     else if (it.k === 'exp') s += curve((x) => it.a * Math.pow(it.base, x - (it.h || 0)) + (it.v || 0), col);
