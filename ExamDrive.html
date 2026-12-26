@@ -1317,7 +1317,7 @@ html,body{background:#fff}
       <p class="th">شكرًا لثقتكم وصبركم وتفهّمكم.</p>
       <button type="button" id="maintRetry">إعادة المحاولة</button>
     </section></main>
-    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">ExamDrive تجريبي 0.4 (على محرك 1.2.141)</span></footer>
+    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">ExamDrive تجريبي 0.5 (على محرك 1.2.141)</span></footer>
   </div>
   <div id="gate" class="card gate">جارٍ التحقق من تسجيل الدخول…</div>
   <div id="auth" class="card auth" hidden>
@@ -1691,7 +1691,7 @@ html,body{background:#fff}
   <div id="rpDone" hidden style="text-align:center;padding:26px 8px"><i class="fas fa-circle-check" style="font-size:40px;color:var(--acc)"></i><h3 style="margin:10px 0 4px">شكراً لك</h3><p class="muted" style="margin:0 0 16px">وصل البلاغ وسنراجعه.</p><button class="btn" type="button" id="rpDoneClose">إغلاق</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
-<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">ExamDrive تجريبي 0.4 (على محرك 1.2.141)</span></div>
+<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">ExamDrive تجريبي 0.5 (على محرك 1.2.141)</span></div>
 
 <!-- الصفحة تظهر أولاً؛ مكتبة Supabase تُحمَّل دون حجب العرض ثم يُشغَّل كود التطبيق -->
 <script type="text/plain" class="app-src">
@@ -19524,7 +19524,7 @@ const XQ = {};
   XQ.agrees = (st, o) => { const b = words(st.split(isBlank)[0]).pop() || ''; const pl = /^(i|you|we|they)$/.test(b) || (/s$/.test(b) && !/ss$/.test(b)); return o === 'have to' ? pl : !pl; };
 
   // تعليمة مكررة في أول الجملة: تُنقل إلى مكانها
-  XQ.split = (x) => { if (!x || x.options) return x; x = { ...x, sentence: String(x.sentence || '').replace(/([.?!])\s*_{3,}\s*$/, '$1') }; if (/re-?arrange|unscramble/i.test(x.instruction || '') && /( [–\-\/] .*){3}/.test(String(x.answer)) && !/( [–\-\/] .*){3}/.test(x.sentence)) x = XQ.mix({ ...x, sentence: String(x.answer), answer: x.sentence }); /* الجواب والسؤال معكوسان */ const m = /^((?:correct|rewrite|fill|make|change|re-?arrange|join|combine|complete|use|choose|put|add)\b[^:?!]{3,80}):\s+(\S.*)$/i.exec(String(x.sentence || '')); if (!m) return x; const ins = String(x.instruction || ''); return { ...x, sentence: m[2], instruction: m[1].length > ins.length ? m[1] : ins }; };
+  XQ.split = (x) => { if (!x || x.options) return x; x = { ...x, instruction: String(x.instruction || '').replace(/^(.{12,}?)[:.\s]+(?=\1)/i, ''), sentence: String(x.sentence || '').replace(/([.?!])\s*_{3,}\s*$/, '$1') }; if (/re-?arrange|unscramble/i.test(x.instruction || '') && /( [–\-\/] .*){3}/.test(String(x.answer)) && !/( [–\-\/] .*){3}/.test(x.sentence)) x = XQ.mix({ ...x, sentence: String(x.answer), answer: x.sentence }); /* الجواب والسؤال معكوسان */ const m = /^((?:correct|rewrite|fill|make|change|re-?arrange|join|combine|complete|use|choose|put|add)\b[^:?!]{3,80}):\s+(\S.*)$/i.exec(String(x.sentence || '')); if (!m) return x; const ins = String(x.instruction || ''); return { ...x, sentence: m[2], instruction: m[1].length > ins.length ? m[1] : ins }; };
   // رتّب الكلمات: إن وصلت مرتبة أصلًا خُلطت
   XQ.mix = (x) => { if (!x || x.options || !/re-?arrange|unscramble/i.test(x.instruction || '')) return x; const m = /^(\s*(?:re-?arrange)?:?\s*)(.*)$/i.exec(String(x.sentence || '')); const c = m[2].replace(/[.?!]\s*$/, '').split(/\s+[–—\-\/]\s+/).filter(Boolean); if (c.length < 3) return x; const an = words(x.answer).join(' '); let o = c, k = 0; while (words(o.join(' ')).join(' ') === an && k++ < 9) { o = c.slice(); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } } return o === c ? x : { ...x, sentence: o.join(' – ') }; };
 
@@ -19570,19 +19570,28 @@ const XQ = {};
   // ٥) سؤال «افعل كما هو مطلوب» لا عمل فيه للطالب
   const ADV = [['absolutely', 'completely', 'totally', 'entirely', 'utterly', 'quite', 'really'], ['very', 'extremely', 'really', 'so', 'too', 'quite', 'rather', 'relatively'], ['almost', 'nearly'], ['hardly', 'barely', 'scarcely'], ['actually', 'admittedly', 'apparently', 'certainly', 'clearly', 'evidently', 'frankly', 'honestly', 'naturally', 'obviously', 'officially', 'presumably', 'probably', 'undoubtedly', 'fortunately', 'surprisingly']];
   XQ.adv2 = (x) => {
-    const L = (x.options || []).map((o) => String(o).toLowerCase().trim()); const a = String(x.answer != null ? x.answer : x.options[x.ans]).toLowerCase().trim(); if (new Set(L).size < L.length) return 'خيار مكرر';
+    const L = (x.options || []).map((o) => String(o).toLowerCase().trim()); const a = String(x.answer != null ? x.answer : x.options[x.ans]).toLowerCase().trim(); const same = (o) => o.replace(/\s+speaking$/, '').replace(/\s+/g, ''); /* F rankly / Frankly speaking */
+    if (/^cutting$/.test(a) && !/^\s*[-–‑]?\s*(edge|comments?|remarks?|words|jokes?|repl(y|ies)|tone|criticism)\b/i.test(String(x.stem || '').split(isBlank)[1] || '')) return 'cutting لا تصح هنا (cutting comments / cutting-edge)'; if (new Set(L.map(same)).size < L.length) return 'خيار مكرر';
     return ADV.some((S) => S.includes(a) && L.filter((o) => S.includes(o)).length > 1) ? 'ظرفان كلاهما صحيح' : '';
+  };
+  // جملة «صحّح الخطأ»: موضع خطأ واحد فقط (does not posted: خطآن)
+  XQ.faults = (s, a) => {
+    const ar = (t) => words(t).filter((w) => !/^(a|an)$/.test(w)).sort().join(); const A = words(s), B = words(a); if (B.length < A.length * 0.6 || ar(s) === ar(a)) return 1;
+    const T = A.map(() => B.map(() => 0)); const at = (i, j) => (i < A.length && j < B.length ? T[i][j] : 0); for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--) T[i][j] = A[i] === B[j] ? at(i + 1, j + 1) + 1 : Math.max(at(i + 1, j), at(i, j + 1));
+    let i = 0, j = 0, n = 0, open = false; while (i < A.length || j < B.length) { if (i < A.length && j < B.length && A[i] === B[j]) { i++; j++; open = false; continue; } if (!open) { n++; open = true; } if (j >= B.length || (i < A.length && at(i + 1, j) >= at(i, j + 1))) i++; else j++; } return n;
   };
   XQ.doBad = (x, title) => {
     const ins = String(x.instruction || ''); const s = String(x.sentence || ''); const a = words(x.answer).join(' '); const q = words(s.replace(/\([^()]*\)/g, ' ')).join(' ');
     if (/\bif (needed|necessary|any|there is)\b|\bor (write|rewrite) correct/i.test(ins) || /^(correct|no (mistake|error|change)s?)\.?$/i.test(String(x.answer).trim())) return 'التعليمة غير محددة';
     if (words(ins.replace(/^[^:.]*[:.]?/, '').replace(/["“'‘(][^"”)]*["”)]?/g, '')).length >= 5) return 'جملة أخرى داخل التعليمة';
+    if (/mistake|error/i.test(ins) && (XQ.faults(s, x.answer) > 1 || (/\b(do|does)(n't| not) [a-z]+ed\b/i.test(s) && /\b(yesterday|last|ago)\b/i.test(s)))) return 'في الجملة أكثر من خطأ';
     if (/^Articles/.test(title || '') && /question|negative/i.test(ins)) return 'التعليمة لا تختبر الأدوات';
     if (/<u>/i.test(s) && !/underlin/i.test(ins)) return 'خط تحت كلمات بلا طلب';
     if (isBlank.test(s)) {
       if (/^Articles/.test(title || '')) { const [p, n] = s.split(isBlank).map((t) => words(t).join(' ')); const f = a.startsWith(p) && a.length > p.length + 4 ? a.slice(p.length).trim().split(' ')[0] : a.split(' ')[0]; if (!/^(a|an|the|no|zero)$/.test(f) && f !== n.split(' ')[0]) return 'الفراغ ليس لأداة'; }
       else if (!/\([^()]*[a-z][^()]*\)|["“‘]|(^|\s)'[a-z]|\b(using|choose)\b/i.test(s + ' ' + ins)) return 'فراغ بلا كلمة معطاة';
     } else if (/\b(complete|fill)\b/i.test(ins) && !/\([^()]*[a-z][^()]*\)/i.test(s)) return 'أكمل بلا فراغ';
+    { const c = /\(([^()]*\/[^()]*)\)/.exec(s + ' ' + ins); const o = c && c[1].split('/').map((t) => t.trim()).filter(Boolean); const hit = o && o.length > 1 && o.find((t) => words(t).join(' ') === a); if (hit) { const v = XQ.adv2({ stem: s, options: o, answer: hit }); if (v) return v; } }
     if (isBlank.test(s) || !a) return '';
     if (a === q && !/punctuat|capital/i.test(ins)) return 'الجواب هو الجملة نفسها';
     if (!/re-?arrange|unscramble|choose/i.test(ins) && (' ' + q + ' ').includes(' ' + a + ' ')) return 'الجواب مكتوب في الجملة';
