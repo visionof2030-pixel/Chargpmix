@@ -536,6 +536,7 @@ function q3VisItem(spec) {
 }
 // فقرة اختيار برسم تولّدها الأداة بنفسها: عدّ · مقارنة · جمع بالصور · قيمة منزلية
 function primVisItem(spec) {
+  if (/^s[456]/.test(spec.vis)) return s2VisItem(spec);
   if (/^g[a-z]/.test(spec.vis)) return geoVisItem(spec);
   if (/^m[a-z0-9]/.test(spec.vis)) return mVisItem(spec);
   if (/^q[a-z]/.test(spec.vis)) return q3VisItem(spec);
@@ -777,13 +778,13 @@ pre.pyc{direction:ltr;text-align:left;unicode-bidi:isolate;font:700 13px/1.55 'C
 .mend.cmp,.pend.cmp,.endsig.cmp{font-size:.82em;margin-top:2px;margin-bottom:0;padding-top:0;padding-bottom:0}.mend.cmp br{display:none}
 .msheet sup.xn,.mpv sup.xn{direction:ltr;unicode-bidi:isolate}
 .msheet .ng{display:inline-flex;flex-direction:row;direction:ltr;unicode-bidi:isolate;align-items:baseline}.msheet .ng .sg{font-style:normal}.msheet .ng .nb{direction:ltr;unicode-bidi:isolate}
-.msheet sub.sb,.mpv sub.sb{font-size:.85em;font-weight:700;vertical-align:baseline;position:relative;top:.3em;margin-inline-start:1px;unicode-bidi:isolate;direction:ltr}
+.msheet sub.sb,.mpv sub.sb{font-size:.76em;font-weight:700;vertical-align:baseline;position:relative;top:.3em;margin-inline-start:1px;unicode-bidi:isolate;direction:ltr}
 .msheet .fr,.mpv .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;font-size:.92em;margin:0 2px}
 .msheet .fr>span:first-child,.mpv .fr>span:first-child{border-bottom:1.3px solid currentColor;padding:0 3px}
 .mpv .ng{display:inline-flex;flex-direction:row;direction:ltr;unicode-bidi:isolate;align-items:baseline}.mpv .ng .sg{font-style:normal}.mpv .ng .nb{direction:ltr;unicode-bidi:isolate}
 .msheet .mqx,.mpv .mqx{unicode-bidi:isolate;direction:rtl}
 .msheet .mql .rt,.mpv .mql .rt{display:inline-flex;flex-direction:row-reverse;align-items:flex-end}.msheet .mql .rt .rk,.mpv .mql .rt .rk{transform:none;margin:0 1px 0 0}.msheet .mql .rt>span,.mpv .mql .rt>span{direction:ltr;margin-right:0}.msheet .rt .ri,.mpv .rt .ri{order:3;font-size:.6em;align-self:flex-start;margin:0 -4px 0 0;line-height:1}
-.msheet em.lim,.mpv em.lim{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-style:normal;line-height:1.1;margin:0 2px;unicode-bidi:isolate;direction:ltr}.msheet em.lim i,.mpv em.lim i{font-style:normal}.msheet em.lim u,.mpv em.lim u{text-decoration:none;font-size:.72em}
+.msheet em.intg,.mpv em.intg{display:inline-flex;align-items:center;vertical-align:middle;font-style:normal;unicode-bidi:isolate;direction:ltr;margin:0 2px}.msheet em.intg i,.mpv em.intg i{font-style:normal;font-size:1.5em;line-height:1}.msheet em.intg b,.mpv em.intg b{display:inline-flex;flex-direction:column;justify-content:space-between;font-size:.66em;line-height:1.1;height:2.7em;margin-left:3px}.msheet em.intg s,.mpv em.intg s{text-decoration:none}.msheet em.lim,.mpv em.lim{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-style:normal;line-height:1.1;margin:0 2px;unicode-bidi:isolate;direction:ltr}.msheet em.lim i,.mpv em.lim i{font-style:normal}.msheet em.lim u,.mpv em.lim u{text-decoration:none;font-size:.72em}
 /* المصفوفة: صفوف وأعمدة بين قوسين، والمحددة بين خطين */
 .mx{display:inline-block;position:relative;vertical-align:middle;direction:ltr;unicode-bidi:isolate;padding:2px 7px;margin:2px 3px;white-space:nowrap}
 .mx:before,.mx:after{content:'';position:absolute;top:0;bottom:0;width:4px;border:1.6px solid currentColor}.mx:before{left:0;border-right:0}.mx:after{right:0;border-left:0}

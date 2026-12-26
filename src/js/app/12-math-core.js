@@ -223,7 +223,8 @@ function mathBlueprint(chs, p) {
   const byPos = (a, b) => a.ch - b.ch || a.li - b.li;
   const M = mcq.map(mk('mcq')).sort(byPos);
   // الأسئلة البيانية: من فقرات أهدافها تمثيل بياني أو مستوى إحداثي أو ميل أو خط أعداد، موزعة على الفصول
-  const want = p.mgraphs == null ? 3 : +p.mgraphs; const G_RE = /بياني|التمثيل|الأعمدة|القطاعات|الدائرية|بالنقاط|بالخطوط|البيانات|الوسيط|المنوال|المتوسط الحسابي|الإحصاء|تمثيل (العلاقات|المعادلات|الدوال|موقف)|الخط الرأسي|المستوى الإحداثي|النظام الإحداثي|الإحداثي|المقطع|الميل|خط الأعداد|المستقيم/;
+  const S2T = p.term === '2' && /^m[456]$/.test(p.mgrade); if (S2T) M.forEach((z) => { z.nofig = 1; }); // رسوم الفصل الثاني الثانوي تولّدها الأداة وحدها
+  const want = S2T ? 0 : p.mgraphs == null ? 3 : +p.mgraphs; const G_RE = /بياني|التمثيل|الأعمدة|القطاعات|الدائرية|بالنقاط|بالخطوط|البيانات|الوسيط|المنوال|المتوسط الحسابي|الإحصاء|تمثيل (العلاقات|المعادلات|الدوال|موقف)|الخط الرأسي|المستوى الإحداثي|النظام الإحداثي|الإحداثي|المقطع|الميل|خط الأعداد|المستقيم/;
   const cand = shuffle(M.filter((it) => G_RE.test(it.obj + ' ' + it.lesson))); const usedC = new Set();
   for (const pass of [0, 1]) for (const it of cand) { if (M.filter((x) => x.graph).length >= want) break; if (it.graph || (pass === 0 && usedC.has(it.ch))) continue; it.graph = true; usedC.add(it.ch); }
   // رسوم تولّدها الأداة للرابع–السادس: كسور مظللة · محيط ومساحة بالأبعاد · زوايا
@@ -235,7 +236,7 @@ function mathBlueprint(chs, p) {
     const CH = { mpyth: /فيثاغورس|الجذرية/, marea: /الأشكال الثنائية|المساحة والحجم/, mapair: /المضلعات|الاستدلال المكاني/, msolid: /الأشكال الثنائية|المساحة والحجم/, mstat: /الإحصاء/, mslope: /الدوال الخطية|العلاقات والدوال/, msys: /أنظمة/, mpar: /الدوال التربيعية/, mpt: /الأعداد الصحيحة/ };
     for (const k of shuffle(Object.keys(CH))) { if (have >= nv) break; if (M.some((x) => x.vis === k)) continue; const c = shuffle(M.filter((x) => !x.graph && !x.vis && !used.has(x.ch) && CH[k].test(x.chTitle))); if (!c.length) continue; c[0].vis = k; c[0].grade = p.mgrade; used.add(c[0].ch); have++; }
   }
-  if (p.mgrade === 'm4') { // رسوم الأول الثانوي: مستقيمان متوازيان وقاطع · مخطط فن
+  if (p.mgrade === 'm4' && p.term !== '2') { // رسوم الأول الثانوي: مستقيمان متوازيان وقاطع · مخطط فن
     const want4 = perOf(p) ? 1 : 4; let have4 = 0; const usedL = new Set();
     const tr = M.filter((z) => !z.graph && !z.vis && /الزوايا والمستقيمات المتوازية|المستقيمان والقاطع|إثبات توازي/.test(z.lesson)); const vn = M.filter((z) => !z.graph && !z.vis && /المنطق|العبارات الشرطية|التبرير الاستقرائي/.test(z.lesson));
     const jobs = shuffle(['mtrans1', 'mtrans2', 'mtrans3', 'mvenn', 'mtrans2']); const inCh = (re) => { for (const z of shuffle(M.filter((y) => !y.graph && !y.vis))) { const L = chs[z.ci].lessons.map((l, li) => ({ l, li })).filter(({ l }) => re.test(l.name)); if (!L.length) continue; const { l, li } = L[Math.floor(Math.random() * L.length)]; return Object.assign(z, { li, lesson: l.name, page: l.p || 0, ref: l.nt || '', obj: (l.a || [])[0] || (l.k || [])[0] || l.name }); } return null; }; // لا يُوضع رسم المتوازيين أو فن تحت درس آخر
@@ -247,13 +248,14 @@ function mathBlueprint(chs, p) {
     const it = shuffle(M.filter((z) => !z.graph && !z.vis && find(z.ci)))[0]; if (!it) return false; const { l, li } = find(it.ci);
     Object.assign(it, { vis: k, grade: p.mgrade, li, lesson: l.name, page: l.p || 0, ref: l.nt || '', obj: (l.a || [])[0] || (l.k || [])[0] || l.name }); return true;
   };
-  if (p.mgrade === 'm5') { // رسوم الثاني الثانوي: الدوال والمتباينات والبرمجة الخطية
+  if (p.term === '2') s2PlanFigs(M, p, visBack); // رسوم الفصل الثاني الثانوي
+  if (p.mgrade === 'm5' && p.term !== '2') { // رسوم الثاني الثانوي: الدوال والمتباينات والبرمجة الخطية
     const want5 = perOf(p) ? 1 : 4; let have5 = 0; const usedK = new Set();
     const plan5 = [['m5lp', /البرمجة الخطية|أنظمة المتباينات/], ['m5ineq', /تمثيل المتباينات|المتباينات الخطية/], ['m5abs', /دوال خاصة/], ['m5func', /العلاقات والدوال|دوال خاصة/], ['m5poly', /دوال كثيرات الحدود|الجذور والأصفار|حل معادلات كثيرات/], ['m5sqrt', /الجذر التربيعي/]];
     for (const [k, re] of shuffle(plan5)) { if (have5 >= want5) break; const c = shuffle(M.filter((z) => !z.graph && !z.vis && !usedK.has(z.ch) && re.test(z.lesson))); if (!c.length) continue; c[0].vis = k; c[0].grade = p.mgrade; usedK.add(c[0].ch); have5++; }
     for (const [k, re] of shuffle(plan5)) { if (have5 >= want5) break; if (M.some((z) => z.vis === k)) continue; if (visBack(k, re)) have5++; }
   }
-  if (p.mgrade === 'm6') { // رسوم الثالث الثانوي: الدوال الأسية واللوغاريتمية والتحويلات والقطوع المخروطية
+  if (p.mgrade === 'm6' && p.term !== '2') { // رسوم الثالث الثانوي: الدوال الأسية واللوغاريتمية والتحويلات والقطوع المخروطية
     const want6 = perOf(p) ? 1 : 4; let have6 = 0; const usedK6 = new Set();
     const plan6 = [['m6conic', /القطوع|مخروطي|الزائدة|الناقصة|المكافئة/], ['m6exp', /الأسية|أسية/], ['m6log', /اللوغاريتم/], ['m6trans', /التحويلات|الدوال الرئيسة|الدوال الأم/]];
     for (const [k, re] of shuffle(plan6)) { if (have6 >= want6) break; const c = shuffle(M.filter((z) => !z.graph && !z.vis && !usedK6.has(z.ch) && re.test(z.lesson + ' ' + z.chTitle))); if (!c.length) continue; c[0].vis = k; c[0].grade = p.mgrade; usedK6.add(c[0].ch); have6++; }
@@ -288,6 +290,7 @@ const mNoMul = () => { const e = document.getElementById('mNoMul'); return !!(e 
 const mLat = () => { try { const m = (typeof EXAM !== 'undefined' && EXAM && EXAM.meta) || prefs(); return /^m[456]$/.test(m.mgrade || ''); } catch { return false; } };
 const M_LATRE = /<[^>]*>|[٠-٩]|٫|(?<![ء-ي\u064B-\u0652])[سص](?![ء-ي\u064B-\u0652])|(?<![ء-ي])د(?=\(|<sup)|(?<![ء-ي])هـ(?=\()|(?<![ء-ي])[قر](?=\()/g;
 const mLatTxt = (t) => String(t).replace(M_LATRE, (m) => (m[0] === '<' ? m : m === '٫' ? '.' : /[٠-٩]/.test(m) ? '٠١٢٣٤٥٦٧٨٩'.indexOf(m) : m === 'س' ? 'x' : m === 'ص' ? 'y' : m === 'د' ? 'f' : m === 'هـ' ? 'h' : m === 'ق' ? 'q' : m === 'ر' ? 'r' : m));
+const mSubU = (t) => String(t).replace(/[٠-٩nrk]/g, (d) => '₀₁₂₃₄₅₆₇₈₉ₙᵣₖ'['٠١٢٣٤٥٦٧٨٩nrk'.indexOf(d)]);
 function mfix(s) {
   s = mfix0(s).replace(/\\frac\{\s*√\{([^{}]*)\}\{([^{}]*)\}\s*\}/g, '√{\\frac{$1}{$2}}'); /* \frac{√{١٦}{٢٥}} */ if (/\^\(/.test(s) && mLat()) s = s.replace(/\^\(([^()]{1,24})\)/g, '^{$1}'); /* ٣^(x+٢): الأس كله مرفوع */ s = s.replace(/(^|[^ء-ي])لو(?=[_₀-₉٠-٩])/g, '$1log').replace(/\b(log|ln)([₀-₉]+)/g, (m, f, d) => f + '_' + d.replace(/[₀-₉]/g, (c) => '٠١٢٣٤٥٦٧٨٩'[c.charCodeAt(0) - 0x2080])).replace(/⁻¹/g, '^-١'); try { if (document.getElementById('mgrade')?.value === 'm4') s = s.replace(/([A-Za-zℓ])\s*(?:\|\||[∥‖])\s*([A-Za-zℓ])/g, '$1 ∥ $2').replace(/\s*[∥‖]\s*/g, ' ∥ ').replace(/\bl(?=\s∥)|(?<=∥\s)l\b/g, 'ℓ'); } catch {} /* الأول الثانوي: رمز التوازي ∥ حصرًا (U+2225) وℓ لا l */ try { if (document.getElementById('mgrade')?.value === 'm6') s = s.replace(/(?<![ء-ي])ظتا(?=\(|\^|[ \u00a0]?[θαβ°]|[ \u00a0]?[٠-٩]+[θαβ])/g, 'cot').replace(/(?<![ء-ي])قتا(?=\(|\^|[ \u00a0]?[θαβ°]|[ \u00a0]?[٠-٩]+[θαβ])/g, 'csc').replace(/(?<![ء-ي])جتا(?=\(|\^|[ \u00a0]?[θαβ°]|[ \u00a0]?[٠-٩]+[θαβ])/g, 'cos').replace(/(?<![ء-ي])ظا(?=\(|\^|[ \u00a0]?[θαβ°]|[ \u00a0]?[٠-٩]+[θαβ])/g, 'tan').replace(/(?<![ء-ي])قا(?=\(|\^|[ \u00a0]?[θαβ°]|[ \u00a0]?[٠-٩]+[θαβ])/g, 'sec').replace(/(?<![ء-ي])جا(?=\(|\^|[ \u00a0]?[θαβ°]|[ \u00a0]?[٠-٩]+[θαβ])/g, 'sin').replace(/(?<![ء-ي])لو(?=_)/g, 'log'); } catch {} /* الثالث الثانوي: رموز لاتينية موحّدة (sin cos tan sec csc cot log ln) بدل خلطها بجا وجتا ولو */ return mNoMul() ? s.replace(/([٠-٩])[ \u00a0]*×[ \u00a0]*(?=(?<![A-Za-zء-ي])[س-يa-zA-Z](?![A-Za-zء-ي]))/g, '$1') : s;
 }
@@ -308,6 +311,8 @@ function mfix0(s) {
     // أس كسري x^{١/٢} يبقى أسًّا، ويُصلَح ما كُتب خطأً \frac{x^{١}{٢}}
     .replace(/\\frac\{([^{}^]{1,8})\^\{([^{}]+)\}\{([^{}]+)\}\}/g, '$1^{\\frac{$2}{$3}}').replace(/\^\s*[{(]\s*([-−]?)\s*([٠-٩a-zA-Zء-ي]+)\s*[/÷]\s*([٠-٩a-zA-Zء-ي]+)\s*[})]/g, '^{$1\\frac{$2}{$3}}')
     .replace(/√\(\(([^()]*)\)\s*÷\s*([٠-٩]+)\)/g, '√(\\frac{$1}{$2})').replace(/(?<![ء-يA-Za-z٠-٩\\}{])([٠-٩]*π)\s*÷\s*([٠-٩]+)(?![٠-٩٫])/g, '\\frac{$1}{$2}')
+    .replace(/(^|[^A-Za-z٠-٩٫}₀-₉])[_^]?\{?([٠-٩]{1,2}|n)\}?([CP])_?\{?([٠-٩]{1,2}|[rk])\}?(?![٠-٩A-Za-z(])/g, (m, a, n, c, r) => a + mSubU(n) + c + mSubU(r)).replace(/±\s+(?=[٠-٩\\√])/g, '±').replace(/(?<![A-Za-z])([xy])([١٢])(?![٠-٩٫^])/g, '$1_{$2}') // ₈C₃ · ±
+    .replace(/\(\s*(?!m\s*\/\s*s)([a-z])\s*\/\s*([a-z])\s*\)/g, '(\\frac{$1}{$2})').replace(/√([٠-٩]+)(?=i(?![a-zA-Z]))/g, '√($1)').replace(/(^|[=+−×(:،]|[ء-ي])(\s*)<\s*([-−]?[٠-٩a-z√(][^<>=≤≥ء-ي]{0,24}(?:[،,][^<>=≤≥ء-ي،,]{1,24}){1,2})>(?!\s*[٠-٩a-zA-Z])/g, '$1$2⟨$3⟩') // i خارج الجذر · المتجه <٣ ، ٤> يكتب ⟨٣ ، ٤⟩
     .replace(MSLASH_RE, (m0, a, b) => (/[٠-٩πθ()√]|sin|cos|tan|sec|csc|cot|log|ln/.test(a + b) ? `\\frac{${a.replace(/^\((.*)\)$/, '$1')}}{${b.replace(/^\((.*)\)$/, '$1')}}` : m0)).trim();
 }
 // إلى HTML: الكسر \frac{a}{b} عمودي، الأس ^، والسالب يُكتب يسار العدد كما في الكتاب، والطرح «−»
@@ -333,7 +338,7 @@ function mWrapLTR(h) {
   }).replace(/(<span class="mqx mql[^>]*>(?:(?!<\/?span).)*=[ \u00a0]*)<\/span>([ \u00a0]*\.{3,})/g, (m, a, b) => (mLat() ? `${a}${b}</span>` : m)); // «f(x) + 2 = ....»: الفراغ يمين علامة المساواة داخل الكتلة نفسها
 }
 const MP_I = String.raw`[-−]?(?:[٠-٩]+(?:٫[٠-٩]+)?[πθ]?|[π∞]|[س-يa-zA-Z][₀-₉]*(?![A-Za-zء-ي]))(?:\^\{?[-−]?[٠-٩]+\}?)?|\\frac\{[^{}]*\}\{[^{}]*\}|√\(?[٠-٩]+\)?`;
-const MP_RE = new RegExp(String.raw`([(\[])[ \u00a0]*((?:${MP_I})(?:[ \u00a0]*[،,][ \u00a0]*(?:${MP_I}))+)[ \u00a0]*([)\]])`, 'g');
+const MP_RE = new RegExp(String.raw`([(\[⟨])[ \u00a0]*((?:${MP_I})(?:[ \u00a0]*[،,][ \u00a0]*(?:${MP_I}))+)[ \u00a0]*([)\]⟩])`, 'g');
 // الزوج المرتب والفترة ((٤ ، -٧) و[٠ ، ٢π)): كتلة واحدة من اليسار إلى اليمين كما في الكتاب فلا ينقلب ترتيب الإحداثيين
 // أحرف الكتاب اللاتينية: تركيب الدوال (د ∘ هـ) ← f ∘ h، وأ ب ج ثوابت معادلة (y = أ × ب^x) ← a b c، وذلك في سياق رياضي فقط (بجوار رمز أو قوس أو فاصلة)
 function mLatPre(s0) {
@@ -387,7 +392,7 @@ function mLatWrap(h) {
     }
     if (c === '&') { const e = /^&(?:lt|gt|amp|quot|#\d+);/.exec(h.slice(i, i + 8)); if (e) { U.push({ k: 'c', s: e[0] }); i += e[0].length; continue; } }
     if (c === '،' && /^،[ \u00a0]*\(\d+\)[ \u00a0]*[ء-ي]/.test(h.slice(i, i + 24))) { U.push({ k: 'o', s: c }); i++; continue; } // ترقيم الخطوات (٢) بداية جملة جديدة لا تتمة للمعادلة
-    U.push({ k: /[A-Za-z0-9₀-₉α-ωΑ-Ω∞°ℝℤℕℚ∅ℓ△∠¬~∼]/.test(c) ? 'm' : /[ \u00a0\u2009=+\-−×÷·.,:;()\[\]{}|≤≥≠±≈→⟹⇒↔∘≅∥⊥∨∧∪∩∈∉⊂⊆⌊⌋⌈⌉^_\/'’%!،…]/.test(c) ? 'c' : 'o', s: c }); i++;
+    U.push({ k: /[A-Za-z0-9₀-₉ₙᵣₖα-ωΑ-Ω∞°ℝℤℕℚ∅ℓ△∠¬~∼∫Σ∑′]/.test(c) ? 'm' : /[ \u00a0\u2009=+\-−×÷·.,:;()⟨⟩\[\]{}|≤≥≠±≈→⟹⇒↔∘≅∥⊥∨∧∪∩∈∉⊂⊆⌊⌋⌈⌉^_\/'’%!،…]/.test(c) ? 'c' : 'o', s: c }); i++;
   }
   let out = ''; let a = 0;
   const isCore = (u) => u.k === 'm' || u.k === 'e';
@@ -397,9 +402,9 @@ function mLatWrap(h) {
     let b = a; while (b < U.length && U[b].k !== 'o') b++;
     let lo = a; let hi = b;
     const sign = (x) => /^[-−+±]$/.test(U[x].s) && x + 1 < hi && isCore(U[x + 1]);
-    const trim = () => { while (lo < hi && U[lo].k === 'c' && !/^[(\[{|⌊⌈]$/.test(U[lo].s) && !sign(lo)) lo++; while (hi > lo && U[hi - 1].k === 'c' && !/^[)\]}|%'’!⌋⌉]$/.test(U[hi - 1].s)) hi--; };
+    const trim = () => { while (lo < hi && U[lo].k === 'c' && !/^[(\[{|⌊⌈⟨∫]$/.test(U[lo].s) && !sign(lo)) lo++; while (hi > lo && U[hi - 1].k === 'c' && !/^[)\]}|%'’!⌋⌉⟩]$/.test(U[hi - 1].s)) hi--; };
     trim();
-    for (let g = 0; g < 6; g++) { let o = 0; let cl = 0; for (let x = lo; x < hi; x++) { if (U[x].s === '(') o++; else if (U[x].s === ')') cl++; } if (cl > o && U[hi - 1].s === ')') hi--; else if (o > cl && U[lo].s === '(') lo++; else break; trim(); }
+    for (let g = 0; g < 6; g++) { let o = 0; let cl = 0; for (let x = lo; x < hi; x++) { if (U[x].s === '(') o++; else if (U[x].s === ')') cl++; else if (U[x].k === 'e') { const t = U[x].s.replace(/<[^>]*>/g, ''); o += t.split('(').length - 1; cl += t.split(')').length - 1; } } if (cl > o && U[hi - 1].s === ')') hi--; else if (o > cl && U[lo].s === '(') lo++; else break; trim(); }
     const run = U.slice(lo, hi); const mxr = run.some((u) => /class="mx[ "]/.test(u.s)) && run.map((u) => u.s).join('').replace(/<[^>]*>/g, '').length <= 48; const worth = run.some((u) => isCore(u)) && !(run.every((u) => u.k === 'm' && /[0-9]/.test(u.s)) ) && !(run.length === 1 && run[0].k === 'e' && /class="[^"]*\bmql\b/.test(run[0].s));
     out += U.slice(a, lo).map((u) => u.s).join('') + (worth ? `<bdi dir="ltr" class="mql${mxr || run.reduce((a, u) => a + u.s.length, 0) <= 70 ? ' nw' : ''}">${run.map((u) => (u.s === '،' ? ',' : u.s)).join('')}</bdi>` : run.map((u) => u.s).join('')) + U.slice(hi, b).map((u) => u.s).join('');
     a = b;
@@ -434,11 +439,12 @@ function mHTML(s) {
 function mHTML0(s) {
   let h = esc(mfix(s)).replace(/[ \u00a0]*؟/g, '\u00a0\u2009؟'); // مسافة قبل علامة الاستفهام فلا تلتصق بالكلمة أو العدد أو الجذر
   h = h.replace(/([٠-٩a-zA-Zس-ي])(?:\^([+−-])|([⁺⁻]))(?![٠-٩a-zA-Z({])/g, (m, a, b, c) => `${a}<sup>${b || (c === '⁺' ? '+' : '−')}</sup>`); // x→2⁻ و٢^+: إشارة جهة النهاية أسّاً
+  h = h.replace(/([∫Σ∑])[ \u00a0]*_(?:\{([^{}]*)\}|([-−]?[٠-٩a-zA-Z]+))[ \u00a0]*\^(?:\{([^{}]*)\}|([-−]?[٠-٩a-zA-Z]+|∞))/g, (m, k, a, a1, b, b1) => `<em class="intg"><i>${k === '∑' ? 'Σ' : k}</i><b><s>${(b ?? b1).replace(/^-/, '−')}</s><s>${(a ?? a1).replace(/^-/, '−')}</s></b></em>`); // حدّا التكامل والمجموع فوق وتحت
   h = h.replace(/\\?lim_\{([^{}]*)\}/g, (m, a) => `<em class="lim"><i>lim</i><u>${a.trim()}</u></em>`).replace(/\\?lim_([^\s{}()،]+→[^\s{}()،]+)/g, (m, a) => `<em class="lim"><i>lim</i><u>${a}</u></em>`);
   // الأس السالب ^-٢ و^(-٢) و^{-٢}: يصير أساً مرفوعاً وسالبه في فقاعة LTR (لا تتسرّب علامة ^ ولا ينقلب السالب)
   h = h.replace(/\^(?:\{|\()?[-−]([٠-٩]+(?:٫[٠-٩]+)?|[س-يa-zA-Z])(?:\}|\))?/g, '<sup>-$1</sup>');
   h = h.replace(/\b(log|ln)_\{?([٠-٩a-zA-Zر-ي]+)\}?/g, '$1<sub class="sb">$2</sub>'); // لوغاريتم بأساس: log₅ لا log_٥
-  h = h.replace(/(?<![A-Za-z])([A-Za-z])_(?:\{([^{}]+)\}|([٠-٩]+))/g, (m, l, a, b) => `${l}<sub class="sb">${a ?? b}</sub>`); // عنصر المصفوفة a_{٢٣}
+  h = h.replace(/(?<![A-Za-z])([A-Za-z])_(?:\{([^{}]+)\}|([٠-٩]+|[a-z](?![a-zA-Z])))/g, (m, l, a, b) => `${l}<sub class="sb">${a ?? b}</sub>`); // عنصر المصفوفة a_{٢٣}
   const ngIn = (x) => x.replace(/^-([٠-٩٫]+|[س-يa-zA-Z])$/, '<b class="ngi">$1<i class="sg">-</i></b>');
   h = h.replace(/[∛∜]/g, (c) => (c === '∛' ? '√[٣]' : '√[٤]')); // ∛ و∜: جذر نوني يُرسم
   h = h.replace(/√(\s*\[[^\[\]]*\])?\s*[-−]\s*([٠-٩٫]+|[a-zA-Zس-ي](?![a-zA-Zء-ي]))/g, (m, n, a) => `√${n || ''}{-${a}}`); // √-٩: السالب تحت الجذر
@@ -476,7 +482,7 @@ function mNorm(raw, spec) {
   if (spec.vis && spec.kind === 'mcq') return primVisItem(spec);
   const base = { ...spec, warn: false, why: '', gok: false, fixed: false };
   if (spec.kind === 'mcq') {
-    const g = gClean(raw?.graph); const og0 = Array.isArray(raw?.optionGraphs) ? raw.optionGraphs.slice(0, 4).map(gClean) : null;
+    const g = spec.nofig ? null : gClean(raw?.graph); const og0 = !spec.nofig && Array.isArray(raw?.optionGraphs) ? raw.optionGraphs.slice(0, 4).map(gClean) : null;
     const og = og0 && og0.length === 4 && og0.every(Boolean) ? og0 : null;
     if (og) { // رسم في كل خيار: نص الخيار اختياري، والإجابة رقم الخيار
       const options = (Array.isArray(raw?.options) ? raw.options : []).slice(0, 4).map(mfix); while (options.length < 4) options.push('');

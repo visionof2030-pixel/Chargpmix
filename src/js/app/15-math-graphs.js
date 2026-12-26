@@ -2,7 +2,7 @@
 // الذكاء الاصطناعي يصف الرسم بالأرقام (مستقيمات، قطع مكافئ، قيمة مطلقة، أشعة، نقاط، خط أعداد)،
 // والأداة ترسمه بدقة، وتحسب الإجابة بنفسها حيث يمكن (التقاطع، الميل، اختبار الخط الرأسي، عدد الحلول).
 const gWide = (g) => g && (g.type === 'bar' || g.type === 'linechart' || g.type === 'dotplot' || g.type === 'pie' || g.type === 'tally');
-const gW = (g) => (g.type === 'objs' ? (g.groups.length > 1 ? 330 : 220) : g.type === 'blocks' ? 150 : g.type === 'shape' ? 150 : g.type === 'pos' ? (g.mode === 'row' ? 230 : 160) : g.type === 'fcirc' || g.type === 'fgrid' ? 140 : g.type === 'fbar' ? 230 : g.type === 'angle' ? 180 : g.type === 'solid' ? 230 : g.type === 'parr' ? Math.min(250, g.c * 22 + 24) : g.type === 'pv' ? 300 : g.type === 'rline' ? 300 : g.type === 'bmodel' ? 250 : g.type === 'tri3' || g.type === 'poly' || g.type === 'rtri' ? 210 : g.type === 'apair' || g.type === 'stem' ? 200 : g.type === 'trans' ? 260 : g.type === 'venn2' ? 250 : g.type === 'box' ? 270 : g.type === 'tframe' ? (g.frames.length > 1 ? 330 : 190) : g.type === 'pnl' ? 300 : g.type === 'tally' ? 230 : gWide(g) ? 270 : g.type === 'numberline' ? 300 : 150);
+const gW = (g) => (g.type === 'sec' ? s2W(g) : g.type === 'objs' ? (g.groups.length > 1 ? 330 : 220) : g.type === 'blocks' ? 150 : g.type === 'shape' ? 150 : g.type === 'pos' ? (g.mode === 'row' ? 230 : 160) : g.type === 'fcirc' || g.type === 'fgrid' ? 140 : g.type === 'fbar' ? 230 : g.type === 'angle' ? 180 : g.type === 'solid' ? 230 : g.type === 'parr' ? Math.min(250, g.c * 22 + 24) : g.type === 'pv' ? 300 : g.type === 'rline' ? 300 : g.type === 'bmodel' ? 250 : g.type === 'tri3' || g.type === 'poly' || g.type === 'rtri' ? 210 : g.type === 'apair' || g.type === 'stem' ? 200 : g.type === 'trans' ? 260 : g.type === 'venn2' ? 250 : g.type === 'box' ? 270 : g.type === 'tframe' ? (g.frames.length > 1 ? 330 : 190) : g.type === 'pnl' ? 300 : g.type === 'tally' ? 230 : gWide(g) ? 270 : g.type === 'numberline' ? 300 : 150);
 const gWo = (g) => (g.type === 'numberline' ? 160 : gWide(g) ? 150 : 140);
 const gL = (v) => (v < 0 ? '\u2066-' + ARD(-v) + '\u2069' : ARD(v)); // السالب يسار العدد
 const GCOL = ['#1f6fd1', '#d1342b', '#1d8a4e', '#8a4fd1'];
@@ -199,6 +199,7 @@ function gApplyVerify(it) {
 function gSVG(g, opt = {}) {
   if (!g) return '';
   if (g.type === 'numberline') return gNumberLineSVG(g, opt);
+  if (g.type === 'sec') return s2SVG(g);
   if (g.type === 'shape' || g.type === 'tframe' || g.type === 'pnl' || g.type === 'pos') return gP1SVG(g);
   if (['fcirc', 'fbar', 'fgrid', 'angle', 'tri3', 'poly', 'rtri', 'apair', 'solid', 'stem', 'box', 'parr', 'pv', 'rline', 'bmodel', 'trans', 'venn2'].includes(g.type)) { const v = gGeoSVG(g); return mLat() ? v.replace(/text-anchor="(start|end|middle)"([^>]*)>([^<]+)<\/text>/g, (m, a, r, t) => { const c = t.replace(/[\u202A-\u202E]/g, ''); const l = mSubDigits(mLatTxt(mSecSym(c))).replace(/<[^>]*>/g, ''); if (l === c || /[ء-ي]/.test(l)) return m; return `text-anchor="${a}"${r}>${l}</text>`; }) : v; } // الثانوي: x و100° لا س و١٠٠°
   if (g.type === 'objs' || g.type === 'blocks') return gObjSVG(g, opt);
@@ -265,8 +266,10 @@ function gSVG(g, opt = {}) {
     else if (it.k === 'hyp') { // قطع زائد: ori='h' فرعاه يميناً ويساراً، 'v' أعلى وأسفل
       for (const sg of [1, -1]) { const pts = []; for (let i = -30; i <= 30; i++) { const t = i / 12; const dx = sg * it.a * Math.cosh(t); const dy = it.b * Math.sinh(t); const x = it.c[0] + (it.ori === 'v' ? dy : dx); const y = it.c[1] + (it.ori === 'v' ? dx * (it.b / it.a) : dy); if (inb(x, y)) pts.push(X(x).toFixed(1) + ',' + Y(y).toFixed(1)); } if (pts.length > 1) s += `<polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="2.2"/>`; }
     }
+    else if (it.k === 'vec') s += `<line x1="${X(it.p[0])}" y1="${Y(it.p[1])}" x2="${X(it.q[0])}" y2="${Y(it.q[1])}" stroke="${col}" stroke-width="2.4"/>${ah(X(it.p[0]), Y(it.p[1]), X(it.q[0]), Y(it.q[1]), col, 10)}${[[it.p, it.q, it.a], [it.q, it.p, it.b]].map(([m, o, t]) => { const d = Math.hypot(m[0] - o[0], m[1] - o[1]) || 1; return `<text x="${X(m[0]) + ((m[0] - o[0]) / d) * 11}" y="${Y(m[1]) - ((m[1] - o[1]) / d) * 11 + 4}" font-size="12" font-weight="bold" font-family="Arial" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">${t}</text>`; }).join('')}`; // متجه بسهم
     else if (it.k === 'circle') s += `<circle cx="${X(it.c[0])}" cy="${Y(it.c[1])}" r="${it.r * u}" fill="none" stroke="${col}" stroke-width="2.2"/>`;
   });
+  (g.tag || []).forEach(([t, P]) => { const c = P.reduce((a, q) => [a[0] + q[0] / P.length, a[1] + q[1] / P.length], [0, 0]); s += `<text x="${X(c[0])}" y="${Y(c[1]) + 4}" font-size="12" font-weight="bold" font-family="Arial" text-anchor="middle">${t}</text>`; });
   return `<svg class="mg" xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H.toFixed(1)}" viewBox="0 0 ${W} ${H.toFixed(1)}" style="direction:ltr">${s}</svg>`;
 }
 function gNumberLineSVG(g, opt = {}) {
