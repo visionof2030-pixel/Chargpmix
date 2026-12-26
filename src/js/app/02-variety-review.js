@@ -87,6 +87,7 @@ function ambigPair(it) {
   if ([TIME, CONC].some((g) => g.includes(ol[it.ans]) && ol.filter((o) => g.includes(o)).length > 1)) return true;
   // أزواج أخرى يصح طرفاها: where/wherever، must/might بلا قرينة يقين، صيغتا الماضي قبل before، المضارع التام وتامه المستمر مع for
   if (has('where', 'wherever')) return true;
+  if (has('wishes', 'wished') && !/\b(yesterday|last|ago|now|today|always)\b/.test(pre + ' ' + aft)) return true;
   if (['must', 'might', 'may', 'could'].includes(ol[it.ans]) && ol.includes('must') && ol.some((o) => /^(might|may|could)$/.test(o)) && /^\s*be\b/.test(aft) && !/\b(because|sure|certain|definitely|no other|clearly|obviously)\b/.test(pre + aft)) return true;
   if (['might have', 'may have', 'could have'].filter((o) => ol.includes(o)).length > 1 && /^(might|may|could) have$/.test(ol[it.ans])) return true;
   if (/\bbefore\b/.test(aft)) { const h = /^had (?!been\b)(.+)$/.exec(ol[it.ans] || ''); if (h && ol.includes(h[1])) return true; if (ol.includes('had ' + ol[it.ans])) return true; }
@@ -104,7 +105,7 @@ function dupBlank(it) {
   if (!it || !Array.isArray(it.options) || !/_{2,}/.test(it.stem || '')) return false;
   const a = String(it.options[it.ans] || '').toLowerCase().trim(); const [pre, aft = ''] = String(it.stem).toLowerCase().split(/_{2,}/);
   const w = a.split(/\s+/), l = pre.trim().split(/\s+/).pop(), n = (aft.trim().match(/^[a-z']+/) || [''])[0]; // turn out ____ out
-  return !!a && (l === w[0] || n === w[w.length - 1]);
+  return !!a && (l === w[0] || n === w[w.length - 1] || (w.length > 1 && n === w[0]));
 }
 function ambigPrep(it) {
   if (ambigArt(it) || ambigPair(it) || dupBlank(it)) return true;
@@ -131,9 +132,12 @@ async function grammarReview(items, p, mode) {
     const specs = items.map(({ kind, unit, unitTitle, target }) => ({ kind, unit, unitTitle, target, words: [] }));
     // مراجعتان مستقلتان للقواعد: الأولى للقاعدة والمنهج، والثانية تجرّب كل خيار في الفراغ
     const mq = items.map((it, i) => (mode ? (it.kind === 'odd' ? i : -1) : it.kind !== 'do' && it.options && it.options.length > 1 && !isPrimG(p.grade) ? i : -1)).filter((i) => i >= 0);
-    const [r, r2] = await Promise.all([callSection('grammar_review', specs, { review: items.map(reviewText), ...(mode ? { mode } : {}) }, p), mq.length ? callSection('grammar_review', mq.map((i) => specs[i]), { review: mq.map((i) => reviewText(items[i])), mode: 'vocab' }, p).catch(() => null) : null]);
-    const two = new Set(mq.filter((_, j) => { const x = r2 && (r2.items || [])[j]; return x && x.ok === false; }));
-    return items.map((it, i) => { const x = (r.items || [])[i]; return !(x && x.ok === false) && !two.has(i) && !ambigPrep(it); });
+    // الرفض لا يُعتمد إلا بعد تأكيد: يُعرض المرفوض وحده على المراجعة نفسها مرة ثانية (وما تحسمه القواعد البرمجية لا يحتاج تأكيدًا)
+    const ask = async (ix, md) => { const q = await callSection('grammar_review', ix.map((i) => specs[i]), { review: ix.map((i) => reviewText(items[i])), ...(md ? { mode: md } : {}) }, p); return ix.filter((_, j) => { const x = (q.items || [])[j]; return x && x.ok === false; }); };
+    const sure = async (ix, md) => { if (!ix.length) return []; const no = await ask(ix, md); const c = no.filter((i) => !ambigPrep(items[i])); if (!c.length) return no; const yes = new Set(await ask(c, md).catch(() => c)); return no.filter((i) => !c.includes(i) || yes.has(i)); };
+    const [n1, n2] = await Promise.all([sure(items.map((_, i) => i), mode), sure(mq, 'vocab').catch(() => [])]);
+    const no = new Set([...n1, ...n2]);
+    return items.map((it, i) => !no.has(i) && !ambigPrep(it));
   } catch { return items.map(() => true); } // تعذّر الفحص: لا نُسقط الأسئلة
 }
 // بعد توليد القواعد: مراجعة ثانية، وإعادة توليد ما يخرج عن المنهج مرة واحدة، وما بقي يُعلَّم للمراجعة

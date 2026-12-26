@@ -132,6 +132,7 @@ function enDoOff(it) {
   if (it && it.kind === 'do') { // جملة مكررة الكلمة (exhaust) <u>exhaust</u>، سؤال عن اسم موصول، أو جواب so that والتعليمات so
     const q = String(it.sentence || ''); const m = /\(([a-z' ]+)\)\s*<u>([^<]+)<\/u>/i.exec(q); if (m && m[1].trim().toLowerCase() === m[2].trim().toLowerCase()) return true;
     if (/question/i.test(it.instruction) && /<u>\s*(who|which|that|whom|whose|where|when)\s*<\/u>/i.test(q)) return true;
+    const pl = (t) => String(t).replace(/<[^<>]*>|[()\s.,!?]/g, '').toLowerCase(); if (pl(q) && pl(q) === pl(it.answer) && !/punctuat|capital/i.test(it.instruction)) return true; // الجواب هو السؤال نفسه
     if (/^so that$/i.test(String(it.answer).trim()) && !/so that/i.test(it.instruction)) return true;
   }
   if (!it || it.kind !== 'do' || !/change|join|combine|replace|rewrite|reduce|correct/i.test(it.instruction) || /question|pronoun|opposite|synonym|tag/i.test(it.instruction)) return false;
