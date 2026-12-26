@@ -32,8 +32,7 @@ const XQ = {};
     const after = (st.split(isBlank)[1] || '').trim(); const q = /\?/.test(st);
     if (/^(do|does|did)$/.test(a) && !q && !/^not\b/i.test(after) && !/^[.,!]|^$/.test(after) && !/\b(yes|no),/i.test(st)) return 'do في جملة مثبتة ليست من قاعدة الكتاب';
     if (!TIME.test(plain) && ((NOW.test(a) && os.some((o) => PAST.test(o))) || (PAST.test(a) && os.some((o) => NOW.test(o)))) && !(q && /\b(yes|no),/i.test(st))) { const num = (w) => (/^(is|was|has|does|isn't|wasn't|hasn't|doesn't)$/.test(w) ? 's' : /^(are|were|have|do|aren't|weren't|haven't|don't)$/.test(w) ? 'p' : ''); if (os.some((o) => (NOW.test(a) ? PAST : NOW).test(o) && (!num(o) || !num(a) || num(o) === num(a)))) return 'لا دليل على الزمن في الجملة'; }
-    { const L = x.options.map((o) => String(o).toLowerCase().trim()); if (new Set(L).size < L.length) return 'خيار مكرر';
-      for (const S of ADV) if (S.includes(a) && L.filter((o) => S.includes(o)).length > 1) return 'ظرفان كلاهما صحيح'; }
+    { const v = XQ.adv2(x); if (v) return v; }
     if (/^Conditional/.test(title || '') && /\bif\b/i.test(st) && !/\b(will|won't|'ll)\b/i.test(st)) { // spoils / will spoil: كلاهما صحيح في الشرط
       const L = x.options.map((o) => String(o).toLowerCase().trim()); const fu = L.filter((o) => /^(will|won't|can|may|might|should)\b/.test(o)); const inMain = !/\bif\b[^,]*$/i.test(st.split(isBlank)[0]);
       if (inMain && fu.some((f) => { const v = f.replace(/^\S+\s+(not\s+)?/, ''); return L.some((o) => o === v + 's' || o === v + 'es' || o === v.replace(/y$/, 'ies') || (o === v && L.includes(a) && (a === o || a === f) && /\b(you|we|they|I)\s*$/i.test(st.split(isBlank)[0]))); })) return 'المضارع وwill كلاهما صحيح في جواب الشرط';
@@ -94,6 +93,10 @@ const XQ = {};
 
   // ٥) سؤال «افعل كما هو مطلوب» لا عمل فيه للطالب
   const ADV = [['absolutely', 'completely', 'totally', 'entirely', 'utterly', 'quite', 'really'], ['very', 'extremely', 'really', 'so', 'too', 'quite', 'rather', 'relatively'], ['almost', 'nearly'], ['hardly', 'barely', 'scarcely'], ['actually', 'admittedly', 'apparently', 'certainly', 'clearly', 'evidently', 'frankly', 'honestly', 'naturally', 'obviously', 'officially', 'presumably', 'probably', 'undoubtedly', 'fortunately', 'surprisingly']];
+  XQ.adv2 = (x) => {
+    const L = (x.options || []).map((o) => String(o).toLowerCase().trim()); const a = String(x.answer != null ? x.answer : x.options[x.ans]).toLowerCase().trim(); if (new Set(L).size < L.length) return 'خيار مكرر';
+    return ADV.some((S) => S.includes(a) && L.filter((o) => S.includes(o)).length > 1) ? 'ظرفان كلاهما صحيح' : '';
+  };
   XQ.doBad = (x, title) => {
     const ins = String(x.instruction || ''); const s = String(x.sentence || ''); const a = words(x.answer).join(' '); const q = words(s.replace(/\([^()]*\)/g, ' ')).join(' ');
     if (/\bif (needed|necessary|any|there is)\b|\bor (write|rewrite) correct/i.test(ins) || /^(correct|no (mistake|error|change)s?)\.?$/i.test(String(x.answer).trim())) return 'التعليمة غير محددة';

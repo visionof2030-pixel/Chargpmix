@@ -120,7 +120,7 @@
       const good = (x, i) => {
         why[i] = ''; let y = x; if (!x) return null;
         if (isOdd(i)) return XQ.oddOK(x, BOOK.cat) ? x : null;
-        if (isQ(i)) { y = blank(x); if (!y || !y.stem) return null; if (section === 'grammar' && offForm(y, ps0[i])) return null; const t = section === 'grammar' ? XQ.twoRight(y, ps0[i] && ps0[i].title) : ''; if (t) { why[i] = 'تحقّق: ' + t; return null; } }
+        if (isQ(i)) { y = blank(x); if (!y || !y.stem) return null; if (section === 'grammar' && offForm(y, ps0[i])) return null; const t = section === 'grammar' ? XQ.twoRight(y, ps0[i] && ps0[i].title) : XQ.adv2(y); if (t) { why[i] = 'تحقّق: ' + t; return null; } }
         else if (isDo(i)) { x = XQ.split(x); const db = XQ.doBad(x, ps0[i] && ps0[i].title); if (db) { why[i] = 'تحقّق: ' + db; return null; } if (/^\s*(identify|find|name|underline|circle|state)\b/i.test(x.instruction || '')) { why[i] = 'تحقّق: السؤال سهل جدًا، فالجواب ظاهر في الجملة'; return null; } if (/mistake|error/i.test(x.instruction || '') && /_{2,}/.test(x.sentence || '')) { why[i] = 'تحقّق: المطلوب تصحيح خطأ والجملة فيها فراغ'; return null; } y = XQ.underline(XQ.mix(XQ.split(x))); if (!y) { why[i] = 'تحقّق: حدّد الكلمات التي تحتها خط'; return null; } }
         if (section === 'grammar') { const h = XQ.copied(XQ.texts(y), SENT); if (h) { hits.push(h); why[i] = 'تحقّق: الجملة قريبة جدًا من جملة في الكتاب'; return null; } }
         return y;
