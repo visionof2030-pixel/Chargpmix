@@ -1,0 +1,8 @@
+.xd-off{display:none!important}
+#xdCard .xd-row{display:flex;gap:10px;flex-wrap:wrap}#xdCard .xd-row input{flex:1 1 260px;min-width:0;font:inherit;font-size:14px;padding:11px 12px;border:1px solid #cfd6cf;border-radius:10px;background:#fff}
+.xd-msg{margin-top:10px;font-size:14px;color:#5b665f}.xd-msg.ok{color:#2f6b47;font-weight:600}.xd-msg.bad{color:#a23a2a;font-weight:600}
+.xd-bar{height:6px;border-radius:6px;background:#e4e9e4;overflow:hidden;margin-top:10px}.xd-bar i{display:block;height:100%;width:3%;background:#436150;transition:width .4s}
+.xd-net{font-size:12.5px;color:#7a857e;min-height:18px;margin-top:4px}
+#xdOut .xd-h{font-weight:700;margin:6px 0}#xdOut details{border:1px solid #dfe5df;border-radius:10px;margin-bottom:6px;background:#fbfcfa}#xdOut summary{cursor:pointer;padding:9px 12px;font-size:14px}#xdOut summary small{color:#7a857e;margin-inline-start:8px;white-space:nowrap}
+.xd-b{padding:4px 14px 12px;font-size:13px;line-height:1.6;text-align:left}.xd-b>div{margin-top:8px}.xd-b i{color:#a87a2c;font-style:normal;font-size:12px}.xd-b span{color:#4d5851}
+#xdOut:empty+#xdRe{display:none}.xd-wait #setup>.card:not(#xdCard),.xd-wait .cta,.xd-wait #genHint,.xd-wait #backEdit{display:none!important}
