@@ -78,7 +78,7 @@ XD.vocab = (pages) => {
       const cs = XD.cells(all).map((l) => ({ x: l[0].x, y: l[0].y, hd: l.every((i) => hf.has(i.f)), t: l.map((i) => i.s).join(' ') }));
       // عنوان العمود في الكتاب (Nouns / Verbs / TV programs…): أقرب صف عناوين فوق الكلمة، وآخر عنوان يبدأ عند عمودها أو قبله
       const hs = []; for (const q of cs.filter((q) => q.hd).sort((a, b) => b.y - a.y)) { const up = hs.find((o) => Math.abs(o.x - q.x) < 4 && o.y1 - q.y > 5 && o.y1 - q.y < 15); if (up) { up.t += ' ' + q.t; up.y1 = q.y; } else hs.push({ x: q.x, y: q.y, y1: q.y, t: q.t }); }
-      const catOf = (c) => { const ab = hs.filter((q) => q.y1 > c.y); if (!ab.length) return ''; const row = Math.min(...ab.filter((q) => q.x <= c.x + 6).map((q) => q.y)); const r = ab.filter((q) => Math.abs(q.y - row) < 4 && q.x <= c.x + 6).sort((a, b) => b.x - a.x)[0]; return r ? XD.clean(r.t) : ''; };
+      const catOf = (c) => { const ab = hs.filter((q) => q.y1 > c.y && (c.y > bot || q.y > bot)); if (!ab.length) return ''; const row = Math.min(...ab.filter((q) => q.x <= c.x + 6).map((q) => q.y)); const r = ab.filter((q) => Math.abs(q.y - row) < 14 && q.x <= c.x + 6).sort((a, b) => b.x - a.x)[0]; return r ? XD.clean(r.t) : ''; };
       const words = []; let last = [];
       for (const c of cs) {
         if (c.hd) continue; if (c.y <= bot) { const hh = cs.filter((q) => q.hd && Math.abs(q.x - c.x) < 4 && q.y > c.y).sort((a, b) => a.y - b.y)[0]; if (!hh || hh.y <= bot) continue; }

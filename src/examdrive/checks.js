@@ -25,13 +25,15 @@ const XQ = {};
   const MODALQ = /^(can|could|would|will)$/;
   XQ.TENSE = /^(Auxiliary Verbs|Simple Present Tense|Simple Past Tense)/;
   // الدليل الواجب في الجملة لقواعد لا يحسمها إلا السياق
-  XQ.hint = (t) => (XQ.TENSE.test(t) ? 'the sentence MUST contain a clear time word (every day, usually, yesterday, last week…)' : t === 'Articles' ? 'a/an with a job after "is" (My uncle is ____ …), OR "the" with a one-of-a-kind thing or a sea/desert/river name' : '');
+  XQ.hint = (t) => (XQ.TENSE.test(t) ? 'the sentence MUST contain a clear time word (every day, usually, yesterday, last week…)' : t === 'Articles' ? 'a/an with a job after "is" (My uncle is ____ …), OR "the" with a one-of-a-kind thing or a sea/desert/river name' : t === 'Position of Adjectives' ? 'all options are the SAME words in different orders (a very old house / a house very old)' : t === 'Past Participles as Adjectives' ? 'first say what happened, then the adjective: He dropped his phone. He can\'t use the ____ phone' : t === 'Direct and Indirect Objects' ? 'all options are the SAME words in different orders (it to me / me it / to me it)' : /^Comparative/.test(t) ? '"… is ____ than …" or "the ____ … in/of …"' : '');
   XQ.DO = 'the student must correct, rewrite, join, complete or make a question; NEVER "identify"';
   XQ.twoRight = (x, title) => {
     if (!x || !Array.isArray(x.options)) return ''; const st = String(x.stem || ''); const a = String(x.answer || '').toLowerCase().trim(); const os = x.options.map((o) => String(o).toLowerCase().trim()).filter((o) => o !== a); const plain = st.replace(isBlank, ' ');
     const after = (st.split(isBlank)[1] || '').trim(); const q = /\?/.test(st);
     if (/^(do|does|did)$/.test(a) && !q && !/^not\b/i.test(after) && !/^[.,!]|^$/.test(after) && !/\b(yes|no),/i.test(st)) return 'do في جملة مثبتة ليست من قاعدة الكتاب';
     if (!TIME.test(plain) && ((NOW.test(a) && os.some((o) => PAST.test(o))) || (PAST.test(a) && os.some((o) => NOW.test(o)))) && !(q && /\b(yes|no),/i.test(st))) { const num = (w) => (/^(is|was|has|does|isn't|wasn't|hasn't|doesn't)$/.test(w) ? 's' : /^(are|were|have|do|aren't|weren't|haven't|don't)$/.test(w) ? 'p' : ''); if (os.some((o) => (NOW.test(a) ? PAST : NOW).test(o) && (!num(o) || !num(a) || num(o) === num(a)))) return 'لا دليل على الزمن في الجملة'; }
+    if (title === 'Auxiliary Verbs' && !NOW.test(a) && !PAST.test(a)) return 'الجواب ليس فعلًا مساعدًا';
+    if (/^Comparative/.test(title || '') && /(er|^more \w+|^less \w+)$/.test(a) && /\b(is|are|was|were|be)\s*$/i.test(st.split(isBlank)[0]) && !/^(than|and|or|for|to|in|at|on|after|before|when|because|if|now|today|every|this|[.,?!]|$)/i.test(after)) return 'تنقص أداة قبل الصفة';
     if (/^Simple (Present|Past) Tense/.test(title || '') && !TIME.test(plain) && !NOW.test(a) && !PAST.test(a)) return 'لا دليل على الزمن في الجملة';
     if (/^(must|have to|has to)$/.test(a) && os.some((o) => /^(must|have to|has to)$/.test(o))) { const pair = [a, ...os].filter((o) => /^(must|have to|has to)$/.test(o)); if (pair.includes('must') && pair.some((o) => o !== 'must' && XQ.agrees(st, o))) return 'must و have to يصحّان معًا'; }
     if (MODALQ.test(a) && /\byou\b/i.test(after.split(/\s+/).slice(0, 2).join(' ')) && os.some((o) => MODALQ.test(o))) return 'صيغ الطلب المهذب كلها صحيحة';
@@ -41,14 +43,18 @@ const XQ = {};
   XQ.agrees = (st, o) => { const b = words(st.split(isBlank)[0]).pop() || ''; const pl = /^(i|you|we|they)$/.test(b) || (/s$/.test(b) && !/ss$/.test(b)); return o === 'have to' ? pl : !pl; };
 
   // تعليمة مكررة في أول الجملة: تُنقل إلى مكانها
-  XQ.split = (x) => { if (!x || x.options) return x; const m = /^((?:correct|rewrite|fill|make|change|re-?arrange|join|combine|complete|use|choose|put|add)\b[^:?!]{3,80}):\s+(\S.*)$/i.exec(String(x.sentence || '')); if (!m) return x; const ins = String(x.instruction || ''); return { ...x, sentence: m[2], instruction: m[1].length > ins.length ? m[1] : ins }; };
+  XQ.split = (x) => { if (!x || x.options) return x; x = { ...x, sentence: String(x.sentence || '').replace(/([.?!])\s*_{3,}\s*$/, '$1') }; const m = /^((?:correct|rewrite|fill|make|change|re-?arrange|join|combine|complete|use|choose|put|add)\b[^:?!]{3,80}):\s+(\S.*)$/i.exec(String(x.sentence || '')); if (!m) return x; const ins = String(x.instruction || ''); return { ...x, sentence: m[2], instruction: m[1].length > ins.length ? m[1] : ins }; };
   // رتّب الكلمات: إن وصلت مرتبة أصلًا خُلطت
   XQ.mix = (x) => { if (!x || x.options || !/re-?arrange|unscramble/i.test(x.instruction || '')) return x; const m = /^(\s*(?:re-?arrange)?:?\s*)(.*)$/i.exec(String(x.sentence || '')); const c = m[2].replace(/[.?!]\s*$/, '').split(/\s+[–—\-\/]\s+/).filter(Boolean); if (c.length < 3) return x; const an = words(x.answer).join(' '); let o = c, k = 0; while (words(o.join(' ')).join(' ') === an && k++ < 9) { o = c.slice(); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } } return o === c ? x : { ...x, sentence: o.join(' – ') }; };
 
   // ٣) «الكلمات التي تحتها خط»: يُسطَّر المطلوب فعلًا، ويُعرف من التعليمة أو مما غاب عن السؤال المطلوب
   const WH = /^(who|whom|whose|what|which|where|when|why|how|did|do|does|is|are|was|were|much|many|long|often)$/;
   XQ.underline = (x) => {
-    if (!x || x.options || !/under-?lined/i.test(x.instruction || '')) return x; let ins = String(x.instruction); let s = String(x.sentence || '');
+    if (!x || x.options || !/under-?lined/i.test(x.instruction || '')) return x; let ins = String(x.instruction); let s = String(x.sentence || ''); const tg = /<u>([^<]*[a-z][^<]*)<\/u>/i.exec(s);
+    if (tg && /question/i.test(ins) && /\b(of|the|a|an|in|at|to|for|with|and|his|her|their|my)\s*$/i.test(tg[1])) { // خط ناقص (a large portion of): يُكمل إلى آخر العبارة
+      const e = tg.index + tg[0].length; const an = words(x.answer); let k = e; for (const m of s.slice(e).matchAll(/\s*([A-Za-z'’]+|[^A-Za-z'’\s])/g)) { const w = m[1].toLowerCase(); if (!/[a-z]/.test(w) || (an.includes(w) && !/^(the|a|an|of|his|her|their|my)$/.test(w))) break; k = e + m.index + m[0].length; }
+      s = s.slice(0, tg.index) + '<u>' + tg[1] + s.slice(e, k) + '</u>' + s.slice(k); x = { ...x, sentence: s };
+    }
     if (/<u>[^<]*[a-z][^<]*<\/u>/i.test(s)) return { ...x, instruction: ins.replace(/(underlined (?:words?|part|phrase))\s*[:(].*$/i, '$1.') };
     const m = /under-?lined (?:words?|part|phrase)s?\s*(?::|\()?\s*["“'‘]?([^"”’)]+?)["”’)]?\s*\.?$/i.exec(ins); let ph = m && /[a-z]/i.test(m[1]) && s.toLowerCase().includes(m[1].toLowerCase()) ? m[1].trim() : '';
     const tk = [...s.matchAll(/[A-Za-z’']+/g)].map((t) => ({ w: t[0].toLowerCase(), i: t.index, e: t.index + t[0].length })); const an = words(x.answer); const inA = (w) => an.some((q) => q === w || (w.length > 3 && q.length > 3 && q.slice(0, 4) === w.slice(0, 4)));
@@ -78,5 +84,46 @@ const XQ = {};
     if (/^(must|have to|has to)$/i.test(a) && !giv) { const h = subj3(s.split(isBlank)[0]) ? 'has to' : 'have to'; return add(/^must$/i.test(a) ? ' / ' + h : ' / must'); }
     if (/Relative Pronouns|Adjective Clauses/.test(title) && !/re-?arrange|unscramble/i.test(ins)) { const m = /\b(who|which)\b/i.exec(a); if (m && !new RegExp(',\\s*' + m[1], 'i').test(a) && !new RegExp(',\\s*_{2,}').test(s) && !new RegExp('\\b' + m[1] + '\\b[^/]*$', 'i').test(ins.replace(/who\/which/gi, 'x')) && !/\b(who|which)\b/i.test(ins)) return add(` (accept “that” for “${m[1].toLowerCase()}”)`); }
     return x;
+  };
+
+  // ٥) سؤال «افعل كما هو مطلوب» لا عمل فيه للطالب
+  XQ.doBad = (x) => {
+    const ins = String(x.instruction || ''); const s = String(x.sentence || ''); const a = words(x.answer).join(' '); const q = words(s.replace(/\([^()]*\)/g, ' ')).join(' ');
+    if (/\bif (needed|necessary|any|there is)\b|\bor (write|rewrite) correct/i.test(ins) || /^(correct|no (mistake|error|change)s?)\.?$/i.test(String(x.answer).trim())) return 'التعليمة غير محددة';
+    if (isBlank.test(s) || !a) return '';
+    if (a === q && !/punctuat|capital/i.test(ins)) return 'الجواب هو الجملة نفسها';
+    if (!/re-?arrange|unscramble|choose/i.test(ins) && a.split(' ').length <= 4 && (' ' + q + ' ').includes(' ' + a + ' ')) return 'الجواب مكتوب في الجملة';
+    if (/yes ?\/? ?(or|\/)? ?no/i.test(ins) && /question/i.test(ins) && /n't\b|\b(not|never|hardly)\b/i.test(s)) return 'سؤال Yes/No من جملة منفية';
+    return '';
+  };
+
+  XQ.adverb = (w, C) => ((C && C[String(w).toLowerCase()]) || []).some((c) => /adverb/i.test(c[1]));
+
+  // ٦) الكلمة المختلفة بحسب عناوين مفردات الكتاب (Nouns / Verbs / Jobs…): الثلاث الباقية من مجموعة واحدة
+  const head = (h) => h.toLowerCase().replace(/^adjectives? to.*/, 'adjectives').replace(/^(noun|verb|adjective)$/, '$1s'); const catsOf = (w, C) => [...new Set((C[String(w).toLowerCase()] || []).map((c) => head(c[1])))];
+  const BOTH = /^(display|charge|decline|hike|wonder|double|sentence|network|feature|post|host|launch|air|plate|course|plot|panel|patent|broadcast|surface|appeal|contact|impact|source|waste|access|associate|monitor|cure|prune|contract|download|upload|urge|encounter|preserve|vacuum|sacrifice|abandon|install|calming|captive|alert|organic|alternative|commercial|remote|treatment|just|so|too|comfort|shelter|lodge|drain|crop|harvest|prompt|script|bond|honor|whistle|gallop|canter|abstract|marine|practice|hurdle|potential|condition|reason|dread|peek|skip|substitute|staple|peak|found|cripple|budget|mood|prop)$/i;
+  XQ.oddOK = (x, C) => {
+    if (!x || !Array.isArray(x.options) || x.options.length !== 4) return false; const a = String(x.answer || '').toLowerCase().trim(); const R = x.options.filter((o) => String(o).toLowerCase().trim() !== a); if (R.length !== 3) return false;
+    const L = R.map((o) => catsOf(o, C)); const sh = L[0].filter((c) => L.every((l) => l.includes(c))); if (!sh.length) return false; const ac = catsOf(a, C); if (!ac.length) return false;
+    const same = ac.filter((c) => sh.includes(c)); if (same.length) return !same.every((c) => /^(nouns|adjectives|verbs)$|adverb/.test(c)); // أسماء كلها أو صفات كلها: الفرق في المعنى وحده لا يحسمه الطالب
+    return (!BOTH.test(a) && !R.some((o) => BOTH.test(o))); // من القسم نفسه: مجموعة معنى يحكم فيها المراجع
+  };
+  const mixA = (l) => { const o = l.slice(); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; };
+  XQ.oddMake = (B, it) => {
+    const G = {}; const us = Object.keys(B.gr); for (const u of us) for (const w of B.vocab[u] || []) { if (BOTH.test(w)) continue; const c = catsOf(w, B.cat); if (c.length === 1) (G[u] = G[u] || {})[c[0]] = [...((G[u] || {})[c[0]] || []), w]; }
+    const g = G[it.unit]; if (!g) return null; const rank = (c) => (/^(nouns|verbs|adjectives)$/.test(c) || /adverb/.test(c) ? 1 : 0); // المجموعات المسماة أولًا (Jobs، TV programs)
+    const t = String(it.target); const tc = catsOf(t, B.cat); const pick = mixA(Object.keys(g).filter((c) => g[c].length >= 3)).sort((x, y) => rank(x) - rank(y)); const adj = (c) => /adjectives|adverb/.test(c);
+    for (const c of pick) { const others = Object.keys(g).filter((k) => k !== c && (adj(k) !== adj(c)) && !/verbs/.test(k + c)); let ans = !BOTH.test(t) && tc.length === 1 && others.includes(tc[0]) ? t : ''; if (!ans) { const l = mixA(others.flatMap((k) => g[k])); ans = l[0]; } if (!ans) continue; it.target = ans; return { kind: 'odd', stem: 'Circle the odd word', options: mixA([ans, ...mixA(g[c]).slice(0, 3)]), answer: ans }; }
+    return null;
+  };
+
+  // ٧) لا تتكرر الفكرة نفسها في الورقة تحت عنوانين
+  const FAM = [/^(Direct and Indirect|To and For)/, /Relative Pronouns/, /^Polite/, /^Simple Present/, /^Express (Obligation|Necessity)/, /^Future with/, /^Time Expressions/]; const fam = (t) => { const k = FAM.findIndex((r) => r.test(t)); return k < 0 ? t : k; };
+  XQ.spread = (gs, GR, units, sh) => {
+    const T = (g) => String(g.target).replace(/ · p\. \d+$/, ''); const used = new Set();
+    for (const g of gs) { const f = fam(T(g)); if (!used.has(f)) { used.add(f); continue; }
+      const all = units.flatMap((u) => (GR[u.u] || []).map((p) => ({ u, p }))).filter(({ p }) => !used.has(fam(p.title)) && !gs.some((o) => T(o) === p.title)); const c = sh(all).sort((a, b) => (b.u.u === g.unit) - (a.u.u === g.unit))[0]; if (!c) continue;
+      g.target = `${c.p.title} · p. ${c.p.page}`; g.unit = c.u.u; g.unitTitle = c.u.title; used.add(fam(c.p.title)); }
+    return gs;
   };
 })();

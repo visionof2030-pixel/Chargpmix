@@ -1,6 +1,6 @@
 // ===== ExamDrive: شاشة الرابط + تركيب المنهج المقروء على محرك محك (ثاني ثانوي إنجليزي فقط) =====
 (() => {
-  const G = 'mg2', BK = 'book_v1';
+  const G = 'mg2', BK = 'book_v2';
   const DEF = 'https://drive.google.com/drive/folders/16xC8lw9OYtuYpf-AdfVindrc3vvgn0nZ';
   const TERMS = { 1: [1, 6], 2: [7, 12] };
   let BOOK = null, busy = false, FILE = null;
@@ -31,7 +31,7 @@
     if (!B.vocab) for (let k = 0; k < 8; k++) jobs.push({ v: k, n: B.vp + B.off + k });
     for (const u of us) for (const k of [2, 3, 10, 11]) jobs.push({ u: u.u, k, n: u.page + B.off + k, pr: u.page + k });
     let done = 0; const res = await pool(jobs, 24, async (j) => { const it = await XD.items(P, j.n); step && step(++done / jobs.length); return it; });
-    if (!B.vocab) B.vocab = XD.vocab(jobs.map((j, i) => (j.v != null ? res[i] : null)).filter(Boolean));
+    if (!B.vocab) { B.vocab = XD.vocab(jobs.map((j, i) => (j.v != null ? res[i] : null)).filter(Boolean)); B.cat = XD.cat; }
     for (const u of us) { const ix = jobs.map((j, i) => (j.u === u.u ? i : -1)).filter((i) => i >= 0); B.gr[u.u] = XD.grammar(ix.map((i) => res[i]), ix.map((i) => jobs[i].pr)); }
     for (const u of us) if (!B.gr[u.u].length || (B.vocab[u.u] || []).length < 8) throw new XD.Error('unit', String(u.u));
   }
@@ -91,30 +91,44 @@
   // ما بقي فيه عيب بعد الإعادة يحمل سببه إلى المحرر
   const ng0 = normGrammar; normGrammar = (raw, spec) => { const n = ng0(raw, spec); if (raw && raw._why) { n.warn = true; n.xdWhy = raw._why; } return n; };
   const cg0 = checkGrammar; checkGrammar = async (list, p, cb) => { const L = await cg0(list, p, cb); return L.map((it) => { if (it && it.xdWhy && it.warn) it.why = it.xdWhy; if (it) delete it.xdWhy; const t = it && point(it); return it && it.kind === 'do' ? XQ.accept(it, t ? t.title : '') : it; }); };
+  // القراءة: كل سؤال اختيار يُحل على النص، فإن صحّ خياران أُعيد القسم مرة، وما بقي يُعلَّم
+  const rdBad = async (rd, p) => {
+    const q = (rd && rd.mcq) || []; if (!q.length || !rd.passage) return [];
+    const txt = (m) => `BOX: ${m.options.join(' | ')}\nPARAGRAPH: ${String(rd.passage).slice(0, 1700)}\nQUESTION (judge only this; the text itself is not under review): ${m.stem} — according ONLY to the text above, the answer is: ____. If a second BOX choice is also true for this question according to the text, ok is false.\nINTENDED ANSWERS: ${m.options[m.ans]}`;
+    const ask = async (ix) => { const G = []; for (let k = 0; k < ix.length; k += 2) G.push(ix.slice(k, k + 2)); const R = await Promise.all(G.map((g) => callSection('composition_review', [{ kind: 'composition', unit: rd.unit, unitTitle: rd.unitTitle, target: '', words: [] }], { review: g.map((i) => txt(q[i])) }, p))); return G.flatMap((g, k) => g.filter((_, j) => { const x = (R[k].items || [])[j]; return x && x.ok === false; })); };
+    try { const a = await ask(q.map((_, i) => i)); return a.length ? await ask(a) : []; } catch { return []; }
+  };
+  const rd0 = mgRead; mgRead = async (spec, ctx, p) => {
+    let r = await rd0(spec, ctx, p); if (!BOOK) return r; let b = await rdBad(r, p); XQ.log.push({ section: 'reading', bad: b.map((i) => r.mcq[i].stem) }); if (!b.length) return r;
+    try { const r2 = await rd0(spec, ctx, p); const b2 = await rdBad(r2, p); if (b2.length <= b.length) { r = r2; b = b2; } } catch {}
+    if (b.length) { r.warn = true; r.why = 'تحقّق: قد يصحّ أكثر من خيار في سؤال القراءة ' + b.map((i) => i + 1).join('، '); } return r;
+  };
   // التعبير الحر: موضوعان من وحدتين مختلفتين، غير وحدة التعبير الموجّه
   const bp0 = buildBlueprintMG; buildBlueprintMG = (units, p, ex) => {
-    const b = bp0(units, p, ex); const c = b && b.composition; if (!BOOK || !c) return b; const T = (u) => (u.topics || [])[0]; const rest = shuffle(units.filter((u) => u.u !== c.unit && T(u))).sort((x, y) => (x.u === b.reading.unit) - (y.u === b.reading.unit)); const own = units.find((u) => u.u === c.unit);
+    const b = bp0(units, p, ex); if (BOOK && b) XQ.spread(b.grammar, BOOK.gr, units, shuffle); const c = b && b.composition; if (!BOOK || !c) return b; const T = (u) => (u.topics || [])[0]; const rest = shuffle(units.filter((u) => u.u !== c.unit && T(u))).sort((x, y) => (x.u === b.reading.unit) - (y.u === b.reading.unit)); const own = units.find((u) => u.u === c.unit);
     const t = [...new Set([...rest.map(T), ...((own && own.topics) || [])])].slice(0, 2); if (t.length === 2) c.topics = t; return b;
   };
   const call0 = callSection;
   callSection = async function (section, items, ctx, meta) {
     // ما وصل بلا فراغ لا يُردّ، أو خرج عن القاعدة، أو نقل جملة الكتاب، أو صحّ فيه خياران: يُطلب وحده مرتين على الأكثر؛ فإن بقي عُلِّم ليراه المعلم
-    const isQ = (i) => items[i] && (items[i].kind === 'mcq' || items[i].kind === 'fill'); const isDo = (i) => section === 'grammar' && items[i] && items[i].kind === 'do';
+    const isQ = (i) => items[i] && (items[i].kind === 'mcq' || items[i].kind === 'fill'); const isOdd = (i) => section === 'vocab' && BOOK && BOOK.cat && items[i] && items[i].kind === 'odd'; const isDo = (i) => section === 'grammar' && items[i] && items[i].kind === 'do';
     const fix = async (r, sent, c) => {
       if ((section !== 'grammar' && section !== 'vocab') || !r || !Array.isArray(r.items)) return r;
       const why = []; const hits = [];
       const good = (x, i) => {
         why[i] = ''; let y = x; if (!x) return null;
+        if (isOdd(i)) return XQ.oddOK(x, BOOK.cat) ? x : null;
         if (isQ(i)) { y = blank(x); if (!y || !y.stem) return null; if (section === 'grammar' && offForm(y, ps0[i])) return null; const t = section === 'grammar' ? XQ.twoRight(y, ps0[i] && ps0[i].title) : ''; if (t) { why[i] = 'تحقّق: ' + t; return null; } }
-        else { if (/^\s*(identify|find|name|underline|circle|state)\b/i.test(x.instruction || '')) { why[i] = 'تحقّق: السؤال سهل جدًا، فالجواب ظاهر في الجملة'; return null; } if (/mistake|error/i.test(x.instruction || '') && /_{2,}/.test(x.sentence || '')) { why[i] = 'تحقّق: المطلوب تصحيح خطأ والجملة فيها فراغ'; return null; } y = XQ.underline(XQ.mix(XQ.split(x))); if (!y) { why[i] = 'تحقّق: حدّد الكلمات التي تحتها خط'; return null; } }
+        else if (isDo(i)) { x = XQ.split(x); const db = XQ.doBad(x); if (db) { why[i] = 'تحقّق: ' + db; return null; } if (/^\s*(identify|find|name|underline|circle|state)\b/i.test(x.instruction || '')) { why[i] = 'تحقّق: السؤال سهل جدًا، فالجواب ظاهر في الجملة'; return null; } if (/mistake|error/i.test(x.instruction || '') && /_{2,}/.test(x.sentence || '')) { why[i] = 'تحقّق: المطلوب تصحيح خطأ والجملة فيها فراغ'; return null; } y = XQ.underline(XQ.mix(XQ.split(x))); if (!y) { why[i] = 'تحقّق: حدّد الكلمات التي تحتها خط'; return null; } }
         if (section === 'grammar') { const h = XQ.copied(XQ.texts(y), SENT); if (h) { hits.push(h); why[i] = 'تحقّق: الجملة قريبة جدًا من جملة في الكتاب'; return null; } }
         return y;
       };
-      const out = r.items.slice(); let bad = []; items.forEach((_, i) => { if ((!isQ(i) && !isDo(i)) || !out[i]) return; const y = good(out[i], i); if (y) out[i] = y; else bad.push(i); });
+      const out = r.items.slice(); let bad = []; items.forEach((_, i) => { if ((!isQ(i) && !isDo(i) && !isOdd(i)) || (!out[i] && !isOdd(i))) return; const y = good(out[i], i); if (y) out[i] = y; else bad.push(i); });
       for (let k = 0; k < 2 && bad.length; k++) {
         let q = null; try { q = await call0(section, bad.map((i) => (ps0[i] && (isDo(i) || XQ.hint(ps0[i].title)) ? sent[i] : bare[i])), { ...(c || {}), ...(hits.length ? { avoid: [...((c && c.avoid) || []), ...hits.slice(-12)] } : {}) }, meta); } catch {}
         const left = []; bad.forEach((i, j) => { const n = q && q.items && q.items[j]; const y = n && good(n, i); if (y) out[i] = y; else left.push(i); }); bad = left;
       }
+      bad = bad.filter((i) => { if (!isOdd(i)) return true; const o = XQ.oddMake(BOOK, items[i]); if (!o) return true; out[i] = o; return false; }); // تعذّر على الذكاء الاصطناعي: تُركّب من تصنيف الكتاب
       bad.forEach((i) => { out[i] = why[i] ? { ...out[i], _why: why[i] } : { ...out[i], options: (out[i].options || []).slice(0, 2) }; });
       XQ.log.push({ section, n: items.length, bad: bad.length, hits: hits.slice() });
       return { ...r, items: out };
@@ -129,6 +143,7 @@
       const it = bare[0]; if (!ctx || ctx.mode !== 'guided') return call0(section, bare, ctx, meta); const m = /(\d+-\d+) words/.exec(it.target); const t = String(it.target).replace(/\.? IMPORTANT:.*$/, '').slice(0, 60);
       return call0(section, [{ ...it, words: [], target: `${t}. The model answer MUST have ${m ? m[1] : '90-105'} words (8-9 sentences). Ask simple, natural, realistic questions` }], ctx, meta).then((r) => { const d = r && r.data; if (d && d.instructions) d.instructions = String(d.instructions).replace(/,?\s*(?:and\s+)?(?:use|using)\s+(?:the\s+)?(?:words|vocabulary)[^.]*?Unit \d+/i, '').trim(); return r; });
     }
+    if (section === 'reading' && BOOK) return call0(section, [{ ...bare[0], words: shuffle((bare[0].words || []).filter((w) => !XQ.adverb(w, BOOK.cat))).slice(0, 12), target: `${String(bare[0].target).slice(0, 90)}; 3 full paragraphs, ${(ctx && ctx.words) || 150}+ words` }], ctx, meta); // قائمة قصيرة: لا تُحشر الكلمات النادرة في النص
     if (section !== 'grammar' || !BOOK) return fix(await call0(section, bare, ctx, meta), bare, ctx);
     const ps = [...new Set(ps0.filter(Boolean))]; let allowed = '';
     for (const room of [170, 140, 110, 90, 0]) { allowed = ps.map((p) => { const r = room && fullRule(p, room); return r ? `${p.title} (${r})` : p.title; }).join('; '); if (allowed.length < 1450) break; }
