@@ -2106,7 +2106,7 @@ function dupBlank(it) {
   if (!it || !Array.isArray(it.options) || !/_{2,}/.test(it.stem || '')) return false;
   const a = String(it.options[it.ans] || '').toLowerCase().trim(); const [pre, aft = ''] = String(it.stem).toLowerCase().split(/_{2,}/);
   const w = a.split(/\s+/), l = pre.trim().split(/\s+/).pop(), n = (aft.trim().match(/^[a-z']+/) || [''])[0]; // turn out ____ out
-  return !!a && (l === w[0] || n === w[w.length - 1] || (w.length > 1 && n === w[0]));
+  return !!a && (l === w[0] || n === w[w.length - 1] || (w.length > 1 && n === w[0] && /^(if|that|to|whether)$/.test(n)));
 }
 function ambigPrep(it) {
   if (ambigArt(it) || ambigPair(it) || dupBlank(it)) return true;
