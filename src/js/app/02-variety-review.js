@@ -86,7 +86,13 @@ function ambigPair(it) {
   const TIME = ['when', 'as soon as', 'once', 'after'], CONC = ['although', 'even though', 'though']; // روابط يصح بعضها مكان بعض
   if ([TIME, CONC].some((g) => g.includes(ol[it.ans]) && ol.filter((o) => g.includes(o)).length > 1)) return true;
   // أزواج أخرى يصح طرفاها: where/wherever، must/might بلا قرينة يقين، صيغتا الماضي قبل before، المضارع التام وتامه المستمر مع for
-  if (has('where', 'wherever')) return true;
+  if (has('where', 'wherever') || has('everywhere', 'wherever')) return true;
+  // absolutely للصفات القصوى وحدها، وvery للصفات المتدرجة: absolutely dangerous مفتاح خاطئ وvery صحيحة
+  const XT = /^(exhausted|freezing|boiling|starving|furious|terrified|delighted|amazed|astonished|astounded|huge|enormous|tiny|ancient|brilliant|perfect|excellent|fantastic|wonderful|awful|terrible|horrible|hilarious|gorgeous|stunning|breathtaking|invaluable|priceless|essential|crucial|impossible|unique|necessary|certain|sure|right|wrong|true|fascinating|magnificent|spectacular|incredible|unbelievable|filthy|devastated|delicious|vital|superb|phenomenal|extraordinary)$/;
+  const nx = (aft.trim().match(/^[a-z-]+/) || [''])[0]; const mx = ['absolutely', 'completely', 'totally', 'utterly'], gd = ['very', 'extremely', 'rather', 'quite', 'fairly'];
+  if (nx && mx.includes(ol[it.ans]) && ol.some((o) => gd.includes(o)) && !XT.test(nx)) return true;
+  if (nx && gd.includes(ol[it.ans]) && ol.filter((o) => gd.includes(o)).length > 1) return true;
+  if (/^\s*you\b/.test(aft) && !pre.trim() && ol.filter((o) => /^(could|would|can|will|shouldn't|couldn't|won't|can't)$/.test(o)).length > 1 && /\?\s*$/.test(it.stem)) return true;
   if (has('wishes', 'wished') && !/\b(yesterday|last|ago|now|today|always)\b/.test(pre + ' ' + aft)) return true;
   if (['must', 'might', 'may', 'could'].includes(ol[it.ans]) && ol.includes('must') && ol.some((o) => /^(might|may|could)$/.test(o)) && /^\s*be\b/.test(aft) && !/\b(because|sure|certain|definitely|no other|clearly|obviously)\b/.test(pre + aft)) return true;
   if (['might have', 'may have', 'could have'].filter((o) => ol.includes(o)).length > 1 && /^(might|may|could) have$/.test(ol[it.ans])) return true;
@@ -142,6 +148,9 @@ async function grammarReview(items, p, mode) {
 }
 // بعد توليد القواعد: مراجعة ثانية، وإعادة توليد ما يخرج عن المنهج مرة واحدة، وما بقي يُعلَّم للمراجعة
 // عبارات الصح والخطأ: يقرأ مراجع مستقل النص ويحكم على كل عبارة. تُعدّ العبارة خاطئة المفتاح إذا رفضها مرتين. يعيد أرقام المرفوض
+// اسم شخص في السؤال لم يرد في النص (نص بضمير المتكلم وأسئلته عن «Turki»)
+const EN_NAMES = /\b(Salem|Khalid|Turki|Saad|Fahad|Faisal|Nasser|Majed|Omar|Yousef|Ziyad|Bader|Sultan|Rayan|Nawaf|Hamad|Mishal|Abdullah|Noura|Sara|Huda|Maha|Lama|Reem|Hessa|Jood|Joud|Dana|Ruba|Layan|Lulwa|Wafa|Shahad|Amal|Ali|Ahmed|Mohammed|Saud|Tariq|Fatimah|Aisha)\b/g;
+const rdNames = (rd) => { const t = String((rd && rd.passage) || '') + ' ' + String((rd && rd.title) || ''); const q = [...((rd && rd.mcq) || []).map((x) => x.stem), ...((rd && rd.tf) || []).filter((x) => x.ans).map((x) => x.s), ...((rd && rd.short) || []).map((x) => x.q + ' ' + x.a)].join(' '); return [...new Set(q.match(EN_NAMES) || [])].filter((n) => !t.includes(n)); };
 async function tfReview(rd, p) {
   const tf = (rd && rd.tf) || []; if (!tf.length || !rd.passage) return [];
   const txt = (t) => `BOX: True | False | Not mentioned\nPARAGRAPH: ${String(rd.passage).slice(0, 1900)}\nQUESTION (judge only this; the text itself is not under review): according ONLY to the text above, the statement "${t.s}" is ____.\nINTENDED ANSWERS: ${t.ans ? 'True' : 'False'}`;

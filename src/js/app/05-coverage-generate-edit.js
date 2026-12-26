@@ -132,6 +132,7 @@ function enDoOff(it) {
   if (it && it.kind === 'do') { // جملة مكررة الكلمة (exhaust) <u>exhaust</u>، سؤال عن اسم موصول، أو جواب so that والتعليمات so
     const q = String(it.sentence || ''); const m = /\(([a-z' ]+)\)\s*<u>([^<]+)<\/u>/i.exec(q); if (m && m[1].trim().toLowerCase() === m[2].trim().toLowerCase()) return true;
     if (/question/i.test(it.instruction) && /<u>\s*(who|which|that|whom|whose|where|when)\s*<\/u>/i.test(q)) return true;
+    if (/^\s*(re-?arrange|unscramble)/i.test(it.instruction)) { const ws = (t) => String(t).toLowerCase().match(/[a-z']+/g) || []; const src = ws(q); if (ws(it.answer).some((w) => !src.includes(w))) return true; } // كلمة في الجواب غير معطاة للطالب
     const pl = (t) => String(t).replace(/<[^<>]*>|[()\s.,!?]/g, '').toLowerCase(); if (pl(q) && pl(q) === pl(it.answer) && !/punctuat|capital/i.test(it.instruction)) return true; // الجواب هو السؤال نفسه
     if (/^so that$/i.test(String(it.answer).trim()) && !/so that/i.test(it.instruction)) return true;
   }

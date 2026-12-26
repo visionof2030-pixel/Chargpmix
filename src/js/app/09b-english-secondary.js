@@ -118,9 +118,9 @@ async function mgComp(spec, ctx, p) {
 }
 // القراءة: تُراجَع مفاتيح الصح والخطأ على النص، وإن ثبت خطأ أُعيد القسم مرة، وما بقي يُعلَّم
 async function mgRead(spec, ctx, p) {
-  let rd = null, bad = [];
-  for (let k = 0; k < 2; k++) { const r = await callSection('reading', [spec], ctx, p); rd = mgNormReading(r.data, spec, p); bad = await tfReview(rd, p); if (!bad.length) return rd; }
-  rd.warn = true; rd.why = 'تحقّق من مفتاح عبارات الصح والخطأ: ' + bad.map((i) => i + 1).join('، '); return rd;
+  let rd = null, bad = [], nm = [];
+  for (let k = 0; k < 2; k++) { const r = await callSection('reading', [spec], ctx, p); rd = mgNormReading(r.data, spec, p); nm = rdNames(rd); bad = nm.length ? [] : await tfReview(rd, p); if (!bad.length && !nm.length) return rd; }
+  rd.warn = true; rd.why = nm.length ? 'في الأسئلة اسم لم يرد في النص: ' + nm.join('، ') : 'تحقّق من مفتاح عبارات الصح والخطأ: ' + bad.map((i) => i + 1).join('، '); return rd;
 }
 async function runMG(ex, bp, units, avoid, onProg) {
   const p = ex.meta; const sp = mgSpec(p); const grammarCtx = units.flatMap((u) => u.grammar).join('; ');

@@ -1401,7 +1401,7 @@ html,body{background:#fff}
       <p class="th">شكرًا لثقتكم وصبركم وتفهّمكم.</p>
       <button type="button" id="maintRetry">إعادة المحاولة</button>
     </section></main>
-    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.140</span></footer>
+    <footer>© فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.141</span></footer>
   </div>
   <div id="gate" class="card gate">جارٍ التحقق من تسجيل الدخول…</div>
   <div id="auth" class="card auth" hidden>
@@ -1775,7 +1775,7 @@ html,body{background:#fff}
   <div id="rpDone" hidden style="text-align:center;padding:26px 8px"><i class="fas fa-circle-check" style="font-size:40px;color:var(--acc)"></i><h3 style="margin:10px 0 4px">شكراً لك</h3><p class="muted" style="margin:0 0 16px">وصل البلاغ وسنراجعه.</p><button class="btn" type="button" id="rpDoneClose">إغلاق</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
-<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.140</span></div>
+<div style="text-align:center;font-size:12.5px;color:var(--mut);padding:6px 12px 22px"><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a> · © فهد الخالدي — جميع الحقوق محفوظة<br><span style="opacity:.6;font-size:12px">التحديث رقم 1.2.141</span></div>
 
 <!-- الصفحة تظهر أولاً؛ مكتبة Supabase تُحمَّل دون حجب العرض ثم يُشغَّل كود التطبيق -->
 <script type="text/plain" class="app-src">
@@ -2087,7 +2087,13 @@ function ambigPair(it) {
   const TIME = ['when', 'as soon as', 'once', 'after'], CONC = ['although', 'even though', 'though']; // روابط يصح بعضها مكان بعض
   if ([TIME, CONC].some((g) => g.includes(ol[it.ans]) && ol.filter((o) => g.includes(o)).length > 1)) return true;
   // أزواج أخرى يصح طرفاها: where/wherever، must/might بلا قرينة يقين، صيغتا الماضي قبل before، المضارع التام وتامه المستمر مع for
-  if (has('where', 'wherever')) return true;
+  if (has('where', 'wherever') || has('everywhere', 'wherever')) return true;
+  // absolutely للصفات القصوى وحدها، وvery للصفات المتدرجة: absolutely dangerous مفتاح خاطئ وvery صحيحة
+  const XT = /^(exhausted|freezing|boiling|starving|furious|terrified|delighted|amazed|astonished|astounded|huge|enormous|tiny|ancient|brilliant|perfect|excellent|fantastic|wonderful|awful|terrible|horrible|hilarious|gorgeous|stunning|breathtaking|invaluable|priceless|essential|crucial|impossible|unique|necessary|certain|sure|right|wrong|true|fascinating|magnificent|spectacular|incredible|unbelievable|filthy|devastated|delicious|vital|superb|phenomenal|extraordinary)$/;
+  const nx = (aft.trim().match(/^[a-z-]+/) || [''])[0]; const mx = ['absolutely', 'completely', 'totally', 'utterly'], gd = ['very', 'extremely', 'rather', 'quite', 'fairly'];
+  if (nx && mx.includes(ol[it.ans]) && ol.some((o) => gd.includes(o)) && !XT.test(nx)) return true;
+  if (nx && gd.includes(ol[it.ans]) && ol.filter((o) => gd.includes(o)).length > 1) return true;
+  if (/^\s*you\b/.test(aft) && !pre.trim() && ol.filter((o) => /^(could|would|can|will|shouldn't|couldn't|won't|can't)$/.test(o)).length > 1 && /\?\s*$/.test(it.stem)) return true;
   if (has('wishes', 'wished') && !/\b(yesterday|last|ago|now|today|always)\b/.test(pre + ' ' + aft)) return true;
   if (['must', 'might', 'may', 'could'].includes(ol[it.ans]) && ol.includes('must') && ol.some((o) => /^(might|may|could)$/.test(o)) && /^\s*be\b/.test(aft) && !/\b(because|sure|certain|definitely|no other|clearly|obviously)\b/.test(pre + aft)) return true;
   if (['might have', 'may have', 'could have'].filter((o) => ol.includes(o)).length > 1 && /^(might|may|could) have$/.test(ol[it.ans])) return true;
@@ -2143,6 +2149,9 @@ async function grammarReview(items, p, mode) {
 }
 // بعد توليد القواعد: مراجعة ثانية، وإعادة توليد ما يخرج عن المنهج مرة واحدة، وما بقي يُعلَّم للمراجعة
 // عبارات الصح والخطأ: يقرأ مراجع مستقل النص ويحكم على كل عبارة. تُعدّ العبارة خاطئة المفتاح إذا رفضها مرتين. يعيد أرقام المرفوض
+// اسم شخص في السؤال لم يرد في النص (نص بضمير المتكلم وأسئلته عن «Turki»)
+const EN_NAMES = /\b(Salem|Khalid|Turki|Saad|Fahad|Faisal|Nasser|Majed|Omar|Yousef|Ziyad|Bader|Sultan|Rayan|Nawaf|Hamad|Mishal|Abdullah|Noura|Sara|Huda|Maha|Lama|Reem|Hessa|Jood|Joud|Dana|Ruba|Layan|Lulwa|Wafa|Shahad|Amal|Ali|Ahmed|Mohammed|Saud|Tariq|Fatimah|Aisha)\b/g;
+const rdNames = (rd) => { const t = String((rd && rd.passage) || '') + ' ' + String((rd && rd.title) || ''); const q = [...((rd && rd.mcq) || []).map((x) => x.stem), ...((rd && rd.tf) || []).filter((x) => x.ans).map((x) => x.s), ...((rd && rd.short) || []).map((x) => x.q + ' ' + x.a)].join(' '); return [...new Set(q.match(EN_NAMES) || [])].filter((n) => !t.includes(n)); };
 async function tfReview(rd, p) {
   const tf = (rd && rd.tf) || []; if (!tf.length || !rd.passage) return [];
   const txt = (t) => `BOX: True | False | Not mentioned\nPARAGRAPH: ${String(rd.passage).slice(0, 1900)}\nQUESTION (judge only this; the text itself is not under review): according ONLY to the text above, the statement "${t.s}" is ____.\nINTENDED ANSWERS: ${t.ans ? 'True' : 'False'}`;
@@ -3367,6 +3376,7 @@ function enDoOff(it) {
   if (it && it.kind === 'do') { // جملة مكررة الكلمة (exhaust) <u>exhaust</u>، سؤال عن اسم موصول، أو جواب so that والتعليمات so
     const q = String(it.sentence || ''); const m = /\(([a-z' ]+)\)\s*<u>([^<]+)<\/u>/i.exec(q); if (m && m[1].trim().toLowerCase() === m[2].trim().toLowerCase()) return true;
     if (/question/i.test(it.instruction) && /<u>\s*(who|which|that|whom|whose|where|when)\s*<\/u>/i.test(q)) return true;
+    if (/^\s*(re-?arrange|unscramble)/i.test(it.instruction)) { const ws = (t) => String(t).toLowerCase().match(/[a-z']+/g) || []; const src = ws(q); if (ws(it.answer).some((w) => !src.includes(w))) return true; } // كلمة في الجواب غير معطاة للطالب
     const pl = (t) => String(t).replace(/<[^<>]*>|[()\s.,!?]/g, '').toLowerCase(); if (pl(q) && pl(q) === pl(it.answer) && !/punctuat|capital/i.test(it.instruction)) return true; // الجواب هو السؤال نفسه
     if (/^so that$/i.test(String(it.answer).trim()) && !/so that/i.test(it.instruction)) return true;
   }
@@ -6423,9 +6433,9 @@ async function mgComp(spec, ctx, p) {
 }
 // القراءة: تُراجَع مفاتيح الصح والخطأ على النص، وإن ثبت خطأ أُعيد القسم مرة، وما بقي يُعلَّم
 async function mgRead(spec, ctx, p) {
-  let rd = null, bad = [];
-  for (let k = 0; k < 2; k++) { const r = await callSection('reading', [spec], ctx, p); rd = mgNormReading(r.data, spec, p); bad = await tfReview(rd, p); if (!bad.length) return rd; }
-  rd.warn = true; rd.why = 'تحقّق من مفتاح عبارات الصح والخطأ: ' + bad.map((i) => i + 1).join('، '); return rd;
+  let rd = null, bad = [], nm = [];
+  for (let k = 0; k < 2; k++) { const r = await callSection('reading', [spec], ctx, p); rd = mgNormReading(r.data, spec, p); nm = rdNames(rd); bad = nm.length ? [] : await tfReview(rd, p); if (!bad.length && !nm.length) return rd; }
+  rd.warn = true; rd.why = nm.length ? 'في الأسئلة اسم لم يرد في النص: ' + nm.join('، ') : 'تحقّق من مفتاح عبارات الصح والخطأ: ' + bad.map((i) => i + 1).join('، '); return rd;
 }
 async function runMG(ex, bp, units, avoid, onProg) {
   const p = ex.meta; const sp = mgSpec(p); const grammarCtx = units.flatMap((u) => u.grammar).join('; ');
