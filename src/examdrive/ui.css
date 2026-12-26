@@ -6,3 +6,4 @@
 #xdOut .xd-h{font-weight:700;margin:6px 0}#xdOut details{border:1px solid #dfe5df;border-radius:10px;margin-bottom:6px;background:#fbfcfa}#xdOut summary{cursor:pointer;padding:9px 12px;font-size:14px}#xdOut summary small{color:#7a857e;margin-inline-start:8px;white-space:nowrap}
 .xd-b{padding:4px 14px 12px;font-size:13px;line-height:1.6;text-align:left}.xd-b>div{margin-top:8px}.xd-b i{color:#a87a2c;font-style:normal;font-size:12px}.xd-b span{color:#4d5851}
 #xdOut:empty+#xdRe{display:none}.xd-wait #setup>.card:not(#xdCard),.xd-wait .cta,.xd-wait #genHint,.xd-wait #backEdit{display:none!important}
+.xd-alt{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px}#xdKeyBox{margin-top:10px}#xdPick:not(:empty){margin-top:10px}

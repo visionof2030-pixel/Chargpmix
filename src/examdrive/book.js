@@ -1,34 +1,40 @@
 // ===== ExamDrive: قراءة كتاب Mega Goal بصيغة PDF من رابط Google Drive مباشرةً =====
-// لا يُنزَّل الكتاب كاملًا: تُجلب أجزاء الصفحات المطلوبة فقط (Range). Google يتأخر ثوانيَ في بدء كل طلب، فالطلبات قليلة ومتوازية.
+// لا يُنزَّل الكتاب كاملًا: تُجلب أجزاء الصفحات المطلوبة فقط (Range)، بطلبات قليلة متوازية.
 const XD = {};
-XD.url = (id) => `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`;
+class XDError extends Error { constructor(code, msg) { super(msg); this.code = code; } }
+XD.Error = XDError;
+// الطريق الرسمي: Google Drive API بمفتاح (رابط التنزيل العادي يرفضه Google إذا جاء الطلب من صفحة موقع آخر)
+XD.API = 'https://www.googleapis.com/drive/v3/files';
+XD.api = async (path, key, opt) => {
+  for (let k = 0; ; k++) {
+    let r = null; try { r = await fetch(`${XD.API}${path}${path.includes('?') ? '&' : '?'}supportsAllDrives=true&key=${encodeURIComponent(key)}`, opt || {}); } catch {}
+    if (r && (r.ok || r.status === 206)) return r; let t = ''; try { t = r ? await r.text() : ''; } catch {} const st = r ? r.status : 0;
+    const code = /API_KEY_INVALID/.test(t) ? 'key' : /accessNotConfigured|SERVICE_DISABLED|has not been used/i.test(t) ? 'apioff' : /referer|API_KEY_HTTP_REFERRER_BLOCKED|API_KEY_SERVICE_BLOCKED/i.test(t) ? 'keyblock' : st === 404 ? 'missing' : /downloadQuota|sharingRate/i.test(t) ? 'quota' : st === 403 && !/rateLimit/i.test(t) ? 'denied' : 'net';
+    if (code !== 'net' || k >= 2) throw new XDError(code, 'HTTP ' + st); await new Promise((z) => setTimeout(z, 1200 * (k + 1)));
+  }
+};
+XD.folder = async (id, key) => (await (await XD.api(`?q=${encodeURIComponent(`'${id}' in parents and mimeType='application/pdf' and trashed=false`)}&fields=files(id,name,size)&pageSize=50&includeItemsFromAllDrives=true`, key)).json()).files || [];
 XD.parseLink = (s) => {
   s = String(s || '').trim(); let m;
   if ((m = /drive\.google\.com\/(?:drive\/(?:mobile\/|u\/\d+\/)*)?folders\/([\w-]{15,})/.exec(s))) return { folder: m[1] };
   if ((m = /\/file\/(?:u\/\d+\/)?d\/([\w-]{15,})/.exec(s)) || (/google(usercontent)?\.com/.test(s) && (m = /[?&]id=([\w-]{15,})/.exec(s)))) return { file: m[1] };
   return null;
 };
-class XDError extends Error { constructor(code, msg) { super(msg); this.code = code; } }
-XD.Error = XDError;
 
 // ----- النقل: ذاكرة أجزاء + دمج الطلبات المتجاورة -----
 XD.CH = 262144;
-XD.openBytes = async (id, fetchFn, prog) => {
-  const f = fetchFn || ((u, o) => fetch(u, o)); const U = XD.url(id); const TAIL = 36 * XD.CH; // ذيل الكتاب: الفهرس وبيانات الصفحات والخطوط دفعةً واحدة
-  const ask = async (h, method) => { let r; for (let k = 0; ; k++) { try { r = await f(U, { method: method || 'GET', headers: h || {} }); } catch (e) { r = null; } if (r && (r.ok || r.status === 206)) return r; const st = r ? r.status : 0; if (k >= 2 || st === 404 || st === 403) throw new XDError(st === 404 ? 'missing' : st === 403 ? 'denied' : 'net', 'HTTP ' + st); await new Promise((z) => setTimeout(z, 1200 * (k + 1))); } };
-  // الطول وبداية الملف وذيله (فيه فهرس الـPDF) في وقت واحد
-  const [hd, a, z] = await Promise.all([ask(null, 'HEAD'), ask({ Range: `bytes=0-${9 * XD.CH - 1}` }), ask({ Range: `bytes=-${TAIL}` })]);
-  const len = +hd.headers.get('content-length'); if (/text\/html/i.test(hd.headers.get('content-type') || '') || !len) throw new XDError('denied', 'not a file');
-  const A = new Uint8Array(await a.arrayBuffer()), Z = new Uint8Array(await z.arrayBuffer());
-  if (String.fromCharCode(...A.subarray(0, 5)) !== '%PDF-') throw new XDError('notpdf', 'not pdf');
-  const st = { len, bytes: A.length + Z.length, n: 3 }; const zs = len - Z.length;
-  const get = async (s, e) => {
-    if (e <= A.length) return A.slice(s, e); if (s >= zs) return Z.slice(s - zs, e - zs);
-    st.n++; const r = await ask({ Range: `bytes=${s}-${e - 1}` }); const u = new Uint8Array(await r.arrayBuffer()); st.bytes += u.length; prog && prog(st);
-    if (u.length !== e - s) { if (u.length === len) return u.slice(s, e); throw new XDError('net', 'short range'); } return u;
-  };
+XD.source = async (len, ask, prog) => {
+  const TAIL = Math.min(len, 36 * XD.CH), HEAD = Math.min(len, 9 * XD.CH); const zs = len - TAIL; // ذيل الكتاب: الفهرس وبيانات الصفحات والخطوط دفعةً واحدة
+  const [A, Z] = await Promise.all([ask(0, HEAD), ask(zs, len)]); if (String.fromCharCode(...A.subarray(0, 5)) !== '%PDF-') throw new XDError('notpdf', 'not pdf');
+  const st = { len, bytes: A.length + Z.length };
+  const get = async (s, e) => { if (e <= A.length) return A.slice(s, e); if (s >= zs) return Z.slice(s - zs, e - zs); const u = await ask(s, e); st.bytes += u.length; prog && prog(st); return u; };
   prog && prog(st); return { len, get, st };
 };
+XD.openDrive = async (id, key, prog) => {
+  const m = await (await XD.api(`/${id}?fields=id,name,size,mimeType`, key)).json(); if (m.mimeType !== 'application/pdf' || !+m.size) throw new XDError('notpdf', '');
+  return XD.source(+m.size, async (s, e) => { const u = new Uint8Array(await (await XD.api(`/${id}?alt=media`, key, { headers: { Range: `bytes=${s}-${e - 1}` } })).arrayBuffer()); if (u.length === e - s) return u; if (u.length === +m.size) return u.slice(s, e); throw new XDError('net', 'short'); }, prog);
+};
+XD.openFile = (f, prog) => XD.source(f.size, async (s, e) => new Uint8Array(await f.slice(s, e).arrayBuffer()), prog);
 XD.openPdf = async (pdfjs, src) => {
   const tr = new pdfjs.PDFDataRangeTransport(src.len, null); let fail; const bad = new Promise((_, j) => { fail = j; }); bad.catch(() => {});
   tr.requestDataRange = (s, e) => { src.get(s, e).then((u) => tr.onDataRange(s, u), fail); };

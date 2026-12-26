@@ -1,21 +1,20 @@
 // ===== ExamDrive: شاشة الرابط + تركيب المنهج المقروء على محرك محك (ثاني ثانوي إنجليزي فقط) =====
 (() => {
   const G = 'mg2', BK = 'book_v1';
-  // Google لا يسمح للمتصفح بقراءة محتويات مجلد؛ هذا المجلد معروف مسبقًا، وغيره يحتاج رابط الملف نفسه
-  const FOLDERS = { '16xC8lw9OYtuYpf-AdfVindrc3vvgn0nZ': '1lRgbz7nfF9fmvuUN6rf7LP-3QBcy7CJ_' };
   const DEF = 'https://drive.google.com/drive/folders/16xC8lw9OYtuYpf-AdfVindrc3vvgn0nZ';
   const TERMS = { 1: [1, 6], 2: [7, 12] };
-  let BOOK = null, busy = false;
+  let BOOK = null, busy = false, FILE = null;
   const norm1 = (s) => String(s).replace(/ · p\. \d+$/, '');
   const say = (t, cls) => { const m = $('xdMsg'); m.className = 'xd-msg ' + (cls || ''); m.textContent = t; };
   const bar = (k) => { $('xdBar').hidden = k == null; if (k != null) $('xdBar').firstElementChild.style.width = Math.round(k * 100) + '%'; };
 
   // ----- قراءة الكتاب -----
   const pool = async (list, n, fn) => { const out = []; let i = 0; await Promise.all(Array.from({ length: Math.min(n, list.length) }, async () => { while (i < list.length) { const k = i++; out[k] = await fn(list[k], k); } })); return out; };
-  async function openBook(id) {
+  async function openBook(id, file) {
     if (!window.pdfjsLib) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
     if (!window.pdfjsLib.GlobalWorkerOptions.workerSrc) { const w = (await (await fetch('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js')).text()).replace('if(D&&k.getByName(E))break;', 'if(D)break;'); /* النص وحده: لا تُجلب صور الصفحات */ window.pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([w], { type: 'text/javascript' })); }
-    const src = await XD.openBytes(id, null, (s) => { $('xdNet').textContent = `قُرئ ${(s.bytes / 1e6).toFixed(1)} من ${(s.len / 1e6).toFixed(0)} ميجابايت`; });
+    const net = (s) => { $('xdNet').textContent = `قُرئ ${(s.bytes / 1e6).toFixed(1)} من ${(s.len / 1e6).toFixed(0)} ميجابايت`; };
+    const src = await (file ? XD.openFile(file, net) : XD.openDrive(id, lsGet('key'), net));
     const P = await XD.openPdf(window.pdfjsLib, src); P.src = src; return P;
   }
   async function readIndex(P, id) {
@@ -37,21 +36,30 @@
     for (const u of us) if (!B.gr[u.u].length || (B.vocab[u.u] || []).length < 8) throw new XD.Error('unit', String(u.u));
   }
   const WHY = {
-    link: 'الرابط ليس رابط Google Drive صحيحًا. الصق رابط ملف الكتاب.', folder: 'هذا رابط مجلد، وGoogle لا يسمح للمتصفح بقراءة محتويات المجلدات. افتح المجلد، ثم من قائمة الملف ⋮ اختر «نسخ الرابط» والصقه هنا.',
-    denied: 'لم يسمح Google بقراءة الملف. تأكد أن المشاركة «أي شخص لديه الرابط»، وإن كانت كذلك فقد يكون الملف بلغ حد التنزيل اليومي عند Google.', missing: 'لم نجد ملفًا في هذا الرابط.', net: 'تعذّر الوصول إلى الملف. تأكد من الرابط ومن أن مشاركته «أي شخص لديه الرابط»، ثم حاول مرة أخرى.', notpdf: 'الملف في هذا الرابط ليس PDF.',
+    link: 'الرابط ليس رابط Google Drive صحيحًا.', nokey: 'القراءة من الرابط تحتاج مفتاح Google Drive. أضفه من الأسفل، أو اختر ملف الكتاب من جهازك.', many: 'في المجلد أكثر من ملف. اختر الكتاب:', empty: 'لم نجد ملف PDF في هذا المجلد. تأكد أن مشاركته «أي شخص لديه الرابط».',
+    key: 'المفتاح غير صحيح. انسخه مرة أخرى من Google.', apioff: 'المفتاح صحيح، لكن Google Drive API غير مفعّل في مشروعك. فعّله ثم انتظر دقائق وحاول.', keyblock: 'قيود المفتاح تمنع هذا الموقع أو Google Drive API. راجع قيود المفتاح عند Google.', quota: 'بلغ الملف حد التنزيل عند Google. حاول لاحقًا أو اختر الكتاب من جهازك.',
+    denied: 'رفض Google قراءة الملف. تأكد أن مشاركته «أي شخص لديه الرابط».', missing: 'لم نجد ملفًا في هذا الرابط.', net: 'تعذّر الوصول إلى الملف. تأكد من الرابط ومن أن مشاركته «أي شخص لديه الرابط»، ثم حاول مرة أخرى.', notpdf: 'الملف في هذا الرابط ليس PDF.',
     book: 'لم نتعرف على كتاب Mega Goal في هذا الملف. النسخة التجريبية تقرأ Mega Goal 2 فقط.', index: 'لم نجد فهرس الوحدات في الكتاب.',
   };
   const whyOf = (e) => (e.code === 'grade' ? `هذا كتاب Mega Goal ${e.message}. النسخة التجريبية لثاني ثانوي (Mega Goal 2) فقط.` : e.code === 'unit' ? `لم نتمكن من قراءة قواعد الوحدة ${e.message} أو مفرداتها.` : WHY[e.code] || 'تعذّرت قراءة الكتاب: ' + e.message);
+  // من أين نقرأ: ملف اختاره المعلم، أو رابط ملف، أو مجلد نسأل Google عن محتواه
+  async function target() {
+    if (FILE) return 'local:' + FILE.size + ':' + FILE.name; const L = XD.parseLink($('xdUrl').value); if (!L) throw new XD.Error('link', ''); if (L.file) return L.file;
+    const f = lsGet('folder'); if (f && f.k === L.folder) return f.id; if (!lsGet('key')) throw new XD.Error('nokey', '');
+    const F = await XD.folder(L.folder, lsGet('key')); if (!F.length) throw new XD.Error('empty', '');
+    if (F.length > 1) { $('xdPick').innerHTML = F.map((x) => `<button type="button" class="btn sec" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join(''); $('xdPick').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; lsSet('folder', { k: L.folder, id: b.dataset.id }); $('xdPick').innerHTML = ''; read(false); }; throw new XD.Error('many', ''); }
+    lsSet('folder', { k: L.folder, id: F[0].id }); return F[0].id;
+  }
   async function read(force) {
-    if (busy) return; const L = XD.parseLink($('xdUrl').value); if (!L) return say(WHY.link, 'bad'); const id = L.file || FOLDERS[L.folder]; if (!id) return say(WHY.folder, 'bad');
+    if (busy) return; $('xdPick').innerHTML = '';
     const t = $('term').value || '1'; busy = true; $('xdGo').disabled = $('term').disabled = true; document.body.classList.add('xd-wait'); const t0 = Date.now(); let P = null;
     const tick = setInterval(() => { $('xdSec').textContent = Math.round((Date.now() - t0) / 1000) + ' ث'; }, 500);
     try {
-      let B = !force && BOOK && BOOK.id === id ? BOOK : null; const c = !force && !B ? lsGet(BK) : null; if (c && c.id === id) B = c;
+      const id = await target(); let B = !force && BOOK && BOOK.id === id ? BOOK : null; const c = !force && !B ? lsGet(BK) : null; if (c && c.id === id) B = c;
       if (!B || !hasTerm(B, t)) {
-        bar(0.03); say('نفتح الكتاب من Google Drive…'); P = await openBook(id);
+        if (!FILE && (/^local:/.test(id) || !lsGet('key'))) throw new XD.Error('nokey', ''); bar(0.03); say(FILE ? 'نفتح الكتاب من جهازك…' : 'نفتح الكتاب من Google Drive…'); P = await openBook(id, FILE);
         if (!B) { bar(0.15); say('نقرأ فهرس الوحدات…'); B = await readIndex(P, id); }
-        say('نقرأ صفحات القواعد والمفردات…'); await readTerm(P, B, t, (k) => bar(0.3 + 0.7 * k)); B.mb = +(P.src.st.bytes / 1e6).toFixed(1); B.at = Date.now(); lsSet(BK, B);
+        say('نقرأ صفحات القواعد والمفردات…'); await readTerm(P, B, t, (k) => bar(0.3 + 0.6 * k)); if (FILE) await readTerm(P, B, t === '1' ? '2' : '1'); /* من الجهاز: الفصلان معًا */ B.mb = +(P.src.st.bytes / 1e6).toFixed(1); B.at = Date.now(); lsSet(BK, B);
       }
       BOOK = B; apply(); say(`تمت القراءة: ${B.units.length} وحدة، وقواعد الفصل ${t === '2' ? 'الثاني' : 'الأول'} ومفرداته جاهزة.`, 'ok');
     } catch (e) { console.error(e); say(whyOf(e), 'bad'); if (BOOK && hasTerm(BOOK, t)) document.body.classList.remove('xd-wait'); } finally { P && P.close(); clearInterval(tick); bar(null); $('xdNet').textContent = $('xdSec').textContent = ''; busy = false; $('xdGo').disabled = $('term').disabled = false; }
@@ -105,14 +113,20 @@
   const setup = $('setup'); const card = document.createElement('div'); card.className = 'card'; card.id = 'xdCard';
   card.innerHTML = `<div class="ch"><span class="n">١</span><div><b>كتاب المنهج من Google Drive</b><small>الصق رابط كتاب Mega Goal 2، فتقرأ الأداة وحداته وقواعده ومفرداته مباشرة.</small></div></div>
     <div class="xd-row"><input type="url" id="xdUrl" dir="ltr" aria-label="رابط الكتاب" placeholder="https://drive.google.com/file/d/…"><button type="button" class="btn" id="xdGo">اقرأ الكتاب</button></div>
-    <div id="xdMsg" class="xd-msg" role="status">تستغرق القراءة الأولى نحو دقيقة، ثم تُحفظ على هذا الجهاز.</div><div id="xdBar" class="xd-bar" hidden><i></i></div><div class="xd-net"><span id="xdNet"></span> <span id="xdSec"></span></div><div id="xdOut"></div><button type="button" class="linkbtn" id="xdRe">إعادة قراءة الكتاب من الرابط</button>`;
+    <div id="xdPick" class="xd-row"></div>
+    <div class="xd-alt"><button type="button" class="btn sec" id="xdLocal">اختر الكتاب من جهازك</button><button type="button" class="linkbtn" id="xdKeyT" aria-expanded="false"></button><input type="file" id="xdFile" accept="application/pdf,.pdf" hidden></div>
+    <div id="xdKeyBox" hidden><div class="xd-row"><input type="password" id="xdKey" dir="ltr" autocomplete="off" aria-label="مفتاح Google Drive" placeholder="AIza…"><button type="button" class="btn sec" id="xdKeyS">حفظ المفتاح</button></div><small class="muted">يُحفظ على هذا الجهاز فقط، ويُرسل إلى Google وحده.</small></div>
+    <div id="xdMsg" class="xd-msg" role="status">تُقرأ مرة واحدة، ثم تُحفظ على هذا الجهاز.</div><div id="xdBar" class="xd-bar" hidden><i></i></div><div class="xd-net"><span id="xdNet"></span> <span id="xdSec"></span></div><div id="xdOut"></div><button type="button" class="linkbtn" id="xdRe">إعادة قراءة الكتاب من الرابط</button>`;
   setup.querySelector('.intro').after(card); setup.querySelector('.intro h1').innerHTML = 'اختبار من <u>كتاب المنهج مباشرة</u>'; setup.querySelector('.intro p').innerHTML = 'نسخة تجريبية: اللغة الإنجليزية، ثاني ثانوي. تقرأ الأداة الكتاب من رابطه، ثم تبني الاختبار على ما قرأته.';
   const pick1 = () => { const s = $('subjSel'); if (s.value !== 'en') { s.value = 'en'; s.dispatchEvent(new Event('change', { bubbles: true })); } const g = $('grade'); if (g.value !== G) { g.value = G; g.dispatchEvent(new Event('change', { bubbles: true })); } };
   $('subjSel').closest('.card').classList.add('xd-off'); $('gradeF').classList.add('xd-off');
-  $('xdUrl').value = lsGet('url') || DEF; $('xdGo').onclick = () => { lsSet('url', $('xdUrl').value.trim()); read(false); }; $('xdRe').onclick = () => read(true);
+  $('xdUrl').value = lsGet('url') || DEF; $('xdGo').onclick = () => { FILE = null; lsSet('url', $('xdUrl').value.trim()); read(false); }; $('xdRe').onclick = () => { if (!FILE && BOOK && /^local:/.test(BOOK.id)) return $('xdFile').click(); read(true); };
+  const keyUI = () => { $('xdKeyT').textContent = lsGet('key') ? 'تغيير مفتاح Google Drive' : 'إضافة مفتاح Google Drive'; }; keyUI();
+  $('xdLocal').onclick = () => $('xdFile').click(); $('xdFile').onchange = () => { const f = $('xdFile').files[0]; $('xdFile').value = ''; if (f) { FILE = f; read(true); } };
+  $('xdKeyT').onclick = () => { const b = $('xdKeyBox'); b.hidden = !b.hidden; $('xdKeyT').setAttribute('aria-expanded', String(!b.hidden)); };
+  $('xdKeyS').onclick = () => { const k = $('xdKey').value.trim(); if (!/^[\w-]{20,}$/.test(k)) return say(WHY.key, 'bad'); lsSet('key', k); $('xdKey').value = ''; $('xdKeyBox').hidden = true; keyUI(); say('حُفظ المفتاح. اضغط «اقرأ الكتاب».', 'ok'); };
   document.body.classList.add('xd-wait'); pick1();
   $('term').addEventListener('change', () => { if (!BOOK) return; if (hasTerm(BOOK, $('term').value)) apply(); else read(false); });
-  const c = lsGet(BK); const L = XD.parseLink($('xdUrl').value); const id = L && (L.file || FOLDERS[L.folder]);
-  if (c && c.id === id && hasTerm(c, $('term').value)) { BOOK = c; apply(); say('الكتاب مقروء سابقًا على هذا الجهاز وجاهز.', 'ok'); }
+  const c = lsGet(BK); if (c && hasTerm(c, $('term').value)) { BOOK = c; apply(); say('الكتاب مقروء سابقًا على هذا الجهاز وجاهز.', 'ok'); }
   window.__xd = { read, get book() { return BOOK; } };
 })();
