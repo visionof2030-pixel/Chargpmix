@@ -99,9 +99,11 @@
     try { const a = await ask(q.map((_, i) => i)); return a.length ? await ask(a) : []; } catch { return []; }
   };
   const rd0 = mgRead; mgRead = async (spec, ctx, p) => {
-    let r = await rd0(spec, ctx, p); if (!BOOK) return r; let b = await rdBad(r, p); XQ.log.push({ section: 'reading', bad: b.map((i) => r.mcq[i].stem) }); if (!b.length) return r;
-    try { const r2 = await rd0(spec, ctx, p); const b2 = await rdBad(r2, p); if (b2.length <= b.length) { r = r2; b = b2; } } catch {}
-    if (b.length) { r.warn = true; r.why = 'تحقّق: قد يصحّ أكثر من خيار في سؤال القراءة ' + b.map((i) => i + 1).join('، '); } return r;
+    let r = await rd0(spec, ctx, p); if (!BOOK || !r) return r; const len = (x) => String((x && x.passage) || '').split(/\s+/).length; const need = Math.round(((ctx && ctx.words) || 150) * 0.72); const pts = (x, l) => l.length * 2 + (len(x) < need ? 1 : 0) + (x.why ? 1 : 0);
+    let b = await rdBad(r, p); XQ.log.push({ section: 'reading', len: len(r), bad: b.map((i) => r.mcq[i].stem) });
+    if (pts(r, b)) try { const r2 = await rd0(spec, ctx, p); const b2 = await rdBad(r2, p); if (r2 && r2.passage && pts(r2, b2) < pts(r, b)) { r = r2; b = b2; } } catch {}
+    if (b.length) { r.warn = true; r.why = 'تحقّق: قد يصحّ أكثر من خيار في سؤال القراءة ' + b.map((i) => i + 1).join('، '); }
+    else if (len(r) < need) { r.warn = true; r.why = r.why || `النص أقصر من المطلوب (${len(r)} كلمة)`; } return r;
   };
   // التعبير الحر: موضوعان من وحدتين مختلفتين، غير وحدة التعبير الموجّه
   const bp0 = buildBlueprintMG; buildBlueprintMG = (units, p, ex) => {
@@ -119,7 +121,7 @@
         why[i] = ''; let y = x; if (!x) return null;
         if (isOdd(i)) return XQ.oddOK(x, BOOK.cat) ? x : null;
         if (isQ(i)) { y = blank(x); if (!y || !y.stem) return null; if (section === 'grammar' && offForm(y, ps0[i])) return null; const t = section === 'grammar' ? XQ.twoRight(y, ps0[i] && ps0[i].title) : ''; if (t) { why[i] = 'تحقّق: ' + t; return null; } }
-        else if (isDo(i)) { x = XQ.split(x); const db = XQ.doBad(x); if (db) { why[i] = 'تحقّق: ' + db; return null; } if (/^\s*(identify|find|name|underline|circle|state)\b/i.test(x.instruction || '')) { why[i] = 'تحقّق: السؤال سهل جدًا، فالجواب ظاهر في الجملة'; return null; } if (/mistake|error/i.test(x.instruction || '') && /_{2,}/.test(x.sentence || '')) { why[i] = 'تحقّق: المطلوب تصحيح خطأ والجملة فيها فراغ'; return null; } y = XQ.underline(XQ.mix(XQ.split(x))); if (!y) { why[i] = 'تحقّق: حدّد الكلمات التي تحتها خط'; return null; } }
+        else if (isDo(i)) { x = XQ.split(x); const db = XQ.doBad(x, ps0[i] && ps0[i].title); if (db) { why[i] = 'تحقّق: ' + db; return null; } if (/^\s*(identify|find|name|underline|circle|state)\b/i.test(x.instruction || '')) { why[i] = 'تحقّق: السؤال سهل جدًا، فالجواب ظاهر في الجملة'; return null; } if (/mistake|error/i.test(x.instruction || '') && /_{2,}/.test(x.sentence || '')) { why[i] = 'تحقّق: المطلوب تصحيح خطأ والجملة فيها فراغ'; return null; } y = XQ.underline(XQ.mix(XQ.split(x))); if (!y) { why[i] = 'تحقّق: حدّد الكلمات التي تحتها خط'; return null; } }
         if (section === 'grammar') { const h = XQ.copied(XQ.texts(y), SENT); if (h) { hits.push(h); why[i] = 'تحقّق: الجملة قريبة جدًا من جملة في الكتاب'; return null; } }
         return y;
       };
