@@ -219,10 +219,10 @@ function gSVG(g, opt = {}) {
   s += `<text x="${W - 4}" y="${Y(0) - 5}" font-size="11" text-anchor="end" font-family="Arial">${mLat() ? 'x' : 'س'}</text><text x="${X(0) - 4}" y="11" font-size="11" text-anchor="end" font-family="Arial">${mLat() ? 'y' : 'ص'}</text><text x="${X(0) - 3}" y="${Y(0) + 12}" font-size="10" text-anchor="end" font-family="Arial">${mLat() ? 'O' : 'م'}</text>`;
   { const st = Math.max(1, Math.ceil((x1 - x0 + 1) / 10)); const tk = (t, x, y, an) => `<text x="${x}" y="${y}" font-size="${Math.max(8, Math.min(10.5, u * 0.62)).toFixed(1)}" fill="#333" text-anchor="${an}" font-family="Arial" stroke="#fff" stroke-width="2.6" paint-order="stroke" style="direction:ltr;unicode-bidi:isolate">${t}</text>`;
     for (let x = x0; x <= x1; x++) if (x !== 0 && x % st === 0) s += tk(x < 0 ? '\u2212' + (-x) : x, X(x), Y(0) + 11, 'middle');
-    for (let y = y0; y <= y1; y++) if (y !== 0 && y % st === 0) s += tk(y < 0 ? '\u2212' + (-y) : y, ...((String(Math.abs(y)).length + (y < 0 ? 1 : 0)) * Math.max(4.6, Math.min(6, u * 0.36)) + 3 > X(0) ? [X(0) + 3, Y(y) + 3.5, 'start'] : [X(0) - 3, Y(y) + 3.5, 'end'])); }
+    for (let y = y0; y <= y1; y++) if (y !== 0 && y % st === 0 && Y(y) > 15) s += tk(y < 0 ? '\u2212' + (-y) : y, ...((String(Math.abs(y)).length + (y < 0 ? 1 : 0)) * Math.max(4.6, Math.min(6, u * 0.36)) + 3 > X(0) ? [X(0) + 3, Y(y) + 3.5, 'start'] : [X(0) - 3, Y(y) + 3.5, 'end'])); }
   // منحنى من دالة: نقاط داخل الإطار، يُقطع عند الخروج، وسهم في كل طرف يخرج من الإطار
-  const curve = (f, col) => {
-    let out = ''; let seg = []; const N = 240; const flush = () => { if (seg.length > 1) { out += `<polyline points="${seg.map((p) => p.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="2.2"/>`; const a = seg[0]; const b = seg[1]; const c = seg[seg.length - 2]; const d = seg[seg.length - 1]; out += ah(b[0], b[1], a[0], a[1], col) + ah(c[0], c[1], d[0], d[1], col); } seg = []; };
+  const curve = (f, col, noSt) => {
+    let out = ''; let seg = []; const N = 240; const flush = () => { if (seg.length > 1) { out += `<polyline points="${seg.map((p) => p.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="2.2"/>`; const a = seg[0]; const b = seg[1]; const c = seg[seg.length - 2]; const d = seg[seg.length - 1]; out += (noSt ? '' : ah(b[0], b[1], a[0], a[1], col)) + ah(c[0], c[1], d[0], d[1], col); } seg = []; };
     for (let i = 0; i <= N; i++) { const x = x0 - 0.5 + ((x1 - x0 + 1) * i) / N; const y = f(x); if (inb(x, y)) seg.push([X(x), Y(y)]); else flush(); }
     flush(); return out;
   };
@@ -233,7 +233,7 @@ function gSVG(g, opt = {}) {
     if (it.k === 'line') s += it.dash ? `<g stroke-dasharray="8 5">${curve((x) => it.m * x + it.b, col)}</g>` : curve((x) => it.m * x + it.b, col);
     else if (it.k === 'parab') s += curve((x) => it.a * x * x + it.b * x + it.c, col);
     else if (it.k === 'abs') s += curve((x) => it.a * Math.abs(x - it.h) + it.v, col);
-    else if (it.k === 'sqrt') { s += curve((x) => (x < it.h ? NaN : it.a * Math.sqrt(x - it.h) + it.v), col) + dot(it.h, it.v, col, false); }
+    else if (it.k === 'sqrt') { s += curve((x) => (x < it.h ? NaN : it.a * Math.sqrt(x - it.h) + it.v), col, true) + dot(it.h, it.v, col, false); }
     else if (it.k === 'rat') s += curve((x) => (Math.abs(x - it.h) < 1e-6 ? NaN : it.a / (x - it.h) + (it.v || 0)), col);
     else if (it.k === 'vdash') s += `<line x1="${X(it.x)}" y1="4" x2="${X(it.x)}" y2="${H - 4}" stroke="${col}" stroke-width="1.6" stroke-dasharray="6 4"/>`;
     else if (it.k === 'poly') s += curve((x) => it.co.reduce((a, c) => a * x + c, 0), col);

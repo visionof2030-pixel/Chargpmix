@@ -528,7 +528,7 @@ async function mathRun(ex, bp, avoid, onProg) {
     } catch (e) { st[k] = 'err'; errors.push(e.message); ex[k] = []; }
     onProg && onProg(st);
     // المراجعة تبدأ لكل قسم فور اكتمال توليده (دون انتظار بقية الأقسام)
-    if (ex[k].length) { st.review = 'rev'; onProg && onProg(st); const ix = ex[k].map((x, i) => (x.kind !== 'gfill' ? i : -1)).filter((i) => i >= 0); const L = ix.map((i) => ex[k][i]); try { await mathReview(L, p); } catch (e) { console.error(e); } ix.forEach((i, n) => { ex[k][i] = L[n]; }); } // ما أُعيدت كتابته يحلّ محل الأصل
+    if (ex[k].length) { st.review = 'rev'; onProg && onProg(st); const ix = ex[k].map((x, i) => (x.kind !== 'gfill' ? i : -1)).filter((i) => i >= 0); const L = ix.map((i) => ex[k][i]); const V2 = L.filter((x) => x.vis); try { await Promise.all([mathReview(L, p), s2Reword(V2, p)]); } catch (e) { console.error(e); } ix.forEach((i, n) => { ex[k][i] = L[n]; }); } // ما أُعيدت كتابته يحلّ محل الأصل
   }));
   st.review = 'rev'; onProg && onProg(st);
   const all = [...ex.mcq, ...ex.tf, ...ex.essay, ...(ex.mt || [])];
@@ -621,7 +621,7 @@ async function mathRegen(section, idx) {
     const specs = ids.map((i) => mspecOut(list[i]));
     const r = await mathCall('math', specs, { avoid: [...ids.map((i) => mText(list[i].q || list[i].s || list[i].a)), ...(section === 'mt' ? list.filter((_, j) => !ids.includes(j)).map((x) => mText(x.a + ' ← ' + x.b)) : []), ...mRecent(p)] }, p);
     const fresh = ids.map((i, j) => ({ ...mNorm((r.items || [])[j], { ...list[i] }), ci: list[i].ci, li: list[i].li, page: list[i].page }));
-    await mathReview(fresh, p);
+    await Promise.all([mathReview(fresh, p), s2Reword(fresh.filter((x) => x.vis), p)]);
     ids.forEach((i, j) => { list[i] = fresh[j]; });
     if (section === 'mcq' && idx == null) mBalance(list);
     if (section === 'mt' && idx == null) { EXAM.mperm = null; mMatchPerm(EXAM); }

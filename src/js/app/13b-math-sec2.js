@@ -75,8 +75,23 @@ function mCheckPolar(it) {
 // مفتاح جواب التوصيل: العدد مع رموزه دون الكلمات، فـ«معامل التشابه يساوي ٢» و«نسبة التشابه تساوي ٢» جواب واحد يلتبس على الطالب
 function mPairKey(b) { const t = mfix(b || ''); const n = t.match(/[٠-٩]+(?:[٫.][٠-٩]+)?/g); return n && n.length === 1 ? t.replace(/[ء-يً-ْـ\s.،:=]/g, '') : ''; }
 // خيار آخر يساوي الجواب قيمةً وإن اختلفت كتابته (١ و(x + ٢)/(x + ٢)): جوابان صحيحان فتُعاد الفقرة
+// عبارتان مثلثيتان متساويتان دائمًا بكتابتين مختلفتين: تُحسبان عند زوايا عدة
+function mTrigVal(o, env) {
+  let e = s2Ar(mfix(String(o))).replace(/−/g, '-').replace(/\s+/g, '').replace(/×|·/g, '*').replace(/÷/g, '/'); if (/[=<>≤≥ء-ي|،,∘∞]|_|log|ln/.test(e) || !/(sin|cos|tan|sec|csc|cot)/.test(e)) return NaN;
+  const FN = 'sin|cos|tan|sec|csc|cot'; const sup = { '²': '2', '³': '3' }; e = e.replace(/[²³]/g, (c) => '^' + sup[c]).replace(/\^\{([^{}]*)\}/g, '^($1)').replace(/\^-1|\^\(-1\)/g, '!'); if (e.includes('!')) return NaN;
+  for (let i = 0; i < 4; i++) e = e.replace(/√\{([^{}]*)\}/g, 'R($1)').replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '(($1)/($2))'); e = e.replace(/√(\d+)/g, 'R($1)').replace(/°/g, '');
+  if (/[\\{}]/.test(e)) return NaN; e = e.replace(new RegExp(`(${FN})(\\^\\(?(\\d)\\)?)?(\\((?:[^()]|\\([^()]*\\))*\\)|\\d*[θαβxAB]|\\d+)`, 'g'), (m, f, p, n, a) => `#(${FN.split('|').indexOf(f)},${a.replace(/^\(|\)$/g, '').replace(/(\d)(?=[θαβxAB])/g, '$1*')},${n || 1})`);
+  if (/sin|cos|tan|sec|csc|cot/.test(e)) return NaN; e = e.replace(/([\dθαβxAB)])(?=[(#R])/g, '$1*').replace(/\)(?=[\dθαβxAB])/g, ')*').replace(/\^/g, '**').replace(/#\*?/g, 'T').replace(/R\*/g, 'R').replace(/θ/g, 'th').replace(/α/g, 'al').replace(/β/g, 'be'); if (!/^(?:[\d.+\-*/(),TRxAB]|th|al|be)+$/.test(e)) return NaN;
+  const D = Math.PI / 180; const T = (k, a, n) => { const s = Math.sin(a * D); const c = Math.cos(a * D); return [s, c, s / c, 1 / c, 1 / s, c / s][k] ** n; }; try { return Function('T', 'R', 'th', 'al', 'be', 'x', 'A', 'B', 'return (' + e + ')')(T, Math.sqrt, ...env); } catch { return NaN; }
+}
+function mEqTrig(it) {
+  if (it.kind !== 'mcq' || it.og || it.vis || it.nocorrect || !mLat() || !Array.isArray(it.options) || /(أبسط صورة|خطوة|الخطوة|(^|\s)(لا|ليس|ليست)\s)/.test(it.q || '')) return false;
+  const E = [[23, 31, 17, 41, 52, 13], [71, 12, 44, 29, 19, 37], [37, 58, 26, 66, 47, 21]]; const V = (o) => E.map((e) => mTrigVal(o, e)); const A = V(it.options[it.ans]); if (!A.every(Number.isFinite)) return false;
+  return it.options.some((o, j) => j !== it.ans && V(o).every((v, i) => Number.isFinite(v) && Math.abs(v - A[i]) < 1e-9 * Math.max(1, Math.abs(A[i]))));
+}
 function mCheckEqOpt(it) {
   if (it.kind === 'mcq' && !it.nocorrect && !it.vis && mLat() && /(?:لا|ليست|ليس)\s/.test(it.q || '') && /(هو الأقل|هي الأقل|هو الأكبر|هي الأكبر|هو الأصغر|هي الأصغر|هو الأعلى|هي الأعلى)/.test(it.q || '')) { maBad(it, 'نفي صيغة التفضيل يصح على أكثر من خيار: اسأل عن الأقل أو الأكبر نفسه بلا نفي'); return; }
+  if (mEqTrig(it)) { maBad(it, 'خياران متساويان في القيمة (مثل cos θ + sin θ و sin θ + cos θ، أو sin(٦٠° − ٤٥°) و sin(٤٥° − ٣٠°)): خيار واحد فقط يساوي المطلوب'); return; }
   if (it.kind !== 'mcq' || it.og || it.vis || it.nocorrect || !mLat() || !Array.isArray(it.options) || /(صيغة|الصيغة|خطوة|الخطوة|تعبير|عبارة تمثل|العبارة:|القاعدة|رتبة|رتبتها)/.test(it.q || '')) return;
   if (/أبسط صورة/.test(it.q || '') || it.options.some((o) => /[a-wzA-Zθ]/.test(mfix(String(o)).replace(/\\frac/g, '')))) return; // عبارات بمتغير x أو y أو أعداد فقط، دون دوال ولا رموز هندسية
   const V = (o, k) => { const e = s2Ex(String(o).replace(/^\s*(?:يساوي|تساوي|قيمته|قيمتها|هو|هي)\s+/, '')).replace(/[°%٪]$/, ''); if (!e || /[ء-ي⟨⟩|=<>≤≥,،∫…]|\.\.|lim/.test(e)) return NaN; const v = {}; for (const c of 'abcdefghijkmnopqrstuvwxyzABCDEFGθ') if (c !== 'e') v[c] = k + (c.charCodeAt(0) % 11) / 13; return mEvalF(e, v); };
@@ -87,6 +102,11 @@ function mCheckErrQ(it) {
   if (it.kind !== 'mcq' || it.nocorrect || !Array.isArray(it.options)) return; const q = mfix(it.q || ''); if (!/(أين|ما|حدد|اكتشف)[^؟]{0,25}(?:الخطأ|يكمن الخطأ|أخطأ)/.test(q)) return;
   { const b = s2Ar(q).match(/الحد\s+(الأول|الثاني|الثالث|الرابع|الخامس|السادس|السابع)\s+(?:في|من)\s+مفكوك\s*\(\s*x\s*([+\-−])\s*(\d+)\s*\)\s*\^\s*\{?(\d+)/); if (b) { const k = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع'].indexOf(b[1]); const n = +b[4]; let c = 1; for (let i = 0; i < k; i++) c = (c * (n - i)) / (i + 1); c = Math.round(c) * Math.pow((b[2] === '+' ? 1 : -1) * +b[3], k); const t = s2Ar(q).replace(/[\s{}]/g, '').replace(/−/g, '-');
     if (k <= n && new RegExp('(?:^|[^\\d])' + String(c).replace('-', '-') + 'x' + (n - k > 1 ? '\\^' + (n - k) : '')).test(t)) { maBad(it, 'الحل المعروض صحيح (حُسب الحد من المفكوك) فلا خطأ فيه: اعرض حلًّا فيه خطأ واحد واضح'); return; } } }
+  { // الجواب «في الخطوة ك» والخطوة نفسها مساواة عددية صحيحة: لا خطأ فيها
+    const o = s2Ar(it.options[it.ans] || '').match(/^\s*(?:في\s+)?الخطوة\s*(?:رقم\s*)?(\d|الأولى|الثانية|الثالثة|الرابعة)\s*\.?$/); if (o) { const k = /\d/.test(o[1]) ? +o[1] : ['الأولى', 'الثانية', 'الثالثة', 'الرابعة'].indexOf(o[1]) + 1; const Q = s2Ar(q); const at = (n) => { const m = new RegExp(`(?:الخطوة\\s*${n}\\s*[:)\\-]|(?:^|\\s)${n}\\s*\\))`).exec(Q); return m ? [m.index, m.index + m[0].length] : null; }; const a = at(k);
+      if (a) { const b = at(k + 1); const seg = Q.slice(a[1], b ? b[0] : undefined).split(/[؟.](?:\s|$)/)[0].replace(/−/g, '-'); let all = 0; let good = 0;
+        for (const m of seg.matchAll(/[\d\\(\-][\d\s\\frac{}()+\-×÷*/.^=]*=[\d\s\\frac{}()+\-×÷*/.^=]*/g)) { const V = m[0].split('=').map((t) => t.trim()).filter(Boolean).map((t) => { const e = t.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '(($1)/($2))').replace(/×/g, '*').replace(/÷/g, '/').replace(/\^\{?(\d+)\}?/g, '**$1').replace(/\)\s*\(/g, ')*('); if (!/^[\d\s().+\-*/]+$/.test(e)) return NaN; try { return Function('return (' + e + ')')(); } catch { return NaN; } }); if (V.length < 2 || V.some((z) => !Number.isFinite(z))) continue; all++; if (V.every((z) => Math.abs(z - V[0]) < 1e-9)) good++; }
+        if (all && good === all) { maBad(it, 'الخطوة المعلَّمة خطأً حسابها صحيح: اعرض حلًّا فيه خطأ واحد واضح في الخطوة التي يشير إليها الجواب'); return; } } } }
   if (/(لم يخطئ|لم يقم بأي خطأ|لا يوجد خطأ|لا خطأ|الحل صحيح)/.test(mfix(it.options[it.ans] || ''))) maBad(it, 'السؤال يسأل عن موضع الخطأ والحل المعروض صحيح: اعرض حلًّا فيه خطأ واحد واضح، واجعل خيارًا واحدًا فقط يصفه');
 }
 // خياران يبدآن بالحكم نفسه ويختلفان في التعليل («متطابق الساقين لأن …»): قد يصح التعليلان معًا فتُعاد الفقرة · وتعليق داخل خيار يكشف الجواب · وعبارة صح/خطأ تناقض نفسها بتعليلها
