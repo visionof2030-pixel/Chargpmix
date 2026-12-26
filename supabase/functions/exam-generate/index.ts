@@ -748,7 +748,7 @@ async function callGemini(prompt: string, deadlineMs: number, temp = 0.9, used?:
       const remaining = deadline - Date.now();
       if (remaining < 3000) return null;
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), Math.min(model === MODELS[0] ? 25000 : 40000, remaining));
+      const timer = setTimeout(() => controller.abort(), Math.min(model === MODELS[0] ? 14000 : 40000, remaining));
       try {
         const generationConfig: Record<string, unknown> = { responseMimeType: "application/json" };
         generationConfig.temperature = model.startsWith("gemini-3") ? Math.max(temp, 0.3) : temp;
