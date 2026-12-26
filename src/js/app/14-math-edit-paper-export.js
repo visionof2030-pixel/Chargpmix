@@ -404,9 +404,61 @@ function mathDocx(D, ka) {
   if (isArF(EXAM)) return arDocx(D, ka);
   if (isScF(EXAM)) return scDocx(D, ka);
   const RED = 'C00000'; const W = 10700; const SZ = 24;
-  const T = (t, o = {}) => new D.TextRun({ text: typeof t === 'string' ? (mLat() ? (x) => mLatTxt(mSecSym(x)).replace(/(?<![A-Za-z])([A-Za-z])([0-9])(?![0-9A-Za-z])/g, (m0, l, d) => l + '₀₁₂₃₄₅₆₇₈₉'[d]) : (x) => x)(t).replace(/(^|[\s(=،{[|×÷+;:<>≤≥])-([٠-٩٫]+)/g, '$1\u202A-$2\u202C') : t, font: 'Arial', size: o.size || SZ, sizeComplexScript: o.size || SZ, bold: o.b, boldComplexScript: o.b, color: o.red ? RED : undefined, border: o.red && (o.size || SZ) < 28 ? { style: D.BorderStyle.SINGLE, size: 6, color: 'C00000', space: 1 } : undefined, rightToLeft: true, superScript: o.sup });
+  const T = (t, o = {}) => new D.TextRun({ text: typeof t === 'string' ? (o.m && mLat() ? (x) => mLatTxt(mSecSym(x)).replace(/(?<![A-Za-z])([A-Za-z])([0-9])(?![0-9A-Za-z])/g, (m0, l, d) => l + '₀₁₂₃₄₅₆₇₈₉'[d]) : (x) => x)(t).replace(/(^|[\s(=،{[|×÷+;:<>≤≥])-([٠-٩٫]+)/g, '$1\u202A-$2\u202C') : t, font: 'Arial', size: o.size || SZ, sizeComplexScript: o.size || SZ, bold: o.b, boldComplexScript: o.b, color: o.red ? RED : undefined, border: o.red && (o.size || SZ) < 28 ? { style: D.BorderStyle.SINGLE, size: 6, color: 'C00000', space: 1 } : undefined, rightToLeft: true, superScript: o.sup });
   // نص رياضي ← أجزاء: الكسر صورة، الأس مرتفع، والسالب يسار العدد (LRE…PDF)
-  const runs = (s, o = {}) => {
+  // المصفوفة في Word معادلة حقيقية (OMML) يعدّلها المعلم، وما يلاصقها من رموز (A = ، ٣ ×) داخل المعادلة نفسها فيبقى الترتيب من اليسار
+  const omX = (name, attrs, ...ch) => { const x = new D.ImportedXmlComponent(name, attrs || undefined); ch.flat(9).filter((c) => c != null).forEach((c) => x.push(c)); return x; };
+  // محلل صغير: كسر، جذر (نوني)، أس، دليل، أقواس متداخلة ← عناصر معادلة Word
+  const omml = (parts, o) => {
+    const L = (t) => t.split('<').map(mLatTxt).join('<').replace(/-/g, '−').replace(/~/g, '∼').replace(/،/g, ',').replace(/[ \u00a0]*([=+−×÷·<>≤≥≠±→∘])[ \u00a0]*/g, '$1');
+    const run = (t) => (t ? omX('m:r', null, omX('m:rPr', null, omX('m:sty', { 'm:val': o.b ? 'b' : 'p' })), omX('w:rPr', null, omX('w:rFonts', { 'w:ascii': 'Cambria Math', 'w:hAnsi': 'Cambria Math' }), o.b ? omX('w:b') : null, o.red ? omX('w:color', { 'w:val': RED }) : null, omX('w:sz', { 'w:val': String(o.size || SZ) })), omX('m:t', { 'xml:space': 'preserve' }, t)) : null);
+    const X = (l) => { const out = []; let t = ''; l.flat(9).forEach((a) => { if (typeof a === 'string') t += a; else { out.push(run(L(t))); t = ''; out.push(a); } }); out.push(run(L(t))); return out; };
+    const mat = (x) => omX('m:d', null, omX('m:dPr', null, omX('m:begChr', { 'm:val': x.det ? '|' : '[' }), omX('m:endChr', { 'm:val': x.det ? '|' : ']' })), omX('m:e', null, omX('m:m', null, omX('m:mPr', null, omX('m:mcs', null, omX('m:mc', null, omX('m:mcPr', null, omX('m:count', { 'm:val': String(x.rows[0].length) }), omX('m:mcJc', { 'm:val': 'center' }))))), x.rows.map((r) => omX('m:mr', null, r.map((c) => omX('m:e', null, X(atoms(mSecSym(c))))))))));
+    const grp = (t, i, a, b) => { let d = 0; for (let k = i; k < t.length; k++) { if (t[k] === a) d++; else if (t[k] === b && !--d) return k; } return -1; };
+    const close = (t, i) => { const st = []; for (let k = i; k < t.length; k++) { if (/[(\[{⌊⌈]/.test(t[k])) st.push(t[k]); else if (/[)\]}⌋⌉]/.test(t[k])) { st.pop(); if (!st.length) return k; } } return -1; }; // يقبل الفترة نصف المفتوحة [٠ ، ∞)
+    const arg = (t, i) => { while (t[i] === ' ') i++; const c = t[i]; if (c === '{' || c === '(') { const e = grp(t, i, c, c === '{' ? '}' : ')'); if (e > 0) return [t.slice(i + 1, e), e + 1]; } const m = t.slice(i).match(/^[-−+]?(?:[٠-٩]+(?:٫[٠-٩]+)?|[A-Za-zء-يθπ∞])|^[+−-]/); return m ? [m[0], i + m[0].length] : ['', i]; };
+    function atoms(t, l = []) {
+      let i = 0; const T0 = /^(?:[٠-٩]+(?:٫[٠-٩]+)?|\\?(?:sin|cos|tan|sec|csc|cot|log|ln|lim|det))/;
+      while (i < t.length) {
+        const r = t.slice(i); let m;
+        if (/^\\frac\s*\{/.test(r)) { const a = arg(t, i + r.indexOf('{')); const b = arg(t, a[1]); l.push(omX('m:f', null, omX('m:num', null, X(atoms(a[0]))), omX('m:den', null, X(atoms(b[0]))))); i = b[1]; }
+        else if (r[0] === '√') { const n = r.match(/^√\s*\[([^\[\]]*)\]/); const a = arg(t, i + (n ? n[0].length : 1)); l.push(omX('m:rad', null, n ? null : omX('m:radPr', null, omX('m:degHide', { 'm:val': '1' })), omX('m:deg', null, n ? X(atoms(n[1])) : null), omX('m:e', null, X(atoms(a[0]))))); i = Math.max(a[1], i + 1); }
+        else if ((r[0] === '^' || r[0] === '_') && l.length) { const a = arg(t, i + 1); if (!a[0]) { i++; continue; } const bs = l.pop(); const up = r[0] === '^'; if (!up && bs === 'lim') { l.push(omX('m:limLow', null, omX('m:e', null, X([bs])), omX('m:lim', null, X(atoms(a[0]))))); i = a[1]; continue; } l.push(omX(up ? 'm:sSup' : 'm:sSub', null, omX('m:e', null, X([bs])), omX(up ? 'm:sup' : 'm:sub', null, X(atoms(a[0]))))); i = a[1]; }
+        else if ((m = r.match(/^<([^<>=≤≥]*[,،][^<>=≤≥]*)>/))) { l.push(omX('m:d', null, omX('m:dPr', null, omX('m:begChr', { 'm:val': '⟨' }), omX('m:endChr', { 'm:val': '⟩' })), omX('m:e', null, X(atoms(m[1]))))); i += m[0].length; } // متجه
+        else if (/[(\[{⌊⌈|]/.test(r[0])) { const e = r[0] === '|' ? t.indexOf('|', i + 1) : close(t, i); if (e < 0 || e === i + 1) { l.push(r[0]); i++; } else { l.push(omX('m:d', null, omX('m:dPr', null, omX('m:begChr', { 'm:val': r[0] }), omX('m:endChr', { 'm:val': t[e] })), omX('m:e', null, X(atoms(t.slice(i + 1, e)))))); i = e + 1; } }
+        else if ((m = r.match(T0))) { l.push(m[0].replace('\\', '')); i += m[0].length; } else { l.push(r[0]); i++; }
+      }
+      return l;
+    }
+    let l = []; parts.forEach((x) => { l = typeof x === 'string' ? atoms(x, l) : [...l, mat(x)]; });
+    return omX('m:oMath', null, X(l));
+  };
+  // نص الثانوي: الكلمات العربية نص عادي، وكل عبارة رياضية بينها معادلة من اليسار إلى اليمين
+  const runsLat = (s, o) => {
+    const src = mfix(s).replace(/∛/g, '√[٣]').replace(/∜/g, '√[٤]'); if (/(?:\\frac|√)\s*\{[^{}]*[ء-ي]{2}|\}\s*\{[^{}]*[ء-ي]{2}/.test(src)) return null;
+    const res = []; let eq = []; let buf = ''; const out = () => { if (buf) res.push(T(buf, o)); buf = ''; }; const tx = (t) => { buf += t || ''; }; const bal = (t) => /\[[^\[\]()]*\)|\([^\[\]()]*\]/.test(t) ? 0 : (t.match(/\(/g) || []).length - (t.match(/\)/g) || []).length;
+    const fl = () => { if (eq.length) { out(); res.push(omml(eq, o)); tx(eq.sp); } eq = []; }; // sp: المسافة بين المعادلة والكلمة التي بعدها
+    (mMatSplit(src) || [src]).forEach((x) => {
+      if (typeof x !== 'string') { eq.push(x); eq.sp = ''; return; } let prev = '';
+      mSecSym(x).split(/([^ء-ي\u064B-\u0652ـ«»؟؛]+)/).forEach((c, k) => {
+        if (!c) return; if (!(k % 2)) { fl(); tx(c); prev = c; return; }
+        if (/^\^/.test(c) && !eq.length) { const m = c.match(/^\^\{?([-−]?[٠-٩]+)\}?/); if (m) { out(); res.push(T(m[1], { ...o, sup: true })); c = c.slice(m[0].length); } }
+        const sn = /خطوة\s*$/.test(prev) && c.match(/^\s*[٠-٩]+\s*:\s*/); if (sn) { tx(sn[0]); c = c.slice(sn[0].length); }
+        let a = c.match(/^[\s،,.:;]*/)[0]; let t = c.slice(a.length); let b = /\.{3,}\s*$/.test(t) ? t.match(/\s*$/)[0] : t.match(/[\s،,.:;]*$/)[0]; t = b ? t.slice(0, -b.length) : t; { const st = t.match(/[،,.]\s*\(\s*[٠-٩]+\s*\)$/); if (st && st.index) { b = st[0] + b; t = t.slice(0, st.index); } } // «…، (٣) استنتج»: رقم خطوة
+        { let d = 0; for (let k = 0; k < t.length; k++) { if (t[k] === '(') d++; else if (t[k] === ')' && --d < 0) { if (bal(t) === 0 && /^[)][\s،,.]*\($/.test(t.slice(k))) { b = t.slice(k) + b; t = t.slice(0, k); } break; } } } // «س < ٢٥)، (الخطوة»: القوسان من الجملة لا من المعادلة
+        for (let g = 0; g < 4 && bal(t); g++) { if (bal(t) > 0 && /^\(/.test(t)) { const p = t.match(/^\(\s*/)[0]; a += p; t = t.slice(p.length); } else if (bal(t) > 0 && /\($/.test(t)) { const p = t.match(/\s*\($/)[0]; b = p + b; t = t.slice(0, -p.length); } else if (bal(t) < 0 && /\)$/.test(t)) { b = ')' + b; t = t.slice(0, -1); } else if (bal(t) < 0 && /^\)/.test(t)) { a += ')'; t = t.slice(1); } }
+        const math = t && !/^[\s.\-−–—•]*$/.test(t) && !/^\(?[٠-٩٫]+[٪%]?\)?$/.test(t) && (/[=<>≤≥≠×÷+\-−±√^_\\|∞πθ∘→°∠△≅∥⊥∼~∧∨¬∈∪∩⊂≡↔·]/.test(t) || /^[A-Za-z]{1,3}$/.test(t) || /[٠-٩A-Za-z)\]]\s*[,،(]/.test(t)) && !(/^[A-Za-z]{4,}(\s+[A-Za-z]+)*$/.test(t));
+        if (/\S/.test(a)) fl(); if (!t) { fl(); tx(a + b); return; }
+        if (t && !eq.length && !/[٠-٩A-Za-z∞θπ]/.test(t)) { tx(a + (/[<>≤≥+−-]/.test(t) ? `\u202A${t}\u202C` : t) + b); return; }
+        if (!math && !eq.length) { tx(a + t + b); return; }
+        if (!eq.length) tx(a); eq.push(t); eq.sp = ''; if (b) { if (/\S/.test(b)) { fl(); tx(b); } else eq.sp = b; }
+      });
+    });
+    fl(); out(); return res;
+  };
+  const runs = (s, o0 = {}) => {
+    const o = { ...o0, m: true }; // m: نص رياضي تُحوَّل رموزه في الثانوي، أما حروف الخيارات والعناوين فتبقى عربية
+    if (mLat()) { const l = runsLat(s, o); if (l) return l; }
     const out = []; const src = mfix(s).replace(/\^\{([-−]?)\\frac\{([^{}]*)\}\{([^{}]*)\}\}/g, '^{$1$2/$3}').replace(/√\s*\[\s*([٠-٩a-zA-Zن]+)\s*\]\s*(?=[{(٠-٩a-zA-Zء-ي])/g, '^{$1}√'); const re = /(-?)\\frac\{([^{}]*)\}\{([^{}]*)\}|\^\{([^{}]*)\}|\^([٠-٩a-zA-Zس-ي]+)|√\s*(?:\{([^{}]*)\}|\(([^()]*)\)|([٠-٩٫a-zA-Zء-ي]+))|(?<![٠-٩٫])(-?)([٠-٩]+)[ \u00a0]*\\frac\{([٠-٩]+)\}\{([٠-٩]+)\}/g; let last = 0; let mm;
     const txt = (x) => x.replace(/(^|[\s(=،{[|×÷+;:<>≤≥])-([٠-٩٫]+)/g, '$1‪-$2‬').replace(/ - /g, ' − ');
     while ((mm = re.exec(src))) {

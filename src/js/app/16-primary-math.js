@@ -784,6 +784,11 @@ pre.pyc{direction:ltr;text-align:left;unicode-bidi:isolate;font:700 13px/1.55 'C
 .msheet .mqx,.mpv .mqx{unicode-bidi:isolate;direction:rtl}
 .msheet .mql .rt,.mpv .mql .rt{display:inline-flex;flex-direction:row-reverse;align-items:flex-end}.msheet .mql .rt .rk,.mpv .mql .rt .rk{transform:none;margin:0 1px 0 0}.msheet .mql .rt>span,.mpv .mql .rt>span{direction:ltr;margin-right:0}.msheet .rt .ri,.mpv .rt .ri{order:3;font-size:.6em;align-self:flex-start;margin:0 -4px 0 0;line-height:1}
 .msheet em.lim,.mpv em.lim{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-style:normal;line-height:1.1;margin:0 2px;unicode-bidi:isolate;direction:ltr}.msheet em.lim i,.mpv em.lim i{font-style:normal}.msheet em.lim u,.mpv em.lim u{text-decoration:none;font-size:.72em}
+/* المصفوفة: صفوف وأعمدة بين قوسين، والمحددة بين خطين */
+.mx{display:inline-block;position:relative;vertical-align:middle;direction:ltr;unicode-bidi:isolate;padding:2px 7px;margin:2px 3px;white-space:nowrap}
+.mx:before,.mx:after{content:'';position:absolute;top:0;bottom:0;width:4px;border:1.6px solid currentColor}.mx:before{left:0;border-right:0}.mx:after{right:0;border-left:0}
+.mxd:before,.mxd:after{width:0;border-top:0;border-bottom:0}.mx+sup,.mx+em{position:relative;top:-1.1em}
+.mxg{display:inline-grid;gap:2px 13px;text-align:center;align-items:center;line-height:1.35;vertical-align:middle}
 .msheet .nw,.mpv .nw{white-space:nowrap}
 .msheet .mql,.mpv .mql,.msheet .mql .pw,.mpv .mql .pw{direction:ltr} /* دوال لاتينية وθ وπ والأزواج المرتبة: ترتيب يسار-يمين */
 .mixn{display:inline-flex;align-items:center;gap:3px;direction:ltr;unicode-bidi:isolate;white-space:nowrap}

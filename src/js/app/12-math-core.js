@@ -320,7 +320,7 @@ function mWrapLTR(h) {
   return h.replace(MQ_RE, (m0, off, all) => {
     let m = m0; let sn = ''; { const k = m.match(/^[ \u00a0]*[٠-٩]+[ \u00a0]*:[ \u00a0]*/); if (k && k[0].length < m.length && /خطوة[ \u00a0]*$/.test(all.slice(Math.max(0, off - 12), off))) { sn = k[0]; m = m.slice(sn.length); } } // «الخطوة ١: المعادلة»: رقم الخطوة يبقى خارج كتلة المعادلة
     if (!(/[=≤≥≠≈÷×+±]|&lt;|&gt;|class="fr"|class="rt"|sin|cos|tan|sec|csc|cot|log|ln|[θπ]/.test(m) && m.length > 2)) return m0;
-    let t = m; let pre = ''; let post = '';
+    let t = m; let pre = ''; let post = ''; if (mLat()) { const w = t.match(/^[ \u00a0]*و[ \u00a0]*(?=\S)/); if (w) { pre = w[0]; t = t.slice(pre.length); } } // واو العطف ليست من المعادلة
     for (let g = 0; g < 4 && bal(t) < 0 && /^[ \u00a0]*\)/.test(t); g++) { const k = t.match(/^[ \u00a0]*\)/)[0]; pre += k; t = t.slice(k.length); }
     for (let g = 0; g < 4 && bal(t) > 0 && /\([ \u00a0]*$/.test(t); g++) { const k = t.match(/\([ \u00a0]*$/)[0]; post = k + post; t = t.slice(0, -k.length); }
     for (let g = 0; g < 4 && bal(t) < 0 && /\)[ \u00a0]*$/.test(t); g++) { const k = t.match(/\)[ \u00a0]*$/)[0]; post = k + post; t = t.slice(0, -k.length); }
@@ -394,18 +394,39 @@ function mLatWrap(h) {
     if (/خطوة$/.test(out)) { const k = U.slice(a, a + 8).map((u) => (u.s.length === 1 ? u.s : '#')).join('').match(/^[ \u00a0]*\d{1,2}[ \u00a0]*:[ \u00a0]*/); if (k) { out += k[0]; a += k[0].length; continue; } } // «الخطوة 1:» خارج كتلة المعادلة
     let b = a; while (b < U.length && U[b].k !== 'o') b++;
     let lo = a; let hi = b;
-    const sign = (x) => /^[-−+]$/.test(U[x].s) && x + 1 < hi && isCore(U[x + 1]);
+    const sign = (x) => /^[-−+±]$/.test(U[x].s) && x + 1 < hi && isCore(U[x + 1]);
     const trim = () => { while (lo < hi && U[lo].k === 'c' && !/^[(\[{|⌊⌈]$/.test(U[lo].s) && !sign(lo)) lo++; while (hi > lo && U[hi - 1].k === 'c' && !/^[)\]}|%'’!⌋⌉]$/.test(U[hi - 1].s)) hi--; };
     trim();
     for (let g = 0; g < 6; g++) { let o = 0; let cl = 0; for (let x = lo; x < hi; x++) { if (U[x].s === '(') o++; else if (U[x].s === ')') cl++; } if (cl > o && U[hi - 1].s === ')') hi--; else if (o > cl && U[lo].s === '(') lo++; else break; trim(); }
-    const run = U.slice(lo, hi); const worth = run.some((u) => isCore(u)) && !(run.every((u) => u.k === 'm' && /[0-9]/.test(u.s)) ) && !(run.length === 1 && run[0].k === 'e' && /class="[^"]*\bmql\b/.test(run[0].s));
-    out += U.slice(a, lo).map((u) => u.s).join('') + (worth ? `<bdi dir="ltr" class="mql${run.reduce((a, u) => a + u.s.length, 0) <= 70 ? ' nw' : ''}">${run.map((u) => (u.s === '،' ? ',' : u.s)).join('')}</bdi>` : run.map((u) => u.s).join('')) + U.slice(hi, b).map((u) => u.s).join('');
+    const run = U.slice(lo, hi); const mxr = run.some((u) => /class="mx[ "]/.test(u.s)) && run.map((u) => u.s).join('').replace(/<[^>]*>/g, '').length <= 48; const worth = run.some((u) => isCore(u)) && !(run.every((u) => u.k === 'm' && /[0-9]/.test(u.s)) ) && !(run.length === 1 && run[0].k === 'e' && /class="[^"]*\bmql\b/.test(run[0].s));
+    out += U.slice(a, lo).map((u) => u.s).join('') + (worth ? `<bdi dir="ltr" class="mql${mxr || run.reduce((a, u) => a + u.s.length, 0) <= 70 ? ' nw' : ''}">${run.map((u) => (u.s === '،' ? ',' : u.s)).join('')}</bdi>` : run.map((u) => u.s).join('')) + U.slice(hi, b).map((u) => u.s).join('');
     a = b;
   }
   return out;
 }
+// ----- المصفوفات والمحددات: تُقرأ من كتابة السطر الواحد ([[٢, ٣], [٤, ٥]] أو [٢ ٣; ٤ ٥] أو |٢ ٣; ٤ ٥| أو LaTeX) وتُرسم صفوفًا وأعمدة -----
+function mMatRows(rows) { // نصوص الصفوف ← خلايا، أو null إن لم تكن مصفوفة منتظمة
+  const R = rows.map((r) => { const t = r.trim(); if (!t) return null; if (/&/.test(t)) return t.split('&').map((c) => c.trim()); if (/[,،]/.test(t)) return t.split(/[,،]/).map((c) => c.trim()); return /(^|\s)[+\-−×÷=·](\s|$)/.test(t) || /\\frac\{[^{}]*\s/.test(t) ? [t] : t.split(/\s+/); });
+  if (R.some((r) => !r || r.some((c) => !c || c.length > 40 || /[ء-ي]{2,}|[\[\]|]/.test(c))) || R.some((r) => r.length !== R[0].length) || R.length > 5 || R[0].length > 5) return null;
+  return R.length * R[0].length > 1 ? R : null;
+}
+const MAT_RE = /(?:\\|\u0008)b?egin\s*\{([bpv]?)(?:matrix|array)\}([\s\S]*?)\\end\s*\{[bpv]?(?:matrix|array)\}|(\|?)\s*\[\s*(\[[^\[\]]*\](?:\s*[,،;؛]?\s*\[[^\[\]]*\])*)\s*\]\s*(\|?)|\[([^\[\]|]*[;؛][^\[\]|]*)\]|\|([^|\[\]ء-ي]*[;؛][^|\[\]]*)\|/g;
+function mMatSplit(s) { // [نص، {rows, det}، نص، …] أو null إن خلا النص من المصفوفات
+  s = String(s ?? ''); if (!/[\[|\u0008]|egin/.test(s)) return null; const out = []; let last = 0; let n = 0; const add = (i, j, rows, det) => { out.push(s.slice(last, i), { rows, det }); last = j; n++; };
+  const re = new RegExp(MAT_RE.source + (/مصفوف/.test(s) && !/(فترة|الفترات)/.test(s) ? '|(?<=(?:مصفوفة|هي|هو|[=×+−])\\s*)\\[([^\\[\\]|]*[,،][^\\[\\]|]*)\\]' : ''), 'g'); let m;
+  while ((m = re.exec(s))) {
+    let rows = null; let det = false; let i = m.index; let j = re.lastIndex;
+    if (m[2] != null) { rows = mMatRows(m[2].split(/\\+(?![a-zA-Z])/).filter((x) => x.trim())); det = m[1] === 'v'; }
+    else if (m[4] != null) { rows = mMatRows([...m[4].matchAll(/\[([^\[\]]*)\]/g)].map((x) => x[1])); det = !!m[3] && !!m[5]; if (!det) { if (m[3]) i += 1; if (m[5]) j -= 1; } i += s.slice(i).match(/^\s*/)[0].length; j -= s.slice(i, j).match(/\s*$/)[0].length; }
+    else if (m[6] != null) rows = mMatRows(m[6].split(/[;؛]/)); else if (m[7] != null) { rows = mMatRows(m[7].split(/[;؛]/)); det = true; } else if (m[8] != null) rows = mMatRows([m[8]]);
+    if (det && rows && rows.length !== rows[0].length) rows = null; if (rows) add(i, j, rows, det);
+  }
+  if (!n) return null; out.push(s.slice(last)); return out;
+}
+const mMatHTML = (x) => `<span class="mx${x.det ? ' mxd' : ''}"><span class="mxg" style="grid-template-columns:repeat(${x.rows[0].length},auto)">${x.rows.flat().map((c) => `<span>${mHTML(c)}</span>`).join('')}</span></span>`;
 function mHTML(s) {
-  const pairs = []; s = (mLat() ? mLatPre(mfix(s)).replace(/(?<![ء-ي])د(?=[(^])/g, 'f').replace(/(?<![ء-ي])هـ(?=[(^])/g, 'h') : mfix(s)).replace(MP_RE, (m, a, b, c) => { pairs.push(`<span class="mqx mql">${a}${mHTML(b).replace(/[ \u00a0]*،[ \u00a0]*/g, mLat() ? ', ' : ' ، ').replace(/(<[^>]*>)|([٠-٩]+(?:٫[٠-٩]+)?)/g, (m0, t, n) => (t || `<bdi dir="ltr">${n}</bdi>`))}${c}</span>`); return `\uE000${String.fromCharCode(0xE100 + pairs.length - 1)}\uE001`; });
+  const pairs = []; { const mt = mLat() && mMatSplit(mfix(s)); if (mt) s = mt.map((x) => { if (typeof x === 'string') return x; pairs.push(mMatHTML(x)); return `\uE000${String.fromCharCode(0xE100 + pairs.length - 1)}\uE001`; }).join(''); }
+  s = (mLat() ? mLatPre(mfix(s)).replace(/(?<![ء-ي])د(?=[(^])/g, 'f').replace(/(?<![ء-ي])هـ(?=[(^])/g, 'h') : mfix(s)).replace(MP_RE, (m, a, b, c) => { pairs.push(`<span class="mqx mql">${a}${mHTML(b).replace(/[ \u00a0]*،[ \u00a0]*/g, mLat() ? ', ' : ' ، ').replace(/(<[^>]*>)|([٠-٩]+(?:٫[٠-٩]+)?)/g, (m0, t, n) => (t || `<bdi dir="ltr">${n}</bdi>`))}${c}</span>`); return `\uE000${String.fromCharCode(0xE100 + pairs.length - 1)}\uE001`; });
   const out = mHTML0(s); const r = pairs.length ? out.replace(/\uE000(.)\uE001/g, (_, c) => pairs[c.charCodeAt(0) - 0xE100]) : out; return mLat() ? mLatWrap(mSubDigits(mLatTxt(r.replace(/<span class="ng[^"]*"><span class="nb">(.*?)<\/span><i class="sg">-<\/i><\/span>/g, '\u2212$1').replace(/<b class="ngi">(.*?)<i class="sg">-<\/i><\/b>/g, '\u2212$1')).replace(/(>|^|[\s(=,:])-(?=[\dA-Za-z(√θπ])/g, '$1\u2212'))) : r;
 }
 function mHTML0(s) {
