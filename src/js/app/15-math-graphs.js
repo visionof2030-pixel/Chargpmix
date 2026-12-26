@@ -2,7 +2,7 @@
 // الذكاء الاصطناعي يصف الرسم بالأرقام (مستقيمات، قطع مكافئ، قيمة مطلقة، أشعة، نقاط، خط أعداد)،
 // والأداة ترسمه بدقة، وتحسب الإجابة بنفسها حيث يمكن (التقاطع، الميل، اختبار الخط الرأسي، عدد الحلول).
 const gWide = (g) => g && (g.type === 'bar' || g.type === 'linechart' || g.type === 'dotplot' || g.type === 'pie' || g.type === 'tally');
-const gW = (g) => (g.type === 'objs' ? (g.groups.length > 1 ? 330 : 220) : g.type === 'blocks' ? 150 : g.type === 'shape' ? 150 : g.type === 'fcirc' || g.type === 'fgrid' ? 140 : g.type === 'fbar' ? 230 : g.type === 'angle' ? 180 : g.type === 'solid' ? 230 : g.type === 'parr' ? Math.min(250, g.c * 22 + 24) : g.type === 'pv' ? 300 : g.type === 'rline' ? 300 : g.type === 'bmodel' ? 250 : g.type === 'tri3' || g.type === 'poly' || g.type === 'rtri' ? 210 : g.type === 'apair' || g.type === 'stem' ? 200 : g.type === 'trans' ? 260 : g.type === 'venn2' ? 250 : g.type === 'box' ? 270 : g.type === 'tframe' ? (g.frames.length > 1 ? 330 : 190) : g.type === 'pnl' ? 300 : g.type === 'tally' ? 230 : gWide(g) ? 270 : g.type === 'numberline' ? 300 : 150);
+const gW = (g) => (g.type === 'objs' ? (g.groups.length > 1 ? 330 : 220) : g.type === 'blocks' ? 150 : g.type === 'shape' ? 150 : g.type === 'pos' ? (g.mode === 'row' ? 230 : 160) : g.type === 'fcirc' || g.type === 'fgrid' ? 140 : g.type === 'fbar' ? 230 : g.type === 'angle' ? 180 : g.type === 'solid' ? 230 : g.type === 'parr' ? Math.min(250, g.c * 22 + 24) : g.type === 'pv' ? 300 : g.type === 'rline' ? 300 : g.type === 'bmodel' ? 250 : g.type === 'tri3' || g.type === 'poly' || g.type === 'rtri' ? 210 : g.type === 'apair' || g.type === 'stem' ? 200 : g.type === 'trans' ? 260 : g.type === 'venn2' ? 250 : g.type === 'box' ? 270 : g.type === 'tframe' ? (g.frames.length > 1 ? 330 : 190) : g.type === 'pnl' ? 300 : g.type === 'tally' ? 230 : gWide(g) ? 270 : g.type === 'numberline' ? 300 : 150);
 const gWo = (g) => (g.type === 'numberline' ? 160 : gWide(g) ? 150 : 140);
 const gL = (v) => (v < 0 ? '\u2066-' + ARD(-v) + '\u2069' : ARD(v)); // السالب يسار العدد
 const GCOL = ['#1f6fd1', '#d1342b', '#1d8a4e', '#8a4fd1'];
@@ -12,7 +12,7 @@ function gClean(g) {
   if (!g || typeof g !== 'object') return null;
   const lab = (x, n = 24) => String(x ?? '').replace(/[<>]/g, '').trim().slice(0, n);
   if (g.type === 'bar' || g.type === 'linechart') { // تمثيل بالأعمدة / بالخطوط
-    const cats = (Array.isArray(g.cats) ? g.cats : []).slice(0, 8).map(lab); const vals = (Array.isArray(g.vals) ? g.vals : []).slice(0, cats.length).map((v) => gNum(v, 0, 100000));
+    const cats = (Array.isArray(g.cats) ? g.cats : []).slice(0, 8).map((x) => lab(x)); const vals = (Array.isArray(g.vals) ? g.vals : []).slice(0, cats.length).map((v) => gNum(v, 0, 100000));
     if (cats.length < 2 || vals.length !== cats.length) return null;
     return { type: g.type, title: lab(g.title, 40), xlabel: lab(g.xlabel), ylabel: lab(g.ylabel), cats, vals };
   }
@@ -48,7 +48,7 @@ function gClean(g) {
   const items = (Array.isArray(g.items) ? g.items : []).filter((it) => it && K.includes(it.k)).slice(0, 5).map((it) => {
     const P = (p) => (Array.isArray(p) ? [gNum(p[0]), gNum(p[1])] : [0, 0]);
     switch (it.k) {
-      case 'line': return { k: 'line', m: gNum(it.m), b: gNum(it.b) };
+      case 'line': return { k: 'line', m: gNum(it.m), b: gNum(it.b), ...(it.dash ? { dash: true } : {}) };
       case 'vline': return { k: 'vline', x: gNum(it.x) };
       case 'parab': return { k: 'parab', a: gNum(it.a, -10, 10) || 1, b: gNum(it.b), c: gNum(it.c) };
       case 'abs': return { k: 'abs', a: gNum(it.a, -10, 10) || 1, h: gNum(it.h), v: gNum(it.v) };
@@ -66,6 +66,9 @@ function gClean(g) {
   });
   if (!items.length) return null;
   if (clamp5 && items.some((it) => it.k === 'pts' && it.p.some((q) => Math.abs(q[0]) > 5 || Math.abs(q[1]) > 5))) return null;
+  if (items.some((it) => it.k === 'pts' && it.p.some((q) => q[0] < x0 || q[0] > x1 || q[1] < y0 || q[1] > y1))) return null; // نقاط خارج الشبكة: لوحة فارغة أو ناقصة
+  const FN = ['line', 'hline', 'parab', 'abs', 'exp', 'log', 'sqrt', 'rat', 'poly'];
+  if (items.every((it) => FN.includes(it.k)) && !items.some((it) => { let n = 0; let lo = 99; let hi = -99; for (let i = 0; i <= 60; i++) { const v = it.k === 'hline' ? [it.y] : gYs(it, x0 + ((x1 - x0) * i) / 60) || []; const w = v.filter((y) => y >= y0 && y <= y1); if (w.length) { n++; lo = Math.min(lo, ...w); hi = Math.max(hi, ...w); } } return n >= 12 || hi - lo >= (y1 - y0) / 2; })) return null; // لا يظهر من الرسم إلا طرفه
   return { type: 'plane', range: [x0, x1, y0, y1], items };
 }
 // قيم ص لكل عنصر عند س (لاختبار الخط الرأسي): مصفوفة قيم، أو Infinity لخط رأسي
@@ -128,6 +131,17 @@ function gNums(s) {
   return out;
 }
 const near = (a, b) => Math.abs(a - b) < 1e-6;
+// سؤال على جزء من البيانات («٣ أهداف أو أكثر»، «يوسف وخالد»): لا يُحكم عليه بإحصاء البيانات كلها. يعيد عدد القيم المطابقة للشرط، أو null إن لم يُفهم الشرط، أو undefined إن لم يكن في السؤال شرط
+function gCondCount(it) {
+  const q = mfix(it.q || ''); if (!/(أو أكثر|فأكثر|أكثر من|أقل من|أكبر من|أصغر من|تزيد|يزيد|على الأقل|على الأكثر|أو أقل|فأقل|\sبين\s|بدون|ما عدا|باستثناء|الفرق|ضعف|\sلم\s|بعد إضافة|بعد حذف|أُضيف|حُذف|نصف|نسبة)/.test(q)) return undefined;
+  if (it.g.type !== 'dotplot' || /(\sبين\s|بدون|ما عدا|باستثناء|الفرق|ضعف|\sلم\s|نصف|نسبة|بعد )/.test(q)) return null;
+  const N = (t) => parseFloat(t.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('٫', '.')); const D = it.g.data; let m;
+  if ((m = q.match(/([٠-٩٫]+)[^٠-٩.؟]{0,25}(?:أو أكثر|فأكثر|على الأقل)/)) || (m = q.match(/على الأقل\s+([٠-٩٫]+)/))) return D.filter((x) => x >= N(m[1])).length;
+  if ((m = q.match(/([٠-٩٫]+)[^٠-٩.؟]{0,25}(?:أو أقل|فأقل|على الأكثر)/)) || (m = q.match(/على الأكثر\s+([٠-٩٫]+)/))) return D.filter((x) => x <= N(m[1])).length;
+  if ((m = q.match(/(?:أكثر|أكبر) من\s+([٠-٩٫]+)|(?:تزيد|يزيد)\s+(?:على|عن)\s+([٠-٩٫]+)/))) return D.filter((x) => x > N(m[1] || m[2])).length;
+  if ((m = q.match(/(?:أقل|أصغر) من\s+([٠-٩٫]+)/))) return D.filter((x) => x < N(m[1])).length;
+  return null;
+}
 // التحقق الآلي: يعيد رقم الخيار الصحيح محسوباً، أو null إن لم ينطبق، أو -1 إن لم يوجد خيار صحيح
 function gVerify(it) {
   if (it.kind !== 'mcq' || !it.verify) return null;
@@ -144,6 +158,12 @@ function gVerify(it) {
       if (!it.g.cats) return null; const target = it.verify === 'maxcat' ? S.max : S.min; const cs = it.g.cats.filter((_, i) => it.g.vals[i] === target);
       if (cs.length !== 1) return -1; const hits = opts.map((o, j) => (mfix(o).replace(/\s+/g, '') === mfix(cs[0]).replace(/\s+/g, '') ? j : -1)).filter((j) => j >= 0); return hits.length === 1 ? hits[0] : -1;
     }
+    if (/(العبارات|العبارة|الجمل|الجملة)/.test(it.q || '') || opts.some((o) => (mfix(o).match(/[ء-ي]{2,}/g) || []).length > 2)) return null; // خيارات جمل لا أعداد: لا تُطابَق بعدد ورد فيها، بل يحكم عليها المراجِع
+    if (/(إذا كان|إذا علمت|علمًا|علماً|بقية|الباقي|المتبقي)/.test(it.q || '')) return null; // معطى إضافي في النص: الجواب ليس إحصاء الرسم كله
+    const cc = gCondCount(it); if (cc === null || (cc !== undefined && it.verify !== 'count')) return null;
+    if (it.g.cats && ['total', 'mean', 'median', 'range', 'mode'].includes(it.verify)) { const qn = mfix(it.q || ''); const nm = it.g.cats.filter((c) => c && qn.includes(mfix(c))).length; if (nm && nm < it.g.cats.length) return null; }
+    if (it.verify === 'count' && it.g.type !== 'dotplot' && !/(فئات|أنواع|الفئات|الأنواع)/.test(it.q || '')) return null;
+    if (cc !== undefined) S.count = cc;
     const want = it.verify === 'mode' ? S.mode : [S[it.verify]]; if (!want.length) return -1;
     const hits = opts.map((o, j) => { const n = gNums(o); return n.length >= 1 && n.length === want.length && want.every((w) => n.some((x) => near(x, w))) ? j : -1; }).filter((j) => j >= 0);
     return hits.length === 1 ? hits[0] : -1;
@@ -171,7 +191,7 @@ function gVerify(it) {
 function gApplyVerify(it) {
   const v = gVerify(it); if (v == null) return;
   if (v < 0) { it.warn = true; it.why = 'راجِع هذه الفقرة: لا يطابق أي خيار ما يُظهره الرسم'; return; }
-  if (it.ans !== v) { it.ans = v; it.fixed = true; }
+  if (it.ans !== v) { it.warn = true; it.why = 'راجِع هذه الفقرة: الإجابة المعلَّمة تخالف حساب الرسم'; return; } // تعارض: يُعاد توليد الفقرة ولا يُقلب المفتاح (قد يسأل السؤال عن جزء من البيانات)
   it.gok = true; if (/الرسم/.test(it.why || '')) { it.warn = false; it.why = ''; }
 }
 
@@ -179,14 +199,14 @@ function gApplyVerify(it) {
 function gSVG(g, opt = {}) {
   if (!g) return '';
   if (g.type === 'numberline') return gNumberLineSVG(g, opt);
-  if (g.type === 'shape' || g.type === 'tframe' || g.type === 'pnl') return gP1SVG(g);
+  if (g.type === 'shape' || g.type === 'tframe' || g.type === 'pnl' || g.type === 'pos') return gP1SVG(g);
   if (['fcirc', 'fbar', 'fgrid', 'angle', 'tri3', 'poly', 'rtri', 'apair', 'solid', 'stem', 'box', 'parr', 'pv', 'rline', 'bmodel', 'trans', 'venn2'].includes(g.type)) return gGeoSVG(g);
   if (g.type === 'objs' || g.type === 'blocks') return gObjSVG(g, opt);
   if (g.type === 'bar' || g.type === 'linechart') return gChartSVG(g, opt);
   if (g.type === 'dotplot') return gDotSVG(g, opt);
   if (g.type === 'pie') return gPieSVG(g, opt);
   if (g.type === 'tally') return gTallySVG(g, opt);
-  const [x0, x1, y0, y1] = g.range; const W = Math.round((opt.w || 170) * 1.15); const u = W / (x1 - x0 + 1); const H = u * (y1 - y0 + 1);
+  const [x0, x1, y0, y1] = g.range; const W0 = Math.round((opt.w || 170) * 1.15); const u = Math.min(W0 / (x1 - x0 + 1), (W0 * 1.45) / (y1 - y0 + 1)); const W = Math.round(u * (x1 - x0 + 1)); const H = u * (y1 - y0 + 1); // الرسم الطويل يُصغَّر فلا يأكل ثلث الصفحة
   const X = (x) => (x - x0 + 0.5) * u; const Y = (y) => (y1 - y + 0.5) * u;
   const inb = (x, y) => x >= x0 - 0.5 - 1e-9 && x <= x1 + 0.5 + 1e-9 && y >= y0 - 0.5 - 1e-9 && y <= y1 + 0.5 + 1e-9;
   let s = `<rect x="0" y="0" width="${W}" height="${H}" fill="#fff"/>`;
@@ -198,7 +218,7 @@ function gSVG(g, opt = {}) {
   s += `<text x="${W - 4}" y="${Y(0) - 5}" font-size="11" text-anchor="end" font-family="Arial">${mLat() ? 'x' : 'س'}</text><text x="${X(0) - 4}" y="11" font-size="11" text-anchor="end" font-family="Arial">${mLat() ? 'y' : 'ص'}</text><text x="${X(0) - 3}" y="${Y(0) + 12}" font-size="10" text-anchor="end" font-family="Arial">${mLat() ? 'O' : 'م'}</text>`;
   { const st = Math.max(1, Math.ceil((x1 - x0 + 1) / 10)); const tk = (t, x, y, an) => `<text x="${x}" y="${y}" font-size="${Math.max(8, Math.min(10.5, u * 0.62)).toFixed(1)}" fill="#333" text-anchor="${an}" font-family="Arial" stroke="#fff" stroke-width="2.6" paint-order="stroke" style="direction:ltr;unicode-bidi:isolate">${t}</text>`;
     for (let x = x0; x <= x1; x++) if (x !== 0 && x % st === 0) s += tk(x < 0 ? '\u2212' + (-x) : x, X(x), Y(0) + 11, 'middle');
-    for (let y = y0; y <= y1; y++) if (y !== 0 && y % st === 0) s += tk(y < 0 ? '\u2212' + (-y) : y, X(0) - 3, Y(y) + 3.5, 'end'); }
+    for (let y = y0; y <= y1; y++) if (y !== 0 && y % st === 0) s += tk(y < 0 ? '\u2212' + (-y) : y, ...((String(Math.abs(y)).length + (y < 0 ? 1 : 0)) * Math.max(4.6, Math.min(6, u * 0.36)) + 3 > X(0) ? [X(0) + 3, Y(y) + 3.5, 'start'] : [X(0) - 3, Y(y) + 3.5, 'end'])); }
   // منحنى من دالة: نقاط داخل الإطار، يُقطع عند الخروج، وسهم في كل طرف يخرج من الإطار
   const curve = (f, col) => {
     let out = ''; let seg = []; const N = 240; const flush = () => { if (seg.length > 1) { out += `<polyline points="${seg.map((p) => p.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="2.2"/>`; const a = seg[0]; const b = seg[1]; const c = seg[seg.length - 2]; const d = seg[seg.length - 1]; out += ah(b[0], b[1], a[0], a[1], col) + ah(c[0], c[1], d[0], d[1], col); } seg = []; };
@@ -209,7 +229,7 @@ function gSVG(g, opt = {}) {
   const lbl = [];
   g.items.forEach((it, i) => {
     const col = it.col != null ? GCOL[it.col % GCOL.length] : GCOL[i % GCOL.length];
-    if (it.k === 'line') s += curve((x) => it.m * x + it.b, col);
+    if (it.k === 'line') s += it.dash ? `<g stroke-dasharray="8 5">${curve((x) => it.m * x + it.b, col)}</g>` : curve((x) => it.m * x + it.b, col);
     else if (it.k === 'parab') s += curve((x) => it.a * x * x + it.b * x + it.c, col);
     else if (it.k === 'abs') s += curve((x) => it.a * Math.abs(x - it.h) + it.v, col);
     else if (it.k === 'sqrt') { s += curve((x) => (x < it.h ? NaN : it.a * Math.sqrt(x - it.h) + it.v), col) + dot(it.h, it.v, col, false); }

@@ -58,9 +58,10 @@ function mathBlueprintP(chs, p) {
   const pg = p.mgrade; const free = () => M.filter((x) => !x.graph && !x.vis);
   const setVis = (kind, test, n) => { for (const it of shuffle(free().filter(test))) { if (n <= 0) break; it.vis = kind; n--; } };
   if (pg === 'p1') {
+    M.forEach((it) => { if (/^(فوق|أعلى|قبل) ،/.test(it.lesson || '')) { it.vis = 'pos'; it.graph = false; } }); // أسئلة المواضع بصورة دائمًا: بلا صورة تصح أكثر من إجابة
     const CN = (it) => /الأعداد حتى/.test(it.chTitle) && /الأعداد|قراءة|العدد/.test(it.lesson);
     const plan = [['count', CN], ['compare', (it) => /أكثر من|يساوي|مقارنة الأعداد/.test(it.lesson)], ['addpic', (it) => /الجمع/.test(it.chTitle) && /قصص|تمثيل|جمل|تكوين/.test(it.lesson)],
-      ['shape', (it) => /المقارنة والتصنيف/.test(it.chTitle)], ['nline', (it) => /الأعداد حتى/.test(it.chTitle) && /ترتيب|الترتيبي|مقارنة|الأعداد/.test(it.lesson)], ['tframe', (it) => /الأعداد حتى|الجمع/.test(it.chTitle) && /تكوين|الأعداد/.test(it.lesson)]];
+      ['shape', (it) => /التصنيف/.test(it.lesson)], ['nline', (it) => /الأعداد حتى/.test(it.chTitle) && /ترتيب|الترتيبي|مقارنة|الأعداد/.test(it.lesson)], ['tframe', (it) => /الأعداد حتى|الجمع/.test(it.chTitle) && /تكوين|الأعداد/.test(it.lesson)]];
     const nv = PM ? 3 : 6; let have = 0;
     for (const [k, t] of shuffle(plan)) { if (have >= nv) break; const before = M.filter((x) => x.vis).length; setVis(k, t, 1); if (M.filter((x) => x.vis).length > before) have++; }
     if (have < nv) setVis('count', CN, nv - have);
@@ -130,6 +131,13 @@ function gP1SVG(g) {
   if (g.type === 'shape') {
     W = 150; H = 110; const c = '#42a5f5'; const e = '#1565c0'; const k = `fill="${c}" stroke="${e}" stroke-width="3" stroke-linejoin="round"`;
     s = { circle: `<circle cx="75" cy="55" r="42" ${k}/>`, square: `<rect x="33" y="13" width="84" height="84" ${k}/>`, triangle: `<polygon points="75,10 123,100 27,100" ${k}/>`, rect: `<rect x="15" y="25" width="120" height="60" ${k}/>` }[g.shape];
+    return wrap();
+  }
+  if (g.type === 'pos') { // مواضع الأشياء: طاولة · ثلاثة رفوف · صف مرتب من اليمين
+    const pic = (k, x, y, sz) => `<g transform="translate(${x},${y}) scale(${sz / 64})">${OBJ_ICON[k]}</g>`; const wood = 'fill="#c98f5a" stroke="#7a4f27" stroke-width="2"';
+    if (g.mode === 'shelf') { W = 160; H = 150; g.ics.forEach((k, i) => { s += pic(k, 63, 6 + i * 47, 34) + `<rect x="30" y="${41 + i * 47}" width="100" height="6" ${wood}/>`; }); s += `<rect x="24" y="4" width="6" height="142" ${wood}/><rect x="130" y="4" width="6" height="142" ${wood}/>`; } else if (g.mode === 'row') {
+      W = 230; H = 74; g.ics.forEach((k, i) => { const x = W - 58 - i * 74; s += pic(k, x, 6, 42) + gT(x + 21, 68, ARD(i + 1), { fs: 14, b: 1 }); if (i < 2) s += `<path d="M${x - 8} 28 H${x - 24} m6 -5 l-6 5 l6 5" fill="none" stroke="#555" stroke-width="2.2"/>`; });
+    } else { W = 160; H = 130; s += `<rect x="22" y="50" width="116" height="9" ${wood}/><rect x="30" y="59" width="8" height="66" ${wood}/><rect x="122" y="59" width="8" height="66" ${wood}/>` + pic(g.ics[0], 59, g.up ? 6 : 78, 42); }
     return wrap();
   }
   if (g.type === 'tframe') { // إطار العشرة: صفّان × ٥ خانات
@@ -326,7 +334,7 @@ const visOpts = (v, cands, fmt, neg) => { const rp = (a) => a[Math.floor(Math.ra
 function geoVisItem(spec) {
   const kind = spec.vis; const rp = (a) => a[Math.floor(Math.random() * a.length)]; const title = (spec.chTitle || '') + ' ' + (spec.lesson || ''); const gr = spec.grade || '';
   let q; let opts; let ans; let g;
-  if (kind === 'gfrac') {
+  if (kind === 'gfrac') { const title = /(كسر|كسور|عشري|الأعشار|الاجزاء|الأجزاء|المئوية)/.test(spec.lesson || '') ? spec.lesson : (spec.chTitle || '') + ' ' + (spec.lesson || ''); // الدرس أولى من عنوان الفصل: لا شبكة عشرية في درس كسور اعتيادية
     if (/المئوية/.test(title)) { const n = rnd(1, 19) * 5; g = { type: 'fgrid', n }; q = 'ما النسبة المئوية للجزء المظلل من الشبكة؟'; const r = visOpts(n, [100 - n, n + 5, n - 5, n + 10, n * 2, n / 2 | 0], (x) => ARD(x) + '٪'); opts = r.opts; ans = r.ans; }
     else if (/العشرية|الأعشار|الاجزاء من مئة|الأجزاء من مئة/.test(title)) {
       const hund = /مئة|المئوية|العشرية/.test(title) && !/الأعشار/.test(title); const dec = (v, d) => ARD((v / d).toFixed(d === 10 ? 1 : 2)).replace('.', '٫');
@@ -533,9 +541,10 @@ function primVisItem(spec) {
   if (/^q[a-z]/.test(spec.vis)) return q3VisItem(spec);
   const kind = spec.vis; const icons = Object.keys(OBJ_ICON); const rp = (a) => a[Math.floor(Math.random() * a.length)]; const ic = rp(icons); const T4 = (c, w) => { const out = new Set([c]); let g = 0; while (out.size < 4 && g++ < 60) { const v = c + rp([-2, -1, 1, 2, 3, -3]); if (v >= 0 && v <= w) out.add(v); } let k = 0; while (out.size < 4) out.add(c + 4 + k++); return shuffle([...out]); };
   const title = spec.chTitle || ''; let q; let opts; let ans; let g;
+  const LN = /حتى/.test(spec.lesson || '') ? [] : ((spec.lesson || '').match(/[٠-٩]+/g) || []).map((t) => +t.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))).filter((v) => v > 0 && v <= 20); // أعداد الدرس نفسه
   if (kind === 'count') {
-    const [lo, hi] = /٢٠/.test(title) ? [11, 20] : /١٠/.test(title) ? [4, 10] : /٥/.test(title) ? [1, 5] : [1, 10]; const n = rnd(lo, hi);
-    g = { type: 'objs', icon: ic, groups: [{ n }], per: 5, sz: n > 10 ? 28 : 36 }; q = `كم ${OBJ_NAME[ic]} في الصورة؟`; const o = T4(n, hi + 3); opts = o.map((v) => ARD(v)); ans = o.indexOf(n);
+    const [lo, hi] = /٢٠/.test(title) ? [11, 20] : /١٠/.test(title) ? [4, 10] : /٥/.test(title) ? [1, 5] : [1, 10]; const n = LN.length ? rp(LN) : rnd(lo, hi);
+    g = { type: 'objs', icon: ic, groups: [{ n }], per: 5, sz: n > 10 ? 28 : 36 }; q = `كم ${ic === 'pencil' ? 'قلمًا' : OBJ_NAME[ic]} في الصورة؟`; const o = T4(n, hi + 3); opts = o.map((v) => ARD(v)); ans = o.indexOf(n);
   } else if (kind === 'compare') {
     const a = rnd(1, 10); let b = Math.random() < 0.2 ? a : rnd(1, 10); const more = Math.random() < 0.5;
     g = { type: 'objs', icon: ic, groups: [{ n: a }, { n: b }], per: 5, sz: 26, labels: ['المجموعة ( أ )', 'المجموعة ( ب )'] };
@@ -544,20 +553,25 @@ function primVisItem(spec) {
     opts = ['المجموعة ( أ )', 'المجموعة ( ب )', 'المجموعتان متساويتان', 'لا شيء مما سبق']; ans = right2;
   } else if (kind === 'addpic') {
     const a = rnd(1, 8); const b = rnd(1, Math.min(8, 12 - a)); g = { type: 'objs', icon: ic, groups: [{ n: a }, { n: b }], op: '+', per: 5, sz: 28 };
-    q = `كم ${OBJ_NAME[ic]} يوجد في المجموعتين معاً؟`; const o = T4(a + b, 14); opts = o.map((v) => ARD(v)); ans = o.indexOf(a + b);
+    q = `كم ${ic === 'pencil' ? 'قلمًا' : OBJ_NAME[ic]} يوجد في المجموعتين معاً؟`; const o = T4(a + b, 14); opts = o.map((v) => ARD(v)); ans = o.indexOf(a + b);
   } else if (kind === 'shape') {
     const NM = { circle: 'دائرة', square: 'مربع', triangle: 'مثلث', rect: 'مستطيل' }; const ks = Object.keys(NM); const k = rp(ks); g = { type: 'shape', shape: k };
     q = 'ما اسم الشكل في الصورة؟'; const o = shuffle(ks); opts = o.map((x) => NM[x]); ans = o.indexOf(k);
   } else if (kind === 'tframe') {
-    const big = /٢٠/.test(title); const n = big ? rnd(11, 20) : rnd(1, 10); g = { type: 'tframe', frames: big ? [10, n - 10] : [n] };
-    const empty = !big && Math.random() < 0.4; const v = empty ? 10 - n : n;
+    const big = /٢٠/.test(title); const n0 = LN.filter((v) => (big ? v > 10 : v <= 10)); const n = n0.length ? rp(n0) : big ? rnd(11, 20) : rnd(1, 10); g = { type: 'tframe', frames: big ? [10, n - 10] : [n] };
+    const empty = !big && !LN.length && Math.random() < 0.4; const v = empty ? 10 - n : n;
     q = big ? 'كم عدد النقاط الحمراء في الإطارين معاً؟' : empty ? 'كم خانة فارغة في إطار العشرة؟' : 'كم عدد النقاط الحمراء في إطار العشرة؟';
     const o = T4(v, big ? 23 : 12); if (empty && !o.includes(v)) o[0] = v; opts = o.map((x) => ARD(x)); ans = o.indexOf(v);
   } else if (kind === 'nline') {
-    const mx = /٢٠/.test(title) ? 20 : 10; const mode = Math.random() < 0.5 ? 'point' : 'next'; const n = mode === 'next' ? rnd(1, mx - 1) : rnd(1, mx);
+    const mx = /٢٠/.test(title) ? 20 : 10; const mode = Math.random() < 0.5 ? 'point' : 'next'; const n1 = LN.filter((v) => v <= mx).map((v) => (mode === 'next' ? v - 1 : v)); const n = n1.length ? rp(n1) : mode === 'next' ? rnd(1, mx - 1) : rnd(1, mx);
     g = { type: 'pnl', max: mx, n, mode }; const v = mode === 'next' ? n + 1 : n;
     q = mode === 'next' ? 'ما العدد الذي يأتي بعد العدد الذي يشير إليه السهم الأحمر مباشرة؟' : 'ما العدد الذي يشير إليه السهم الأحمر على خط الأعداد؟';
     const o = T4(v, mx + 2); opts = o.map((x) => ARD(x)); ans = o.indexOf(v);
+  } else if (kind === 'pos') { // المواضع: فوق/تحت · أعلى/أوسط/أسفل · قبل/بعد
+    const les = spec.lesson || ''; const ic3 = shuffle(icons).slice(0, 4); const AL = (k) => 'ال' + OBJ_NAME[k];
+    if (/أعلى/.test(les)) { const j = rnd(0, 2); g = { type: 'pos', mode: 'shelf', ics: ic3.slice(0, 3) }; q = `ما الشيء الذي في الرف ${['الأعلى', 'الأوسط', 'الأسفل'][j]}؟`; opts = shuffle(ic3).map(AL); ans = opts.indexOf(AL(ic3[j])); } else if (/قبل/.test(les)) {
+      const aft = Math.random() < 0.5; const j = aft ? rnd(0, 1) : rnd(1, 2); g = { type: 'pos', mode: 'row', ics: ic3.slice(0, 3) }; q = `ما الشيء الذي يأتي ${aft ? 'بعد' : 'قبل'} ${AL(ic3[j])} مباشرة؟`; opts = shuffle(ic3).map(AL); ans = opts.indexOf(AL(ic3[aft ? j + 1 : j - 1]));
+    } else { const up = Math.random() < 0.5; g = { type: 'pos', mode: 'table', ics: [ic], up }; q = `أين ${AL(ic)} في الصورة؟`; opts = shuffle(['فوق الطاولة', 'تحت الطاولة', 'بجانب الطاولة', 'خلف الطاولة']); ans = opts.indexOf(up ? 'فوق الطاولة' : 'تحت الطاولة'); }
   } else { // tens
     const t = rnd(1, 9); const u = rnd(0, 9); const n = t * 10 + u; g = { type: 'blocks', tens: t, ones: u };
     q = 'ما العدد الذي تمثله القطع في الصورة؟ (العمود = ١٠ ، المربع = ١)'; const sw = u * 10 + t; const set = new Set([n]); [sw, n + 10, n - 10, n + 1, n - 1, n + 2].forEach((v) => { if (set.size < 4 && v > 0 && v < 100) set.add(v); }); const o = shuffle([...set]); opts = o.map((v) => ARD(v)); ans = o.indexOf(n);
@@ -768,7 +782,7 @@ pre.pyc{direction:ltr;text-align:left;unicode-bidi:isolate;font:700 13px/1.55 'C
 .msheet .fr>span:first-child,.mpv .fr>span:first-child{border-bottom:1.3px solid currentColor;padding:0 3px}
 .mpv .ng{display:inline-flex;flex-direction:row;direction:ltr;unicode-bidi:isolate;align-items:baseline}.mpv .ng .sg{font-style:normal}.mpv .ng .nb{direction:ltr;unicode-bidi:isolate}
 .msheet .mqx,.mpv .mqx{unicode-bidi:isolate;direction:rtl}
-.msheet .mql .rt,.mpv .mql .rt{display:inline-flex;flex-direction:row-reverse;align-items:flex-end}.msheet .mql .rt .rk,.mpv .mql .rt .rk{transform:none;margin:0 1px 0 0}.msheet .mql .rt>span,.mpv .mql .rt>span{direction:ltr;margin-right:0}
+.msheet .mql .rt,.mpv .mql .rt{display:inline-flex;flex-direction:row-reverse;align-items:flex-end}.msheet .mql .rt .rk,.mpv .mql .rt .rk{transform:none;margin:0 1px 0 0}.msheet .mql .rt>span,.mpv .mql .rt>span{direction:ltr;margin-right:0}.msheet .rt .ri,.mpv .rt .ri{order:3;font-size:.6em;align-self:flex-start;margin:0 -4px 0 0;line-height:1}
 .msheet em.lim,.mpv em.lim{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-style:normal;line-height:1.1;margin:0 2px;unicode-bidi:isolate;direction:ltr}.msheet em.lim i,.mpv em.lim i{font-style:normal}.msheet em.lim u,.mpv em.lim u{text-decoration:none;font-size:.72em}
 .msheet .nw,.mpv .nw{white-space:nowrap}
 .msheet .mql,.mpv .mql,.msheet .mql .pw,.mpv .mql .pw{direction:ltr} /* دوال لاتينية وθ وπ والأزواج المرتبة: ترتيب يسار-يمين */

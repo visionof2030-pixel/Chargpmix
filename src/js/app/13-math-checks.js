@@ -11,15 +11,15 @@ function mLinParseV(src, vars) { // دالة تحسب العبارة لقيم ا
     try { const r = expr(); return i === toks.length ? r : NaN; } catch { return NaN; }
   };
 }
-function mEqs2(text) { // كل معادلة خطية (بمتغير س و/أو ص) في النص: [{ a, b, c }] بحيث أ س + ب ص = جـ
-  const ok = /[0-9٠-٩٫.\s+\-−×÷()\\{}سص]/; const src = mfix(text); const out = [];
+function mEqs2(text, V = 'سص') { // كل معادلة خطية (بمتغير س و/أو ص) في النص: [{ a, b, c }] بحيث أ س + ب ص = جـ
+  const ok = new RegExp(`[0-9٠-٩٫.\\s+\\-−×÷()\\\\{}${V}]`); const src = mfix(text); const out = [];
   for (let k = 0; k < src.length; k++) {
     if (src[k] !== '=') continue;
     let a = k; while (a > 0 && ok.test(src[a - 1])) a--; let b = k + 1; while (b < src.length && ok.test(src[b])) b++;
-    const AL = /[ء-ي]/; while (a < k && 'سص'.includes(src[a]) && AL.test(src[a - 1] || '')) a++; while (b > k + 1 && 'سص'.includes(src[b - 1]) && AL.test(src[b] || '')) b--;
+    const AL = /[ء-يA-Za-z]/; while (a < k && V.includes(src[a]) && AL.test(src[a - 1] || '')) a++; while (b > k + 1 && V.includes(src[b - 1]) && AL.test(src[b] || '')) b--;
     const L = src.slice(a, k).trim(); const R = src.slice(k + 1, b).trim(); if (!L || !R) continue;
-    const fl = mLinParseV(L, 'سص'); const fr = mLinParseV(R, 'سص'); if (!fl || !fr) continue;
-    const f = (x, y) => fl({ س: x, ص: y }) - fr({ س: x, ص: y }); const f0 = f(0, 0); const A = f(1, 0) - f0; const B = f(0, 1) - f0;
+    const fl = mLinParseV(L, V); const fr = mLinParseV(R, V); if (!fl || !fr) continue;
+    const f = (x, y) => { const e = { [V[0]]: x, [V[1]]: y }; return fl(e) - fr(e); }; const f0 = f(0, 0); const A = f(1, 0) - f0; const B = f(0, 1) - f0;
     if (![f0, A, B].every(Number.isFinite) || Math.abs(f(1, 1) - (f0 + A + B)) > 1e-9 || Math.abs(f(2, 3) - (f0 + 2 * A + 3 * B)) > 1e-9 || (Math.abs(A) < 1e-12 && Math.abs(B) < 1e-12)) continue;
     out.push({ a: A, b: B, c: -f0 });
   }
@@ -31,23 +31,31 @@ function mCheckSys(it) {
   if (!['mcq', 'essay'].includes(it.kind) || it.og || it.g || it.alg) return;
   const q = mfix(it.q || ''); const all = [it.q, ...(it.ex || [])].join(' ، ');
   // ١) أي فقرة فيها نظام معادلتين في سياق واقعي: يجب أن يكون الحل (س ، ص) موجبًا من أعداد صحيحة أو أنصاف
-  const eqsAll = mEqs2([all, ...(it.sys || [])].join(' ، ')).filter((e) => Math.abs(e.a) > 1e-12 && Math.abs(e.b) > 1e-12);
+  const sysT = (it.sys || []).join(' ، '); const LT = [...new Set((mfix(sysT).match(/(?<![ء-يA-Za-z\\])[ء-يa-z](?![ء-يA-Za-z])/g) || []))]; // رموز النظام أيًّا كانت: ك ، د · ق ، ل · x ، y
+  const V = LT.length === 2 ? LT.join('') : /(?<![A-Za-z])[xy](?![A-Za-z])/.test(mfix(all)) ? 'xy' : 'سص'; const sys2 = mEqs2(sysT, V);
+  const eqsAll = (LT.length === 2 && sys2.length === 2 ? sys2 : mEqs2([all, sysT].join(' ، '), V)).filter((e) => Math.abs(e.a) > 1e-12 && Math.abs(e.b) > 1e-12);
   const eqs = []; const seen = new Set(); eqsAll.forEach((e) => { const kk = mCanonEq(e); if (!seen.has(kk)) { seen.add(kk); eqs.push(e); } });
+  if (eqs.length < 2 && !sys2.length) { // معادلتان بالكلام: «٥ أقلام و٣ دفاتر بمبلغ ٥٩ … ٣ أقلام و٤ دفاتر بمبلغ ٧٤»
+    const W = [...q.matchAll(/([٠-٩]+)\s+([ء-ي\u064B-\u0652]+)\s+و\s*([٠-٩]+)\s+([ء-ي\u064B-\u0652]+)\s+ب(?:مبلغ|سعر|ثمن|قيمة|تكلفة)\s+(?:إجمالي\s+)?([٠-٩]+(?:٫[٠-٩]+)?)/g)].map((m) => ({ a: gNums(m[1])[0], b: gNums(m[3])[0], c: gNums(m[5])[0], n: [m[2], m[4]].map((x) => mfix(x).replace(/[\u064B-\u0652]/g, '').slice(0, 2)) }));
+    if (W.length === 2 && W[0].n.join() === W[1].n.join()) { eqs.length = 0; eqs.push(...W); }
+  }
   if (eqs.length === 2) {
     const sol = mSolve2(eqs[0], eqs[1]);
-    const money = /(ريال|سعر|ثمن|تذكر|اشترى|اشترت|اشتر|تكلفة|ربح|كيلو)/.test(q + ' ' + (it.ex || []).join(' '));
+    const money = /(ريال|سعر|ثمن|تذكر|اشترى|اشترت|اشتر|تكلفة|ربح|كيلو|عدد|دفع)/.test(q + ' ' + (it.ex || []).join(' '));
     const half = (z) => Number.isFinite(z) && Math.abs(z * 2 - Math.round(z * 2)) < 1e-9;
     if (sol && money && !(half(sol.x) && half(sol.y) && sol.x > 0 && sol.y > 0)) { it.warn = true; it.why = 'حل النظام ليس أعدادًا منطقية للسياق (' + (+sol.x.toFixed(2)) + ' ، ' + (+sol.y.toFixed(2)) + ')'; it.nocorrect = true; return; }
-    if (sol && it.kind === 'mcq' && (it.sys || []).length === 2) { // مسألة لفظية: يجب أن يطابق الحل أحد الخيارات (زوجًا أو قيمة)
-      const vals = it.options.map((o) => gNums(o));
+    const pairOf = (o) => { const by = V.split('').map((c) => (mfix(o).match(new RegExp(`(?<![ء-يA-Za-z])${c}\\s*=\\s*(-?[٠-٩٫]+)`)) || [])[1]); return by.every(Boolean) ? by.map((t) => gNums(t)[0]) : gNums(o); }; // «ك = ٣ ، د = ٥» بأي ترتيب كُتبت
+    const ask = q.split(/[.،]\s/).filter(Boolean).pop() || q;
+    if (sol && it.kind === 'mcq' && (it.sys || []).length === 2 && !/(مجموع|الفرق|معًا|معا|إجمالي|النظام الذي|أي نظام|أي معادلة|يمثل|تمثل|يعبر|تعبر|طريقة|الخطوة)/.test(ask)) { // مسألة لفظية: يجب أن يطابق الحل أحد الخيارات (زوجًا أو قيمة)
+      const vals = it.options.map(pairOf);
       const anyHit = vals.some((nn) => nn.length === 2 ? Math.abs(nn[0] - sol.x) < 1e-6 && Math.abs(nn[1] - sol.y) < 1e-6 : nn.length === 1 && (Math.abs(nn[0] - sol.x) < 1e-6 || Math.abs(nn[0] - sol.y) < 1e-6));
       if (vals.every((nn) => nn.length >= 1 && nn.length <= 2) && !anyHit && !/(خطأ|الخطوة|أي العبارات)/.test(q)) { it.warn = true; it.why = 'لا خيار يطابق حل النظام (' + (+sol.x.toFixed(2)) + ' ، ' + (+sol.y.toFixed(2)) + ')'; it.nocorrect = true; return; }
     }
     // ٢) خيارات أزواج مرتبة: خيار واحد فقط يطابق الحل
     if (sol && it.kind === 'mcq' && /(حل|الزوج|يحقق|تحقق)/.test(q)) {
-      const prs = it.options.map((o) => { const n = gNums(o); return n.length === 2 ? n : null; });
+      const prs = it.options.map((o) => { const n = pairOf(o); return n.length === 2 ? n : null; });
       if (prs.every(Boolean)) {
-        const neg = /(لا\s*(يحقق|تحقق|يمثل)|ليس(ت)?\s*حل)/.test(q);
+        const neg = /(لا\s*(يحقق|تحقق|يمثل|تمثل|يعد|تعد|يكون|تكون|يصلح|تصلح)|ليس(ت)?\s*حل|غير\s*حل)/.test(q);
         const hit = prs.map((pq) => Math.abs(pq[0] - sol.x) < 1e-6 && Math.abs(pq[1] - sol.y) < 1e-6);
         const hits = hit.map((h, j) => ((neg ? !h : h) ? j : -1)).filter((j) => j >= 0);
         if (hits.length === 1) { it.ans = hits[0]; it.gok = true; it.warn = false; it.why = ''; } else { it.warn = true; it.why = hits.length ? 'أكثر من زوج يطابق حل النظام' : 'لا زوج يطابق حل النظام'; it.nocorrect = true; return; }
@@ -82,6 +90,113 @@ function mCheckIneq(it) { // أسئلة «أي القيم تحقق / لا تحق
   const sat = (x) => { const d = iq.f(x); return iq.op === '>' ? d > 1e-9 : iq.op === '<' ? d < -1e-9 : iq.op === '≥' ? d > -1e-9 : d < 1e-9; };
   const hits = vals.map((x, j) => ((neg ? !sat(x) : sat(x)) ? j : -1)).filter((j) => j >= 0);
   if (hits.length === 1) { it.ans = hits[0]; it.gok = true; it.warn = false; it.why = ''; } else { it.warn = true; it.why = hits.length ? 'أكثر من خيار يحقق صيغة السؤال' : 'لا يوجد خيار يحقق صيغة السؤال'; it.nocorrect = true; }
+}
+// ===== متباينات القيمة المطلقة والمركبة، وخيارات بصورة متباينات: كل خيار يُجرَّب بالحساب =====
+function mAbsFn(src, v) { // عبارة خطية قد تحوي |…| ← دالة، أو null
+  const parts = String(src).split('|'); if (parts.length % 2 === 0) return null;
+  const fs = parts.map((t, i) => (i % 2 ? mLinParse(t, v) : null)); if (fs.some((f, i) => i % 2 && !f)) return null;
+  const all = (x) => { let bad = false; const t = parts.map((c, i) => { if (!(i % 2)) return c; const y = Math.abs(fs[i](x)); if (!Number.isFinite(y)) bad = true; return `(${+y.toFixed(9)})`; }).join(''); if (bad) return NaN; const f = mLinParse(t, v); return f ? f(x) : NaN; };
+  return Number.isFinite(all(1.5)) ? all : null;
+}
+function mRel(text) { // أول علاقة ترتيب (بسيطة أو مركبة) بمتغير واحد: { v, ops, test(x) } أو null
+  const src = mfix(text); const ok = /[0-9٠-٩٫.\s+\-−×÷()\\{}|<>≤≥a-zء-ي]/; const k = src.search(/[<>≤≥]/); if (k < 0) return null; let a = k; let b = k + 1;
+  while (a > 0 && ok.test(src[a - 1])) a--; while (b < src.length && ok.test(src[b])) b++;
+  const w = src.slice(a, b).split(/\s+/); const isW = (t) => /[ء-ي]{2,}/.test(t.replace(/\\frac/g, '')); const at = w.findIndex((t) => /[<>≤≥]/.test(t)); let lo = at; let hi = at;
+  while (lo > 0 && !isW(w[lo - 1])) lo--; while (hi < w.length - 1 && !isW(w[hi + 1])) hi++; const t = w.slice(lo, hi + 1).join(' ').replace(/^و(?=[-−٠-٩|])/, '').replace(/[.\s]+$/, '');
+  const vs = [...new Set(t.replace(/\\frac/g, '').match(/[a-zء-ي]/g) || [])]; if (vs.length !== 1) return null; const v = vs[0];
+  const ops = t.match(/[<>≤≥]/g); const fs = t.split(/[<>≤≥]/).map((x) => mAbsFn(x.trim(), v)); if (ops.length > 2 || fs.some((f) => !f)) return null;
+  const cmp = (p, o, q) => (o === '<' ? p < q - 1e-9 : o === '>' ? p > q + 1e-9 : o === '≤' ? p <= q + 1e-9 : p >= q - 1e-9);
+  return { v, ops: ops.length, abs: /\|/.test(t), test: (x) => ops.every((o, i) => cmp(fs[i](x), o, fs[i + 1](x))) };
+}
+// قيمة دالة أو تركيب دالتين معرَّفتين في نص السؤال: يُحسب الجواب ويُقارن بكل خيار
+function mCheckFn(it) {
+  if (it.kind !== 'mcq' || it.og || it.g || it.gok || it.nocorrect) return; const q = mfix(it.q || '').replace(/[◦○]/g, '∘'); if (/(لا\s*(يمثل|تمثل|يساوي|تساوي)|ليس|الخطأ|خطأ|الخطوة)/.test(q)) return;
+  const D = {}; const re = /(?<![A-Za-z∘^)])([fgh])\s*\(\s*x\s*\)\s*=\s*([^،؛؟:=ء-ي]+?)(?=\s*(?:[،؛؟:.]|$|و(?=[\s])|(?:فما|فإن|فأوجد|حيث|علم|على|إذا|عند|هي|هو)))/g; let m;
+  while ((m = re.exec(q))) { if (D[m[1]]) return; D[m[1]] = m[2].trim(); }
+  if (!Object.keys(D).length) return;
+  const at = (e, v) => (/[a-wyzA-Z]/.test(e.replace(/\\frac/g, '')) ? NaN : mEval(e.replace(/\\frac/g, '\u0001').replace(/x/g, () => `(${v < 0 ? '0-' + ARD(-v) : ARD(v)})`).replace(/\u0001/g, '\\frac')));
+  const val = (nm, v) => { if (nm.length === 1) return D[nm] ? at(D[nm], v) : NaN; const [a, b] = nm.split('∘'); return D[a] && D[b] && Number.isFinite(v) ? at(D[a], at(D[b], v)) : NaN; };
+  const NM = String.raw`(?:\(?\s*([fgh]\s*∘\s*[fgh])\s*\)?|(?<![A-Za-z∘])([fgh]))`; const N = String.raw`([-−]?[٠-٩]+(?:٫[٠-٩]+)?)`; const nm = (a) => (a[1] || a[2]).replace(/\s/g, ''); const ops = it.options.map((o) => gNums(o)); if (ops.some((o) => o.length !== 1)) return;
+  let hits = null; const inv = q.match(new RegExp(NM + String.raw`\(\s*x\s*\)\s*=\s*` + N + String.raw`(?=\s*(?:[،؟.]|$|علم|حيث|إذا))`)); const dir = [...q.matchAll(new RegExp(NM + String.raw`\(\s*` + N + String.raw`\s*\)`, 'g'))];
+  if (/قيم[ةه]?\s*x\s*(?:التي|حيث|إذا|عندما)/.test(q) && inv && !dir.length) { const t = gNums(inv[3])[0]; const vs = ops.map((o) => val(nm(inv), o[0])); if (vs.some((v) => !Number.isFinite(v))) return; hits = vs.map((v, j) => (Math.abs(v - t) < 1e-6 ? j : -1)); }
+  else if (dir.length === 1 && /(ما|فما|أوجد|احسب|فإن)\s*(?:هي\s*)?(?:قيمة|ناتج)?\s*\(?\s*[fgh][^ء-ي]*(?:تساوي|يساوي|هي|هو)?\s*[؟:.]?\s*$/.test(q)) { const v = val(nm(dir[0]), gNums(dir[0][3])[0]); if (!Number.isFinite(v)) return; hits = ops.map((o, j) => (Math.abs(o[0] - v) < 1e-6 ? j : -1)); }
+  if (!hits) return; hits = hits.filter((j) => j >= 0);
+  if (hits.length === 1) { it.ans = hits[0]; maGood(it); } else maBad(it, hits.length ? 'أكثر من خيار صحيح' : 'لا خيار يطابق القيمة المحسوبة للدالة');
+}
+function mCheckRad(it) { // معادلة جذرية √(أ س + ب) = ج س + د: يُحسب حلها وحلها الدخيل ويُقارنان بالخيارات
+  if (it.kind !== 'mcq' || it.og || it.g || it.gok || it.nocorrect) return; const q = mfix(it.q || ''); if (/(الخطوة|خطأ|الخطأ|لماذا|سبب|تفسير|يفسر|مجموع|عدد الحلول|عدد حلول)/.test(q)) return;
+  const E = [...q.matchAll(/√\s*(?:\{([^{}]*)\}|\(([^()]*)\))\s*=\s*([-−+٠-٩٫xس\s]+)/g)]; if (E.length !== 1 || /√/.test(q.replace(E[0][0], ''))) return;
+  if (/[+\-−×÷٠-٩xس)]\s*$/.test(q.slice(0, E[0].index)) || /^\s*[(\\√^/]/.test(q.slice(E[0].index + E[0][0].length))) return;
+  const lin = (e) => { const t = String(e).replace(/\s/g, '').replace(/−/g, '-'); if (!t || !/^(?:[+-]?(?:[٠-٩]+(?:٫[٠-٩]+)?)?[xس]?(?=[+-]|$))+$/.test(t)) return null; let a = 0; let b = 0; for (const m of t.match(/[+-]?[^+-]+/g) || []) { const sg = m[0] === '-' ? -1 : 1; const u = m.replace(/^[+-]/, ''); const c = u.replace(/[xس]/, ''); const v = c ? gNums(c)[0] : 1; if (!Number.isFinite(v)) return null; if (/[xس]/.test(u)) a += sg * v; else b += sg * v; } return [a, b]; };
+  const L = lin(E[0][1] ?? E[0][2]); const R = lin(E[0][3]); if (!L || !R || !L[0]) return;
+  const [a, b] = L; const [c, d] = R; let rt; if (!c) rt = [(d * d - b) / a]; else { const B = 2 * c * d - a; const D = B * B - 4 * c * c * (d * d - b); rt = D < -1e-9 ? [] : [...new Set([1, -1].map((s) => (-B + s * Math.sqrt(Math.max(0, D))) / (2 * c * c)))]; }
+  const ok = (x) => c * x + d >= -1e-9; const ex = /دخيل/.test(q); if (ex && /(حقيقي|الصحيح|ليس|غير)/.test(q)) return;
+  if (!ex && !/(ما|فما|أوجد)\s*(?:هو\s*|هي\s*)?(?:حل|قيمة|مجموعة)|حل المعادلة\s*(?:هو|هي|يساوي)/.test(q)) return;
+  const T = rt.filter((x) => ok(x) !== ex); const op = it.options.map((o) => (/(لا يوجد|ليس لها|لا حل|∅|Ø)/.test(mfix(o)) ? [] : gNums(o))); if (op.some((n, i) => !n.length && !/(لا يوجد|ليس لها|لا حل|∅|Ø)/.test(mfix(it.options[i])))) return;
+  const hits = op.map((n, j) => (n.length === T.length && n.every((x) => T.some((y) => Math.abs(x - y) < 1e-6)) ? j : -1)).filter((j) => j >= 0);
+  if (hits.length === 1) { it.ans = hits[0]; maGood(it); } else maBad(it, hits.length ? 'أكثر من خيار صحيح' : (ex ? 'لا خيار يطابق الحل الدخيل المحسوب' : 'لا خيار يطابق حل المعادلة الجذرية المحسوب'));
+}
+function mCheckPts(it) { // أي زوج مرتب / نقطة تحقق معادلة واحدة بمتغيرين: يُعوَّض كل خيار
+  if (it.kind !== 'mcq' || it.og || it.g || it.gok || it.nocorrect) return; const q = mfix(it.q || ''); if (!/(زوج|الأزواج|نقطة|النقاط|النقطة)/.test(q) || !/(تحقق|يحقق|حل|يقع|تقع|يمر|تنتمي)/.test(q) || /(الخطوة|خطأ|ميل|يوازي|يعامد|النظام|نظام)/.test(q)) return;
+  const V = /(?<![A-Za-z])[xy](?![A-Za-z])/.test(q) ? 'xy' : 'سص'; const m = new Map(mEqs2(it.q, V).map((e) => [mCanonEq(e), e])); if (m.size !== 1) return; const e = [...m.values()][0];
+  const pr = it.options.map((o) => gNums(o)); if (pr.some((n) => n.length !== 2)) return; const neg = /(لا\s*(تحقق|يحقق|تقع|يقع|تنتمي|يمر)|ليس)/.test(q);
+  const hits = pr.map((n, j) => ((Math.abs(e.a * n[0] + e.b * n[1] - e.c) < 1e-6) !== neg ? j : -1)).filter((j) => j >= 0);
+  if (hits.length === 1) { it.ans = hits[0]; maGood(it); } else maBad(it, hits.length ? 'أكثر من زوج يحقق المعادلة (' + hits.length + ')' : 'لا زوج يحقق المعادلة');
+}
+function mCheckRel(it) {
+  if (it.kind !== 'mcq' || it.og || it.g || it.gok || it.nocorrect) return; const q = mfix(it.q || '');
+  if (/(الخطوة|خطأ|الخطأ|أكبر قيمة|أصغر قيمة|أكبر عدد|أصغر عدد|عدد الحلول|عدد القيم|أو |\^|√|log|sin|cos|tan)/.test(q)) return;
+  const chunks = [it.q, ...(it.ex || [])].flatMap((t) => mfix(t || '').split(/[ء-ي]{2,}|[؟،]/)).filter((t) => /[<>≤≥]/.test(t)); const rels = chunks.map(mRel); if (!rels.length || rels.some((r) => !r || r.v !== rels[0].v)) return; const R = rels[0];
+  const grid = []; for (let x = -200; x <= 200; x += 0.5) grid.push(x); if (rels.some((r) => grid.some((x) => r.test(x) !== R.test(x)))) return; // «س − ٤٠ < ١٩ … س < ٥٩»: علاقتان متكافئتان تُعدّان واحدة
+  const neg = /(لا\s*(تحقق|يحقق|تُحقق|تنتمي|يمكن)|ليس|ما عدا)/.test(q);
+  const nums = it.options.map((o) => mNumOf(o, R.v));
+  if (nums.every(Number.isFinite)) {
+    if (!/(تحقق|يحقق|تنتمي|يمكن أن|حلًّا|حلا|حلول|من القيم|أي القيم|للتحقق)/.test(q)) return;
+    const hits = nums.map((x, j) => (R.test(x) !== neg ? j : -1)).filter((j) => j >= 0);
+    if (hits.length === 1) { it.ans = hits[0]; maGood(it); } else maBad(it, hits.length ? 'أكثر من خيار يحقق المتباينة (' + hits.length + ')' : 'لا خيار يحقق المتباينة'); return;
+  }
+  const os = it.options.map((o) => (/(^|\s)(أو|و)(\s|$)/.test(mfix(o)) ? null : mRel(o))); if (neg || os.some((o) => !o || o.v !== R.v) || !/(حل|صحيح|تكافئ|يكافئ|الشرط)/.test(q)) return;
+  const xs = []; for (let x = -60; x <= 60; x += 0.25) xs.push(x); const hits = os.map((o, j) => (xs.every((x) => o.test(x) === R.test(x)) ? j : -1)).filter((j) => j >= 0);
+  if (hits.length === 1) { it.ans = hits[0]; maGood(it); } else maBad(it, hits.length ? 'خياران متكافئان كلاهما حل المتباينة' : 'لا خيار يساوي مجموعة حل المتباينة');
+}
+// ===== حساب قيمة عبارة (أسس وجذور وكسور) بتعويض ثابت للمتغيرات: لكشف تساوي الخيارات =====
+function mEval(src) {
+  let t = mfix(src).replace(/[.\s]+$/, ''); t = t.slice(Math.max(t.lastIndexOf(':'), t.lastIndexOf('=')) + 1);
+  for (let g = 0; g < 4; g++) t = t.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '(($1)/($2))');
+  t = t.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g, '.').replace(/[−–]/g, '-').replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/[{]/g, '(').replace(/[}]/g, ')').replace(/\s+/g, '');
+  const k = t.match(/\d+(?:\.\d+)?|./g) || []; let i = 0; if (!k.length || /[ء-ي]{2}/.test(t)) return NaN;
+  const isV = (c) => /^[a-zA-Zء-يθπ]$/.test(c || ''); const isN = (c) => /^\d/.test(c || ''); const val = (c) => (c === 'π' ? Math.PI : 1.31 + (c.charCodeAt(0) % 23) / 10);
+  const atom = () => { const c = k[i++]; if (c === '(') { const v = ex(); if (k[i++] !== ')') throw 0; return v; } if (c === '√') return Math.sqrt(pw()); if (isN(c)) return +c; if (isV(c)) return val(c); throw 0; };
+  const pw = () => { const a = atom(); if (k[i] === '^') { i++; return a ** un(); } return a; };
+  const un = () => { if (k[i] === '-') { i++; return -un(); } if (k[i] === '+') { i++; return un(); } return pw(); };
+  const tm = () => { let a = un(); for (;;) { const c = k[i]; if (c === '*') { i++; a *= un(); } else if (c === '/') { i++; a /= un(); } else if (c === '(' || c === '√' || isV(c) || isN(c)) a *= pw(); else return a; } };
+  const ex = () => { let a = tm(); for (;;) { if (k[i] === '+') { i++; a += tm(); } else if (k[i] === '-') { i++; a -= tm(); } else return a; } };
+  try { const v = ex(); return i === k.length ? v : NaN; } catch { return NaN; }
+}
+// ===== سلامة الصياغة: أسئلة لا يكون لها جواب واحد مهما كانت أعدادها =====
+function mLint(it, p, more = 0) { // more: كلمات مسموحة زيادة بعد كل محاولة (الصف الأول)
+  ['q', 's', 'fix', 'answer'].forEach((k) => { if (typeof it[k] === 'string') it[k] = mNounFix(it[k]); }); if (Array.isArray(it.options)) it.options = it.options.map(mNounFix);
+  if (/^p[123]$/.test((p || {}).mgrade || '') && it.q && !/مباشر/.test(it.q)) it.q = it.q.replace(/((?:يأتي|يقع)\s+(?:بعد|قبل)\s+(?:العدد\s+)?[٠-٩]+)/, '$1 مباشرة'); // «يأتي بعد ١٥»: بلا «مباشرة» يصح أكثر من عدد
+  if (it.vis || it.kind === 'calc' || it.nocorrect) return;
+  if ([it.q, it.s, ...(it.options || [])].some((x) => /\{\s*["“”'][a-z]+["“”']\s*:/i.test(String(x || '')))) { maBad(it, 'نص السؤال فيه وصف برمجي للرسم'); return; }
+  ['q', 's'].forEach((k) => { if (typeof it[k] === 'string') it[k] = it[k].replace(/√\s*([xس])\s*([+\-−])\s*([٠-٩]+)(?=[\s\S]*\1\s*\2\s*\3\s*≥\s*٠)/g, '√{$1 $2 $3}').replace(/√\s*([xس])\s*([-−])\s*([٠-٩]+)(?=[\s\S]*(?:(?<![٠-٩])\3\s*≤\s*\1|\1\s*≥\s*\3(?![٠-٩])))/g, '√{$1 $2 $3}'); }); // √x + ٤ والمقصود √(x + ٤) بدليل المجال المذكور
+  if (it.kind === 'fill') { const nq = [...new Set(gNums(it.q))]; const na = gNums(it.answer); if (nq.length === 1 && na.length === 1 && nq[0] === na[0]) { maBad(it, 'الجواب مكتوب في السؤال نفسه'); return; } }
+  const t = mfix(it.q || it.s || ''); const wc = (x) => (mfix(x).match(/[ء-ي]{2,}/g) || []).length;
+  if (!it.g && !it.og && mRefFig(t)) { maBad(it, 'تحيل إلى رسم أو صورة غير موجودة'); return; }
+  if ((p || {}).mgrade === 'p1') {
+    if (wc(t) > (it.kind === 'tf' ? 12 : 15) + more || (it.options || []).some((o) => wc(o) > 6)) { maBad(it, 'الجملة طويلة على طفل في الصف الأول، اكتبها أقصر وبكلمات أسهل'); return; }
+    if (it.kind === 'mcq' && /(مكان|موقع|موضع)/.test(t) && !it.g) { maBad(it, 'سؤال عن مكان شيء بلا صورة'); return; }
+  }
+  if (it.kind === 'mcq' && it.og && it.og.length > 1 && new Set(it.og.map((g) => JSON.stringify({ ...g, title: '' }))).size < it.og.length) { maBad(it, 'رسوم الخيارات متطابقة لا فرق بينها'); return; }
+  if (it.kind === 'mcq' && it.options.some((o) => mText(o).length > 130)) { maBad(it, 'أحد الخيارات طويل جدًا، اجعل الخيارات قصيرة متقاربة الطول'); return; }
+  if (it.kind === 'tf' && it.ans && /(صاعد|هابط|مائل|أفقي)/.test(t) && !/(رأسي|ليس|لا يكون)/.test(t) && /ميل[^،.]*غير\s*معر/.test(t)) { maBad(it, 'الميل غير المعرّف للمستقيم الرأسي فقط'); return; }
+  if (it.kind === 'mcq' && it.options.some((o) => /(?:جميع|كل|كافة)\s*(?:ما|مما)\s*(?:سبق|ذكر)|(?:جميع|كل)\s*(?:الإجابات|الخيارات|العبارات)\s*(?:السابقة|صحيحة|خاطئة)|(?:لا شيء|لاشيء|ليس أي[ًا]*)\s*مما\s*(?:سبق|ذكر)|^\(?[أبجد]\)?\s*و\s*\(?[أبجد]\)?(?:\s*(?:معًا|معاً|صحيحان|صحيحتان))?$/.test(mfix(o)))) { maBad(it, 'أحد الخيارات «جميع ما سبق» أو «لا شيء مما سبق»: اكتب أربعة خيارات مستقلة واحد منها فقط صحيح'); return; }
+  if (it.kind !== 'mcq' || it.og) return; const right = mfix(it.options[it.ans] || '');
+  { const nz = (x) => mfix(x).replace(/\s+/g, ''); if (/[=<>≤≥]/.test(right) && nz(right).length >= 5 && nz(t).includes(nz(right)) && !/(خطأ|الخطوة|خطوات)/.test(t)) { maBad(it, 'الجواب مكتوب حرفيًا في نص السؤال'); return; } }
+  if (/(أين|ما|حدد|يصف|تصف)[^؟]*الخطأ/.test(t) && /(لا يوجد|ليس هناك|لا)\s*(أي\s*)?خطأ|الحل صحيح/.test(right)) { maBad(it, 'السؤال يطلب الخطأ والحل المعروض لا خطأ فيه'); return; }
+  const vs = it.options.map(mEval); const same = vs.filter((v) => Number.isFinite(v) && Math.abs(v - vs[it.ans]) < 1e-9 * Math.max(1, Math.abs(v))).length; if (!Number.isFinite(vs[it.ans]) || same < 2) return;
+  if (/الخطوة/.test(t)) maBad(it, 'أكثر من خيار خطوة صحيحة (الخيارات متساوية القيمة)');
+  else if (/(ناتج|قيمة|احسب|يساوي|تساوي|كم )/.test(t) && !/(لا يمثل|لا تمثل|لا يساوي|لا تساوي|ليس|رتبة|أبعاد|صورة|أبسط|بسّط|بسط|تحليل|حلل|صيغة|عوامل|الأولية|خاصية|كتابة)/.test(t)) maBad(it, 'خياران متساويان في القيمة وكلاهما صحيح');
 }
 function mCheckLogIneq(it) { // متباينة لوغاريتمية «أي القيم لا تحقق / تحقق log_b(…) > k»: كل خيار يُحسب بالتعويض (مع شرط أن يكون ما داخل اللوغاريتم موجباً) ويجب أن يوافق خيار واحد فقط
   if (it.kind !== 'mcq' || it.og || it.g || it.gok) return;
@@ -150,6 +265,10 @@ function mCompute(it) {
   mCheckTrigStmt(it);
   mCheckTrigDouble(it);
   mCheckIneq(it);
+  mCheckRel(it);
+  mCheckPts(it);
+  mCheckFn(it);
+  mCheckRad(it);
   mCheckLogIneq(it);
   mCheckLogEq(it);
   mCheckSys(it);
@@ -174,7 +293,25 @@ function mAltObj(it, p) {
   const L = c.lessons[pk.li] || {}; return { ...it, li: pk.li, lesson: L.name || it.lesson, page: L.p || 0, ref: L.nt || '', obj: pk.o };
 }
 async function mathReview(list, p) {
-  list.forEach(mCompute);
+  const chk = (it, more) => { mCompute(it); mLint(it, p, more); };
+  list.forEach((it) => chk(it, 0));
+  const dupq = () => list.forEach((x, i) => { if (x.vis || x.kind !== 'mcq' || x.nocorrect) return; if (list.some((y, j) => j !== i && y.kind === 'mcq' && y.g && x.g && mSame(y.q, x.q) && (y.vis || j < i))) maBad(x, 'السؤال مكرر بنص سؤال آخر في الاختبار'); }); dupq();
+  // حلّ مستقل: يُرسل السؤال بلا الإجابة المعلَّمة وبترتيب خيارات معكوس، فيُحل من الصفر ويُقارن بالمفتاح (يكشف المفتاح الخاطئ وتعدد الصحيح)
+  const blind = async (idx) => {
+    if (!idx.length) return []; const parts = []; for (let i = 0; i < idx.length; i += 10) parts.push(idx.slice(i, i + 10));
+    return (await Promise.all(parts.map(async (part) => {
+      try {
+        const rv = part.map((k) => { const it = list[k]; if (it.kind === 'tf') return `[صح أو خطأ — لم يُعلَّم لها حكم. ابدأ عنصرها في JSON بـ "why" واكتب فيه حسابك أو القاعدة خطوة خطوة، ثم "fix": "true" إن كانت العبارة صحيحة رياضيًا أو "false" إن كان فيها أي خطأ، أو "none" إن كانت بلا معنى رياضي أو تربط بين أمرين لا علاقة بينهما، ثم "ok"] ${mText(it.s)} | الدرس: ${it.lesson}`; const o = it.options.slice().reverse(); return `[اختيار من متعدد — لم تُعلَّم له إجابة. ابدأ عنصره في JSON بـ "why" واكتب فيه الحساب خطوة خطوة والحكم على كل خيار باختصار، ثم "n" عدد الخيارات المطابقة لحسابك تمامًا عددًا وإشارة (قد يكون السؤال معيبًا بلا خيار صحيح: لا تختر الأقرب بل اكتب n=0)، ثم "fix" نص الخيار الصحيح حرفيًا أو فارغًا إن كان n=0، ثم "ok"${/(الخطأ|خطأ|أخطأ)/.test(it.q || '') ? '. سؤال كشف خطأ: افحص كل خطوة من حل الطالب على حدة بالحساب واكتب في "why" عن كل خطوة هل هي صحيحة بذاتها وفق ما قبلها؛ إن وجدت خطأين في خطوتين مختلفتين فاكتب n=2' : ''}] ${mText(it.q)}${it.g ? ' | الرسم في السؤال: ' + gDesc(it.g) : ''} | الخيارات: ${o.map((x, j) => `${MLET[j]}) ${mText(x)}`).join(' ، ')} | الدرس: ${it.lesson}`; });
+        const r = await mathCall('math_review', part.map((k) => mspecOut(list[k])), { review: rv, grade: (mspecOf(p) || {}).grade }, p);
+        return part.map((k, j) => {
+          const it = list[k]; const v = (r.items || [])[j]; if (!v) return { k, v: { ok: true, skip: true } }; if (it.kind === 'tf') { const t = String(v.fix ?? '').trim(); if (/^none$/i.test(t)) return { k, v: { ok: false, why: 'العبارة بلا معنى رياضي واضح' } }; const yes = /^(true|صح|صحيحة)$/i.test(t); if (!yes && !/^(false|خطأ|خاطئة)$/i.test(t)) return { k, v: { ok: true, skip: true } }; return { k, v: yes === !!it.ans ? { ok: true } : { ok: false, why: 'الحكم المعلَّم على العبارة يخالف الحل المستقل' } }; } const n = typeof v.n === 'number' ? v.n : 1;
+          const f0 = mfix(v.fix || ''); const L = MLET.indexOf(f0.replace(/[)\s]/g, '')); const f = f0.replace(/^(أ|ب|جـ|ج|د)\)\s*/, ''); const hit = L >= 0 ? 3 - L : it.options.findIndex((o) => mSame(mText(o), mText(f)));
+          if (n !== 1) return { k, v: { ok: false, why: n ? 'أكثر من خيار صحيح' : 'لا خيار صحيح' } };
+          return { k, v: hit >= 0 && hit !== it.ans ? { ok: false, why: 'الحل المستقل يخالف الإجابة المعلَّمة' } : { ok: true } };
+        });
+      } catch { return part.map((k) => ({ k, v: { ok: true, skip: true } })); }
+    }))).flat();
+  };
   const ask = async (idx) => {
     if (!idx.length) return [];
     const parts = []; for (let i = 0; i < idx.length; i += 12) parts.push(idx.slice(i, i + 12));
@@ -182,7 +319,7 @@ async function mathReview(list, p) {
     const rs = await Promise.all(parts.map(async (part) => {
       const out = [];
       try {
-        const r = await mathCall('math_review', part.map((k) => mspecOut(list[k])), { review: part.map((k) => mReviewLine(list[k])), grade: (mspecOf(p) || {}).grade }, p);
+        const r = await mathCall('math_review', part.map((k) => mspecOut(list[k])), { review: part.map((k) => (list[k].kind === 'mcq' ? '' : '[ابدأ عنصره في JSON بـ "why" واكتب فيه حسابك خطوة خطوة' + (list[k].kind === 'tf' ? ' وهل العبارة صحيحة رياضيًا، ثم "fix": true أو false حسب حسابك أنت' : '') + '، ثم "ok"] ') + mReviewLine(list[k])), grade: (mspecOf(p) || {}).grade }, p);
         part.forEach((k, j) => { const v = (r.items || [])[j] || { ok: true }; if (list[k].kind === 'mcq' && typeof v.n === 'number' && v.n !== 1) { v.ok = false; v.why = v.why || ('عدد الخيارات الصحيحة = ' + v.n); v.fix = ''; } out.push({ k, v }); });
       } catch { part.forEach((k) => out.push({ k, v: { ok: true, skip: true } })); }
       return out;
@@ -202,38 +339,41 @@ async function mathReview(list, p) {
   const verdict = async (idx) => {
     const bad = []; idx = idx.filter((k) => !list[k].gok || list[k].nocorrect);
     idx.filter((k) => list[k].nocorrect).forEach((k) => bad.push({ k, why: list[k].why }));
-    const r1 = (await ask(idx.filter((k) => !list[k].gok && !list[k].nocorrect))).filter(({ v }) => !v.ok && !v.skip);
-    if (!r1.length) return bad;
-    const r2 = new Map((await ask(r1.map(({ k }) => k))).map(({ k, v }) => [k, v]));
-    r1.forEach(({ k, v }) => {
-      const w = r2.get(k) || { ok: true }; if (w.ok || w.skip) return;
-      const f1 = mfix(v.fix); const f2 = mfix(w.fix); const f = f1 && f2 ? (mSame(f1, f2) ? f1 : '') : f1 || f2;
-      if (fixWith(list[k], f)) return;
+    const go = idx.filter((k) => !list[k].gok && !list[k].nocorrect); const isB = (k) => (list[k].kind === 'mcq' && !list[k].og) || (list[k].kind === 'tf' && typeof list[k].ans === 'boolean');
+    const [a1, b1] = await Promise.all([ask(go), blind(go.filter(isB))]);
+    const f1 = new Map(a1.filter(({ k, v }) => !v.ok && !v.skip && !(isB(k) && v.fix && fixWith(list[k], mfix(v.fix)))).map(({ k, v }) => [k, v])); const f2 = new Map(b1.filter(({ v }) => !v.ok && !v.skip).map(({ k, v }) => [k, v]));
+    const one = go.filter((k) => f1.has(k) !== f2.has(k)); go.filter((k) => f1.has(k) && f2.has(k)).forEach((k) => bad.push({ k, why: mfix(f2.get(k).why || f1.get(k).why) }));
+    if (!one.length) return bad;
+    // اختلفا: حَكَم ثالث (حل مستقل لأسئلة الاختيار، ومراجعة ثانية لغيرها)، والرفض باثنين من ثلاثة
+    const [ra, rb] = await Promise.all([ask(one.filter((k) => !isB(k))), blind(one.filter(isB))]); const r2 = new Map([...ra, ...rb].map(({ k, v }) => [k, v]));
+    one.forEach((k) => {
+      const v = f1.get(k) || f2.get(k); const w = r2.get(k) || { ok: true }; if (w.ok || w.skip) return;
+      if (!isB(k)) { const g1 = mfix(v.fix); const g2 = mfix(w.fix); const f = g1 && g2 ? (mSame(g1, g2) ? g1 : '') : g1 || g2; if (fixWith(list[k], f)) return; }
       bad.push({ k, why: mfix(w.why || v.why) });
     });
     return bad;
   };
   let bad = await verdict(list.map((_, i) => i));
   const t0 = Date.now();
-  for (let round = 0; round < 4 && bad.length && Date.now() - t0 < 60000; round++) { // يُعاد ما رُفض فوراً، ومن الجولة الثانية بهدف بديل من الدرس نفسه
-    const base = bad.map(({ k, why }) => ({ ...(round >= 1 ? mAltObj(list[k], p) : list[k]), angle: why ? (list[k].kind === 'tf' && list[k].want === 'false' ? TF_FALSE : '') + 'تنبيه: النسخة السابقة رُفضت لأن ' + why + ' — أصلح ذلك (حلول وأعداد صحيحة ومنطقية، وخيار صحيح واحد فقط)' : (list[k].angle || '') }));
+  for (let round = 0; round < 4 && bad.length && Date.now() - t0 < 50000; round++) { // يُعاد ما رُفض فوراً، ومن الجولة الثانية بهدف بديل من الدرس نفسه
+    const base = bad.map(({ k, why }) => ({ ...(round >= 1 ? mAltObj(list[k], p) : list[k]), ...(round >= 1 && list[k].graph && !list[k].vis ? { graph: false } : {}), angle: why ? (list[k].kind === 'tf' && list[k].want === 'false' ? TF_FALSE : '') + (/حل النظام ليس|لا خيار يطابق حل النظام/.test(why) ? 'اختر أولًا قيمتي المجهولين عددين صحيحين موجبين، ثم احسب منهما طرفي المعادلتين، واجعل الزوج الصحيح أحد الخيارات. ' : '') + 'تنبيه: النسخة السابقة رُفضت لأن ' + why + ' — أصلح ذلك (حلول وأعداد صحيحة ومنطقية، وخيار صحيح واحد فقط)' : (list[k].angle || '') }));
     try {
       const r = await mathCall('math', base.map(mspecOut), { avoid: [...bad.map(({ k }) => mText(list[k].q || list[k].s || list[k].a)), ...list.filter((x) => x.kind === 'match').map((x) => mText(x.a + ' ← ' + x.b))] }, p);
       const keep = [];
       bad.forEach(({ k }, j) => {
         const old = base[j]; const it = mNorm((r.items || [])[j], { ...old, warn: false, gok: false, nocorrect: false });
         if (it.warn) { keep.push(bad[j]); return; }
-        list[k] = { ...it, ci: old.ci, li: old.li, page: old.page }; mCompute(list[k]);
-      });
+        list[k] = { ...it, ci: old.ci, li: old.li, page: old.page, angle: list[k].angle }; chk(list[k], round + 1);
+      }); dupq();
       bad = [...keep, ...(await verdict(bad.filter((b) => !keep.includes(b)).map(({ k }) => k)))];
     } catch { break; }
   }
   bad.forEach(({ k, why }) => { list[k].warn = true; list[k].why = 'راجِع هذه الفقرة: ' + (why || 'لم تجتز المراجعة'); });
-  list.forEach((x) => { delete x.nocorrect; });
+  list.forEach((x, i) => { if (x.kind === 'tf' && x.wm && x.warn && !x.nocorrect && !bad.some((b) => b.k === i)) { x.warn = false; x.why = ''; } delete x.nocorrect; delete x.nog; delete x.wm; }); // عبارة سليمة راجعها المدقق وإن خالفت الحكم المطلوب: لا تنبيه
   return list;
 }
 async function mathRun(ex, bp, avoid, onProg) {
-  const p = ex.meta; const st = { mcq: '', mt: '', tf: '', essay: '', review: '' }; onProg && onProg(st);
+  const p = ex.meta; (bp.mt || []).forEach((x) => { x.note = 'المصطلح من درس هذا السطر نفسه، ومصطلح واحد فقط'; }); const st = { mcq: '', mt: '', tf: '', essay: '', review: '' }; onProg && onProg(st);
   ['mcq', 'tf', 'essay'].forEach((k) => divAssign(bp[k] || [], 'math', p));
   { const tfs = bp.tf || []; if (tfAssign(tfs, p)) tfs.forEach(() => {}); else { const w = shuffle(tfs.map((_, i) => (i % 2 === 0 ? 'true' : 'false'))); tfs.forEach((x, i) => { if (!x.want) x.want = w[i]; }); } } // نصف العبارات صحيح ونصفها خاطئ بالضبط (تحدده الأداة لا النموذج)
   const av = (k) => ({ avoid: [...((avoid && avoid[k]) || []), ...mRecent(p)].slice(0, 90) });
@@ -243,11 +383,11 @@ async function mathRun(ex, bp, avoid, onProg) {
     rs.forEach((r, ci) => chunks[ci].forEach((s, j) => out.push(mNorm((r.items || [])[j], s))));
     // فقرات ناقصة (بلا إجابة أو بلا رسم…) تُعاد فوراً بطلب جديد، حتى مرتين
     for (let round = 0; round < 2; round++) {
-      const miss = out.map((it, i) => (it.warn && it.kind !== 'calc' ? i : -1)).filter((i) => i >= 0);
+      const miss = out.map((it, i) => ((it.warn || (it.nog && !round)) && it.kind !== 'calc' ? i : -1)).filter((i) => i >= 0);
       if (!miss.length) break;
       try {
         const r = await mathCall('math', miss.map((i) => mspecOut(specs[i].kind === 'tf' && specs[i].want === 'false' ? { ...specs[i], angle: TF_FALSE } : specs[i])), av(kind), p);
-        miss.forEach((i, j) => { const it = mNorm((r.items || [])[j], specs[i]); if (!it.warn) out[i] = it; });
+        miss.forEach((i, j) => { const it = mNorm((r.items || [])[j], specs[i]); if (!it.warn && (out[i].warn || !it.nog)) out[i] = it; });
       } catch { break; }
     }
     return out;
@@ -273,6 +413,14 @@ async function mathRun(ex, bp, avoid, onProg) {
   if (all.length) {
     ex.mcq = all.filter((x) => x.kind === 'mcq'); ex.tf = all.filter((x) => x.kind === 'tf'); ex.mt = all.filter((x) => x.kind === 'match'); ex.essay = all.filter((x) => x.kind !== 'mcq' && x.kind !== 'tf' && x.kind !== 'match');
   }
+  // سؤالان بالنص نفسه في قسمين (تُولَّد الأقسام معًا): يُعاد المقالي/الفراغ بسؤال مختلف
+  { const key = (x) => mfix(x.q || '').replace(/[^ء-ي٠-٩a-z]/g, ''); const seen = new Set(ex.mcq.map(key)); const rep = [];
+    ex.essay.forEach((x, i) => { if (x.kind === 'calc' || x.kind === 'gfill') return; const k = key(x); if (seen.has(k)) rep.push(i); else seen.add(k); });
+    if (rep.length) try {
+      const r = await mathCall('math', rep.map((i) => mspecOut(ex.essay[i])), { avoid: [...ex.mcq, ...ex.essay].filter((x) => !x.vis && x.q).map((x) => mText(x.q)) }, p);
+      const fr = rep.map((i, j) => ({ ...mNorm((r.items || [])[j], { ...ex.essay[i], gok: false, warn: false }), ci: ex.essay[i].ci, li: ex.essay[i].li, page: ex.essay[i].page })); await mathReview(fr, p);
+      rep.forEach((i, j) => { if (!fr[j].warn && !seen.has(key(fr[j]))) ex.essay[i] = fr[j]; });
+    } catch { /* يبقى السؤال كما هو */ } }
   ex.mperm = null; mMatchPerm(ex);
   mBalance(ex.mcq);
   st.review = 'ok'; onProg && onProg(st);

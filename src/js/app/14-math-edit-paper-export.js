@@ -407,7 +407,7 @@ function mathDocx(D, ka) {
   const T = (t, o = {}) => new D.TextRun({ text: typeof t === 'string' ? (mLat() ? (x) => mLatTxt(mSecSym(x)).replace(/(?<![A-Za-z])([A-Za-z])([0-9])(?![0-9A-Za-z])/g, (m0, l, d) => l + '₀₁₂₃₄₅₆₇₈₉'[d]) : (x) => x)(t).replace(/(^|[\s(=،{[|×÷+;:<>≤≥])-([٠-٩٫]+)/g, '$1\u202A-$2\u202C') : t, font: 'Arial', size: o.size || SZ, sizeComplexScript: o.size || SZ, bold: o.b, boldComplexScript: o.b, color: o.red ? RED : undefined, border: o.red && (o.size || SZ) < 28 ? { style: D.BorderStyle.SINGLE, size: 6, color: 'C00000', space: 1 } : undefined, rightToLeft: true, superScript: o.sup });
   // نص رياضي ← أجزاء: الكسر صورة، الأس مرتفع، والسالب يسار العدد (LRE…PDF)
   const runs = (s, o = {}) => {
-    const out = []; const src = mfix(s); const re = /(-?)\\frac\{([^{}]*)\}\{([^{}]*)\}|\^\{([^{}]*)\}|\^([٠-٩a-zA-Zس-ي]+)|√\s*(?:\{([^{}]*)\}|\(([^()]*)\)|([٠-٩٫a-zA-Zء-ي]+))|(?<![٠-٩٫])(-?)([٠-٩]+)[ \u00a0]*\\frac\{([٠-٩]+)\}\{([٠-٩]+)\}/g; let last = 0; let mm;
+    const out = []; const src = mfix(s).replace(/\^\{([-−]?)\\frac\{([^{}]*)\}\{([^{}]*)\}\}/g, '^{$1$2/$3}').replace(/√\s*\[\s*([٠-٩a-zA-Zن]+)\s*\]\s*(?=[{(٠-٩a-zA-Zء-ي])/g, '^{$1}√'); const re = /(-?)\\frac\{([^{}]*)\}\{([^{}]*)\}|\^\{([^{}]*)\}|\^([٠-٩a-zA-Zس-ي]+)|√\s*(?:\{([^{}]*)\}|\(([^()]*)\)|([٠-٩٫a-zA-Zء-ي]+))|(?<![٠-٩٫])(-?)([٠-٩]+)[ \u00a0]*\\frac\{([٠-٩]+)\}\{([٠-٩]+)\}/g; let last = 0; let mm;
     const txt = (x) => x.replace(/(^|[\s(=،{[|×÷+;:<>≤≥])-([٠-٩٫]+)/g, '$1‪-$2‬').replace(/ - /g, ' − ');
     while ((mm = re.exec(src))) {
       const pre = src.slice(last, mm.index); if (pre) out.push(T(txt(pre), o));
