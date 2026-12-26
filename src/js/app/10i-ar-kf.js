@@ -162,11 +162,15 @@ function arPlanKf(p) {
   const [nm0, nt0, es] = KF_PLAN[model][tot] || KF_PLAN[model][40]; const no = model === 'K1' || model === 'K3' ? 4 : 3; const wt = hm ? 0.5 : 1; let nm = nm0 / wt; const nt = nt0 / wt;
   const parts = []; const add = (kf, items, kind) => { const L = parts[parts.length - 1]; if (L && L.kf === (kf === 'irab' ? 'li' : kf) && ['li', 'corr', 'punct'].includes(L.kf)) L.items.push(...items); else parts.push({ kind, kf: kf === 'irab' ? 'li' : kf, head: KF_HEAD[kf], items }); };
   const mk = (kf, m, n, c) => { const K = { cl: 'cl', seq: 'seq', sty: 'sty', punct: 'do', corr: 'do' }[kf] || 'qa'; const b = { comp: c || { punct: 'ki', seq: 'kk', cs: 'kk', li: 'kq' }[kf] || 'kn', kind: K, kf, own: 1, lesson: '', obj: '', lv: 'a' }; return K === 'do' ? Array.from({ length: m }, (_, i) => ({ ...b, comp: kf === 'corr' && i % 2 ? 'ki' : b.comp, mk: 1 })) : [{ ...b, mk: m, n: n || 0, ...(kf === 'li' && c ? { cs: [c] } : {}) }]; };
-  es.forEach(([kf, m, n, c]) => { // إن ألغيت الوحدة التي يعتمد عليها السؤال جُعل مكانه سؤال من الوحدات الباقية بالدرجة نفسها
+  // إدارة الأعمال: درجة الكتابة ٥ (ترتيب ٤ + الموضوع والخطوة ١) والفرق درجة في التصويب
+  const es1 = model === 'K4' && tot === 40 && kfDist(p) && p.kfd === 'mkb' ? [['corr', 5], ['seq', 4, 4], ['cs', 1]] : es;
+  es1.map((z) => (z[3] === 'ks' && !spec.comps.ks ? [z[0], z[1], z[2], 'kk'] : z)).forEach(([kf, m, n, c]) => { // إن ألغيت الوحدة التي يعتمد عليها السؤال جُعل مكانه سؤال من الوحدات الباقية بالدرجة نفسها
     const alts = [[kf, m, n, c], ...(kf === 'li' ? [['li', m]] : []), ['corr', m], ['punct', m], ['li', m], ...(m > 5 ? [['li', 5]] : [])]; const a = alts.find((z) => KFB.can(p, mk(z[0], z[1], z[2], z[3])[0]));
     if (!a) { nm += m / wt; return; } add(a[0], mk(a[0], a[1], a[2], a[3]), mk(a[0], a[1])[0].kind); if (a[1] < m) nm += (m - a[1]) / wt;
   });
-  const many = (n, kind, nopts) => { const m = arSplit(spec, AR_KC, n); const its = []; AR_KC.forEach((c) => { for (let i = 0; i < m[c]; i++) its.push({ ...pick(c, null), kind, mk: wt, nopts }); }); return shuffle(its); };
+  // توزيع مكة: يُطرح نصيب الأسئلة المقالية من درجة كل كفاية، والباقي للاختيار وصح وخطأ، فيطابق المجموع الجدول
+  let quota = null; if (kfDist(p) && nm + nt) { const g = arSplit(spec, AR_KC, tot / wt); parts.forEach((x) => x.items.forEach((y) => { g[y.comp] = (g[y.comp] || 0) - y.mk / wt; })); AR_KC.forEach((c) => { g[c] = Math.max(0, g[c] || 0); }); const of = (n) => arSplit({ comps: Object.fromEntries(AR_KC.map((c) => [c, { mk: g[c] }])) }, AR_KC, n); const all = of(nm + nt); AR_KC.forEach((c) => { g[c] = all[c]; }); const mc = of(nm); quota = { mcq: mc, tf: Object.fromEntries(AR_KC.map((c) => [c, all[c] - mc[c]])) }; }
+  const many = (n, kind, nopts) => { const m = quota ? quota[kind] : arSplit(spec, AR_KC, n); const its = []; AR_KC.forEach((c) => { for (let i = 0; i < m[c]; i++) its.push({ ...pick(c, null), kind, mk: wt, nopts }); }); return shuffle(its); };
   const Q = []; const MC = { skill: 'اختيار الإجابة الصحيحة', mk: nm * wt, parts: [{ kind: 'mcq', head: 'اختر الإجابة الصحيحة فيما يلي:', nopts: no, items: many(nm, 'mcq', no) }] };
   const TF = nt ? { skill: 'صواب أم خطأ', mk: nt * wt, parts: [{ kind: 'tf', head: 'ضع علامة ( ✓ ) أمام العبارة الصحيحة وعلامة ( ✗ ) أمام العبارة الخاطئة:', items: many(nt, 'tf') }] } : null;
   Q.push(...(model === 'K2' ? [TF, MC] : [MC, TF]).filter(Boolean));

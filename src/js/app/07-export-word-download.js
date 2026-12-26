@@ -115,7 +115,7 @@ function b64u8(dataUrl) { if (bwOn() && BWC.has(dataUrl)) dataUrl = BWC.get(data
 function docxKit(D, base) {
   const F = 'Arial';
   const FULLW = 10300;
-  const T = (text, o = {}) => new D.TextRun({ text: String(text ?? ''), font: F, size: o.size || base, bold: o.bold || o.red, italics: o.italics, color: o.red ? RED : o.color, border: o.red && (o.size || base) < 28 ? { style: D.BorderStyle.SINGLE, size: 6, color: 'C00000', space: 1 } : undefined, rightToLeft: o.rtl, shading: o.fill ? { type: D.ShadingType.CLEAR, fill: o.fill, color: 'auto' } : undefined });
+  const T = (text, o = {}) => new D.TextRun({ text: String(text ?? ''), font: F, size: o.size || base, bold: o.bold || o.red, italics: o.italics, ...(o.u ? { underline: {} } : {}), color: o.red ? RED : o.color, border: o.red && (o.size || base) < 28 ? { style: D.BorderStyle.SINGLE, size: 6, color: 'C00000', space: 1 } : undefined, rightToLeft: o.rtl, shading: o.fill ? { type: D.ShadingType.CLEAR, fill: o.fill, color: 'auto' } : undefined });
   const P = (runs, o = {}) => new D.Paragraph({ children: Array.isArray(runs) ? runs : [T(runs, o)], alignment: o.align, bidirectional: o.rtl, keepNext: !!o.keep, keepLines: true, spacing: { after: o.after ?? 40, before: o.before ?? 0 }, indent: o.indent ? { left: o.indent } : undefined, border: o.border });
   const fixedW = (cols) => ({ columnWidths: cols, layout: D.TableLayoutType.FIXED, width: { size: cols.reduce((a, b) => a + b, 0), type: D.WidthType.DXA } });
   const nb = { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' };
@@ -234,7 +234,7 @@ function ministryDocx(D, ka) {
     const gd = EXAM.grammar.filter((x) => x.kind === 'do');
     if (gd.length) {
       kids.push(sub('B- Do as shown between brackets:'));
-      gd.forEach((it, n) => { kids.push(P(`${n + 1}. ${it.sentence}     (${it.instruction})`, { keep: true })); kids.push(ka ? P([red(it.answer)], { after: 100 }) : dots(false)); });
+      gd.forEach((it, n) => { kids.push(P(enUruns(T, `${n + 1}. ${it.sentence}     (${it.instruction})`), { keep: true })); kids.push(ka ? P([red(it.answer)], { after: 100 }) : dots(false)); });
     }
   }
   if (PER && !EP.pres[1]) kids.length = _k2;
@@ -663,10 +663,10 @@ function paginate(root, pageH) {
     // (كل العناوين تلازم ما بعدها: إن لم تتسع أول كتلة تحتها في الصفحة انتقل العنوان معها)
     if (el.matches('.pqh, .mqh, .qhead, .ash, .ahd')) {
       let nx = el.nextElementSibling;
-      for (let k = 0; nx && k < 2; k++) {
+      for (let k = 0; nx && k < 3; k++) {
         const nb = nx.getBoundingClientRect(); if (nb.bottom - b0 - top > pageH - 14) break;
         bot = Math.max(bot, nb.bottom - b0);
-        if (!nx.matches('.xqt')) break; nx = nx.nextElementSibling;
+        if (!nx.matches('.xqt, .ash, .ahd, .mqh, .qhead, .pqh')) break; nx = nx.nextElementSibling;
       }
     }
     let pad = 0;

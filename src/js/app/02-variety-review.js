@@ -97,18 +97,24 @@ async function grammarReview(items, p, mode) {
 // بعد توليد القواعد: مراجعة ثانية، وإعادة توليد ما يخرج عن المنهج مرة واحدة، وما بقي يُعلَّم للمراجعة
 async function checkGrammar(list, p, onReview) {
   const idx = list.map((it, i) => (it.warn ? -1 : i)).filter((i) => i >= 0);
-  if (!idx.length) return list;
   onReview && onReview();
-  const ok = await grammarReview(idx.map((i) => list[i]), p);
-  const bad = idx.filter((_, j) => !ok[j]);
+  const ok = idx.length ? await grammarReview(idx.map((i) => list[i]), p) : []; const good = new Set(idx.filter((i, j) => ok[j] && !enDoOff(list[i])));
+  let bad = list.map((_, i) => i).filter((i) => !good.has(i)); // ومنها الفقرة التي وصلت ناقصة
   if (!bad.length) return list;
-  const specs = bad.map((i) => { const o = list[i]; return { kind: o.kind, unit: o.unit, unitTitle: o.unitTitle, target: o.target, words: o.words }; });
-  try {
-    const r = await callSection('grammar', specs, {}, p);
-    const fresh = specs.map((s, j) => normGrammar((r.items || [])[j], s));
-    const ok2 = await grammarReview(fresh, p);
-    bad.forEach((i, j) => { list[i] = fresh[j]; if (!ok2[j]) { list[i].warn = true; list[i].why = ambigPrep(list[i]) ? 'تحقّق: قد يصحّ أكثر من خيار (حروف جر مكانية)' : 'تحقّق: قد يختبر قاعدة من خارج المنهج'; } });
-  } catch { bad.forEach((i) => { list[i].warn = true; list[i].why = 'تحقّق: قد يختبر قاعدة من خارج المنهج'; }); }
+  for (let round = 0; round < 2 && bad.length; round++) { // جولتا إعادة على الأكثر، وما بقي يُعلَّم للمعلم
+    const specs = bad.map((i) => { const o = list[i]; return { kind: o.kind, unit: o.unit, unitTitle: o.unitTitle, target: o.target, words: o.words }; });
+    try {
+      const r = await callSection('grammar', specs, {}, p);
+      const fresh = specs.map((s, j) => normGrammar((r.items || [])[j], s));
+      const ok2 = await grammarReview(fresh, p); const left = [];
+      bad.forEach((i, j) => {
+        const n = fresh[j]; if (n.warn && !list[i].warn && round) { left.push(i); return; } // لا نستبدل فقرة مكتملة بناقصة
+        list[i] = n; if (!n.warn && ok2[j] && !enDoOff(n)) return; left.push(i);
+      });
+      bad = left;
+    } catch { break; }
+  }
+  bad.forEach((i) => { const it = list[i]; it.why = it.warn ? 'الفقرة ناقصة: أعد توليدها' : enDoOff(it) ? 'تحقّق: الإجابة لا تطابق الجملة' : ambigPrep(it) ? 'تحقّق: قد يصحّ أكثر من خيار (حروف جر مكانية)' : 'تحقّق: قد يختبر قاعدة من خارج المنهج'; it.warn = true; });
   await regenAmbig(list, p, 'grammar');
   list.forEach((it) => { if (ambigPrep(it)) { it.warn = true; it.why = 'تحقّق: قد يصحّ أكثر من خيار (حروف جر مكانية)'; } });
   return list;
@@ -118,12 +124,15 @@ async function checkVocab(list, p) {
   const mi = list.map((it, i) => (it && (it.kind === 'mcq' || it.kind === 'fill') && !it.warn ? i : -1)).filter((i) => i >= 0);
   const amb = new Set(mi.filter((i) => ambigPrep(list[i])));
   if (mi.length) { const ok = await grammarReview(mi.map((i) => list[i]), p, 'vocab'); mi.forEach((i, j) => { if (!ok[j]) amb.add(i); }); }
-  const bad = list.map((it, i) => (vocabBad(it, p.grade).length || amb.has(i) ? i : -1)).filter((i) => i >= 0);
+  const lost = (it) => !!it && ((it.kind === 'match' && !it.meaning) || (it.kind === 'opp' && !it.opposite)); // فقرة وصلت بلا معنى أو بلا ضد
+  const bad = list.map((it, i) => (vocabBad(it, p.grade).length || amb.has(i) || lost(it) ? i : -1)).filter((i) => i >= 0);
   if (!bad.length) return list;
   const specs = bad.map((i) => { const o = list[i]; return { kind: o.kind, unit: o.unit, unitTitle: o.unitTitle, target: o.target, words: o.words }; });
   try {
     const r = await callSection('vocab', specs, {}, p);
     bad.forEach((i, j) => { list[i] = normVocab((r.items || [])[j], specs[j]); });
+    const em = bad.map((i, j) => [i, specs[j]]).filter(([i]) => lost(list[i]));
+    if (em.length) { const r2 = await callSection('vocab', em.map((x) => x[1]), {}, p); em.forEach(([i, sp], j) => { list[i] = normVocab((r2.items || [])[j], sp); }); }
   } catch { /* نُبقي الأصل ونعلّمه */ }
   await regenAmbig(list, p, 'vocab');
   bad.forEach((i) => { const w = vocabBad(list[i], p.grade); if (w.length) { list[i].warn = true; list[i].why = 'كلمات من خارج المنهج: ' + w.join('، '); } else if (ambigPrep(list[i])) { list[i].warn = true; list[i].why = 'تحقّق: قد يصحّ أكثر من خيار (حروف جر مكانية)'; } });

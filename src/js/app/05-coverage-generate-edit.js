@@ -118,9 +118,27 @@ function normMCQ(raw, spec, n = NOPTS()) {
   while (options.length < n) options.push('');
   return { ...spec, stem: norm(raw?.stem || raw?.q), options, ans: Math.max(0, ans), warn: !ok };
 }
+// «افعل كما هو مطلوب»: التسطير وحده يُقبل من الوسوم، والتعليمة المكتوبة في ذيل الجملة تُنقل إلى مكانها بلا تكرار
+const enNoTag = (s) => norm(s).replace(/<(?!\/?u>)[^<>]*>/gi, '').replace(/<(\/?)U>/g, '<$1u>');
+const enU = (s) => esc(s).replace(/&lt;(\/?)u&gt;/g, '<$1u>');
+const enUruns = (T, s) => String(s ?? '').split(/(<u>.*?<\/u>)/).filter(Boolean).map((t) => { const u = /^<u>(.*)<\/u>$/.exec(t); return u ? T(u[1], { u: 1 }) : T(t); });
+function enDoSplit(sent, ins) {
+  const m = /^(.*\S)\s*\(((?:use|join|combine|replace|rewrite|change|correct|make|rearrange|choose|complete)\b[^()]*)\)\s*\.?$/i.exec(sent); if (!m) return [sent, ins];
+  const w = (t) => (t.toLowerCase().match(/[a-z']+/g) || []).filter((x) => !/^(the|a|an|to|with|of|word|words|using|use)$/.test(x)); const has = new Set(w(ins)); const tail = m[2].trim();
+  return [m[1], !ins || w(tail).every((x) => has.has(x)) ? ins || tail : `${ins.replace(/[.:\s]+$/, '')}: ${tail.replace(/^use:\s*/i, 'use ')}`];
+}
+// إجابة تبدّل اسمًا في الجملة لا تطلب التعليمة تبديله (the desert ← the day): الفقرة غير متسقة فتُعاد
+function enDoOff(it) {
+  if (!it || it.kind !== 'do' || !/change|join|combine|replace|rewrite|reduce|correct/i.test(it.instruction) || /question|pronoun|opposite|synonym|tag/i.test(it.instruction)) return false;
+  const s = it.sentence.replace(/<u>.*?<\/u>/g, ' ').replace(/\([^()]*\)/g, ' ').toLowerCase(); const nouns = (t) => [...t.toLowerCase().matchAll(/\b(?:the|a|an)\s+([a-z]{3,})/g)].map((x) => x[1]);
+  if (it.answer.trim().split(/\s+/).length < 5) return false; const an = it.answer.toLowerCase(); const st = (w) => w.slice(0, 4); const inn = (w, t) => (t.match(/[a-z]+/g) || []).some((x) => st(x) === st(w));
+  const all = s + ' ' + it.instruction.toLowerCase() + ' ' + it.sentence.toLowerCase();
+  return nouns(s).some((w) => !inn(w, an)) && nouns(an).some((w) => !inn(w, all));
+}
 function normGrammar(raw, spec) {
   if (spec.kind === 'tense') return { ...spec, tense: norm(raw?.tense || spec.target), example: norm(raw?.example), warn: !raw?.example };
-  if (spec.kind === 'do') return { ...spec, sentence: norm(raw?.sentence), instruction: norm(raw?.instruction), answer: norm(raw?.answer), warn: !raw?.sentence };
+  if (spec.kind === 'do' && raw && !raw.sentence && /_{2,}/.test(raw.stem || '') && Array.isArray(raw.options) && raw.options.length > 1) { const a = Number.isInteger(raw.answer) ? raw.options[raw.answer] : raw.answer; raw = { sentence: `${norm(raw.stem)} (${raw.options.map(norm).join(' / ')})`, instruction: 'Choose the correct word', answer: a }; } // وصلت بصيغة الاختيار: تُحوَّل ولا تضيع
+  if (spec.kind === 'do') { const [sentence, instruction] = enDoSplit(enNoTag(raw?.sentence), norm(raw?.instruction).replace(/<[^<>]*>/g, '')); return { ...spec, sentence, instruction, answer: norm(raw?.answer).replace(/<[^<>]*>/g, ''), warn: !raw?.sentence || !raw?.answer }; }
   return normMCQ(raw, spec);
 }
 function normVocab(raw, spec) {

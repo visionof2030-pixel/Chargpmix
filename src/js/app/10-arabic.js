@@ -45,8 +45,14 @@ const aspecRaw = (p) => `${p.agrade}-${p.term}`;
 const aspecKey = (p) => { const k = `${p.agrade}-${p.term}`; return (!AR_SPECS[k] && /^m[12]-2$/.test(k) && AR_SPECS[`${p.agrade}-1`]) ? `${p.agrade}-1` : k; };
 // الفتري: درجات المكوّنات تُقلَّص إلى ٢٠ بأكبر باقٍ (مع بقاء درجة واحدة على الأقل لكل مكوّن)
 const AR_PER_CACHE = {};
+// الكفايات (الفصل الأول، النهائي): توزيع بديل من جداول مواصفات تعليم مكة المكرمة ١٤٤٧هـ، بلا وحدة التواصل الشفهي
+// الأصل: العام ١٤٫٢٩ / ١٠ / ١٠ / ٥٫٧١ وإدارة الأعمال ١٦ / ١٠٫٦٧ / ٨ / ٥٫٣٣، مقرَّبة إلى درجات صحيحة
+const KF_DIST = { mk: { kn: 14, ki: 10, kq: 10, kk: 6 }, mkb: { kn: 16, ki: 11, kq: 8, kk: 5 } };
+const kfDistOk = (p) => !!p && arKG(p.agrade) && String(p.term) === '1' && !perOf(p);
+const kfDist = (p) => (kfDistOk(p) && (p.kfd !== 'mkb' || p.agrade === 'k2') && KF_DIST[p.kfd]) || null;
+function kfdUI() { const b = $('kfdBox'); if (!b) return; const p = prefs(); b.hidden = !(p.subject === 'ar' && kfDistOk(p)); const m = $('kfd').querySelector('[data-v=mkb]'); m.hidden = p.agrade !== 'k2'; if (m.hidden && m.classList.contains('on')) $('kfd').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === 'mk')); }
 const aspec0 = (p) => {
-  const b = AR_SPECS[aspecKey(p)] || null; if (!b || !perOf(p)) return b;
+  const b = AR_SPECS[aspecKey(p)] || null; const kd = b && kfDist(p); if (kd) return { ...b, comps: Object.fromEntries(Object.keys(kd).map((c) => [c, { ...b.comps[c], mk: kd[c] }])) }; if (!b || !perOf(p)) return b;
   const PT = perTot(p); const k = aspecKey(p) + '|' + PT; if (AR_PER_CACHE[k]) return AR_PER_CACHE[k];
   const cs = Object.keys(b.comps); const tot = cs.reduce((a, c) => a + b.comps[c].mk, 0); const raw = cs.map((c) => (b.comps[c].mk * PT) / tot);
   const v = raw.map((x) => Math.max(1, Math.floor(x))); let rest = PT - v.reduce((a, x) => a + x, 0);
@@ -62,7 +68,7 @@ const arWI = (total, w, mk) => (w === 0.5 ? Array.from({ length: total * 2 }, ()
 const acKeyDom = () => `${$('agrade') ? $('agrade').value : ''}-${$('term') ? $('term').value : ''}-${document.querySelector('#ptype .on')?.dataset.v || 'f'}${perKUI().replace(/^\d/, '')}`;
 const acOn = (p) => !!p && p.subject === 'ar' && !/^p/.test(p.agrade || '') && ['A', 'T'].includes(arModelOf(p));
 const aspecOf = (p) => { const b = aspecOf0(p); const sk = p && p.alsk; if (!b || !sk || !Object.keys(sk).length) return b; const comps = {}; for (const c of Object.keys(b.comps)) { const off = sk[c] || []; if (arKG(p.agrade) && off.length >= b.comps[c].lessons.length) continue; // وحدة ملغاة كلها: توزَّع درجتها على الباقي
-  const ls = b.comps[c].lessons || []; const keep = ls.filter((_, i) => !off.includes(i)); comps[c] = off.length && keep.length ? { ...b.comps[c], lessons: keep } : b.comps[c]; } return { ...b, comps }; };
+  const ls = b.comps[c].lessons || []; const keep = ls.filter((_, i) => !off.includes(i)); comps[c] = off.length && keep.length ? { ...b.comps[c], lessons: keep } : b.comps[c]; } if (!Object.keys(comps).length && kfDist(p)) return aspecOf({ ...p, kfd: '' }); return { ...b, comps }; }; // لم يبقَ إلا وحدة لا يشملها جدول مكة
 const aspecOf0 = (p) => { const b = aspec0(p); if (!b || !p.acm || !acOn(p)) return b; const comps = {}; for (const c of Object.keys(b.comps)) comps[c] = { ...b.comps[c], mk: c in p.acm ? +p.acm[c] : b.comps[c].mk }; return { ...b, comps }; };
 const acSum = (m) => Object.values(m).reduce((a, x) => a + (+x), 0);
 const acCur = () => { const p = prefs(); const b = aspec0({ ...p, acm: null }); if (!b) return null; const k = acKeyDom(); if (!ACS[k]) ACS[k] = Object.fromEntries(Object.keys(b.comps).map((c) => [c, b.comps[c].mk])); return { m: ACS[k], base: b, tot: perTot(p) }; };

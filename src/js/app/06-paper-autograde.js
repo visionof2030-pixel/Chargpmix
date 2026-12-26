@@ -105,7 +105,7 @@ function ministryBody(ka) {
   // Q3
   const gm = EXAM.grammar.filter((x) => x.kind === 'mcq'); const gd = EXAM.grammar.filter((x) => x.kind === 'do');
   const gi = (it, n) => `<div class="pi">${n + 1}. ${esc(it.stem)} (${it.options.map((o, j) => opt(it, j, esc(o))).join(' – ')})</div>`;
-  const di = (it, n) => `<div class="pi">${n + 1}. ${esc(it.sentence)} &nbsp; (${esc(it.instruction)})${ka ? `<div class="kline">${A(esc(it.answer))}</div>` : '<div class="dots"></div>'}</div>`;
+  const di = (it, n) => `<div class="pi">${n + 1}. ${enU(it.sentence)} &nbsp; (${esc(it.instruction)})${ka ? `<div class="kline">${A(esc(it.answer))}</div>` : '<div class="dots"></div>'}</div>`;
   const _h2 = h;
   h += `<div class="q"><div class="keep">${qh(QI(1), 'Grammar', EPK(1))}`;
   if (EXAM.grammar.length) {

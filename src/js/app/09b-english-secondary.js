@@ -20,7 +20,10 @@ Object.assign(MG, {
 MG.mi2 = { ...MG.mh3, n: 2 };
 MG.mh4 = { ...MG.mg2, n: 4 }; // نموذج بصور (كنموذج ٢ الأول الثانوي) للثاني الثانوي
 MG.mi3 = { ...MG.mh1, n: 3 }; MG.mi4 = { ...MG.mg2, n: 4 }; // نموذجان بصور للثالث الثانوي
-const MG_GR = { mh1: 2, mh2: 2, mh3: 2, mh4: 2, mi1: 3, mi2: 3, mi3: 3, mi4: 3 }; // الصف لكل نموذج (غير المذكور = الأول الثانوي)
+// نموذج ٤٠ درجة (جدول مواصفات تعليم مكة المكرمة للثانوي، للفصلين): تعبير موجّه ٨ + حر ٨ · قراءة ٨ فقرات · قواعد ١٦ فقرة · مفردات ١٦ فقرة = ٤٢ فقرة
+MG.mg5 = { n: 5, order: ['composition', 'reading', 'grammar', 'vocab'], comp: 16, cg: 8, cmode: 'guided', wA: 80, wB: 70, rd: { mcq: 4, short: 2, tf: 2 }, gr: { mcq: 10, do: 6 }, vo: { mcq: 4, fill: 4, match: 6, odd: 2 }, vOrd: ['mcq', 'fill', 'match', 'odd'] };
+MG.mh5 = { ...MG.mg5 }; MG.mi5 = { ...MG.mg5, cmode: 'words', wA: 90, wB: 80 };
+const MG_GR = { mh5: 2, mi5: 3, mh1: 2, mh2: 2, mh3: 2, mh4: 2, mi1: 3, mi2: 3, mi3: 3, mi4: 3 }; // الصف لكل نموذج (غير المذكور = الأول الثانوي)
 const mgGradeN = (m) => MG_GR[m && m.tmpl] || 1;
 const MG_NAME = { composition: 'Writing', reading: 'Reading Comprehension', vocab: 'Vocabulary', grammar: 'Grammar' };
 const MG_AR = { composition: 'التعبير', reading: 'القراءة', vocab: 'المفردات', grammar: 'القواعد' };
@@ -34,6 +37,7 @@ function mgMarks(E) {
   const mk = { composition: sp.comp, grammar: mgHalf((E.grammar || []).reduce((a, x) => a + (gw[x.kind] || 1), 0)), vocab: mgHalf((E.vocab || []).length), reading: r ? (r.mcq || []).length * (rw.mcq || 2) / 2 + (r.short || []).length + (r.tf || []).length * (rw.tf || 2) / 2 : 0 };
   mk.tot = sp.order.reduce((a, k) => a + mk[k], 0); return mk;
 }
+const mgRub = (sp) => (sp.comp - sp.cg === 8 ? 'ideas & organization (3) · grammar & vocabulary (3) · spelling & punctuation (1) · relevance (1).' : 'ideas & organization (2) · grammar & vocabulary (2) · spelling & punctuation (1) · relevance (1) — scaled to the section mark.');
 const mgMk = (n) => (Number.isInteger(n) ? String(n) : String(n).replace('.', '٫'));
 
 // شاشة التوليد: أقسام النموذج بترتيبها في الورقة مع درجة كل قسم
@@ -236,7 +240,7 @@ function mgBody(ka) {
   h += `<div class="ph">
     <div>Kingdom of Saudi Arabia<br>Ministry of Education${m.directorate ? '<br>' + esc(m.directorate) : ''}<br>${esc(m.school || 'Secondary School')}</div>
     <div><img class="logo" src="${LOGO}" alt="" style="height:44px;margin-bottom:3px"><table class="marks"><tr><td>Q.</td>${Q}<td>Total</td></tr><tr><td>Mark</td>${sp.order.map((k) => `<td>${mgMk(mk[k])}</td>`).join('')}<td><b>${mgMk(mk.tot)}</b></td></tr><tr><td>Student</td>${sp.order.map(() => '<td></td>').join('')}<td></td></tr></table></div>
-    <div class="r">English Language Final Exam<br>Term: ${m.term === '2' ? '2' : '1'} – ${esc(m.year || '')}${formLine(m)}<br>Time: ${esc(m.time || '')}<br>Grade: ${mgGradeN(m)} – ${esc(book.name)}.1 &nbsp;(Model ${sp.n})</div>
+    <div class="r">English Language Final Exam<br>Term: ${m.term === '2' ? '2' : '1'} – ${esc(m.year || '')}${formLine(m)}<br>Time: ${esc(m.time || '')}<br>Grade: ${mgGradeN(m)} – ${esc(book.name)}.${m.term === '2' ? 2 : 1} &nbsp;(Model ${sp.n})</div>
   </div>
   <div class="mgt" dir="rtl">اختبار مادة (اللغة الإنجليزية) ${esc(book.name)} — ${m.term === '2' ? 'الفصل الدراسي الثاني' : 'الفصل الدراسي الأول'} — للصف ${['', 'الأول', 'الثاني', 'الثالث'][mgGradeN(m)]} الثانوي — العام الدراسي ${esc(m.year || '')}هـ</div>
   <div class="sname" dir="rtl"><span class="af" style="flex:1">${art(AR_INFO.name + ':')} <span class="dl">……………………………………………</span></span><span class="af">${art(AR_INFO.cls + ':')} <span class="dl">………………</span></span><span class="af">${art(AR_INFO.seat + ':')} <span class="dl">………………</span></span></div>`;
@@ -252,7 +256,7 @@ function mgBody(ka) {
       if (c.mode === 'words') x += A1 + `<ul class="mgb"><li>Of no less than (${sp.wA || 70}) words, write about: <b>${esc(c.title)}</b></li><li>The following words may help you.</li></ul><div class="mgw">${(c.words || []).map(esc).join(' – ')}</div></div>${ka ? `<div class="kmodel">${A(esc(c.model || ''))}</div>` : lines(7)}`;
       else x += A1 + `<ul class="mgb"><li><b>${esc(c.title)}</b> — ${esc(c.instructions || 'Write a paragraph answering the following questions:')}</li></ul><ol style="margin:2px 0 6px 28px;padding:0">${(c.questions || []).map((q) => `<li>${esc(q)}</li>`).join('')}</ol></div>${ka ? `<div class="kmodel">${A(esc(c.model || ''))}</div>` : lines(7)}`;
       if (sp.comp <= sp.cg) return x + '</div>';
-      x += `<div class="keep"><div class="mgc"><b>B)</b> <b>FREE COMPOSITION</b> <i>(${mgMk(sp.comp - sp.cg)} Marks)</i></div><ul class="mgb"><li>Choose ONE topic and write a paragraph about it of no less than (${sp.wB || 50}) words.</li></ul><ol style="margin:2px 0 6px 28px;padding:0;list-style:none">${(c.free || []).map((t, n) => `<li>${n + 1}- ${esc(t)}</li>`).join('')}</ol></div>${ka ? `<div class="k">${A('Marking: ideas &amp; organization (2) · grammar &amp; vocabulary (2) · spelling &amp; punctuation (1) · relevance (1) — scaled to the section mark.')}</div>` : lines(8)}`;
+      x += `<div class="keep"><div class="mgc"><b>B)</b> <b>FREE COMPOSITION</b> <i>(${mgMk(sp.comp - sp.cg)} Marks)</i></div><ul class="mgb"><li>Choose ONE topic and write a paragraph about it of no less than (${sp.wB || 50}) words.</li></ul><ol style="margin:2px 0 6px 28px;padding:0;list-style:none">${(c.free || []).map((t, n) => `<li>${n + 1}- ${esc(t)}</li>`).join('')}</ol></div>${ka ? `<div class="k">${A('Marking: ' + mgRub(sp).replace(/&/g, '&amp;'))}</div>` : lines(8)}`;
       return x + '</div>';
     },
     reading(i) {
@@ -267,7 +271,7 @@ function mgBody(ka) {
     grammar(i) {
       let x = `<div class="q"><div class="keep">${qh('grammar', i, 'Grammar', mk.grammar)}`; const gm = E.grammar.filter((y) => y.kind === 'mcq'); const gd = E.grammar.filter((y) => y.kind === 'do'); const gt = E.grammar.filter((y) => y.kind === 'tense'); let sn = 0; const gwd = (sp.gw && sp.gw.do) || 1;
       const gi = (it, n) => `<div class="pi">${n + 1}) ${esc(it.stem)}${mgOptTable(it, ka)}</div>`;
-      const di = (it, n) => `<div class="pi">${n + 1}) ${esc(it.sentence)} &nbsp; <b>[${esc(it.instruction)}]</b>${ka ? `<div class="kline">${A(esc(it.answer))}</div>` : '<div class="dots"></div>'}</div>`;
+      const di = (it, n) => `<div class="pi">${n + 1}) ${enU(it.sentence)} &nbsp; <b>[${esc(it.instruction)}]</b>${ka ? `<div class="kline">${A(esc(it.answer))}</div>` : '<div class="dots"></div>'}</div>`;
       if (gm.length) { x += sub(++sn, 'Circle the correct answers') + gi(gm[0], 0) + '</div>'; gm.slice(1).forEach((it, n) => { x += gi(it, n + 1); }); } else x += '</div>';
       if (gt.length) { const L5 = 'abcde'; x += `<div class="keep">${sub(++sn, 'Match each tense with its correct example')}<table class="at mgm"><tr><td class="mh">Tense</td><td class="mh">Example</td></tr>${gt.map((it, n) => { const j = E.tenseOrder.indexOf(n); return `<tr><td>${n + 1}) ${esc(it.tense)} &nbsp; (&nbsp;${ka ? A(L5[j]) : '&nbsp;&nbsp;&nbsp;'}&nbsp;)</td><td>${L5[n]}) ${esc(gt[E.tenseOrder[n]].example)}</td></tr>`; }).join('')}</table></div>`; }
       if (gd.length) { x += `<div class="keep">${sub(++sn, 'Do as shown between brackets' + (gwd > 1 ? ' (1 mark each)' : ''))}${di(gd[0], 0)}</div>`; gd.slice(1).forEach((it, n) => { x += di(it, n + 1); }); }
@@ -334,7 +338,7 @@ function mgDocx(D, ka) {
       if (sp.comp <= sp.cg) { if (!ka) for (let i = 0; i < 6; i++) kids.push(dots(i < 5)); return; }
       kids.push(sub(`B) FREE COMPOSITION (${mgMk(sp.comp - sp.cg)} Marks): Choose ONE topic and write a paragraph about it of no less than (${sp.wB || 50}) words.`));
       (c.free || []).forEach((t, i) => kids.push(P(`${i + 1}. ${t}`, { indent: 300, keep: true })));
-      if (ka) kids.push(P([T('Marking: ideas & organization (2) · grammar & vocabulary (2) · spelling & punctuation (1) · relevance (1) — scaled to the section mark.', { red: true, size: 20 })])); else for (let i = 0; i < 8; i++) kids.push(dots(i < 7));
+      if (ka) kids.push(P([T('Marking: ' + mgRub(sp), { red: true, size: 20 })])); else for (let i = 0; i < 8; i++) kids.push(dots(i < 7));
     },
     reading(n) {
       kids.push(qh(n, 'Reading Comprehension', mk.reading)); const r = E.reading; if (!r) return; let sl = 0; const sb = (t) => kids.push(sub(`${'ABCD'[sl++]}- ${t}`));
@@ -348,7 +352,7 @@ function mgDocx(D, ka) {
       const gm = E.grammar.filter((x) => x.kind === 'mcq'); const gd = E.grammar.filter((x) => x.kind === 'do'); const gt = E.grammar.filter((x) => x.kind === 'tense');
       if (gm.length) { sb('Choose the correct answer:'); gm.forEach((it, i) => kids.push(P([T(`${i + 1}. ${it.stem}  (`), ...optRuns(it, ' – '), T(')')]))); }
       if (gt.length) { sb('Match each tense with its correct example:'); kids.push(new D.Table({ ...fixedW([FULLW / 2, FULLW / 2]), borders: noB, rows: Rows(gt.map((it, i) => (keep) => { const j = E.tenseOrder.indexOf(i); return [TC([T(`${i + 1}. ${it.tense}   ( `), ka ? red('abcde'[j]) : T('   '), T(' )')], { keep }), TC(`${'abcde'[i]}) ${gt[E.tenseOrder[i]].example}`, { keep })]; })) })); }
-      if (gd.length) { sb('Do as shown between brackets:'); gd.forEach((it, i) => { kids.push(P(`${i + 1}. ${it.sentence}     (${it.instruction})`, { keep: true })); kids.push(ka ? P([red(it.answer)], { after: 100 }) : dots(false)); }); }
+      if (gd.length) { sb('Do as shown between brackets:'); gd.forEach((it, i) => { kids.push(P(enUruns(T, `${i + 1}. ${it.sentence}     (${it.instruction})`), { keep: true })); kids.push(ka ? P([red(it.answer)], { after: 100 }) : dots(false)); }); }
     },
     vocab(n) {
       kids.push(qh(n, 'Vocabulary', mk.vocab)); const V = E.vocab; let sl = 0; const sb = (t) => kids.push(sub(`${'ABCD'[sl++]}- ${t}`));
