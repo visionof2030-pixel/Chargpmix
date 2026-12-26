@@ -530,7 +530,7 @@ function renderEditor() {
   if (!EXAM) return;
   patApply(EXAM);
   if (isArF(EXAM)) { arEditor(); qTotBanner(); return; }
-  if (isScF(EXAM)) { scEditor(); qTotBanner(); return; }
+  if (isScF(EXAM)) { scEditor(); qTotBanner(); scPicLate(EXAM); return; }
   if (isMathF(EXAM)) { $('secNav').innerHTML = '<button data-go="mcq">الاختيار من متعدد</button>' + ((EXAM.mt || []).length ? '<button data-go="mt">التوصيل</button>' : '') + '<button data-go="tf">صح وخطأ</button><button data-go="essay">المقالي</button><button data-go="coverage">جدول المواصفات</button>'; mathEditor(); qTotBanner(); return; }
   if (isPEnF(EXAM)) return peEditor();
   if (isMgF(EXAM)) return mgEditor();

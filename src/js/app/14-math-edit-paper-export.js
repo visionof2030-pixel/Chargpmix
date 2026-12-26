@@ -313,7 +313,7 @@ function mathReference() {
 async function mathPrint() {
   // ملف PDF يُبنى مباشرةً بنفس تقسيم المعاينة (صورة لكل صفحة A4 بإطارها): لا نافذة طباعة ولا ترويسة أو تذييل من المتصفح، ويعمل على الجوال
   if (!EXAM) return;
-  busyBtns(true); toast('جارٍ تجهيز ملف PDF…', 8000);
+  busyBtns(true); toast('جارٍ تجهيز ملف PDF…', 8000); await scPicNeed(EXAM);
   const wrap = document.createElement('div'); wrap.style.cssText = 'position:fixed;left:0;top:0;z-index:-1;background:#fff';
   try {
     if (!window.html2pdf) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');
@@ -549,6 +549,7 @@ function mathRefDocx(D, T, runs, P, Cc, Tb, R) {
 async function mathExportDOCX() {
   busyBtns(true);
   try {
+    await scPicNeed(EXAM);
     if (!window.docx) await loadScript('https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js');
     const D = gzDocx(await dxLevel()); await bwPrep();
     // الرسوم صورٌ في Word: نجهزها أولاً (بنفس مقاسات الورقة)

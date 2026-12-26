@@ -2,11 +2,8 @@
 // نماذج ورقة الخامس والسادس الابتدائي (رقمية · إسلامية · اجتماعية): مستنسخة من نماذج اختبارات فترية للصف نفسه، للفترتين والفصلين
 // NF[id].y = شكل الرسم: ylw الأصفر · gry المرقَّم · map خرائط المفاهيم · smp البسيط · fil أكمل · bub التظليل · frm المؤطر · one الصفحة الواحدة · stp رتّب الخطوات
 // ============================================================
-/*@@include data/sc_pic_p2.js@@*/
-/*@@include data/sc_pic_p1.js@@*/
-/*@@include data/sc_pic_is9.js@@*/
 // صنّف الصور: ما له صور مختلفة في التصنيفين
-Object.keys(SC_WP).forEach((k) => SC_BANKS[k].ideas.forEach((x) => { if (!x.cl) return; const m = SC_WP[k]; const s = new Set(); const L = x.cl.slice(1).map((l) => l.filter((w) => m[w] && !s.has(m[w]) && s.add(m[w]))); if (L.every((l) => l.length > 1)) { x.pw = L; x.wp = m; } }));
+SC_PACKFN.push((k, B) => SC_WP[k] && B.ideas.forEach((x) => { if (!x.cl) return; const m = SC_WP[k]; const s = new Set(); const L = x.cl.slice(1).map((l) => l.filter((w) => m[w] && !s.has(m[w]) && s.add(m[w]))); if (L.every((l) => l.length > 1)) { x.pw = L; x.wp = m; } }));
 Object.assign(nfNeed, { v1: 20, v2: 10, u1: 10, u2: 20, w1: 20, w2: 20, w3: 18, w4: 10, w5: 18, w6: 15, w7: 20, t1: 20, t2: 20, t3: 17, t4: 12, t5: 20, t6: 20, y1: 20, y2: 20, y3: 20, y4: 28, g2: 20, g3: 30, m2: 18, b2: 18, k2: 15, b3: 30, f3: 30, o1: 20, r1: 17 });
 // خرائط المفاهيم: عنوان لكل فكرة إجابتها قائمة من ثلاثة فأكثر
 Object.assign(SC_MAPT, {
@@ -29,7 +26,6 @@ Object.assign(SC_MAPT, {
   'p1-1': { hajathayy: 'حاجات المخلوقات الحية', hajatnabat: 'حاجات النبات', ajzanabat: 'أجزاء النبات', thimarnakul: 'ثمار نأكلها', hajathayawan: 'حاجات الحيوان', hayawanmuhit: 'من حيوانات المحيط', amthilamawarid: 'من الموارد الطبيعية', istimalmaa: 'استعمالات الماء', muwadtadwir: 'أشياء يمكن تدويرها' },
   'p1-2': { anwataqs: 'حالات الطقس', adadfusul: 'فصول السنة', khasais1: 'خصائص الأشياء', halat1p: 'حالات المادة', amthilasulb: 'أشياء صلبة', amthilasail: 'مواد سائلة', kalimatmawqi: 'كلمات تصف الموقع', ashkaltaqa: 'أشكال الطاقة', istimalharara: 'استعمالات الحرارة', masdardaw: 'مصادر الضوء' },
 });
-['p1-1', 'p1-2', 'p2-1', 'p2-2', 'is7-1', 'is7-2', 'is4-1', 'is4-2', 'is5-1', 'is5-2', 'is6-1', 'is6-2'].forEach((k) => SC_BANKS[k].ideas.forEach((x) => { if (SC_MAPT[k][x.g] && x.ex) x.mt = SC_MAPT[k][x.g]; }));
 
 // عدد ما تطلبه «اذكر»: من الصياغة نفسها، وإلا فبعدد عناصر الإجابة
 const nfCnt = (it) => { const q = String(it.q || '').split(/ من | ممن | مما /)[0]; const L = nfLeaves(it).length || 2; const n = /أربع/.test(q) ? 4 : /ثلاث/.test(q) ? 3 : /اثن|(^| )\S{3,}(ين|تان|ان)( |$)/.test(q) ? 2 : /(^| )(اذكر|عدّد|هات|اكتب) \S+(ًا|ة|ًا)( |$)/.test(q) ? 1 : Math.min(L, 4); return Math.max(1, Math.min(n, 4)); };

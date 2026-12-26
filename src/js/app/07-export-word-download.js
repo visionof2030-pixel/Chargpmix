@@ -554,6 +554,7 @@ async function renderPreview(again) {
 async function renderPreview0() {
   const seq = ++PV_SEQ; const body = $('pvBody'); const g = pvGeom();
   body.innerHTML = '<div class="pvn" style="margin-top:30px">جارٍ ترتيب الصفحات…</div>'; $('pvCount').textContent = ''; $('pvCount').classList.remove('bad');
+  await scPicNeed(EXAM); if (seq !== PV_SEQ) return;
   const mkHtml = (key) => isMath() ? `<div class="msheet${isPrim() ? ' prim' : ''}">${paperHTML(key).replace(/class="pbreak keypage"/g, 'class="keypage"')}</div>` : `<div class="sheet exp${isAuto() ? ' auto' : ''}" dir="ltr">${arabicToImages(paperHTML(key)).replace(/class="pbreak keypage"/g, 'class="keypage" style="break-before:auto;page-break-before:auto"')}</div>`;
   const withKeyP = $('pvKey').checked; const N = PGN; const html = await bwS(mkHtml(withKeyP)); const htmlE = withKeyP ? await bwS(mkHtml(false)) : null;
   const measureOf = (H) => async (gz) => {
@@ -611,7 +612,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { pd
 function busyBtns(on) { for (const id of ['pdfBtn', 'docBtn', 'pvPdf', 'pvDoc', 'copyBtn', 'pvCopy']) $(id).disabled = on; }
 // نسخ الورقة إلى الحافظة (بتنسيقها وصورها) للصقها في Word أو Google Docs أو غيرهما
 async function copyExam() {
-  if (!EXAM) return;
+  if (!EXAM) return; await scPicNeed(EXAM);
   const withKey = $('pv').classList.contains('open') ? $('pvKey').checked : $('withKey').checked;
   const holder = document.createElement('div');
   holder.style.cssText = 'position:fixed;left:-9999px;top:0;width:210mm;background:#fff';

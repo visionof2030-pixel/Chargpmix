@@ -3,7 +3,7 @@
 // - لا ترد الفكرة مرتين في الاختبار ما دامت الأفكار تكفي
 // - تُقدَّم الصياغة التي لم يستعملها المعلم (سجل حسابه)، ثم الأقل استعمالًا والأقدم بين كل المعلمين (السجل المشترك bank_usage)
 // ============================================================
-const SC_BANKS = {}; const SC_PM = {}; // SC_PM: صورة المصطلح في سؤال التوصيل بالصور (11c)
+const SC_BANKS = {}; const SC_WP = {}; const SC_PM = {}; // SC_PM: صورة المصطلح في سؤال التوصيل بالصور (11c)
 function scBankMake(src) {
   const IDEAS = []; const by = {};
   const I = (ch, li, lv, g, o) => { by[g] = { ch, li, lv, g, ...o }; IDEAS.push(by[g]); }; ['a', 'b', 'c', 'd'].forEach((k) => src[k] && src[k](I));
@@ -171,6 +171,37 @@ const SCB = (() => {
 })();
 const SC_SOON = []; // بنوك مكتوبة لم تُعتمد بعد: لا تُستعمل حتى يُرفع مفتاحها من هنا
 const scBankOf = (p) => (p && !SC_SOON.includes(scKey(p)) && SC_BANKS[scKey(p)]) || null;
+// ----- ملفات البنوك المنفصلة (bank-*.js بجانب الأداة): يُحمَّل ملف المادة المختارة وحده، والتوليد لا يبدأ قبل اكتماله -----
+const SC_PACKS = /*@@packs@@*/; // اسم الملف ← بصمته ومفاتيح مقرراته (يملؤها build.py)
+const SC_PACKFN = []; // ما يُكمَّل في بنك كل مقرر بعد وصوله: (مفتاح المقرر، البنك)
+const SC_PACKL = {};
+const scPackOf = (k) => Object.keys(SC_PACKS).find((n) => SC_PACKS[n].k.includes(k)) || '';
+const scHasBank = (p) => !!p && !SC_SOON.includes(scKey(p)) && !!scPackOf(scKey(p)); // للمقرر بنك، حُمِّل أو لم يُحمَّل بعد
+function scPackIn(n) { SC_PACKFN.forEach((f) => SC_PACKS[n].k.forEach((k) => { if (SC_BANKS[k]) f(k, SC_BANKS[k]); })); SC_PACKS[n].on = true; }
+function scPackLoad(n) {
+  if (!n || SC_PACKS[n].on) return Promise.resolve(true);
+  return SC_PACKL[n] || (SC_PACKL[n] = (async () => {
+    for (let a = 0; a < 3 && !SC_PACKS[n].on; a++) {
+      if (a) await new Promise((r) => setTimeout(r, 1200 * a));
+      await new Promise((ok) => { const el = document.createElement('script'); el.src = `${n}.js?v=${SC_PACKS[n].v}${a ? '-' + a : ''}`; const tm = setTimeout(ok, 60000); el.onload = el.onerror = () => { clearTimeout(tm); ok(); }; document.head.appendChild(el); });
+    }
+    delete SC_PACKL[n]; return !!SC_PACKS[n].on;
+  })());
+}
+// قبل أي توليد أو استبدال: بنك المقرر حاضر، وإلا تظهر رسالة ولا يُولَّد اختبار ناقص
+async function scBankNeed(p) {
+  if (!scHasBank(p) || scBankOf(p)) return true; const n = scPackOf(scKey(p));
+  if (await scPackLoad(n) && scBankOf(p)) return true;
+  toast(`تعذّر تحميل بنك أسئلة هذه المادة (${n}.js). تحقق من الاتصال ثم أعد المحاولة.`, 7000); return false;
+}
+// صور الابتدائي داخل ملف بنكها: تُنتظر قبل المعاينة والتنزيل، ويُعاد رسم المحرر إذا فُتح اختبار محفوظ قبل وصولها
+const scPicPack = (f) => (f && f.meta && f.meta.subject === 'sc' && /^(p[12]|is9)$/.test(f.meta.sgrade || '') ? scPackOf(scKey(f.meta)) : '');
+const scPicNeed = async (f) => { const n = scPicPack(f); if (n && !SC_PACKS[n].on) await Promise.race([scPackLoad(n), new Promise((r) => setTimeout(r, 30000))]); };
+function scPicLate(f) {
+  const n = scPicPack(f); if (!n || SC_PACKS[n].on) return;
+  const go = () => { if (EXAM !== f) return; if (document.activeElement && document.activeElement.closest && document.activeElement.closest('#edBody')) return setTimeout(go, 1500); renderEditor(); };
+  scPackLoad(n).then((ok) => ok && go());
+}
 const scChsOf = (p) => { const s = scSpecOf(p); const o = p.lsx || {}; return s ? s.chapters.filter((c) => p.chs.includes(c.n)).map((c) => (o[c.n] ? { ...c, lessons: c.lessons.map((L, li) => (o[c.n].includes(li) ? { ...L, k: [], a: [], r: [] } : L)) } : c)) : []; };
 // ----- مواد تستعمل محرك جدول المواصفات نفسه وليست علومًا: لها اختبارات فترية فقط -----
 const scNonSci = (p) => /^(so|dg|is)\d$/.test((p && p.sgrade) || '');
@@ -231,63 +262,3 @@ function scIsoExam(f) {
   const one = (it) => { if (it.pic && SC_PIC.img[it.pic]) scImg(it); const o = { ...it }; ['stem', 's', 'fix', 'a', 'b', 'q', 'answer', 'obj', 'lesson'].forEach((k) => { if (o[k]) o[k] = scIso(o[k]); }); if (o.options) o.options = o.options.map(scIsoOpt); if (SC_DGT) { if (o.items) o.items = o.items.map(scIso); if (o.cats) o.cats = o.cats.map(scIso); if (o.words) o.words = o.words.map((w) => ({ ...w, w: scIso(w.w), cat: scIso(w.cat) })); } if (o.steps) o.steps = o.steps.map((x) => ({ ...x, t: scIso(x.t) })); if (o.table) o.table = { cols: o.table.cols.map(scIso), rows: o.table.rows.map((r) => ({ ...r, aspect: scIso(r.aspect), a: scIso(r.a), b: scIso(r.b) })) }; return o; };
   return { ...f, sc: { ...f.sc, Q: f.sc.Q.map((q) => ({ ...q, parts: q.parts.map((pt) => ({ ...pt, bank: pt.bank && pt.bank.map(scIso), items: pt.items.map(one) })) })) } };
 }
-/*@@include data/bank_c3.js@@*/
-/*@@include data/bank_x3.js@@*/
-/*@@include data/bank_c2.js@@*/
-/*@@include data/bank_x2.js@@*/
-/*@@include data/bank_c1.js@@*/
-/*@@include data/bank_e3.js@@*/
-/*@@include data/bank_b2.js@@*/
-/*@@include data/bank_b1.js@@*/
-/*@@include data/bank_m1a.js@@*/
-/*@@include data/bank_m1b.js@@*/
-/*@@include data/bank_m2a.js@@*/
-/*@@include data/bank_m2b.js@@*/
-/*@@include data/bank_m3b.js@@*/
-/*@@include data/bank_m3a.js@@*/
-/*@@include data/bank_so1a.js@@*/
-/*@@include data/bank_so1b.js@@*/
-/*@@include data/bank_so2a.js@@*/
-/*@@include data/bank_so2b.js@@*/
-/*@@include data/bank_so3a.js@@*/
-/*@@include data/bank_so3b.js@@*/
-/*@@include data/bank_so4a.js@@*/
-/*@@include data/bank_so4b.js@@*/
-/*@@include data/bank_so5a.js@@*/
-/*@@include data/bank_so5b.js@@*/
-/*@@include data/bank_so6a.js@@*/
-/*@@include data/bank_so6b.js@@*/
-/*@@include data/bank_dg1a.js@@*/
-/*@@include data/bank_dg1b.js@@*/
-/*@@include data/bank_dg2a.js@@*/
-/*@@include data/bank_dg2b.js@@*/
-/*@@include data/bank_dg3a.js@@*/
-/*@@include data/bank_dg3b.js@@*/
-/*@@include data/bank_dg4a.js@@*/
-/*@@include data/bank_dg4b.js@@*/
-/*@@include data/bank_dg5a.js@@*/
-/*@@include data/bank_dg5b.js@@*/
-/*@@include data/bank_dg6a.js@@*/
-/*@@include data/bank_dg6b.js@@*/
-/*@@include data/bank_is1a.js@@*/
-/*@@include data/bank_is1b.js@@*/
-/*@@include data/bank_is2a.js@@*/
-/*@@include data/bank_is2b.js@@*/
-/*@@include data/bank_is3a.js@@*/
-/*@@include data/bank_is3b.js@@*/
-/*@@include data/bank_is8a.js@@*/
-/*@@include data/bank_is8b.js@@*/
-/*@@include data/bank_is7a.js@@*/
-/*@@include data/bank_is7b.js@@*/
-/*@@include data/bank_is9a.js@@*/
-/*@@include data/bank_is9b.js@@*/
-/*@@include data/bank_p1a.js@@*/
-/*@@include data/bank_p1b.js@@*/
-/*@@include data/bank_p2a.js@@*/
-/*@@include data/bank_p2b.js@@*/
-/*@@include data/bank_is4a.js@@*/
-/*@@include data/bank_is4b.js@@*/
-/*@@include data/bank_is5a.js@@*/
-/*@@include data/bank_is5b.js@@*/
-/*@@include data/bank_is6a.js@@*/
-/*@@include data/bank_is6b.js@@*/
