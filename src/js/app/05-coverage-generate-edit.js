@@ -129,6 +129,11 @@ function enDoSplit(sent, ins) {
 }
 // إجابة تبدّل اسمًا في الجملة لا تطلب التعليمة تبديله (the desert ← the day): الفقرة غير متسقة فتُعاد
 function enDoOff(it) {
+  if (it && it.kind === 'do') { // جملة مكررة الكلمة (exhaust) <u>exhaust</u>، سؤال عن اسم موصول، أو جواب so that والتعليمات so
+    const q = String(it.sentence || ''); const m = /\(([a-z' ]+)\)\s*<u>([^<]+)<\/u>/i.exec(q); if (m && m[1].trim().toLowerCase() === m[2].trim().toLowerCase()) return true;
+    if (/question/i.test(it.instruction) && /<u>\s*(who|which|that|whom|whose|where|when)\s*<\/u>/i.test(q)) return true;
+    if (/^so that$/i.test(String(it.answer).trim()) && !/so that/i.test(it.instruction)) return true;
+  }
   if (!it || it.kind !== 'do' || !/change|join|combine|replace|rewrite|reduce|correct/i.test(it.instruction) || /question|pronoun|opposite|synonym|tag/i.test(it.instruction)) return false;
   const s = it.sentence.replace(/<u>.*?<\/u>/g, ' ').replace(/\([^()]*\)/g, ' ').toLowerCase(); const nouns = (t) => [...t.toLowerCase().matchAll(/\b(?:the|a|an)\s+([a-z]{3,})/g)].map((x) => x[1]);
   if (it.answer.trim().split(/\s+/).length < 5) return false; const an = it.answer.toLowerCase(); const st = (w) => w.slice(0, 4); const inn = (w, t) => (t.match(/[a-z]+/g) || []).some((x) => st(x) === st(w));

@@ -109,13 +109,26 @@ function mgNormComp(d, spec, p) {
   if (sp.cmode === 'words' && c.mode === 'words') c.words = (c.words || []).slice(0, 10);
   c.free = mgFree(spec); return c;
 }
+// الإجابة النموذجية بطول المطلوب من الطالب (٨٠/٩٠ كلمة): يُذكر الطول في الهدف، وإن قصرت أُعيد التوليد مرة
+async function mgComp(spec, ctx, p) {
+  const sp = mgSpec(p); const min = sp.wA || 80; const wc = (c) => String((c && c.model) || '').split(/\s+/).filter(Boolean).length; let best = null;
+  const sp2 = { ...spec, target: String(spec.target || '').slice(0, 60) + `. IMPORTANT: the model answer must have ${min + 10}-${min + 25} words (7-9 sentences)` };
+  for (let k = 0; k < 2; k++) { const r = await callSection('composition', [sp2], ctx, p); const c = { ...mgNormComp(r.data, spec, p), target: spec.target }; if (!best || wc(c) > wc(best)) best = c; if (wc(best) >= min) break; }
+  return best;
+}
+// القراءة: تُراجَع مفاتيح الصح والخطأ على النص، وإن ثبت خطأ أُعيد القسم مرة، وما بقي يُعلَّم
+async function mgRead(spec, ctx, p) {
+  let rd = null, bad = [];
+  for (let k = 0; k < 2; k++) { const r = await callSection('reading', [spec], ctx, p); rd = mgNormReading(r.data, spec, p); bad = await tfReview(rd, p); if (!bad.length) return rd; }
+  rd.warn = true; rd.why = 'تحقّق من مفتاح عبارات الصح والخطأ: ' + bad.map((i) => i + 1).join('، '); return rd;
+}
 async function runMG(ex, bp, units, avoid, onProg) {
   const p = ex.meta; const sp = mgSpec(p); const grammarCtx = units.flatMap((u) => u.grammar).join('; ');
   GEN_META = p; const av = (k) => (avoid && avoid[k] && avoid[k].length ? { avoid: avoid[k] } : {});
   const st = { composition: '', reading: '', grammar: '', vocab: '', spelling: 'ok' }; onProg && onProg(st);
   const jobs = {
-    composition: () => (sp.cmode === 'wordbox') ? genCloze(bp.composition, { mode: 'wordbox', nwords: 0, nblanks: 8, ...av('composition') }, p, 8).then((c) => { ex.composition = { ...c, free: mgFree(bp.composition) }; }) : callSection('composition', [bp.composition], { mode: sp.cmode, nwords: sp.cmode === 'words' ? 8 : 0, ...av('composition') }, p).then((r) => { ex.composition = mgNormComp(r.data, bp.composition, p); }),
-    reading: () => callSection('reading', [bp.reading], { words: mgReadWords(p), grammar: grammarCtx, rmix: mgRMix(sp), ...av('reading') }, p).then((r) => { ex.reading = mgNormReading(r.data, bp.reading, p); }),
+    composition: () => (sp.cmode === 'wordbox') ? genCloze(bp.composition, { mode: 'wordbox', nwords: 0, nblanks: 8, ...av('composition') }, p, 8).then((c) => { ex.composition = { ...c, free: mgFree(bp.composition) }; }) : mgComp(bp.composition, { mode: sp.cmode, nwords: sp.cmode === 'words' ? 8 : 0, ...av('composition') }, p).then((c) => { ex.composition = c; }),
+    reading: () => mgRead(bp.reading, { words: mgReadWords(p), grammar: grammarCtx, rmix: mgRMix(sp), ...av('reading') }, p).then((r) => { ex.reading = r; }),
     grammar: () => callSection('grammar', bp.grammar, av('grammar'), p).then((r) => checkGrammar(bp.grammar.map((s, i) => normGrammar((r.items || [])[i], s)), p, () => { st.grammar = 'rev'; onProg && onProg(st); })).then((l) => { ex.grammar = l; }),
     vocab: () => callSection('vocab', bp.vocab, av('vocab'), p).then((r) => checkVocab(bp.vocab.map((s, i) => normVocab((r.items || [])[i], s)), p)).then((l) => { ex.vocab = l; }),
   };
@@ -137,9 +150,8 @@ async function mgRegen(section, idx) {
       const cur = EXAM[section]; const bp = EXAM.bp || buildBlueprintMG(units, p);
       const spec = cur ? { kind: section, unit: cur.unit, unitTitle: cur.unitTitle, target: cur.target, words: cur.words, topics: cur.free } : bp[section];
       if (section === 'composition' && sp.cmode === 'wordbox') { const keep = cur && cur.free; EXAM.composition = { ...(await genCloze(spec, { mode: 'wordbox', nwords: 0, nblanks: 8 }, p, 8)), free: keep || mgFree(spec) }; patApply(EXAM, true); saveDraft(); renderEditor(); GEN_META = null; return; }
-      const r = await callSection(section, [spec], section === 'reading' ? { words: mgReadWords(p), grammar: units.flatMap((u) => u.grammar).join('; '), rmix: mgRMix(sp) } : { mode: sp.cmode, nwords: sp.cmode === 'words' ? 8 : 0 }, p);
-      if (section === 'reading') EXAM.reading = mgNormReading(r.data, spec, p);
-      else { const keep = cur && cur.free; EXAM.composition = mgNormComp(r.data, { ...spec, topics: keep }, p); if (keep) EXAM.composition.free = keep; }
+      if (section === 'reading') EXAM.reading = await mgRead(spec, { words: mgReadWords(p), grammar: units.flatMap((u) => u.grammar).join('; '), rmix: mgRMix(sp) }, p);
+      else { const keep = cur && cur.free; EXAM.composition = await mgComp({ ...spec, topics: keep }, { mode: sp.cmode, nwords: sp.cmode === 'words' ? 8 : 0 }, p); if (keep) EXAM.composition.free = keep; }
     } else {
       const f = section === 'grammar' ? normGrammar : normVocab;
       const all = EXAM[section] || []; const bpl = (EXAM.bp || buildBlueprintMG(units, p))[section];

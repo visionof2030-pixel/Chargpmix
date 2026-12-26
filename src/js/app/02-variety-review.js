@@ -64,6 +64,7 @@ function vocabBad(it, grade) {
 // ===== المراجعة الثانية للقواعد =====
 function reviewText(it) {
   if (it.kind === 'do') return `[target: ${it.target}] (do as shown) instruction: ${it.instruction} — sentence: ${it.sentence} — given answer: ${it.answer}`;
+  if (it.kind === 'odd') return `(multiple choice) Three of these four words clearly belong to one group (same kind of thing AND same part of speech); the only word that does NOT belong to that group is ____. — options: ${(it.options || []).join(' | ')} — marked answer: ${(it.options || [])[it.ans] || ''}. Set ok to false if another word could also be the odd one, if the three do not share a clear group, or if one word differs from all the others in part of speech and it is not the marked answer.`;
   return `[target: ${it.target}] (multiple choice) ${it.stem} — options: ${(it.options || []).join(' | ')} — marked answer: ${(it.options || [])[it.ans] || ''}`;
 }
 // حروف الجر ومفردات المكان: إذا كانت كل الخيارات منها والجملة قصيرة بلا قرينة فأكثر من خيار قد يصح (مثل: The cat is ___ the bed)
@@ -82,6 +83,15 @@ function ambigArt(it) {
 function ambigPair(it) {
   if (!it || !Array.isArray(it.options)) return false; const ol = it.options.map((o) => String(o || '').toLowerCase().trim()); const has = (a, b) => ol.includes(a) && ol.includes(b) && [a, b].includes(ol[it.ans]);
   const [pre, aft = ''] = String(it.stem || '').toLowerCase().split(/_{2,}/);
+  const TIME = ['when', 'as soon as', 'once', 'after'], CONC = ['although', 'even though', 'though']; // روابط يصح بعضها مكان بعض
+  if ([TIME, CONC].some((g) => g.includes(ol[it.ans]) && ol.filter((o) => g.includes(o)).length > 1)) return true;
+  // أزواج أخرى يصح طرفاها: where/wherever، must/might بلا قرينة يقين، صيغتا الماضي قبل before، المضارع التام وتامه المستمر مع for
+  if (has('where', 'wherever')) return true;
+  if (['must', 'might', 'may', 'could'].includes(ol[it.ans]) && ol.includes('must') && ol.some((o) => /^(might|may|could)$/.test(o)) && /^\s*be\b/.test(aft) && !/\b(because|sure|certain|definitely|no other|clearly|obviously)\b/.test(pre + aft)) return true;
+  if (['might have', 'may have', 'could have'].filter((o) => ol.includes(o)).length > 1 && /^(might|may|could) have$/.test(ol[it.ans])) return true;
+  if (/\bbefore\b/.test(aft)) { const h = /^had (?!been\b)(.+)$/.exec(ol[it.ans] || ''); if (h && ol.includes(h[1])) return true; if (ol.includes('had ' + ol[it.ans])) return true; }
+  if (/\bfor\b/.test(aft) && !/\b(still|now)\b/.test(aft)) { const st5 = (x) => x.slice(0, 2), t = ol.map((o) => /^(?:has|have) (been )?([a-z]+)$/.exec(o)); const an = t[it.ans]; if (an && t.some((x) => x && !!x[1] !== !!an[1] && st5(x[2]) === st5(an[2]))) return true; }
+  if (ol.filter((o) => /^(really|absolutely|completely|totally)\s/.test(o)).length > 1 && /^(really|absolutely|completely|totally)\s/.test(ol[it.ans])) return true;
   if (has('if', 'though') && /\bas\s*$/.test(pre)) return true; if (has('as if', 'as though')) return true;
   if (has('if', 'whether') && /\b(ask|asked|wonder|wondered|know|knew|sure)\b/.test(pre) && !/\bor not\b/.test(aft)) return true;
   // جملة الشرط: would/could/might بالفعل نفسه كلها تصح (would have been / could have been)
@@ -89,8 +99,15 @@ function ambigPair(it) {
   const hum = /\b(man|woman|men|women|boy|girl|student|people|person|friend|child|children|[a-z]{2,}(?:er|or|ist|ian))s?\s+$/.test(pre);
   return ((hum && has('who', 'that')) || (!hum && has('which', 'that'))) && /\b(the|a|an|this|these|those)\s+(?:[a-z'-]+\s+){1,3}$/.test(pre) && !/\b(is|are|was|were|said|says|believes?|thinks?|knows?|told|believed|thought|knew)\s+$/.test(pre);
 }
+// الكلمة نفسها مكررة ملاصقة للفراغ: you ____ could
+function dupBlank(it) {
+  if (!it || !Array.isArray(it.options) || !/_{2,}/.test(it.stem || '')) return false;
+  const a = String(it.options[it.ans] || '').toLowerCase().trim(); const [pre, aft = ''] = String(it.stem).toLowerCase().split(/_{2,}/);
+  const w = a.split(/\s+/), l = pre.trim().split(/\s+/).pop(), n = (aft.trim().match(/^[a-z']+/) || [''])[0]; // turn out ____ out
+  return !!a && (l === w[0] || n === w[w.length - 1]);
+}
 function ambigPrep(it) {
-  if (ambigArt(it) || ambigPair(it)) return true;
+  if (ambigArt(it) || ambigPair(it) || dupBlank(it)) return true;
   if (!it || it.kind !== 'mcq' || !Array.isArray(it.options) || it.options.length < 3) return false;
   if (!it.options.every((o) => PREP_PL.has(String(o || '').toLowerCase().trim()))) return false;
   const st = String(it.stem || '').replace(/_+/g, ' ');
@@ -112,11 +129,21 @@ async function regenAmbig(list, p, section) {
 async function grammarReview(items, p, mode) {
   try {
     const specs = items.map(({ kind, unit, unitTitle, target }) => ({ kind, unit, unitTitle, target, words: [] }));
-    const r = await callSection('grammar_review', specs, { review: items.map(reviewText), ...(mode ? { mode } : {}) }, p);
-    return items.map((it, i) => { const x = (r.items || [])[i]; return !(x && x.ok === false) && !ambigPrep(it); });
+    // مراجعتان مستقلتان للقواعد: الأولى للقاعدة والمنهج، والثانية تجرّب كل خيار في الفراغ
+    const mq = items.map((it, i) => (mode ? (it.kind === 'odd' ? i : -1) : it.kind !== 'do' && it.options && it.options.length > 1 && !isPrimG(p.grade) ? i : -1)).filter((i) => i >= 0);
+    const [r, r2] = await Promise.all([callSection('grammar_review', specs, { review: items.map(reviewText), ...(mode ? { mode } : {}) }, p), mq.length ? callSection('grammar_review', mq.map((i) => specs[i]), { review: mq.map((i) => reviewText(items[i])), mode: 'vocab' }, p).catch(() => null) : null]);
+    const two = new Set(mq.filter((_, j) => { const x = r2 && (r2.items || [])[j]; return x && x.ok === false; }));
+    return items.map((it, i) => { const x = (r.items || [])[i]; return !(x && x.ok === false) && !two.has(i) && !ambigPrep(it); });
   } catch { return items.map(() => true); } // تعذّر الفحص: لا نُسقط الأسئلة
 }
 // بعد توليد القواعد: مراجعة ثانية، وإعادة توليد ما يخرج عن المنهج مرة واحدة، وما بقي يُعلَّم للمراجعة
+// عبارات الصح والخطأ: يقرأ مراجع مستقل النص ويحكم على كل عبارة. تُعدّ العبارة خاطئة المفتاح إذا رفضها مرتين. يعيد أرقام المرفوض
+async function tfReview(rd, p) {
+  const tf = (rd && rd.tf) || []; if (!tf.length || !rd.passage) return [];
+  const txt = (t) => `BOX: True | False | Not mentioned\nPARAGRAPH: ${String(rd.passage).slice(0, 1900)}\nQUESTION (judge only this; the text itself is not under review): according ONLY to the text above, the statement "${t.s}" is ____.\nINTENDED ANSWERS: ${t.ans ? 'True' : 'False'}`;
+  const ask = async (ix) => { const bad = []; for (let k = 0; k < ix.length; k += 3) { const g = ix.slice(k, k + 3); const r = await callSection('composition_review', [{ kind: 'composition', unit: rd.unit, unitTitle: rd.unitTitle, target: '', words: [] }], { review: g.map((i) => txt(tf[i])) }, p); g.forEach((i, j) => { const x = (r.items || [])[j]; if (x && x.ok === false) bad.push(i); }); } return bad; };
+  try { const a = await ask(tf.map((_, i) => i)); return a.length ? await ask(a) : []; } catch { return []; }
+}
 async function checkGrammar(list, p, onReview) {
   const idx = list.map((it, i) => (it.warn ? -1 : i)).filter((i) => i >= 0);
   onReview && onReview();
@@ -143,7 +170,7 @@ async function checkGrammar(list, p, onReview) {
 }
 // بعد توليد المفردات: أي خيار من خارج كلمات المنهج يُعاد توليد فقرته مرة، وما بقي يُعلَّم
 async function checkVocab(list, p) {
-  const mi = list.map((it, i) => (it && (it.kind === 'mcq' || it.kind === 'fill') && !it.warn ? i : -1)).filter((i) => i >= 0);
+  const mi = list.map((it, i) => (it && (it.kind === 'mcq' || it.kind === 'fill' || it.kind === 'odd') && !it.warn ? i : -1)).filter((i) => i >= 0);
   const amb = new Set(mi.filter((i) => ambigPrep(list[i])));
   if (mi.length) { const ok = await grammarReview(mi.map((i) => list[i]), p, 'vocab'); mi.forEach((i, j) => { if (!ok[j]) amb.add(i); }); }
   const lost = (it) => !!it && ((it.kind === 'match' && !it.meaning) || (it.kind === 'opp' && !it.opposite)); // فقرة وصلت بلا معنى أو بلا ضد
@@ -156,8 +183,17 @@ async function checkVocab(list, p) {
     const em = bad.map((i, j) => [i, specs[j]]).filter(([i]) => lost(list[i]));
     if (em.length) { const r2 = await callSection('vocab', em.map((x) => x[1]), {}, p); em.forEach(([i, sp], j) => { list[i] = normVocab((r2.items || [])[j], sp); }); }
   } catch { /* نُبقي الأصل ونعلّمه */ }
+  // ما أُعيد توليده يُراجَع كذلك: خيار واحد صحيح لا غير، وإلا أُعيد مرة ثم عُلِّم
+  const again = new Set(); const rv = bad.filter((i) => list[i] && !list[i].warn && ['mcq', 'fill', 'odd'].includes(list[i].kind));
+  if (rv.length) {
+    let ok = await grammarReview(rv.map((i) => list[i]), p, 'vocab'); let left = rv.filter((i, j) => !ok[j]);
+    if (left.length) {
+      try { const sp = left.map((i) => { const o = list[i]; return { kind: o.kind, unit: o.unit, unitTitle: o.unitTitle, target: o.target, words: o.words }; }); const r3 = await callSection('vocab', sp, {}, p); left.forEach((i, j) => { const n = normVocab((r3.items || [])[j], sp[j]); if (n && !n.warn) list[i] = n; }); ok = await grammarReview(left.map((i) => list[i]), p, 'vocab'); left = left.filter((i, j) => !ok[j]); } catch { /* تُعلَّم */ }
+      left.forEach((i) => again.add(i));
+    }
+  }
   await regenAmbig(list, p, 'vocab');
-  bad.forEach((i) => { const w = vocabBad(list[i], p.grade); if (w.length) { list[i].warn = true; list[i].why = 'كلمات من خارج المنهج: ' + w.join('، '); } else if (ambigPrep(list[i])) { list[i].warn = true; list[i].why = 'تحقّق: قد يصحّ أكثر من خيار (حروف جر أو أدوات أو روابط)'; } });
+  bad.forEach((i) => { const w = vocabBad(list[i], p.grade); if (w.length) { list[i].warn = true; list[i].why = 'كلمات من خارج المنهج: ' + w.join('، '); } else if (ambigPrep(list[i])) { list[i].warn = true; list[i].why = 'تحقّق: قد يصحّ أكثر من خيار (حروف جر أو أدوات أو روابط)'; } else if (again.has(i)) { list[i].warn = true; list[i].why = 'تحقّق: قد يصحّ أكثر من خيار'; } });
   return list;
 }
 
