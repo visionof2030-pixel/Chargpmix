@@ -19,7 +19,7 @@ const DEEPSEEK_KEY = (Deno.env.get("DEEPSEEK_API_KEY") || "").trim();
 const ADMIN_EMAIL = "ifahadenglish@gmail.com";
 const GEMINI_KEYS: string[] = [];
 const KEY_SLOT = new Map<string, number>();
-for (let n = 1; n <= 10; n++) {
+for (let n = 1; n <= 17; n++) {
   const k = Deno.env.get("GEMINI_API_KEY_" + n);
   if (k && !KEY_SLOT.has(k)) { GEMINI_KEYS.push(k); KEY_SLOT.set(k, n); }
 }
