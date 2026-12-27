@@ -98,31 +98,8 @@
     const ask = async (ix) => { const G = []; for (let k = 0; k < ix.length; k += 2) G.push(ix.slice(k, k + 2)); const R = await Promise.all(G.map((g) => callSection('composition_review', [{ kind: 'composition', unit: rd.unit, unitTitle: rd.unitTitle, target: '', words: [] }], { review: g.map((i) => txt(q[i])) }, p))); return G.flatMap((g, k) => g.filter((_, j) => { const x = (R[k].items || [])[j]; return x && x.ok === false; })); };
     try { const a = await ask(q.map((_, i) => i)); return a.length ? await ask(a) : []; } catch { return []; }
   };
-  // المفردات: يُحل كل سؤال مرتين دون أن يُعرض الجواب، والخيارات مخلوطة؛ جواب مخالف أو خياران صحيحان = يُعاد السؤال
-  const AS = { kind: 'mcq', comp: 'kn', lesson: 'مراجعة', obj: 'مراجعة', lv: 'a', mk: 1 }; const eq = (a, b) => String(a || '').toLowerCase().replace(/[^a-z]/g, '') === String(b || '').toLowerCase().replace(/[^a-z]/g, '');
-  const HV = '(English vocabulary, Mega Goal 2, second secondary. Put EACH option into the blank and read the whole sentence. If two or more options make a correct, natural and logical sentence, pick must be "". If the only possible option is not natural English in this sentence, pick must be "".)';
-  const HM = '(English vocabulary, Mega Goal 2, second secondary. Choose the accurate dictionary meaning of the word. If no option is an accurate meaning, or two options are, pick must be "".)';
-  const blind = async (qs, p) => { // qs: {h, stem, opts, a} ← صحيح إن وافق الحل الجواب في المرتين
-    if (!qs.length) return []; const one = async () => { const G = []; for (let k = 0; k < qs.length; k += 8) G.push(qs.slice(k, k + 8)); const R = await Promise.all(G.map((g) => callSection('arabic_solve', g.map(() => AS), { solve: g.map((q) => `${q.h} ${q.stem} — options: ${shuffle(q.opts.slice()).join(' | ')}`), grade: '' }, p).then((r) => g.map((q, j) => { const v = (r.items || [])[j]; return !v || eq(v.pick, q.a); }), () => g.map(() => true)))); return R.flat(); };
-    const [a, b] = await Promise.all([one(), one()]); return a.map((v, i) => v && b[i]);
-  };
-  XQ.vocabBad = async (list, p, box0, only) => {
-    const ans = (x) => x.options[x.ans]; const has = (x, k) => x && x.kind === k && (k === 'match' ? x.word && x.meaning : /_{2,}/.test(x.stem || '') && ans(x)); const ix = (k) => list.map((x, i) => (has(x, k) ? i : -1)).filter((i) => i >= 0);
-    const fl = ix('fill'), mt = ix('match'); const box = [...new Set([...fl.map((i) => ans(list[i])), ...((box0 && box0.fill) || [])])]; const mean = [...new Set([...mt.map((i) => list[i].meaning), ...((box0 && box0.match) || [])])]; // الطالب يختار من الصندوق لا من خيارات خفية
-    const Q = [...ix('mcq').map((i) => ({ i, h: HV, stem: list[i].stem, opts: list[i].options, a: ans(list[i]) })), ...fl.map((i) => ({ i, h: HV, stem: list[i].stem, opts: box.length > 1 ? box : list[i].options, a: ans(list[i]) })), ...(mean.length > 1 ? mt.map((i) => ({ i, h: HM, stem: `The word "${list[i].word}" means ____`, opts: mean, a: list[i].meaning })) : [])].filter((q) => !only || only.includes(q.i));
-    const ok = await blind(Q, p); return Q.filter((_, k) => !ok[k]).map((q) => q.i);
-  };
-  const cv0 = checkVocab; checkVocab = async (list, p) => {
-    list = await cv0(list, p); if (!BOOK) return list; const E = typeof EXAM !== 'undefined' && EXAM && list.length < 3 ? EXAM.vocab || [] : []; const box0 = { fill: E.filter((x) => x.kind === 'fill' && !eq(x.target, list[0].target)).map((x) => x.options[x.ans]), match: E.filter((x) => x.kind === 'match' && !eq(x.target, list[0].target)).map((x) => x.meaning) };
-    try {
-      let bad = await XQ.vocabBad(list, p, box0); const n0 = bad.length; let k = 0;
-      for (; k < 2 && bad.length; k++) {
-        const sp = bad.map((i) => { const o = list[i]; return { kind: o.kind, unit: o.unit, unitTitle: o.unitTitle, target: o.target, words: o.words }; }); const r = await callSection('vocab', sp, { avoid: bad.map((i) => String(list[i].stem || list[i].meaning).slice(0, 190)) }, p);
-        bad.forEach((i, j) => { const n = normVocab((r.items || [])[j], sp[j]); if (n && !n.warn) list[i] = n; }); bad = await XQ.vocabBad(list, p, box0, bad);
-      }
-      bad.forEach((i) => { list[i].warn = true; list[i].why = list[i].kind === 'match' ? 'تحقّق: قد يكون المعنى غير دقيق' : 'تحقّق: قد يصحّ أكثر من خيار'; }); XQ.log.push({ section: 'vocab-blind', first: n0, rounds: k, left: bad.length });
-    } catch (e) { console.warn(e); } return list;
-  };
+  // حل المفردات دون رؤية الجواب صار في المحرك نفسه (checkVocab): يُضم سجله هنا
+  XQ.vocabBad = enVocabBad; const cv0 = checkVocab; checkVocab = async (list, p) => { const n = EN_BLIND_LOG.length; const L = await cv0(list, p); XQ.log.push(...EN_BLIND_LOG.slice(n)); return L; };
   const rd0 = mgRead; mgRead = async (spec, ctx, p) => {
     let r = await rd0(spec, ctx, p); if (!BOOK || !r) return r; const len = (x) => String((x && x.passage) || '').split(/\s+/).length; const need = Math.round(((ctx && ctx.words) || 150) * 0.72); const pts = (x, l) => l.length * 2 + (len(x) < need ? 1 : 0) + (x.why ? 1 : 0);
     let b = await rdBad(r, p); XQ.log.push({ section: 'reading', len: len(r), bad: b.map((i) => r.mcq[i].stem) });

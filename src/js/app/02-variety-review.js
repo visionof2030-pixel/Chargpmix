@@ -181,8 +181,56 @@ async function checkGrammar(list, p, onReview) {
   list.forEach((it) => { if (ambigPrep(it)) { it.warn = true; it.why = 'تحقّق: قد يصحّ أكثر من خيار (حروف جر أو أدوات أو روابط)'; } });
   return list;
 }
-// بعد توليد المفردات: أي خيار من خارج كلمات المنهج يُعاد توليد فقرته مرة، وما بقي يُعلَّم
+// ===== حل المفردات دون رؤية الجواب =====
+// يُحل كل سؤال مرتين والخيارات مخلوطة ولا يُذكر الجواب؛ جواب مخالف أو خياران صحيحان = يُعاد السؤال
+const EN_BLIND_LOG = [];
+const enSame = (a, b) => { const t = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''); return t(a) === t(b); };
+async function enBlindSolve(qs, p) { // qs: {h, stem, opts, a} ← صحيح إن وافق الحل الجواب في المرتين
+  if (!qs.length) return [];
+  const SP = { kind: 'mcq', comp: 'kn', lesson: 'مراجعة', obj: 'مراجعة', lv: 'a', mk: 1 };
+  const one = async () => {
+    const G = []; for (let k = 0; k < qs.length; k += 8) G.push(qs.slice(k, k + 8));
+    const R = await Promise.all(G.map((g) => callSection('arabic_solve', g.map(() => SP), { solve: g.map((q) => `${q.h} ${q.stem} — options: ${shuffle(q.opts.slice()).join(' | ')}`), grade: '' }, p)
+      .then((r) => g.map((q, j) => { const v = (r.items || [])[j]; return !v || enSame(v.pick, q.a); }), () => g.map(() => true)))); // تعذّر الحل: لا نُسقط السؤال
+    return R.flat();
+  };
+  const [a, b] = await Promise.all([one(), one()]); return a.map((v, i) => v && b[i]);
+}
+async function enVocabBad(list, p, box0, only) {
+  const bk = `(English vocabulary, ${C[p.grade].name}, ${GRADE_EN[p.grade]}.`;
+  const HV = bk + ' Put EACH option into the blank and read the whole sentence. If two or more options make a correct, natural and logical sentence, pick must be "". If the only possible option is not natural English in this sentence, pick must be "".)';
+  const HM = bk + ' Choose the accurate dictionary meaning of the word. If no option is an accurate meaning, or two options are, pick must be "".)';
+  const ans = (x) => x.options[x.ans]; const has = (x, k) => x && x.kind === k && (k === 'match' ? x.word && x.meaning : /_{2,}/.test(x.stem || '') && ans(x));
+  const ix = (k) => list.map((x, i) => (has(x, k) ? i : -1)).filter((i) => i >= 0); const fl = ix('fill'), mt = ix('match');
+  // الطالب يختار من الصندوق المطبوع لا من خيارات لا يراها
+  const box = [...new Set([...fl.map((i) => ans(list[i])), ...((box0 && box0.fill) || [])])]; const mean = [...new Set([...mt.map((i) => list[i].meaning), ...((box0 && box0.match) || [])])];
+  const Q = [
+    ...ix('mcq').map((i) => ({ i, h: HV, stem: list[i].stem, opts: list[i].options, a: ans(list[i]) })),
+    ...fl.map((i) => ({ i, h: HV, stem: list[i].stem, opts: box.length > 1 ? box : list[i].options, a: ans(list[i]) })),
+    ...(mean.length > 1 ? mt.map((i) => ({ i, h: HM, stem: `The word "${list[i].word}" means ____`, opts: mean, a: list[i].meaning })) : [])
+  ].filter((q) => !only || only.includes(q.i));
+  const ok = await enBlindSolve(Q, p); return Q.filter((_, k) => !ok[k]).map((q) => q.i);
+}
 async function checkVocab(list, p) {
+  list = await checkVocabBase(list, p); if (!list.length || isPrimG(p.grade)) return list;
+  // عند إعادة سؤال واحد من المحرر: بقية الصندوق من الورقة نفسها
+  const E = typeof EXAM !== 'undefined' && EXAM && list.length < 3 ? EXAM.vocab || [] : []; const oth = (k) => E.filter((x) => x.kind === k && !enSame(x.target, list[0].target));
+  const box0 = { fill: oth('fill').map((x) => x.options[x.ans]), match: oth('match').map((x) => x.meaning) };
+  try {
+    let bad = await enVocabBad(list, p, box0); const n0 = bad.length; let k = 0;
+    for (; k < 2 && bad.length; k++) { // جولتا إعادة على الأكثر، ولا يُعاد حل إلا ما استُبدل
+      const sp = bad.map((i) => { const o = list[i]; return { kind: o.kind, unit: o.unit, unitTitle: o.unitTitle, target: o.target, words: o.words }; });
+      const r = await callSection('vocab', sp, { avoid: bad.map((i) => String(list[i].stem || list[i].meaning).slice(0, 190)) }, p);
+      bad.forEach((i, j) => { const n = normVocab((r.items || [])[j], sp[j]); if (n && !n.warn && !vocabBad(n, p.grade).length && !ambigPrep(n)) list[i] = n; });
+      bad = await enVocabBad(list, p, box0, bad);
+    }
+    bad.forEach((i) => { list[i].warn = true; list[i].why = list[i].kind === 'match' ? 'تحقّق: قد يكون المعنى غير دقيق' : 'تحقّق: قد يصحّ أكثر من خيار'; });
+    EN_BLIND_LOG.push({ section: 'vocab-blind', first: n0, rounds: k, left: bad.length });
+  } catch (e) { console.warn(e); }
+  return list;
+}
+// بعد توليد المفردات: أي خيار من خارج كلمات المنهج يُعاد توليد فقرته مرة، وما بقي يُعلَّم
+async function checkVocabBase(list, p) {
   const mi = list.map((it, i) => (it && (it.kind === 'mcq' || it.kind === 'fill' || it.kind === 'odd') && !it.warn ? i : -1)).filter((i) => i >= 0);
   const amb = new Set(mi.filter((i) => ambigPrep(list[i])));
   if (mi.length) { const ok = await grammarReview(mi.map((i) => list[i]), p, 'vocab'); mi.forEach((i, j) => { if (!ok[j]) amb.add(i); }); }
