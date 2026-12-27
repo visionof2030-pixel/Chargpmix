@@ -142,21 +142,34 @@ function enDoOff(it) {
   const all = s + ' ' + it.instruction.toLowerCase() + ' ' + it.sentence.toLowerCase();
   return nouns(s).some((w) => !inn(w, an)) && nouns(an).some((w) => !inn(w, all));
 }
+// سؤال اختيار وصل بلا فراغ: إن كان الجواب مكتوبًا في الجملة مرة واحدة رُدّ الفراغ مكانه، وإلا عُلِّم ليُعاد توليده.
+// أما السؤال الصريح (What is the opposite of …? / Choose the correct sentence:) فلا يحتاج فراغًا
+const EN_NOBLANK = 'تحقّق: لا يوجد فراغ ____ في الجملة';
+function enBlank(q) {
+  if (!q || q.warn || (q.kind !== 'mcq' && q.kind !== 'fill') || !Array.isArray(q.options) || /_{2,}/.test(q.stem)) return q;
+  const st = q.stem.replace(/\.{4,}|…{2,}|\(\s*\)|(^|\s)_(?=\s|[.,?!]|$)/g, (m, a) => (a || '') + '____'); if (/_{2,}/.test(st)) { q.stem = st; return q; }
+  const at = (w) => { const L = [], re = new RegExp(String(w).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'); let m; while (String(w).trim() && (m = re.exec(st))) { const a = st[m.index - 1] || ' ', z = st[m.index + m[0].length] || ' '; if (!/[\w'’-]/.test(a) && !/[\w'’-]/.test(z)) L.push([m.index, m[0].length]); } return L; };
+  const asks = /[?؟:]["”']?\s*$/.test(st); const hit = at(q.options[q.ans]);
+  if (asks && /\bor\b/i.test(st) && hit.length && q.options.some((o, i) => i !== q.ans && at(o).length)) return q; // Is it a cat or a dog?
+  if (!hit.length && (asks || /^(choose|select|which|what|the (opposite|synonym|antonym|meaning|plural|past))\b/i.test(st))) return q;
+  if (hit.length === 1) { const [i, n] = hit[0]; q.stem = st.slice(0, i) + '____' + st.slice(i + n); return q; }
+  q.warn = true; q.noBlank = true; q.why = EN_NOBLANK; return q;
+}
 function normGrammar(raw, spec) {
   if (spec.kind === 'tense') return { ...spec, tense: norm(raw?.tense || spec.target), example: norm(raw?.example), warn: !raw?.example };
   if (spec.kind === 'do' && raw && !raw.sentence && /_{2,}/.test(raw.stem || '') && Array.isArray(raw.options) && raw.options.length > 1) { const a = Number.isInteger(raw.answer) ? raw.options[raw.answer] : raw.answer; raw = { sentence: `${norm(raw.stem)} (${raw.options.map(norm).join(' / ')})`, instruction: 'Choose the correct word', answer: a }; } // وصلت بصيغة الاختيار: تُحوَّل ولا تضيع
   if (spec.kind === 'do') { const [sentence, instruction] = enDoSplit(enNoTag(raw?.sentence), norm(raw?.instruction).replace(/<[^<>]*>/g, '')); return { ...spec, sentence, instruction, answer: norm(raw?.answer).replace(/<[^<>]*>/g, ''), warn: !raw?.sentence || !raw?.answer }; }
-  return normMCQ(raw, spec);
+  return enBlank(normMCQ(raw, spec));
 }
 function normVocab(raw, spec) {
-  if (spec.kind === 'fill') { const q = normMCQ(raw, spec); const nbk = (q.stem.match(/_{2,}/g) || []).length; if (nbk !== 1) { q.warn = true; q.why = nbk ? 'تحقّق: في الجملة أكثر من فراغ ____ والمطلوب فراغ واحد' : 'تحقّق: لا يوجد فراغ ____ في الجملة'; } return q; }
+  if (spec.kind === 'fill') { const q = enBlank(normMCQ(raw, spec)); const nbk = (q.stem.match(/_{2,}/g) || []).length; if (nbk !== 1) { q.warn = true; q.why = nbk ? 'تحقّق: في الجملة أكثر من فراغ ____ والمطلوب فراغ واحد' : 'تحقّق: لا يوجد فراغ ____ في الجملة'; } return q; }
   if (spec.kind === 'match') return { ...spec, word: norm(raw?.word || spec.target), meaning: norm(raw?.meaning), warn: !raw?.meaning };
   if (spec.kind === 'opp') return { ...spec, word: norm(raw?.word || spec.target), opposite: norm(raw?.opposite), warn: !raw?.opposite };
   if (spec.kind === 'picture') {
     const word = libImg(spec.target) ? spec.target : norm(raw?.word || spec.target);
     const img = libImg(word); return { ...spec, word, img, lib: !!img };
   }
-  return normMCQ(raw, spec);
+  return enBlank(normMCQ(raw, spec));
 }
 // الأداة (لا الذكاء الاصطناعي) تحذف حرفاً واحداً — ليس الأول — وتختار بديلين من الحروف المتشابهة
 function gapWord(word) {

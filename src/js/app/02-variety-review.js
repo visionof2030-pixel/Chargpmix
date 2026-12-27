@@ -186,7 +186,7 @@ async function checkVocab(list, p) {
   const mi = list.map((it, i) => (it && (it.kind === 'mcq' || it.kind === 'fill' || it.kind === 'odd') && !it.warn ? i : -1)).filter((i) => i >= 0);
   const amb = new Set(mi.filter((i) => ambigPrep(list[i])));
   if (mi.length) { const ok = await grammarReview(mi.map((i) => list[i]), p, 'vocab'); mi.forEach((i, j) => { if (!ok[j]) amb.add(i); }); }
-  const lost = (it) => !!it && ((it.kind === 'match' && !it.meaning) || (it.kind === 'opp' && !it.opposite)); // فقرة وصلت بلا معنى أو بلا ضد
+  const lost = (it) => !!it && ((it.kind === 'match' && !it.meaning) || (it.kind === 'opp' && !it.opposite) || !!it.noBlank); // فقرة وصلت بلا معنى أو بلا ضد أو بلا فراغ
   const bad = list.map((it, i) => (vocabBad(it, p.grade).length || amb.has(i) || lost(it) ? i : -1)).filter((i) => i >= 0);
   if (!bad.length) return list;
   const specs = bad.map((i) => { const o = list[i]; return { kind: o.kind, unit: o.unit, unitTitle: o.unitTitle, target: o.target, words: o.words }; });
