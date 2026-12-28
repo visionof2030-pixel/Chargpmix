@@ -54,6 +54,7 @@ function gfBuild(kind) {
 }
 // عنصر «أكمل مع رسم»: يحمل الرسم والفراغات والإجابات، ويُحتسب كسؤال مقالي بدرجته
 function gfItem(spec, usedKinds) {
+  if (spec.ct) return ctItem(spec, usedKinds);
   const pool = GF_KINDS.filter((k) => !(usedKinds || []).includes(k)); const kind = shuffle(pool.length ? pool : GF_KINDS)[0]; usedKinds && usedKinds.push(kind);
   const { g, c } = gfBuild(kind); const mk = spec.mk || 2; const n = Math.max(2, Math.min(c.length, Math.round(mk * 2)));
   const idx = shuffle(c.map((_, i) => i)).slice(0, n).sort((a, b) => a - b); const fl = idx.map((i) => c[i]);

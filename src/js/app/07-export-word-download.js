@@ -563,11 +563,11 @@ const pgStartsOf = (root, pageH) => {
 // صفحات المعاينة: كل صفحة منفصلة بإطارها
 function pgPagesHTML(inner, n, g, gz, extra, starts) {
   const extraCover = coverOn();
-  return Array.from({ length: n }, (_, i) => `<div class="pvp"><div class="pg"><div class="pgin" style="top:${g.m[0]}mm;left:${g.m[3]}mm;width:${g.iw}px;height:${g.pageH}px"><div style="position:absolute;left:0;top:0;width:${gz.iw}px;height:${gz.pageH}px;overflow:hidden;transform:scale(${gz.z});transform-origin:0 0"><div style="position:absolute;top:${-i * gz.pageH}px;left:0;width:${gz.iw}px">${inner}</div></div>${extra && extra(i) || ''}</div><div class="pgft">${FOOT_TXT}${pgNoTxt(i, extraCover, starts)}</div></div></div><div class="pvn">صفحة ${i + 1} من ${n}</div>`).join('');
+  return Array.from({ length: n }, (_, i) => `<div class="pvp"><div class="pg"><div class="pgin" style="top:${g.m[0]}mm;left:${g.m[3]}mm;width:${g.iw}px;height:${g.pageH}px"><div style="position:absolute;left:0;top:0;width:${gz.iw}px;height:${gz.pageH}px;overflow:hidden;transform:scale(${gz.z});transform-origin:0 0"><div style="position:absolute;top:${-i * gz.pageH}px;left:0;width:${gz.iw}px">${inner}</div></div>${extra && extra(i) || ''}</div>${ctFrameHTML(i, n, starts, extraCover) ?? `<div class="pgft">${FOOT_TXT}${pgNoTxt(i, extraCover, starts)}</div>`}</div></div><div class="pvn">صفحة ${i + 1} من ${n}</div>`).join('');
 }
 // مستوى الضغط المناسب لعدد الصفحات المطلوب: نقيسه في عنصر القياس نفسه الذي تستخدمه المعاينة، فيتطابق PDF مع ما تراه
 async function pgPick(html, N, nat) {
-  const g = pvGeom(); if (nat) return pgGeom(g, 1, 0);
+  const g = pvGeom(); if (nat) return pgGeom(g, 1, 0); if (!N) N = ctN(html);
   const r = await pgFit(g, N, async (gz) => {
     const meas = document.createElement('div'); meas.className = 'pvmeasure'; meas.style.width = gz.iw + 'px'; meas.innerHTML = html; pgCmp(meas, gz); document.body.appendChild(meas);
     try { await pgImgs(meas); try { negFix(meas); } catch {} paginate(meas, gz.pageH); return { n: Math.max(1, Math.ceil((meas.scrollHeight - 24) / gz.pageH)) }; } finally { meas.remove(); }
@@ -575,7 +575,7 @@ async function pgPick(html, N, nat) {
   return r ? r.gz : pgGeom(g, 1, 0);
 }
 function pvGeom() {
-  const m = isMath() ? [10, 11, 10, 11] : isAuto() ? [6, 7, 6, 7] : [8, 8, 8, 8]; const mm = 96 / 25.4;
+  const m = ctOn() ? [11, 12, 17, 12] : isMath() ? [10, 11, 10, 11] : isAuto() ? [6, 7, 6, 7] : [8, 8, 8, 8]; const mm = 96 / 25.4;
   const iw = Math.floor((210 - m[1] - m[3]) * mm); const ratio = (297 - m[0] - m[2]) / (210 - m[1] - m[3]);
   return { m, iw, pageH: Math.floor(2 * iw * ratio) / 2 };
 }
@@ -599,7 +599,7 @@ async function renderPreview0() {
   body.innerHTML = '<div class="pvn" style="margin-top:30px">جارٍ ترتيب الصفحات…</div>'; $('pvCount').textContent = ''; $('pvCount').classList.remove('bad');
   await scPicNeed(EXAM); if (seq !== PV_SEQ) return;
   const mkHtml = (key) => isMath() ? `<div class="msheet${isPrim() ? ' prim' : ''}">${paperHTML(key).replace(/class="pbreak keypage"/g, 'class="keypage"')}</div>` : `<div class="sheet exp${isAuto() ? ' auto' : ''}" dir="ltr">${arabicToImages(paperHTML(key)).replace(/class="pbreak keypage"/g, 'class="keypage" style="break-before:auto;page-break-before:auto"')}</div>`;
-  const withKeyP = $('pvKey').checked; const N = PGN; const html = await bwS(mkHtml(withKeyP)); const htmlE = withKeyP ? await bwS(mkHtml(false)) : null;
+  const withKeyP = $('pvKey').checked; const html = await bwS(mkHtml(withKeyP)); const htmlE = withKeyP ? await bwS(mkHtml(false)) : null; const N = PGN || ctN(htmlE || html); if (ctOn()) await document.fonts.load('700 20px CtAmiri', 'المملكة');
   const measureOf = (H) => async (gz) => {
     const meas = document.createElement('div'); meas.className = 'pvmeasure'; meas.style.width = gz.iw + 'px'; meas.innerHTML = H; pgCmp(meas, gz); document.body.appendChild(meas);
     // لا ننتظر الصور أكثر من ٣ ثوانٍ (بعض متصفحات الجوال لا تُبلغ عن تحميل صور العنصر المخفي فتعلق المعاينة)
@@ -618,7 +618,7 @@ async function renderPreview0() {
   else fit = await pgFit(g, N, measureOf(html));
   if (!fit) return;
   const { n, inner, gz, starts } = fit;
-  body.innerHTML = pgPagesHTML(inner, n, g, gz, (i) => (isMath() && !(i === 0 && coverOn()) ? `<div class="pgfr${isPrim() ? ' dbl' : ''}"></div>` : ''), starts);
+  body.innerHTML = pgPagesHTML(inner, n, g, gz, (i) => (isMath() && !ctOn() && !(i === 0 && coverOn()) ? `<div class="pgfr${isPrim() ? ' dbl' : ''}"></div>` : ''), starts);
   $('pvCount').classList.toggle('bad', !!(N && fit && !fit.ok)); const pgT = (k) => (k === 1 ? 'صفحة واحدة' : k === 2 ? 'صفحتان' : k <= 10 ? `${k} صفحات` : `${k} صفحة`);
   $('pvCount').textContent = (fit.nExam != null ? `${pgT(fit.nExam)} للأسئلة + ${pgT(Math.max(1, n - fit.nExam))} للإجابات` : pgT(n)) + pgNote(fit, N);
   fitPreview();
@@ -697,14 +697,15 @@ function arabicToImages(html) {
 // تقسيم الصفحات: يمر على وحدات الورقة بالترتيب؛ أي وحدة (سؤال مع خياراته، كتلة توصيل/صور، عنوان مع أول فقرة)
 // تعبر حدّ الصفحة تُنقل كاملة للصفحة التالية، وصفحة نموذج الإجابة تبدأ دائماً بصفحة جديدة.
 function paginate(root, pageH) {
-  const sel = '.keypage, .npg, .n6m, .keep, .pi, .ado, .ahd, table.at, table.xq, table.xr, .mqh, table.mq, table.mtf, .mes, .mend, .match, .passage, .box, .qhead, .ash, table.ak, .kmodel, .endsig, .pend, .pq, .pqh, table.ptf, .pfl, .pvs, .pwd, .mref tr';
+  ctFit(root, pageH);
+  const sel = '.keypage, .npg, .n6m, .keep, .pi, .ado, .ahd, table.at, table.xq, table.xr, .mqh, table.ctqh, table.ctb, table.mq, table.mtf, .mes, .mend, .match, .passage, .box, .qhead, .ash, table.ak, .kmodel, .endsig, .pend, .pq, .pqh, table.ptf, .pfl, .pvs, .pwd, .mref tr';
   const base = () => root.getBoundingClientRect().top;
   root.querySelectorAll(sel).forEach((el) => {
     const r = el.getBoundingClientRect(); const b0 = base();
     const top = r.top - b0; let bot = r.bottom - b0; const rem = top % pageH;
     // عنوان السؤال لا يبقى وحده أسفل الصفحة: يُحسب مع أول كتلة بعده
     // (كل العناوين تلازم ما بعدها: إن لم تتسع أول كتلة تحتها في الصفحة انتقل العنوان معها)
-    if (el.matches('.pqh, .mqh, .qhead, .ash, .ahd')) {
+    if (el.matches('.pqh, .mqh, .ctqh, .qhead, .ash, .ahd')) {
       let nx = el.nextElementSibling;
       for (let k = 0; nx && k < 3; k++) {
         const nb = nx.getBoundingClientRect(); if (nb.bottom - b0 - top > pageH - 14) break;
@@ -731,6 +732,7 @@ function paginate(root, pageH) {
       const t = document.createElement('tr'); t.innerHTML = `<td colspan="20" style="border-width:1px 0;padding:0;height:${pad}px"></td>`; el.parentNode.insertBefore(t, el);
     } else if (pad > 0) { const d = document.createElement('div'); d.style.height = pad + 'px'; el.parentNode.insertBefore(d, el); }
   });
+  ctCount(root, pageH);
 }
 async function exportPDF() {
   if (!EXAM) return;

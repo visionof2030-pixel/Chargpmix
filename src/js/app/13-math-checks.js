@@ -392,7 +392,7 @@ function mCompute(it) {
   mCheckRad(it);
   mCheckLogIneq(it);
   mCheckLogEq(it);
-  mCheckSys(it);
+  mCheckSys(it); mCheckSysFit(it);
   if (it.nocorrect) return;
   if (it.gok || !['mcq', 'essay'].includes(it.kind) || it.og || it.g) return;
   if (!/المعادلة|تجعل|حل /.test(it.q || '')) return;
@@ -544,7 +544,7 @@ async function mathRun(ex, bp, avoid, onProg) {
       rep.forEach((i, j) => { if (!fr[j].warn && !seen.has(key(fr[j]))) ex.essay[i] = fr[j]; });
     } catch { /* يبقى السؤال كما هو */ } }
   ex.mperm = null; mMatchPerm(ex);
-  mBalance(ex.mcq);
+  mBalance(ex.mcq); ctEssayFix(ex);
   st.review = 'ok'; onProg && onProg(st);
   return errors;
 }
@@ -553,6 +553,7 @@ async function mathGenerate() {
   const p = prefs(); const chs = selectedChapters();
   if (!mspecOf(p)) { toast('لا يتوفر جدول مواصفات لهذا الصف والفصل'); return; }
   if (!chs.length) { toast('اختر فصلاً واحداً على الأقل'); return; }
+  if (isCt(p) && !chs.some((c) => ctPool(c).length)) { toast('«نموذج اختبار مركزي» فيه سؤال تمثيلات بيانية، ولا يوجد في الفصول المختارة درس له رسم. أضف فصلًا آخر أو اختر نموذجًا غيره.', 7000); return; }
   if (!mcOk(p)) { toast('مجموع الدرجات ' + ARD(mcSum()) + ' وليس ' + ARD(MC_TOT[mcKey(p)]) + ': عدّل أعداد الفقرات أولاً.', 5000); return; }
   savePrefs();
   await divLoad('m:' + mspecKey(p), ((lsGet(MHIST_KEY) || {})[mspecKey(p)] || []));
@@ -622,7 +623,7 @@ async function mathRegen(section, idx) {
     const r = await mathCall('math', specs, { avoid: [...ids.map((i) => mText(list[i].q || list[i].s || list[i].a)), ...(section === 'mt' ? list.filter((_, j) => !ids.includes(j)).map((x) => mText(x.a + ' ← ' + x.b)) : []), ...mRecent(p)] }, p);
     const fresh = ids.map((i, j) => ({ ...mNorm((r.items || [])[j], { ...list[i] }), ci: list[i].ci, li: list[i].li, page: list[i].page }));
     await Promise.all([mathReview(fresh, p), s2Reword(fresh.filter((x) => x.vis), p)]);
-    ids.forEach((i, j) => { list[i] = fresh[j]; });
+    ids.forEach((i, j) => { list[i] = fresh[j]; }); if (section === 'essay') ctEssayFix(EXAM);
     if (section === 'mcq' && idx == null) mBalance(list);
     if (section === 'mt' && idx == null) { EXAM.mperm = null; mMatchPerm(EXAM); }
     patApply(EXAM, true); saveDraft(); renderEditor();

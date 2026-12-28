@@ -130,6 +130,7 @@ function mathEditor() {
   if (EXAM.tf.length || !EXAM.bp || !EXAM.bp.custom) h += secCard('tf', mQName(EXAM, 'tf') + ' — صح أم خطأ', ARD(EXAM.tf.length), s2 || '<div class="muted">لم يُولَّد — اضغط «↻ القسم».</div>');
   let s3 = '';
   EXAM.essay.forEach((it, i) => {
+    if (it.ct) { s3 += `<div class="it" data-sec="essay" data-i="${i}"><div class="it-h">${tg(it)}<span class="tag" style="color:var(--acc)">✓ الأداة رسمت الشكل وحسبت جوابه</span>${rbtn('essay', i)}</div><div class="row" style="gap:10px;align-items:flex-start"><div style="flex:0 0 150px">${gSVG(it.g, { w: 130 })}</div><div style="flex:1"><label class="f">نص السؤال${ar(`essay.${i}.q`, it.q)}</label>${pvw(it.q)}${it.steps.map((x, j) => `<div style="margin-top:4px">${ar(`essay.${i}.steps.${j}.t`, x.t)}${pvw(x.t)}</div>`).join('')}</div></div></div>`; return; }
     if (it.kind === 'gfill') { s3 += `<div class="it" data-sec="essay" data-i="${i}"><div class="it-h">${tg(it)}<span class="tag" style="color:var(--acc)">✓ رسم وإجابات محسوبة</span>${rbtn('essay', i)}</div><div class="row" style="gap:10px;align-items:flex-start"><div style="flex:0 0 150px">${gSVG(it.g, { w: 130 })}</div><div style="flex:1">${it.fl.map((x, j) => `<div class="row" style="gap:6px;margin-top:4px"><div style="flex:1">${ar(`essay.${i}.fl.${j}.t`, x.t)}</div><div style="width:120px">${ar(`essay.${i}.fl.${j}.a`, x.a)}</div></div>`).join('')}</div></div></div>`; return; }
     if (it.kind === 'fill') { s3 += `<div class="it${it.warn ? ' warn' : ''}" data-sec="essay" data-i="${i}"><div class="it-h">${tg(it)}${rbtn('essay', i)}</div><label class="f">أكمل (الفراغ = ..........)${ar(`essay.${i}.q`, it.q)}${pvw(it.q)}</label><label class="f" style="margin-top:6px">الإجابة${ar(`essay.${i}.answer`, it.answer)}</label></div>`; return; }
     if (it.kind === 'calc') { s3 += `<div class="it" data-sec="essay" data-i="${i}"><div class="it-h">${tg(it)}<span class="tag" style="color:var(--acc)">✓ الإجابة محسوبة</span>${rbtn('essay', i)}</div><div class="row" style="gap:8px;align-items:center;direction:ltr;justify-content:flex-end"><input type="number" min="0" style="width:80px" data-calc="${i}.a" value="${it.a}"> <b>${it.op === '+' ? '+' : '−'}</b> <input type="number" min="0" style="width:80px" data-calc="${i}.b" value="${it.b}"> <b>= ${ARD(it.answer)}</b></div></div>`; return; }
@@ -141,7 +142,7 @@ function mathEditor() {
       ${it.steps.map((x, j) => `<div class="row" style="gap:6px;margin-top:4px"><div style="flex:1">${ar(`essay.${i}.steps.${j}.t`, x.t)}</div><input type="number" step="0.5" min="0" style="width:74px" data-num="essay.${i}.steps.${j}.mk" value="${x.mk}"></div>`).join('')}
       <label class="switch" style="margin-top:8px"><input type="checkbox" data-nl="${i}"${it.nl ? ' checked' : ''}><span class="tg"></span><span>إضافة خط أعداد للتمثيل</span></label></div>`;
   });
-  if (EXAM.essay.length || !EXAM.bp || !EXAM.bp.custom) h += secCard('essay', isPrimF(EXAM) ? 'أكمل · الجمع والطرح · المسألة اللفظية' : (mSecOrder(EXAM).includes('essay') ? mQName(EXAM, 'essay') + ' — أسئلة مقالية' : mQName(EXAM, 'gf') + ' — أكمل مع رسم'), ARD(EXAM.essay.reduce((a, x) => a + x.mk, 0)), s3 || '<div class="muted">لم يُولَّد — اضغط «↻ القسم».</div>');
+  if (EXAM.essay.length || !EXAM.bp || !EXAM.bp.custom) h += secCard('essay', isPrimF(EXAM) ? 'أكمل · الجمع والطرح · المسألة اللفظية' : ctOn() ? 'السؤال الثاني (التمثيلات) والسؤال الرابع (المقالي)' : (mSecOrder(EXAM).includes('essay') ? mQName(EXAM, 'essay') + ' — أسئلة مقالية' : mQName(EXAM, 'gf') + ' — أكمل مع رسم'), ARD(EXAM.essay.reduce((a, x) => a + x.mk, 0)), s3 || '<div class="muted">لم يُولَّد — اضغط «↻ القسم».</div>');
   $('edBody').innerHTML = h;
   mathCoverage();
 }
@@ -223,6 +224,7 @@ function mathBody(ka) {
   if (isArF(EXAM)) return arBody(ka);
   if (isScF(EXAM)) return scBody(ka);
   if (isPrimF(EXAM)) return mathBodyP(ka);
+  if (ctOn()) return ctBody(ka);
   const m = EXAM.meta; let h = (isC23(m) ? `<div class="c23w ${mtOf(m)}">` : '') + mathHeaderHTML(m, ka); const cl = isC23(m) ? '</div>' : '';
   const sumMk = (l) => l.reduce((a, x) => a + x.mk, 0);
   const gs = mtOf(m) === 'c3' ? 0.62 : 1;
@@ -326,7 +328,7 @@ async function mathPrint() {
       const pt = parts[pi];
       pgNo = 0; // نموذج الإجابة يبدأ ترقيمه من ١ كالأسئلة
       wrap.innerHTML = await bwS(`<div class="pmeas" style="width:${g.iw}px;background:#fff"><div class="msheet${isPrimF(pt.f) ? ' prim' : ''}">${withForm(pt.f, () => gz(mathBody(pt.ka))).replace(/class="pbreak keypage"/g, 'class="keypage"')}</div></div>`);
-      await wait(); const m = wrap.firstElementChild; const gq = await pgPick(m.innerHTML, PGN, !!pt.ka); pgCmp(m, gq); m.style.width = gq.iw + 'px'; await pgImgs(m); negFix(m); paginate(m, gq.pageH);
+      await wait(); if (ctOn()) await document.fonts.load('700 20px CtAmiri', 'المملكة'); const m = wrap.firstElementChild; const gq = await pgPick(m.innerHTML, PGN, !!pt.ka); pgCmp(m, gq); m.style.width = gq.iw + 'px'; await pgImgs(m); negFix(m); paginate(m, gq.pageH);
       const n = Math.max(1, Math.ceil((m.scrollHeight - 24) / gq.pageH));
       if (coverOn()) covFixPages(m, n, gq.pageH);
       let big = null; let bigBase = 0; const CH = 1; // لقطة لكل صفحة (رفعها إلى ٢ يسرّع أكثر لكن لقطة أطول قد لا تناسب ذاكرة بعض الأجهزة)
@@ -345,9 +347,10 @@ async function mathPrint() {
         const ox = Math.round(g.m[3] * mm * SC); const oy = Math.round(g.m[0] * mm * SC); const w = Math.round(g.iw * SC); const h = Math.round(g.pageH * SC);
         { const ph = gq.pageH * SC; const sy = Math.round((i - bigBase) * ph); const sh = Math.min(Math.round(ph), big.height - sy); cx.drawImage(big, 0, sy, big.width, sh, ox, oy, w, Math.round(h * sh / ph)); } // بمقاس الصفحة المضغوطة (gq) لا الأصلية، وإلا قُصّ أسفلها
         cx.save(); cx.direction = 'rtl'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#8a8a8a'; cx.font = `${3.1 * mm * SC}px Arial, sans-serif`; cx.fillText(FOOT_TXT, PW / 2, PH - 4.6 * mm * SC); cx.restore();
-        { const isCov = i === 0 && !pt.ka && coverOn(); if (!isCov) { pgNo++; cx.save(); cx.direction = 'ltr'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#444'; cx.font = `bold ${4.6 * mm * SC}px Arial, sans-serif`; cx.fillText(pgNumTxt(pgNo), PW / 2, PH - 5.4 * mm * SC); cx.restore(); } }
+        { const isCov = i === 0 && !pt.ka && coverOn(); if (!isCov) pgNo++; if (!isCov && !ctOn()) { cx.save(); cx.direction = 'ltr'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#444'; cx.font = `bold ${4.6 * mm * SC}px Arial, sans-serif`; cx.fillText(pgNumTxt(pgNo), PW / 2, PH - 5.4 * mm * SC); cx.restore(); } }
         cx.strokeStyle = '#000';
-        if (i === 0 && !pt.ka && coverOn()) { /* الكليشة بلا إطار */ }
+        if (ctOn()) { if (!(i === 0 && !pt.ka && coverOn())) ctFrameCanvas(cx, mm * SC, pgNo, i === n - 1, PW, PH); }
+        else if (i === 0 && !pt.ka && coverOn()) { /* الكليشة بلا إطار */ }
         else if (isPrimF(pt.f)) { cx.lineWidth = 1 * SC; cx.strokeRect(ox + 0.5 * SC, oy + 0.5 * SC, w - SC, h - SC); cx.strokeRect(ox + 2.5 * SC, oy + 2.5 * SC, w - 5 * SC, h - 5 * SC); }
         else { cx.lineWidth = 1.6 * SC; cx.strokeRect(ox + 0.8 * SC, oy + 0.8 * SC, w - 1.6 * SC, h - 1.6 * SC); }
         const img = pg.toDataURL('image/jpeg', 0.95); pg.width = pg.height = 0; // تحرير الذاكرة (آيفون)
@@ -482,7 +485,7 @@ function mathDocx(D, ka) {
   const P = (ch, o = {}) => new D.Paragraph({ bidirectional: true, alignment: o.align || D.AlignmentType.RIGHT, spacing: { before: o.before || 0, after: o.after ?? 40 }, keepNext: o.keep, keepLines: true, children: Array.isArray(ch) ? ch : [T(ch, o)], border: o.border, indent: o.indent });
   const sb = { style: D.BorderStyle.SINGLE, size: 8, color: '000000' }; const nb = { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' };
   const ALL = { top: sb, bottom: sb, left: sb, right: sb }; const NONE = { top: nb, bottom: nb, left: nb, right: nb };
-  const Cc = (ch, o = {}) => new D.TableCell({ children: Array.isArray(ch) ? ch : [ch], columnSpan: o.span, rowSpan: o.rows, width: o.w ? { size: o.w, type: D.WidthType.DXA } : undefined, verticalAlign: D.VerticalAlign.CENTER, borders: o.borders || (/^FDE/.test(o.fill || '') ? { ...ALL, bottom: { style: D.BorderStyle.SINGLE, size: 18, color: 'C00000' } } : ALL), shading: o.fill ? { type: D.ShadingType.CLEAR, fill: o.fill, color: 'auto' } : undefined, margins: { top: 50, bottom: 50, left: 90, right: 90 } });
+  const Cc = (ch, o = {}) => new D.TableCell({ children: Array.isArray(ch) ? ch : [ch], columnSpan: o.span, rowSpan: o.rows, width: o.w ? { size: o.w, type: D.WidthType.DXA } : undefined, verticalAlign: D.VerticalAlign.CENTER, borders: o.borders || (/^FDE/.test(o.fill || '') ? { ...ALL, bottom: { style: D.BorderStyle.SINGLE, size: 18, color: 'C00000' } } : ALL), shading: o.fill ? { type: D.ShadingType.CLEAR, fill: o.fill, color: 'auto' } : undefined, margins: { top: o.pd ?? 50, bottom: o.pd ?? 50, left: 90, right: 90 } });
   const Tb = (cols, rows) => new D.Table({ visuallyRightToLeft: true, layout: D.TableLayoutType.FIXED, width: { size: cols.reduce((a, b) => a + b, 0), type: D.WidthType.DXA }, columnWidths: cols, rows });
   const R = (cells, o = {}) => new D.TableRow({ children: cells, cantSplit: true, height: o.h ? { value: o.h, rule: D.HeightRule.ATLEAST } : undefined });
   const gap = (h = 120) => new D.Paragraph({ spacing: { before: 0, after: 0, line: h, lineRule: D.LineRuleType.EXACT }, children: [new D.TextRun({ text: '', size: 2 })] });
@@ -502,6 +505,7 @@ function mathDocx(D, ka) {
   k.push(gap(160)); k.push(Tb([1300, 5300, 1700, 2400], [R([B('الاسم :'), E(), B('رقم الجلوس :'), E()], { h: 420 })]));
   }
   if (coverAny() && !ka) { k.length = 0; coverDocx(D, k); }
+  if (ctOn()) { ctDocx(D, ka, k, { T, runs, P, Cc, Tb, R, gap, CEN, ALL, sb }); if (ka) k.push(...mathRefDocx(D, T, runs, P, Cc, Tb, R)); return k; }
   if (isPrimF(EXAM)) { mathDocxPrim(D, ka, k, { T, runs, P, Cc, Tb, R, gap, CEN, W, NONE }); if (ka) k.push(...mathRefDocx(D, T, runs, P, Cc, Tb, R)); return k; }
   const qhead = (t, mk) => { k.push(gap(220)); k.push(Tb([8500, 1100, 1100], [R([Cc(P([T(t, { b: true })], { after: 0, keep: true }), { borders: NONE }), Cc(P('', { after: 0 })), Cc(P([T(mk, { b: true })], { align: CEN, after: 0 }))])])); k.push(gap(80)); };
   const sum = (l) => l.reduce((a, x) => a + x.mk, 0);
@@ -603,14 +607,15 @@ async function mathExportDOCX() {
   try {
     await scPicNeed(EXAM);
     if (!window.docx) await loadScript('https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js');
-    const D = gzDocx(await dxLevel()); await bwPrep();
+    let gz0 = await dxLevel(); if (ctOn() && gz0 && gz0.z < 0.92) gz0 = { ...gz0, z: 0.92 }; const D = gzDocx(gz0); await bwPrep();
     // الرسوم صورٌ في Word: نجهزها أولاً (بنفس مقاسات الورقة)
     const svgs = []; exportForms().forEach((f) => f.mcq.forEach((q) => { if (q.g) svgs.push(gSVG(q.g, { w: gW(q.g) })); (q.og || []).forEach((g) => svgs.push(gSVG(g, { w: gWo(g) }))); }));
+    exportForms().filter((f) => f.subj === 'math').forEach((f) => { f.essay.forEach((e) => { if (e.kind === 'gfill' && !e.ct) svgs.push(gSVG(e.g, { w: 190 })); }); svgs.push(...withForm(f, () => ctSvgs(f))); }); if (ctOn()) await document.fonts.load('700 20px CtAmiri', 'المملكة');
     await Promise.all(exportForms().filter(isScF).flatMap((f) => scItems(f).filter((x) => x.kind === 'diag' && x.pic)).map((x) => scDiagPNG(scDiagSVG(x))));
     await Promise.all(svgs.map(gPNG));
     const kids = exportParts().map((pt) => ({ kids: withForm(pt.f, () => mathDocx(D, pt.ka)), cv: coverOn() && !pt.ka }));
     const bd = { style: D.BorderStyle.SINGLE, size: 12, color: '000000', space: 18 };
-    const doc = new D.Document({ styles: { default: { document: { run: { font: 'Arial', rightToLeft: true } } } }, sections: kids.map((x) => ({ properties: { titlePage: x.cv, page: docxPg(D, { size: { width: 11906, height: 16838 }, margin: { top: 560, bottom: 560, left: 600, right: 600, footer: 180 }, borders: { pageBorders: { display: 'allPages', offsetFrom: 'page' }, pageBorderTop: bd, pageBorderBottom: bd, pageBorderLeft: bd, pageBorderRight: bd } }, x.cv) }, footers: docxFoot(D, x.cv), children: x.kids })) });
+    const doc = new D.Document({ styles: { default: { document: { run: { font: 'Arial', rightToLeft: true } } } }, sections: ctOn() ? kids.flatMap((x) => ctSections(D, x)) : kids.map((x) => ({ properties: { titlePage: x.cv, page: docxPg(D, { size: { width: 11906, height: 16838 }, margin: { top: 560, bottom: 560, left: 600, right: 600, footer: 180 }, borders: { pageBorders: { display: 'allPages', offsetFrom: 'page' }, pageBorderTop: bd, pageBorderBottom: bd, pageBorderLeft: bd, pageBorderRight: bd } }, x.cv) }, footers: docxFoot(D, x.cv), children: x.kids })) });
     const blob = await D.Packer.toBlob(doc);
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = pdfLabel(mathFileBase()) + '.docx'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     toast('تم تنزيل ملف Word.');
