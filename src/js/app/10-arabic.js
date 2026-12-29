@@ -32,11 +32,12 @@ const AR_THEMES = {
   m2: ['التقنيات الحديثة ووسائل الاتصال وآدابها', 'القيم والأخلاق (الصدق، الأمانة، آداب الضيافة)', 'أعلام سابقون من الصحابة والقادة'],
   m3: ['الحقوق والواجبات (حقوق ذوي الإعاقة، حقوق المرضى)', 'أعلام معاصرون من المملكة', 'الأمن والازدهار والعمل التطوعي'],
 };
-const AR_MODELS = { K1: 'النموذج الأول', K2: 'النموذج الثاني', K3: 'النموذج الثالث', K4: 'النموذج الأول', K5: 'النموذج الثاني', A: 'النموذج الأول', B: 'النموذج الثاني — حسب الأسئلة', T: 'النموذج الثاني', C: 'نموذج ٣ صفحات A3' };
+const AR_MODELS = { K1: 'النموذج الأول', K2: 'النموذج الثاني', K3: 'النموذج الثالث', K4: 'النموذج الأول', K5: 'النموذج الثاني', A: 'النموذج الأول', B: 'النموذج الثاني — حسب الأسئلة', T: 'النموذج الثاني', C: 'نموذج ٣ صفحات A3', X: 'نموذج اختبار مركزي' };
+const arXok = (p) => p.agrade === 'm3' && String(p.term || '1') !== '2' && !perOf(p); // النموذج المركزي: ثالث متوسط، الفصل الأول، النهائي
 const arPrimG = (g) => /^[gp]/.test(g || '');
 const arKG = (g) => /^k/.test(g || '');
 const arGrN = (g) => String(g || '').replace(/\s*—\s*الكفايات اللغوية$/, ''); // الصف في الترويسة بلا اسم المادة
-const arModelOf = (p) => (arKG(p.agrade) ? ((p.agrade === 'k2' ? ['K4', 'K5'] : ['K1', 'K2', 'K3']).includes(p.model) ? p.model : p.agrade === 'k2' ? 'K4' : 'K1') : perOf(p) && !arPrimG(p.agrade) ? 'A' : arPrimG(p.agrade) ? (p.model === 'B' ? 'T' : p.model === 'T' ? 'T' : 'A') : (p.model === 'T' ? 'B' : p.model || 'A'));
+const arModelOf = (p) => (arKG(p.agrade) ? ((p.agrade === 'k2' ? ['K4', 'K5'] : ['K1', 'K2', 'K3']).includes(p.model) ? p.model : p.agrade === 'k2' ? 'K4' : 'K1') : perOf(p) && !arPrimG(p.agrade) ? 'A' : arPrimG(p.agrade) ? (p.model === 'B' ? 'T' : p.model === 'T' ? 'T' : 'A') : p.model === 'X' ? (arXok(p) ? 'X' : 'A') : (p.model === 'T' ? 'B' : p.model || 'A'));
 const AR_ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع'];
 const isArF = (f) => !!f && f.subj === 'ar';
 const isAr = () => (EXAM ? isArF(EXAM) : prefs().subject === 'ar');
@@ -202,6 +203,7 @@ const AR_KC = ['kn', 'ki', 'kq', 'kk', 'ks'];
 function arPlan(p) {
   if (/^p/.test(p.agrade)) return arPlanP(p);
   if (arKG(p.agrade)) return arPlanKf(p);
+  if (arX(p)) return aspecOf(p) ? azPlan(p) : null;
   const spec = aspecOf(p); if (!spec) return null;
   const pick = arPicker(spec); const S = (comp, kind, mk = 1, nopts) => ({ ...pick(comp, kind === 'tf' || kind === 'mcq' ? null : (lv) => lv !== 'k'), kind, mk, nopts });
   const M = (c) => (spec.comps[c] ? spec.comps[c].mk : 0); const Q = [];
@@ -281,6 +283,7 @@ function arCurr(p) { const b = arBookOf(p); if (!b) return ''; const u = (k) => 
 function arBookDict(p) { const b = arBookOf(p); if (!b) return null; const s = b.flatMap((l) => l.dict); if (!s.length) return null; const a = shuffle(s.slice()); return a.slice(0, 2).join(' '); }
 async function arRun(ex, avoid, onProg) {
   if (kfOn(ex.meta)) return kfRun(ex, onProg);
+  if (arX(ex.meta)) return azRun(ex, avoid, onProg);
   const p = ex.meta; const Q = ex.ar.Q; const st = { aread: '', alang: '', aext: '', areview: '' }; onProg && onProg(st); arbReset();
   divAssign(Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)), 'ar', p); tfAssign(Q.flatMap((q) => q.parts.flatMap((pt) => pt.items)), p);
   const theme = shuffle(AR_THEMES[p.agrade] || ['قيم ومعارف عامة'])[0];
@@ -423,7 +426,9 @@ async function arRegen(section, idx) {
   const pt = EXAM.ar.Q[+m[1]].parts[+m[2]]; const p = EXAM.meta;
   const host = idx != null ? document.querySelector(`.it[data-sec="${section}"][data-i="${idx}"]`) : $('sec-' + section); rgBusy(host);
   try {
-    if (kfOn(p) && !(pt.items[0] && pt.items[0].local)) { const sl = (idx == null ? pt.items.map((_, i) => i) : [idx]).map((i) => [pt, i]); await KFB.fill(EXAM, sl); await kfLive(EXAM, sl); }
+    if (pt.kind === 'ct') await azRegen(pt, idx);
+    else if (arX(p) && pt.kind === 'read' && idx == null) await azText(p, pt, [pt.title]);
+    else if (kfOn(p) && !(pt.items[0] && pt.items[0].local)) { const sl = (idx == null ? pt.items.map((_, i) => i) : [idx]).map((i) => [pt, i]); await KFB.fill(EXAM, sl); await kfLive(EXAM, sl); }
     else if (pt.items[0] && pt.items[0].local) { pt.items = pt.items.map((x) => ({ ...x, ...p1Local(x.kind, x.n) })); }
     else if (pt.kind === 'read') {
       const theme = shuffle(AR_THEMES[p.agrade] || ['قيم ومعارف عامة'])[0];
@@ -448,11 +453,12 @@ function arEditor() {
   EXAM.ar.Q.forEach((q, qi) => q.parts.forEach((pt, pi) => {
     const sec = `q${qi}p${pi}`; const base = `ar.Q.${qi}.parts.${pi}`; let s = '';
     if (pt.kind === 'read') s += `<label class="f">عنوان النص${ar(base + '.title', pt.title)}</label><label class="f" style="margin-top:6px">النص (كل فقرة في سطر)<textarea dir="rtl" rows="7" data-apara="${base}">${esc((pt.paras || []).join('\n'))}</textarea></label>`;
+    if (pt.poem) s += `<div class="muted" style="margin:0 0 4px">من قصيدة «${esc(pt.poem.t)}» — ${esc(pt.poem.who)}</div>${pt.poem.b.map((b, i) => `<div style="display:flex;gap:6px;margin-bottom:6px">${ar(`${base}.poem.b.${i}.0`, b[0])}${ar(`${base}.poem.b.${i}.1`, b[1])}</div>`).join('')}`;
     pt.items.forEach((it, i) => {
       const P = `${base}.items.${i}`; let b = '';
       if (it.kind === 'mcq') b = `${ar(P + '.stem', it.stem)}${opts(P, it, sec + 'm' + i)}`;
       else if (it.kind === 'tf') b = `${ar(P + '.s', it.s)}<div class="seg tfseg" data-atf="${P}"><button data-v="1"${it.ans ? ' class="on"' : ''}>✓ صح</button><button data-v="0"${!it.ans ? ' class="on"' : ''}>✗ خطأ</button></div>${it.ans ? '' : `<label class="f" style="margin-top:6px">التصويب (في نموذج الإجابة)${ar(P + '.fix', it.fix)}</label>`}`;
-      else if (it.kind === 'do') b = `<label class="f">الجملة${ar(P + '.s', it.s)}</label><label class="f" style="margin-top:4px">المطلوب (بين القوسين)${ar(P + '.ins', it.ins)}</label><label class="f" style="margin-top:4px">الإجابة (نموذج الإجابة)${ar(P + '.answer', it.answer)}</label>`;
+      else if (it.kind === 'do') b = `<label class="f">الجملة${ar(P + '.s', it.s)}</label><label class="f" style="margin-top:4px">المطلوب (بين القوسين)${ar(P + '.ins', it.ins)}</label><label class="f" style="margin-top:4px">${it.z === 'two' ? esc(it.lb[0]) + ' (نموذج الإجابة)' : 'الإجابة (نموذج الإجابة)'}${ar(P + '.answer', it.answer)}</label>${it.z === 'two' ? `<label class="f" style="margin-top:4px">${esc(it.lb[1])} (نموذج الإجابة)${ar(P + '.answer2', it.answer2)}</label>` : ''}`;
       else if (it.kind === 'hand') b = `<label class="f">العبارة${ar(P + '.s', it.s)}</label>`;
       else if (AR_AI_P.has(it.kind) || it.local) { if (i && pt.items.length > 1) return; b = `<div class="msheet" style="border:0;padding:4px">${arPartHTML(pt, true) || ''}</div>`; }
       else if (it.kind === 'dict') b = `<label class="f">نص الإملاء (يُقرأ على الطلاب ويظهر في نموذج الإجابة)<textarea dir="rtl" rows="3" data-p="${P}.text">${esc(it.text)}</textarea></label>`;
@@ -507,6 +513,7 @@ function arMcqTable(items, n0, ka) {
   }).join('');
 }
 function arBody(ka) {
+  if (azOn()) return azBody(ka);
   const m = EXAM.meta; let h = arHeaderHTML(m, ka); const C3 = arModelOf(m) === 'C';
   if (C3) h += '<div class="arc3">';
   EXAM.ar.Q.forEach((q, qi) => {
@@ -737,14 +744,15 @@ function arDocx(D, ka) {
   const CEN = D.AlignmentType.CENTER; const m = EXAM.meta; const spec = aspecOf(m) || {}; const yr = ARD(String(m.year || '').trim()); const W = 10700;
   const k = []; const gap = (n = 100) => k.push(P('', { after: n }));
   if (ka) k.push(P([T('نموذج الإجابة', { b: true, red: true, size: 30 })], { align: CEN, after: 80 }));
-  const lines = (arr) => arr.map((l) => P([T(l, { b: true })], { after: 20 }));
+  const lines = (arr) => arr.map((l) => P([T(l, { b: true })], { after: 20 })); const Q = EXAM.ar.Q;
+  if (azOn()) azDocxAll(D, ka, k, { T, P, Tb, R, gap: (n) => new D.Paragraph({ spacing: { before: 0, after: n || 60, line: 60, lineRule: D.LineRuleType.EXACT }, children: [] }), CEN, NONE, ALL, sb });
+  else {
   k.push(Tb([3850, 3000, 3850], [
     R([C(lines(['المملكة العربية السعودية', 'وزارة التعليم', mDir(m), hasAr(m.school) ? m.school : 'مدرسة ..................'])), C([new D.Paragraph({ alignment: CEN, children: [docxImgRun(D, LOGO, 116, 62)] })]), C(lines([`المادة : ${arSubjName(m.agrade)}`, `الصف : ${arGrN(spec.grade)}`, `الزمن : ${perOf(m) ? perTimeAr(m) : hasAr(m.time) ? m.time : 'ساعتان'}`, `التاريخ :      /      / ${yr}هـ`]))]),
     R([C(P([T(perOf(m) ? `اختبار ${perName(m)} – الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} للعام الدراسي ${yr}هـ` : `اختبار نهاية الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} ( ${roundAr(m)} ) للعام الدراسي ${yr}هـ${isAltM(m) ? ' — الاختبار البديل' : ''}`, { b: true })], { align: CEN, after: 0 }), { span: 3 })]),
   ]));
   gap(80);
   const B = (t, o = {}) => C(P([T(t, { b: true, size: 20 })], { align: CEN, after: 0 }), o); const E = () => C(P('', { after: 0 }));
-  const Q = EXAM.ar.Q;
   if (perOf(m)) { k.push(Tb([1500, 5200, 1500, 1400], [R([B('اسم الطالب :'), E(), B('الدرجة'), B(`/ ${ARD(perTot(m))}`)], { h: 520 })])); } else {
   k.push(Tb([1500, 5400, 1500, 2300], [R([B('اسم الطالب :'), E(), B('رقم الجلوس :'), E()], { h: 420 })]));
   gap(80);
@@ -777,6 +785,7 @@ function arDocx(D, ka) {
   { const tch = m.teacher && hasAr(m.teacher) ? m.teacher : '';
     k.push(new D.Paragraph({ alignment: CEN, bidirectional: true, children: [T('انتهت الأسئلة      مع تمنياتي لكم بالتوفيق والنجاح', { b: true }), ...(tch ? [new D.TextRun({ text: 'المعلم: ' + tch, bold: true, rightToLeft: true, break: 1, font: 'Arial', size: 24 })] : [])],
       frame: { type: 'alignment', width: 9000, height: tch ? 700 : 400, anchor: { horizontal: D.FrameAnchorType.MARGIN, vertical: D.FrameAnchorType.MARGIN }, alignment: { x: D.HorizontalPositionAlign.CENTER, y: D.VerticalPositionAlign.BOTTOM } } })); }
+  }
   if (ka) {
     k.push(new D.Paragraph({ children: [new D.PageBreak()] }));
     k.push(P([T('المرجعية : جدول المواصفات ومصدر كل فقرة', { b: true, size: 28 })], { align: CEN, after: 100 }));

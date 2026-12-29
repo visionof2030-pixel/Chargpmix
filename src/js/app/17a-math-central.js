@@ -1,7 +1,7 @@
 // ===== نموذج اختبار مركزي (رياضيات المتوسط، النهائي ٤٠ درجة): اختيار ٢٠ · تمثيلات ٤ · صح وخطأ ٨ · مقالي ٨ في أربع صفحات =====
 /*@@include data/font_amiri.js@@*/
 const isCt = (m) => mtOf(m) === 'ct';
-const ctOn = () => { try { return !!(EXAM && EXAM.subj === 'math' && EXAM.meta && isCt(EXAM.meta)); } catch { return false; } };
+const ctOn = () => { try { return !!(EXAM && EXAM.meta && (EXAM.subj === 'math' ? isCt(EXAM.meta) : azOn())); } catch { return false; } };
 // ----- أسئلة التمثيلات: الأداة ترسم الشكل من أعداد تختارها وتحسب جوابه منها، فلا يُقرأ الرسم بالذكاء الاصطناعي -----
 const CT_KINDS = [
   ['slope', /معدل التغير|^ميل المستقيم|للتغير/], ['fn', /^(العلاقات|الدوال)$/], ['cut', /تمثيل المعادلات الخطية|حل المعادلات الخطية بياني|تمثيل الدوال الخطية/], ['val', /التمثيل البياني للدوال|تمثيل الدوال الخطية/],
@@ -141,10 +141,11 @@ const ctNL = (e) => { // خط أعداد فارغ يتسع للحل المحسو
 const ctForm = (m) => (/[BD]/.test(m.form || 'A') ? 'الثاني' : 'الأول');
 const ctDir = (m) => { const d = String(mDir(m)); const r = d.replace(/^إدارة التعليم في /, ''); return /\.{4}/.test(d) ? 'الإِدَارَةُ العَامَّةُ لِلتَّعْلِيمِ ..................' : /^محافظة /.test(r) ? 'إِدَارَةُ التَّعْلِيمِ بِمُحَافَظَةِ ' + r.slice(7) : /^منطقة /.test(r) ? 'الإِدَارَةُ العَامَّةُ لِلتَّعْلِيمِ بِمِنْطَقَةِ ' + r.slice(6).replace(/^مكة المكرمة$/, 'مَكَّةَ المُكَرَّمَةِ').replace(/^المدينة المنورة$/, 'المَدِينَةِ المُنَوَّرَةِ') : 'الإِدَارَةُ العَامَّةُ لِلتَّعْلِيمِ بِ' + r; };
 const ctHead = (m) => ['المَمْلَكَةُ العَرَبِيَّةُ السُّعُودِيَّةُ', 'وِزَارَةُ التَّعْلِيمِ', ctDir(m)];
-const ctInfo = (m) => { const s = MATH_SPECS[mspecKey(m)] || {}; const yr = ARD(String(m.year || '').trim()); return { rows: [['المادة', 'رياضيات'], ['الصف', s.grade || ''], ['الزمن', hasAr(m.time) ? m.time : 'ساعتان ونصف'], ['التاريخ', `..../..../${yr}هـ`], ['النموذج', ctForm(m)]], title: `أسئلة اختبار نهاية الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} (${roundAr(m)}) للعام ${yr}هـ` }; };
-const ctSecs = () => { const sum = (l) => l.reduce((a, x) => a + (+x.mk || 0), 0); return mSecOrder(EXAM).map((s) => ({ s, mk: sum(s === 'gf' ? EXAM.essay.filter((x) => x.kind === 'gfill') : s === 'essay' ? EXAM.essay.filter((x) => x.kind !== 'gfill') : EXAM[s]) })); };
+const ctInfo = (m) => { const az = azOn(); const s = MATH_SPECS[mspecKey(m)] || {}; const yr = ARD(String(m.year || '').trim()); return { rows: [['المادة', az ? arSubjName(m.agrade) : 'رياضيات'], ['الصف', az ? 'الثالث متوسط' : s.grade || ''], ['الزمن', hasAr(m.time) ? m.time : az ? 'ساعة ونصف' : 'ساعتان ونصف'], ['التاريخ', `..../..../${yr}هـ`], ['النموذج', ctForm(m)]], title: `أسئلة اختبار نهاية الفصل الدراسي ${m.term === '2' ? 'الثاني' : 'الأول'} (${roundAr(m)}) للعام ${yr}هـ` }; };
+const ctSecs = () => { if (azOn()) return EXAM.ar.Q.map((q) => ({ s: 'ar', mk: q.mk })); const sum = (l) => l.reduce((a, x) => a + (+x.mk || 0), 0); return mSecOrder(EXAM).map((s) => ({ s, mk: sum(s === 'gf' ? EXAM.essay.filter((x) => x.kind === 'gfill') : s === 'essay' ? EXAM.essay.filter((x) => x.kind !== 'gfill') : EXAM[s]) })); };
 const CT_T = { mcq: 'اختر الإجابة الصحيحة لكل مما يلي:', gf: 'استعمل التمثيلات أدناه للإجابة عن المطلوب لكل تمثيل:', tf: 'ضع كلمة صح أمام العبارة الصحيحة وكلمة خطأ أمام العبارة الخاطئة في كل مما يلي:', essay: 'أجب عن الفقرات الآتية موضحًا خطوات الحل:' };
 const ctNo = (n) => `<b class="cn">${ARD(n)}</b>`;
+const ctWord = (n) => (azOn() && n === 40 ? 'أربعون درجة' : '');
 function ctHeaderHTML(m, ka) {
   const key = ka ? '<div class="mkey">نموذج الإجابة</div>' : ''; if (coverAny()) return ka ? key : coverHTML();
   const I = ctInfo(m); const H = ctHead(m); const Q = ctSecs(); const tot = Q.reduce((a, x) => a + x.mk, 0); const r = (i) => `<td class="k">${I.rows[i][0]}</td><td class="v">${esc(I.rows[i][1])}</td>`;
@@ -153,7 +154,7 @@ function ctHeaderHTML(m, ka) {
   <tr><td colspan="5" class="tt">${I.title}</td></tr></table>
   <table class="cth nm"><tr><td class="k" style="width:14%">اسم الطالب/ة</td><td></td><td class="k" style="width:14%">رقم الجلوس</td><td style="width:11%"></td><td class="k" style="width:9%">اللجنة</td><td style="width:11%"></td></tr></table>
   <table class="cth sc"><tr><td style="width:13%">السؤال</td><td style="width:18%">الدرجة رقماً</td><td style="width:20%">الدرجة كتابة</td><td style="width:16.5%">المصحح/ة</td><td style="width:16.5%">المراجع/ة</td><td style="width:16%">المدقق/ة</td></tr>
-  ${Q.map((x, i) => `<tr><td>السـ(${ARD(i + 1)})ـؤال</td><td></td><td></td>${i ? '' : `<td rowspan="${Q.length + 2}"></td>`.repeat(3)}</tr>`).join('')}<tr><td rowspan="2">المجموع</td><td></td><td rowspan="2"></td></tr><tr><td>${fmtN(tot)}</td></tr></table>`;
+  ${Q.map((x, i) => `<tr><td>السـ(${ARD(i + 1)})ـؤال</td><td></td><td></td>${i ? '' : `<td rowspan="${Q.length + 2}"></td>`.repeat(3)}</tr>`).join('')}<tr><td rowspan="2">المجموع</td><td></td><td rowspan="2">${ctWord(tot)}</td></tr><tr><td>${fmtN(tot)}</td></tr></table>`;
 }
 const ctQH = (i, s, mk) => `<table class="ctqh"><tr><td class="t" rowspan="2"><u>السؤال ${AR_ORDS[i]}:</u> ${CT_T[s]}</td><td class="d" rowspan="2">درجة السـ(${ARD(i + 1)})ـؤال</td><td class="m"></td></tr><tr><td class="m">${mDeg(mk)}</td></tr></table>`;
 const ctLines = (w) => `<div class="ctdl" data-w="${w}">${'<i></i>'.repeat(4)}</div>`;
@@ -188,6 +189,7 @@ function ctBody(ka) {
 }
 // أسطر الإجابة المنقّطة تملأ ما بقي من صفحتها بالضبط، ثم يُكتب عدد الصفحات الفعلي في الكليشة
 function ctFit(root, pageH) {
+  azFit(root, pageH);
   root.querySelectorAll('.ctw:not(.ka) .ctp').forEach((p) => {
     const D = [...p.querySelectorAll('.ctdl')]; if (!D.length) return; const lh = D[0].firstElementChild.getBoundingClientRect().height || 25; const H = () => p.getBoundingClientRect().height; const av = pageH - 12; const tf = [...p.querySelectorAll('.cttf td')];
     const bag = D.flatMap((d) => Array(+d.dataset.w || 1).fill(d)); let i = 0; for (let g = 0; g < 90 && H() + lh <= av; g++, i++) { const d = bag[i % bag.length]; if (tf.length && d.children.length >= 8) { if (D.every((z) => z.children.length >= 8)) break; continue; } const l = document.createElement('i'); d.appendChild(l); if (H() > av) { l.remove(); break; } }
@@ -203,11 +205,11 @@ const ctN = (html) => (html.match(/class="ctw"/g) || []).length * (4 + (coverOn(
 const CT_FR = { x: 9, y: 8, b: 8 };
 function ctFrameHTML(i, n, starts, cover) {
   if (!ctOn()) return null; const t = pgNoTxt(i, cover, starts); if (!t) return ''; const nx = (starts || [0]).find((z) => z > i); const last = i === (nx == null ? n : nx) - 1;
-  return `<div style="position:absolute;top:${CT_FR.y}mm;left:${CT_FR.x}mm;right:${CT_FR.x}mm;bottom:${CT_FR.b}mm;border:4px double #000;pointer-events:none;z-index:2"></div><div style="position:absolute;bottom:${CT_FR.b + 2}mm;left:0;right:0;text-align:center;font:bold 13px Arial,sans-serif;direction:rtl;z-index:3">(${t})</div>${last ? '' : `<div style="position:absolute;bottom:${CT_FR.b + 2}mm;left:${CT_FR.x + 5}mm;font:bold 13px Arial,sans-serif;direction:rtl;z-index:3">يتبع ←</div>`}`;
+  return `<div style="position:absolute;top:${CT_FR.y}mm;left:${CT_FR.x}mm;right:${CT_FR.x}mm;bottom:${CT_FR.b}mm;border:4px double #000;pointer-events:none;z-index:2"></div><div style="position:absolute;bottom:${CT_FR.b + 2}mm;left:0;right:0;text-align:center;font:bold 13px Arial,sans-serif;direction:rtl;z-index:3">(${t})</div>${last || azOn() ? '' : `<div style="position:absolute;bottom:${CT_FR.b + 2}mm;left:${CT_FR.x + 5}mm;font:bold 13px Arial,sans-serif;direction:rtl;z-index:3">يتبع ←</div>`}`;
 }
 function ctFrameCanvas(cx, k, no, last, PW, PH) { // k: بكسل لكل مم
   const { x, y, b } = CT_FR; cx.save(); cx.strokeStyle = '#000'; cx.fillStyle = '#000'; cx.lineWidth = 0.32 * k; [0, 0.85].forEach((d) => cx.strokeRect((x + d) * k, (y + d) * k, PW - 2 * (x + d) * k, PH - (y + b + 2 * d) * k));
-  cx.font = `bold ${3.5 * k}px Arial, sans-serif`; cx.textBaseline = 'middle'; cx.direction = 'rtl'; cx.textAlign = 'center'; cx.fillText(`(${ARD(no)})`, PW / 2, PH - (b + 4) * k); if (!last) { cx.textAlign = 'left'; cx.fillText('يتبع ←', (x + 5) * k, PH - (b + 4) * k); } cx.restore();
+  cx.font = `bold ${3.5 * k}px Arial, sans-serif`; cx.textBaseline = 'middle'; cx.direction = 'rtl'; cx.textAlign = 'center'; cx.fillText(`(${ARD(no)})`, PW / 2, PH - (b + 4) * k); if (!last && !azOn()) { cx.textAlign = 'left'; cx.fillText('يتبع ←', (x + 5) * k, PH - (b + 4) * k); } cx.restore();
 }
 const CT_CSS = `
 @font-face{font-family:CtAmiri;font-weight:700;src:url(${FONT_AMIRI}) format('woff2')}
@@ -226,17 +228,21 @@ const CT_CSS = `
 // ----- Word -----
 function ctCircle(n) { const k = 'cn' + n; if (MIMG.has(k)) return MIMG.get(k); const r = mCanvasPNG(20, 20, (cx) => { cx.lineWidth = 1.2; cx.strokeStyle = cx.fillStyle = '#000'; cx.beginPath(); cx.arc(10, 10, 8.8, 0, 7); cx.stroke(); cx.font = 'bold 12px Arial'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(ARD(n), 10, 10.8); }); MIMG.set(k, r); return r; }
 function ctHeadImg(m) { const L = ctHead(m); const k = 'cth' + L.join('|'); if (MIMG.has(k)) return MIMG.get(k); const r = mCanvasPNG(262, 112, (cx) => { cx.fillStyle = '#000'; cx.direction = 'rtl'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; L.forEach((t, i) => { let z = i === 2 ? 17 : 21; do { cx.font = `bold ${z}px CtAmiri, Arial`; z -= 0.5; } while (cx.measureText(t).width > 256 && z > 9); cx.fillText(t, 131, 20 + i * 36); }); }); MIMG.set(k, r); return r; }
-const ctSvgs = (f) => (f.meta && isCt(f.meta) ? [...f.mcq.flatMap((q) => [...(q.g ? [ctG(q.g, ctGW(q.g), q.q)] : []), ...(q.og || []).map((g) => ctG(g, 84, q.q))]), ...f.essay.flatMap((e) => [...(e.kind === 'gfill' ? [ctG(e.g, ctGWq(e.g), e.q)] : []), ...(e.nl ? [ctNL(e)].filter((x) => /^<svg/.test(x)) : [])])] : []);
-function ctDocx(D, ka, k, X) { // يعيد فقرات الورقة، و{ brk: 1 } حيث تبدأ صفحة (قسم) جديدة
-  const { T, runs, P, Cc, Tb, R, gap, CEN, ALL, sb } = X; const m = EXAM.meta; const Q = ctSecs(); const W = 10500; const c = (t, o = {}) => Cc(P([T(t, { b: true, size: o.size || 22 })], { align: CEN, after: 0 }), o); const im = (z, w) => new D.ImageRun({ data: z.data, transformation: { width: Math.round(z.w * (w || 1)), height: Math.round(z.h * (w || 1)) } });
-  const PD = 14; const no = (n, w) => im(ctCircle(n), w); const svg = (s, mx) => { const z = GPNG.get(s); return z ? im(z, Math.min(1, (mx || 1e4) / z.w)) : T(''); }; const pic = (s, mx) => new D.Paragraph({ alignment: CEN, spacing: { before: 20, after: 20 }, children: [svg(s, mx)] });
+const ctSvgs = (f) => (f.subj === 'math' && f.meta && isCt(f.meta) ? [...f.mcq.flatMap((q) => [...(q.g ? [ctG(q.g, ctGW(q.g), q.q)] : []), ...(q.og || []).map((g) => ctG(g, 84, q.q))]), ...f.essay.flatMap((e) => [...(e.kind === 'gfill' ? [ctG(e.g, ctGWq(e.g), e.q)] : []), ...(e.nl ? [ctNL(e)].filter((x) => /^<svg/.test(x)) : [])])] : []);
+function ctHeadDocx(D, ka, k, X) {
+  const { T, P, Cc, Tb, R, gap, CEN } = X; const m = EXAM.meta; const Q = ctSecs(); const c = (t, o = {}) => Cc(P([T(t, { b: true, size: o.size || 22 })], { align: CEN, after: 0 }), o); const im = (z) => new D.ImageRun({ data: z.data, transformation: { width: Math.round(z.w), height: Math.round(z.h) } });
   if (!coverAny()) {
     k.length = 0; if (ka) k.push(P([T('نموذج الإجابة', { b: true, red: true, size: 30 })], { align: CEN, after: 80 })); const I = ctInfo(m); const r = (i) => [c(I.rows[i][0]), c(I.rows[i][1])];
     k.push(Tb([1150, 1750, 3950, 2050, 1600], [
       R([...r(0), Cc(new D.Paragraph({ alignment: CEN, children: [im(ctHeadImg(m))] }), { rows: 5 }), Cc(new D.Paragraph({ alignment: CEN, children: [docxImgRun(D, LOGO, 122, 65)] }), { rows: 3, span: 2 })]), R(r(1)), R(r(2)), R([...r(3), c('عدد الصفحات'), c(ARD(4))]), R([...r(4), c('عدد الأسئلة'), c(ARD(Q.length))]), R([c(I.title, { span: 5, size: 26 })], { h: 440 })]));
     k.push(gap(20)); k.push(Tb([1450, 4350, 1450, 1150, 950, 1150], [R([c('اسم الطالب/ة'), c(''), c('رقم الجلوس'), c(''), c('اللجنة'), c('')], { h: 480 })])); k.push(gap(90)); const tot = Q.reduce((a, x) => a + x.mk, 0); const big = () => c('', { rows: Q.length + 3 - 1 });
-    k.push(Tb([1400, 1900, 2100, 1700, 1700, 1700], [R(['السؤال', 'الدرجة رقماً', 'الدرجة كتابة', 'المصحح/ة', 'المراجع/ة', 'المدقق/ة'].map((t) => c(t))), ...Q.map((x, i) => R([c(`السـ(${ARD(i + 1)})ـؤال`), c(''), c(''), ...(i ? [] : [big(), big(), big()])])), R([c('المجموع', { rows: 2 }), c(''), c('', { rows: 2 })]), R([c(fmtN(tot))])]));
+    k.push(Tb([1400, 1900, 2100, 1700, 1700, 1700], [R(['السؤال', 'الدرجة رقماً', 'الدرجة كتابة', 'المصحح/ة', 'المراجع/ة', 'المدقق/ة'].map((t) => c(t))), ...Q.map((x, i) => R([c(`السـ(${ARD(i + 1)})ـؤال`), c(''), c(''), ...(i ? [] : [big(), big(), big()])])), R([c('المجموع', { rows: 2 }), c(''), c(ctWord(tot), { rows: 2 })]), R([c(fmtN(tot))])]));
   }
+}
+function ctDocx(D, ka, k, X) { // يعيد فقرات الورقة، و{ brk: 1 } حيث تبدأ صفحة (قسم) جديدة
+  const { T, runs, P, Cc, Tb, R, gap, CEN, ALL, sb } = X; const m = EXAM.meta; const Q = ctSecs(); const W = 10500; const c = (t, o = {}) => Cc(P([T(t, { b: true, size: o.size || 22 })], { align: CEN, after: 0 }), o); const im = (z, w) => new D.ImageRun({ data: z.data, transformation: { width: Math.round(z.w * (w || 1)), height: Math.round(z.h * (w || 1)) } });
+  const PD = 14; const no = (n, w) => im(ctCircle(n), w); const svg = (s, mx) => { const z = GPNG.get(s); return z ? im(z, Math.min(1, (mx || 1e4) / z.w)) : T(''); }; const pic = (s, mx) => new D.Paragraph({ alignment: CEN, spacing: { before: 20, after: 20 }, children: [svg(s, mx)] });
+  ctHeadDocx(D, ka, k, X);
   const head = (i, s, mk) => { k.push(gap(110)); k.push(Tb([6900, 1800, 1800], [R([Cc(P([new D.TextRun({ text: `السؤال ${AR_ORDS[i]}:`, bold: true, boldComplexScript: true, size: 24, sizeComplexScript: 24, font: 'Arial', rightToLeft: true, underline: {} }), T(' ' + CT_T[s], { b: true, size: 24 })], { after: 0, keep: true }), { rows: 2 }), c(`درجة السـ(${ARD(i + 1)})ـؤال`, { rows: 2, size: 20 }), c('')]), R([c(mDeg(mk), { size: 20 })])])); k.push(new D.Paragraph({ keepNext: true, spacing: { before: 0, after: 0, line: 60, lineRule: D.LineRuleType.EXACT }, children: [] })); };
   const dl = (w) => new D.Paragraph({ bidirectional: true, spacing: { before: 170, after: 0 }, tabStops: [{ type: D.TabStopType.RIGHT, position: w, leader: D.LeaderType.DOT }], children: [new D.TextRun({ children: [new D.Tab()], size: 20, font: 'Arial' })] });
   const dls = (n, w = 9450) => Array.from({ length: n }, () => dl(w)); const steps = (e) => e.steps.map((st) => P([...runs(st.t, { red: true, b: true }), T(`  ← ${ARD(st.mk).replace('.', '٫')}`, { red: true, b: true })], { after: 40 })); let pg = false; const page = () => { pg = true; k.push(ka ? gap(160) : { brk: 1 }); };
@@ -269,7 +275,7 @@ function ctDocx(D, ka, k, X) { // يعيد فقرات الورقة، و{ brk: 1 
 }
 function ctSections(D, x) { // أقسام Word: كل صفحة تبدأ قسمًا، و«يتبع» في تذييل كل قسم عدا الأخير، والترقيم متصل
   const parts = [[]]; x.kids.forEach((z) => { if (z && z.brk) parts.push([]); else parts[parts.length - 1].push(z); });
-  const bd = { style: D.BorderStyle.DOUBLE, size: 6, color: '000000', space: 20 }; const foot = (more) => new D.Footer({ children: [new D.Paragraph({ bidirectional: true, tabStops: [{ type: D.TabStopType.CENTER, position: 5250 }, { type: D.TabStopType.RIGHT, position: 10400 }], children: [new D.TextRun({ children: ['\t(', D.PageNumber.CURRENT, ')'], bold: true, size: 22, font: 'Arial', rightToLeft: true }), ...(more ? [new D.TextRun({ text: '\tيتبع ←', bold: true, boldComplexScript: true, size: 22, sizeComplexScript: 22, font: 'Arial', rightToLeft: true })] : [])] })] });
+  const bd = { style: D.BorderStyle.DOUBLE, size: 6, color: '000000', space: 20 }; const foot = (more) => new D.Footer({ children: [new D.Paragraph({ bidirectional: true, tabStops: [{ type: D.TabStopType.CENTER, position: 5250 }, { type: D.TabStopType.RIGHT, position: 10400 }], children: [new D.TextRun({ children: ['\t(', D.PageNumber.CURRENT, ')'], bold: true, size: 22, font: 'Arial', rightToLeft: true }), ...(more && !azOn() ? [new D.TextRun({ text: '\tيتبع ←', bold: true, boldComplexScript: true, size: 22, sizeComplexScript: 22, font: 'Arial', rightToLeft: true })] : [])] })] });
   return parts.map((kids, i) => { const cv = x.cv && !i; const pg = docxPg(D, { size: { width: 11906, height: 16838 }, margin: { top: 640, bottom: 900, left: 700, right: 700, footer: 480 }, borders: { pageBorders: { display: cv ? 'notFirstPage' : 'allPages', offsetFrom: 'page' }, pageBorderTop: bd, pageBorderBottom: bd, pageBorderLeft: bd, pageBorderRight: bd } }, x.cv); if (i) delete pg.pageNumbers.start; return { properties: { titlePage: cv, page: pg }, footers: { default: foot(i < parts.length - 1), first: cv ? new D.Footer({ children: [new D.Paragraph({ children: [] })] }) : undefined }, children: kids }; });
 }
 { const st = document.createElement('style'); st.textContent = CT_CSS; document.head.appendChild(st); }
