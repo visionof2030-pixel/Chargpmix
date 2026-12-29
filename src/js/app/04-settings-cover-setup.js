@@ -21,7 +21,7 @@ const MC_TOT = { per10: 10, per10m: 10, pper10: 10, pper10m: 10, per: 20, std: 4
 const mcModeOf = (subj, grade, per, tm) => (subj === 'math' && /^p\d/.test(grade || '') ? (per ? 'pper' + perSfx(per) : 'pstd') : subj === 'math' && /^m\d/.test(grade || '') ? (per ? 'per' + perSfx(per) : (tm || 'std') === 'std' ? 'std' : '') : '');
 const mcMode = () => mcModeOf(document.querySelector('#subj .on')?.dataset.v, $('mgrade') ? $('mgrade').value : '', perKUI(), document.querySelector('#mtmpl .on')?.dataset.v);
 const MCcur = () => MCS[mcMode()] || MCS.per;
-const isMcnt = (p) => !!p && !!mcModeOf(p.subject, p.mgrade, perK(p), p.mtmpl) && p.mtf != null && p.mess != null;
+const isMcnt = (p) => !!p && !p.cu && !!mcModeOf(p.subject, p.mgrade, perK(p), p.mtmpl) && p.mtf != null && p.mess != null;
 const mcSum = () => { const c = MCcur(); const w = MCWcur(); return c.mc * w.mc + c.tf * w.tf + c.es + (MC_FIXP[mcMode()] || 0); };
 const mcKey = (p) => mcModeOf(p.subject, p.mgrade, perK(p), p.mtmpl);
 // عدّادات العلوم: الفتري (٢٠) والنهائي «المتوسط — التصحيح الآلي» (٤٠): اختيار وصح وخطأ ومقالي، والبقية ثابتة (رسم/توصيل/مصطلحات)
@@ -41,7 +41,7 @@ const scEtOf = (p) => { const md = scModeOf(p.subject, p.sgrade, perK(p), p.stmp
 const scModeOf = (subj, g, per, tm) => (subj === 'sc' ? (/^so/.test(g || '') ? (/t$/.test(per) ? 'so30' : 'so20') : /^dg/.test(g || '') ? 'dg20' : /^is/.test(g || '') ? 'is20' : /^[gp]/.test(g || '') ? (per ? 'pprim' + perSfx(per) : '') : per ? 'per' + perSfx(per) : (tm || 'auto') === 'auto' ? 'auto' : '') : '');
 const scMode = () => scModeOf(document.querySelector('#subj .on')?.dataset.v, $('sgrade') ? $('sgrade').value : '', perKUI(), document.querySelector('#stmpl .on')?.dataset.v);
 const SCcur = () => SCS[scMode()] || SCS.per;
-const isScCnt = (p) => !!p && !!scModeOf(p.subject, p.sgrade, perK(p), p.stmpl) && p.smc != null && p.ses != null && !nfOf(p);
+const isScCnt = (p) => !!p && !p.cu && !!scModeOf(p.subject, p.sgrade, perK(p), p.stmpl) && p.smc != null && p.ses != null && !nfOf(p);
 // القيم الافتراضية للتوزيع (لزر «إعادة ضبط التوزيع»)
 const DEF = JSON.parse(JSON.stringify({ MCS, MCW, SCS, SCW, ECS }));
 const resetObj = (cur, def) => { if (!cur || !def) return; for (const k of Object.keys(cur)) delete cur[k]; Object.assign(cur, JSON.parse(JSON.stringify(def))); };
@@ -56,7 +56,7 @@ function distReset(which) {
   } catch (e) { console.error(e); }
 }
 function prefs() {
-  return {
+  const o = {
     grade: $('grade').value, term: $('term').value, dirCity: dirCity($('directorate').value), directorate: dirPhrase(dirCity($('directorate').value), document.querySelector('#subj .on')?.dataset.v || 'en'), school: $('school').value.trim(), teacher: $('teacher').value.trim(),
     year: $('year').value.trim(), time: $('time').value.trim(), simple: !!$('simpleMode')?.checked, pat: { m: $('patMcq') ? $('patMcq').value : '', c: $('patCustom') ? $('patCustom').value : '', tf: $('patTf') ? $('patTf').value : '', tc: $('patTfC') ? $('patTfC').value : '', tr: !!$('patTfR')?.checked, p: $('patPic') ? $('patPic').value : '' },
     diff: document.querySelector('#diff .on')?.dataset.v || 'medium', cmode: document.querySelector('#cmode .on')?.dataset.v || 'guided',
@@ -64,6 +64,7 @@ function prefs() {
     forms: ['A', ...['B', 'C', 'D'].filter((l) => $('f' + l)?.checked)], twoForms: !!$('fB')?.checked, gender: document.querySelector('#gender .on')?.dataset.v || 'm', gman: !!($('gender') && $('gender').dataset.man === '1'),
     period: document.querySelector('#ptype .on')?.dataset.v || '', wk: document.querySelector('#pkind .on')?.dataset.v || '', lw: document.querySelector('#lw .on')?.dataset.v || '', pics: $('perPics') ? $('perPics').checked : true, ...picPref(), lwg: +($('lwG') || {}).value || 5, lwv: +($('lwV') || {}).value || 0, lws: +($('lwS') || {}).value || 0, ep: { ...EPcur() }, ptot: +(document.querySelector('#ptot .on')?.dataset.v || 20), phalf: document.querySelector('#phalf .on')?.dataset.v === 'm' ? 'm' : 'q', subject: document.querySelector('#subj .on')?.dataset.v || 'en', mgraphs: +(document.querySelector('#mgraphs .on')?.dataset.v ?? 3), acm: ACS[acKeyDom()] ? { ...ACS[acKeyDom()] } : null, acw: ACW[acKeyDom()] ? { ...ACW[acKeyDom()] } : null, eg: ECS.g, es: ECS.s, ev: ECS.v, er: ECS.r, ew: ECS.w ? 1 : 0, ewt: { ...ECS.wt }, alsk: arSkipNow(), mmc: MCcur().mc, mtf: MCcur().tf, mess: MCcur().es, mwt: { ...MCWcur() }, smc: SCcur().mc, swt: { ...SCWcur() }, sset: [...(SCET[scMode()] || [])], stf2: SCcur().tf, ses: SCcur().es, mtmpl: document.querySelector('#mtmpl .on')?.dataset.v || 'std', mgrade: $('mgrade') ? $('mgrade').value : 'm3', agrade: $('agrade') ? $('agrade').value : 'm1', kfd: document.querySelector('#kfd .on')?.dataset.v || '', sgrade: $('sgrade') ? $('sgrade').value : 'm2', stmpl: document.querySelector('#stmpl .on')?.dataset.v || 'auto', pform: NFSEL[nfG($('sgrade') ? $('sgrade').value : '')] || '', pforms: { ...NFSEL }, stf: !!($('stf') && $('stf').checked), sfix: scFixSel(scMode()), snoess: !!($('snoess') && $('snoess').checked), snocmp: !!($('scNoCmp') && $('scNoCmp').checked), snoblank: !!($('scNoBlank') && $('scNoBlank').checked), sdiag: scPerOn() ? $('perPics').checked : (!$('sdiag') || $('sdiag').checked), spic: scPerOn() ? $('perPics').checked : (!$('spic') || $('spic').checked), model: document.querySelector('#amodel .on')?.dataset.v || 'A',
   };
+  return Object.assign(o, cuPref(o)); // النموذج المخصص (لا يضيف شيئًا إن لم يُفعَّل)
 }
 function termUnits(g, t) { const b = C[g]; const r = b.terms[t] || b.terms[1]; const [a, z] = r; return b.units.filter((u) => u.u >= a && u.u <= z); }
 // الصفان الأول والثاني: الفصل الأول فقط حالياً (الجزء الثاني من الكتاب يُضاف لاحقاً)
@@ -592,7 +593,7 @@ function initUI() {
   $('diff').innerHTML = LEVELS.map(([v, n], i) => `<button data-v="${v}"${v === 'medium' ? ' class="on"' : ''}><span class="bars">${[0, 1, 2, 3, 4, 5].map((j) => `<i class="${j <= i ? 'f' : ''}" style="height:${4 + j * 2}px"></i>`).join('')}</span>${n}</button>`).join('');
   if (sp.mmc != null) { const md = mcModeOf(sp.subject, sp.mgrade, perK(sp), sp.mtmpl); const c = MCS[md]; if (c && sp.mmc >= 1 && sp.mtf >= 0 && Object.prototype.hasOwnProperty.call(MC_ES[md], sp.mess)) { c.mc = +sp.mmc; c.tf = +sp.mtf; c.es = +sp.mess; if (sp.mwt && MCW[md]) { for (const k of ['mc', 'tf']) if ([0.5, 1, 2].includes(+sp.mwt[k])) MCW[md][k] = +sp.mwt[k]; } } }
   for (const [id, w] of [['mcReset', 'mc'], ['scReset', 'sc'], ['ecReset', 'ec'], ['epReset', 'ep'], ['acReset', 'ac']]) $(id) && ($(id).onclick = () => distReset(w));
-  mcntInit(); scntInit(); ecntInit(); epntInit(); acntInit(); arLsInit();
+  mcntInit(); scntInit(); cuInit(); ecntInit(); epntInit(); acntInit(); arLsInit();
   { const sync = (v) => { try { localStorage.setItem(BW_K, v ? '1' : '0'); } catch {} $('bwOpt').checked = v; $('pvBW').checked = v; if (!v) { try { localStorage.setItem(LN_K, '0'); } catch {} } lnUI(); try { MIMG.clear(); GPNG.clear(); SCPNG.clear(); BWC.clear(); } catch {} };
     const lnUI = () => { const l = lnOn(); $('lnOpt').checked = l; $('pvLN').checked = l; $('lnOptw').hidden = $('pvLNw').hidden = !bwOn(); };
     const syncLn = (v) => { try { localStorage.setItem(LN_K, v ? '1' : '0'); } catch {} if (v && !bwOn()) sync(true); else { lnUI(); try { MIMG.clear(); GPNG.clear(); SCPNG.clear(); BWC.clear(); } catch {} } };
@@ -643,7 +644,7 @@ function initUI() {
   $('altBtn').onclick = (e) => { e.stopPropagation(); formMenu(); };
   $('formTabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setForm(+b.dataset.i); });
 }
-function savePrefs() { lsSet(PREF_KEY, prefs()); diffUI(); try { mcntUI(); scntUI(); ecntUI(); acntUI(); } catch (e) { console.error(e); } }
+function savePrefs() { lsSet(PREF_KEY, prefs()); diffUI(); try { mcntUI(); scntUI(); ecntUI(); acntUI(); cuUI(); } catch (e) { console.error(e); } }
 const DIFF_HINT = { veasy: 'جمل قصيرة جداً وكلمات مألوفة ومشتتات واضحة، ونص قراءة نحو ٧٠ كلمة.', easy: 'جمل قصيرة ومشتتات واضحة، ونص قراءة نحو ٩٠ كلمة.', medium: 'مستوى نهاية الفصل المعتاد، ونص قراءة نحو ١٢٠ كلمة.', mhard: 'جمل أطول ومشتتات قريبة وسؤال استنتاج، ونص نحو ١٤٠ كلمة.', hard: 'جمل مركّبة ومشتتات قريبة جداً واستنتاج ومعنى من السياق، ونص نحو ١٦٠ كلمة.', vhard: 'أصعب ما يسمح به المنهج: مشتتات من عائلة الكلمة نفسها واستنتاج وفكرة رئيسة، ونص نحو ١٨٠ كلمة.' };
 function diffUI() { const d = document.querySelector('#diff .on')?.dataset.v || 'medium'; if ($('simpleWrap')) $('simpleWrap').hidden = false; if ($('patBox')) { const on = !!$('simpleMode').checked; $('patBox').hidden = !on; $('patBox').style.display = on ? 'flex' : 'none'; $('patCustom').hidden = $('patMcq').value !== 'custom'; $('patTfC').hidden = $('patTf').value !== 'custom'; $('patTfRw').hidden = $('patTf').value !== 'custom'; } const h = $('diffNote') || Object.assign(document.createElement('div'), { id: 'diffNote', className: 'hint' }); h.textContent = DIFF_HINT[d] + ' والأسئلة كلها من المنهج في كل المستويات.'; $('diff').after(h); }
 function tmplUI() {

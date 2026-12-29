@@ -56,8 +56,8 @@ const nfG = (g) => (/^is[789]$/.test(g || '') ? g : /^(so|dg|is)[4-7]$/.test(g |
 const NFSEL = { dg: '', is: '', so: '', dg6: 'y1', is6: 'y2', so6: 'y3', is7: 'y2', is8: 'y2', p2: 'w1', is9: 'u1', p1: 'v1' }; // اختيار المعلم لكل مادة
 const nfIn = (id, g) => !!NF[id] && (NF[id].g === g || (NF[id].a || '').split(' ').includes(g)); // a = صفوف أخرى تستعمل النموذج نفسه
 const nfOf = (p) => { const f = p && p.pform && NF[p.pform]; return f && p.subject === 'sc' && (p.period === '1' || p.period === '2') && nfIn(p.pform, nfG(p.sgrade)) ? p.pform : ''; };
-const perTot = (m) => (perOf(m) ? (lwOf(m) && m.ep ? Math.max(1, (+m.ep.g || 0) + (+m.ep.v || 0) + (+m.ep.s || 0)) : isSoc(m) ? (nfOf(m) ? NF[nfOf(m)].tot || 30 : +m.ptot === 20 ? 20 : 30) : nfOf(m) && /^p[12]$/.test(nfG(m.sgrade)) ? NF[nfOf(m)].tot || 20 : m && +m.ptot === 10 && !arPrimNo10(m) && !isDgt(m) && !isIsl(m) ? 10 : 20) : 40);
-const perHalf = (m) => (perOf(m) && m && !lwOf(m) && perTot(m) === 10 ? (m.phalf === 'm' ? 'm' : 'q') : ''); // فتري ١٠ درجات: q = أسئلة أقل · m = نصف درجة لكل فقرة
+const perTot = (m) => (cuOf(m) ? m.cu.t : perOf(m) ? (lwOf(m) && m.ep ? Math.max(1, (+m.ep.g || 0) + (+m.ep.v || 0) + (+m.ep.s || 0)) : isSoc(m) ? (nfOf(m) ? NF[nfOf(m)].tot || 30 : +m.ptot === 20 ? 20 : 30) : nfOf(m) && /^p[12]$/.test(nfG(m.sgrade)) ? NF[nfOf(m)].tot || 20 : m && +m.ptot === 10 && !arPrimNo10(m) && !isDgt(m) && !isIsl(m) ? 10 : 20) : 40);
+const perHalf = (m) => (perOf(m) && m && !m.cu && !lwOf(m) && perTot(m) === 10 ? (m.phalf === 'm' ? 'm' : 'q') : ''); // فتري ١٠ درجات: q = أسئلة أقل · m = نصف درجة لكل فقرة
 const perK = (m) => (perOf(m) ? perOf(m) + (perHalf(m) === 'q' ? 'q' : perHalf(m) === 'm' ? 'm' : isSoc(m) && perTot(m) === 30 ? 't' : '') : ''); // t = ٣٠ درجة // فتري + لاحقة ١٠ درجات
 const perKUI = () => { const v = document.querySelector('#ptype .on')?.dataset.v || ''; if (!v) return ''; const t = document.querySelector('#ptot .on')?.dataset.v === '10'; if (isSoc({ subject: document.querySelector('#subj .on')?.dataset.v, sgrade: $('sgrade')?.value })) return v + (document.querySelector('#ptot .on')?.dataset.v === '20' ? '' : 't'); { const m = { subject: document.querySelector('#subj .on')?.dataset.v, sgrade: $('sgrade')?.value }; if (isDgt(m) || isIsl(m)) return v; } return v + (t ? (document.querySelector('#phalf .on')?.dataset.v === 'm' ? 'm' : 'q') : ''); };
 const perSfx = (per) => (/q$/.test(per) ? '10' : /m$/.test(per) ? '10m' : '');
@@ -126,6 +126,7 @@ function perUI() {
   { const am = $('amodel'); if (am) { am.style.display = per ? 'none' : ''; const l = am.previousElementSibling; if (l && l.classList.contains('lbl2')) l.style.display = per ? 'none' : ''; } }
   { const fc = $('formsCard'); if (fc) { fc.style.display = per ? 'none' : ''; if (per) ['fB', 'fC', 'fD'].forEach((id) => { if ($(id)) $(id).checked = false; }); } }
   const hide = !!per; ['stmpl', 'stfBox'].forEach((id) => { const e = $(id); if (e) { e.style.display = hide ? 'none' : ''; const l = e.previousElementSibling; if (id === 'stmpl' && l && l.classList.contains('lbl2')) l.style.display = hide ? 'none' : ''; } });
+  if (typeof cuUI === 'function') cuUI();
 }
 const isAltM = (m) => /[BD]/.test((m && m.form) || 'A');
 const showForm = (m) => FORMS.length > 1 || ((m && m.form) || 'A') !== 'A';
@@ -244,7 +245,7 @@ function logGen(f0, nForms, bad) {
     const grade = sj === 'math' ? m.mgrade : sj === 'ar' ? m.agrade : sj === 'sc' ? m.sgrade : m.grade;
     const type = isWSF(f0) ? 'worksheet' : lwOf(m) ? 'lesson_worksheet' : perOf(m) ? 'short' : 'final';
     const units = m.units || m.chs || null;
-    const row = { subject: sj, grade: grade || null, term: String(m.term || ''), doc_type: type, template: String(m.tmpl || m.mtmpl || m.stmpl || m.amodel || ''), units: units && units.length ? units : null, forms: nForms || 1, items: bad ? 0 : examItems(f0), ok: !bad, ms: Math.max(0, Date.now() - GV.start), detail: { period: m.period || '', pages: PGN || 0 } };
+    const row = { subject: sj, grade: grade || null, term: String(m.term || ''), doc_type: type, template: String(m.tmpl || m.mtmpl || m.stmpl || m.amodel || ''), units: units && units.length ? units : null, forms: nForms || 1, items: bad ? 0 : examItems(f0), ok: !bad, ms: Math.max(0, Date.now() - GV.start), detail: { period: m.period || '', pages: PGN || 0, ...(m.cu && { cu: 1 }) } };
     sb.from('exam_gen_log').insert(row).then(() => {}, () => {});
   } catch (e) {}
 }

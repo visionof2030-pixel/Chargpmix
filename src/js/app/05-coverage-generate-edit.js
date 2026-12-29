@@ -569,7 +569,7 @@ function renderEditor() {
   patApply(EXAM);
   if (isArF(EXAM)) { arEditor(); qTotBanner(); return; }
   if (isScF(EXAM)) { scEditor(); qTotBanner(); scPicLate(EXAM); return; }
-  if (isMathF(EXAM)) { $('secNav').innerHTML = '<button data-go="mcq">الاختيار من متعدد</button>' + ((EXAM.mt || []).length ? '<button data-go="mt">التوصيل</button>' : '') + '<button data-go="tf">صح وخطأ</button><button data-go="essay">المقالي</button><button data-go="coverage">جدول المواصفات</button>'; mathEditor(); qTotBanner(); return; }
+  if (isMathF(EXAM)) { $('secNav').innerHTML = cuOf(EXAM.meta) && !isPrimF(EXAM) ? cuSecs(EXAM).map((k) => `<button data-go="${k}">${MSEC_META[k][0]}</button>`).join('') + '<button data-go="coverage">جدول المواصفات</button>' : '<button data-go="mcq">الاختيار من متعدد</button>' + ((EXAM.mt || []).length ? '<button data-go="mt">التوصيل</button>' : '') + '<button data-go="tf">صح وخطأ</button><button data-go="essay">المقالي</button><button data-go="coverage">جدول المواصفات</button>'; mathEditor(); qTotBanner(); return; }
   if (isPEnF(EXAM)) return peEditor();
   if (isMgF(EXAM)) return mgEditor();
   if (ENG_NAV && $('secNav').innerHTML !== ENG_NAV) $('secNav').innerHTML = ENG_NAV;

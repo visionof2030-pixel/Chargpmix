@@ -106,14 +106,15 @@ function mathEditor() {
   const ar = (path, val, ph = '') => `<input type="text" dir="rtl" data-p="${path}" value="${esc(val)}" placeholder="${esc(ph)}">`;
   const pvw = (s) => `<div class="mpv">${mHTML(s)}</div>`;
   let h = `<div class="hint" style="margin-bottom:10px">اكتب الكسر هكذا: <bdi dir="ltr">\\frac{١}{٢}</bdi> ، والأس: <bdi dir="ltr">س^٢</bdi> ، والعدد السالب: <bdi dir="ltr">-٥</bdi> — وتظهر المعاينة تحت كل حقل.</div>`;
-  let s1 = '';
+  const cu = cuOf(EXAM.meta); h += cuMark(cu, 'mcq'); let s1 = '';
   EXAM.mcq.forEach((it, i) => {
     const gj = (path, g, lab) => `<div><div class="gpv">${gSVG(g, { w: gWide(g) ? 240 : 150 })}</div>${lab ? `<b>${lab}</b>` : ''}<details><summary class="muted">تعديل الرسم</summary><textarea dir="ltr" rows="4" data-gjson="${path}" style="width:220px;font:11px monospace">${esc(JSON.stringify(g))}</textarea></details></div>`;
     s1 += `<div class="it${it.warn ? ' warn' : ''}" data-sec="mcq" data-i="${i}"><div class="it-h">${tg(it)}${it.gok ? '<span class="tag" style="color:var(--acc)">✓ الإجابة محسوبة من الرسم</span>' : ''}${rbtn('mcq', i)}</div><div class="row" style="gap:6px;align-items:flex-start"><b>${ARD(i + 1)}/</b><div style="flex:1">${ar(`mcq.${i}.q`, it.q)}${pvw(it.q)}</div></div>
       ${it.g ? `<div class="mgp">${gj(`mcq.${i}.g`, it.g)}</div>` : ''}${it.og ? `<div class="mgp">${it.og.map((g, j) => gj(`mcq.${i}.og.${j}`, g, MLET[j] + ')')).join('')}</div>` : ''}
       <div class="opts">${it.options.map((o, j) => `<label class="opt${it.ans === j ? ' ok' : ''}"><input type="radio" name="mq${i}" data-ans="mcq.${i}" value="${j}"${it.ans === j ? ' checked' : ''} title="الإجابة الصحيحة"><span class="muted">${MLET[j]})</span><input type="text" dir="rtl" data-p="mcq.${i}.options.${j}" value="${esc(o)}"></label>`).join('')}</div></div>`;
   });
-  h += secCard('mcq', 'السؤال الأول — اختر الإجابة الصحيحة', ARD(EXAM.mcq.length), s1 || '<div class="muted">لم يُولَّد — اضغط «↻ القسم».</div>');
+  h += secCard('mcq', (cu && !isPrimF(EXAM) && EXAM.mcq.length ? mQName(EXAM, 'mcq') : 'السؤال الأول') + ' — اختر الإجابة الصحيحة', ARD(EXAM.mcq.length), s1 || '<div class="muted">لم يُولَّد — اضغط «↻ القسم».</div>');
+  h += cuMark(cu, 'mt');
   if ((EXAM.mt || []).length) {
     let sm = '';
     EXAM.mt.forEach((it, i) => {
@@ -121,14 +122,14 @@ function mathEditor() {
     });
     h += secCard('mt', mQName(EXAM, 'mt') + ' — التوصيل', ARD(EXAM.mt.length), sm);
   }
-  let s2 = '';
+  h += cuMark(cu, 'tf'); let s2 = '';
   EXAM.tf.forEach((it, i) => {
     s2 += `<div class="it${it.warn ? ' warn' : ''}" data-sec="tf" data-i="${i}"><div class="it-h">${tg(it)}${rbtn('tf', i)}</div><div class="row" style="gap:6px;align-items:flex-start"><b>${ARD(i + 1)}-</b><div style="flex:1">${ar(`tf.${i}.s`, it.s)}${pvw(it.s)}</div>
       <div class="seg tfseg" data-mtf="${i}"><button data-v="1"${it.ans ? ' class="on"' : ''}>✓ صح</button><button data-v="0"${!it.ans ? ' class="on"' : ''}>✗ خطأ</button></div></div>
       ${it.ans ? '' : `<label class="f" style="margin-top:6px">التصويب (يظهر في نموذج الإجابة)${ar(`tf.${i}.fix`, it.fix)}</label>`}</div>`;
   });
   if (EXAM.tf.length || !EXAM.bp || !EXAM.bp.custom) h += secCard('tf', mQName(EXAM, 'tf') + ' — صح أم خطأ', ARD(EXAM.tf.length), s2 || '<div class="muted">لم يُولَّد — اضغط «↻ القسم».</div>');
-  let s3 = '';
+  h += cuMark(cu, 'essay'); let s3 = '';
   EXAM.essay.forEach((it, i) => {
     if (it.ct) { s3 += `<div class="it" data-sec="essay" data-i="${i}"><div class="it-h">${tg(it)}<span class="tag" style="color:var(--acc)">✓ الأداة رسمت الشكل وحسبت جوابه</span>${rbtn('essay', i)}</div><div class="row" style="gap:10px;align-items:flex-start"><div style="flex:0 0 150px">${gSVG(it.g, { w: 130 })}</div><div style="flex:1"><label class="f">نص السؤال${ar(`essay.${i}.q`, it.q)}</label>${pvw(it.q)}${it.steps.map((x, j) => `<div style="margin-top:4px">${ar(`essay.${i}.steps.${j}.t`, x.t)}${pvw(x.t)}</div>`).join('')}</div></div></div>`; return; }
     if (it.kind === 'gfill') { s3 += `<div class="it" data-sec="essay" data-i="${i}"><div class="it-h">${tg(it)}<span class="tag" style="color:var(--acc)">✓ رسم وإجابات محسوبة</span>${rbtn('essay', i)}</div><div class="row" style="gap:10px;align-items:flex-start"><div style="flex:0 0 150px">${gSVG(it.g, { w: 130 })}</div><div style="flex:1">${it.fl.map((x, j) => `<div class="row" style="gap:6px;margin-top:4px"><div style="flex:1">${ar(`essay.${i}.fl.${j}.t`, x.t)}</div><div style="width:120px">${ar(`essay.${i}.fl.${j}.a`, x.a)}</div></div>`).join('')}</div></div></div>`; return; }
@@ -143,6 +144,7 @@ function mathEditor() {
       <label class="switch" style="margin-top:8px"><input type="checkbox" data-nl="${i}"${it.nl ? ' checked' : ''}><span class="tg"></span><span>إضافة خط أعداد للتمثيل</span></label></div>`;
   });
   if (EXAM.essay.length || !EXAM.bp || !EXAM.bp.custom) h += secCard('essay', isPrimF(EXAM) ? 'أكمل · الجمع والطرح · المسألة اللفظية' : ctOn() ? 'السؤال الثاني (التمثيلات) والسؤال الرابع (المقالي)' : (mSecOrder(EXAM).includes('essay') ? mQName(EXAM, 'essay') + ' — أسئلة مقالية' : mQName(EXAM, 'gf') + ' — أكمل مع رسم'), ARD(EXAM.essay.reduce((a, x) => a + x.mk, 0)), s3 || '<div class="muted">لم يُولَّد — اضغط «↻ القسم».</div>');
+  if (cu) h = isPrimF(EXAM) ? h.replace(/\u0001\w+\u0001/g, '') : cuSortH(EXAM, h);
   $('edBody').innerHTML = h;
   mathCoverage();
 }
@@ -228,8 +230,8 @@ function mathBody(ka) {
   const m = EXAM.meta; let h = (isC23(m) ? `<div class="c23w ${mtOf(m)}">` : '') + mathHeaderHTML(m, ka); const cl = isC23(m) ? '</div>' : '';
   const sumMk = (l) => l.reduce((a, x) => a + x.mk, 0);
   const gs = mtOf(m) === 'c3' ? 0.62 : 1;
-  const AUTO = isAutoM(m); const shade = AUTO ? ' ثم ظلّل في ورقة الإجابة' : '';
-  h += mQH(`السؤال الأول / اختر الإجابة الصحيحة لكل مما يلي${shade} :`, mDeg(sumMk(EXAM.mcq)));
+  const AUTO = isAutoM(m); const shade = AUTO ? ' ثم ظلّل في ورقة الإجابة' : ''; const cu = cuOf(m); const shq = (k) => (cu ? cuEach(cu, k) : shade);
+  h += cuMark(cu, 'mcq') + mQH(`${cu && EXAM.mcq.length ? mQName(EXAM, 'mcq') : 'السؤال الأول'} / اختر الإجابة الصحيحة لكل مما يلي${shq('mcq')} :`, mDeg(sumMk(EXAM.mcq)));
   EXAM.mcq.forEach((q, i) => {
     const long = !q.og && q.options.some((o) => mText(o).length > 22);
     h += q.g ? (gWide(q.g) ? `<table class="mq"><tr><td class="st" colspan="4">${ARD(i + 1)}/ ${mHTML(q.q)}<div class="og">${gSVG(q.g, { w: Math.round(gW(q.g) * gs) })}</div></td></tr>` : `<table class="mq"><tr><td class="st" colspan="${long ? 1 : q.g.type === 'sec' ? 2 : 3}">${ARD(i + 1)}/ ${mHTML(q.q)}</td><td class="gc"${!long && q.g.type === 'sec' ? ' colspan="2"' : ''}>${gSVG(q.g, { w: Math.round(gW(q.g) * gs) })}</td></tr>`) : `<table class="mq"><tr><td class="st" colspan="${long ? 2 : 4}">${ARD(i + 1)}/ ${mHTML(q.q)}</td></tr>`;
@@ -237,15 +239,16 @@ function mathBody(ka) {
     h += long ? `<tr>${cell(0)}${cell(1)}</tr><tr>${cell(2)}${cell(3)}</tr>` : `<tr>${[0, 1, 2, 3].map(cell).join('')}</tr>`;
     h += '</table>';
   });
+  h += cuMark(cu, 'mt');
   if ((EXAM.mt || []).length) {
     const pm = mMatchPerm(EXAM);
-    h += mQH(`${mQName(EXAM, 'mt')} / اختر من العمود ( أ ) ما يناسبه من العمود ( ب )${shade} :`, mDeg(sumMk(EXAM.mt)));
+    h += mQH(`${mQName(EXAM, 'mt')} / اختر من العمود ( أ ) ما يناسبه من العمود ( ب )${shq('mt')} :`, mDeg(sumMk(EXAM.mt)));
     h += `<table class="mmt"><tr><th class="n">م</th><th>العمود ( أ )</th><th class="a">الإجابة</th><th class="n">الحرف</th><th>العمود ( ب )</th></tr>${EXAM.mt.map((x, i) => `<tr><td class="n">${ARD(i + 1)}</td><td>${mHTML(x.a)}</td><td class="a${ka ? ' mka' : ''}">${ka ? mMatchLet(EXAM, i) : ''}</td><td class="n">${MT_LET[i]}</td><td>${mHTML(EXAM.mt[pm[i]].b)}</td></tr>`).join('')}</table>`;
   }
   const tfW = mtOf(m) === 'a2'; const tfP = tfW || isC23(m);
-  if (mtOf(m) === 'c3') h += '<div class="keypage pgb"></div>';
+  if (mtOf(m) === 'c3') h += '<div class="keypage pgb"></div>'; h += cuMark(cu, 'tf');
   if (EXAM.tf.length) {
-  h += mQH(tfW ? `${mQName(EXAM, 'tf')} / ضع كلمة ( صح ) أو ( خطأ ) أمام كل عبارة مما يلي${shade} :` : `${mQName(EXAM, 'tf')} / ضع علامة ( ✓ ) أمام العبارة الصحيحة وعلامة ( ✗ ) أمام العبارة الخاطئة${shade} :`, mDeg(sumMk(EXAM.tf)));
+  h += mQH(tfW ? `${mQName(EXAM, 'tf')} / ضع كلمة ( صح ) أو ( خطأ ) أمام كل عبارة مما يلي${shade} :` : `${mQName(EXAM, 'tf')} / ضع علامة ( ✓ ) أمام العبارة الصحيحة وعلامة ( ✗ ) أمام العبارة الخاطئة${shq('tf')} :`, mDeg(sumMk(EXAM.tf)));
   h += `<table class="mtf">${EXAM.tf.map((t, i) => `<tr><td class="n">${ARD(i + 1)}-</td><td>${mHTML(t.s)}${ka && !t.ans && t.fix ? ` <span class="mka">( الصواب: ${mHTML(t.fix)} )</span>` : ''}</td><td class="a${ka ? ' mka' : ''}"${tfW ? ' style="width:86px;font-size:12pt"' : ''}>${ka ? (tfW ? (t.ans ? 'صح' : 'خطأ') : (t.ans ? '✓' : '✗')) : tfP ? '(&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)' : ''}</td></tr>`).join('')}</table>`;
   }
   if (mtOf(m) === 'c2') {
@@ -272,6 +275,7 @@ function mathBody(ka) {
       h += `<div class="mes gfq"><div class="t">( ${MLET[i] || ARD(i + 1)} ) ${mHTML(e.q)} <small>( ${mDeg(e.mk)} )</small></div><div class="gfx"><div class="gr">${gSVG(e.g, { w: 190 })}</div><div class="bl">${e.fl.map((x, j) => `<div><b>${ARD(j + 1)}-</b> ${gfLine(x, ka)}</div>`).join('')}</div></div></div>`;
     });
   }
+  h += cuMark(cu, 'essay');
   if (ESP.length) {
   h += mQH(`${mQName(EXAM, 'essay')} / أجب عمّا يلي :`, mDeg(sumMk(ESP)));
   if (mtOf(m) === 'c3') h += '<div class="mgrid">';
@@ -284,20 +288,23 @@ function mathBody(ka) {
   });
   if (mtOf(m) === 'c3') h += '</div>';
   }
+  h += cuMark(cu, 'end');
   h += '<div class="mend">انتهت الأسئلة &nbsp;&nbsp; مع تمنياتي لكم بالتوفيق والنجاح' + (m.teacher && hasAr(m.teacher) ? `<br>المعلم: ${esc(m.teacher)}` : '') + '</div>';
+  if (cu) h = cuSortH(EXAM, h);
   if (ka) h += mathReference();
   return h + cl;
 }
 // المرجعية: جدول المواصفات (المطلوب والمحقق) ومصدر كل فقرة (الدرس والصفحة والهدف والمستوى)
 function mathReference() {
   const f = EXAM; const s = MATH_SPECS[mspecKey(f.meta)]; const chs = s.chapters.filter((c) => f.meta.chs.includes(c.n));
-  const all = [...f.mcq.map((x, i) => ({ ...x, no: `س١ - ${ARD(i + 1)}`, a: `<span style="unicode-bidi:isolate;direction:rtl">${MLET[x.ans]})</span> <span style="unicode-bidi:isolate">${mHTML(x.options[x.ans])}</span>` })), ...(f.mt || []).map((x, i) => ({ ...x, no: `${mQNo(f, 'mt')} - ${ARD(i + 1)}`, a: `${mMatchLet(f, i)}) ${mHTML(x.b)}` })), ...f.tf.map((x, i) => ({ ...x, no: `${isPrimF(f) ? 'س٢' : mQNo(f, 'tf')} - ${ARD(i + 1)}`, a: x.ans ? '✓' : '✗' })), ...f.essay.map((x, i) => ({ ...x, no: isPrimF(f) ? ({ fill: 'أكمل', calc: x.op === '+' ? 'جمع رأسي' : 'طرح رأسي', word: 'مسألة' }[x.kind] || '') + ' ' + ARD(i + 1) : `${mQNo(f, x.kind === 'gfill' ? 'gf' : 'essay')} - ${MLET[x.kind === 'gfill' ? i : i - mGfN(f)] || ARD(i + 1)}`, a: x.kind === 'calc' || x.kind === 'word' ? ARD(`${x.a} ${x.op === '+' ? '+' : '−'} ${x.b} = ${x.answer}`) : mHTML(x.answer ?? '—') }))];
+  const all0 = [...f.mcq.map((x, i) => ({ ...x, no: `${cuOf(f.meta) ? cuQn1(f, 'mcq') : 'س١'} - ${ARD(i + 1)}`, a: `<span style="unicode-bidi:isolate;direction:rtl">${MLET[x.ans]})</span> <span style="unicode-bidi:isolate">${mHTML(x.options[x.ans])}</span>` })), ...(f.mt || []).map((x, i) => ({ ...x, no: `${mQNo(f, 'mt')} - ${ARD(i + 1)}`, a: `${mMatchLet(f, i)}) ${mHTML(x.b)}` })), ...f.tf.map((x, i) => ({ ...x, no: `${isPrimF(f) ? (cuOf(f.meta) ? cuQn1(f, 'tf') : 'س٢') : mQNo(f, 'tf')} - ${ARD(i + 1)}`, a: x.ans ? '✓' : '✗' })), ...f.essay.map((x, i) => ({ ...x, no: isPrimF(f) ? ({ fill: 'أكمل', calc: x.op === '+' ? 'جمع رأسي' : 'طرح رأسي', word: 'مسألة' }[x.kind] || '') + ' ' + ARD(i + 1) : `${mQNo(f, x.kind === 'gfill' ? 'gf' : 'essay')} - ${MLET[x.kind === 'gfill' ? i : i - mGfN(f)] || ARD(i + 1)}`, a: x.kind === 'calc' || x.kind === 'word' ? ARD(`${x.a} ${x.op === '+' ? '+' : '−'} ${x.b} = ${x.answer}`) : mHTML(x.answer ?? '—') }))];
+  const all = cuOf(f.meta) ? cuRefSort(f, all0) : all0;
   const act = {}; all.forEach((it) => { act[it.ch + it.lv] = (act[it.ch + it.lv] || 0) + it.mk; });
   const req = {}; (f.bp && f.bp.cells || []).forEach((x) => { req[x.ch + x.lv] = x.req; });
   const fx = (x) => ARD((x || 0).toFixed(2)).replace('.', '٫');
   const per = chs.reduce((a, c) => a + c.periods, 0);
   let h = `<div class="mref keypage"><h3>المرجعية : جدول المواصفات ومصدر كل فقرة</h3>
-  <p>المرجع: ${s.book ? esc(s.book) + '، و' : ''}جدول مواصفات رياضيات ${esc(s.grade)} للفصل الدراسي ${f.meta.term === '2' ? 'الثاني' : 'الأول'} (${ARD(per)} حصة). وُزّعت الدرجات الأربعون على الفصول بنسبة حصصها، ثم على مستويات الأهداف بنسبة عددها في كل فصل، مع التقريب إلى أقرب درجة بحيث يبقى المجموع ٤٠.</p>
+  <p>المرجع: ${s.book ? esc(s.book) + '، و' : ''}جدول مواصفات رياضيات ${esc(s.grade)} للفصل الدراسي ${f.meta.term === '2' ? 'الثاني' : 'الأول'} (${ARD(per)} حصة). ${cuOf(f.meta) ? cuRefTxt(f.meta.cu) : 'وُزّعت الدرجات الأربعون على الفصول بنسبة حصصها، ثم على مستويات الأهداف بنسبة عددها في كل فصل، مع التقريب إلى أقرب درجة بحيث يبقى المجموع ٤٠.'}</p>
   <table><tr><th rowspan="2">الفصل</th><th rowspan="2">الحصص</th>${MLV.map((l) => `<th colspan="2">${MLVN[l]}</th>`).join('')}<th colspan="2">المجموع</th></tr><tr>${'<th>المطلوب</th><th>المحقق</th>'.repeat(4)}</tr>`;
   const tot = [0, 0, 0, 0, 0, 0, 0, 0];
   chs.forEach((c) => {
@@ -509,8 +516,8 @@ function mathDocx(D, ka) {
   if (isPrimF(EXAM)) { mathDocxPrim(D, ka, k, { T, runs, P, Cc, Tb, R, gap, CEN, W, NONE }); if (ka) k.push(...mathRefDocx(D, T, runs, P, Cc, Tb, R)); return k; }
   const qhead = (t, mk) => { k.push(gap(220)); k.push(Tb([8500, 1100, 1100], [R([Cc(P([T(t, { b: true })], { after: 0, keep: true }), { borders: NONE }), Cc(P('', { after: 0 })), Cc(P([T(mk, { b: true })], { align: CEN, after: 0 }))])])); k.push(gap(80)); };
   const sum = (l) => l.reduce((a, x) => a + x.mk, 0);
-  const AUTO = isAutoM(m); const shade = AUTO ? ' ثم ظلّل في ورقة الإجابة' : ''; const tfW = mtOf(m) === 'a2';
-  qhead(`السؤال الأول / اختر الإجابة الصحيحة لكل مما يلي${shade} :`, mDeg(sum(EXAM.mcq)));
+  const AUTO = isAutoM(m); const shade = AUTO ? ' ثم ظلّل في ورقة الإجابة' : ''; const tfW = mtOf(m) === 'a2'; const cu = cuOf(m); const shq = (k) => (cu ? cuEach(cu, k) : shade); const cuM = []; const cuAt = (s) => { if (cu) cuM.push([s, k.length]); };
+  cuAt('mcq'); if (!cu || EXAM.mcq.length) qhead(`${cu ? mQName(EXAM, 'mcq') : 'السؤال الأول'} / اختر الإجابة الصحيحة لكل مما يلي${shq('mcq')} :`, mDeg(sum(EXAM.mcq)));
   const ow = Math.floor(W / 4);
   EXAM.mcq.forEach((q, i) => {
     const long = q.options.some((o) => mText(o).length > 22); const w = long ? ow * 2 : ow;
@@ -521,17 +528,19 @@ function mathDocx(D, ka) {
     if (q.g) { const c2 = q.g.type === 'sec' ? 2 : 1; k.push(Tb([ow, ow, ow, ow], [R([Cc(stem, { span: 4 - c2 }), Cc(new D.Paragraph({ alignment: CEN, children: [gImg(q.g, gW(q.g), Math.floor((ow * c2 - 180) / 15) - 2)] }), c2 > 1 ? { span: 2 } : undefined)]), R([0, 1, 2, 3].map(opt), { h: 480 })])); return; }
     k.push(long ? Tb([w, w], [R([Cc(stem, { span: 2 })], { h: 480 }), R([opt(0), opt(1)], { h: 440 }), R([opt(2), opt(3)], { h: 440 })]) : Tb([ow, ow, ow, ow], [R([Cc(stem, { span: 4 })], { h: 480 }), R([0, 1, 2, 3].map(opt), { h: 480 })]));
   });
+  cuAt('mt');
   if ((EXAM.mt || []).length) {
     const pm = mMatchPerm(EXAM); const HB = (t) => Cc(P([T(t, { b: true })], { align: CEN, after: 0 }), { fill: 'EEF2F7' });
-    qhead(`${mQName(EXAM, 'mt')} / اختر من العمود ( أ ) ما يناسبه من العمود ( ب )${shade} :`, mDeg(sum(EXAM.mt)));
+    qhead(`${mQName(EXAM, 'mt')} / اختر من العمود ( أ ) ما يناسبه من العمود ( ب )${shq('mt')} :`, mDeg(sum(EXAM.mt)));
     k.push(Tb([600, 3800, 1000, 900, 4400], [R([HB('م'), HB('العمود ( أ )'), HB('الإجابة'), HB('الحرف'), HB('العمود ( ب )')], { h: 420 }), ...EXAM.mt.map((x, i) => R([
       Cc(P([T(ARD(i + 1), { b: true })], { align: CEN, after: 0 })), Cc(P(runs(x.a), { after: 0 })),
       Cc(P([T(ka ? mMatchLet(EXAM, i) : '', { b: true, red: true, size: 26 })], { align: CEN, after: 0 })),
       Cc(P([T(MT_LET[i], { b: true })], { align: CEN, after: 0 })), Cc(P(runs(EXAM.mt[pm[i]].b), { after: 0 })),
     ], { h: 500 }))]));
   }
+  cuAt('tf');
   if (EXAM.tf.length) {
-  qhead(tfW ? `${mQName(EXAM, 'tf')} / ضع كلمة ( صح ) أو ( خطأ ) أمام كل عبارة مما يلي${shade} :` : `${mQName(EXAM, 'tf')} / ضع علامة ( ✓ ) أمام العبارة الصحيحة وعلامة ( ✗ ) أمام العبارة الخاطئة${shade} :`, mDeg(sum(EXAM.tf)));
+  qhead(tfW ? `${mQName(EXAM, 'tf')} / ضع كلمة ( صح ) أو ( خطأ ) أمام كل عبارة مما يلي${shade} :` : `${mQName(EXAM, 'tf')} / ضع علامة ( ✓ ) أمام العبارة الصحيحة وعلامة ( ✗ ) أمام العبارة الخاطئة${shq('tf')} :`, mDeg(sum(EXAM.tf)));
   k.push(Tb([700, 8800, 1200], EXAM.tf.map((t, i) => R([
     Cc(P([T(`${ARD(i + 1)}-`, { b: true })], { align: CEN, after: 0 })),
     Cc(P([...runs(t.s), ...(ka && !t.ans && t.fix ? [T('  ( الصواب: ', { red: true, size: 20 }), ...runs(t.fix, { red: true, size: 20 }), T(' )', { red: true, size: 20 })] : [])], { after: 0 })),
@@ -547,6 +556,7 @@ function mathDocx(D, ka) {
       e.fl.forEach((x, j) => k.push(P([T(`${ARD(j + 1)}- `, { b: true }), ...runs(x.t, { size: 26 }), new D.TextRun({ text: '  ' + (x.e ? x.e + ' ' : '') + (ka ? x.a : '................'), rightToLeft: false, bold: ka, color: ka ? 'C00000' : undefined, size: 26, font: 'Arial' })], { indent: { right: 400 }, after: 50, keep: true })));
     });
   }
+  cuAt('essay');
   if (ESP.length) {
   qhead(`${mQName(EXAM, 'essay')} / أجب عمّا يلي :`, mDeg(sum(ESP)));
   const line = { bottom: { style: D.BorderStyle.SINGLE, size: 6, color: '000000', space: 1 } };
@@ -559,6 +569,7 @@ function mathDocx(D, ka) {
     if (n < ESP.length - 1) k.push(P('', { after: 60, border: line }));
   });
   }
+  cuAt('end'); if (cu) cuSortK(EXAM, k, cuM);
   { const tch = m.teacher && hasAr(m.teacher) ? m.teacher : '';
     k.push(new D.Paragraph({ alignment: CEN, bidirectional: true, children: [T('انتهت الأسئلة      مع تمنياتي لكم بالتوفيق والنجاح', { b: true }), ...(tch ? [new D.TextRun({ text: 'المعلم: ' + tch, bold: true, rightToLeft: true, break: 1 })] : [])],
       frame: { type: 'alignment', width: 9000, height: tch ? 700 : 400, anchor: { horizontal: D.FrameAnchorType.MARGIN, vertical: D.FrameAnchorType.MARGIN }, alignment: { x: D.HorizontalPositionAlign.CENTER, y: D.VerticalPositionAlign.BOTTOM } } })); }
@@ -578,14 +589,15 @@ function imgFit(dataUrl, mw, mh) {
 function docxImgRun(D, dataUrl, w, h) { return new D.ImageRun({ data: b64u8(dataUrl), transformation: { width: w, height: h } }); }
 function mathRefDocx(D, T, runs, P, Cc, Tb, R) {
   const f = EXAM; const s = MATH_SPECS[mspecKey(f.meta)]; const chs = s.chapters.filter((c) => f.meta.chs.includes(c.n)); const CEN = D.AlignmentType.CENTER;
-  const all = [...f.mcq.map((x, i) => ({ ...x, no: `س١ - ${ARD(i + 1)}`, a: [T(`${MLET[x.ans]}) `, { size: 18 }), ...runs(x.options[x.ans], { size: 18 })] })), ...(f.mt || []).map((x, i) => ({ ...x, no: `${mQNo(f, 'mt')} - ${ARD(i + 1)}`, a: [T(`${mMatchLet(f, i)}) `, { size: 18 }), ...runs(x.b, { size: 18 })] })), ...f.tf.map((x, i) => ({ ...x, no: `${isPrimF(f) ? 'س٢' : mQNo(f, 'tf')} - ${ARD(i + 1)}`, a: [T(x.ans ? '✓' : '✗', { size: 18 })] })), ...f.essay.map((x, i) => ({ ...x, no: isPrimF(f) ? ({ fill: 'أكمل', calc: x.op === '+' ? 'جمع رأسي' : 'طرح رأسي', word: 'مسألة' }[x.kind] || '') + ' ' + ARD(i + 1) : `${mQNo(f, x.kind === 'gfill' ? 'gf' : 'essay')} - ${MLET[x.kind === 'gfill' ? i : i - mGfN(f)] || ARD(i + 1)}`, a: x.kind === 'calc' || x.kind === 'word' ? [T(ARD(`${x.a} ${x.op === '+' ? '+' : '−'} ${x.b} = ${x.answer}`), { size: 18 })] : runs(String(x.answer ?? '—'), { size: 18 }) }))];
+  const all0 = [...f.mcq.map((x, i) => ({ ...x, no: `${cuOf(f.meta) ? cuQn1(f, 'mcq') : 'س١'} - ${ARD(i + 1)}`, a: [T(`${MLET[x.ans]}) `, { size: 18 }), ...runs(x.options[x.ans], { size: 18 })] })), ...(f.mt || []).map((x, i) => ({ ...x, no: `${mQNo(f, 'mt')} - ${ARD(i + 1)}`, a: [T(`${mMatchLet(f, i)}) `, { size: 18 }), ...runs(x.b, { size: 18 })] })), ...f.tf.map((x, i) => ({ ...x, no: `${isPrimF(f) ? (cuOf(f.meta) ? cuQn1(f, 'tf') : 'س٢') : mQNo(f, 'tf')} - ${ARD(i + 1)}`, a: [T(x.ans ? '✓' : '✗', { size: 18 })] })), ...f.essay.map((x, i) => ({ ...x, no: isPrimF(f) ? ({ fill: 'أكمل', calc: x.op === '+' ? 'جمع رأسي' : 'طرح رأسي', word: 'مسألة' }[x.kind] || '') + ' ' + ARD(i + 1) : `${mQNo(f, x.kind === 'gfill' ? 'gf' : 'essay')} - ${MLET[x.kind === 'gfill' ? i : i - mGfN(f)] || ARD(i + 1)}`, a: x.kind === 'calc' || x.kind === 'word' ? [T(ARD(`${x.a} ${x.op === '+' ? '+' : '−'} ${x.b} = ${x.answer}`), { size: 18 })] : runs(String(x.answer ?? '—'), { size: 18 }) }))];
+  const all = cuOf(f.meta) ? cuRefSort(f, all0) : all0;
   const act = {}; all.forEach((it) => { act[it.ch + it.lv] = (act[it.ch + it.lv] || 0) + it.mk; });
   const req = {}; (f.bp && f.bp.cells || []).forEach((x) => { req[x.ch + x.lv] = x.req; });
   const fx = (x) => ARD((x || 0).toFixed(2)).replace('.', '٫'); const per = chs.reduce((a, c) => a + c.periods, 0);
   const S = (t, o = {}) => Cc(P([T(String(t), { size: 18, b: o.b })], { align: o.al || CEN, after: 0 }), { fill: o.fill, span: o.span, rows: o.rows });
   const H = (t, o = {}) => S(t, { ...o, b: true, fill: 'E9EEF6' });
   const k = [new D.Paragraph({ children: [new D.PageBreak()] }), P([T('المرجعية : جدول المواصفات ومصدر كل فقرة', { b: true, size: 30 })], { align: CEN, after: 120 }),
-    P([T(`المرجع: ${s.book ? s.book + '، و' : ''}جدول مواصفات رياضيات ${s.grade} للفصل الدراسي ${f.meta.term === '2' ? 'الثاني' : 'الأول'} (${ARD(per)} حصة). وُزّعت الدرجات الأربعون على الفصول بنسبة حصصها، ثم على مستويات الأهداف بنسبة عددها في كل فصل، مع التقريب إلى أقرب درجة بحيث يبقى المجموع ٤٠.`, { size: 20 })], { after: 120 })];
+    P([T(`المرجع: ${s.book ? s.book + '، و' : ''}جدول مواصفات رياضيات ${s.grade} للفصل الدراسي ${f.meta.term === '2' ? 'الثاني' : 'الأول'} (${ARD(per)} حصة). ${cuOf(f.meta) ? cuRefTxt(f.meta.cu) : 'وُزّعت الدرجات الأربعون على الفصول بنسبة حصصها، ثم على مستويات الأهداف بنسبة عددها في كل فصل، مع التقريب إلى أقرب درجة بحيث يبقى المجموع ٤٠.'}`, { size: 20 })], { after: 120 })];
   const rows = [R([H('الفصل', { rows: 2 }), H('الحصص', { rows: 2 }), H('معرفة', { span: 2 }), H('تطبيق', { span: 2 }), H('استدلال', { span: 2 }), H('المجموع', { span: 2 })]), R(Array(4).fill(['المطلوب', 'المحقق']).flat().map((x) => H(x)))];
   const tot = [0, 0, 0, 0, 0, 0, 0, 0];
   chs.forEach((c) => {

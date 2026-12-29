@@ -14,7 +14,7 @@ const scUn = (p) => (scNonSci(p) ? 'الوحدة' : 'الفصل');
 const scKey = (p) => `${p.sgrade}-${p.term}`;
 const scSpecOf = (p) => SC_SPECS[scKey(p)] || null;
 const scPrimG = (g) => /^[gp]/.test(g || '');
-const scTmplOf = (p) => (SC_X[p.stmpl] && !scPrimG(p.sgrade) && /^[bcxe]\d/.test(p.sgrade || '') ? p.stmpl : perOf(p) ? 'per' : scPrimG(p.sgrade) ? 'prim' : p.stmpl === 'guide' ? 'guide' : p.stmpl === 'ac' ? 'ac' : 'auto');
+const scTmplOf = (p) => (cuOf(p) ? 'cu' : SC_X[p.stmpl] && !scPrimG(p.sgrade) && /^[bcxe]\d/.test(p.sgrade || '') ? p.stmpl : perOf(p) ? 'per' : scPrimG(p.sgrade) ? 'prim' : p.stmpl === 'guide' ? 'guide' : p.stmpl === 'ac' ? 'ac' : 'auto');
 // صور العلوم: الأصلية داخل الملف + نمط مائي ثانٍ في pics-sc2.js (يُحمَّل بعد الصفحة)؛ يُثبَّت اختيار كل سؤال عند أول عرض
 /* صور أصلية شريطية منخفضة الدقة (ارتفاعها أقل من 120px) — يُستعمل بدلها النمط المربع الأوضح متى توفّر */
 const SC_STRIP = new Set(["P5_09", "P5_10", "P5_11", "P5_35", "P5_36", "P5_39", "P5_46", "P5_53", "P3_11", "P3_12", "P3_13", "P3_14", "P3_15", "P3_16", "P3_17", "P3_18", "P3_19", "P3_20", "P3_21", "P3_22", "P3_23", "P3_24", "P3_25", "P3_26", "P3_27", "P3_28", "P3_29", "P3_30", "P3_31", "P3_32", "P3_33", "P3_34", "P3_35", "P3_36", "P3_37", "P3_38", "P3_39", "P3_40", "P3_41", "G6_01", "G6_02", "G6_03", "G6_04", "G6_05", "G6_06", "G6_07", "G6_08", "G6_09", "G6_10", "G6_11", "G6_12", "G6_13", "G6_14", "G6_15", "G6_16", "G6_17", "G6_18", "G6_19", "G6_20", "G6_21", "G6_22", "G6_23", "G6_24", "G6_25", "G6_26", "G6_27", "G6_28", "G6_29", "G6_30", "G6_31", "G6_32", "G6_33", "G6_34", "G6_35", "G6_36", "G6_37", "G6_38", "G6_39", "G6_40", "G6_41", "G6_42", "G6_43", "G6_44", "G6_45", "G6_46", "G6_47", "G6_48", "G6_49", "G6_50", "G6_51", "G6_52", "G6_53", "G6_54", "G6_55", "G6_56", "G6_57"]);
@@ -85,6 +85,7 @@ function scLayout0(p, chs) {
   const MT = { kind: 'match', head: 'اختر من العمود ( ب ) ما يناسبه من العمود ( أ ):' };
   const TERM = { kind: 'term', head: 'أكمل الفراغات الآتية بالمصطلح العلمي المناسب من الصندوق:' };
   const ES = { kind: 'essay', head: 'أجب عن الأسئلة الآتية:' };
+  if (t === 'cu') return cuScLayout(p, chs, { MCQ, TF, MT, TERM, ES });
   if (SC_X[t]) return SC_X[t].L(R, { MCQ, TF, MT, TERM, ES });
   if (t === 'per' && scPrimG(p.sgrade)) return [ // الفتري الابتدائي: اختيار ٧ · صح وخطأ ٤ · توصيل ٤ · مصطلحات ٥ = ٢٠
     { skill: 'اختر الإجابة الصحيحة', parts: [{ ...MCQ, nopts: 3, items: R(CM ? CM.mc : SX10 ? 4 : 7, 'mcq', CM ? CM.wmc : 1, ['م', 'ت', 'س']) }] },
@@ -138,7 +139,7 @@ function scLayout0(p, chs) {
   ];
 }
 function scLayout(p, chs) {
-  let L = scLayout0(p, chs); if (nfOf(p)) return L;
+  let L = scLayout0(p, chs); if (nfOf(p) || cuOf(p)) return L;
   if (p.snocmp || p.snoblank || p.snoess) {
     let Rc = 0; let Rb = 0; let Rm = 0; let Re = 0; const ess = []; let mcqPart = null; let tfPart = null; const sm = (a) => a.reduce((x, it) => x + it.mk, 0);
     L = L.map((q) => ({ ...q, skill: p.snoblank ? q.skill.replace(/\s*·\s*المصطلحات( العلمية)?|المصطلحات( العلمية)?\s*·\s*/g, '') : q.skill, parts: q.parts.map((pt) => {
@@ -188,13 +189,13 @@ function scPlan(p, chs) {
   const L = scLayout(p, chs);
   // لا توصيل في الدروس المختارة: تنتقل درجاته إلى الاختيار وصح وخطأ
   if (isIs(p)) { const mi = L.findIndex((q) => q.parts.some((x) => x.kind === 'match')); if (mi >= 0 && !isMatchSecs(p, chs, L[mi].parts[0].items.length).length) { let m = L[mi].parts[0].items.length; L.splice(mi, 1); const T = ['mcq', 'tf'].map((k) => L.flatMap((q) => q.parts).find((x) => x.kind === k && x.items.length)).filter(Boolean); for (let j = 0; m > 1e-9 && T.length; j++) { const x = T[j % T.length]; const u = Math.min(m, x.items[0].mk); x.items.push({ ...x.items[0], mk: u }); m -= u; } } }
-  const IS = isIs(p) ? isShare(chs, perTot(p)) : null; const cells = IS ? IS.cells : mathCells(chs, perTot(p), SC_X[scTmplOf(p)] ? 0.5 : 1).map((x) => ({ ...x })); const dch = scDiagChs(p, chs);
+  const IS = isIs(p) ? isShare(chs, perTot(p)) : null; const cu = cuOf(p); const cells = IS ? IS.cells : (cu ? cuCells(chs, cu) : mathCells(chs, perTot(p), SC_X[scTmplOf(p)] ? 0.5 : 1)).map((x) => ({ ...x })); const dch = scDiagChs(p, chs);
   // كل فقرة تأخذ خلية (فصل × مستوى) فيها درجات كافية، بالمستوى المفضل لنوعها، والفصل الأكثر رصيدًا (فتتوزع على الفصول)
   const slots = []; L.forEach((q, qi) => q.parts.forEach((pt, pi) => pt.items.forEach((s, ii) => slots.push({ s, qi, pi, ii }))));
   const order = [...slots].sort((a, b) => b.s.mk - a.s.mk);
   // جدول المواصفات المعتمد يحدد عدد كل نوع فقرة في كل فصل ومستواه (c.mix): يُفرض متى طابق مجموعه هيكل النموذج
   const mixKinds = ['tf', 'mcq', 'match', 'essay'];
-  const mixOK = chs.length > 0 && chs.every((c) => c.mix) && mixKinds.every((k) => chs.reduce((a, c) => a + c.mix[k].reduce((x, y) => x + y, 0), 0) === slots.filter((sl) => sl.s.kind === k).length);
+  const mixOK = !cu && chs.length > 0 && chs.every((c) => c.mix) && mixKinds.every((k) => chs.reduce((a, c) => a + c.mix[k].reduce((x, y) => x + y, 0), 0) === slots.filter((sl) => sl.s.kind === k).length);
   if (mixOK) {
     const calcOk = (ci) => scBankCalc(p, chs[ci]) && chs[ci].lessons.some((Lx) => SC_CALC_RE.test([...Lx.a, ...Lx.r, ...Lx.k].join(' ')));
     mixKinds.forEach((k) => {
@@ -208,7 +209,8 @@ function scPlan(p, chs) {
     });
   }
   if (IS) isAssign(p, chs, order, IS);
-  for (const sl of mixOK || IS ? [] : order) {
+  if (cu) cuScAssign(p, chs, slots, cells);
+  for (const sl of mixOK || IS || cu ? [] : order) {
     const calcOk = (ci) => scBankCalc(p, chs[ci]) && chs[ci].lessons.some((Lx) => SC_CALC_RE.test([...Lx.a, ...Lx.r, ...Lx.k].join(' ')));
     // الرسم: في فصل له رسم، والأكثر رصيدًا (مجموع مستوياته)
     const chV = (ci) => cells.filter((x) => x.ci === ci).reduce((a, x) => a + x.v, 0);
@@ -543,6 +545,7 @@ async function scGenerate() {
   if (!await scBankNeed(p)) return;
   if (isIs(p)) { if (!scBankOf(p)) { toast('أسئلة هذا الفصل قيد الإعداد'); return; } if (isIdeas(p, chs).length < 20) { toast('الدروس المختارة قليلة ولا تكفي لاختبار من ٢٠ درجة بلا تكرار: أضف دروسًا أو وحدة أخرى.', 5000); return; } }
   if (nfOf(p) && scBankOf(p) && isIdeas(p, chs).length < nfNeed[nfOf(p)]) { toast(`الدروس المختارة قليلة ولا تكفي لأسئلة «${NF[nfOf(p)].t}» بلا تكرار: أضف دروسًا أو وحدة أخرى، أو اختر النموذج الأساسي.`, 6000); return; }
+  if (!cuOk(p, chs)) return;
   if (!scOk(p)) { toast('مجموع الدرجات لا يساوي ' + ARD(SC_TOT[scModeOf(p.subject, p.sgrade, perK(p), p.stmpl)]) + ': عدّل أعداد الفقرات أولاً.', 5000); return; }
   savePrefs();
   await divLoad('s:' + scKey(p), ((lsGet(SHIST_KEY) || {})[scKey(p)] || []));
@@ -731,7 +734,7 @@ function scReference() {
   const req = {}; ((f.bp && f.bp.cells) || []).forEach((x) => { req[x.ch + x.lv] = x.req; });
   const fx = (x) => ARD((x || 0).toFixed(1)).replace('.', '٫'); const per = chs.reduce((a, c) => a + c.periods, 0);
   let h = `<div class="mref keypage"><h3>المرجعية : جدول الوزن النسبي ومصدر كل فقرة</h3>
-  <p>المرجع: ${s.book ? esc(s.book) + '، و' : ''}${/^is[1237]$/.test(f.meta.sgrade || '') && f.meta.term !== '2' ? 'الدليل الإرشادي لنواتج التعلم، وأهداف مستخرجة من دروس' : scNonSci(f.meta) || /^p[12]$/.test(f.meta.sgrade) ? 'أهداف مستخرجة من دروسه في' : 'جدول مواصفات'} ${scSubjName(f.meta)} ${esc(s.grade || '')} للفصل الدراسي ${f.meta.term === '2' ? 'الثاني' : 'الأول'} (${ARD(per)} ${isIs(f.meta) ? 'درسًا' : 'حصة'}). وُزّعت الدرجات ${isIs(f.meta) ? 'بالتساوي على الأقسام المختارة، ثم على وحدات كل قسم بنسبة دروسها' : `على ${scNonSci(f.meta) ? 'الوحدات' : 'الفصول'} بنسبة حصصها`}، ثم على مستويات الأهداف بنسبة عددها في كل ${scNonSci(f.meta) ? 'وحدة' : 'فصل'}.</p>
+  <p>المرجع: ${s.book ? esc(s.book) + '، و' : ''}${/^is[1237]$/.test(f.meta.sgrade || '') && f.meta.term !== '2' ? 'الدليل الإرشادي لنواتج التعلم، وأهداف مستخرجة من دروس' : scNonSci(f.meta) || /^p[12]$/.test(f.meta.sgrade) ? 'أهداف مستخرجة من دروسه في' : 'جدول مواصفات'} ${scSubjName(f.meta)} ${esc(s.grade || '')} للفصل الدراسي ${f.meta.term === '2' ? 'الثاني' : 'الأول'} (${ARD(per)} ${isIs(f.meta) ? 'درسًا' : 'حصة'}). ${cuOf(f.meta) ? cuRefTxt(f.meta.cu) : `وُزّعت الدرجات ${isIs(f.meta) ? 'بالتساوي على الأقسام المختارة، ثم على وحدات كل قسم بنسبة دروسها' : `على ${scNonSci(f.meta) ? 'الوحدات' : 'الفصول'} بنسبة حصصها`}، ثم على مستويات الأهداف بنسبة عددها في كل ${scNonSci(f.meta) ? 'وحدة' : 'فصل'}.`}</p>
   <table><tr><th rowspan="2">${scUn(f.meta)}</th><th rowspan="2">${isIs(f.meta) ? 'الدروس' : 'الحصص'}</th>${MLV.map((l) => `<th colspan="2">${MLVN[l]}</th>`).join('')}<th colspan="2">المجموع</th></tr><tr>${'<th>المطلوب</th><th>المحقق</th>'.repeat(4)}</tr>`;
   chs.forEach((c) => { const r = MLV.map((l) => req[c.n + l] || 0); const a = MLV.map((l) => act[c.n + l] || 0); h += `<tr><td class="r">${isIs(f.meta) ? scChNo(f.meta, c.n) : `${scUn(f.meta)} ${ARD(c.n)}`}: ${esc(c.title)}</td><td>${ARD(c.periods)}</td>${r.map((v, j) => `<td>${fx(v)}</td><td><b>${ARD(a[j])}</b></td>`).join('')}<td>${fx(r[0] + r[1] + r[2])}</td><td><b>${ARD(a[0] + a[1] + a[2])}</b></td></tr>`; });
   h += `</table><h3>المخطط التفصيلي: مصدر كل فقرة</h3><table><tr><th>الفقرة</th><th>الإجابة</th><th>الدرجة</th><th>المستوى</th><th>${scUn(f.meta)} والدرس</th>${s.book ? '<th>الصفحة</th>' : ''}<th>الهدف (من ${scNonSci(f.meta) || /^p[12]$/.test(f.meta.sgrade) ? 'الكتاب' : 'جدول المواصفات'})</th></tr>`;
@@ -760,6 +763,7 @@ function scDocx(D, ka) {
   if (ka) {
     k.push(new D.Paragraph({ children: [new D.PageBreak()] }));
     k.push(P([T('المخطط التفصيلي : مصدر كل فقرة', { b: true, size: 30 })], { align: CEN, after: 100 }));
+    if (cuOf(m)) k.push(P([T(cuRefTxt(m.cu).replace(/ ويبيّن عمود.*$/, ''), { size: 20 })], { after: 100 }));
     const S = (t, o = {}) => C(P([T(String(t), { size: 20, b: o.b })], { align: o.al || CEN, after: 0 }), { fill: o.fill });
     const rows = [R(['الفقرة', 'الفصل والدرس', 'المستوى', 'الدرجة', 'الهدف'].map((x) => S(x, { b: true, fill: 'EEEEEE' })))];
     Q.forEach((q, qi) => q.parts.forEach((pt, pi) => pt.items.forEach((it, i) => rows.push(R([S(nfOf(m) === 'd3' ? ARD(nfFlat(Q).indexOf(it) + 1) : `س${ARD(qi + 1)}${q.parts.length > 1 ? SC_LET[pi] : ''} - ${ARD(i + 1)}`), S(isIs(m) ? `${scChNo(m, it.ch)}: ${it.lesson}` : `${ARD(it.ch)}-${ARD(it.li + 1)} ${it.lesson}`, { al: D.AlignmentType.RIGHT }), S(MLVN[it.lv] || ''), S(ARD(it.mk)), S(it.obj, { al: D.AlignmentType.RIGHT })])))));

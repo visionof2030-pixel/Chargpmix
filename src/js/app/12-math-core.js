@@ -16,13 +16,13 @@ const MSECS = ['mcq', 'tf', 'essay', 'review'];
 // قوالب المرحلة المتوسطة: الأساسي، والتصحيح الآلي (١) و(٢) وفق نماذج المعلمين
 const MT_CFG = { per10: { ess: [3], tf: 2, mt: 0 }, per10m: { ess: [3], tf: 2, mt: 0 }, per: { ess: [3, 2], tf: 5, mt: 0 }, std: { ess: [3, 3, 2, 2], tf: 10, mt: 0 }, a1: { ess: [2], tf: 13, mt: 0, auto: 1 }, a2: { ess: [2], tf: 8, mt: 5, auto: 1 }, c3: { ess: [3, 3, 2, 2], tf: 10, mt: 0 }, c2: { ess: [4, 4, 4, 3, 4, 4], tf: 7, mt: 0 }, xm1: { ess: [3, 3], tf: 14, mt: 6 }, xm2: { ess: [3, 3, 3, 3, 3], tf: 10, mt: 5 }, xm3: { ess: [3, 3, 2, 2, 2], tf: 8, mt: 0 }, xm4: { ess: [], tf: 13, mt: 5 }, xm5: { ess: [5], tf: 10, mt: 5 }, xm6: { ess: [5, 5], tf: 0, mt: 0 }, xm7: { ess: [3], tf: 5, mt: 0 }, xm8: { ess: [2, 2, 2, 2, 2], tf: 0, mt: 0 }, xm9: { ess: [5, 5], tf: 5, mt: 5 }, xm10: { ess: [5], tf: 10, mt: 0 }, xm11: { ess: [5], tf: 5, mt: 0 }, xm12: { ess: [2, 2, 2], gf: [2, 2, 2, 2], tf: 0, mt: 0 }, ct: { ess: [2, 2, 2, 2], gf: [2, 2], tf: 8, mt: 0, ct: 1 } };
 const isC23 = (m) => ['c2', 'c3'].includes(mtOf(m));
-const mtOf = (m) => (m && perOf(m) && !/^p\d/.test(m.mgrade || '') ? 'per' + perSfx(perK(m)) : m && MT_CFG[m.mtmpl] && /^m\d/.test(m.mgrade || '') ? m.mtmpl : 'std');
+const mtOf = (m) => (cuOf(m) ? 'cu' : m && perOf(m) && !/^p\d/.test(m.mgrade || '') ? 'per' + perSfx(perK(m)) : m && MT_CFG[m.mtmpl] && /^m\d/.test(m.mgrade || '') ? m.mtmpl : 'std');
 const isAutoM = (m) => !!MT_CFG[mtOf(m)].auto;
-const mSecsOf = (p) => (MT_CFG[mtOf(p)].mt ? ['mcq', 'mt', 'tf', 'essay', 'review'] : MSECS);
+const mSecsOf = (p) => (cuOf(p) ? [...new Set(cuOrder(p.cu).map((k) => (['mcq', 'mt', 'tf'].includes(k) ? k : 'essay'))), 'review'] : MT_CFG[mtOf(p)].mt ? ['mcq', 'mt', 'tf', 'essay', 'review'] : MSECS);
 const MT_LET = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح'];
 const AR_ORDS = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'];
 const mGfN = (f) => (f.essay || []).filter((x) => x.kind === 'gfill').length;
-const mSecOrder = (f) => { const gf = mGfN(f); if (f.meta && isCt(f.meta)) return [...((f.mcq || []).length ? ['mcq'] : []), ...(gf ? ['gf'] : []), ...((f.tf || []).length ? ['tf'] : []), ...((f.essay || []).length > gf ? ['essay'] : [])]; const pl = (f.essay || []).length - gf; return [...((f.mcq || []).length || !(f.tf || []).length && !(f.essay || []).length ? ['mcq'] : []), ...((f.mt || []).length ? ['mt'] : []), ...((f.tf || []).length || !(f.essay || []).length ? ['tf'] : []), ...(gf ? ['gf'] : []), ...(pl || (!gf && !(f.tf || []).length) ? ['essay'] : [])]; };
+const mSecOrder = (f) => { if (cuOf(f.meta) && !isPrimF(f)) return cuSecs(f); const gf = mGfN(f); if (f.meta && isCt(f.meta)) return [...((f.mcq || []).length ? ['mcq'] : []), ...(gf ? ['gf'] : []), ...((f.tf || []).length ? ['tf'] : []), ...((f.essay || []).length > gf ? ['essay'] : [])]; const pl = (f.essay || []).length - gf; return [...((f.mcq || []).length || !(f.tf || []).length && !(f.essay || []).length ? ['mcq'] : []), ...((f.mt || []).length ? ['mt'] : []), ...((f.tf || []).length || !(f.essay || []).length ? ['tf'] : []), ...(gf ? ['gf'] : []), ...(pl || (!gf && !(f.tf || []).length) ? ['essay'] : [])]; };
 const mQName = (f, sec) => 'السؤال ' + AR_ORDS[mSecOrder(f).indexOf(sec)];
 const mQNo = (f, sec) => 'س' + ARD(mSecOrder(f).indexOf(sec) + 1);
 // ترتيب العمود (ب) في التوصيل: ثابت للاختبار (المعاينة وWord ونموذج الإجابة)
@@ -175,7 +175,7 @@ function mathCells(chs, total = 40, unit = 1) { // unit = ٠٫٥ يسمح بخل
 }
 function mathBlueprint(chs, p) {
   if (isPrimP(p)) return mathBlueprintP(chs, p);
-  const cells = mathCells(chs, perTot(p)); let cfg = MT_CFG[mtOf(p)]; const custom = isMcnt(p); const W = custom ? mcWof(p) : { mc: 1, tf: 1 }; if (custom) cfg = { ...cfg, tf: Math.round(+p.mtf * W.tf), ess: (MC_ES[mtOf(p)] || {})[+p.mess] || cfg.ess };
+  const cu = cuOf(p); const cells = cu ? cuCells(chs, cu) : mathCells(chs, perTot(p)); let cfg = MT_CFG[mtOf(p)]; const custom = isMcnt(p); const W = custom ? mcWof(p) : { mc: 1, tf: 1 }; if (custom) cfg = { ...cfg, tf: Math.round(+p.mtf * W.tf), ess: (MC_ES[mtOf(p)] || {})[+p.mess] || cfg.ess };
   // الأسئلة المقالية (الأساسي ١٠ درجات: ٣ + ٣ + ٢ + ٢ · التصحيح الآلي: مسألة بدرجتين) من خلايا التطبيق ثم الاستدلال، كل فقرة من فصل مختلف ما أمكن
   const ess = []; const usedCh = new Set();
   for (const m0 of [...(cfg.gf || []).map((v) => ({ v, gf: 1 })), ...cfg.ess.map((v) => ({ v }))]) {
@@ -204,7 +204,8 @@ function mathBlueprint(chs, p) {
       for (let ci = 0; ci < chs.length && mt.length < cfg.mt; ci++) { const t = toks.find((x) => !x.used && x.ci === ci && x.lv === lv); if (t) { t.used = true; mt.push(t); added = true; } }
     }
   }
-  const mcq = wfy(toks.filter((t) => !t.used), W.mc);
+  let mcq = wfy(toks.filter((t) => !t.used), W.mc);
+  if (cu) { const A = cuMath(chs, p, cells); mcq = A.mcq; tf.push(...A.tf); mt.push(...A.mt); ess.push(...A.essay); }
   // الأهداف: لكل فصل ومستوى قائمة بالتناوب على الدروس (شمول الدروس قبل التكرار)
   const queues = {};
   const queue = (ci, lv) => {
@@ -219,7 +220,7 @@ function mathBlueprint(chs, p) {
   };
   const mk = (kind) => (t) => {
     const c = chs[t.ci]; const o = objFor(t.ci, t.lv); const L = c.lessons[o.li] || {};
-    return { kind, ci: t.ci, ch: c.n, chTitle: c.title, lesson: L.name || '', li: o.li, page: L.p || 0, ref: L.nt || '', lv: t.lv, obj: o.obj, mk: t.mk || 1 };
+    return { kind, ci: t.ci, ch: c.n, chTitle: c.title, lesson: L.name || '', li: o.li, page: L.p || 0, ref: L.nt || '', lv: t.lv, obj: o.obj, mk: t.mk || 1, ...(t.cu && { cu: 1 }) };
   };
   const byPos = (a, b) => a.ch - b.ch || a.li - b.li;
   const M = mcq.map(mk('mcq')).sort(byPos);
@@ -269,7 +270,7 @@ function mathBlueprint(chs, p) {
   }
   return {
     cells: cells.map((x) => ({ ch: chs[x.ci].n, lv: x.lv, req: x.req, act: x.act })),
-    mcq: M, tf: wfy(tf, W.tf).map(mk('tf')).sort(byPos), essay: ess.map((t) => ({ ...mk('essay')(t), gf: !!t.gf, ...(cfg.ct && t.gf ? { ct: 1, ctp: ctPool(chs[t.ci]) } : {}) })).sort(byPos).sort((a, b) => (b.gf ? 1 : 0) - (a.gf ? 1 : 0)), mt: mt.map(mk('match')).sort(byPos), custom,
+    mcq: M, tf: wfy(tf, W.tf).map(mk('tf')).sort(byPos), essay: ess.map((t) => ({ ...mk('essay')(t), gf: !!t.gf, ...(cfg.ct && t.gf ? { ct: 1, ctp: ctPool(chs[t.ci]) } : {}) })).sort(byPos).sort((a, b) => (b.gf ? 1 : 0) - (a.gf ? 1 : 0)), mt: mt.map(mk('match')).sort(byPos), custom: custom || !!cu,
   };
 }
 
@@ -524,6 +525,7 @@ function mNorm(raw, spec) {
   const leaks = (x) => (/^\s*[A-Za-zθαβسص]\s*=\s*[^A-Za-zء-ي=]*$/.test(mfix(x).replace(/\\frac/g, '')) && (mfix(x).match(/[٠-٩]+/g) || []).length > 1 && /[+\-−×÷/(]|frac/.test(mfix(x).split('=')[1])) /* θ = نصف الفرق: تعويض جاهز هو الحل نفسه */ || wds(x).some((w) => newW.includes(w)) || formulate || /^(معدلالتغير|الميل|م=|ن=|المقطع|ص-ص)/.test(nzs(x)) || (!solveQ && !!steps.length && nzs(steps[steps.length - 1].t).includes(nzs(x))) || steps.some((st) => /(نكتب|كتابة|نكوّن|نكون|تكوين|نساوي|المساواة|نضع)/.test(mfix(st.t)) && nzs(st.t).includes(nzs(x)));
   const qn0 = gNums(raw?.q || ''); const setup = (x) => { const n = gNums(x); if (/^[^ء-ي٠-٩]*=[^ء-ي٠-٩]*$/.test(x) && /[A-Za-z]{2}/.test(x) && gNums(raw?.q || '').length > 1 && !/(العلاقة|الصيغة|القانون|الآتي|التالي)/.test(raw?.q || '')) return true; return /=/.test(x) && n.length > 1 && n.every((v) => qn0.some((w) => Math.abs(w - v) < 1e-9 || Math.abs(w + v) < 1e-9)); }; // معادلة كل أعدادها من المسألة اللفظية: هي خطوة الحل الأولى لا معطى
   const ex0 = (Array.isArray(raw?.ex) ? raw.ex : raw?.ex ? [raw.ex] : []).map(mfix).filter((x) => x && !qn.includes(x.replace(/\s+/g, '')) && !leaks(x) && !(!/[=<>≤≥]/.test(x) && gNums(x).length > 1 && /^[^ء-ي]*$/.test(x.replace(/ و /g, '')) && gNums(x).every((v) => qn0.includes(v)) && /\(/.test(x))); const ex = ex0.filter((x) => !setup(x)).slice(0, 3); const exh = ex0.filter(setup);
+  if (spec.cu && spec.mk < 2) while (steps.length > 1 && steps.length * 0.5 > spec.mk) { const [a, b] = steps.splice(0, 2); steps.unshift({ t: a.t + ' ؛ ' + b.t, mk: a.mk + b.mk }); } // مسألة بدرجة واحدة: لا خطوة بصفر
   const sum = steps.reduce((a, x) => a + x.mk, 0);
   if (steps.length && Math.abs(sum - spec.mk) > 0.01) { // نضبط الدرجات لتساوي درجة الفقرة
     const each = Math.floor((spec.mk / steps.length) * 2) / 2; steps.forEach((x) => { x.mk = each; }); steps[steps.length - 1].mk = spec.mk - each * (steps.length - 1);

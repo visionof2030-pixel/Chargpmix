@@ -6,7 +6,7 @@ const isPrimF = (f) => !!f && f.subj === 'math' && isPrimP(f.meta);
 const isPrim = () => (EXAM ? isPrimF(EXAM) : isPrimP(prefs()) && prefs().subject === 'math');
 const P_ADD = /جمع/; const P_SUB = /طرح/;
 function mathBlueprintP(chs, p) {
-  const cells = mathCells(chs, perTot(p));
+  const cu = cuOf(p); const cells = cu ? cuCells(chs, cu) : mathCells(chs, perTot(p));
   const toks = []; cells.forEach((x) => { for (let i = 0; i < x.v; i++) toks.push({ ci: x.ci, lv: x.lv }); });
   const chTxt = (ci) => chs[ci].title + ' ' + chs[ci].lessons.map((l) => l.name).join(' ');
   const addCh = chs.map((c, ci) => ci).filter((ci) => P_ADD.test(chs[ci].title) && !P_SUB.test(chs[ci].title));
@@ -31,6 +31,7 @@ function mathBlueprintP(chs, p) {
   while (rest.length >= 2) { const a = rest.shift(); let j = rest.findIndex((t) => t.ci === a.ci); if (j < 0) j = 0; const b = rest.splice(j, 1)[0]; fill.push({ kind: 'fill', ci: a.ci, lv: a.lv === 'م' ? b.lv : a.lv, mk: 2 }); }
   mcq = wfy(mcq, W.mc);
   if (rest.length) mcq.push(rest[0]); // لا يحدث عادة
+  if (cu) { const A = cuMath(chs, p, cells); mcq = A.mcq; tf = A.tf; [[calc, A.calc], [word, A.word], [fill, A.fill]].forEach(([x, y]) => x.splice(0, x.length, ...y)); }
   // الأهداف: بالتناوب على الدروس
   const queues = {};
   const queue = (ci, lv) => {
@@ -74,7 +75,7 @@ function mathBlueprintP(chs, p) {
   return {
     cells: cells.map((x) => ({ ch: chs[x.ci].n, lv: x.lv, req: x.req, act: x.act })),
     mcq: M, tf: tf.map(mk('tf')).sort(byPos),
-    essay: [...fill.map(mk('fill')).sort(byPos), ...calc.map(mk('calc')), ...word.map(mk('word'))], custom,
+    essay: [...fill.map(mk('fill')).sort(byPos), ...calc.map(mk('calc')), ...word.map(mk('word'))], custom: custom || !!cu,
   };
 }
 // الجمع والطرح الرأسي: الأداة تولّد الأعداد بنفسها حسب الصف والدرس، فالإجابة صحيحة دائماً
@@ -513,28 +514,36 @@ function mathBodyP(ka) {
   const E = EXAM.essay; const fill = E.filter((x) => x.kind === 'fill'); const add = E.filter((x) => x.kind === 'calc' && x.op === '+'); const sub = E.filter((x) => x.kind === 'calc' && x.op === '-'); const word = E.filter((x) => x.kind === 'word');
   const sum = (l) => l.reduce((a, x) => a + x.mk, 0); let qn = 0; const QN = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع'];
   const head = (t, mk) => `<div class="pqh"><span><b>السؤال ${QN[qn++]}:</b> ${t}</span><span class="pmk"><span>${ARD(mk)}</span><span></span></span></div>`;
+  const cu = cuOf(m); const cs = cu ? cuStart(EXAM) : null; const at = (k) => { if (cu) { h += cuMark(cu, k); qn = cs[k] ?? 0; } }; const each = (k) => (cu ? cuEach(cu, k) : '');
+  at('mcq');
   if (EXAM.mcq.length) {
-    h += head('اقرأ كلَّ سؤال بعناية، ثمَّ ضع دائرة حول الإجابة الصحيحة :', sum(EXAM.mcq));
+    h += head(`اقرأ كلَّ سؤال بعناية، ثمَّ ضع دائرة حول الإجابة الصحيحة${each('mcq')} :`, sum(EXAM.mcq));
     EXAM.mcq.forEach((q, i) => {
       h += `<div class="pq"><div class="pst">${ARD(i + 1)} – ${mHTML(q.q)}${q.g ? `<div class="pgr">${gSVG(q.g, { w: gW(q.g) })}</div>` : ''}</div><div class="pops">${q.options.map((o, j) => `<div class="pop${ka && q.ans === j ? ' ok' : ''}">${q.og ? gSVG(q.og[j], { w: gWo(q.og[j]) }) : mHTML(o)}</div>`).join('')}</div></div>`;
     });
   }
+  at('tf');
   if (EXAM.tf.length) {
-    h += head('ضع علامة ( ✓ ) أمام العبارة الصحيحة وعلامة ( ✗ ) أمام العبارة الخاطئة :', sum(EXAM.tf));
+    h += head(`ضع علامة ( ✓ ) أمام العبارة الصحيحة وعلامة ( ✗ ) أمام العبارة الخاطئة${each('tf')} :`, sum(EXAM.tf));
     h += `<table class="ptf">${EXAM.tf.map((t, i) => `<tr><td>${ARD(i + 1)} – ${mHTML(t.s)}${ka && !t.ans && t.fix ? ` <span class="mka">( الصواب: ${mHTML(t.fix)} )</span>` : ''}</td><td class="a${ka ? ' mka' : ''}">( ${ka ? (t.ans ? '✓' : '✗') : '&nbsp;&nbsp;&nbsp;'} )</td></tr>`).join('')}</table>`;
   }
+  at('fill');
   if (fill.length) {
-    h += head('أجب عن الأسئلة التالية :', sum(fill));
+    h += head(`أجب عن الأسئلة التالية${each('fill')} :`, sum(fill));
     h += fill.map((f) => `<div class="pfl">■ ${mHTML(f.q).replace(/\.{3,}|…+|_{3,}/g, '<span class="pdots">..........</span>')}${ka ? ` <span class="mka">← ${mHTML(f.answer)}</span>` : ''}</div>`).join('');
   }
   const vert = (l, sign) => `<div class="pvs">${l.map((c) => { const w = Math.max(String(c.a).length, String(c.b).length, String(c.answer).length); const col = (n) => ARD(String(n).padStart(w, ' ')).split('').map((d) => `<span>${d === ' ' ? '&nbsp;' : d}</span>`).join('');
     return `<div class="pcv"><div class="r">${col(c.a)}<i></i></div><div class="r">${col(c.b)}<i>${sign}</i></div><div class="ln"></div><div class="r ans">${ka ? `<b class="mka">${col(c.answer)}</b>` : '&nbsp;'}<i></i></div></div>`; }).join('')}</div>`;
+  at('add');
   if (add.length) h += head('أوجد ناتج الجمع فيما يلي :', sum(add)) + vert(add, '+');
+  at('sub');
   if (sub.length) h += head('أوجد ناتج الطرح :', sum(sub)) + vert(sub, '−');
+  at('word');
   word.forEach((w) => {
     h += head(mHTML(w.q), w.mk);
     h += `<div class="pwd">${ka ? `<span class="mka">${ARD(w.a)} ${w.op === '+' ? '+' : '−'} ${ARD(w.b)} = ${ARD(w.answer)}</span>` : '<span class="pdots">..........</span> ◯ <span class="pdots">..........</span> = <span class="pdots">..........</span>'} ${esc(w.unit || '')}</div>`;
   });
+  if (cu) h = cuSortH(EXAM, h + cuMark(cu, 'end'));
   h += `<div class="pend"><span>معلم المادة<br>${m.teacher && hasAr(m.teacher) ? esc(m.teacher) : '..................'}</span><b>انتهت الأسئلة يا أبطال</b><span></span></div>`;
   if (ka) h += mathReference();
   return h;
@@ -572,33 +581,41 @@ function mathDocxPrim(D, ka, k, h) {
   const head = (t, mk) => { k.push(gap(200)); k.push(Tb([9400, 1300], [R([Cc(P([T(`السؤال ${QN[qn++]}: `, { b: true }), ...(Array.isArray(t) ? t : [T(t, { b: true })])], { after: 0, keep: true }), { borders: NONE }), Cc([P([T(ARD(mk), { b: true })], { align: CEN, after: 0 }), P('', { after: 0 })])])])); k.push(gap(80)); };
   const ow = Math.floor(W / 4); const red = { style: D.BorderStyle.SINGLE, size: 18, color: 'C00000' };
   const gImg = (g, w0) => { const im = GPNG.get(gSVG(g, { w: w0 })); return im ? new D.ImageRun({ data: im.data, transformation: { width: Math.round(im.w * 0.9), height: Math.round(im.h * 0.9) } }) : T(''); };
+  const cu = cuOf(EXAM.meta); const cs = cu ? cuStart(EXAM) : null; const cuM = []; const at = (s) => { if (cu) { cuM.push([s, k.length]); qn = cs[s] ?? 0; } }; const each = (s) => (cu ? cuEach(cu, s) : '');
+  at('mcq');
   if (EXAM.mcq.length) {
-    head('اقرأ كلَّ سؤال بعناية، ثمَّ ضع دائرة حول الإجابة الصحيحة :', sum(EXAM.mcq));
+    head(`اقرأ كلَّ سؤال بعناية، ثمَّ ضع دائرة حول الإجابة الصحيحة${each('mcq')} :`, sum(EXAM.mcq));
     EXAM.mcq.forEach((q, i) => {
       k.push(P([T(`${ARD(i + 1)} – `, { b: true }), ...runs(q.q, { b: true })], { after: 60, before: 80, keep: true }));
       if (q.g) k.push(new D.Paragraph({ alignment: CEN, keepNext: true, children: [gImg(q.g, gW(q.g))] }));
       k.push(Tb([ow, ow, ow, ow], [R(q.options.map((o, j) => { const ok = ka && q.ans === j; return Cc(q.og ? [new D.Paragraph({ alignment: CEN, children: [gImg(q.og[j], gWo(q.og[j]))] })] : [P(runs(o, { red: ok, b: ok }), { align: CEN, after: 0 })], { borders: ok ? { top: red, bottom: red, left: red, right: red } : undefined }); }), { h: 460 })]));
     });
   }
+  at('tf');
   if (EXAM.tf.length) {
-    head('ضع علامة ( ✓ ) أمام العبارة الصحيحة وعلامة ( ✗ ) أمام العبارة الخاطئة :', sum(EXAM.tf));
+    head(`ضع علامة ( ✓ ) أمام العبارة الصحيحة وعلامة ( ✗ ) أمام العبارة الخاطئة${each('tf')} :`, sum(EXAM.tf));
     k.push(Tb([8900, 1300], EXAM.tf.map((t, i) => R([Cc(P([T(`${ARD(i + 1)} – `), ...runs(t.s), ...(ka && !t.ans && t.fix ? [T('  ( الصواب: ', { red: true, size: 20 }), ...runs(t.fix, { red: true, size: 20 }), T(' )', { red: true, size: 20 })] : [])], { after: 0 })), Cc(P([T(ka ? `( ${t.ans ? '✓' : '✗'} )` : '(       )', { b: true, red: ka })], { align: CEN, after: 0 }))], { h: 480 }))));
   }
+  at('fill');
   if (fill.length) {
-    head('أجب عن الأسئلة التالية :', sum(fill));
+    head(`أجب عن الأسئلة التالية${each('fill')} :`, sum(fill));
     fill.forEach((f) => k.push(P([T('■ '), ...runs(String(f.q).replace(/\.{3,}|…+|_{3,}/g, '..........')), ...(ka ? [T('  ← ', { red: true }), ...runs(f.answer, { red: true, b: true })] : [])], { after: 140, before: 60 })));
   }
   const vert = (l, sign) => {
     const box = (c) => { const L2 = (t, o = {}) => new D.Paragraph({ alignment: D.AlignmentType.RIGHT, spacing: { after: 0 }, children: [new D.TextRun({ text: t, font: 'Arial', size: 34, bold: true, color: o.red ? 'C00000' : undefined })], border: o.border, indent: { right: 300 } });
       return Cc([L2(ARD(c.a)), L2(`${sign}  ${ARD(c.b)}`, { border: { bottom: { style: D.BorderStyle.SINGLE, size: 12, color: '000000', space: 2 } } }), L2(ka ? ARD(c.answer) : ' ', { red: true })], { w: ow }); };
-    k.push(Tb(l.map(() => ow), [R(l.map(box), { h: 1500 })]));
+    for (let i = 0; i < l.length; i += 4) { const g = l.slice(i, i + 4); if (i) k.push(gap(120)); k.push(Tb(g.map(() => ow), [R(g.map(box), { h: 1500 })])); } // أربع في الصف
   };
+  at('add');
   if (add.length) { head('أوجد ناتج الجمع فيما يلي :', sum(add)); vert(add, '+'); }
+  at('sub');
   if (sub.length) { head('أوجد ناتج الطرح :', sum(sub)); vert(sub, '−'); }
+  at('word');
   word.forEach((w) => {
     head(runs(w.q, { b: true }), w.mk);
     k.push(P(ka ? [T(`${ARD(w.a)} ${w.op === '+' ? '+' : '−'} ${ARD(w.b)} = ${ARD(w.answer)} ${w.unit || ''}`, { red: true, b: true, size: 28 })] : [T(`..........  ◯  ..........  =  ..........  ${w.unit || ''}`, { size: 28 })], { indent: { right: 600 }, after: 120 }));
   });
+  at('end'); if (cu) cuSortK(EXAM, k, cuM);
   k.push(gap(240));
   k.push(new D.Table({ visuallyRightToLeft: true, layout: D.TableLayoutType.FIXED, width: { size: 10700, type: D.WidthType.DXA }, columnWidths: [3000, 4700, 3000],
     float: { horizontalAnchor: 'margin', verticalAnchor: 'margin', relativeHorizontalPosition: 'center', relativeVerticalPosition: 'bottom', overlap: 'never' }, rows: [R([Cc([P([T('معلم المادة', { b: true })], { align: CEN, after: 0 }), P(EXAM.meta.teacher && hasAr(EXAM.meta.teacher) ? EXAM.meta.teacher : '..................', { align: CEN, after: 0 })], { borders: NONE }), Cc(P([T('انتهت الأسئلة يا أبطال', { b: true, size: 28 })], { align: CEN, after: 0 })), Cc(P('', { after: 0 }), { borders: NONE })])] }));

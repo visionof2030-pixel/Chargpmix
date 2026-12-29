@@ -554,6 +554,7 @@ async function mathGenerate() {
   if (!mspecOf(p)) { toast('لا يتوفر جدول مواصفات لهذا الصف والفصل'); return; }
   if (!chs.length) { toast('اختر فصلاً واحداً على الأقل'); return; }
   if (isCt(p) && !chs.some((c) => ctPool(c).length)) { toast('«نموذج اختبار مركزي» فيه سؤال تمثيلات بيانية، ولا يوجد في الفصول المختارة درس له رسم. أضف فصلًا آخر أو اختر نموذجًا غيره.', 7000); return; }
+  if (!cuOk(p, chs)) return;
   if (!mcOk(p)) { toast('مجموع الدرجات ' + ARD(mcSum()) + ' وليس ' + ARD(MC_TOT[mcKey(p)]) + ': عدّل أعداد الفقرات أولاً.', 5000); return; }
   savePrefs();
   await divLoad('m:' + mspecKey(p), ((lsGet(MHIST_KEY) || {})[mspecKey(p)] || []));
