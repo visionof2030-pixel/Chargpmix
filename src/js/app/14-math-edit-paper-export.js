@@ -624,7 +624,7 @@ async function mathExportDOCX() {
     const svgs = []; exportForms().forEach((f) => f.mcq.forEach((q) => { if (q.g) svgs.push(gSVG(q.g, { w: gW(q.g) })); (q.og || []).forEach((g) => svgs.push(gSVG(g, { w: gWo(g) }))); }));
     exportForms().filter((f) => f.subj === 'math').forEach((f) => { f.essay.forEach((e) => { if (e.kind === 'gfill' && !e.ct) svgs.push(gSVG(e.g, { w: 190 })); }); svgs.push(...withForm(f, () => ctSvgs(f))); }); if (ctOn()) await document.fonts.load('700 20px CtAmiri', 'المملكة');
     await Promise.all(exportForms().filter(isScF).flatMap((f) => scItems(f).filter((x) => x.kind === 'diag' && x.pic)).map((x) => scDiagPNG(scDiagSVG(x))));
-    await Promise.all(svgs.map(gPNG));
+    svgs.push(...exportForms().flatMap(szSvgs)); await Promise.all(svgs.map(gPNG));
     const kids = exportParts().map((pt) => ({ kids: withForm(pt.f, () => mathDocx(D, pt.ka)), cv: coverOn() && !pt.ka }));
     const bd = { style: D.BorderStyle.SINGLE, size: 12, color: '000000', space: 18 };
     const doc = new D.Document({ styles: { default: { document: { run: { font: 'Arial', rightToLeft: true } } } }, sections: ctOn() ? kids.flatMap((x) => ctSections(D, x)) : kids.map((x) => ({ properties: { titlePage: x.cv, page: docxPg(D, { size: { width: 11906, height: 16838 }, margin: { top: 560, bottom: 560, left: 600, right: 600, footer: 180 }, borders: { pageBorders: { display: 'allPages', offsetFrom: 'page' }, pageBorderTop: bd, pageBorderBottom: bd, pageBorderLeft: bd, pageBorderRight: bd } }, x.cv) }, footers: docxFoot(D, x.cv), children: x.kids })) });

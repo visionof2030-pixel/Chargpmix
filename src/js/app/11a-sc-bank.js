@@ -228,7 +228,7 @@ async function scBankUse(key, add) {
 async function scBankFill(ex, slots, soft, force) {
   const p = ex.meta; const bank = scBankOf(p); if (!bank) return slots;
   const key = scKey(p); const chs = scChsOf(p); const off = (ch, li) => ((p.lsx || {})[ch] || []).includes(li);
-  const mine = new Set(slots.map(([pt, i]) => pt.items[i])); const busy = new Set(scItems(ex).filter((x) => x.bk && !mine.has(x)).map((x) => x.bk));
+  const mine = new Set(slots.map(([pt, i]) => pt.items[i])); const busy = new Set(scItems(ex).filter((x) => x.bk && !mine.has(x)).flatMap((x) => [x.bk, ...(x.bks || [])]));
   const all = await scBankUse(key); const cur = divCur(); cur.bw = cur.bw || {};
   const { left, ids } = SCB.fill(slots, { bank, chs, off, busy, soft, own: cur.bw, all, soc: scNonSci(p), force, sec: isIs(p) ? Object.fromEntries(chs.map((c) => [c.n, c.sec])) : null }); scHonAll(p, scItems(ex));
   ids.forEach((id) => { cur.bw[id] = (cur.bw[id] || 0) + 1; });

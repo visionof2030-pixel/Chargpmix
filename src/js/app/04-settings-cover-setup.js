@@ -564,7 +564,7 @@ function initUI() {
   $('stmpl').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('stmpl').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); savePrefs(); subjUI(); });
   if (sp.kfd) document.querySelectorAll('#kfd button').forEach((b) => b.classList.toggle('on', b.dataset.v === sp.kfd));
   $('kfd').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('kfd').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); savePrefs(); });
-  $('ptype')?.addEventListener('click', () => setTimeout(kfdUI, 0)); $('term').addEventListener('change', () => setTimeout(() => { kfdUI(); arxUI(); }, 0)); $('ptype')?.addEventListener('click', () => setTimeout(arxUI, 0));
+  $('ptype')?.addEventListener('click', () => setTimeout(kfdUI, 0)); $('term').addEventListener('change', () => setTimeout(() => { if (prefs().subject === 'sc' && $('sgrade').value === 'm3') { subjUI(); savePrefs(); } kfdUI(); arxUI(); }, 0)); $('ptype')?.addEventListener('click', () => setTimeout(arxUI, 0));
   if (sp.model) document.querySelectorAll('#amodel button').forEach((b) => b.classList.toggle('on', b.dataset.v === sp.model));
   $('amodel').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('amodel').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); if (b.dataset.v === 'C' && !coverOn()) { CV.sel = 'b2'; saveCV(); covUI(); } savePrefs(); arxUI(); });
   $('units').addEventListener('click', (e) => {

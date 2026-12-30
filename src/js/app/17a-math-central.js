@@ -1,7 +1,7 @@
 // ===== نموذج اختبار مركزي (رياضيات المتوسط، النهائي ٤٠ درجة): اختيار ٢٠ · تمثيلات ٤ · صح وخطأ ٨ · مقالي ٨ في أربع صفحات =====
 /*@@include data/font_amiri.js@@*/
 const isCt = (m) => mtOf(m) === 'ct';
-const ctOn = () => { try { return !!(EXAM && EXAM.meta && (EXAM.subj === 'math' ? isCt(EXAM.meta) : azOn())); } catch { return false; } };
+const ctOn = () => { try { return !!(EXAM && EXAM.meta && (EXAM.subj === 'math' ? isCt(EXAM.meta) : azOn() || szOn())); } catch { return false; } };
 // ----- أسئلة التمثيلات: الأداة ترسم الشكل من أعداد تختارها وتحسب جوابه منها، فلا يُقرأ الرسم بالذكاء الاصطناعي -----
 const CT_KINDS = [
   ['slope', /معدل التغير|^ميل المستقيم|للتغير/], ['fn', /^(العلاقات|الدوال)$/], ['cut', /تمثيل المعادلات الخطية|حل المعادلات الخطية بياني|تمثيل الدوال الخطية/], ['val', /التمثيل البياني للدوال|تمثيل الدوال الخطية/],
@@ -200,16 +200,16 @@ function ctFit(root, pageH) {
 function ctCount(root, pageH) {
   const b0 = root.getBoundingClientRect().top; root.querySelectorAll('.ctw:not(.ka)').forEach((w) => { const r = w.getBoundingClientRect(); const cv = w.querySelector('.covpg') ? 1 : 0; const n = Math.max(1, Math.ceil((r.bottom - b0 - 14) / pageH) - Math.floor((r.top - b0 + 14) / pageH) - cv); w.querySelectorAll('.ctpg').forEach((e) => { e.textContent = ARD(n); }); });
 }
-const ctN = (html) => (html.match(/class="ctw"/g) || []).length * (4 + (coverOn() ? 1 : 0)); // أربع صفحات لكل نموذج: تُضغط الورقة قليلًا عند الحاجة
+const ctN = (html) => (html.match(/class="ctw"/g) || []).length * (4 + (coverOn() ? 1 : 0)) + (html.match(/class="ctw szw"/g) || []).length * (5 + (coverOn() ? 1 : 0)); // أربع صفحات لكل نموذج: تُضغط الورقة قليلًا عند الحاجة
 // إطار الصفحة المزدوج وفي أسفله داخل الإطار رقم الصفحة بين قوسين و«يتبع»
 const CT_FR = { x: 9, y: 8, b: 8 };
 function ctFrameHTML(i, n, starts, cover) {
   if (!ctOn()) return null; const t = pgNoTxt(i, cover, starts); if (!t) return ''; const nx = (starts || [0]).find((z) => z > i); const last = i === (nx == null ? n : nx) - 1;
-  return `<div style="position:absolute;top:${CT_FR.y}mm;left:${CT_FR.x}mm;right:${CT_FR.x}mm;bottom:${CT_FR.b}mm;border:4px double #000;pointer-events:none;z-index:2"></div><div style="position:absolute;bottom:${CT_FR.b + 2}mm;left:0;right:0;text-align:center;font:bold 13px Arial,sans-serif;direction:rtl;z-index:3">(${t})</div>${last || azOn() ? '' : `<div style="position:absolute;bottom:${CT_FR.b + 2}mm;left:${CT_FR.x + 5}mm;font:bold 13px Arial,sans-serif;direction:rtl;z-index:3">يتبع ←</div>`}`;
+  return `<div style="position:absolute;top:${CT_FR.y}mm;left:${CT_FR.x}mm;right:${CT_FR.x}mm;bottom:${CT_FR.b}mm;border:4px double #000;pointer-events:none;z-index:2"></div><div style="position:absolute;bottom:${CT_FR.b + 2}mm;left:0;right:0;text-align:center;font:bold 13px Arial,sans-serif;direction:rtl;z-index:3">(${t})</div>${last || azOn() || szOn() ? '' : `<div style="position:absolute;bottom:${CT_FR.b + 2}mm;left:${CT_FR.x + 5}mm;font:bold 13px Arial,sans-serif;direction:rtl;z-index:3">يتبع ←</div>`}`;
 }
 function ctFrameCanvas(cx, k, no, last, PW, PH) { // k: بكسل لكل مم
   const { x, y, b } = CT_FR; cx.save(); cx.strokeStyle = '#000'; cx.fillStyle = '#000'; cx.lineWidth = 0.32 * k; [0, 0.85].forEach((d) => cx.strokeRect((x + d) * k, (y + d) * k, PW - 2 * (x + d) * k, PH - (y + b + 2 * d) * k));
-  cx.font = `bold ${3.5 * k}px Arial, sans-serif`; cx.textBaseline = 'middle'; cx.direction = 'rtl'; cx.textAlign = 'center'; cx.fillText(`(${ARD(no)})`, PW / 2, PH - (b + 4) * k); if (!last && !azOn()) { cx.textAlign = 'left'; cx.fillText('يتبع ←', (x + 5) * k, PH - (b + 4) * k); } cx.restore();
+  cx.font = `bold ${3.5 * k}px Arial, sans-serif`; cx.textBaseline = 'middle'; cx.direction = 'rtl'; cx.textAlign = 'center'; cx.fillText(`(${ARD(no)})`, PW / 2, PH - (b + 4) * k); if (!last && !azOn() && !szOn()) { cx.textAlign = 'left'; cx.fillText('يتبع ←', (x + 5) * k, PH - (b + 4) * k); } cx.restore();
 }
 const CT_CSS = `
 @font-face{font-family:CtAmiri;font-weight:700;src:url(${FONT_AMIRI}) format('woff2')}
@@ -275,7 +275,7 @@ function ctDocx(D, ka, k, X) { // يعيد فقرات الورقة، و{ brk: 1 
 }
 function ctSections(D, x) { // أقسام Word: كل صفحة تبدأ قسمًا، و«يتبع» في تذييل كل قسم عدا الأخير، والترقيم متصل
   const parts = [[]]; x.kids.forEach((z) => { if (z && z.brk) parts.push([]); else parts[parts.length - 1].push(z); });
-  const bd = { style: D.BorderStyle.DOUBLE, size: 6, color: '000000', space: 20 }; const foot = (more) => new D.Footer({ children: [new D.Paragraph({ bidirectional: true, tabStops: [{ type: D.TabStopType.CENTER, position: 5250 }, { type: D.TabStopType.RIGHT, position: 10400 }], children: [new D.TextRun({ children: ['\t(', D.PageNumber.CURRENT, ')'], bold: true, size: 22, font: 'Arial', rightToLeft: true }), ...(more && !azOn() ? [new D.TextRun({ text: '\tيتبع ←', bold: true, boldComplexScript: true, size: 22, sizeComplexScript: 22, font: 'Arial', rightToLeft: true })] : [])] })] });
+  const bd = { style: D.BorderStyle.DOUBLE, size: 6, color: '000000', space: 20 }; const foot = (more) => new D.Footer({ children: [new D.Paragraph({ bidirectional: true, tabStops: [{ type: D.TabStopType.CENTER, position: 5250 }, { type: D.TabStopType.RIGHT, position: 10400 }], children: [new D.TextRun({ children: ['\t(', D.PageNumber.CURRENT, ')'], bold: true, size: 22, font: 'Arial', rightToLeft: true }), ...(more && !azOn() && !szOn() ? [new D.TextRun({ text: '\tيتبع ←', bold: true, boldComplexScript: true, size: 22, sizeComplexScript: 22, font: 'Arial', rightToLeft: true })] : [])] })] });
   return parts.map((kids, i) => { const cv = x.cv && !i; const pg = docxPg(D, { size: { width: 11906, height: 16838 }, margin: { top: 640, bottom: 900, left: 700, right: 700, footer: 480 }, borders: { pageBorders: { display: cv ? 'notFirstPage' : 'allPages', offsetFrom: 'page' }, pageBorderTop: bd, pageBorderBottom: bd, pageBorderLeft: bd, pageBorderRight: bd } }, x.cv); if (i) delete pg.pageNumbers.start; return { properties: { titlePage: cv, page: pg }, footers: { default: foot(i < parts.length - 1), first: cv ? new D.Footer({ children: [new D.Paragraph({ children: [] })] }) : undefined }, children: kids }; });
 }
 { const st = document.createElement('style'); st.textContent = CT_CSS; document.head.appendChild(st); }
