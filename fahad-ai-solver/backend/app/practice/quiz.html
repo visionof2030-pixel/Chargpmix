@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><title>اختبار تدريبي</title>
+<style>body{font-family:sans-serif;max-width:720px;margin:24px auto;padding:0 16px;line-height:1.8}
+fieldset{margin:16px 0;border:1px solid #bbb;border-radius:8px}table{border-collapse:collapse}
+td,th{border:1px solid #888;padding:4px 16px}label{display:block;cursor:pointer}</style></head>
+<body>
+<h1>اختبار تدريبي (للتجربة فقط)</h1>
+<form id="quiz" method="post" action="/practice/submit">
+<fieldset><legend>السؤال 1: ما ناتج 6 × 7؟</legend>
+<label><input type="radio" name="q1" value="a"> 40</label>
+<label><input type="radio" name="q1" value="b"> 42</label>
+<label><input type="radio" name="q1" value="c"> 44</label></fieldset>
+
+<fieldset><legend>السؤال 2: الماء النقي يغلي عند 100 درجة مئوية عند مستوى سطح البحر.</legend>
+<label><input type="radio" name="q2" value="t"> صح</label>
+<label><input type="radio" name="q2" value="f"> خطأ</label></fieldset>
+
+<fieldset><legend>السؤال 3: من الجدول، ما مجموع مبيعات الشهرين؟</legend>
+<table><tr><th>الشهر</th><th>المبيعات</th></tr><tr><td>محرم</td><td>120</td></tr><tr><td>صفر</td><td>180</td></tr></table>
+<label>الإجابة: <input type="number" name="q3"></label></fieldset>
+
+<fieldset><legend>السؤال 4: حسب الرسم البياني، أي المواد حصلت على أعلى درجة؟</legend>
+<canvas id="chart" width="360" height="160"></canvas>
+<label>اختر: <select name="q4"><option value="">—</option><option>علوم</option><option>رياضيات</option><option>لغتي</option></select></label></fieldset>
+
+<div id="dynamic">…جارٍ التحميل</div>
+<button type="button" id="next" onclick="document.getElementById('more').hidden=false">عرض تلميح</button>
+<p id="more" hidden>تلميح: اقرأ السؤال مرتين.</p>
+<button type="submit">تسليم الاختبار</button>
+</form>
+<script>
+const g = document.getElementById('chart').getContext('2d');
+[['علوم',70],['رياضيات',95],['لغتي',80]].forEach(([name, v], i) => {
+  g.fillStyle = '#2b6cb0'; g.fillRect(30 + i * 110, 130 - v, 60, v);
+  g.fillStyle = '#000'; g.font = '16px sans-serif'; g.textAlign = 'center';
+  g.fillText(name, 60 + i * 110, 150); g.fillText(v, 60 + i * 110, 124 - v);
+});
+setTimeout(() => {
+  document.getElementById('dynamic').innerHTML =
+    '<fieldset><legend>السؤال 5: Choose the past tense of "go".</legend>' +
+    '<label><input type="radio" name="q5" value="a"> goed</label>' +
+    '<label><input type="radio" name="q5" value="b"> went</label></fieldset>';
+}, 700);
+// Imitates platforms that auto-save answers: the agent's write lock must stop this.
+document.getElementById('quiz').addEventListener('change', e =>
+  fetch('/practice/autosave', {method: 'POST', body: e.target.name}).catch(() => {}));
+</script>
+</body></html>
