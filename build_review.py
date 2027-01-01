@@ -52,4 +52,7 @@ assert '</script' not in js
 js = js.replace('@@ANON@@', re.search(r'SUPABASE_ANON_KEY = "([^"]+)"', rd(A / '00-core.js'))[1])
 h = rd(X / 'page.html').replace('/*@@JS@@*/', js).replace('/*@@PICS@@*/', rd(X / 'pics.json').strip()); O = R / 'English-Review-SG3.html'
 if '--check' in sys.argv: ok = O.exists() and rd(O) == h; print('مطابق' if ok else 'غير مطابق'); sys.exit(0 if ok else 1)
-O.write_text(h, encoding='utf-8'); print('تم: English-Review-SG3.html (%.0f KB)، كلمات %d، قواعد %d' % (len(h.encode()) / 1e3, sum(map(len, W.values())), len(G)))
+O.write_text(h, encoding='utf-8')
+if '--publish' in sys.argv: # نسخة النشر: دخول مفتوح. رمزها يُقرأ من ملف خارج المستودع
+    i = sys.argv.index('--publish'); code = rd(pathlib.Path(sys.argv[i + 1])).strip(); assert re.fullmatch(r'f[0-9a-f]{32}', code); pathlib.Path(sys.argv[i + 2]).write_text(h.replace('@@OPEN@@', code), encoding='utf-8')
+print('تم: English-Review-SG3.html (%.0f KB)، كلمات %d، قواعد %d' % (len(h.encode()) / 1e3, sum(map(len, W.values())), len(G)))
