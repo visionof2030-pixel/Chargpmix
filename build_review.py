@@ -42,6 +42,6 @@ if '-v' in sys.argv: print(len(got), sorted(got))
 js = app.replace('/*@@DATA@@*/', 'const C=' + json.dumps(C, ensure_ascii=False, separators=(',', ':')) + ';\nconst W=' + json.dumps(W, ensure_ascii=False, separators=(',', ':')) + ';\nconst G=' + json.dumps(G, ensure_ascii=False, separators=(',', ':')) + ';').replace('/*@@ENGINE@@*/', eng)
 assert '</script' not in js
 js = js.replace('@@ANON@@', re.search(r'SUPABASE_ANON_KEY = "([^"]+)"', rd(A / '00-core.js'))[1])
-h = rd(X / 'page.html').replace('/*@@JS@@*/', js); O = R / 'English-Review-SG3.html'
+h = rd(X / 'page.html').replace('/*@@JS@@*/', js).replace('/*@@PICS@@*/', rd(X / 'pics.json').strip()); O = R / 'English-Review-SG3.html'
 if '--check' in sys.argv: ok = O.exists() and rd(O) == h; print('مطابق' if ok else 'غير مطابق'); sys.exit(0 if ok else 1)
 O.write_text(h, encoding='utf-8'); print('تم: English-Review-SG3.html (%.0f KB)، كلمات %d، قواعد %d' % (len(h.encode()) / 1e3, len(need), len(G)))

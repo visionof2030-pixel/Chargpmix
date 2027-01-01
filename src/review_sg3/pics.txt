@@ -1,0 +1,205 @@
+# صور الكلمات من مكتبة محك (pics-lib.js ثم pics-en2.js). الكلمة | اسم الصورة إن اختلف | 2 للنمط الثاني
+# علامة - في أول السطر: الصورة للبطاقات فقط ولا يُبنى عليها سؤال «أي كلمة تناسب الصورة؟»
+herbal tea
+teapot
+puzzle
+thumb
+blood
+athlete
+blood donation
+mobile clinic
+hospitals|hospital
+-charity
+twins
+-twin
+metro
+subway
+bullet train
+newborn
+infant|baby
+passport||2
+ticket||2
+boarding pass
+visa
+gate||2
+airport
+flight|airplane
+business cards||2
+suitcase
+luggage
+baggage|luggage
+tag
+backpack
+-belongings|bags||2
+-pockets|pocket|2
+bee
+parrot
+cage
+branch
+trunk
+forest
+-crops
+stream
+lake
+ranch
+park
+-green area|park
+-landscape
+trail
+valley
+rapids
+peak
+glacier
+-ice cap
+highway
+resort
+-rural
+-suburb|suburbs
+-housing|apartment
+bridge
+cable car
+white-water rafting
+planet
+faucet
+fountain
+hose
+supermarket
+-recipe
+-consumer
+flour
+rice
+salt
+sugar
+yogurt
+milk
+butter
+-margarine
+cheese
+cereal
+bread
+olive oil
+-pepper||2
+peppers
+guacamole
+avocado
+beef
+-meat
+lamb
+chicken
+sausage
+salmon
+shrimp
+crab
+squid
+-seafood
+onions
+-onion
+garlic
+mushrooms
+-mushroom
+potato
+beans
+-bean
+cucumber
+lettuce
+parsley
+corn
+carrot
+mango
+pineapple
+strawberries
+-strawberry
+tomatoes
+grape
+papaya
+watermelon
+dates
+-fruit|fruit-salad
+egg
+-mix
+laptop
+cell phone||2
+camera
+remote control
+printer
+printing press
+microwave oven
+-image|photograph
+brick
+-noisy||2
+-crowded|crowd
+-frightened|scared|2
+-calm|quiet|2
+-mess|messy
+-breeze|windy
+-huge|enormous
+-freezing|cold|2
+-award|prize
+-traffic signs|stop-sign
+-hail a taxi|taxi
+-cycle|cycling
+parachute
+skydiving
+pedal
+lawn mower
+vacuum cleaner
+broom
+ladder
+forks
+spoons
+chopsticks
+driver
+steering wheel
+seat belt
+windshield wipers
+headlights||2
+rearview mirror
+pedestrian crossing||2
+police officer
+thief
+horse carriage
+toothpaste
+nail polish
+hair dryer
+dishwashing liquid
+wash the dishes
+# مجموعات لا تجتمع كلماتها في خيارات سؤال واحد لتقارب صورها
+@herbal tea;teapot
+@blood;blood donation;mobile clinic;hospitals;charity
+@thumb;blood
+@twins;twin
+@metro;subway;bullet train
+@newborn;infant
+@passport;visa;ticket;boarding pass;airport;flight;gate
+@suitcase;luggage;baggage;tag;backpack;belongings
+@branch;trunk;forest;crops;park;green area;landscape;trail;valley;stream;lake;rapids;rural;ranch;suburb
+@stream;lake;rapids;white-water rafting;bridge;valley;resort
+@peak;glacier;ice cap;landscape;cable car
+@highway;pedestrian crossing;driver;rural;suburb
+@faucet;hose;wash the dishes
+@faucet;fountain
+@supermarket;consumer
+@flour;rice;salt;sugar;pepper
+@pepper;peppers
+@yogurt;milk
+@butter;margarine;cheese
+@olive oil;dishwashing liquid
+@guacamole;avocado
+@beef;meat;lamb;sausage
+@salmon;shrimp;crab;squid;seafood
+@onions;onion;garlic
+@mushrooms;mushroom
+@beans;bean
+@lettuce;parsley;herbal tea
+@corn;crops
+@strawberries;strawberry
+@fruit;mango;pineapple;strawberries;grape;papaya;watermelon
+@cell phone;camera;image
+@parrot;cage
+@parachute;skydiving
+@driver;steering wheel;seat belt
+@windshield wipers;rearview mirror;headlights;driver
+@passport;identification
+@dishwashing liquid;wash the dishes;nail polish
+@bread;sausage
+@police officer;thief;driver;athlete
