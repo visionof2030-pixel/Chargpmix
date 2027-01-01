@@ -1,0 +1,538 @@
+lifestyle|نمط الحياة
+healthy|صحي|🥗
+habits|عادات
+diet|نظام غذائي
+vegetarian|نباتي
+herbal tea|شاي أعشاب|🍵
+exercise|يتمرن، تمرين|🏃
+spend time|يقضي وقتًا
+chatting online|الدردشة عبر الإنترنت|💬
+Internet addict|مدمن إنترنت
+stay up late|يسهر|🌙
+once|مرة واحدة
+twice|مرتين
+rarely|نادرًا
+seldom|نادرًا
+hardly ever|نادرًا جدًا
+frequently|كثيرًا، بشكل متكرر
+now and then|بين حين وآخر
+from time to time|من وقت لآخر
+addict|مدمن
+fanatic|متحمس بشدة، متعصب
+fitness|لياقة بدنية|💪
+puzzle|أحجية|🧩
+thumb|إبهام|👍
+enjoy|يستمتع بـ
+hate|يكره
+overdo|يبالغ في
+solve|يحل
+work out|يتمرن، يحل مسألة|🏋️
+access the Internet|يتصل بالإنترنت
+chat online|يدردش عبر الإنترنت|💬
+get a haircut|يقص شعره|💇
+spend money|ينفق المال|💸
+all the time|طوال الوقت
+always|دائمًا
+every day|كل يوم
+every week|كل أسبوع
+generally|عمومًا
+never|أبدًا
+normally|في العادة
+occasionally|أحيانًا، من حين لآخر
+often|غالبًا، كثيرًا
+once a day|مرة في اليوم
+twice a day|مرتين في اليوم
+once a week|مرة في الأسبوع
+twice a week|مرتين في الأسبوع
+once in a while|بين حين وآخر
+regularly|بانتظام
+sometimes|أحيانًا
+usually|عادةً
+challenging|صعب وفيه تحدٍّ
+physical|بدني
+proud|فخور
+How long|كم المدة؟
+How much|كم؟ (للكمية أو السعر)
+How often|كم مرة؟
+except|ما عدا
+Anyway|على أي حال
+exercise freak|مهووس بالرياضة
+turn off|يطفئ
+You see|كما ترى
+born|مولود|👶
+raised|نشأ، تربى
+educated|متعلم
+married|متزوج
+athlete|رياضي|🏅
+award|جائزة|🏆
+blood donation|تبرع بالدم|🩸
+donate|يتبرع
+donor|متبرع
+mobile clinic|عيادة متنقلة|🚐
+Red Crescent|الهلال الأحمر
+colleagues|زملاء العمل
+twins|توأمان|👯
+abroad|في الخارج
+humanitarian|إنساني
+relief|إغاثة، ارتياح
+appoint|يعيّن
+metro|مترو|🚇
+Custodian of the Two Holy Mosques|خادم الحرمين الشريفين
+appointment|موعد|📅
+attitude|موقف، سلوك
+blood|دم|🩸
+colleague|زميل عمل
+community|مجتمع
+donation|تبرع
+effort|جهد
+employee|موظف
+facility|منشأة، مرفق
+infant|رضيع|👶
+leadership|قيادة
+league|دوري، رابطة
+litter|نفايات مرمية|🗑️
+newborn|مولود جديد|👶
+operation|عملية
+owner|مالك
+principal|مدير المدرسة
+twin|توأم
+compete|يتنافس
+encourage|يشجع
+gather|يجتمع، يجمع
+join|ينضم إلى
+practice|يتدرب، تدريب
+receive|يستلم، يتلقى
+comb the beach|يمشط الشاطئ|🏖️
+get in touch with|يتواصل مع
+grow up|ينشأ، يكبر
+take responsibility|يتحمل المسؤولية
+used to|كان معتادًا على
+environmental|بيئي|🌱
+crippling|معيق، شديد الضرر
+hopeful|متفائل
+original|أصلي
+outstanding|متميز
+congratulations|تهانينا|🎉
+wish someone all the best|يتمنى لشخص التوفيق
+big break|فرصة كبيرة
+be into something|يهتم بشيء ويحبه
+turn up|يحضر، يظهر
+passport|جواز سفر|🛂
+ticket|تذكرة|🎫
+boarding pass|بطاقة صعود الطائرة
+visa|تأشيرة
+gate|بوابة|🚪
+airport|مطار|🛫
+security|أمن
+suitcase|حقيبة سفر|🧳
+luggage|أمتعة|🧳
+belongings|ممتلكات شخصية
+checked bags|حقائب مشحونة
+liquids|سوائل|💧
+containers|عبوات، حاويات
+remove|يزيل، يخلع
+pockets|جيوب
+identification|إثبات هوية|🪪
+travel agent|وكيل سفر
+student exchange|تبادل طلابي
+unique|فريد
+destination|وجهة السفر|📍
+vegetarian meal|وجبة نباتية
+accent|لهجة، لكنة
+baggage|أمتعة|🧳
+carry-on|حقيبة محمولة في الطائرة
+climate|مناخ
+container|عبوة، حاوية
+departure|مغادرة|🛫
+difficulty|صعوبة
+exchange student|طالب تبادل
+flight|رحلة جوية|✈️
+liquid|سائل|💧
+photo identification|هوية بصورة|🪪
+safety|سلامة
+stranger|شخص غريب
+tag|بطاقة تعريف|🏷️
+vaccination|تطعيم|💉
+board|يصعد إلى الطائرة
+check|يتحقق من
+ensure|يضمن، يتأكد
+identify|يحدد، يتعرف على
+leave|يغادر، يترك
+miss|يفوته، يشتاق إلى
+pack|يحزم الأمتعة
+proceed|يتقدم، يتابع
+fly back|يعود بالطائرة
+make a mistake|يخطئ
+take off|يقلع، يخلع|🛫
+nowadays|في هذه الأيام
+delayed|متأخر عن موعده
+major|رئيسي
+necessary|ضروري
+required|مطلوب
+compared to|مقارنة بـ
+for a while|لفترة من الوقت
+in case of|في حالة
+kind of|نوعًا ما
+pretty|جميل، إلى حد ما
+pick up|يلتقط، يصطحب
+bee|نحلة|🐝
+branch|فرع، غصن|🌿
+cage|قفص
+crops|محاصيل|🌾
+faucet|صنبور|🚰
+forest|غابة|🌲
+glacier|نهر جليدي|🏔️
+ice cap|غطاء جليدي|🧊
+lake|بحيرة
+parrot|ببغاء|🦜
+planet|كوكب|🪐
+ranch|مزرعة مواشٍ
+stream|جدول ماء
+trunk|جذع، صندوق السيارة
+cool off|يبرد
+flow|يتدفق
+install|يركّب، يثبّت
+irrigate|يروي الأرض
+manufacture|يصنع
+preserve|يحافظ على
+provide|يوفر
+recycle|يعيد التدوير|♻️
+store|يخزن، متجر
+accessible|يسهل الوصول إليه
+alarming|مقلق
+aquatic|مائي
+essential|أساسي
+indispensable|لا غنى عنه
+locked up|محبوس، مقفل عليه
+steamy|مليء بالبخار
+usable|صالح للاستخدام
+be the case|يكون الأمر كذلك
+do our share|نقوم بدورنا
+take for granted|يعدّه أمرًا مسلّمًا به
+supermarket|سوبرماركت|🛒
+ingredients|مكونات
+recipe|وصفة طعام|📖
+dish|طبق|🍲
+flour|دقيق
+olive oil|زيت زيتون|🫒
+peppers|فلفل|🫑
+onions|بصل|🧅
+mushrooms|فطر|🍄
+beef|لحم بقر|🥩
+lamb|لحم ضأن
+salmon|سلمون|🐟
+shrimp|روبيان|🦐
+crab|سلطعون|🦀
+squid|حبار|🦑
+sausage|نقانق|🌭
+yogurt|زبادي
+cereal|حبوب الإفطار|🥣
+beans|فاصوليا|🫘
+corn|ذرة|🌽
+mango|مانجو|🥭
+pineapple|أناناس|🍍
+strawberries|فراولة|🍓
+tomatoes|طماطم|🍅
+avocado|أفوكادو|🥑
+guacamole|غواكامولي، صلصة الأفوكادو
+half price|نصف السعر
+native|أصلي، محلي
+appetizer|مقبلات
+bean|حبة فاصوليا|🫘
+bread|خبز|🍞
+butter|زبدة|🧈
+carrot|جزر|🥕
+cheese|جبن|🧀
+chicken|دجاج|🍗
+condiment|تابل أو صلصة للطعام
+corn oil|زيت الذرة
+cucumber|خيار|🥒
+dairy product|منتج ألبان
+dates|تمر
+egg|بيضة|🥚
+fruit|فاكهة|🍇
+garlic|ثوم|🧄
+grain|حبوب|🌾
+grape|عنب|🍇
+ingredient|مكوّن
+lettuce|خس|🥬
+margarine|سمن نباتي
+meat|لحم|🥩
+milk|حليب|🥛
+mushroom|فطر|🍄
+onion|بصل|🧅
+papaya|بابايا
+parsley|بقدونس|🌿
+pepper|فلفل|🌶️
+potato|بطاطس|🥔
+rice|أرز|🍚
+salt|ملح|🧂
+seafood|مأكولات بحرية|🦞
+strawberry|فراولة|🍓
+sugar|سكر
+vegetable|خضار|🥦
+watermelon|بطيخ|🍉
+cup of|كوب من
+kilo of|كيلو من
+package of|علبة من
+tablespoon of|ملعقة كبيرة من|🥄
+teaspoon of|ملعقة صغيرة من|🥄
+add|يضيف
+bake|يخبز
+boil|يسلق، يغلي
+cover|يغطي
+fry|يقلي|🍳
+grill|يشوي
+mix|يخلط
+roast|يحمّص، يشوي في الفرن
+spread|يدهن، ينشر
+steam|يطهو بالبخار
+after that|بعد ذلك
+finally|أخيرًا
+first|أولًا
+then|ثم
+anything|أي شيء
+nothing|لا شيء
+something|شيء ما
+a dozen|دزينة (١٢)
+a few|بضعة (للمعدود)
+a little|قليل من (لغير المعدود)
+a lot of|الكثير من
+enough|كافٍ
+many|كثير (للمعدود)
+much|كثير (لغير المعدود)
+everything's under control|كل شيء تحت السيطرة
+I can't wait|لا أطيق الانتظار
+more than enough|أكثر من كافٍ
+you guys|يا رفاق
+invention|اختراع|💡
+invent|يخترع
+inventor|مخترع
+digital|رقمي
+portable|محمول، سهل الحمل
+laptop|حاسوب محمول|💻
+cell phone|هاتف جوال|📱
+microwave oven|فرن ميكروويف
+camera|كاميرا|📷
+printing|طباعة
+high-tech|متطور تقنيًا
+commercially|تجاريًا
+produced|أُنتج
+appeared|ظهر
+special effects|مؤثرات خاصة
+technique|أسلوب، تقنية
+sequence|تسلسل
+innovation|ابتكار
+interrupt|يقاطع
+accounting|محاسبة
+brick|طوبة|🧱
+consumer|مستهلك
+device|جهاز
+feature|ميزة
+image|صورة|🖼️
+model|نموذج، طراز
+printer|طابعة|🖨️
+printing press|آلة طباعة
+recharge|يعيد الشحن|🔋
+resolution|دقة الصورة، قرار
+appear|يظهر
+capture|يلتقط
+offer|يعرض، عرض
+take up|يبدأ هواية، يشغل حيزًا
+take over|يتولى، يستولي على
+available|متوفر
+clumsy|أخرق، ثقيل غير عملي
+conventional|تقليدي
+entire|كامل
+household|منزلي، أسرة
+huge|ضخم
+light|خفيف، ضوء
+mass|جماهيري، كتلة
+movable|قابل للتحريك
+professional|محترف، مهني
+successful|ناجح
+widespread|واسع الانتشار
+for|لمدة
+since|منذ
+be around|يكون موجودًا
+by accident|بالصدفة، دون قصد
+hit the market|ينزل إلى الأسواق
+settle down|يستقر
+long time no see|لم أرك منذ مدة
+What have you been up to|ماذا كنت تفعل مؤخرًا؟
+quality of life|جودة الحياة
+cost of living|تكلفة المعيشة
+housing|إسكان|🏘️
+public transportation|نقل عام|🚌
+subway|قطار أنفاق|🚇
+fares|أجور النقل
+crime rate|معدل الجريمة
+polluted|ملوث|🏭
+green areas|مناطق خضراء|🌳
+hospitals|مستشفيات|🏥
+noisy|مزعج، صاخب|🔊
+crowded|مزدحم
+global city|مدينة عالمية
+consecutive|متتالٍ
+fountain|نافورة|⛲
+Jeddah|جدة
+historic|تاريخي
+pilgrims|حجاج|🕋
+bridge|جسر|🌉
+bullet train|قطار فائق السرعة|🚄
+commuter|من يتنقل يوميًا إلى عمله
+fare|أجرة النقل
+suburb|ضاحية
+survey|استبيان|📋
+vehicle|مركبة|🚗
+clean air|هواء نقي
+green area|منطقة خضراء|🌳
+public transportation system|نظام النقل العام|🚌
+recreation|ترفيه
+kilometer|كيلومتر
+mile|ميل
+commute|يتنقل يوميًا للعمل
+cycle|يركب الدراجة|🚴
+move out|ينتقل من السكن
+park|حديقة، يوقف السيارة|🏞️
+renovate|يجدد، يرمم
+cozy|دافئ ومريح
+efficient|فعّال
+low|منخفض
+narrow|ضيق
+overall|إجمالي، بشكل عام
+punctual|دقيق في مواعيده|⏰
+approximately|تقريبًا
+roughly|تقريبًا
+a bit|قليلًا
+Definitely|بالتأكيد
+run down|متهالك
+you can't have it all|لا يمكنك الحصول على كل شيء
+accomplishment|إنجاز
+breeze|نسيم
+cable car|عربة معلقة|🚡
+landscape|منظر طبيعي|🏞️
+objective|هدف|🎯
+parachute|مظلة هبوط|🪂
+pass|يمر، ينجح
+peak|قمة|🏔️
+rapids|منحدرات نهرية سريعة
+scent|رائحة عطرة
+skydiving|القفز بالمظلات|🪂
+trail|مسار، درب|🥾
+treat|متعة خاصة، يعامل
+valley|وادٍ
+white-water rafting|التجديف في المياه السريعة
+accompany|يرافق
+conquer|يتغلب على
+float|يطفو
+paddle|يجدف|🛶
+pedal|يحرك دواسة الدراجة|🚲
+rush|يسرع، اندفاع
+wonder|يتساءل
+calm|هادئ
+enjoyable|ممتع
+freezing|شديد البرودة|🥶
+frightened|خائف|😨
+glacial|جليدي
+long-distance|طويل المسافة
+rural|ريفي
+scenic|ذو مناظر جميلة
+tiring|متعب
+constantly|باستمرار
+terribly|للغاية، بشكل فظيع
+be in contact with|يكون على تواصل مع
+get used to|يعتاد على
+look forward to|يتطلع إلى
+worth the effort|يستحق الجهد
+garage sale|بيع أغراض مستعملة في المنزل
+good deal|صفقة جيدة
+bargain|صفقة رابحة
+lawn mower|آلة قص العشب
+vacuum cleaner|مكنسة كهربائية
+ladder|سلّم|🪜
+remote control|جهاز تحكم عن بعد
+hose|خرطوم ماء
+broom|مكنسة|🧹
+teapot|إبريق شاي|🫖
+forks|شوك الطعام|🍴
+spoons|ملاعق|🥄
+coincidence|مصادفة
+look alike|يتشابهان في الشكل
+driver|سائق|🚗
+driving instructor|مدرب قيادة
+driving license|رخصة قيادة|🪪
+traffic signs|إشارات المرور|🚸
+speed limit|السرعة المحددة
+pedestrian crossing|ممر مشاة|🚶
+seat belt|حزام الأمان
+steering wheel|عجلة القيادة
+windshield wipers|مساحات الزجاج
+headlights|المصابيح الأمامية|🔦
+rearview mirror|مرآة الرؤية الخلفية
+turn signal|إشارة الانعطاف
+obey|يطيع، يلتزم بـ
+parking|موقف سيارات|🅿️
+dangerous|خطير|⚠️
+carefully|بحذر
+personality|شخصية
+character|طبع، شخصية
+friendly|ودود|😊
+impression|انطباع
+tourist|سائح|📸
+police officer|ضابط شرطة|👮
+thief|لص
+steal|يسرق
+backpack|حقيبة ظهر|🎒
+hail a taxi|يوقف سيارة أجرة|🚕
+horse carriage|عربة يجرها حصان|🐴
+charity|عمل خيري، جمعية خيرية
+poverty|فقر
+loan|قرض|💰
+rely on|يعتمد على
+establish|يؤسس
+unemployment|بطالة
+Nobel Peace Prize|جائزة نوبل للسلام
+complaints|شكاوى
+irritate|يزعج
+mess|فوضى
+share|يشارك
+toothpaste|معجون أسنان|🪥
+hair dryer|مجفف شعر
+nail polish|طلاء أظافر|💅
+dishwashing liquid|سائل غسل الأطباق
+wash the dishes|يغسل الأطباق|🍽️
+stand in line|يقف في الطابور
+checkout counter|طاولة المحاسبة
+impolite|غير مهذب
+rude|وقح
+homesick|مشتاق إلى وطنه
+clean up|ينظف، يرتب
+give up|يستسلم، يقلع عن
+let out|يُخرج، يطلق
+choice|خيار، اختيار
+decision|قرار
+consequence|عاقبة، نتيجة
+scenic route|طريق ذو مناظر جميلة
+highway|طريق سريع|🛣️
+speeding ticket|مخالفة سرعة
+resort|منتجع|🏝️
+conservationists|المدافعون عن البيئة
+save money|يدخر المال|💰
+afford|يقدر على التكلفة
+fulfill|يحقق
+ambition|طموح
+might|قد، ربما
+culture shock|صدمة ثقافية
+customs|عادات وتقاليد، جمارك
+customary|معتاد، متعارف عليه
+polite|مهذب
+advisable|من المستحسن
+chopsticks|عيدان الأكل|🥢
+business cards|بطاقات العمل
+tipping|إعطاء البقشيش
+arrive late|يصل متأخرًا
+adapt|يتأقلم
+adjustment|تأقلم، تعديل
+flexible|مرن
+frustrating|محبط
