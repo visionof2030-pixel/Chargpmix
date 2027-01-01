@@ -15,7 +15,9 @@ def load_dotenv(path: Path = ROOT / ".env") -> None:
         line = line.strip()
         if line and not line.startswith("#") and "=" in line:
             key, _, value = line.partition("=")
-            os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+            value = value.strip().strip('"').strip("'")
+            if value:  # an empty line in .env must not shadow other credentials
+                os.environ.setdefault(key.strip(), value)
 
 
 def _list(name: str, default: str) -> list[str]:
