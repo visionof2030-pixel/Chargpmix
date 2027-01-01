@@ -54,12 +54,17 @@ footer{padding:26px 0 40px;color:var(--mute);font-size:14px}
 .lg{display:grid;gap:12px;max-width:380px;margin:14px auto 0}.lg input{max-width:none}.lg label{display:grid;gap:4px;font-weight:700}nav button{white-space:nowrap}@media(max-width:480px){nav button{padding:4px 9px;font-size:16px}}
 .path.p6 button:nth-child(even){transform:translateY(22px)}@media(max-width:860px){.path{grid-template-columns:repeat(3,minmax(0,1fr))}.path.p6 button:nth-child(even){transform:none}}@media(max-width:700px){.path{grid-template-columns:1fr 1fr}}
 .say1{display:flex;gap:10px;align-items:center}.say1 .en{flex:1;font-weight:700}
+.nums{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.nums button{min-width:44px;background:var(--soft);font-weight:700;border:2px solid transparent}.nums .y{background:light-dark(#dcf7ea,#12493a)}.nums .n{background:light-dark(#ffe3e4,#5c1f33)}.nums .c{border-color:var(--sun)}.nums [aria-pressed=true]{outline:3px solid var(--dark);outline-offset:1px}@media(prefers-color-scheme:dark){.nums [aria-pressed=true]{outline-color:#fff}}
+.ro span{border:2px solid var(--line);border-radius:14px;padding:10px 16px;font-size:18px;font-weight:700;text-align:center}.ro .y{border-color:var(--ok);background:light-dark(#dcf7ea,#12493a)}.ro .n{border-color:var(--pop);background:light-dark(#ffe3e4,#5c1f33)}
+.nt{border-inline-start-color:var(--pop)}#ow{background:none;color:inherit;text-decoration:underline;padding:6px}
+#n-live,#n-rec,#n-own{display:none}body:is([data-r=p],[data-r=o]) :is(#n-live,#n-rec){display:inline-block}body[data-r=o] #n-own{display:inline-block}
+body:is([data-r=p],[data-r=o]) :is(#n-make,#n-grades,#who,.gen,.go,[data-a=drill]),body[data-r=o] #ow{display:none}
 </style>
 </head>
 <body>
-<nav><div class="w"><button data-a="home" id="n-home">الرئيسية</button><button data-a="make" id="n-make">الاختبارات</button><button data-a="grades" id="n-grades">الدرجات</button><button data-a="grades" id="who"></button></div></nav>
+<nav><div class="w"><button data-a="home" id="n-home">الرئيسية</button><button data-a="make" id="n-make">الاختبارات</button><button data-a="grades" id="n-grades">الدرجات</button><button data-a="live" id="n-live">المتابعة</button><button data-a="rec" id="n-rec">السجل</button><button data-a="own" id="n-own">الروابط</button><button data-a="grades" id="who"></button></div></nav>
 <main id="app"></main>
-<footer><div class="w">مبني على كلمات وقواعد Super Goal 3 للصف الثالث المتوسط. الأسئلة يكتبها الذكاء الاصطناعي ويراجعها قبل عرضها، وقد يخطئ أحيانًا. الدرجات محفوظة في هذا الجهاز فقط.</div></footer>
+<footer><div class="w">مبني على كلمات وقواعد Super Goal 3 للصف الثالث المتوسط. الأسئلة يكتبها الذكاء الاصطناعي ويراجعها قبل عرضها، وقد يخطئ أحيانًا. <button id="ow" data-a="owner">دخول المالك</button></div></footer>
 <script>
 (()=>{
 'use strict';
