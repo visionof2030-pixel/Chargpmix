@@ -1,0 +1,168 @@
+#1.0
+my ~ My name is Sara. | اسمي سارة.
+your ~ Is this your coat? | هل هذا معطفك؟
+his للولد ~ This is Omar. His hat is big. | هذا عمر. قبعته كبيرة.
+her للبنت ~ This is Huda. Her dress is new. | هذه هدى. فستانها جديد.
+our لنا ~ We are brothers. Our house is here. | نحن إخوة. منزلنا هنا.
+their لهم ~ The boys are here. Their shoes are black. | الأولاد هنا. أحذيتهم سوداء.
+#1.1
+مفرد: this ~ Whose shirt is this? It's mine. | لمن هذا القميص؟ إنه لي.
+مفرد: that ~ Whose hat is that? It's his. | لمن تلك القبعة؟ إنها له.
+جمع: these ~ Whose sandals are these? They are Ali's. | لمن هذا الصندل؟ إنه لعلي.
+جمع: those ~ Whose coats are those? They are ours. | لمن تلك المعاطف؟ إنها لنا.
+بقية الضمائر ~ The tie is yours. The dress is hers. The sheep are theirs. | ربطة العنق لك. الفستان لها. الخراف لهم.
+#1.2
+الاسم ~ What's your name? My name is Ali. | ما اسمك؟ اسمي علي.
+~ What's her name? Her name is Noura. | ما اسمها؟ اسمها نورة.
+العمر ~ How old are you? I'm nine. | كم عمرك؟ عمري تسع سنوات.
+~ How old is your brother? He's six. | كم عمر أخيك؟ عمره ست سنوات.
+السكن ~ Where do you live? I live in Riyadh. | أين تسكن؟ أسكن في الرياض.
+~ Where does Sara live? She lives in Jeddah. | أين تسكن سارة؟ تسكن في جدة.
+#2.0
+مقارنة بين اثنين ~ A shark is faster than a turtle. | القرش أسرع من السلحفاة.
+مع الجمع ~ Whales are bigger than seals. | الحيتان أكبر من الفقمات.
+أكثرهم جميعًا ~ The whale is the biggest sea animal. | الحوت أكبر حيوان بحري.
+ينتهي بـ e ~ The seal is cuter than the crab. It is the cutest. | الفقمة ألطف من السلطعون، وهي الألطف.
+y تصبح i ~ Sharks are scarier than eels. They are the scariest. | القروش أكثر إخافة من ثعابين البحر، وهي الأكثر إخافة.
+مضاعفة الحرف ~ The walrus is fatter than the dolphin. | الفظ أسمن من الدلفين.
+#2.1
+السؤال عن مفرد ~ What do you think about the octopus? I think it is scary. | ما رأيك في الأخطبوط؟ أظن أنه مخيف.
+السؤال عن جمع ~ What do you think about crabs? I think they are cute. | ما رأيك في السلطعون؟ أظن أنه لطيف الشكل.
+النفي ~ I don't think sharks are slow. | لا أظن أن القروش بطيئة.
+مع he وshe ~ What does Ali think? He thinks lions are noisy. | ماذا يظن علي؟ يظن أن الأسود مزعجة الصوت.
+#3.0
+Do مع you ~ Do you play football? Yes, I do. | هل تلعب كرة القدم؟ نعم.
+Do مع they ~ Do they like golf? No, they don't. | هل يحبون الغولف؟ لا.
+Do مع اسم جمع ~ Do your brothers swim? Yes, they do. | هل يسبح إخوتك؟ نعم.
+Does مع he وshe ~ Does she like tennis? No, she doesn't. | هل تحب التنس؟ لا.
+Does مع اسم مفرد ~ Does Omar hunt with falcons? Yes, he does. | هل يصطاد عمر بالصقور؟ نعم.
+#3.1
+مع you ~ What sport do you like? I like golf. | أي رياضة تحب؟ أحب الغولف.
+مع he وshe ~ What sport does she like? She likes tennis. | أي رياضة تحب؟ تحب التنس.
+مع الجمع ~ What sport do the boys like? They like cycling. | أي رياضة يحب الأولاد؟ يحبون ركوب الدراجات.
+want to try ~ I want to try horse riding. | أريد أن أجرب ركوب الخيل.
+wants to try ~ Ali wants to try rock climbing. | يريد علي أن يجرب تسلق الصخور.
+#3.2
+more للمقارنة ~ Horse riding is more exciting than cycling. | ركوب الخيل أكثر إثارة من ركوب الدراجة.
+مع الجمع ~ Falcons are more dangerous than seagulls. | الصقور أخطر من النوارس.
+the most للأكثر ~ Sky diving is the most dangerous sport. | القفز بالمظلة أخطر رياضة.
+صفة قصيرة للتفريق ~ Football is faster than golf. | كرة القدم أسرع من الغولف.
+#4.0
+s مع he وshe ~ He sets the table every day. | يجهز المائدة كل يوم.
+s مع اسم مفرد ~ Sara feeds the fish every morning. | تطعم سارة السمك كل صباح.
+es بعد sh ~ My sister washes the dishes. | أختي تغسل الصحون.
+es بعد o ~ My father goes shopping on Friday. | يذهب والدي للتسوق يوم الجمعة.
+بلا s مع I وwe وthey ~ I clean my room. They bake bread. | أنظف غرفتي. هم يخبزون الخبز.
+بلا s مع اسم جمع ~ My brothers fold the laundry. | إخوتي يطوون الملابس.
+#4.1
+what مع he وshe ~ What chores does she do? She folds the laundry. | ما أعمال المنزل التي تقوم بها؟ تطوي الملابس.
+what مع اسم مفرد ~ What chores does your brother do? He feeds the fish. | ما أعمال المنزل التي يقوم بها أخوك؟ يطعم السمك.
+what مع الجمع ~ What chores do your sisters do? They set the table. | ما أعمال المنزل التي تقوم بها أخواتك؟ يجهزن المائدة.
+نعم ~ Does she bake bread? Yes, she does. | هل تخبز الخبز؟ نعم.
+لا ~ Does Ali wash the dishes? No, he doesn't. | هل يغسل علي الصحون؟ لا.
+#5.0
+get تصبح got ~ I got up at six yesterday. | نهضت عند السادسة أمس.
+eat تصبح ate ~ We ate lunch at home yesterday. | تناولنا الغداء في المنزل أمس.
+come تصبح came ~ My father came home at five. | عاد والدي إلى المنزل عند الخامسة.
+do تصبح did ~ Sara did her homework last night. | حلت سارة واجبها ليلة أمس.
+take تصبح took ~ He took a bath. | استحم.
+go تصبح went ~ The boys went to bed early. | ذهب الأولاد إلى النوم مبكرًا.
+#5.1
+usually مع you ~ What time do you usually get up? | متى تنهض عادة؟
+usually مع he وshe ~ What time does she usually go to bed? | متى تذهب إلى النوم عادة؟
+جواب المضارع ~ I usually get up at six. Ali usually gets up at seven. | أنهض عادة عند السادسة، وينهض علي عادة عند السابعة.
+yesterday مع you ~ What time did you go to bed yesterday? | متى ذهبت إلى النوم أمس؟
+yesterday مع غيره ~ What time did the boys come home yesterday? They came home at four. | متى عاد الأولاد أمس؟ عادوا عند الرابعة.
+#6.0
+المهنة مع he ~ What does he do? He's a pilot. | ما مهنته؟ هو طيار.
+المهنة مع اسم ~ What does your mother do? She's a doctor. | ما مهنة والدتك؟ هي طبيبة.
+an قبل حرف علة ~ What does Omar do? He's an engineer. | ما مهنة عمر؟ هو مهندس.
+مكان العمل ~ Where does she work? She works in a hospital. | أين تعمل؟ تعمل في مستشفى.
+~ Where does the cook work? He works in a restaurant. | أين يعمل الطباخ؟ يعمل في مطعم.
+#6.1
+Who are they ~ Who are they? They are my brothers. | من هم؟ هم إخوتي.
+المهنة ~ What do they do? They are teachers. | ما مهنتهم؟ هم معلمون.
+مع اسم جمع ~ What do your sisters do? They are nurses. | ما مهنة أخواتك؟ هن ممرضات.
+مكان العمل ~ Where do they work? They work in a space station. | أين يعملون؟ يعملون في محطة فضاء.
+#7.0
+ed ~ I played football yesterday. | لعبت كرة القدم أمس.
+مع he وshe بلا تغيير ~ She cooked lunch last week. | طبخت الغداء الأسبوع الماضي.
+مع الجمع ~ The boys kicked the ball. | ركل الأولاد الكرة.
+ينتهي بـ e ~ Ali practiced tennis yesterday. | تدرب علي على التنس أمس.
+y تصبح ied ~ Sara studied English yesterday. | ذاكرت سارة اللغة الإنجليزية أمس.
+y تبقى ~ We stayed at home. | بقينا في المنزل.
+#7.1
+مع you ~ What did you do over the weekend? I played outside. | ماذا فعلت في العطلة؟ لعبت في الخارج.
+مع he وshe ~ What did she do? She watched a DVD. | ماذا فعلت؟ شاهدت قرص فيديو.
+مع الجمع ~ What did your brothers do? They cleaned the house. | ماذا فعل إخوتك؟ نظفوا المنزل.
+تعليق على خبر جميل ~ I won a game. That's great! | فزت في لعبة. هذا رائع!
+تعليق على خبر ممل ~ I stayed in bed all day. That's boring. | بقيت في السرير طوال اليوم. هذا ممل.
+#8.0
+win تصبح won ~ We won the tennis match last week. | فزنا في مباراة التنس الأسبوع الماضي.
+lose تصبح lost ~ The team lost the game. | خسر الفريق المباراة.
+see تصبح saw ~ I saw a rainbow yesterday. | رأيت قوس المطر أمس.
+make تصبح made ~ Ali made a rocket last month. | صنع علي صاروخًا الشهر الماضي.
+catch تصبح caught ~ She caught the ball. | أمسكت الكرة.
+break تصبح broke ~ He broke the cup. | كسر الكوب.
+have تصبح had ~ They had a great day. | قضوا يومًا رائعًا.
+was مع المفرد ~ Sara was sick last week. | كانت سارة مريضة الأسبوع الماضي.
+were مع الجمع ~ The boys were stuck in the elevator. | كان الأولاد عالقين في المصعد.
+#8.1
+للفوز ~ I got first place. Congratulations! | حصلت على المركز الأول. تهانينا!
+للخبر السعيد ~ We have a new tree house. How nice! | لدينا بيت شجرة جديد. ما أجمله!
+للخبر الحزين ~ I lost my toy. Sorry about that. | أضعت لعبتي. يؤسفني ذلك.
+للشيء المخيف ~ I was stuck in an elevator. How scary! | علقت في مصعد. ما أخوف ذلك!
+حدث لي مثلك ~ I saw a rainbow. So did I. | رأيت قوس المطر. وأنا كذلك.
+#9.0
+المضارع مع you ~ Which subject do you like most this year? | أي مادة تحب أكثر هذه السنة؟
+المضارع مع he وshe ~ Which subject does Sara like? She likes art. | أي مادة تحب سارة؟ تحب التربية الفنية.
+الماضي ~ Which subject did you like last year? I liked PE. | أي مادة أحببت السنة الماضية؟ أحببت التربية البدنية.
+مع الجمع ~ Which subject do the boys like? They like science. | أي مادة يحب الأولاد؟ يحبون العلوم.
+#9.1
+Do مع you ~ Do you have a school uniform? Yes, I do. | هل لديك زي مدرسي؟ نعم.
+Does مع المفرد ~ Does your school have a library? Yes, it does. | هل في مدرستك مكتبة؟ نعم.
+جواب لا ~ Does the class have a projector? No, it doesn't. | هل في الصف جهاز عرض؟ لا.
+العدد ~ How many students are there? There are thirty. | كم عدد الطلاب؟ ثلاثون.
+عدد واحد ~ How many school buses are there? There is one. | كم عدد حافلات المدرسة؟ واحدة.
+#10.0
+should مع I ~ I should drink a lot of water. | ينبغي أن أشرب كثيرًا من الماء.
+مع اسم مفرد بلا s ~ Ali should go to bed early. | ينبغي أن ينام علي مبكرًا.
+مع الجمع ~ The boys should brush their teeth. | ينبغي أن ينظف الأولاد أسنانهم.
+shouldn't ~ You shouldn't eat too much junk food. | لا ينبغي أن تكثر من الطعام غير الصحي.
+~ She shouldn't skip breakfast. | لا ينبغي أن تترك الفطور.
+السؤال ~ Should we do some exercise? Yes, we should. | هل ينبغي أن نمارس بعض التمارين؟ نعم.
+#10.1
+مع you ~ Did you get up early this morning? Yes, I did. | هل نهضت مبكرًا هذا الصباح؟ نعم.
+مع he وshe ~ Did she skip breakfast? No, she didn't. | هل تركت الفطور؟ لا.
+مع اسم مفرد ~ Did Omar eat junk food? Yes, he did. | هل أكل عمر طعامًا غير صحي؟ نعم.
+مع الجمع ~ Did the boys stay up late? No, they didn't. | هل سهر الأولاد؟ لا.
+جواب كامل ~ Did you drink milk? Yes, I drank some milk. | هل شربت الحليب؟ نعم، شربت بعض الحليب.
+#11.0
+am مع I ~ I'm going to the stationery store. | أنا ذاهب إلى متجر الأدوات المكتبية.
+is مع he وshe ~ She is going to the post office. | هي ذاهبة إلى مكتب البريد.
+is مع اسم مفرد ~ Ali is going to the bakery. | علي ذاهب إلى المخبز.
+are مع we وthey ~ We are going to the train station. | نحن ذاهبون إلى محطة القطار.
+are مع اسم جمع ~ The boys are going to the bookstore. | الأولاد ذاهبون إلى متجر الكتب.
+السؤال ~ Where are you going? | إلى أين أنت ذاهب؟
+#11.1
+السؤال ~ Where's the post office? | أين مكتب البريد؟
+الاتجاه ~ Go straight. Then turn left. | اذهب إلى الأمام مباشرة، ثم انعطف يسارًا.
+next to ~ It's next to the school. | إنه بجانب المدرسة.
+on your left وon your right ~ It's on your left. The bakery is on your right. | إنه على يسارك. المخبز على يمينك.
+opposite ~ The bank is opposite the bus stop. | البنك مقابل موقف الحافلات.
+in front of وbehind ~ It's behind you. It isn't in front of you. | إنه خلفك، وليس أمامك.
+المدة ~ How long does it take? It takes five minutes. | كم يستغرق؟ خمس دقائق.
+#12.0
+am مع I ~ I'm going to visit Dubai next week. | سأزور دبي الأسبوع القادم.
+is مع he وshe ~ He is going to climb a mountain. | سيتسلق جبلًا.
+is مع اسم مفرد ~ Sara is going to shop in London. | ستتسوق سارة في لندن.
+are مع we وthey ~ We are going to watch camel races. | سنشاهد سباق الهجن.
+are مع اسم جمع ~ My parents are going to eat traditional dishes. | سيأكل والداي أطباقًا شعبية.
+النفي ~ I'm not going to fly. | لن أسافر بالطائرة.
+السؤال ~ Are you going to go skiing? Yes, I am. | هل ستذهب للتزلج؟ نعم.
+#12.1
+المكان ~ Where are you going? I'm going to Abha. | إلى أين أنت ذاهب؟ إلى أبها.
+مع he وshe ~ Where is Ali going? He's going to an English camp. | إلى أين علي ذاهب؟ إلى مخيم اللغة الإنجليزية.
+المدة ~ How long does it take to get there? It takes two hours. | كم يستغرق الوصول إلى هناك؟ ساعتين.
+الطلب المهذب ~ What would you like to drink? I'd like some juice, please. | ماذا تحب أن تشرب؟ أريد بعض العصير من فضلك.
+مع he وshe ~ What would she like to eat? She'd like some beef. | ماذا تحب أن تأكل؟ تريد بعض لحم البقر.

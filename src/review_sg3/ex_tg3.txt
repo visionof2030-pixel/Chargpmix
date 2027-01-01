@@ -1,0 +1,227 @@
+#0.0
+مع I وyou وwe وthey ~ I walk to school every day. | أمشي إلى المدرسة كل يوم.
+~ They play football on Fridays. | يلعبون كرة القدم أيام الجمعة.
+مع اسم جمع ~ My brothers drink milk every morning. | يشرب إخوتي الحليب كل صباح.
+مع he وshe وit ~ She usually rides her bike. | تركب دراجتها عادةً.
+مع اسم مفرد ~ Omar plays chess every week. | يلعب عمر الشطرنج كل أسبوع.
+إضافة es ~ My father watches the news at night. | يشاهد والدي الأخبار ليلًا.
+y تصبح ies ~ Huda studies English on Mondays. | تذاكر هدى الإنجليزية أيام الاثنين.
+النفي ~ We don't eat cookies every day. | لا نأكل البسكويت كل يوم.
+~ Ali doesn't like jam. | علي لا يحب المربى.
+السؤال ~ Do the boys walk to school? Yes, they do. | هل يمشي الأولاد إلى المدرسة؟ نعم.
+~ Does your sister wear a helmet? No, she doesn't. | هل ترتدي أختك خوذة؟ لا.
+#0.1
+مع I ~ I am reading a story now. | أقرأ قصة الآن.
+مع he وshe وit ~ She is taking the bus this week. | تركب الحافلة هذا الأسبوع.
+مع اسم مفرد ~ The cat is sleeping at the moment. | القطة نائمة في هذه اللحظة.
+مع we وyou وthey ~ They are playing outside now. | يلعبون في الخارج الآن.
+مع اسم جمع ~ The students are writing a storyboard. | يكتب الطلاب مخططًا مصورًا للقصة.
+كتابة ing ~ Sami is making a cake. He is running to the kitchen. | سامي يصنع كعكة، وهو يركض إلى المطبخ. (حذف e في making ومضاعفة n في running)
+النفي ~ My brother isn't wearing a tie. | أخي لا يرتدي ربطة عنق.
+~ We aren't watching TV now. | لا نشاهد التلفاز الآن.
+السؤال ~ Is Noura waiting for a taxi? Yes, she is. | هل تنتظر نورة سيارة أجرة؟ نعم.
+~ Are the children sleeping? No, they aren't. | هل الأطفال نائمون؟ لا.
+#0.2
+فعل منتظم (ed) ~ I played football yesterday. | لعبت كرة القدم أمس.
+~ My friends visited a museum last week. | زار أصدقائي متحفًا الأسبوع الماضي.
+ينتهي بـ e ~ She closed the gate last night. | أغلقت البوابة ليلة أمس.
+y تصبح ied ~ Ahmad studied for the exam yesterday. | ذاكر أحمد للاختبار أمس.
+مضاعفة الحرف ~ The taxi stopped near the school. | توقفت سيارة الأجرة قرب المدرسة.
+فعل غير منتظم ~ I ate breakfast at seven. | تناولت الفطور عند السابعة.
+~ The boys went to the park two days ago. | ذهب الأولاد إلى الحديقة قبل يومين.
+الفعل be ~ He was tired, but his sisters were happy. | كان متعبًا، أما أخواته فكنّ سعيدات.
+النفي ~ Sara didn't go to school yesterday. | لم تذهب سارة إلى المدرسة أمس.
+السؤال ~ Did you eat breakfast? Yes, I did. | هل تناولت الفطور؟ نعم.
+~ Where did they play last Friday? | أين لعبوا الجمعة الماضية؟
+#0.3
+was مع I وhe وshe وit ~ I was reading at six yesterday. | كنت أقرأ عند السادسة أمس.
+was مع اسم مفرد ~ The journalist was writing at midnight. | كان الصحفي يكتب عند منتصف الليل.
+were مع we وyou وthey ~ They were playing at five o'clock. | كانوا يلعبون عند الخامسة.
+were مع اسم جمع ~ My sisters were cooking at noon. | كانت أخواتي يطبخن وقت الظهر.
+النفي ~ He wasn't sleeping at nine last night. | لم يكن نائمًا عند التاسعة ليلة أمس.
+~ The boys weren't watching TV at that time. | لم يكن الأولاد يشاهدون التلفاز في ذلك الوقت.
+السؤال ~ Was Ali studying at seven? Yes, he was. | هل كان علي يذاكر عند السابعة؟ نعم.
+~ What were you doing at eight? | ماذا كنت تفعل عند الثامنة؟
+#0.4
+صفة قصيرة: مقارنة ~ Ali is taller than Omar. | علي أطول من عمر.
+صفة قصيرة: تفضيل ~ Noura has the longest hair in the class. | شعر نورة هو الأطول في الصف.
+تنتهي بـ y ~ This box is heavier than that one. It is the heaviest of all. | هذا الصندوق أثقل من ذاك، وهو أثقلها جميعًا.
+مضاعفة الحرف ~ Elephants are bigger than camels. | الفيلة أكبر من الجمال.
+صفة طويلة: مقارنة ~ My sisters are more interested in art than I am. | أخواتي أكثر اهتمامًا بالفن مني.
+صفة طويلة: تفضيل ~ It is the most interesting book in the library. | إنه أكثر كتاب إثارة للاهتمام في المكتبة.
+صفات خاصة ~ This cookie is better than that one. It is the best. | هذه البسكويتة أفضل من تلك، وهي الأفضل.
+~ My cold is worse today. | زكامي أسوأ اليوم.
+#0.5
+going to: خطة ~ I'm going to play football on Tuesday. I have my ticket. | سألعب كرة القدم يوم الثلاثاء، ومعي تذكرتي.
+~ My parents are going to buy a house next year. They planned it. | سيشتري والداي منزلًا العام القادم، فقد خططا لذلك.
+going to: دليل أمامنا ~ Look at the clouds! It is going to rain. | انظر إلى الغيوم! ستمطر.
+will: قرار الآن ~ The phone is ringing. I'll answer it. | الهاتف يرن. سأجيب.
+will: وعد أو توقع ~ I think she will win. | أظن أنها ستفوز.
+may وmight: احتمال ~ We might go to the park. We're not sure. | قد نذهب إلى الحديقة، لسنا متأكدين.
+النفي ~ Omar isn't going to travel. He won't be late. | لن يسافر عمر، ولن يتأخر.
+السؤال ~ Are you going to visit your uncle? Will he be home? | هل ستزور عمك؟ هل سيكون في المنزل؟
+#1.0
+is مع المفرد ~ A tortoise is found in dry places. | توجد السلحفاة البرية في أماكن جافة.
+are مع الجمع ~ Camels are seen in the desert. | تُرى الجمال في الصحراء.
+مع ضمير ~ It is seen at night. They are seen in summer. | يُرى ليلًا. تُرى في الصيف.
+تصريف منتظم (ed) ~ The nest is used by many birds. | تستخدم العش طيور كثيرة.
+تصريف غير منتظم ~ Honey is made by bees. | يصنع النحل العسل.
+ذكر الفاعل بـ by ~ Insects are eaten by beetles. | الحشرات تأكلها الخنافس.
+النفي ~ Butterflies aren't seen in cold weather. | لا تُرى الفراشات في الطقس البارد.
+~ This animal isn't found in our country. | لا يوجد هذا الحيوان في بلدنا.
+السؤال ~ Are these animals protected? Yes, they are. | هل هذه الحيوانات محمية؟ نعم.
+~ Where is the swan found? | أين توجد البجعة؟
+#1.1
+مكان مفرد ~ The desert is where camels live. | الصحراء هي المكان الذي تعيش فيه الجمال.
+مكان جمع ~ Ponds are where swans swim. | البرك هي الأماكن التي يسبح فيها البجع.
+مع This وThese ~ This is where the eagle sleeps. | هذا هو المكان الذي ينام فيه العقاب.
+~ These are the trees where birds build nests. | هذه هي الأشجار التي تبني فيها الطيور أعشاشها.
+وصف مكان معروف ~ The park where we play is near my house. | الحديقة التي نلعب فيها قريبة من منزلي.
+النفي ~ This isn't where the tortoise lives. | ليس هذا هو المكان الذي تعيش فيه السلحفاة.
+السؤال ~ Is this where the swans live? | هل هذا هو المكان الذي يعيش فيه البجع؟
+#2.0
+if في البداية مع فاصلة ~ If we wash our hands with soap, they get clean. | إذا غسلنا أيدينا بالصابون فإنها تصبح نظيفة.
+if في الوسط بلا فاصلة ~ We feel better if we rest well. | نشعر بتحسن إذا ارتحنا جيدًا.
+مع مفرد ~ If Omar eats too much pizza, he feels sick. | إذا أكثر عمر من البيتزا يشعر بالمرض.
+مع شيء ~ If you put ice in the sun, it melts. | إذا وضعت الثلج في الشمس فإنه يذوب.
+مع جمع ~ Plants die if they don't get water. | تموت النباتات إذا لم تحصل على الماء.
+النفي ~ If I don't sleep well, I feel tired. | إذا لم أنم جيدًا أشعر بالتعب.
+السؤال ~ What happens if you mix red and blue? | ماذا يحدث إذا خلطت الأحمر والأزرق؟
+#2.1
+if في البداية مع فاصلة ~ If you go to bed late tonight, you'll be tired tomorrow. | إذا نمت متأخرًا الليلة فستتعب غدًا.
+if في الوسط ~ I will call you if I arrive early tomorrow. | سأتصل بك إذا وصلت مبكرًا غدًا.
+مع مفرد ~ If Sara falls over, she will hurt her knee. | إذا سقطت سارة فستؤذي ركبتها.
+مع جمع ~ If the boys practice, they will win next week. | إذا تدرب الأولاد فسيفوزون الأسبوع القادم.
+نفي في جزء if ~ If he doesn't take his medicine, he will feel worse. | إذا لم يأخذ دواءه فستسوء حالته.
+نفي في جزء النتيجة ~ We won't win if we don't practice. | لن نفوز إذا لم نتدرب.
+السؤال ~ What will you do if it rains tomorrow? | ماذا ستفعل إذا أمطرت غدًا؟
+#2.2
+a few مع ما يُعد ~ There are a few olives in the salad. | في السلطة بضع حبات من الزيتون.
+~ I need a few eggs and spoons. | أحتاج بضع بيضات وملاعق.
+a little مع ما لا يُعد ~ Add a little milk to the bowl. | أضف قليلًا من الحليب إلى الوعاء.
+~ He puts a little salt on his egg. | يضع قليلًا من الملح على بيضته.
+كلمات لا تُعد ~ We have a little jam and a little bread. | لدينا قليل من المربى وقليل من الخبز.
+في السؤال ~ Would you like a few strawberries? | هل تريد بضع حبات من الفراولة؟
+~ Can I have a little water, please? | هل لي بقليل من الماء من فضلك؟
+الجواب القصير ~ How many cookies? Just a few. How much jam? Just a little. | كم بسكويتة؟ القليل فقط. كم من المربى؟ القليل فقط.
+#3.0
+How long مع have ~ How long have you played the drums? | منذ متى تعزف على الطبول؟
+~ How long have your friends been members? | منذ متى وأصدقاؤك أعضاء؟
+How long مع has ~ How long has she collected stamps? | منذ متى تجمع الطوابع؟
+~ How long has Omar had this oud? | منذ متى لدى عمر هذا العود؟
+Have you ever ~ Have you ever played chess? Yes, I have. | هل سبق أن لعبت الشطرنج؟ نعم.
+Has he ever ~ Has Ali ever seen a pyramid? No, he hasn't. | هل سبق أن رأى علي هرمًا؟ لا.
+مع جمع ~ Have the students ever visited a festival? | هل سبق أن زار الطلاب مهرجانًا؟
+#3.1
+for مع المدة ~ I've collected stamps for six years. | أجمع الطوابع منذ ست سنوات.
+~ The boys have waited for two hours. | ينتظر الأولاد منذ ساعتين.
+since مع وقت البداية ~ She has liked poetry since February. | تحب الشعر منذ فبراير.
+~ My parents have lived here since 2015. | يسكن والداي هنا منذ عام ٢٠١٥.
+since مع جملة ~ He has played chess since he was five. | يلعب الشطرنج منذ كان في الخامسة.
+فعل منتظم ~ We have played in the team for a month. | نلعب في الفريق منذ شهر.
+فعل غير منتظم ~ Omar has known Ali since 2020. | يعرف عمر عليًا منذ عام ٢٠٢٠.
+النفي ~ I haven't seen him since Monday. | لم أره منذ يوم الاثنين.
+#3.2
+التام: خبرة بلا وقت ~ I've visited the museum twice. | زرت المتحف مرتين.
+~ My friends have never seen the pyramids. | لم ير أصدقائي الأهرامات قط.
+التام مع just ~ Sara has just finished her experiment. | انتهت سارة من تجربتها قبل قليل.
+الماضي: وقت محدد ~ I bought this stamp yesterday. | اشتريت هذا الطابع أمس.
+~ They visited the museum last week. | زاروا المتحف الأسبوع الماضي.
+الفرق بينهما ~ He has read this magazine. He read it in May. | قرأ هذه المجلة. قرأها في مايو.
+النفي ~ She hasn't played chess before. She didn't play yesterday. | لم تلعب الشطرنج من قبل، ولم تلعب أمس.
+السؤال ~ Have you ever won a prize? When did you win it? | هل سبق أن فزت بجائزة؟ متى فزت بها؟
+#4.0
+when مع الحدث القصير ~ I was eating when a message arrived. | كنت أتناول الطعام عندما وصلت رسالة.
+~ The boys were playing when they saw a rocket. | كان الأولاد يلعبون عندما رأوا صاروخًا.
+while مع الحدث الطويل ~ While we were sleeping, the satellite sent a message. | بينما كنا نائمين أرسل القمر الصناعي رسالة.
+~ While Ali was walking, he found a phone. | بينما كان علي يمشي وجد هاتفًا.
+البدء بـ when ~ When the fire started, she was reading. | عندما بدأ الحريق كانت تقرأ.
+حدث قصير منتظم ~ He was driving when the ambulance stopped. | كان يقود عندما توقفت سيارة الإسعاف.
+النفي ~ They weren't looking when the cat jumped. | لم يكونوا ينظرون عندما قفزت القطة.
+السؤال ~ What was Huda doing when you called? | ماذا كانت هدى تفعل عندما اتصلت؟
+~ Were you sleeping when the alarm rang? | هل كنت نائمًا عندما رن المنبه؟
+#4.1
+who للأشخاص ~ The firefighter who found the cat was friendly. | كان رجل الإطفاء الذي عثر على القطة ودودًا.
+~ The girls who live next door are twins. | البنات اللاتي يسكنّ بجوارنا توائم.
+which للأشياء ~ The fire truck which was outside didn't move. | لم تتحرك سيارة الإطفاء التي كانت في الخارج.
+~ These are the rockets which went to space. | هذه هي الصواريخ التي ذهبت إلى الفضاء.
+which للحيوانات ~ This is the camel which won the race. | هذا هو الجمل الذي فاز بالسباق.
+that للاثنين ~ He is the astronaut that visited our school. | هو رائد الفضاء الذي زار مدرستنا.
+~ I have a robot that can talk. | لدي روبوت يستطيع الكلام.
+بعدها فاعل آخر ~ The message which I sent was short. | الرسالة التي أرسلتها كانت قصيرة.
+#5.0
+صفة قصيرة: مقارنة ~ Cycling is cheaper than skiing. | ركوب الدراجات أرخص من التزلج.
+صفة قصيرة: تفضيل ~ This is the oldest stadium in the city. | هذا أقدم ملعب في المدينة.
+تنتهي بـ y ~ Golf is easier than ice skating. | الغولف أسهل من التزلج على الجليد.
+صفة طويلة: مقارنة ~ The matches are more exciting than the quizzes. | المباريات أكثر إثارة من المسابقات.
+صفة طويلة: تفضيل ~ It is the most expensive ticket. | إنها أغلى تذكرة.
+ظرف قصير ~ Omar runs faster than Ali. He runs the fastest in the team. | يركض عمر أسرع من علي، وهو الأسرع في الفريق.
+ظرف ينتهي بـ ly ~ She skates more slowly than her sisters. | تتزلج أبطأ من أخواتها.
+~ They play the most carefully of all. | هم الأكثر حذرًا في اللعب.
+كلمات خاصة ~ Our team played better than your team. We are the best. | لعب فريقنا أفضل من فريقكم. نحن الأفضل.
+#5.1
+تساوي بصفة ~ My team is as good as your team. | فريقي جيد مثل فريقك.
+~ These tickets are as cheap as those. | هذه التذاكر رخيصة مثل تلك.
+تساوي بظرف ~ She runs as quickly as her brother. | تركض بسرعة أخيها.
+صفة طويلة ~ Golf is as interesting as volleyball. | الغولف ممتع مثل كرة الطائرة.
+عدم التساوي ~ Golf is not as fast as volleyball. | الغولف ليس سريعًا مثل كرة الطائرة.
+~ The boys aren't as tall as their father. | الأولاد ليسوا طوالًا مثل والدهم.
+نفي الظرف ~ I don't swim as well as Omar. | لا أسبح بمهارة عمر.
+السؤال ~ Is skiing as difficult as snowboarding? | هل التزلج صعب مثل التزلج باللوح؟
+#6.0
+going to: خطة ~ I'm going to climb the hill on Friday. I have a plan. | سأصعد التل يوم الجمعة، فلدي خطة.
+~ My parents are going to visit a castle. They bought tickets. | سيزور والداي قلعة، فقد اشتريا التذاكر.
+going to: دليل أمامنا ~ Look at the dark clouds! There is going to be a storm. | انظر إلى الغيوم الداكنة! ستهب عاصفة.
+will: قرار الآن ~ It's cold. I'll close the door. | الجو بارد. سأغلق الباب.
+will: وعد ~ I promise we will help you. | أعدك أننا سنساعدك.
+will: توقع ~ I think summers will be hotter in the future. | أظن أن الصيف سيكون أشد حرارة في المستقبل.
+النفي ~ She isn't going to swim. It won't be safe. | لن تسبح، فلن يكون ذلك آمنًا.
+السؤال ~ Is Ali going to travel? Will you go with him? | هل سيسافر علي؟ هل ستذهب معه؟
+#6.1
+المستمر: موعد مرتب ~ I am meeting Omar at six tonight. | سأقابل عمر عند السادسة الليلة.
+~ My brothers are visiting the castle tomorrow. | سيزور إخوتي القلعة غدًا.
+~ She is flying to Abha next week. | ستسافر بالطائرة إلى أبها الأسبوع القادم.
+البسيط: جدول ثابت، مفرد ~ The bus leaves at nine tomorrow. | تنطلق الحافلة عند التاسعة غدًا.
+البسيط: جدول ثابت، جمع ~ The classes start on Sunday. | تبدأ الحصص يوم الأحد.
+النفي ~ We aren't going out tonight. The train doesn't stop here. | لن نخرج الليلة. القطار لا يتوقف هنا.
+السؤال ~ Are you coming tomorrow? What time does the bus arrive? | هل ستأتي غدًا؟ متى تصل الحافلة؟
+#6.2
+might ~ It might be foggy on the hill. | قد يكون الجو ضبابيًا على التل.
+may ~ The boys may go to the cave tomorrow. | قد يذهب الأولاد إلى الكهف غدًا.
+could ~ We could see a storm tonight. I'm not sure. | قد نرى عاصفة الليلة، لست متأكدًا.
+الفعل بلا s ~ Sara might come with us. | قد تأتي سارة معنا.
+النفي ~ They may not find the path. | قد لا يجدون الطريق.
+~ He might not swim in the ocean. | قد لا يسبح في المحيط.
+مع be ~ Maybe he is ill. He may be at home. | ربما هو مريض. قد يكون في المنزل.
+#7.0
+says ~ "I like these gloves." Sara says that she likes these gloves. | تقول سارة إنها تحب هذه القفازات.
+say مع الجمع ~ "We need coats." The boys say that they need coats. | يقول الأولاد إنهم يحتاجون إلى معاطف.
+tells مع شخص ~ "I am cold." Ali tells me that he is cold. | يخبرني علي أنه يشعر بالبرد.
+tell مع الجمع ~ "We are late." They tell us that they are late. | يخبروننا أنهم متأخرون.
+نقل المضارع المستمر ~ "I'm wearing a tracksuit." He says he is wearing a tracksuit. | يقول إنه يرتدي بدلة رياضية.
+تغيير my ~ "My hat is new." She says that her hat is new. | تقول إن قبعتها جديدة.
+نقل النفي ~ "I don't like stripes." Omar says he doesn't like stripes. | يقول عمر إنه لا يحب الخطوط.
+#7.1
+سؤال بكلمة مع be ~ "Where is the hat?" She asks where the hat is. | تسأل أين القبعة.
+سؤال بكلمة مع do ~ "What do you want?" He asks me what I want. | يسألني ماذا أريد.
+سؤال بكلمة مع does ~ "When does the shop open?" They ask when the shop opens. | يسألون متى يفتح المتجر.
+نعم أو لا مع do ~ "Do you like stripes?" He asks if I like stripes. | يسأل هل أحب الخطوط.
+نعم أو لا مع be ~ "Are the gloves warm?" Sara asks if the gloves are warm. | تسأل سارة هل القفازات دافئة.
+نقل المستمر ~ "What are they wearing?" She asks what they are wearing. | تسأل ماذا يرتدون.
+#8.0
+already ~ I have already signed up for the club. | سجلت في النادي بالفعل.
+just ~ Omar has just improved his grades. | حسّن عمر درجاته قبل قليل.
+never ~ My friends have never won a scholarship. | لم يفز أصدقائي بمنحة قط.
+ever في السؤال ~ Have you ever invented anything? | هل سبق أن اخترعت شيئًا؟
+yet في النفي ~ She hasn't finished her presentation yet. | لم تنته من عرضها بعد.
+yet في السؤال ~ Have the exams started yet? | هل بدأت الاختبارات؟
+الجواب القصير ~ Has Ali applied? Yes, he has. / No, not yet. | هل تقدم علي بالطلب؟ نعم. / لا، ليس بعد.
+#8.1
+can: قدرة الآن ~ She can do gymnastics. | تستطيع أداء الجمباز.
+could: قدرة في الماضي ~ I could swim when I was five. | كنت أستطيع السباحة وعمري خمس سنوات.
+must: إلزام ~ Students must wear a uniform. It's a rule. | يجب على الطلاب ارتداء الزي، فهذا نظام.
+have to وhas to ~ We have to study. Ali has to study too. | علينا أن نذاكر، وعلى علي أن يذاكر أيضًا.
+should: نصيحة ~ You should follow the instructions. | ينبغي أن تتبع التعليمات.
+النفي ~ He can't come. You shouldn't be late. They mustn't run here. | لا يستطيع الحضور. لا ينبغي أن تتأخر. ممنوع أن يركضوا هنا.
+لا يلزم ~ It's Friday. We don't have to go to school. | اليوم الجمعة. لا يلزمنا الذهاب إلى المدرسة.
+السؤال ~ Can you help me? Should I apply now? | هل تستطيع مساعدتي؟ هل ينبغي أن أقدم الآن؟

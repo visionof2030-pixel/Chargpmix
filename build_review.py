@@ -19,16 +19,21 @@ for bk, (fw, fr, pf) in BOOKS.items():
         p = l.split('|'); assert len(p) in (2, 3) and p[0] not in M, l; M[p[0]] = p[1:]
     need = {w for u in C[bk]['units'] for w in u['vocab']}
     assert not need - set(M), (bk, 'بلا معنى', sorted(need - set(M))); assert not set(M) - need, (bk, 'زائد', sorted(set(M) - need))
+    # الأمثلة: سطر لكل وجه من القاعدة بصيغة «الوجه ~ الجملة | ترجمتها»، والوجه الفارغ يتبع ما قبله
+    E = {}
+    for b in re.split(r'^#', rd(X / f'ex_{bk}.txt'), flags=re.M)[1:]:
+        L = b.strip().split('\n'); E[L[0].strip()] = z = []
+        for l in L[1:]:
+            m = re.fullmatch(r'(.*?) ?~ (.+?) \| (.+)', l); assert m and (m[1] or z), (bk, l); z.append([m[2], m[3]] + ([m[1]] if m[1] else []))
     K = set()
     for b in re.split(r'^#', rd(X / fr), flags=re.M)[1:]:
         L = b.strip().split('\n'); k, t = L[0].split(' ', 1); t, f = t.split(' | '); g = {'u': int(k.split('.')[0]), 't': t, 'f': f, 'x': '', 'c': '', 'm': '', 'e': []}
         for l in L[1:]:
             if l[:2] == '? ': g['c'] = l[2:]
             elif l[:2] == '! ': g['m'] = l[2:]
-            elif l[:2] == '- ': e = l[2:].split(' | '); assert len(e) == 2, l; g['e'].append(e)
             else: g['x'] += (' ' if g['x'] else '') + l
-        assert g['x'] and len(g['e']) >= 2, k; K.add(k); G[pf + k] = g
-    want = {f"{u['u']}.{i}" for u in C[bk]['units'] for i in range(len(u['grammar']))}; assert want == K, (bk, want ^ K)
+        g['e'] = E.pop(k); assert g['x'] and len(g['e']) >= 4, k; K.add(k); G[pf + k] = g
+    want = {f"{u['u']}.{i}" for u in C[bk]['units'] for i in range(len(u['grammar']))}; assert want == K and not E, (bk, want ^ K, E)
 # ---- المحرك: الدوال المطلوبة وما تعتمد عليه
 src = {}; order = []
 for f in ['00-core.js', '02-variety-review.js', '05-coverage-generate-edit.js', '17e-en-central.js']:
