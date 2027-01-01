@@ -1,26 +1,34 @@
 #!/usr/bin/env python3
-"""يبني English-Review-SG3.html: صفحة مراجعة واختبارات إنجليزي ثالث متوسط (Super Goal 3) للطالب.
+"""يبني English-Review-SG3.html: صفحة مراجعة واختبارات الإنجليزي (سادس ابتدائي، ثالث ابتدائي، ثالث متوسط) للطالب.
 محرك التوليد والمراجعة يُؤخذ من مصادر محك نفسها (دالة دالة) فلا يتباعدان. لا يغيّر محك."""
 import json, pathlib, re, subprocess, sys
 R = pathlib.Path(__file__).parent; X = R / 'src/review_sg3'; A = R / 'src/js/app'; rd = lambda p: p.read_text(encoding='utf-8')
 # ---- المنهج: الكلمات والقواعد من محك، والمعاني والشرح من ملفي words.txt وrules.txt
-JS = "global.window=global;const fs=require('fs');let s=fs.readFileSync(process.argv[1],'utf8');const i=s.indexOf('window.EXAM_CURRICULUM');let d=0,j=s.indexOf('{',i);for(let k=j,q='';k<s.length;k++){const c=s[k];if(q){if(c==='\\\\')k++;else if(c===q)q='';continue}if(c==='/'&&s[k+1]==='/'){k=s.indexOf('\\n',k);continue}if(c==='\"'||c===\"'\"||c==='`'){q=c;continue}if(c==='{')d++;if(c==='}'&&!--d){s=s.slice(j,k+1);break}}const C=eval('('+s+')');const o={};for(const g of ['sg1','sg2','sg3'])o[g]={name:C[g].name,units:C[g].units.map(u=>g==='sg3'?{u:u.u,title:u.title,grammar:u.grammar,vocab:u.vocab}:{u:u.u,grammar:[],vocab:u.vocab})};process.stdout.write(JSON.stringify(o))"
+JS = "global.window=global;const fs=require('fs');let s=fs.readFileSync(process.argv[1],'utf8');const i=s.indexOf('window.EXAM_CURRICULUM');let d=0,j=s.indexOf('{',i);for(let k=j,q='';k<s.length;k++){const c=s[k];if(q){if(c==='\\\\')k++;else if(c===q)q='';continue}if(c==='/'&&s[k+1]==='/'){k=s.indexOf('\\n',k);continue}if(c==='\"'||c===\"'\"||c==='`'){q=c;continue}if(c==='{')d++;if(c==='}'&&!--d){s=s.slice(j,k+1);break}}const C=eval('('+s+')');const o={};for(const g of ['sg1','sg2','sg3','tg3','wc3'])o[g]={name:C[g].name,units:C[g].units.map(u=>/3$/.test(g)?{u:u.u,title:u.title,grammar:u.grammar,vocab:u.vocab}:{u:u.u,grammar:[],vocab:u.vocab})};process.stdout.write(JSON.stringify(o))"
 C = json.loads(subprocess.run(['node', '-e', JS, str(R / 'src/js/boot.js')], capture_output=True, text=True, check=True).stdout)
-W = {}
-for l in rd(X / 'words.txt').strip().split('\n'):
-    p = l.split('|'); assert len(p) in (2, 3) and p[0] not in W, l; W[p[0]] = p[1:]
-need = {w for u in C['sg3']['units'] for w in u['vocab']}
-assert not need - set(W), ('بلا معنى', sorted(need - set(W))); assert not set(W) - need, ('زائد', sorted(set(W) - need))
-G = {}
-for b in re.split(r'^#', rd(X / 'rules.txt'), flags=re.M)[1:]:
-    L = b.strip().split('\n'); k, t = L[0].split(' ', 1); t, f = t.split(' | '); g = {'t': t, 'f': f, 'x': '', 'c': '', 'm': '', 'e': []}
-    for l in L[1:]:
-        if l[:2] == '? ': g['c'] = l[2:]
-        elif l[:2] == '! ': g['m'] = l[2:]
-        elif l[:2] == '- ': e = l[2:].split(' | '); assert len(e) == 2, l; g['e'].append(e)
-        else: g['x'] += (' ' if g['x'] else '') + l
-    assert g['x'] and len(g['e']) >= 2, k; G[k] = g
-want = {f"{u['u']}.{i}" for u in C['sg3']['units'] for i in range(len(u['grammar']))}; assert want == set(G), want ^ set(G)
+# الكتب: المفتاح ← ملف الكلمات وملف القواعد وبادئة مفاتيح القواعد
+BOOKS = {'sg3': ('words.txt', 'rules.txt', ''), 'tg3': ('words_tg3.txt', 'rules_tg3.txt', 't'), 'wc3': ('words_wc3.txt', 'rules_wc3.txt', 'w')}
+# الدرس التمهيدي للسادس وكلمات إضافية من ملف ولي الأمر الأصلي
+C['tg3']['units'].insert(0, {'u': 0, 'title': 'Welcome!', 'grammar': ['Simple present for habits', 'Present progressive for now / this week', 'Simple past (regular and irregular verbs; did in questions and negatives)', 'Past progressive at a time in the past', 'Comparatives and superlatives of adjectives', 'Future forms: be going to for plans, will for decisions made now, may / might for possibility'],
+    'vocab': 'cookie;gate;helmet;journalist;storyboard;taxi;tie;glass;agree;last name;at the moment;in a minute;if you want;Go away!;No problem!;Welcome back!'.split(';')})
+for u, w in {1: ['scratch'], 2: ['delicious'], 3: ['jazz', 'tune'], 4: ['worried']}.items(): C['tg3']['units'][u]['vocab'] += w
+W, G = {}, {}
+for bk, (fw, fr, pf) in BOOKS.items():
+    M = W[bk] = {}
+    for l in rd(X / fw).strip().split('\n'):
+        p = l.split('|'); assert len(p) in (2, 3) and p[0] not in M, l; M[p[0]] = p[1:]
+    need = {w for u in C[bk]['units'] for w in u['vocab']}
+    assert not need - set(M), (bk, 'بلا معنى', sorted(need - set(M))); assert not set(M) - need, (bk, 'زائد', sorted(set(M) - need))
+    K = set()
+    for b in re.split(r'^#', rd(X / fr), flags=re.M)[1:]:
+        L = b.strip().split('\n'); k, t = L[0].split(' ', 1); t, f = t.split(' | '); g = {'u': int(k.split('.')[0]), 't': t, 'f': f, 'x': '', 'c': '', 'm': '', 'e': []}
+        for l in L[1:]:
+            if l[:2] == '? ': g['c'] = l[2:]
+            elif l[:2] == '! ': g['m'] = l[2:]
+            elif l[:2] == '- ': e = l[2:].split(' | '); assert len(e) == 2, l; g['e'].append(e)
+            else: g['x'] += (' ' if g['x'] else '') + l
+        assert g['x'] and len(g['e']) >= 2, k; K.add(k); G[pf + k] = g
+    want = {f"{u['u']}.{i}" for u in C[bk]['units'] for i in range(len(u['grammar']))}; assert want == K, (bk, want ^ K)
 # ---- المحرك: الدوال المطلوبة وما تعتمد عليه
 src = {}; order = []
 for f in ['00-core.js', '02-variety-review.js', '05-coverage-generate-edit.js', '17e-en-central.js']:
@@ -39,9 +47,9 @@ while todo:
     got.add(n); body = '\n'.join(src[n]); todo += [w for w in set(re.findall(r'[\w$]+', body)) if w in src and w not in got and w not in mine]
 eng = '\n'.join('\n'.join(src[n]) for n in order if n in got)
 if '-v' in sys.argv: print(len(got), sorted(got))
-js = app.replace('/*@@DATA@@*/', 'const C=' + json.dumps(C, ensure_ascii=False, separators=(',', ':')) + ';\nconst W=' + json.dumps(W, ensure_ascii=False, separators=(',', ':')) + ';\nconst G=' + json.dumps(G, ensure_ascii=False, separators=(',', ':')) + ';').replace('/*@@ENGINE@@*/', eng)
+js = app.replace('/*@@DATA@@*/', 'const C=' + json.dumps(C, ensure_ascii=False, separators=(',', ':')) + ';\nconst PFX=' + json.dumps({k: v[2] for k, v in BOOKS.items()}) + ';\nconst WB=' + json.dumps(W, ensure_ascii=False, separators=(',', ':')) + ';\nconst G=' + json.dumps(G, ensure_ascii=False, separators=(',', ':')) + ';').replace('/*@@ENGINE@@*/', eng)
 assert '</script' not in js
 js = js.replace('@@ANON@@', re.search(r'SUPABASE_ANON_KEY = "([^"]+)"', rd(A / '00-core.js'))[1])
 h = rd(X / 'page.html').replace('/*@@JS@@*/', js).replace('/*@@PICS@@*/', rd(X / 'pics.json').strip()); O = R / 'English-Review-SG3.html'
 if '--check' in sys.argv: ok = O.exists() and rd(O) == h; print('مطابق' if ok else 'غير مطابق'); sys.exit(0 if ok else 1)
-O.write_text(h, encoding='utf-8'); print('تم: English-Review-SG3.html (%.0f KB)، كلمات %d، قواعد %d' % (len(h.encode()) / 1e3, len(need), len(G)))
+O.write_text(h, encoding='utf-8'); print('تم: English-Review-SG3.html (%.0f KB)، كلمات %d، قواعد %d' % (len(h.encode()) / 1e3, sum(map(len, W.values())), len(G)))

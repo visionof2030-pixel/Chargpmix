@@ -1,0 +1,263 @@
+brothers|إخوة|👦
+sisters|أخوات|👧
+coat|معطف|🧥
+dress|فستان|👗
+hat|قبعة|👒
+sandals|صندل|👡
+shirt|قميص|👔
+pair|زوج من (حذاء مثلًا)
+tie|ربطة عنق|👔
+smartphone|هاتف ذكي|📱
+mine|لي
+yours|لك
+hers|لها
+ours|لنا
+theirs|لهم
+live|يسكن|🏠
+cheese|جبن|🧀
+meat|لحم|🥩
+peach|خوخ|🍑
+pie|فطيرة|🥧
+sheep|خروف|🐑
+whale|حوت|🐋
+dolphin|دلفين|🐬
+seal|فقمة|🦭
+walrus|حيوان الفظ
+seahorse|فرس البحر
+shark|قرش|🦈
+octopus|أخطبوط|🐙
+jellyfish|قنديل البحر|🪼
+squid|حبار|🦑
+starfish|نجم البحر
+crab|سلطعون|🦀
+eel|ثعبان البحر
+seagull|نورس
+turtle|سلحفاة|🐢
+crocodile|تمساح|🐊
+polar bear|دب قطبي|🐻‍❄️
+lion|أسد|🦁
+tiger|نمر|🐯
+mouse|فأر|🐭
+snail|حلزون|🐌
+boat|قارب|🚤
+cute|لطيف الشكل|🥰
+scary|مخيف|😱
+fast|سريع|💨
+slow|بطيء|🐢
+big|كبير|🐘
+fat|سمين
+noisy|مزعج الصوت|🔊
+basketball|كرة السلة|🏀
+football|كرة القدم|⚽
+volleyball|كرة الطائرة|🏐
+tennis|التنس|🎾
+tennis racket|مضرب التنس|🎾
+golf|الغولف|⛳
+ski|يتزلج على الثلج|⛷️
+snowboarding|التزلج باللوح على الثلج|🏂
+horse riding|ركوب الخيل|🏇
+jogging|الهرولة|🏃
+cycling|ركوب الدراجات|🚴
+pottery|صناعة الفخار|🏺
+painting|الرسم، لوحة|🎨
+computer games|ألعاب الحاسب|🎮
+rock climbing|تسلق الصخور|🧗
+roller skating|التزلج بالعجلات|🛼
+scuba diving|الغوص بأسطوانة الهواء|🤿
+sky diving|القفز بالمظلة|🪂
+hang gliding|الطيران الشراعي
+falcons|صقور|🦅
+falconry|الصيد بالصقور
+dive|يغوص|🤿
+hunt|يصطاد
+dangerous|خطير|⚠️
+exciting|مثير، حماسي|🤩
+coin|قطعة نقود معدنية|🪙
+toy|لعبة أطفال|🧸
+chores|أعمال المنزل|🧹
+helper|مساعد
+feed the fish|يطعم السمك|🐠
+take out the trash|يخرج القمامة|🗑️
+set the table|يجهز المائدة|🍽️
+vacuum the floor|ينظف الأرض بالمكنسة الكهربائية
+wash the dishes|يغسل الصحون|🧽
+fold the laundry|يطوي الملابس|👕
+clean up your room|رتب غرفتك|🛏️
+go shopping|يذهب للتسوق|🛍️
+bake bread|يخبز الخبز|🍞
+make a drink|يحضّر مشروبًا|🥤
+fork|شوكة|🍴
+knife|سكين|🔪
+park|حديقة عامة|🏞️
+get up|ينهض من النوم|⏰
+eat lunch|يتناول الغداء|🍽️
+come home|يعود إلى المنزل|🏠
+do my homework|أحل واجبي|📚
+take a bath|يستحم في الحوض|🛁
+go to bed|يذهب إلى النوم|🛏️
+brush my teeth|أنظف أسناني|🪥
+jump into bed|يقفز إلى السرير
+jump out of bed|يقفز من السرير
+ride the bus home|يعود بالحافلة إلى المنزل|🚌
+dream a lot|يحلم كثيرًا|💭
+usually|عادةً
+yesterday|أمس|📅
+pilot|طيار|👨‍✈️
+teacher|معلم|👨‍🏫
+doctor|طبيب|👨‍⚕️
+nurse|ممرض
+engineer|مهندس|👷
+architect|مهندس معماري|📐
+astronaut|رائد فضاء|👨‍🚀
+baker|خباز|🍞
+businessman|رجل أعمال|💼
+computer technician|فني حاسب|💻
+cook|طباخ، يطبخ|👨‍🍳
+designer|مصمم|🎨
+diver|غواص|🤿
+firefighter|رجل إطفاء|👨‍🚒
+lawyer|محامٍ|⚖️
+presenter|مقدم برامج|🎤
+reporter|مراسل أخبار|🎤
+scientist|عالِم|👨‍🔬
+writer|كاتب|✍️
+crew|طاقم
+office|مكتب|🏢
+restaurant|مطعم|🍽️
+space station|محطة فضاء|🛰️
+hospital|مستشفى|🏥
+country|دولة|🗺️
+travel|يسافر|✈️
+work|يعمل|💼
+boring|ممل|🥱
+great|رائع|👍
+fantastic|مدهش|🤩
+okay|لا بأس، مقبول|👌
+trampoline|الترامبولين
+DVD|قرص فيديو|💿
+breakfast|الفطور|🍳
+outside|في الخارج|🌳
+seafood|مأكولات بحرية|🦐
+spaghetti|معكرونة إسباغيتي|🍝
+fruit salad|سلطة فواكه|🥗
+green tea|شاي أخضر|🍵
+blue cheese|الجبن الأزرق|🧀
+meat sauce|صلصة اللحم
+side dishes|أطباق جانبية
+mangos|ثمار المانجو|🥭
+grapefruit|ليمون الجنة (جريب فروت)
+boots|حذاء طويل الساق|🥾
+shoes|حذاء|👞
+skis|زلاجات الثلج|🎿
+snowboards|ألواح التزلج على الثلج|🏂
+suits|بدلات رسمية|🤵
+first place|المركز الأول|🥇
+team captain|قائد الفريق
+table tennis|تنس الطاولة|🏓
+tennis match|مباراة تنس|🎾
+rainbow|قوس المطر|🌈
+rocket|صاروخ|🚀
+elevator|مصعد|🛗
+operation|عملية جراحية
+stuck|عالق
+won|فاز|🏆
+lost|خسر، أضاع
+broke|كسر
+caught|أمسك
+saw|رأى|👀
+made|صنع
+sick|مريض|🤒
+tree house|بيت الشجرة
+cupboard|خزانة
+points|نقاط|💯
+last week|الأسبوع الماضي|📅
+last month|الشهر الماضي|📅
+last year|السنة الماضية|📅
+congratulations|تهانينا|🎉
+elementary school|مدرسة ابتدائية|🏫
+school bus|حافلة المدرسة|🚌
+school lunch|وجبة غداء المدرسة|🍱
+school uniform|الزي المدرسي
+grade|صف دراسي
+subject|مادة دراسية|📚
+art|التربية الفنية|🎨
+English|اللغة الإنجليزية|🔤
+science|العلوم|🔬
+social studies|الدراسات الاجتماعية|🌍
+PE|التربية البدنية|🏃
+library|مكتبة للقراءة والاستعارة|📚
+principal's office|مكتب المدير
+teachers' lounge|غرفة المعلمين
+projector|جهاز العرض|📽️
+rules|قوانين|📜
+city|مدينة|🏙️
+language|لغة|🗣️
+this year|هذه السنة|📅
+scarf|وشاح|🧣
+lamb|لحم الضأن
+healthy|صحي|🥗
+junk food|طعام غير صحي|🍟
+meals|وجبات|🍱
+skip breakfast|يترك وجبة الفطور
+drink|يشرب، مشروب|🥤
+drank|شرب
+eat|يأكل|🍴
+ate|أكل
+got up|نهض من النوم
+stay up|يسهر|🌙
+do some exercise|يمارس بعض التمارين|🏋️
+shower|دُش|🚿
+early|مبكرًا|🌅
+too much|أكثر من اللازم (لما لا يُعد)
+too many|أكثر من اللازم (لما يُعد)
+sometimes|أحيانًا
+never|أبدًا
+grumpy|عابس، سيئ المزاج|😠
+sleepy|نعسان|😴
+tired|متعب|😫
+wise|حكيم|🦉
+wealthy|غني|💰
+post office|مكتب البريد|🏤
+train station|محطة القطار|🚉
+convenience store|متجر صغير، بقالة|🏪
+supermarket|سوبرماركت|🛒
+bus stop|موقف الحافلات|🚏
+bakery|مخبز|🥖
+bookstore|متجر الكتب|📚
+butcher shop|ملحمة|🥩
+candy store|متجر الحلوى|🍬
+coffee shop|مقهى|☕
+flower store|متجر الزهور|💐
+stationery store|متجر الأدوات المكتبية|✏️
+corner|زاوية
+near|قريب من
+far|بعيد
+straight|إلى الأمام مباشرة|⬆️
+turn left|انعطف يسارًا|⬅️
+turn right|انعطف يمينًا|➡️
+on your left|على يسارك|⬅️
+on your right|على يمينك|➡️
+in front of|أمام
+behind|خلف
+stapler|دباسة
+staples|دبابيس الدباسة
+newspaper|صحيفة|📰
+excuse me|عذرًا، لو سمحت|🙋
+sightseeing|مشاهدة المعالم السياحية|📸
+skiing|التزلج على الثلج|⛷️
+diving|الغوص|🤿
+English camp|مخيم اللغة الإنجليزية|🏕️
+camel races|سباق الهجن|🐪
+traditional dishes|أطباق شعبية|🍲
+children's art show|معرض فني للأطفال|🖼️
+visit|يزور
+climb|يتسلق|🧗
+apple juice|عصير تفاح|🧃
+orange juice|عصير برتقال|🍊
+beef|لحم البقر|🥩
+good evening|مساء الخير|🌆
+see you soon|أراك قريبًا|👋
+you're welcome|عفوًا، على الرحب والسعة|😊
+globe|مجسم الكرة الأرضية|🌐
+fly|يطير، يسافر جوًا|✈️
+bought|اشترى|🛍️

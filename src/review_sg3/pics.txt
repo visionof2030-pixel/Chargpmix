@@ -22,6 +22,7 @@ ticket||2
 boarding pass
 visa
 gate||2
+tg3:gate|gate
 airport
 flight|airplane
 business cards||2
@@ -163,6 +164,193 @@ nail polish
 hair dryer
 dishwashing liquid
 wash the dishes
+cookie
+helmet
+taxi
+glass||2
+beetle||2
+butterfly
+dinosaur
+tortoise
+wing
+camel
+desert
+eagle
+nest
+octopus
+pond
+swan
+bandage||2
+elbow
+finger
+hand
+knee||2
+medicine
+pharmacy||2
+soap
+toe
+X-ray
+fork|forks
+jam
+olive||2
+pizza
+spoon
+drum
+oud
+violin
+chess
+magazine
+pyramid
+stamp
+astronaut
+rocket
+satellite
+ambulance
+fire
+firefighter
+fire station
+fire truck
+police station
+stadium
+tickets
+tire
+volleyball
+whistle
+golf
+hotel||2
+ice skating
+skiing
+sled||2
+castle
+cave
+fog
+hill
+ocean
+stone
+storm||2
+bracelet
+fall||2
+flip-flops
+gloves
+pajamas
+spots
+spring||2
+stripes
+sunglasses
+sneakers
+winter
+handkerchief
+tank top
+tracksuit
+graduate
+gymnastics||2
+coat
+dress
+hat
+sandals
+shirt
+smartphone
+peach
+pie
+sheep
+whale
+dolphin
+seal
+walrus
+seahorse
+shark
+jellyfish
+starfish
+eel
+seagull
+turtle
+crocodile
+polar bear
+lion
+tiger
+mouse
+snail
+boat
+basketball
+football
+tennis racket
+horse riding
+pottery
+painting
+computer games|playing-computer-games|2
+rock climbing
+roller skating
+scuba diving
+sky diving|sky-diving
+hang gliding
+falcons
+coin
+feed the fish
+take out the trash
+set the table
+vacuum the floor
+fold the laundry
+bake bread
+do my homework|doing-my-homework|2
+take a bath
+go to bed||2
+brush my teeth
+pilot
+teacher
+doctor
+nurse||2
+engineer
+architect
+baker
+scientist
+hospital
+trampoline
+breakfast
+spaghetti
+fruit salad
+mangos
+grapefruit
+boots
+shoes
+suits|suit
+rainbow
+elevator
+tree house
+school bus
+library
+projector
+scarf
+shower
+sleepy||2
+post office||2
+bus stop||2
+bookstore
+stapler
+newspaper
+diving
+camel races
+climb||2
+apple juice
+orange juice
+globe
+restaurant||2
+-journalist||2
+-insect|insect
+-extinct
+-quiet||2
+-prize
+-Earth
+-winner||2
+-cycling
+-path
+-summer||2
+-pocket||2
+-brothers|brother|2
+-sisters|sister|2
+-big||2
+-toy
+-reporter||2
+-convenience store
 # مجموعات لا تجتمع كلماتها في خيارات سؤال واحد لتقارب صورها
 @herbal tea;teapot
 @blood;blood donation;mobile clinic;hospitals;charity
@@ -203,3 +391,112 @@ wash the dishes
 @dishwashing liquid;wash the dishes;nail polish
 @bread;sausage
 @police officer;thief;driver;athlete
+@cookie;pie;bake bread;bread
+@taxi;school bus;fire truck;ambulance
+@glass;milk;apple juice;orange juice
+@beetle;insect;bee
+@tortoise;turtle;snail
+@wing;eagle;falcons;seagull;swan;nest
+@desert;camel;pyramid;hill;path;pond;ocean;landscape
+@desert;camel races;camel
+@elbow;knee;hand;finger;toe;bandage
+@medicine;pharmacy;hospital;X-ray;doctor;nurse;ambulance
+@soap;dishwashing liquid;shower;take a bath
+@fork;forks;spoon;spoons;set the table
+@olive;olive oil
+@jam;strawberry;strawberries
+@pizza;pie;spaghetti
+@drum;oud;violin
+@stamp;painting;magazine;newspaper;image
+@fire;firefighter;fire station;fire truck
+@police station;police officer;fire station;post office
+@tickets;ticket
+@tire;cycling;cycle;taxi
+@golf;volleyball;football;basketball;tennis racket
+@whistle;coin
+@hotel;hospital;castle;resort;housing
+@ice skating;skiing;sled;winter;roller skating;snowboarding
+@cave;stone;hill;castle
+@fog;storm;path;ocean
+@ocean;lake;stream;pond;rapids;summer
+@fall;forest;spring;trunk;branch;tree house;path
+@flip-flops;sneakers;sandals;boots;shoes
+@gloves;scarf;hand;winter
+@pajamas;tracksuit;suits;stripes;spots;shirt;tank top;dress;coat
+@spots;stripes;shirt;tank top
+@handkerchief;scarf
+@graduate;teacher;journalist;reporter;scientist
+@gymnastics;trampoline;athlete
+@smartphone;cell phone
+@peach;mango;mangos;grapefruit;fruit;fruit salad;orange juice
+@sheep;lamb
+@whale;dolphin;shark;seal;walrus
+@octopus;squid;jellyfish
+@eel;shark;seahorse
+@crocodile;dinosaur;turtle
+@lion;tiger
+@polar bear;seal;ice cap
+@mouse;snail
+@boat;ocean;lake;white-water rafting
+@tennis racket;tennis
+@horse riding;camel races;horse carriage;cycling
+@pottery;painting
+@rock climbing;climb;peak
+@scuba diving;diving;dive;diver
+@sky diving;skydiving;parachute;hang gliding
+@vacuum the floor;vacuum cleaner
+@bake bread;baker;bread
+@go to bed;sleepy
+@take a bath;shower
+@pilot;police officer;driver;flight
+@engineer;architect;scientist
+@doctor;nurse;scientist
+@breakfast;egg;bread
+@library;bookstore;recipe
+@projector;camera
+@bus stop;school bus
+@post office;restaurant;supermarket;convenience store;pharmacy;bookstore;hotel
+@apple juice;orange juice
+@globe;Earth;planet
+@astronaut;rocket;satellite
+@computer games;laptop
+@restaurant;supermarket
+@fruit salad;salad;guacamole
+@hat;helmet
+@castle;tree house
+@wash the dishes;set the table;dishwashing liquid
+@fold the laundry;pajamas
+@feed the fish;take out the trash;do my homework;set the table
+# كلمات تتقارب معانيها، فلا تجتمع في سؤال المعنى ولا في سؤال الصورة
+@fast;quickly
+@fog;foggy;dark
+@invent;design
+@scary;dangerous
+@great;fantastic;okay;good
+@business;office
+@beef;meat;lamb;seafood
+@Earth;planet;space;globe
+@competition;match;race;quiz
+@won;winner;prize;first place
+@ski;skiing;snowboarding;skis;snowboards;snowboard;ice skating;sled
+@team;member;crew;classmate
+@grade;grades;points;semester;exams
+@get up;got up;jump out of bed
+@go to bed;jump into bed;stay up
+@break;broken;broke
+@touch;scratch;cut;burn
+@hers;ours;theirs;mine;yours
+@helper;assistant
+@cook;baker;make a drink
+@on your left;turn left
+@on your right;turn right
+@slim;fit;size;baggy;oversized
+@apply;sign up;application;enter;join
+@meals;side dishes;traditional dishes;school lunch;breakfast;eat lunch
+@too much;too many;several
+@usually;sometimes;never;always
+@convenience store;supermarket
+@journalist;reporter;presenter;writer
+@saw;sightseeing
+@sick;tired;sleepy;bored;sore
+@interested;interesting;exciting

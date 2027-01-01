@@ -3,14 +3,25 @@
 const SUPABASE_URL = 'https://exulmefyudxtvybadnds.supabase.co';
 const SUPABASE_ANON_KEY = '@@ANON@@';
 const EXAM = null;
-const UN = [['نمط الحياة', '🏃'], ['قصص حياة', '🏅'], ['السفر', '✈️'], ['التسوق والطعام', '🛒'], ['اختراعات', '💡'], ['مدن وأماكن', '🌉'], ['صفقات ومصادفات', '🏷️'], ['القيادة والمرور', '🚗'], ['أنواع الناس', '👥'], ['شكاوى ومضايقات', '😤'], ['خيارات وقرارات', '🛣️'], ['صدمة ثقافية', '🌍']];
-const US = C.sg3.units; const DIFF = [['easy', 'سهل'], ['medium', 'متوسط'], ['hard', 'صعب']]; const KIND = { w: 'اختبار الكلمات', g: 'اختبار القواعد', b: 'الكلمات والقواعد معًا' };
-const gk = (u, t) => { const x = US.find((v) => v.u === u); return x ? u + '.' + x.grammar.indexOf(t) : ''; };
-const RULES = US.flatMap((u) => u.grammar.map((t, i) => ({ k: u.u + '.' + i, u: u.u, t, title: u.title })));
+// ===== الكتب: الصف يُختار من الرئيسية. s آخر وحدة في الفصل الأول، mix نسب أسئلة الكلمات (صور، معنى عربي، معنى إنجليزي، إملاء، والباقي جمل) =====
+const BKS = {
+  tg3: { n: 'Top Goal 3', g: 'السادس الابتدائي', s: 4, mix: [0.2, 0.1, 0.1, 0.2], df: 'medium', un: [['الدرس التمهيدي', '🎒'], ['الكائنات الحية', '🐪'], ['أنماط الحياة', '🍓'], ['الاهتمامات', '🎻'], ['المهن', '🚀'], ['رياضات العالم', '⚽'], ['البيئات', '🏞️'], ['الأزياء', '🧤'], ['أحداث حديثة', '📰']] },
+  wc3: { n: 'We Can! 3', g: 'الثالث الابتدائي', s: 6, mix: [0.3, 0.2, 0, 0.1], df: 'easy', un: [['سعيد بلقائك', '👋'], ['حيوانات البحر', '🐬'], ['الرياضات والأنشطة', '⚽'], ['أعمال المنزل', '🧹'], ['أمس واليوم', '⏰'], ['المهن', '👨‍🚒'], ['مرح العطلة', '🎉'], ['أفراح وأحزان', '🌈'], ['مدرستي رائعة', '🏫'], ['حياة صحية', '🥗'], ['في المدينة', '🏙️'], ['رحلة أحلامي', '✈️']] },
+  sg3: { n: 'Super Goal 3', g: 'الثالث المتوسط', s: 6, mix: [0.2, 0, 0.2, 0.2], df: 'medium', un: [['نمط الحياة', '🏃'], ['قصص حياة', '🏅'], ['السفر', '✈️'], ['التسوق والطعام', '🛒'], ['اختراعات', '💡'], ['مدن وأماكن', '🌉'], ['صفقات ومصادفات', '🏷️'], ['القيادة والمرور', '🚗'], ['أنواع الناس', '👥'], ['شكاوى ومضايقات', '😤'], ['خيارات وقرارات', '🛣️'], ['صدمة ثقافية', '🌍']] },
+};
+const LV = { veasy: 'سهل جدًا', easy: 'سهل', medium: 'متوسط', hard: 'صعب' }; const DIFF = () => (BK === 'wc3' ? ['veasy', 'easy', 'medium'] : ['easy', 'medium', 'hard']).map((k) => [k, LV[k]]); const KIND = { w: 'اختبار الكلمات', g: 'اختبار القواعد', b: 'الكلمات والقواعد معًا' };
+let BK = '', US = [], RULES = [], W = {}; // الكتاب المختار ووحداته وقواعده ومعاني كلماته
+const uOf = (u) => US.find((v) => v.u === +u); const un = (u) => BKS[BK].un[US.indexOf(uOf(u))]; const t2 = (u) => u > BKS[BK].s; const inBook = (w) => US.some((u) => u.vocab.includes(w));
+const gk = (u, t) => { const x = uOf(u); const r = x && RULES.find((z) => z.u === x.u && z.t === t); return r ? r.k : ''; };
+function setBook(b) { BK = BKS[b] ? b : 'tg3'; US = C[BK].units; W = Object.assign({}, ...Object.keys(WB).filter((x) => x !== BK).map((x) => WB[x]), WB[BK]); RULES = US.flatMap((u) => u.grammar.map((t, i) => ({ k: PFX[BK] + u.u + '.' + i, u: u.u, t, title: u.title }))); }
+
+
+
 
 // ===== الحفظ في الجهاز =====
 const KEY = 'sg3-review-v1'; let D = { cur: '', st: {}, term: 1, opt: null, q: null };
 try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.st) D = { ...D, ...x }; } catch { /* جديد */ }
+{ const b = /[#&]b=(\w+)/.exec(location.hash); if (b && BKS[b[1]] && b[1] !== D.bk) { D.bk = b[1]; D.opt = null; } setBook(D.bk); D.bk = BK; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch { /* مساحة ممتلئة */ } };
 const has = (n) => !!n && Object.prototype.hasOwnProperty.call(D.st, n);
 const ANON = { log: [], g: {}, w: {}, seen: [] }; const me = () => (has(D.cur) ? D.st[D.cur] : ANON);
@@ -57,12 +68,12 @@ async function genInvoke(body) {
 }
 const recentFor = () => shuffle(me().seen || []).slice(0, 30).map((x) => String(x).slice(0, 150));
 function extraCtx(section, p) {
-  const units = US.filter((u) => p.units.includes(u.u)); const x = { level: p.diff, names: [...pick(NAMES_M, 3), ...pick(NAMES_F, 3)], scenes: pick(SCENES, 4) };
+  const units = C[p.grade].units.filter((u) => p.units.includes(u.u)); const x = { level: p.diff, names: [...pick(NAMES_M, 3), ...pick(NAMES_F, 3)], scenes: pick(SCENES, 4) };
   if (section !== 'grammar_review') x.recent = recentFor(); if (/^grammar/.test(section)) x.allowed = units.flatMap((u) => u.grammar.map((g) => `U${u.u}: ${g}`)).join('; '); if (section === 'vocab') x.pool = shuffle(units.flatMap((u) => u.vocab)).join(', '); return x;
 }
 // عند البناء (FAST) تُؤجل مراجعات الذكاء الاصطناعي إلى ما بعد بدء الاختبار، وتبقى فحوص البرنامج
 let FAST = false;
-const callSection = (section, items, ctx, p) => (FAST && /review|solve/.test(section) ? Promise.resolve({ items: [] }) : genInvoke({ section, grade: 'Super Goal 3 (Third Intermediate Grade)', term: p.term, difficulty: p.diff, items, ctx: { simple: false, ...extraCtx(section, p), ...(ctx || {}), nopts: 4 } }));
+const callSection = (section, items, ctx, p) => (FAST && /review|solve/.test(section) ? Promise.resolve({ items: [] }) : genInvoke({ section, grade: C[p.grade].name + ' (' + GRADE_EN[p.grade] + ')', term: p.term, difficulty: p.diff, items, ctx: { simple: false, ...extraCtx(section, p), ...(ctx || {}), nopts: 4 } }));
 /*@@ENGINE@@*/
 
 // ===== بناء الاختبار =====
@@ -71,29 +82,41 @@ const chunk = (a, n) => { const o = []; for (let i = 0; i < a.length; i += n) o.
 const need = (m, k) => { const x = m[k]; return x ? (x.bad ? 3 : 0) - x.n * 0.5 : 1; };
 const spread = (L, m, key, n) => { const P = Object.values(L.reduce((o, x) => ((o[x.unit] ||= []).push(x), o), {})).map((z) => shuffle(z).sort((a, b) => need(m, key(b)) - need(m, key(a)))); const out = []; while (out.length < n && P.some((z) => z.length)) for (const z of shuffle(P)) if (z.length && out.length < n) out.push(z.shift()); return out; };
 const wSpec = (u, w) => ({ kind: 'mcq', unit: u.u, unitTitle: u.title, target: w, words: shuffle(u.vocab) });
-const gSpec = (r) => ({ kind: 'mcq', unit: r.u, unitTitle: r.title, target: r.t, words: shuffle(US[r.u - 1].vocab) });
+const gSpec = (r) => ({ kind: 'mcq', unit: r.u, unitTitle: r.title, target: r.t, words: shuffle(uOf(r.u).vocab) });
 // أسئلة الصور: من صور محك للكلمات التي لها صورة واضحة. المشتتات كلمات لا تتقارب صورها مع الصورة المعروضة
-const PX = () => window.SG3PICS || { img: {}, w: {}, g: [] }; const picOf = (w) => { const P = PX(), e = Object.prototype.hasOwnProperty.call(P.w, w) ? P.w[w] : null; return e && P.img[e[0]] ? 'data:image/webp;base64,' + P.img[e[0]] : ''; };
-const picI = (w, c = 'pi') => { const u = picOf(w); return u ? `<img class="${c}" src="${u}" alt="${/^pq/.test(c) ? 'صورة السؤال' : ''}">` : ''; }; const picQ = (w) => (PX().w[w] || [])[1] === 1;
+const PX = () => window.SG3PICS || { img: {}, w: {}, g: [] }; const pe = (w) => { const P = PX().w, h = (k) => Object.prototype.hasOwnProperty.call(P, k); return h(BK + ':' + w) ? P[BK + ':' + w] : h(w) ? P[w] : null; }; const picOf = (w) => { const P = PX(), e = pe(w); return e && P.img[e[0]] ? 'data:image/webp;base64,' + P.img[e[0]] : ''; };
+const picI = (w, c = 'pi') => { const u = picOf(w); return u ? `<img class="${c}" src="${u}" alt="${/^pq/.test(c) ? 'صورة السؤال' : ''}">` : ''; }; const picQ = (w) => (pe(w) || [])[1] === 1;
+const near = (a, b) => PX().g.some((z) => z.includes(a) && z.includes(b));
+// المعنى بالعربية: من معاني الصفحة نفسها، والمشتتات كلمات أخرى لا تتقارب معانيها
+const arTok = (w) => String(W[w][0]).replace(/[()،؟!]/g, ' ').split(/\s+/).map((t) => t.replace(/^(ال|بال|لل|ب|ي)(?=.{3})/, '').slice(0, 3)).filter((t) => t.length > 2);
+function makeAr(specs, units) {
+  return specs.map((x, i) => { const w = x.target, o = [w]; const clash = (a, b) => near(a, b) || arTok(a).some((t) => arTok(b).includes(t)); for (const z of [shuffle(units.flatMap((u) => u.vocab)), shuffle(US.flatMap((u) => u.vocab))]) for (const y of z) if (o.length < 4 && !o.includes(y) && !o.some((v) => clash(v, y)) && / /.test(y) === / /.test(w)) o.push(y); const k = shuffle(o); const rev = i % 2 === 1; return { t: 'w', s: rev ? `Which word means "${W[w][0]}"?` : `"${w}" means ____.`, o: rev ? k : k.map((y) => W[y][0]), a: k.indexOf(w), w, u: x.unit, m: 'ar' }; }).filter((q) => q.o.length === 4);
+}
 function makePics(specs, units) {
-  const near = (a, b) => PX().g.some((z) => z.includes(a) && z.includes(b)); const own = units.flatMap((u) => u.vocab).filter(picQ), all = Object.keys(PX().w).filter(picQ);
+  const own = units.flatMap((u) => u.vocab).filter(picQ), all = US.flatMap((u) => u.vocab).filter(picQ);
   return specs.map((x) => { const w = x.target, o = [w]; for (const z of [shuffle(own), shuffle(all)]) for (const y of z) if (o.length < 4 && !o.some((v) => v === y || near(v, y))) o.push(y); const k = shuffle(o); return { t: 'w', s: 'Which word matches the picture?', o: k, a: k.indexOf(w), w, u: x.unit, m: 'pic' }; });
 }
-const baseOf = (() => { const M = new Map(); Object.keys(W).forEach((w) => M.set(w.toLowerCase(), w)); return (o) => { const l = String(o || '').toLowerCase().trim(); const t = [l, l.replace(/ies$/, 'y'), l.replace(/ied$/, 'y'), l.replace(/es$/, ''), l.replace(/s$/, ''), l.replace(/ed$/, ''), l.replace(/d$/, ''), l.replace(/ing$/, ''), l.replace(/ing$/, 'e'), l.replace(/([a-z])\1(ed|ing)$/, '$1'), l + 's']; return M.get(t.find((x) => M.has(x))) || ''; }; })();
+const baseOf = (() => { let M, at; return (o) => { if (at !== W) { at = W; M = new Map(Object.keys(W).map((w) => [w.toLowerCase(), w])); } const l = String(o || '').toLowerCase().trim(); const t = [l, l.replace(/ies$/, 'y'), l.replace(/ied$/, 'y'), l.replace(/es$/, ''), l.replace(/s$/, ''), l.replace(/ed$/, ''), l.replace(/d$/, ''), l.replace(/ing$/, ''), l.replace(/ing$/, 'e'), l.replace(/([a-z])\1(ed|ing)$/, '$1'), l + 's']; return M.get(t.find((x) => M.has(x))) || ''; }; })();
 const arOf = (o) => { const b = baseOf(o); return b ? W[b][0] : ''; };
 let SPARE = [];
+// الشرط: «If Dana cuts her finger, she ____» تقبل puts وwill put معًا ما لم تحسم قرينة زمن
+const ifAmb = (q) => { if (!/\bif\b/i.test(q.stem) || /\b(tomorrow|tonight|next|later|soon|always|every|usually|never|in \d{4}|this (?:evening|afternoon|weekend))\b/i.test(q.stem)) return false; const o = q.options.map((x) => String(x).toLowerCase().trim()); const w = o.map((x) => (/^(?:will|'ll|won't)\s+(?:not\s+)?(\w+)/.exec(x) || [])[1]).filter(Boolean); const st = (x) => x.replace(/^(?:don't|doesn't)\s+/, '').replace(/(ies|es|s|y)$/, ''); return w.some((v) => o.some((x) => !/^(will|'ll|won't)/.test(x) && /^(?:(?:don't|doesn't)\s+)?\w+$/.test(x) && !/(ing|ed)$/.test(x) && (st(x) === st(v) || (v === 'be' && /^(is|are|am)$/.test(x))) && [x, ...o.filter((y) => /^(will|'ll|won't)/.test(y))].includes(o[q.ans]))); };
+// «asked me ____ I wanted» تقبل if وwhy وwhen معًا، و«has ____ finished» تقبل just وalready وnever معًا ما لم تُذكر قرينة
+const repAmb = (q) => { const o = q.options.map((x) => String(x).toLowerCase().trim()), a = o[q.ans], n = (S) => o.filter((x) => S.includes(x)).length; const Q = ['if', 'whether', 'when', 'why', 'where', 'how'], J = ['just', 'already', 'never'];
+  if (Q.includes(a) && n(Q) > 1 && /\b(ask|asks|asked|wonders?|wants? to know|know)\b[^.?!]*_{2,}/i.test(q.stem) && !/["“”?]|'[A-Z][^']*\?'/.test(q.stem)) return true;
+  return J.includes(a) && n(J) > 1 && !/\b(ago|before|again|life|yet|so|because|but|now|minute|moment|first time|need)\b/i.test(q.stem); };
 async function makeGrammar(o, p, units) {
   const st = me(); let R = RULES.filter((r) => (o.rule ? r.k === o.rule : o.rules ? o.rules.includes(r.k) : p.units.includes(r.u))).map((r) => ({ ...r, unit: r.u })); if (!R.length) return [];
-  const n = o.ng + Math.max(2, Math.ceil(o.ng * 0.15)); let L = []; while (L.length < n) L = L.concat(spread(R, st.g, (r) => r.k, n - L.length)); const S = L.map(gSpec); const only = new Set(R.map((r) => r.t));
+  const n = o.ng + Math.max(2, Math.ceil(o.ng * 0.3)); let L = []; while (L.length < n) L = L.concat(spread(R, st.g, (r) => r.k, n - L.length)); const S = L.map(gSpec); const only = new Set(R.map((r) => r.t));
   const out = (await Promise.all(chunk(S, 12).map((c) => ectGram(c, units, {}, p)))).flat(); const seen = new Set();
-  return out.filter((q) => !q.warn && q.stem && (!(o.rule || o.rules) || only.has(q.target)) && !seen.has(q.stem.toLowerCase()) && seen.add(q.stem.toLowerCase())).map((q) => ({ raw: q, t: 'g', s: q.stem, o: q.options, a: q.ans, k: gk(q.unit, q.target), u: q.unit }));
+  return out.filter((q) => !q.warn && q.stem && !ifAmb(q) && !repAmb(q) && (!(o.rule || o.rules) || only.has(q.target)) && !seen.has(q.stem.toLowerCase()) && seen.add(q.stem.toLowerCase())).map((q) => ({ raw: q, t: 'g', s: q.stem, o: q.options, a: q.ans, k: gk(q.unit, q.target), u: q.unit }));
 }
 async function makeWords(o, p, units) {
   const st = me(); const all = o.words ? US.flatMap((u) => u.vocab.filter((w) => o.words.includes(w)).map((w) => wSpec(u, w))) : []; const pool = [...all, ...units.flatMap((u) => ECT_W(u).map((w) => wSpec(u, w)))].filter((x, i, A) => A.findIndex((y) => y.target === x.target) === i);
   const order = [...all, ...spread(pool.filter((x) => !o.words || !o.words.includes(x.target)), st.w, (x) => x.target, pool.length)].filter((x, i, A) => A.findIndex((y) => y.target === x.target) === i);
-  const nSp = Math.round(o.nw * 0.2), nNot = o.nw >= 8 ? 1 : 0, nMe = Math.round(o.nw * 0.2); const take = (n, ok) => { const r = []; for (let i = 0; i < order.length && r.length < n;) if (ok(order[i].target)) r.push(order.splice(i, 1)[0]); else i++; return r; };
-  const pc = makePics(take(Math.round(o.nw * 0.2), picQ), units), nGap = o.nw - nSp - nNot - nMe - pc.length;
-  const sp = take(nSp + 1, (w) => ectSpW(w) && ectMis(w).length > 3), mean = take(nMe + 1, (w) => /^[a-z]{5,}$/.test(w) && !/ly$/.test(w)), gap = take(nGap + 2, () => true), not = take(nNot, () => true);
+  const X = BKS[BK].mix.map((k) => Math.round(o.nw * k)); const nSp = X[3], nNot = BK === 'sg3' && o.nw >= 8 ? 1 : 0, nMe = X[2]; const take = (n, ok) => { const r = []; for (let i = 0; i < order.length && r.length < n;) if (ok(order[i].target)) r.push(order.splice(i, 1)[0]); else i++; return r; };
+  const pc = [...makePics(take(X[0], picQ), units), ...makeAr(take(X[1], (w) => !/[!']/.test(w)), units)], nGap = o.nw - nSp - nNot - nMe - pc.length;
+  const sp = take(nSp + 1, (w) => ectSpW(w) && ectMis(w).length > 3), mean = take(nMe + 1, (w) => /^[a-z]{5,}$/.test(w) && !/ly$/.test(w)), gap = take(nGap + 2, (w) => !/!/.test(w)), not = take(nNot, () => true);
   const [V, O] = await Promise.all([ectVocab([...gap, ...mean.map((x) => ({ ...x, sub: 'mean' })), ...not.map((x) => ({ ...x, sub: 'not' }))], units, {}, p), sp.length ? ectSpells(sp, ectSpT(sp.length), {}, p) : []]);
   const ok = V.filter((q) => !q.warn && q.stem && !ectDup(q.options)); const by = (s) => ok.filter((q) => (q.sub || '') === s); const so = O.filter((q) => !q.warn).slice(0, nSp);
   const main = [...by('').slice(0, nGap), ...by('mean').slice(0, nMe), ...by('not')]; const miss = o.nw - main.length - so.length - pc.length; if (miss > 0) main.push(...ok.filter((q) => !main.includes(q)).slice(0, miss));
@@ -104,14 +127,14 @@ async function build(o, onStep) {
   SPARE = []; FAST = true; try { return await build1(o, onStep); } finally { FAST = false; }
 }
 async function build1(o, onStep) {
-  const units = US.filter((u) => o.units.includes(u.u)); const p = { grade: 'sg3', term: o.units.some((u) => u > 6) ? '2' : '1', diff: o.diff, units: o.units, tmpl: 'ect' };
+  const units = US.filter((u) => o.units.includes(u.u)); const p = { grade: BK, term: o.units.some(t2) ? '2' : '1', diff: o.diff, units: o.units, tmpl: 'ect' };
   const [g, w] = await Promise.all([o.ng ? makeGrammar(o, p, units).then((x) => (onStep('g'), x)) : [], o.nw ? makeWords(o, p, units).then((x) => (onStep('w'), x)) : []]); SPARE.push(...g.splice(o.ng)); const l = [...g, ...w]; if (l.length < Math.min(3, o.ng + o.nw)) throw new Error('لم تكتمل الأسئلة هذه المرة. حاول مرة أخرى'); return l;
 }
 const okx = (x) => (typeof x.mk === 'boolean' ? x.mk : x.got === x.a); const ansT = (x) => x.o[x.a]; const fillT = (x) => (/_{2,}/.test(x.s) ? (() => { const P = String(ansT(x)).split(/\s*\/\s*/); let i = 0; return x.s.replace(/_{2,}/g, () => P[i++] ?? P[0]); })() : x.m === 'miss' || x.m === 'sp' ? x.full || x.w : ansT(x));
 // مراجعة في الخلفية والطالب يختبر: كل سؤال يشك فيه المراجع يُستبدل بسؤال احتياطي سليم أو يُحذف ولا يُحسب. السؤال المعروض الآن لا يتغير
 let RV = null;
 async function review(Q, spare) {
-  const p = { grade: 'sg3', term: Q.units.some((u) => u > 6) ? '2' : '1', diff: Q.diff, units: Q.units, tmpl: 'ect' }; const all = [...Q.l, ...spare]; const raw = (f) => all.filter((x) => x.raw && f(x)); const bad = new Set(); const ok = (e) => console.warn(e);
+  const p = { grade: Q.b || 'sg3', term: Q.units.some((u) => u > BKS[Q.b || 'sg3'].s) ? '2' : '1', diff: Q.diff, units: Q.units, tmpl: 'ect' }; const all = [...Q.l, ...spare]; const raw = (f) => all.filter((x) => x.raw && f(x)); const bad = new Set(); const ok = (e) => console.warn(e);
   const g = raw((x) => x.t === 'g'), w = raw((x) => x.m === 'gap'), m = raw((x) => x.m === 'mean'); RV = Q;
   await Promise.all([...chunk(g, 12).map((c) => grammarReview(c.map((x) => x.raw), p).then((R) => R.forEach((v, i) => { if (!v) bad.add(c[i]); }), ok)), ...chunk(w, 10).map((c) => enVocabBad(c.map((x) => x.raw), p).then((R) => R.forEach((i) => bad.add(c[i])), ok)),
     m.length ? ectSolve(m.map((x) => ({ h: '(English vocabulary, intermediate school. Choose the accurate dictionary answer. If no option is accurate, or two options are, pick must be "".)', stem: x.s, opts: x.o, a: ansT(x) })), p).then((R) => R.forEach((i) => bad.add(m[i])), ok) : 0]);
@@ -120,13 +143,13 @@ async function review(Q, spare) {
   for (const t of ['g', 'w']) { const z = Q.l.filter((x) => x.t === t); const keep = z.filter((x) => !bad.has(x) || x === cur); const add = sp.filter((x) => x.t === t).slice(0, z.length - keep.length); if (bad.has(cur) && cur.t === t) cur.dq = 1; out.push(...keep, ...add); }
   Q.l = out; Q.i = out.indexOf(cur); out.forEach((x) => { delete x.raw; }); save(); if (S.v === 'quiz') draw(); if (stu()) tick();
 }
-const NOEX = ['sp', 'miss', 'pic'];
+const NOEX = ['sp', 'miss', 'pic', 'ar'];
 // شرح شخصي لكل خطأ: لماذا الجواب صحيح ولماذا لا يصح ما اختاره الطالب
-async function explain(l) {
-  const bad = l.filter((x) => !okx(x) && x.got !== x.a && !x.ai && !NOEX.includes(x.m)); const p = { grade: 'sg3', term: '1', diff: 'medium', units: [1] }; const SP = { kind: 'mcq', comp: 'kn', lesson: 'شرح', obj: 'شرح', lv: 'a', mk: 1 };
+async function explain(l, b = 'sg3') {
+  const bad = l.filter((x) => !okx(x) && x.got !== x.a && !x.ai && !NOEX.includes(x.m)); const p = { grade: b, term: '1', diff: 'medium', units: [1] }; const SP = { kind: 'mcq', comp: 'kn', lesson: 'شرح', obj: 'شرح', lv: 'a', mk: 1 };
   await Promise.all(chunk(bad, 6).map(async (c) => {
     try {
-      const r = await callSection('arabic_solve', c.map(() => SP), { grade: '', recent: [], solve: c.map((x) => { const R = x.t === 'g' ? G[x.k] : null; return `(سؤال لغة إنجليزية لطالب في الثالث المتوسط. الجواب الصحيح محسوم: «${ansT(x)}»، اكتبه كما هو في pick. ${x.got == null ? 'ترك الطالب السؤال بلا إجابة.' : `اختار الطالب «${x.o[x.got]}» وهو خطأ.`} المطلوب دائمًا أن تكتب في why شرحًا بالعربية الفصحى السهلة من جملتين أو ثلاث تخاطب به الطالب مباشرة: ما القرينة في هذه الجملة التي تدل على الجواب الصحيح${x.got == null ? '' : '، ولماذا لا يصح اختياره هو'}. لا تستخدم نداءً مثل «يا بني»، ولا تذكر كلمة «محسوم» ولا تكرر نص السؤال.${R ? ` القاعدة المعتمدة: ${R.t}: ${R.x}` : ''}) السؤال: ${x.s} — الخيارات: ${x.o.join(' | ')}`.slice(0, 1190); }) }, p);
+      const r = await callSection('arabic_solve', c.map(() => SP), { grade: '', recent: [], solve: c.map((x) => { const R = x.t === 'g' ? G[x.k] : null; return `(سؤال لغة إنجليزية لطالب في الصف ${BKS[b].g}. الجواب الصحيح محسوم: «${ansT(x)}»، اكتبه كما هو في pick. ${x.got == null ? 'ترك الطالب السؤال بلا إجابة.' : `اختار الطالب «${x.o[x.got]}» وهو خطأ.`} المطلوب دائمًا أن تكتب في why شرحًا بالعربية الفصحى السهلة من جملتين أو ثلاث تخاطب به الطالب مباشرة: ما القرينة في هذه الجملة التي تدل على الجواب الصحيح${x.got == null ? '' : '، ولماذا لا يصح اختياره هو'}. لا تستخدم نداءً مثل «يا بني»، ولا تذكر كلمة «محسوم» ولا تكرر نص السؤال.${R ? ` القاعدة المعتمدة: ${R.t}: ${R.x}` : ''}) السؤال: ${x.s} — الخيارات: ${x.o.join(' | ')}`.slice(0, 1190); }) }, p);
       c.forEach((x, i) => { const v = (r.items || [])[i]; const y = v && norm(v.why).replace(/^(يا|أيها|عزيزي)( (بني|بنيّ|بنتي|ابني|طالب|الطالب|بطل|عزيزي))?\s*[،,]?\s*/, ''); if (y && y.length > 20 && y.length < 700 && /[\u0600-\u06ff]{3}/.test(y) && enSame(v.pick, ansT(x))) x.ai = y; });
     } catch { /* يبقى الشرح الثابت */ }
   }));
@@ -135,8 +158,8 @@ async function explain(l) {
 // ===== أدوات الواجهة =====
 const app = document.getElementById('app'); const q1 = (s) => document.querySelector(s); let S = { v: 'home', u: 1, s: 'w', hide: 0, del: '', err: '', next: null, dr: {}, si: null, T: null };
 const dt = (t) => new Date(t).toLocaleDateString('ar-SA-u-nu-latn-ca-gregory', { day: 'numeric', month: 'short' });
-const opt = () => { const o = D.opt || (D.opt = { kind: 'b', units: [], n: 20, diff: 'medium', now: true }); if (!o.units.length) o.units = US.filter((u) => (u.u > 6) === (D.term === 2)).map((u) => u.u); return o; };
-const NS = { w: [10, 18], g: [10, 18], b: [10, 20, 36] };
+const opt = () => { const o = D.opt || (D.opt = { kind: 'b', units: [], n: 20, diff: BKS[BK].df, now: true }); if (!o.units.length) o.units = US.filter((u) => t2(u.u) === (D.term === 2)).map((u) => u.u); return o; };
+const NS = { w: [10, 18], g: [10, 18], get b() { return [10, 20, BK === 'sg3' ? 36 : 30]; } };
 // النطق
 const synth = window.speechSynthesis; let run = 0; let live; if (synth) synth.getVoices();
 const voice = () => { const v = synth.getVoices().filter((x) => /^en/i.test(x.lang)); return v.find((x) => /en.US/i.test(x.lang) && /samantha|google|aria|jenny|natural/i.test(x.name)) || v.find((x) => /en.US/i.test(x.lang)) || v[0]; };
@@ -149,30 +172,30 @@ const mix = (t) => esc(t).replace(/[A-Za-z][A-Za-z0-9'’ .,?…/+-]*[A-Za-z0-9?
 const press = (a, v, on, t, c = '') => `<button data-a="${a}" data-v="${v}" aria-pressed="${!!on}"${c}>${t}</button>`;
 const nameF = (b = 'إضافة الاسم') => `<input id="nm" maxlength="40" placeholder="اسم الطالب" aria-label="اسم الطالب" autocomplete="off"><button class="b" data-a="add">${b}</button>`;
 const ruleCard = (k, open) => { const g = G[k]; return `<article class="card" id="r${k.replace('.', '-')}"><h2>${mix(g.t)}</h2><p class="en f">${esc(g.f)}</p><p>${mix(g.x)}</p>${g.c ? `<p style="margin-top:8px"><b>قرينة تساعدك:</b> ${mix(g.c)}</p>` : ''}${g.m ? `<p class="bad" style="margin-top:8px">${mix(g.m)}</p>` : ''}<div style="margin-top:10px">${g.e.map(([e, r]) => `<div class="x">${sp(e)}<div><p class="en"><b>${esc(e)}</b></p><p class="mute">${esc(r)}</p></div></div>`).join('')}</div>${open ? '' : `<button class="b" style="margin-top:12px" data-a="drill" data-k="${k}">تدرب على هذه القاعدة</button>`}</article>`; };
-const uStat = (u) => { const z = US[u - 1]; const a = z.grammar.map((_, i) => u + '.' + i), s = me(); let n = 0, k = 0; [[s.g, a], [s.w, z.vocab]].forEach(([m, L]) => L.forEach((x) => { if (m[x]) { n += m[x].n; k += m[x].ok; } })); return n ? Math.round(k / n * 100) : null; };
-const weakOf = (s) => ({ g: Object.keys(s.g).filter((k) => s.g[k].bad && G[k]), w: Object.keys(s.w).filter((k) => s.w[k].bad && W[k]) });
+const uStat = (u) => { const z = uOf(u); const a = RULES.filter((x) => x.u === u).map((x) => x.k), s = me(); let n = 0, k = 0; [[s.g, a], [s.w, z.vocab]].forEach(([m, L]) => L.forEach((x) => { if (m[x]) { n += m[x].n; k += m[x].ok; } })); return n ? Math.round(k / n * 100) : null; };
+const weakOf = (s) => ({ g: Object.keys(s.g).filter((k) => s.g[k].bad && RULES.some((z) => z.k === k)), w: Object.keys(s.w).filter((k) => s.w[k].bad && inBook(k)) });
 
 // ===== الشاشات =====
 const V = {
   home() {
     const wk = weakOf(me()); const nw = wk.g.length + wk.w.length;
-    return `${S.bad || ENDED ? `<p class="w bad" role="alert" style="padding-block:12px">${esc(S.bad || MSG.ended)}</p>` : ''}<section class="hero"><div class="w"><h1>مراجعة Super Goal 3</h1><p>الصف الثالث المتوسط. راجع الكلمات والقواعد، ثم اطلب اختبارًا جديدًا يكتبه لك الذكاء الاصطناعي.</p><div class="row gen" style="margin-top:14px">${D.q && !D.q.done ? '<button class="b cta" data-a="resume">أكمل اختبارك</button>' : ''}</div><div class="gen"><h2 style="margin-top:6px">اضغط لتبدأ الاختبار الآن</h2><div class="one">${['w', 'g', 'b'].map((k) => `<button class="b" data-a="one" data-v="${k}">${KIND[k]}</button>`).join('')}</div><button class="opts" data-a="make">خيارات أخرى: الوحدات وعدد الأسئلة والمستوى</button></div>
+    return `${S.bad || ENDED ? `<p class="w bad" role="alert" style="padding-block:12px">${esc(S.bad || MSG.ended)}</p>` : ''}<section class="hero"><div class="w"><h1>مراجعة ${BKS[BK].n}</h1><div class="chips" role="group" aria-label="الصف">${Object.keys(BKS).map((b) => press('book', b, b === BK, BKS[b].g)).join('')}</div><p>راجع الكلمات والقواعد، ثم اطلب اختبارًا جديدًا يكتبه لك الذكاء الاصطناعي.</p><div class="row gen" style="margin-top:14px">${D.q && !D.q.done ? '<button class="b cta" data-a="resume">أكمل اختبارك</button>' : ''}</div><div class="gen"><h2 style="margin-top:6px">اضغط لتبدأ الاختبار الآن</h2><div class="one">${['w', 'g', 'b'].map((k) => `<button class="b" data-a="one" data-v="${k}">${KIND[k]}</button>`).join('')}</div><button class="opts" data-a="make">خيارات أخرى: الوحدات وعدد الأسئلة والمستوى</button></div>
 <div class="chips" style="margin-top:20px">${[1, 2].map((t) => press('term', t, D.term === t, t === 1 ? 'الفصل الأول' : 'الفصل الثاني')).join('')}</div>
-<div class="path p6">${US.filter((u) => (u.u > 6) === (D.term === 2)).map((u) => { const t = uStat(u.u); return `<button data-a="unit" data-u="${u.u}"><i>${UN[u.u - 1][1]}</i><b>${UN[u.u - 1][0]}</b><small class="en" style="text-align:center">Unit ${u.u}</small><div class="bar"><u style="width:${t || 0}%"></u></div><small>${t === null ? 'لم يبدأ' : 'إتقان ' + t + '%'}</small></button>`; }).join('')}</div></div>
+<div class="path p6">${US.filter((u) => t2(u.u) === (D.term === 2)).map((u) => { const t = uStat(u.u); return `<button data-a="unit" data-u="${u.u}"><i>${un(u.u)[1]}</i><b>${un(u.u)[0]}</b><small class="en" style="text-align:center">${u.u ? 'Unit ' + u.u : 'Welcome'}</small><div class="bar"><u style="width:${t || 0}%"></u></div><small>${t === null ? 'لم يبدأ' : 'إتقان ' + t + '%'}</small></button>`; }).join('')}</div></div>
 <svg class="dune" viewBox="0 0 1000 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60Q180 5 400 55T760 45T1000 30V110H0Z" fill="#f08a24"/><path d="M0 85Q250 40 520 82T1000 62V110H0Z" fill="#c92f45"/></svg></section>
 <div class="w gen">${D.cur ? `<div class="card"><h2>${esc(D.cur)}</h2><p>${nw ? `عليك مراجعة ${nw === 1 ? 'نقطة واحدة' : nw === 2 ? 'نقطتين' : nw < 11 ? nw + ' نقاط' : nw + ' نقطة'} أخطأت فيها.` : me().log.length ? 'لا توجد أخطاء تنتظر المراجعة.' : 'لم تبدأ أي اختبار بعد.'}</p>${nw ? '<button class="b" style="margin-top:12px" data-a="weak">اختبار على أخطائي</button>' : ''}</div>` : `<div class="card"><h2>من الطالب؟</h2><p class="mute">أضف الاسم لتُحفظ الدرجات ونقاط المراجعة.</p><div class="row" style="margin-top:12px">${nameF()}</div></div>`}</div>${ROLE === 'r' || ENDED ? '' : `<div class="w">${joinH()}</div>`}`;
   },
   unit() {
-    const u = US[S.u - 1]; const s = S.s; const h = s === 'w' ? `<div class="row" style="margin-top:14px"><button class="b" data-a="all">استمع إلى الكل</button><button class="g" data-a="stop">إيقاف</button><button class="g" data-a="hide" aria-pressed="${!!S.hide}">${S.hide ? 'إظهار المعاني' : 'إخفاء المعاني'}</button></div>${synth ? '' : '<p class="card">النطق غير متاح في هذا المتصفح. افتح الصفحة في Chrome أو Safari.</p>'}<div class="voc ${S.hide ? 'hide' : ''}">${u.vocab.map((w, i) => `<button class="v" id="w${i}" data-a="say" data-t="${esc(w)}"><span class="spk">${ICO}</span><span class="en">${esc(w)}</span><span class="ar">${W[w][0]}</span><em>${picI(w) || W[w][1] || ''}</em></button>`).join('')}</div>` : u.grammar.map((_, i) => ruleCard(u.u + '.' + i)).join('');
-    return `<header class="uh"><div class="w"><i>${UN[u.u - 1][1]}</i><div><p>الوحدة ${u.u}</p><h1>${UN[u.u - 1][0]}</h1><p class="en" style="text-align:right">${esc(u.title)}</p></div></div></header><div class="w"><div class="tabs">${[['w', 'الكلمات', u.vocab.length + ' كلمة'], ['g', 'شرح القواعد', u.grammar.length + ' قواعد']].map(([k, t, c]) => `<button data-a="tab" data-v="${k}" class="${s === k ? 'on' : ''}" aria-current="${s === k}">${t}<small>${c}</small></button>`).join('')}</div>${h}
+    const u = uOf(S.u) || US[0]; const s = S.s; const h = s === 'w' ? `<div class="row" style="margin-top:14px"><button class="b" data-a="all">استمع إلى الكل</button><button class="g" data-a="stop">إيقاف</button><button class="g" data-a="hide" aria-pressed="${!!S.hide}">${S.hide ? 'إظهار المعاني' : 'إخفاء المعاني'}</button></div>${synth ? '' : '<p class="card">النطق غير متاح في هذا المتصفح. افتح الصفحة في Chrome أو Safari.</p>'}<div class="voc ${S.hide ? 'hide' : ''}">${u.vocab.map((w, i) => `<button class="v" id="w${i}" data-a="say" data-t="${esc(w)}"><span class="spk">${ICO}</span><span class="en">${esc(w)}</span><span class="ar">${W[w][0]}</span><em>${picI(w) || W[w][1] || ''}</em></button>`).join('')}</div>` : RULES.filter((x) => x.u === u.u).map((x) => ruleCard(x.k)).join('');
+    return `<header class="uh"><div class="w"><i>${un(u.u)[1]}</i><div><p>${BKS[BK].g}${u.u ? '، الوحدة ' + u.u : ''}</p><h1>${un(u.u)[0]}</h1><p class="en" style="text-align:right">${esc(u.title)}</p></div></div></header><div class="w"><div class="tabs">${[['w', 'الكلمات', u.vocab.length + ' كلمة'], ['g', 'شرح القواعد', u.grammar.length + ' قواعد']].map(([k, t, c]) => `<button data-a="tab" data-v="${k}" class="${s === k ? 'on' : ''}" aria-current="${s === k}">${t}<small>${c}</small></button>`).join('')}</div>${h}
 <section class="go"><h2>اختبر نفسك في هذه الوحدة</h2><p>10 أسئلة جديدة في كل مرة.</p><div class="row">${['w', 'g', 'b'].map((k) => `<button class="b" data-a="quick" data-v="${k}">${KIND[k]}</button>`).join('')}</div></section></div>`;
   },
   make() {
     const o = opt(); const T = D.term === 2; return `<header class="uh"><div class="w"><div><h1>اختبار جديد</h1><p>اختر ما تريد، وسيكتب الذكاء الاصطناعي أسئلة جديدة من المنهج.</p></div></div></header><div class="w"><div class="card">
 <div class="fl"><h3>نوع الاختبار</h3><div class="pick3">${press('kind', 'w', o.kind === 'w', 'الكلمات<small>معانٍ وجمل وإملاء</small>')}${press('kind', 'g', o.kind === 'g', 'القواعد<small>اختيار من أربعة</small>')}${press('kind', 'b', o.kind === 'b', 'الاثنان معًا<small>كاختبار المدرسة</small>')}</div></div>
-<div class="fl"><h3>الوحدات</h3><div class="chips">${[1, 2].map((t) => press('term', t, D.term === t, t === 1 ? 'الفصل الأول' : 'الفصل الثاني')).join('')}</div><div class="chips">${US.filter((u) => (u.u > 6) === T).map((u) => press('un', u.u, o.units.includes(u.u), `${u.u}. ${UN[u.u - 1][0]}`)).join('')}</div></div>
+<div class="fl"><h3>الوحدات</h3><div class="chips">${[1, 2].map((t) => press('term', t, D.term === t, t === 1 ? 'الفصل الأول' : 'الفصل الثاني')).join('')}</div><div class="chips">${US.filter((u) => t2(u.u) === T).map((u) => press('un', u.u, o.units.includes(u.u), (u.u ? u.u + '. ' : '') + un(u.u)[0])).join('')}</div></div>
 <div class="fl"><h3>عدد الأسئلة</h3><div class="chips">${NS[o.kind].map((n) => press('n', n, o.n === n, n === 36 ? '36 (كالاختبار المركزي)' : n)).join('')}</div></div>
-<div class="fl"><h3>المستوى</h3><div class="chips">${DIFF.map(([k, t]) => press('df', k, o.diff === k, t)).join('')}</div></div>
+<div class="fl"><h3>المستوى</h3><div class="chips">${DIFF().map(([k, t]) => press('df', k, o.diff === k, t)).join('')}</div></div>
 <div class="fl"><h3>التصحيح</h3><div class="chips">${press('now', 1, o.now, 'بعد كل سؤال')}${press('now', '', !o.now, 'في نهاية الاختبار')}</div></div>
 <button class="b cta" style="margin-top:24px" data-a="start">ابدأ الاختبار</button><p class="bad" role="alert" style="margin-top:10px">${esc(S.err)}</p></div></div>`;
   },
@@ -207,7 +230,7 @@ ${wt ? '<p role="status" style="margin-top:14px"><b>وصلت إجابتك إلى
     return `<div class="w"><div class="card" style="text-align:center;margin-top:20px" role="status"><h2>${r === 1 ? 'ممتاز! إجاباتك كلها صحيحة' : r >= 0.8 ? 'أحسنت! بقي القليل' : r >= 0.5 ? 'جيد، راجع الأخطاء ثم أعد المحاولة' : 'ابدأ بمراجعة الشرح أدناه'}</h2><p class="big">${k} <span style="font-size:28px">من ${m}</span></p><div class="det" style="max-width:460px;margin:10px auto">${part('g', 'القواعد')}${part('w', 'الكلمات')}</div><p class="mute">${D.cur ? 'حُفظت النتيجة باسم ' + esc(D.cur) + (ROLE === 's' ? (S.syn ? '، وفي السجل السحابي' : '، وستُرفع إلى السجل السحابي') : '') : 'أضف اسمًا في صفحة الدرجات لتُحفظ نتائجك القادمة.'}</p><div class="row" style="justify-content:center;margin-top:14px">${bad.length ? '<button class="b" data-a="again">اختبار جديد على أخطائي</button>' : ''}<button class="${bad.length ? 'g' : 'b'}" data-a="make">اختبار آخر</button></div><p class="bad" role="alert">${esc(S.err)}</p></div>
 ${rk.length || wk.length ? `<div class="card"><h2>ما تحتاج إلى مراجعته</h2>${rk.length ? `<h3 style="margin-top:12px">القواعد</h3><div class="chips">${rk.map((x) => `<button data-a="rule" data-k="${x}">${mix(G[x].t)}</button>`).join('')}</div>` : ''}${wk.length ? `<h3 style="margin-top:14px">الكلمات</h3><div class="voc">${wk.map((w) => `<button class="v" data-a="say" data-t="${esc(w)}"><span class="spk">${ICO}</span><span class="en">${esc(w)}</span><span>${W[w][0]}</span><em>${picI(w) || W[w][1] || ''}</em></button>`).join('')}</div>` : ''}</div>` : ''}
 ${bad.length ? `<div class="card"><h2>شرح أخطائك</h2>${S.ex ? '<p class="mute" role="status">يكتب الذكاء الاصطناعي شرحًا لكل خطأ…</p>' : ''}${bad.map((x) => `<div class="rv">${x.m === 'pic' ? picI(x.w, 'pq sm') : ''}<p class="en" style="font-weight:700;font-size:19px">${esc(x.s.replace(/_{2,}/g, '______'))}</p><p style="margin-top:6px"><span class="bad">${x.got == null ? 'تركته بلا إجابة' : 'إجابتك: ' + en(x.o[x.got])}</span></p><p><span class="good">الصحيح: ${en(ansT(x))}</span></p>${x.got === x.a ? '<p>عدّها المشرف خطأ.</p>' : ''}${noteH(x)}${x.ai ? `<div class="fb ai"><p>${mix(x.ai)}</p></div>` : ''}${fb(x, 1)}</div>`).join('')}</div>` : ''}
-${l.length > bad.length ? `<details class="card"><summary style="min-height:44px;padding-top:8px;cursor:pointer;font-weight:700">إجاباتك الصحيحة (${l.length - bad.length})</summary>${l.filter(okx).map((x) => `<div class="rv">${say1(fillT(x))}<p class="mute">${x.t === 'g' ? mix(G[x.k].t) : en(x.w) + ': ' + W[x.w][0]}</p>${noteH(x)}</div>`).join('')}</details>` : ''}</div>`;
+${l.length > bad.length ? `<details class="card"><summary style="min-height:44px;padding-top:8px;cursor:pointer;font-weight:700">إجاباتك الصحيحة (${l.length - bad.length})</summary>${l.filter(okx).map((x) => `<div class="rv">${say1(x.m === 'ar' ? x.w : fillT(x))}<p class="mute">${x.t === 'g' ? mix(G[x.k].t) : en(x.w) + ': ' + W[x.w][0]}</p>${noteH(x)}</div>`).join('')}</details>` : ''}</div>`;
   },
   rule() { return `<div class="w"><button class="g" style="margin-top:16px" data-a="back">رجوع</button>${ruleCard(S.k)}</div>`; },
   grades() {
@@ -238,7 +261,7 @@ ${g ? `<p style="margin-top:12px">${mix(g.x)}</p>` : ''}<div class="row" style="
 function fb(x, full) {
   if (x.t === 'g') { const g = G[x.k]; return `<div class="fb">${say1(fillT(x))}<p><b>${mix(g.t)}</b></p><p class="en f">${esc(g.f)}</p><p>${mix(g.x)}</p>${g.c ? `<p>${mix(g.c)}</p>` : ''}${full ? `<button class="g" style="background:var(--card);margin-top:8px" data-a="drill" data-k="${x.k}">تدرب على هذه القاعدة</button>` : ''}</div>`; }
   if (x.m === 'sp' || x.m === 'miss') return `<div class="fb">${say1(x.w)}<p>المعنى: ${W[x.w][0]}</p>${x.full ? `<p class="en">${esc(x.full)}</p>` : ''}</div>`;
-  const gl = x.o.map((o) => [o, arOf(o)]).filter((z) => z[1]); return `<div class="fb">${x.m === 'pic' ? '' : picI(x.w, 'pf')}${/_{2,}/.test(x.s) ? say1(x.m === 'mean' ? x.w : fillT(x)) : say1(x.w)}${gl.length ? `<p><b>معاني الخيارات</b></p><div class="gl">${gl.map(([o, a]) => `<div>${en(o)}<span>${a}</span></div>`).join('')}</div>` : `<p>معنى ${en(x.w)}: ${W[x.w][0]}</p>`}</div>`;
+  const gl = x.o.map((o) => [o, arOf(o)]).filter((z) => z[1]); return `<div class="fb">${x.m === 'pic' ? '' : picI(x.w, 'pf')}${/_{2,}/.test(x.s) ? say1(x.m === 'mean' || x.m === 'ar' ? x.w : fillT(x)) : say1(x.w)}${gl.length ? `<p><b>معاني الخيارات</b></p><div class="gl">${gl.map(([o, a]) => `<div>${en(o)}<span>${a}</span></div>`).join('')}</div>` : `<p>معنى ${en(x.w)}: ${W[x.w][0]}</p>`}</div>`;
 }
 const draw = (top) => {
   const f = document.activeElement; const k = f && f.tagName === 'INPUT' && f.id && !top ? [f.id, f.value, f.type === 'text' ? f.selectionStart : null] : null; app.innerHTML = V[S.v]();
@@ -254,18 +277,18 @@ async function start(o) {
     const tk = await gate('ticket', { prev: D.tk }); TICKET = D.tk = tk.t;
     const l = await build(o, (k) => { if (my !== CANCEL) return; S.st[k] = 1; if (S.v === 'busy') draw(); }); if (my !== CANCEL) return;
     if (D.q && D.q.cid && stu() && lastSent.get(D.q) !== stOf(D.q)) D.out = [...(D.out || []), D.q].slice(-5);
-    D.q = { cid: ROLE === 's' || tk.room ? uuid() : '', room: tk.room || '', tk: TICKET,  i: 0, now: o.now, kind: o.kind, units: o.rule || o.rules || o.words ? [...new Set(l.map((x) => x.u))].sort((a, b) => a - b) : o.units, diff: o.diff, l }; const s = me(); s.seen = [...l.map((x) => x.s), ...(s.seen || [])].slice(0, 120); save(); go('quiz'); review(D.q, SPARE).catch((e) => console.warn(e)).finally(() => { RV = null; if (stu()) tick(); });
+    D.q = { b: BK, cid: ROLE === 's' || tk.room ? uuid() : '', room: tk.room || '', tk: TICKET,  i: 0, now: o.now, kind: o.kind, units: o.rule || o.rules || o.words ? [...new Set(l.map((x) => x.u))].sort((a, b) => a - b) : o.units, diff: o.diff, l }; const s = me(); s.seen = [...l.map((x) => x.s), ...(s.seen || [])].slice(0, 120); save(); go('quiz'); review(D.q, SPARE).catch((e) => console.warn(e)).finally(() => { RV = null; if (stu()) tick(); });
   } catch (e) { if (my !== CANCEL) return; S.v = from === 'quiz' ? 'home' : from; if (S.v === 'done' && !D.q) S.v = 'make'; if (!['make', 'done'].includes(S.v)) S.v = 'make'; S.err = e.message || 'حدث خطأ. حاول مرة أخرى'; console.warn(e); draw(1); }
 }
 const sizes = (k, n) => (k === 'w' ? { nw: n, ng: 0 } : k === 'g' ? { nw: 0, ng: n } : { nw: n / 2, ng: n / 2 });
 const mk = (k, units, n) => { const o = opt(); return { kind: k, units: units.slice().sort((a, b) => a - b), diff: o.diff, now: o.now, ...sizes(k, n) }; };
-function weakTest(g, w) { if (!g.length && !w.length) return; const units = [...new Set([...g.map((k) => +k.split('.')[0]), ...w.map((x) => US.find((u) => u.vocab.includes(x)).u)])]; const ng = g.length ? Math.min(12, Math.max(5, g.length * 2)) : 0, nw = w.length ? Math.min(12, Math.max(5, w.length)) : 0; start({ ...mk('b', units, 2), kind: ng && nw ? 'b' : ng ? 'g' : 'w', ng, nw, rules: g, words: w }); }
+function weakTest(g, w) { if (!g.length && !w.length) return; const units = [...new Set([...g.map((k) => G[k].u), ...w.map((x) => US.find((u) => u.vocab.includes(x)).u)])]; const ng = g.length ? Math.min(12, Math.max(5, g.length * 2)) : 0, nw = w.length ? Math.min(12, Math.max(5, w.length)) : 0; start({ ...mk('b', units, 2), kind: ng && nw ? 'b' : ng ? 'g' : 'w', ng, nw, rules: g, words: w }); }
 function finish() {
   const Q = D.q; Q.done = 1; const s = me(); Q.l.forEach((x) => { const m = x.t === 'g' ? s.g : s.w, k = x.t === 'g' ? x.k : x.w; const z = m[k] || (m[k] = { n: 0, ok: 0, bad: 0 }); const ok = okx(x); z.n++; if (ok) z.ok++; x.ok1 = ok; });
   // النقطة تبقى للمراجعة إن أخطأ فيها في هذا الاختبار، وتزول إن أجاب عنها كلها صحيحة
   const gr = {}; Q.l.forEach((x) => { const k = x.t + (x.t === 'g' ? x.k : x.w); (gr[k] ||= []).push(x); }); Object.values(gr).forEach((z) => { const x = z[0]; (x.t === 'g' ? s.g : s.w)[x.t === 'g' ? x.k : x.w].bad = z.some((y) => !y.ok1) ? 1 : 0; });
   if (has(D.cur)) { Q.lt = Date.now(); s.log.unshift({ t: Q.lt, k: Q.kind, u: Q.units, n: Q.l.length, ok: Q.l.filter((x) => x.ok1).length }); s.log = s.log.slice(0, 200); }
-  save(); S.ex = Q.l.some((x) => !x.ok1 && !NOEX.includes(x.m)); if (ROLE === 's') Q.cid = Q.cid || uuid(); if (stu()) tick(); go('done'); if (S.ex) explain(Q.l).catch(() => {}).finally(() => { S.ex = 0; save(); if (stu()) tick(); if (S.v === 'done' && D.q === Q) draw(); });
+  save(); S.ex = Q.l.some((x) => !x.ok1 && !NOEX.includes(x.m)); if (ROLE === 's') Q.cid = Q.cid || uuid(); if (stu()) tick(); go('done'); if (S.ex) explain(Q.l, Q.b).catch(() => {}).finally(() => { S.ex = 0; save(); if (stu()) tick(); if (S.v === 'done' && D.q === Q) draw(); });
 }
 // ===== المزامنة: الطالب يرفع إجاباته ويستلم التصحيح، والمشرف يتابع =====
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (+c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (+c / 4)))).toString(16)));
@@ -316,18 +339,19 @@ const A = {
   async rm(d) { if (S.del !== d.v) { S.del = d.v; draw(); return; } S.del = ''; S.next = d.v; if (!sess()) { go('login'); return; } try { await remove(); } catch (e) { S.err = e.message; if (e instanceof AuthErr || e.code === 'owner') S.v = 'login'; } draw(); },
 
 
-  async csvall() { try { const d = await gate('all', {}, 40000); const T = [['التاريخ', 'الطالب', 'الاختبار', 'رقم السؤال', 'الوحدة', 'السؤال', 'إجابته', 'الجواب الصحيح', 'النتيجة', 'ملاحظة المشرف']]; d.list.map(fullOf).forEach((t) => t.l.forEach((x, i) => T.push([dtt(Date.parse(t.started_at)), t.student, KIND[t.kind] || '', i + 1, x.u, x.s, x.got === undefined ? '' : x.o[x.got], ansT(x), okx(x) ? 'صحيحة' : 'خطأ', x.note || '']))); csvOut(T, 'super-goal-3-tests.csv'); } catch (e) { S.err = e.message; draw(); } },
+  async csvall() { try { const d = await gate('all', {}, 40000); const T = [['التاريخ', 'الطالب', 'الاختبار', 'رقم السؤال', 'الوحدة', 'السؤال', 'إجابته', 'الجواب الصحيح', 'النتيجة', 'ملاحظة المشرف']]; d.list.map(fullOf).forEach((t) => t.l.forEach((x, i) => T.push([dtt(Date.parse(t.started_at)), t.student, KIND[t.kind] || '', i + 1, x.u, x.s, x.got === undefined ? '' : x.o[x.got], ansT(x), okx(x) ? 'صحيحة' : 'خطأ', x.note || '']))); csvOut(T, 'english-tests.csv'); } catch (e) { S.err = e.message; draw(); } },
   make() { go(canGen() ? 'make' : 'lock'); }, grades() { go('grades'); }, resume() { go('quiz'); },
-  term(d) { D.term = +d.v; if (D.opt) D.opt.units = []; opt(); save(); draw(); }, unit(d) { S.u = +d.u; S.s = 'w'; go('unit'); }, tab(d) { S.s = d.v; draw(); }, hide() { S.hide = !S.hide; draw(); }, all() { seq(US[S.u - 1].vocab, (i) => 'w' + i); }, stop() {}, say(d) { speak(d.t); },
+  book(d) { if (d.v === BK) return; CANCEL++; setBook(d.v); D.bk = BK; D.opt = null; opt(); save(); draw(); },
+  term(d) { D.term = +d.v; if (D.opt) D.opt.units = []; opt(); save(); draw(); }, unit(d) { S.u = +d.u; S.s = 'w'; go('unit'); }, tab(d) { S.s = d.v; draw(); }, hide() { S.hide = !S.hide; draw(); }, all() { seq(uOf(S.u).vocab, (i) => 'w' + i); }, stop() {}, say(d) { speak(d.t); },
   kind(d) { const o = opt(); o.kind = d.v; if (!NS[d.v].includes(o.n)) o.n = o.n > 10 ? NS[d.v][1] : 10; save(); draw(); }, un(d) { const o = opt(); const u = +d.v; const z = o.units.includes(u) ? o.units.filter((x) => x !== u) : [...o.units, u]; if (z.length) o.units = z; save(); draw(); }, n(d) { opt().n = +d.v; save(); draw(); }, df(d) { opt().diff = d.v; save(); draw(); }, now(d) { opt().now = !!d.v; save(); draw(); },
-  start() { const o = opt(); start(mk(o.kind, o.units, o.n)); }, one(d) { opt(); start(mk(d.v, US.filter((u) => (u.u > 6) === (D.term === 2)).map((u) => u.u), 10)); }, quick(d) { start(mk(d.v, [S.u], 10)); }, drill(d) { start({ ...mk('g', [+d.k.split('.')[0]], 5), rule: d.k }); }, cancel() { CANCEL++; go('make'); },
+  start() { const o = opt(); start(mk(o.kind, o.units, o.n)); }, one(d) { opt(); start(mk(d.v, US.filter((u) => t2(u.u) === (D.term === 2)).map((u) => u.u), 10)); }, quick(d) { start(mk(d.v, [S.u], 10)); }, drill(d) { start({ ...mk('g', [G[d.k].u], 5), rule: d.k }); }, cancel() { CANCEL++; go('make'); },
   weak() { const w = weakOf(me()); weakTest(shuffle(w.g).slice(0, 6), shuffle(w.w).slice(0, 12)); }, again() { const b = D.q.l.filter((x) => !okx(x)); weakTest([...new Set(b.filter((x) => x.t === 'g').map((x) => x.k))], [...new Set(b.filter((x) => x.t === 'w').map((x) => x.w))]); },
   rule(d) { S.k = d.k; S.bk = S.v; go('rule'); }, back() { go(S.bk || 'home'); },
-  an(d) { const Q = D.q, x = Q.l[Q.i]; if (Q.now && x.got !== undefined) return; x.got = +d.n; save(); draw(); if (Q.now) { const b = q1('#nx'); b.focus({ preventScroll: true }); if (stu()) tick(); if (x.got === x.a && !waiting(Q, x)) speak(x.m === 'sp' || x.m === 'miss' ? x.w : fillT(x)); } },
+  an(d) { const Q = D.q, x = Q.l[Q.i]; if (Q.now && x.got !== undefined) return; x.got = +d.n; save(); draw(); if (Q.now) { const b = q1('#nx'); b.focus({ preventScroll: true }); if (stu()) tick(); if (x.got === x.a && !waiting(Q, x)) speak(['sp', 'miss', 'ar', 'pic'].includes(x.m) ? x.w : fillT(x)); } },
   prev() { D.q.i--; save(); draw(1); }, next() { const Q = D.q; S.fin = S.fin === Q && Q.i + 1 === Q.l.length ? Q : null; if (Q.i + 1 < Q.l.length) { Q.i++; save(); draw(1); if (stu()) tick(); return; } const m = Q.l.findIndex((x) => x.got === undefined); if (m >= 0 && Q.now && S.fin !== Q) { S.fin = Q; const n = Q.l.filter((x) => x.got === undefined).length; Q.i = m; save(); draw(1); S.err = `بقي ${n} بلا إجابة. أجب عنها أو اضغط رقم آخر سؤال ثم «عرض النتيجة».`; draw(); tick(); return; } if (m >= 0 && !Q.now && S.err === '') { S.err = `بقي ${Q.l.filter((x) => x.got === undefined).length} بلا إجابة. اضغط مرة أخرى لإنهاء الاختبار.`; draw(); return; } S.err = ''; finish(); },
   add() { const e = q1('#nm'); const n = e.value.trim().replace(/\s+/g, ' '); if (!n) { e.focus(); return; } if (!has(n)) Object.defineProperty(D.st, n, { value: { log: [], g: {}, w: {}, seen: [] }, enumerable: true, writable: true, configurable: true }); D.cur = n; save(); draw(); }, pickst(d) { D.cur = d.t; S.del = ''; save(); draw(); },
   del() { if (S.del !== D.cur) { S.del = D.cur; draw(); return; } delete D.st[D.cur]; D.cur = Object.keys(D.st)[0] || ''; S.del = ''; save(); draw(); },
-  csv() { csvOut([['الطالب', 'التاريخ', 'الاختبار', 'الوحدات', 'الدرجة', 'من'], ...me().log.map((x) => [D.cur, new Date(x.t).toISOString().slice(0, 10), KIND[x.k], x.u.join(' '), x.ok, x.n])], 'super-goal-3-grades.csv'); },
+  csv() { csvOut([['الطالب', 'التاريخ', 'الاختبار', 'الوحدات', 'الدرجة', 'من'], ...me().log.map((x) => [D.cur, new Date(x.t).toISOString().slice(0, 10), KIND[x.k], x.u.join(' '), x.ok, x.n])], 'english-grades.csv'); },
 };
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const a = b.dataset.a; if (!['say', 'an'].includes(a)) quiet(); A[a](b.dataset); });
 document.addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; if (e.target.id === 'nm') A.add(); else if (e.target.dataset.nt) A.nt({ i: e.target.id.slice(2) }); });
@@ -335,7 +359,7 @@ document.addEventListener('input', (e) => { if (e.target.dataset.nt) S.dr[e.targ
 document.addEventListener('submit', async (e) => { if (e.target.id === 'jf') { e.preventDefault(); join(q1('#jc').value); return; } if (e.target.id !== 'lf') return; e.preventDefault(); const b = q1('#lb'), m = q1('#le'); b.disabled = true; m.textContent = ''; try { await signIn(q1('#lu').value.trim(), q1('#lp').value); await remove(); draw(1); } catch (x) { if (x.code === 'owner') setSess(null); m.textContent = x instanceof TypeError ? 'تعذر الاتصال. تأكد من الإنترنت' : x.message; b.disabled = false; } });
 // المشرف يبدأ من المتابعة، والطلاب من الرئيسية
 async function enter() { if (sup()) { S.v = 'live'; S.err = ''; } else { S.v = 'home'; if (stu()) tick(); } draw(1); if (!ROLE || ROLE === 'r') { if (RM) tick(); return; } try { const h = await gate('hello'); ENDED = !!h.ended; if (sup()) tick(); else if (ENDED) draw(); } catch (e) { if (e instanceof Stop) { ROLE = ''; ls(CK, ''); CODE = ''; S.v = 'home'; S.bad = e.message; draw(1); } else if (sup()) tick(); } }
-addEventListener('hashchange', () => { if (/[#&][kr]=/.test(location.hash)) location.reload(); });
+addEventListener('hashchange', () => { if (/[#&][krb]=/.test(location.hash)) location.reload(); });
 const hr = (/[#&]r=(\d{6})\b/.exec(location.hash) || [])[1]; if (hr) history.replaceState(null, '', location.pathname + location.search);
 if (hr) { S.v = 'home'; draw(1); join(hr).then(() => { if (!RM) enter(); }); } else enter();
 addEventListener('pics', () => { if (['unit', 'quiz', 'live', 'done', 'old'].includes(S.v)) draw(); });

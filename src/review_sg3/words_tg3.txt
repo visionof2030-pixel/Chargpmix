@@ -1,0 +1,218 @@
+cookie|قطعة بسكويت|🍪
+gate|بوابة|🚪
+helmet|خوذة|⛑️
+journalist|صحفي|📰
+storyboard|مخطط مصور للقصة|🎞️
+taxi|سيارة أجرة|🚕
+tie|ربطة عنق|👔
+glass|كوب زجاجي|🥛
+agree|يوافق|🤝
+last name|اسم العائلة
+at the moment|في هذه اللحظة|⏱️
+in a minute|بعد قليل
+if you want|إذا أردت
+Go away!|ابتعد!
+No problem!|لا مشكلة!|👍
+Welcome back!|أهلًا بعودتكم!|👋
+beetle|خنفساء|🪲
+butterfly|فراشة|🦋
+creature|كائن حي
+dinosaur|ديناصور|🦕
+extinct|منقرض|🦴
+furry|مكسو بالفرو|🐻
+heavy|ثقيل|🏋️
+insect|حشرة|🐜
+look like|يشبه|👯
+quiet|هادئ|🤫
+tortoise|سلحفاة برية|🐢
+touch|يلمس|👆
+wild|بري|🐾
+wing|جناح|🪽
+scratch|يحك
+camel|جمل|🐪
+desert|صحراء|🏜️
+eagle|عقاب|🦅
+fur|فرو
+journey|رحلة|🧭
+look after|يعتني بـ
+nest|عش|🪹
+octopus|أخطبوط|🐙
+pond|بركة ماء
+swan|بجعة|🦢
+bandage|ضمادة|🩹
+break|يكسر أو ينكسر
+broken|مكسور
+burn|حرق أو يحرق|🔥
+elbow|مرفق|💪
+fall over|يسقط أرضًا
+finger|إصبع اليد|☝️
+hand|يد|✋
+knee|ركبة|🦵
+knife|سكين|🔪
+medicine|دواء|💊
+pharmacy|صيدلية|⚕️
+soap|صابون|🧼
+sore|مؤلم|🤕
+toe|إصبع القدم|🦶
+cut|يقطع أو يجرح|✂️
+X-ray|أشعة سينية|🩻
+bread|خبز|🍞
+cereal|حبوب الإفطار|🥣
+egg|بيضة|🥚
+fork|شوكة|🍴
+jam|مربى|🍯
+milk|حليب|🥛
+olive|حبة زيتون|🫒
+pepper|فلفل|🌶️
+pizza|بيتزا|🍕
+salt|ملح|🧂
+spoon|ملعقة|🥄
+strawberry|حبة فراولة|🍓
+delicious|لذيذ|😋
+restaurant|مطعم|🍽️
+bored|يشعر بالملل|🥱
+classical|كلاسيكي|🎼
+concert|حفل موسيقي|🎤
+drum|طبل|🥁
+festival|مهرجان|🎪
+instrument|آلة موسيقية|🎹
+invitation|دعوة|💌
+jazz|موسيقى الجاز|🎷
+member|عضو
+online|عبر الإنترنت|🌐
+oud|عود
+prize|جائزة|🏆
+traditional|تقليدي
+violin|كمان|🎻
+tune|لحن|🎶
+chess|شطرنج|♟️
+collect|يجمع
+experiment|تجربة علمية|🧪
+magazine|مجلة|📔
+midday|منتصف النهار|☀️
+midnight|منتصف الليل|🌙
+poetry|شعر|🪶
+puzzle|أحجية|🧩
+pyramid|هرم|🔺
+stamp|طابع بريدي|📮
+program|برنامج|💻
+AI specialist|اختصاصي ذكاء اصطناعي
+artificial intelligence|ذكاء اصطناعي|🧠
+astronaut|رائد فضاء|🧑‍🚀
+cybersecurity analyst|محلل أمن سيبراني|🔐
+design|يصمم|📐
+Earth|الأرض|🌍
+planet|كوكب|🪐
+robotics engineer|مهندس روبوتات|🤖
+rocket|صاروخ|🚀
+satellite|قمر صناعي|🛰️
+space|الفضاء|🌌
+video message|رسالة فيديو|📹
+ambulance|سيارة إسعاف|🚑
+business|منشأة تجارية|🏢
+fire|حريق|🔥
+firefighter|رجل إطفاء|🧑‍🚒
+fire station|مركز الإطفاء
+fire truck|سيارة إطفاء|🚒
+missing|مفقود|🔍
+police officer|ضابط شرطة|👮
+police station|مركز الشرطة
+worried|قلق|😟
+join|ينضم إلى|🤝
+competition|منافسة|🏆
+enter|يشارك في، يدخل
+match|مباراة|⚽
+quiz|مسابقة معلومات|❓
+race|سباق|🏁
+sell|يبيع|🏷️
+soon|قريبًا|⏳
+stadium|ملعب رياضي كبير|🏟️
+team|فريق|👥
+tickets|تذاكر|🎟️
+tire|إطار سيارة
+volleyball|كرة الطائرة|🏐
+whistle|صافرة
+winner|فائز|🥇
+cycle|يركب الدراجة|🚴
+cycling|ركوب الدراجات|🚴
+golf|الغولف|⛳
+hotel|فندق|🏨
+ice skating|التزلج على الجليد|⛸️
+skiing|التزلج على الثلج|⛷️
+sled|زلاجة|🛷
+snowboard|لوح التزلج على الثلج|🏂
+snowboarding|التزلج باللوح على الثلج|🏂
+fast|سريع، بسرعة|💨
+quickly|بسرعة|💨
+slowly|ببطء|🐌
+adventure|مغامرة|🧭
+air|هواء|💨
+bridge|جسر|🌉
+castle|قلعة|🏰
+cave|كهف
+deep|عميق
+east|شرق|➡️
+fog|ضباب|🌫️
+hill|تل|⛰️
+north|شمال|⬆️
+ocean|محيط|🌊
+south|جنوب|⬇️
+stream|جدول ماء
+west|غرب|⬅️
+dark|مظلم|🌑
+foggy|ضبابي|🌫️
+high|مرتفع|🔝
+path|ممر، طريق صغير
+stone|حجر|🪨
+storm|عاصفة|⛈️
+turn left|انعطف يسارًا|⬅️
+turn right|انعطف يمينًا|➡️
+tomorrow|غدًا|📅
+bracelet|سوار
+fall|فصل الخريف|🍂
+flip-flops|شبشب|🩴
+gloves|قفازات|🧤
+pajamas|ملابس النوم
+pocket|جيب
+spots|نقاط، بقع
+spring|فصل الربيع|🌸
+stripes|خطوط
+summer|فصل الصيف|☀️
+sunglasses|نظارة شمسية|🕶️
+sneakers|حذاء رياضي|👟
+warm|دافئ
+winter|فصل الشتاء|❄️
+baggy|فضفاض
+cheap|رخيص|💵
+expensive|غالي الثمن|💎
+fit|يناسب المقاس
+handkerchief|منديل قماش
+oversized|أكبر من المقاس المعتاد
+size|مقاس|📏
+slim|ضيق القَصّة
+tank top|قميص بلا أكمام
+tracksuit|بدلة رياضية
+advertisement|إعلان|📢
+athletics|ألعاب القوى|🏃
+classmate|زميل الصف
+decide|يقرر|🤔
+exams|اختبارات|📝
+follow|يتبع
+grades|درجات|💯
+graduate|يتخرج، خريج|🎓
+gymnastics|الجمباز|🤸
+instead|بدلًا من ذلك
+interested|مهتم
+presentation|عرض تقديمي|📊
+semester|فصل دراسي
+sign up|يسجل للاشتراك|✍️
+application|طلب تقديم|📄
+apply|يتقدم بطلب
+assistant|مساعد
+improve|يحسّن|📈
+interesting|مثير للاهتمام
+invent|يخترع|💡
+keep|يحتفظ بـ
+scholarship|منحة دراسية|🎓
+several|عدة
+teenager|مراهق
