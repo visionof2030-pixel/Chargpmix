@@ -655,7 +655,7 @@ function tmplUI() {
   { const sec = isSecG($('grade').value); tb.querySelectorAll('[data-g]').forEach((x) => { x.hidden = !sec || x.dataset.g !== $('grade').value; });
     if (sec) { ['ministry', 'auto', 'autoL', 'pA', 'pB', 'pC', 'pW'].forEach((v) => { const x = tb.querySelector(`[data-v=${v}]`); if (x) { x.hidden = true; x.style.display = 'none'; } }); }
     else { ['ministry', 'autoL', ...(wsg ? [] : ['auto'])].forEach((v) => { const x = tb.querySelector(`[data-v=${v}]`); if (x) x.style.display = ''; }); const au2 = tb.querySelector('[data-v=auto]'); if (au2) au2.hidden = false; } }
-  const cur = tb.querySelector('.on');
+  ectUI(tb); const cur = tb.querySelector('.on');
   if (!cur || cur.hidden || cur.style.display === 'none') { const want = isSecG($('grade').value) ? ({ mg2: 'mh5', mg3: 'mi5' }[$('grade').value] || 'mg5') : wsg ? 'pW' : g34 ? 'pC' : prim ? 'pA' : 'ministry'; tb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === want)); }
   if (prefs().subject !== 'math') $('school').placeholder = prim ? '... Primary School' : isSecG($('grade').value) ? '... Secondary School' : '... Intermediate School';
   const auto = prefs().tmpl === 'auto';
@@ -671,6 +671,7 @@ function tmplUI() {
   $('tmplHint').textContent = auto
     ? 'وفق نموذجك: قواعد 9 (a/b/c) · إملاء 5 (الحرف الناقص) · مفردات 9 (صور وكلمات) · قراءة 9 (صح وخطأ) · كتابة 8 (فقرة بثماني كلمات). كل الأسئلة تُصحَّح آلياً عدا الكتابة (وتصبح آلية أيضاً إن اخترتَ «إكمال من صندوق كلمات» لسؤال التعبير).' + (prefs().bigHead ? ' والرأس كليشة عربية كبيرة: بيانات الاختبار وجدول درجات لكل سؤال وتعليمات للطالب.' : '')
     : 'نموذج الوزارة المعتاد: تعبير 8 · قراءة 9 · قواعد 9 (اختيار + افعل كما هو مطلوب) · مفردات 9 · إملاء 5.';
+  ectHintUI();
   if (lwOf(prefs())) { $('tmplWrap').hidden = true; $('gcountBox').hidden = true; $('cmodeBox').hidden = true; }
 }
 const isAuto = () => { const m = EXAM ? EXAM.meta : prefs(); return m.tmpl === 'auto' || (isMgT(m.tmpl) && !!mgSpec(m).auto); };

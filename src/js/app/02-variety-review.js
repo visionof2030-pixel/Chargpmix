@@ -114,6 +114,10 @@ function dupBlank(it) {
   return !!a && (l === w[0] || n === w[w.length - 1] || (w.length > 1 && n === w[0] && /^(if|that|to|whether)$/.test(n)));
 }
 function ambigPrep(it) {
+  { // «not as … as» و«not more … than» صحيحتان معًا في الجملة المنفية
+    const O = (it.options || []).map((x) => String(x).toLowerCase()); const st = String(it.stem || '');
+    if (/\bnot\b|n't\b/i.test(st) && /_{2,}/.test(st)) { const T = O.map((o) => { let i = 0; const ps = o.split(/\s*(?:\/|\.{2,}|…|,)\s*/); return st.replace(/_{2,}/g, () => ps[i++] ?? ps[0]).toLowerCase(); }); if (T.some((t) => /(?:\bnot|n't)\s+(?:as|so)\s+(?:[\w-]+\s+){1,3}as\b/.test(t)) && T.some((t) => /(?:\bnot|n't)\s+(?:more\s+[\w-]+|[\w-]+er)\s+than\b/.test(t))) return true; }
+  }
   if (ambigArt(it) || ambigPair(it) || dupBlank(it)) return true;
   if (!it || it.kind !== 'mcq' || !Array.isArray(it.options) || it.options.length < 3) return false;
   if (!it.options.every((o) => PREP_PL.has(String(o || '').toLowerCase().trim()))) return false;

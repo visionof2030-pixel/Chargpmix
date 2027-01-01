@@ -360,7 +360,7 @@ function azBody(ka) {
 }
 // كل صفحة تملأ ورقتها: تتسع المسافات أو تضيق، ثم يصغر الخط قليلًا عند الحاجة
 function azFit(root, pageH) {
-  root.querySelectorAll('.ctw:not(.ka) .azp').forEach((p) => {
+  root.querySelectorAll('.ctw:not(.ka) .azp, .ecw.ka .azp:not([data-p])').forEach((p) => {
     const w = p.closest('.ctw'); const top = p.dataset.p && !w.querySelector('.covpg') ? p.getBoundingClientRect().top - w.getBoundingClientRect().top : 0; const av = pageH - top - 14; const H = () => p.getBoundingClientRect().height; const set = (g, f) => { p.style.setProperty('--g', g); p.style.fontSize = f + 'pt'; };
     let lo = 0; let hi = 2.6; let f = 12; set(lo, f); while (H() > av && f > 8.5) { f -= 0.25; set(lo, f); } if (H() > av) return; set(hi, f); if (H() <= av) return;
     for (let k = 0; k < 9; k++) { const g = (lo + hi) / 2; set(g, f); if (H() <= av) lo = g; else hi = g; } set(lo, f);

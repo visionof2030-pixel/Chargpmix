@@ -145,7 +145,7 @@ const WS_TIPS = ['ورقة العمل تركّز على مهارة واحدة أ
 const GV = { groups: [], st: [], t0: [], start: 0, timer: null, tick: 0, tipI: 0 };
 function genSub(p, units) {
   const us = units.map((u) => u.u);
-  return `${C[p.grade].name} · الفصل ${p.term === '2' ? 'الثاني' : 'الأول'} · ${units.length} وحدات (${us[0]}–${us[us.length - 1]}) · ${p.tmpl === 'per' ? (lwOf(p) ? 'ورقة عمل (' + ARD(perTot(p)) + ' درجة)' : 'اختبار ' + perName(p) + ' (٢٠ درجة)') : p.tmpl === 'auto' ? 'قالب التصحيح الآلي' : p.tmpl === 'pA' ? 'نموذج ١ الابتدائي' : p.tmpl === 'pB' ? 'نموذج ٢ الابتدائي' : p.tmpl === 'pC' ? 'نموذج الثالث والرابع' : p.tmpl === 'pW' ? 'ورقة عمل' : isMgT(p.tmpl) ? 'نموذج ' + ARD(mgSpec(p).n) + ' (ثانوي)' : 'قالب الوزارة'}`;
+  return `${C[p.grade].name} · الفصل ${p.term === '2' ? 'الثاني' : 'الأول'} · ${units.length} وحدات (${us[0]}–${us[us.length - 1]}) · ${p.tmpl === 'per' ? (lwOf(p) ? 'ورقة عمل (' + ARD(perTot(p)) + ' درجة)' : 'اختبار ' + perName(p) + ' (٢٠ درجة)') : p.tmpl === 'auto' ? 'قالب التصحيح الآلي' : p.tmpl === 'pA' ? 'نموذج ١ الابتدائي' : p.tmpl === 'pB' ? 'نموذج ٢ الابتدائي' : p.tmpl === 'pC' ? 'نموذج الثالث والرابع' : p.tmpl === 'pW' ? 'ورقة عمل' : isEct(p) ? 'نموذج اختبار مركزي' : isMgT(p.tmpl) ? 'نموذج ' + ARD(mgSpec(p).n) + ' (ثانوي)' : 'قالب الوزارة'}`;
 }
 function gvOpen(labels, sub, secs) {
   GV.secs = secs || SECS; GV.groups = labels; GV.st = labels.map(() => null); GV.t0 = labels.map(() => 0); GV.start = Date.now(); GV.tick = 0;

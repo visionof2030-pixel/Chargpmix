@@ -75,7 +75,7 @@ const gz = (t) => (isFemF(EXAM) && typeof t === 'string' ? GZ.reduce((x, [a, b])
 async function dxLevel() {
   try {
     const pt = exportParts()[0]; const h = withForm(pt.f, () => bodyOf(pt.ka));
-    const html = isMathF(pt.f) ? `<div class="msheet${isPrimF(pt.f) ? ' prim' : ''}">${h}</div>` : `<div class="sheet exp${isAuto() ? ' auto' : ''}" dir="ltr">${arabicToImages(h)}</div>`;
+    const html = isMathF(pt.f) || isEctF(pt.f) ? `<div class="msheet${isPrimF(pt.f) ? ' prim' : ''}">${h}</div>` : `<div class="sheet exp${isAuto() ? ' auto' : ''}" dir="ltr">${arabicToImages(h)}</div>`;
     return await pgPick(html, PGN);
   } catch (e) { console.error(e); return null; }
 }

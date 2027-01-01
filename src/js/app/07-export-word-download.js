@@ -503,6 +503,7 @@ function autoSigDocx(D, m) {
 async function exportDOCX() {
   if (!EXAM) return;
   if (isMathF(EXAM)) return mathExportDOCX();
+  if (isEctF(EXAM)) return ectExportDOCX();
   busyBtns(true);
   try {
     if (!window.docx) await loadScript('https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js');
@@ -598,7 +599,7 @@ async function renderPreview0() {
   const seq = ++PV_SEQ; const body = $('pvBody'); const g = pvGeom();
   body.innerHTML = '<div class="pvn" style="margin-top:30px">جارٍ ترتيب الصفحات…</div>'; $('pvCount').textContent = ''; $('pvCount').classList.remove('bad');
   await scPicNeed(EXAM); if (seq !== PV_SEQ) return;
-  const mkHtml = (key) => isMath() ? `<div class="msheet${isPrim() ? ' prim' : ''}">${paperHTML(key).replace(/class="pbreak keypage"/g, 'class="keypage"')}</div>` : `<div class="sheet exp${isAuto() ? ' auto' : ''}" dir="ltr">${arabicToImages(paperHTML(key)).replace(/class="pbreak keypage"/g, 'class="keypage" style="break-before:auto;page-break-before:auto"')}</div>`;
+  const mkHtml = (key) => isMath() || ectOn() ? `<div class="msheet${isPrim() ? ' prim' : ''}">${paperHTML(key).replace(/class="pbreak keypage"/g, 'class="keypage"')}</div>` : `<div class="sheet exp${isAuto() ? ' auto' : ''}" dir="ltr">${arabicToImages(paperHTML(key)).replace(/class="pbreak keypage"/g, 'class="keypage" style="break-before:auto;page-break-before:auto"')}</div>`;
   const withKeyP = $('pvKey').checked; const html = await bwS(mkHtml(withKeyP)); const htmlE = withKeyP ? await bwS(mkHtml(false)) : null; const N = PGN || ctN(htmlE || html); if (ctOn()) await document.fonts.load('700 20px CtAmiri', 'المملكة');
   const measureOf = (H) => async (gz) => {
     const meas = document.createElement('div'); meas.className = 'pvmeasure'; meas.style.width = gz.iw + 'px'; meas.innerHTML = H; pgCmp(meas, gz); document.body.appendChild(meas);
@@ -659,7 +660,7 @@ async function copyExam() {
   const withKey = $('pv').classList.contains('open') ? $('pvKey').checked : $('withKey').checked;
   const holder = document.createElement('div');
   holder.style.cssText = 'position:fixed;left:-9999px;top:0;width:210mm;background:#fff';
-  holder.innerHTML = isMath() ? `<div class="msheet">${paperHTML(withKey)}</div>` : `<div class="sheet${isAuto() ? ' auto' : ''}" dir="ltr">${paperHTML(withKey)}</div>`;
+  holder.innerHTML = isMath() || ectOn() ? `<div class="msheet">${paperHTML(withKey)}</div>` : `<div class="sheet${isAuto() ? ' auto' : ''}" dir="ltr">${paperHTML(withKey)}</div>`;
   document.body.appendChild(holder);
   const css = [...document.querySelectorAll('style')].map((x) => x.textContent).join('\n');
   const html = `<html><head><meta charset="utf-8"><style>${css}</style></head><body>${holder.innerHTML}</body></html>`;
@@ -736,7 +737,7 @@ function paginate(root, pageH) {
 }
 async function exportPDF() {
   if (!EXAM) return;
-  if (isMathF(EXAM)) return mathPrint();
+  if (isMathF(EXAM) || isEctF(EXAM)) return mathPrint();
   busyBtns(true); toast('جارٍ تجهيز ملف PDF…', 8000);
   try {
     if (!window.html2pdf) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');

@@ -223,6 +223,7 @@ function numberLineSVG(sol, txt) { // خط أعداد يناسب أعداد ال
   return `<svg width="${W}" height="50" viewBox="0 0 ${W} 50" style="direction:ltr;max-width:100%">${g}</svg>`;
 }
 function mathBody(ka) {
+  if (isEctF(EXAM)) return ectBody(ka);
   if (isArF(EXAM)) return arBody(ka);
   if (isScF(EXAM)) return scBody(ka);
   if (isPrimF(EXAM)) return mathBodyP(ka);
@@ -356,7 +357,7 @@ async function mathPrint() {
         cx.save(); cx.direction = 'rtl'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#8a8a8a'; cx.font = `${3.1 * mm * SC}px Arial, sans-serif`; cx.fillText(FOOT_TXT, PW / 2, PH - 4.6 * mm * SC); cx.restore();
         { const isCov = i === 0 && !pt.ka && coverOn(); if (!isCov) pgNo++; if (!isCov && !ctOn()) { cx.save(); cx.direction = 'ltr'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#444'; cx.font = `bold ${4.6 * mm * SC}px Arial, sans-serif`; cx.fillText(pgNumTxt(pgNo), PW / 2, PH - 5.4 * mm * SC); cx.restore(); } }
         cx.strokeStyle = '#000';
-        if (ctOn()) { if (!(i === 0 && !pt.ka && coverOn())) ctFrameCanvas(cx, mm * SC, pgNo, i === n - 1, PW, PH); }
+        if (ctOn()) { if (!(i === 0 && !pt.ka && coverOn())) ctFrameCanvas(cx, mm * SC, pgNo, i === n - 1, PW, PH, pgNo + n - 1 - i); }
         else if (i === 0 && !pt.ka && coverOn()) { /* الكليشة بلا إطار */ }
         else if (isPrimF(pt.f)) { cx.lineWidth = 1 * SC; cx.strokeRect(ox + 0.5 * SC, oy + 0.5 * SC, w - SC, h - SC); cx.strokeRect(ox + 2.5 * SC, oy + 2.5 * SC, w - 5 * SC, h - 5 * SC); }
         else { cx.lineWidth = 1.6 * SC; cx.strokeRect(ox + 0.8 * SC, oy + 0.8 * SC, w - 1.6 * SC, h - 1.6 * SC); }
@@ -367,7 +368,7 @@ async function mathPrint() {
       }
       if (big) { big.width = big.height = 0; big = null; }
     }
-    { const lb = pdfLabel(mathFileBase()); pdfMeta(pdf, lb); pdf.save(lb + '.pdf'); }
+    { const lb = pdfLabel(isEctF(EXAM) ? fileBase() : mathFileBase()); pdfMeta(pdf, lb); pdf.save(lb + '.pdf'); }
     toast('تم تنزيل ملف PDF.');
   } catch (e) { console.error(e); toast('تعذّر إنشاء ملف PDF' + (e && e.message ? ' — ' + String(e.message).slice(0, 90) : '') + '.', 7000); }
   finally { wrap.remove(); busyBtns(false); }
