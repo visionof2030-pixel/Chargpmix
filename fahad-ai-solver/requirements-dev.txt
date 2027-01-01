@@ -1,0 +1,6 @@
+-r requirements.txt
+pytest>=9
+httpx>=0.29
+reportlab>=5
+arabic-reshaper
+python-bidi

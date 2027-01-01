@@ -1,0 +1,10 @@
+anthropic>=2.25,<3
+fastapi>=0.170
+uvicorn[standard]>=0.58
+playwright>=1.63
+pypdf>=7
+pypdfium2>=5
+pytesseract>=0.3.13
+pillow>=13
+python-multipart>=0.0.20
+pydantic>=2.14
