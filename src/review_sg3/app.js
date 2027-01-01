@@ -15,7 +15,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch
 const has = (n) => !!n && Object.prototype.hasOwnProperty.call(D.st, n);
 const ANON = { log: [], g: {}, w: {}, seen: [] }; const me = () => (has(D.cur) ? D.st[D.cur] : ANON);
 
-// ===== الدخول: رمز في الرابط (طالب s، مشرف p، أصحاب f)، والمالك o بحسابه. المفاتيح في الخادم ولا توجد في هذا الملف =====
+// ===== الدخول: رمز في الرابط (طالب s، مشرف p، أصحاب f). حساب المالك لتأكيد حذف الاختبارات المحفوظة فقط. المفاتيح في الخادم ولا توجد في هذا الملف =====
 const AK = 'mihak-auth-v1';
 const sess = () => { try { const s = JSON.parse(localStorage.getItem(AK)); return s && s.refresh_token ? s : null; } catch { return null; } };
 const setSess = (s) => { try { if (s) localStorage.setItem(AK, JSON.stringify({ ...s, expires_at: s.expires_at || Math.floor(Date.now() / 1000) + (s.expires_in || 3600) })); else localStorage.removeItem(AK); } catch { /* */ } };
@@ -24,13 +24,13 @@ class AuthErr extends Error {}
 let refr = null;
 const MSG = { link: 'هذا الرابط لم يعد صالحًا. اطلب رابطًا جديدًا ممن أرسله لك', ended: 'انتهت فترة الاختبارات. ما زال بإمكانك مراجعة الكلمات والقواعد', cap: 'اكتمل عدد الاختبارات المتاح اليوم. حاول غدًا', owner: 'هذا الحساب ليس حساب المالك', ticket: 'انتهت مهلة هذا الطلب. اطلب اختبارًا جديدًا', gone: 'حُذف هذا الاختبار من السجل' };
 class Stop extends Error { constructor(c) { super(MSG[c] || 'تعذر تنفيذ الطلب'); this.code = c; } }
-const CK = 'sg3-code', OK = 'sg3-owner'; const lg = (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } }; const ls = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch { /* */ } };
-const hk = (/[#&]k=([spf][0-9a-f]{32})\b/.exec(location.hash) || [])[1]; if (hk) { ls(CK, hk); ls(OK, ''); } let CODE = hk || lg(CK); let ROLE = ''; let ENDED = false;
-const guess = () => { ROLE = lg(OK) ? 'o' : CODE[0] || ''; }; guess(); const sup = () => ROLE === 'p' || ROLE === 'o'; const canGen = () => (ROLE === 's' || ROLE === 'f') && !ENDED;
+const CK = 'sg3-code'; const lg = (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } }; const ls = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch { /* */ } };
+const hk = (/[#&]k=([spf][0-9a-f]{32})\b/.exec(location.hash) || [])[1]; if (hk) ls(CK, hk); let CODE = hk || lg(CK); let ROLE = ''; let ENDED = false;
+ROLE = CODE[0] || ''; const sup = () => ROLE === 'p'; const canGen = () => (ROLE === 's' || ROLE === 'f') && !ENDED;
 async function gate(a, b, ms) {
-  const own = ROLE === 'o'; const t = own ? await token() : ''; const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), ms || 15000); let r, d;
+  const own = a === 'delete'; const t = own ? await token() : ''; const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), ms || 15000); let r, d;
   try { r = await fetch(SUPABASE_URL + '/functions/v1/sg3-gate', { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + (t || SUPABASE_ANON_KEY) }, body: JSON.stringify({ a, ...(own ? {} : { code: CODE }), ...b }) }); d = await r.json(); } catch { throw new Error('تعذر الاتصال. تأكد من الإنترنت ثم حاول مرة أخرى'); } finally { clearTimeout(tm); }
-  if (d && d.ok === false && d.code) { if (d.code === 'auth') throw new AuthErr('انتهت الجلسة. سجّل الدخول من جديد'); if (d.code === 'ended') ENDED = true; if (MSG[d.code]) throw new Stop(d.code); throw new Error('تعذر الاتصال بالخادم. حاول مرة أخرى'); }
+  if (d && d.ok === false && d.code) { if (d.code === 'auth') { setSess(null); throw new AuthErr('انتهت الجلسة. سجّل الدخول من جديد'); } if (d.code === 'ended') ENDED = true; if (MSG[d.code]) throw new Stop(d.code); throw new Error('تعذر الاتصال بالخادم. حاول مرة أخرى'); }
   return d;
 }
 async function token() {
@@ -59,8 +59,9 @@ function extraCtx(section, p) {
   const units = US.filter((u) => p.units.includes(u.u)); const x = { level: p.diff, names: [...pick(NAMES_M, 3), ...pick(NAMES_F, 3)], scenes: pick(SCENES, 4) };
   if (section !== 'grammar_review') x.recent = recentFor(); if (/^grammar/.test(section)) x.allowed = units.flatMap((u) => u.grammar.map((g) => `U${u.u}: ${g}`)).join('; '); if (section === 'vocab') x.pool = shuffle(units.flatMap((u) => u.vocab)).join(', '); return x;
 }
-let REVFAIL = 0;
-const callSection = (section, items, ctx, p) => genInvoke({ section, grade: 'Super Goal 3 (Third Intermediate Grade)', term: p.term, difficulty: p.diff, items, ctx: { simple: false, ...extraCtx(section, p), ...(ctx || {}), nopts: 4 } }).catch((e) => { if (/review|solve/.test(section)) REVFAIL++; throw e; });
+// عند البناء (FAST) تُؤجل مراجعات الذكاء الاصطناعي إلى ما بعد بدء الاختبار، وتبقى فحوص البرنامج
+let FAST = false;
+const callSection = (section, items, ctx, p) => (FAST && /review|solve/.test(section) ? Promise.resolve({ items: [] }) : genInvoke({ section, grade: 'Super Goal 3 (Third Intermediate Grade)', term: p.term, difficulty: p.diff, items, ctx: { simple: false, ...extraCtx(section, p), ...(ctx || {}), nopts: 4 } }));
 /*@@ENGINE@@*/
 
 // ===== بناء الاختبار =====
@@ -72,11 +73,12 @@ const wSpec = (u, w) => ({ kind: 'mcq', unit: u.u, unitTitle: u.title, target: w
 const gSpec = (r) => ({ kind: 'mcq', unit: r.u, unitTitle: r.title, target: r.t, words: shuffle(US[r.u - 1].vocab) });
 const baseOf = (() => { const M = new Map(); Object.keys(W).forEach((w) => M.set(w.toLowerCase(), w)); return (o) => { const l = String(o || '').toLowerCase().trim(); const t = [l, l.replace(/ies$/, 'y'), l.replace(/ied$/, 'y'), l.replace(/es$/, ''), l.replace(/s$/, ''), l.replace(/ed$/, ''), l.replace(/d$/, ''), l.replace(/ing$/, ''), l.replace(/ing$/, 'e'), l.replace(/([a-z])\1(ed|ing)$/, '$1'), l + 's']; return M.get(t.find((x) => M.has(x))) || ''; }; })();
 const arOf = (o) => { const b = baseOf(o); return b ? W[b][0] : ''; };
+let SPARE = [];
 async function makeGrammar(o, p, units) {
   const st = me(); let R = RULES.filter((r) => (o.rule ? r.k === o.rule : o.rules ? o.rules.includes(r.k) : p.units.includes(r.u))).map((r) => ({ ...r, unit: r.u })); if (!R.length) return [];
   const n = o.ng + Math.max(2, Math.ceil(o.ng * 0.15)); let L = []; while (L.length < n) L = L.concat(spread(R, st.g, (r) => r.k, n - L.length)); const S = L.map(gSpec); const only = new Set(R.map((r) => r.t));
   const out = (await Promise.all(chunk(S, 12).map((c) => ectGram(c, units, {}, p)))).flat(); const seen = new Set();
-  return out.filter((q) => !q.warn && q.stem && (!(o.rule || o.rules) || only.has(q.target)) && !seen.has(q.stem.toLowerCase()) && seen.add(q.stem.toLowerCase())).slice(0, o.ng).map((q) => ({ t: 'g', s: q.stem, o: q.options, a: q.ans, k: gk(q.unit, q.target), u: q.unit }));
+  return out.filter((q) => !q.warn && q.stem && (!(o.rule || o.rules) || only.has(q.target)) && !seen.has(q.stem.toLowerCase()) && seen.add(q.stem.toLowerCase())).map((q) => ({ raw: q, t: 'g', s: q.stem, o: q.options, a: q.ans, k: gk(q.unit, q.target), u: q.unit }));
 }
 async function makeWords(o, p, units) {
   const st = me(); const all = o.words ? US.flatMap((u) => u.vocab.filter((w) => o.words.includes(w)).map((w) => wSpec(u, w))) : []; const pool = [...all, ...units.flatMap((u) => ECT_W(u).map((w) => wSpec(u, w)))].filter((x, i, A) => A.findIndex((y) => y.target === x.target) === i);
@@ -86,13 +88,29 @@ async function makeWords(o, p, units) {
   const [V, O] = await Promise.all([ectVocab([...gap, ...mean.map((x) => ({ ...x, sub: 'mean' })), ...not.map((x) => ({ ...x, sub: 'not' }))], units, {}, p), sp.length ? ectSpells(sp, ectSpT(sp.length), {}, p) : []]);
   const ok = V.filter((q) => !q.warn && q.stem && !ectDup(q.options)); const by = (s) => ok.filter((q) => (q.sub || '') === s); const so = O.filter((q) => !q.warn).slice(0, nSp);
   const main = [...by('').slice(0, nGap), ...by('mean').slice(0, nMe), ...by('not')]; const miss = o.nw - main.length - so.length; if (miss > 0) main.push(...ok.filter((q) => !main.includes(q)).slice(0, miss));
-  return [...shuffle(main).map((q) => ({ t: 'w', s: q.stem, o: q.options, a: q.ans, w: q.target, u: q.unit, m: q.sub || 'gap' })), ...so.map((q) => ({ t: 'w', s: q.stem, o: q.choices, a: q.ans, w: q.target, u: q.unit, m: q.ot === 'miss' ? 'miss' : 'sp', full: q.sentence }))];
+  const W1 = (q) => ({ raw: q, t: 'w', s: q.stem, o: q.options, a: q.ans, w: q.target, u: q.unit, m: q.sub || 'gap' }); SPARE.push(...ok.filter((q) => !main.includes(q)).map(W1));
+  return [...shuffle(main).map(W1), ...so.map((q) => ({ t: 'w', s: q.stem, o: q.choices, a: q.ans, w: q.target, u: q.unit, m: q.ot === 'miss' ? 'miss' : 'sp', full: q.sentence }))];
 }
 async function build(o, onStep) {
+  SPARE = []; FAST = true; try { return await build1(o, onStep); } finally { FAST = false; }
+}
+async function build1(o, onStep) {
   const units = US.filter((u) => o.units.includes(u.u)); const p = { grade: 'sg3', term: o.units.some((u) => u > 6) ? '2' : '1', diff: o.diff, units: o.units, tmpl: 'ect' };
-  const [g, w] = await Promise.all([o.ng ? makeGrammar(o, p, units).then((x) => (onStep('g'), x)) : [], o.nw ? makeWords(o, p, units).then((x) => (onStep('w'), x)) : []]); const l = [...g, ...w]; if (l.length < Math.min(3, o.ng + o.nw)) throw new Error('لم تجتز الأسئلة المراجعة هذه المرة. حاول مرة أخرى'); return l;
+  const [g, w] = await Promise.all([o.ng ? makeGrammar(o, p, units).then((x) => (onStep('g'), x)) : [], o.nw ? makeWords(o, p, units).then((x) => (onStep('w'), x)) : []]); SPARE.push(...g.splice(o.ng)); const l = [...g, ...w]; if (l.length < Math.min(3, o.ng + o.nw)) throw new Error('لم تكتمل الأسئلة هذه المرة. حاول مرة أخرى'); return l;
 }
 const okx = (x) => (typeof x.mk === 'boolean' ? x.mk : x.got === x.a); const ansT = (x) => x.o[x.a]; const fillT = (x) => (/_{2,}/.test(x.s) ? (() => { const P = String(ansT(x)).split(/\s*\/\s*/); let i = 0; return x.s.replace(/_{2,}/g, () => P[i++] ?? P[0]); })() : x.m === 'miss' || x.m === 'sp' ? x.full || x.w : ansT(x));
+// مراجعة في الخلفية والطالب يختبر: كل سؤال يشك فيه المراجع يُستبدل بسؤال احتياطي سليم أو يُحذف ولا يُحسب. السؤال المعروض الآن لا يتغير
+let RV = null;
+async function review(Q, spare) {
+  const p = { grade: 'sg3', term: Q.units.some((u) => u > 6) ? '2' : '1', diff: Q.diff, units: Q.units, tmpl: 'ect' }; const all = [...Q.l, ...spare]; const raw = (f) => all.filter((x) => x.raw && f(x)); const bad = new Set(); const ok = (e) => console.warn(e);
+  const g = raw((x) => x.t === 'g'), w = raw((x) => x.m === 'gap'), m = raw((x) => x.m === 'mean'); RV = Q;
+  await Promise.all([...chunk(g, 12).map((c) => grammarReview(c.map((x) => x.raw), p).then((R) => R.forEach((v, i) => { if (!v) bad.add(c[i]); }), ok)), ...chunk(w, 10).map((c) => enVocabBad(c.map((x) => x.raw), p).then((R) => R.forEach((i) => bad.add(c[i])), ok)),
+    m.length ? ectSolve(m.map((x) => ({ h: '(English vocabulary, intermediate school. Choose the accurate dictionary answer. If no option is accurate, or two options are, pick must be "".)', stem: x.s, opts: x.o, a: ansT(x) })), p).then((R) => R.forEach((i) => bad.add(m[i])), ok) : 0]);
+  if (RV === Q) RV = null; if (D.q !== Q || Q.done) return;
+  const cur = Q.l[Q.i]; const sp = spare.filter((x) => !bad.has(x)); const out = [];
+  for (const t of ['g', 'w']) { const z = Q.l.filter((x) => x.t === t); const keep = z.filter((x) => !bad.has(x) || x === cur); const add = sp.filter((x) => x.t === t).slice(0, z.length - keep.length); if (bad.has(cur) && cur.t === t) cur.dq = 1; out.push(...keep, ...add); }
+  Q.l = out; Q.i = out.indexOf(cur); out.forEach((x) => { delete x.raw; }); save(); if (S.v === 'quiz') draw(); if (ROLE === 's') tick();
+}
 // شرح شخصي لكل خطأ: لماذا الجواب صحيح ولماذا لا يصح ما اختاره الطالب
 async function explain(l) {
   const bad = l.filter((x) => !okx(x) && x.got !== x.a && !x.ai && x.m !== 'sp' && x.m !== 'miss'); const p = { grade: 'sg3', term: '1', diff: 'medium', units: [1] }; const SP = { kind: 'mcq', comp: 'kn', lesson: 'شرح', obj: 'شرح', lv: 'a', mk: 1 };
@@ -105,7 +123,7 @@ async function explain(l) {
 }
 
 // ===== أدوات الواجهة =====
-const app = document.getElementById('app'); const q1 = (s) => document.querySelector(s); let S = { v: 'home', u: 1, s: 'w', hide: 0, del: '', err: '', dr: {}, si: null, T: null };
+const app = document.getElementById('app'); const q1 = (s) => document.querySelector(s); let S = { v: 'home', u: 1, s: 'w', hide: 0, del: '', err: '', next: null, dr: {}, si: null, T: null };
 const dt = (t) => new Date(t).toLocaleDateString('ar-SA-u-nu-latn-ca-gregory', { day: 'numeric', month: 'short' });
 const opt = () => { const o = D.opt || (D.opt = { kind: 'b', units: [], n: 20, diff: 'medium', now: true }); if (!o.units.length) o.units = US.filter((u) => (u.u > 6) === (D.term === 2)).map((u) => u.u); return o; };
 const NS = { w: [10, 18], g: [10, 18], b: [10, 20, 36] };
@@ -148,7 +166,7 @@ const V = {
 <div class="fl"><h3>التصحيح</h3><div class="chips">${press('now', 1, o.now, 'بعد كل سؤال')}${press('now', '', !o.now, 'في نهاية الاختبار')}</div></div>
 <button class="b cta" style="margin-top:24px" data-a="start">ابدأ الاختبار</button><p class="bad" role="alert" style="margin-top:10px">${esc(S.err)}</p></div></div>`;
   },
-  login() { return `<div class="w"><div class="card" style="margin-top:30px"><h2 style="text-align:center">دخول المالك</h2><p style="text-align:center">لمالك الصفحة فقط. الطلاب والمشرفون يدخلون من الروابط التي تصلهم بلا حساب.</p><form class="lg" id="lf"><label>البريد أو اسم المستخدم<input id="lu" dir="ltr" autocomplete="username" autocapitalize="off" required></label><label>كلمة المرور<input id="lp" type="password" dir="ltr" autocomplete="current-password" required></label><button class="b cta" id="lb">دخول</button><p class="bad" id="le" role="alert">${esc(S.err)}</p></form></div></div>`; },
+  login() { return `<div class="w"><div class="card" style="margin-top:30px"><h2 style="text-align:center">تأكيد الحذف</h2><p style="text-align:center">الحذف نهائي، ولا يتم إلا بحساب المالك في محك.</p><form class="lg" id="lf"><label>البريد أو اسم المستخدم<input id="lu" dir="ltr" autocomplete="username" autocapitalize="off" required></label><label>كلمة المرور<input id="lp" type="password" dir="ltr" autocomplete="current-password" required></label><button class="b cta" id="lb">احذف</button><button class="g" type="button" data-a="rec">إلغاء</button><p class="bad" id="le" role="alert">${esc(S.err)}</p></form></div></div>`; },
   lock() { return `<div class="w"><div class="card" style="text-align:center;margin-top:30px"><h2>${ENDED ? 'انتهت فترة الاختبارات' : 'الاختبارات تفتح من رابط خاص'}</h2><p>${ENDED ? 'ما زال بإمكانك مراجعة الكلمات وشرح القواعد.' : 'افتح الصفحة من الرابط الذي وصلك. الكلمات وشرح القواعد متاحة للجميع.'}</p><button class="b" style="margin-top:14px" data-a="home">راجع الكلمات والقواعد</button></div></div>`; },
   live() {
     const T = S.T; if (!T) return `<div class="w"><div class="card" style="text-align:center;margin-top:30px" role="status"><h2>لا يوجد اختبار الآن</h2><p>عندما يبدأ الطالب اختبارًا سيظهر هنا تلقائيًا. اترك هذه الصفحة مفتوحة.</p><p class="bad" role="alert">${esc(S.err)}</p></div></div>`;
@@ -160,22 +178,16 @@ ${S.si != null && S.si !== cur && !T.done ? '<button class="g" data-a="follow" s
 ${T.done ? '' : `<div class="card"><h3>التحكم في الاختبار</h3><div class="row" style="margin-top:10px"><button class="g" data-a="cmd" data-v="prev">السؤال السابق</button><button class="g" data-a="cmd" data-v="next">السؤال التالي</button><button class="g" data-a="cmd" data-v="finish" style="color:var(--pop)">${S.del === 'fin' ? 'اضغط مرة أخرى للإنهاء' : 'إنهاء الاختبار'}</button></div></div>`}<p class="bad" role="alert">${esc(S.err)}</p></div>`;
   },
   rec() {
-    const L = S.L; return `<header class="uh"><div class="w"><div><h1>سجل الاختبارات</h1><p>الاختبارات المحفوظة في السحابة بأسئلتها وإجاباتها وتصحيحها.</p></div></div></header><div class="w">${!L ? `<p class="card" role="status">${S.err ? esc(S.err) : 'جارٍ التحميل…'}</p>` : !L.length ? '<p class="card">لا توجد اختبارات محفوظة بعد.</p>' : `<div class="card">${L.map((x) => `<div class="rv row"><button class="g" data-a="old" data-v="${x.id}">عرض</button><div><b>${esc(x.student || 'الطالب')}: ${x.ok} من ${x.n}</b><p class="mute">${dtt(x.t)} • ${KIND[x.k] || ''} • ${x.u.length > 5 ? 'الوحدات ' + x.u[0] + ' إلى ' + x.u[x.u.length - 1] : 'الوحدات ' + x.u.join('، ')}${x.done ? '' : ' • لم يكتمل'}</p></div>${ROLE === 'o' ? `<button class="g" style="margin-inline-start:auto;color:var(--pop)" data-a="rm" data-v="${x.id}">${S.del === x.id ? 'تأكيد الحذف' : 'حذف'}</button>` : ''}</div>`).join('')}</div>${sup() ? `<div class="row" style="margin-top:14px"><button class="b" data-a="csvall">تنزيل السجل كاملًا</button>${ROLE === 'o' ? `<button class="g" style="color:var(--pop)" data-a="rm" data-v="all">${S.del === 'all' ? 'اضغط مرة أخرى لحذف كل الاختبارات نهائيًا' : 'حذف السجل كله'}</button>` : ''}</div>` : ''}<p class="bad" role="alert">${esc(S.err)}</p>`}</div>`;
+    const L = S.L; return `<header class="uh"><div class="w"><div><h1>سجل الاختبارات</h1><p>الاختبارات المحفوظة في السحابة بأسئلتها وإجاباتها وتصحيحها.</p></div></div></header><div class="w">${!L ? `<p class="card" role="status">${S.err ? esc(S.err) : 'جارٍ التحميل…'}</p>` : !L.length ? '<p class="card">لا توجد اختبارات محفوظة بعد.</p>' : `<div class="card">${L.map((x) => `<div class="rv row"><button class="g" data-a="old" data-v="${x.id}">عرض</button><div><b>${esc(x.student || 'الطالب')}: ${x.ok} من ${x.n}</b><p class="mute">${dtt(x.t)} • ${KIND[x.k] || ''} • ${x.u.length > 5 ? 'الوحدات ' + x.u[0] + ' إلى ' + x.u[x.u.length - 1] : 'الوحدات ' + x.u.join('، ')}${x.done ? '' : ' • لم يكتمل'}</p></div>${sup() ? `<button class="g" style="margin-inline-start:auto;color:var(--pop)" data-a="rm" data-v="${x.id}">${S.del === x.id ? 'تأكيد الحذف' : 'حذف'}</button>` : ''}</div>`).join('')}</div>${sup() ? `<div class="row" style="margin-top:14px"><button class="b" data-a="csvall">تنزيل السجل كاملًا</button>${`<button class="g" style="color:var(--pop)" data-a="rm" data-v="all">${S.del === 'all' ? 'اضغط مرة أخرى لحذف كل الاختبارات نهائيًا' : 'حذف السجل كله'}</button>`}</div>` : ''}<p class="bad" role="alert">${esc(S.err)}</p>`}</div>`;
   },
   old() {
     const T = S.O; return `<div class="w" style="max-width:760px"><button class="g" style="margin-top:16px" data-a="rec">رجوع إلى السجل</button>${!T ? `<p class="card">${S.err ? esc(S.err) : 'جارٍ التحميل…'}</p>` : `<div class="card"><h2>${esc(T.student || 'الطالب')}: ${T.l.filter(okx).length} من ${T.l.length}</h2><p class="mute">${dtt(Date.parse(T.started_at))} • ${KIND[T.kind] || ''}</p></div>${T.l.map((x, i) => (sup() ? supCard(T, i) : `<div class="card"><p class="en" style="font-weight:700;font-size:19px">${i + 1}. ${esc(x.s.replace(/_{2,}/g, '______'))}</p><p>${x.got === undefined ? 'تركته بلا إجابة' : 'إجابتك: ' + en(x.o[x.got])}</p><p class="${okx(x) ? 'good' : 'bad'}">${verdict(x)}</p>${noteH(x)}${okx(x) ? '' : fb(x)}</div>`)).join('')}`}<p class="bad" role="alert">${T ? esc(S.err) : ''}</p></div>`;
   },
-  own() {
-    const c = S.C; const web = /^https?:/.test(location.protocol); const row = (k, t, h) => `<div class="rv"><b>${t}</b><p class="mute">${h}</p><div class="row" style="margin-top:8px"><button class="b" data-a="copy" data-v="${k}" ${web ? '' : 'disabled'}>${S.cp === k ? 'نُسخ الرابط' : 'نسخ الرابط'}</button><button class="g" data-a="rot" data-v="${k}">${S.del === 'r' + k ? 'تأكيد: سيتوقف الرابط القديم' : 'تغيير الرابط'}</button></div></div>`;
-    return `<header class="uh"><div class="w"><div><h1>لوحة المالك</h1><p>الروابط ومدة الاختبارات وعددها.</p></div></div></header><div class="w">${!c ? `<p class="card" role="status">${S.err ? esc(S.err) : 'جارٍ التحميل…'}</p>` : `<div class="card"><h2>الروابط</h2>${web ? '' : '<p class="bad">افتح هذه الصفحة من موقعك حتى تنسخ الروابط. هي مفتوحة الآن كملف في جهازك.</p>'}${row('s', 'رابط الطالب', 'لابنك وحده. تُحفظ اختباراته في السجل ويراها المشرف مباشرة.')}${row('p', 'رابط المشرف', 'لوالديه. يظهر فيه الجواب الصحيح، فلا ترسله للطلاب.')}${row('f', 'رابط الأصحاب', 'لزملائه. اختبارات فقط، وتبقى درجاتهم في أجهزتهم.')}</div>
-<div class="card"><h2>مدة الاختبارات وعددها</h2><div class="lg" style="margin-inline:0"><label>آخر يوم تعمل فيه الروابط<input type="date" id="ce" value="${esc(c.ends)}"></label><label>أقصى عدد اختبارات في اليوم للجميع<input type="number" id="cc" min="1" max="200" inputmode="numeric" value="${+c.cap}"></label><button class="b" data-a="cfg">${S.cp === 'cfg' ? 'تم الحفظ' : 'حفظ'}</button></div><p class="mute" style="margin-top:10px">اختبارات اليوم: ${+c.used}. يبقى 10 منها للطالب إذا استهلك أصحابه الباقي.</p></div>
-<div class="card"><p class="mute">إن كان محك مفتوحًا في هذا المتصفح ومن الموقع نفسه، فسيخرج منه أيضًا.</p><button class="g" style="margin-top:10px" data-a="out">تسجيل الخروج</button></div><p class="bad" role="alert">${esc(S.err)}</p>`}</div>`;
-  },
-  busy() { const o = S.o; const st = S.st; return `<div class="w"><div class="card" style="text-align:center;margin-top:30px" role="status"><div class="spin"></div><h2>يكتب الذكاء الاصطناعي أسئلتك</h2><p class="mute">يستغرق ذلك نصف دقيقة غالبًا، لأن كل سؤال يُراجع قبل عرضه.</p><div class="steps">${o.ng ? `<p class="${st.g ? 'ok' : ''}">أسئلة القواعد ومراجعتها</p>` : ''}${o.nw ? `<p class="${st.w ? 'ok' : ''}">أسئلة الكلمات ومراجعتها</p>` : ''}</div><button class="g" style="margin-top:18px" data-a="cancel">إلغاء</button></div></div>`; },
+  busy() { const o = S.o; const st = S.st; return `<div class="w"><div class="card" style="text-align:center;margin-top:30px" role="status"><div class="spin"></div><h2>يكتب الذكاء الاصطناعي أسئلتك</h2><p class="mute">يبدأ الاختبار خلال ثوانٍ.</p><div class="steps">${o.ng ? `<p class="${st.g ? 'ok' : ''}">أسئلة القواعد</p>` : ''}${o.nw ? `<p class="${st.w ? 'ok' : ''}">أسئلة الكلمات</p>` : ''}</div><button class="g" style="margin-top:18px" data-a="cancel">إلغاء</button></div></div>`; },
   quiz() {
     const Q = D.q; const x = Q.l[Q.i]; const an = Q.now && x.got !== undefined; const wt = an && waiting(Q, x); const d = an && !wt; const last = Q.i + 1 === Q.l.length; const lab = x.t === 'g' ? 'قواعد' : x.m === 'sp' || x.m === 'miss' ? 'إملاء' : 'كلمات';
     return `<div class="w" style="max-width:720px"><div class="row" style="margin-top:16px"><b>السؤال ${Q.i + 1} من ${Q.l.length}</b><span class="mute">${lab}</span>${Q.now ? `<span style="margin-inline-start:auto">الدرجة: ${Q.l.filter((y) => okx(y) && !(y === x && wt)).length}</span>` : '<span style="margin-inline-start:auto"></span>'}<button class="g" data-a="home">خروج</button></div>${Q.on ? '<p class="good" style="margin-top:6px">المشرف معك الآن</p>' : ''}<div class="bar" style="margin-top:8px;background:var(--soft)"><u style="width:${(Q.i + (x.got !== undefined ? 1 : 0)) / Q.l.length * 100}%"></u></div>
-${Q.rf ? '<p class="mute" style="margin-top:8px">انقطع الاتصال أثناء المراجعة، فقد تجد سؤالًا لم يُراجع كاملًا.</p>' : ''}<div class="card"><p class="q en" style="text-align:center">${esc(x.s.replace(/_{2,}/g, '______'))}</p><div class="opt" dir="ltr">${x.o.map((t, j) => `<button data-a="an" data-n="${j}" ${an ? 'disabled' : ''} aria-pressed="${!d && x.got === j}" class="${d ? (j === x.a ? 'y' : j === x.got ? 'n' : '') : ''}">${esc(t)}</button>`).join('')}</div>
+${x.dq ? '<p class="mute" style="margin-top:8px">تنبيه: قد يصح في هذا السؤال أكثر من خيار.</p>' : ''}<div class="card"><p class="q en" style="text-align:center">${esc(x.s.replace(/_{2,}/g, '______'))}</p><div class="opt" dir="ltr">${x.o.map((t, j) => `<button data-a="an" data-n="${j}" ${an ? 'disabled' : ''} aria-pressed="${!d && x.got === j}" class="${d ? (j === x.a ? 'y' : j === x.got ? 'n' : '') : ''}">${esc(t)}</button>`).join('')}</div>
 ${wt ? '<p role="status" style="margin-top:14px"><b>وصلت إجابتك إلى المشرف، وسيصححها الآن.</b></p>' : ''}${d ? `<p role="status" style="margin-top:14px" class="${okx(x) ? 'good' : 'bad'}">${verdict(x)}</p>${noteH(x)}${fb(x)}` : noteH(x)}
 <div class="row" style="margin-top:18px">${!Q.now && Q.i ? '<button class="g" data-a="prev">السابق</button>' : ''}<button class="b" id="nx" style="margin-inline-start:auto" data-a="next" ${Q.now && !an ? 'disabled' : ''}>${last ? 'عرض النتيجة' : 'السؤال التالي'}</button></div><p class="bad" role="alert">${esc(S.err)}</p></div></div>`;
   },
@@ -218,18 +230,18 @@ function fb(x, full) {
 const draw = (top) => {
   const f = document.activeElement; const k = f && f.tagName === 'INPUT' && f.id && !top ? [f.id, f.value, f.type === 'text' ? f.selectionStart : null] : null; app.innerHTML = V[S.v]();
   if (k) { const e = document.getElementById(k[0]); if (e) { e.value = k[1]; e.focus({ preventScroll: true }); if (k[2] != null) e.setSelectionRange(k[2], k[2]); } }
-  document.body.dataset.r = ROLE || 'n'; q1('#who').textContent = D.cur || 'أضف طالبًا'; [['home'], ['make'], ['grades'], ['live'], ['rec', 'old'], ['own']].forEach((v) => { q1('#n-' + v[0]).className = v.includes(S.v) ? 'on' : ''; }); if (top) scrollTo(0, 0);
+  document.body.dataset.r = ROLE || 'n'; q1('#who').textContent = D.cur || 'أضف طالبًا'; [['home'], ['make'], ['grades'], ['live'], ['rec', 'old']].forEach((v) => { q1('#n-' + v[0]).className = v.includes(S.v) ? 'on' : ''; }); if (top) scrollTo(0, 0);
 };
 const go = (v) => { S.v = v; S.err = ''; S.del = ''; draw(1); };
 
 // ===== سير الاختبار =====
 async function start(o) {
-  if (!canGen()) { go('lock'); return; } const my = ++CANCEL; REVFAIL = 0; S.o = o; S.st = {}; const from = S.v === 'busy' || S.v === 'lock' ? 'make' : S.v; go('busy');
+  if (!canGen()) { go('lock'); return; } const my = ++CANCEL; S.o = o; S.st = {}; const from = S.v === 'busy' || S.v === 'lock' ? 'make' : S.v; go('busy');
   try {
     TICKET = (await gate('ticket')).t;
     const l = await build(o, (k) => { if (my !== CANCEL) return; S.st[k] = 1; if (S.v === 'busy') draw(); }); if (my !== CANCEL) return;
     if (D.q && D.q.cid && ROLE === 's' && lastSent.get(D.q) !== stOf(D.q)) D.out = [...(D.out || []), D.q].slice(-5);
-    D.q = { cid: ROLE === 's' ? uuid() : '', i: 0, rf: REVFAIL ? 1 : 0, now: o.now, kind: o.kind, units: o.rule || o.rules || o.words ? [...new Set(l.map((x) => x.u))].sort((a, b) => a - b) : o.units, diff: o.diff, l }; const s = me(); s.seen = [...l.map((x) => x.s), ...(s.seen || [])].slice(0, 120); save(); go('quiz'); if (ROLE === 's') tick();
+    D.q = { cid: ROLE === 's' ? uuid() : '', i: 0, now: o.now, kind: o.kind, units: o.rule || o.rules || o.words ? [...new Set(l.map((x) => x.u))].sort((a, b) => a - b) : o.units, diff: o.diff, l }; const s = me(); s.seen = [...l.map((x) => x.s), ...(s.seen || [])].slice(0, 120); save(); go('quiz'); review(D.q, SPARE).catch((e) => console.warn(e)).finally(() => { RV = null; if (ROLE === 's') tick(); });
   } catch (e) { if (my !== CANCEL) return; S.v = from === 'quiz' ? 'home' : from; if (S.v === 'done' && !D.q) S.v = 'make'; if (!['make', 'done'].includes(S.v)) S.v = 'make'; S.err = e.message || 'حدث خطأ. حاول مرة أخرى'; console.warn(e); draw(1); }
 }
 const sizes = (k, n) => (k === 'w' ? { nw: n, ng: 0 } : k === 'g' ? { nw: 0, ng: n } : { nw: n / 2, ng: n / 2 });
@@ -253,7 +265,7 @@ async function push(Q) {
 }
 async function syncS() {
   for (const o of [...(D.out || [])]) { try { await push(o); } catch (e) { if (!(e instanceof Stop)) throw e; } D.out = D.out.filter((x) => x !== o); save(); }
-  const Q = D.q; if (!Q || !Q.cid || (Q.done && !['done', 'quiz'].includes(S.v) && lastSent.get(Q) === stOf(Q))) return 0;
+  const Q = D.q; if (Q && RV === Q && Q.cid && !Q.done) return 1; if (!Q || !Q.cid || (Q.done && !['done', 'quiz'].includes(S.v) && lastSent.get(Q) === stOf(Q))) return 0;
   let d; try { d = await push(Q); } catch (e) { if (e instanceof Stop && e.code === 'gone') { Q.cid = ''; save(); return 0; } throw e; } if (D.q !== Q) return 1;
   const sig = () => JSON.stringify([Q.on, Q.auto, Q.l.map((x) => [x.mk, x.note]), S.syn]); const a = sig(); const sv = d.sv || {}; Q.on = d.on; Q.auto = !!sv.auto; applySv(Q.l, sv); S.syn = lastSent.get(Q) === stOf(Q); let top = false; const ch = a !== sig();
   const c = sv.cmd; if (c && c.n > (Q.cn || 0)) { Q.cn = c.n; if (!Q.done) { if (c.op === 'next' && Q.i + 1 < Q.l.length) { Q.i++; top = true; } else if (c.op === 'prev' && Q.i) { Q.i--; top = true; } else if (c.op === 'retry' && Q.l[c.i]) { Q.i = c.i; delete Q.l[c.i].got; delete Q.l[c.i].mk; top = true; } else if (c.op === 'finish') { save(); if (S.v === 'quiz') { finish(); } else { const v = S.v; finish(); S.v = v; draw(); } return 1; } } }
@@ -269,22 +281,24 @@ async function syncP() {
 let tmr = 0, busyT = false, again = false; // نبضة واحدة في كل مرة
 async function tick() {
   clearTimeout(tmr); if (busyT) { again = true; return; } const f = ROLE === 's' ? syncS : sup() ? syncP : null; if (!f || document.hidden) return; busyT = true; let n = 2;
-  try { n = await f(); } catch (e) { if (sup() && S.v === 'live') { if (e instanceof AuthErr) { ls(OK, ''); S.v = 'login'; } S.err = e.message; draw(); } else if (ROLE === 's' && D.q && D.q.on) { D.q.on = false; if (S.v === 'quiz') draw(); } if (e instanceof Stop) n = 0; } finally { busyT = false; }
+  try { n = await f(); } catch (e) { if (sup() && S.v === 'live') { S.err = e.message; draw(); } else if (ROLE === 's' && D.q && D.q.on) { D.q.on = false; if (S.v === 'quiz') draw(); } if (e instanceof Stop) n = 0; } finally { busyT = false; }
   if (again) { again = false; tick(); return; } if (n) tmr = setTimeout(tick, n === 1 ? 900 : 4000);
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 const svOp = async (T, op, i, v) => { try { S.ep = (S.ep || 0) + 1; const d = await gate('sv', { id: T.id, op, i, v }); T.sv = d.sv; S.ep++; hydrate(T); S.err = ''; } catch (e) { S.err = e.message; } draw(); };
-const load = async (v, k, a, b, f) => { S[k] = null; go(v); try { const d = await gate(a, b); S[k] = f(d); S.err = ''; } catch (e) { S.err = e.message; if (e instanceof AuthErr) { ls(OK, ''); S.v = 'login'; } } if (S.v === v || S.v === 'login') draw(); };
+const load = async (v, k, a, b, f) => { S[k] = null; go(v); try { const d = await gate(a, b); S[k] = f(d); S.err = ''; } catch (e) { S.err = e.message; } if (S.v === v ) draw(); };
 const fullOf = (t) => hydrate({ ...t, l: safeQ(t.qs) });
 const seq = async (list, id) => { quiet(); const my = run; for (let i = 0; i < list.length; i++) { if (my !== run) break; const e = document.getElementById(id(i)); if (e) { e.classList.add('now'); e.scrollIntoView({ block: 'nearest' }); } await say(list[i]); if (e) e.classList.remove('now'); if (!synth) break; await new Promise((r) => setTimeout(r, 350)); } };
 const csvOut = (T, name) => { const q = (v) => '"' + String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"'; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + T.map((r) => r.map(q).join(',')).join('\r\n')], { type: 'text/csv' })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+// الحذف من السجل: بحساب المالك وحده، والخادم يتحقق منه
+const remove = async () => { const v = S.next; await gate('delete', v === 'all' ? { all: true } : { id: v }); S.next = null; S.L = v === 'all' ? [] : (S.L || []).filter((x) => x.id !== v); S.T = null; S.err = ''; S.v = 'rec'; };
 const A = {
-  home() { go('home'); },  lock() { go('lock'); }, live() { S.si = null; go('live'); tick(); }, rec() { load('rec', 'L', 'list', {}, (d) => d.list); }, old(d) { load('old', 'O', 'get', { id: d.v }, (x) => { if (!x.list.length) throw new Stop('gone'); return fullOf(x.list[0]); }); }, own() { S.cp = ''; load('own', 'C', 'config', {}, (d) => d); }, owner() { if (sess()) { ls(OK, '1'); guess(); enter(); } else go('login'); },
+  home() { go('home'); },  lock() { go('lock'); }, live() { S.si = null; go('live'); tick(); }, rec() { load('rec', 'L', 'list', {}, (d) => d.list); }, old(d) { load('old', 'O', 'get', { id: d.v }, (x) => { if (!x.list.length) throw new Stop('gone'); return fullOf(x.list[0]); }); },
   si(d) { S.si = +d.v; draw(); }, follow() { S.si = null; draw(); }, auto(d) { svOp(S.T, 'auto', 0, !!d.v); }, mk(d) { const T = S.v === 'old' ? S.O : S.T; const x = T.l[+d.i]; svOp(T, 'marks', +d.i, { v: !!d.v, g: x.got }); }, nt(d) { const T = S.v === 'old' ? S.O : S.T; const k = T.id + d.i; const v = q1('#nt' + d.i).value; svOp(T, 'notes', +d.i, v).then(() => { if (!S.err) { delete S.dr[k]; draw(); } }); },
   cmd(d) { if (d.v === 'finish' && S.del !== 'fin') { S.del = 'fin'; draw(); return; } S.del = ''; S.si = null; if (d.v === 'retry') S.rt = { id: S.T.id, i: +d.i, g: S.T.l[+d.i].got, t: Date.now() + 8000 }; svOp(S.T, 'cmd', +(d.i || 0), { op: d.v }); },
-  async rm(d) { if (S.del !== d.v) { S.del = d.v; draw(); return; } S.del = ''; try { await gate('delete', d.v === 'all' ? { all: true } : { id: d.v }); S.L = d.v === 'all' ? [] : S.L.filter((x) => x.id !== d.v); S.T = null; S.err = ''; } catch (e) { S.err = e.message; } draw(); },
-  async copy(d) { const u = location.href.split('#')[0] + '#k=' + S.C.codes[d.v]; try { await navigator.clipboard.writeText(u); S.cp = d.v; } catch { prompt('انسخ الرابط', u); } draw(); }, async rot(d) { if (S.del !== 'r' + d.v) { S.del = 'r' + d.v; draw(); return; } S.del = ''; S.cp = ''; try { S.C = await gate('config', { rotate: d.v }); S.err = ''; } catch (e) { S.err = e.message; } draw(); },
-  async cfg() { const ends = q1('#ce').value, cap = Math.round(+q1('#cc').value); if (!ends || !(cap >= 1 && cap <= 200)) { S.err = 'اختر تاريخًا، وعددًا بين 1 و200'; draw(); return; } try { S.C = await gate('config', { ends, cap }); S.cp = 'cfg'; S.err = ''; } catch (e) { S.err = e.message; } draw(1); },
+  async rm(d) { if (S.del !== d.v) { S.del = d.v; draw(); return; } S.del = ''; S.next = d.v; if (!sess()) { go('login'); return; } try { await remove(); } catch (e) { S.err = e.message; if (e instanceof AuthErr || e.code === 'owner') S.v = 'login'; } draw(); },
+
+
   async csvall() { try { const d = await gate('all', {}, 40000); const T = [['التاريخ', 'الطالب', 'الاختبار', 'رقم السؤال', 'الوحدة', 'السؤال', 'إجابته', 'الجواب الصحيح', 'النتيجة', 'ملاحظة المشرف']]; d.list.map(fullOf).forEach((t) => t.l.forEach((x, i) => T.push([dtt(Date.parse(t.started_at)), t.student, KIND[t.kind] || '', i + 1, x.u, x.s, x.got === undefined ? '' : x.o[x.got], ansT(x), okx(x) ? 'صحيحة' : 'خطأ', x.note || '']))); csvOut(T, 'super-goal-3-tests.csv'); } catch (e) { S.err = e.message; draw(); } },
   make() { go(canGen() ? 'make' : 'lock'); }, grades() { go('grades'); }, resume() { go('quiz'); },
   term(d) { D.term = +d.v; if (D.opt) D.opt.units = []; opt(); save(); draw(); }, unit(d) { S.u = +d.u; S.s = 'w'; go('unit'); }, tab(d) { S.s = d.v; draw(); }, hide() { S.hide = !S.hide; draw(); }, all() { seq(US[S.u - 1].vocab, (i) => 'w' + i); }, stop() {}, say(d) { speak(d.t); },
@@ -295,14 +309,14 @@ const A = {
   an(d) { const Q = D.q, x = Q.l[Q.i]; if (Q.now && x.got !== undefined) return; x.got = +d.n; save(); draw(); if (Q.now) { const b = q1('#nx'); b.focus({ preventScroll: true }); if (ROLE === 's') tick(); if (x.got === x.a && !waiting(Q, x)) speak(x.m === 'sp' || x.m === 'miss' ? x.w : fillT(x)); } },
   prev() { D.q.i--; save(); draw(1); }, next() { const Q = D.q; if (Q.i + 1 < Q.l.length) { Q.i++; save(); draw(1); if (ROLE === 's') tick(); return; } const m = Q.l.findIndex((x) => x.got === undefined); if (m >= 0 && S.err === '') { S.err = `بقي ${Q.l.filter((x) => x.got === undefined).length} بلا إجابة. اضغط مرة أخرى لإنهاء الاختبار.`; draw(); return; } S.err = ''; finish(); },
   add() { const e = q1('#nm'); const n = e.value.trim().replace(/\s+/g, ' '); if (!n) { e.focus(); return; } if (!has(n)) Object.defineProperty(D.st, n, { value: { log: [], g: {}, w: {}, seen: [] }, enumerable: true, writable: true, configurable: true }); D.cur = n; save(); draw(); }, pickst(d) { D.cur = d.t; S.del = ''; save(); draw(); },
-  del() { if (S.del !== D.cur) { S.del = D.cur; draw(); return; } delete D.st[D.cur]; D.cur = Object.keys(D.st)[0] || ''; S.del = ''; save(); draw(); }, async out() { try { const t = await token(); await api('/auth/v1/logout?scope=local', {}, t); } catch { /* يكفي المحلي */ } setSess(null); ls(OK, ''); guess(); S.T = S.L = S.O = S.C = null; enter(); },
+  del() { if (S.del !== D.cur) { S.del = D.cur; draw(); return; } delete D.st[D.cur]; D.cur = Object.keys(D.st)[0] || ''; S.del = ''; save(); draw(); },
   csv() { csvOut([['الطالب', 'التاريخ', 'الاختبار', 'الوحدات', 'الدرجة', 'من'], ...me().log.map((x) => [D.cur, new Date(x.t).toISOString().slice(0, 10), KIND[x.k], x.u.join(' '), x.ok, x.n])], 'super-goal-3-grades.csv'); },
 };
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const a = b.dataset.a; if (!['say', 'an'].includes(a)) quiet(); A[a](b.dataset); });
 document.addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; if (e.target.id === 'nm') A.add(); else if (e.target.dataset.nt) A.nt({ i: e.target.id.slice(2) }); });
 document.addEventListener('input', (e) => { if (e.target.dataset.nt) S.dr[e.target.dataset.nt] = e.target.value; });
-document.addEventListener('submit', async (e) => { if (e.target.id !== 'lf') return; e.preventDefault(); const b = q1('#lb'), m = q1('#le'); b.disabled = true; m.textContent = ''; try { await signIn(q1('#lu').value.trim(), q1('#lp').value); ls(OK, '1'); guess(); await gate('hello'); enter(); } catch (x) { if (ROLE === 'o') { ls(OK, ''); guess(); setSess(null); } m.textContent = x instanceof TypeError ? 'تعذر الاتصال. تأكد من الإنترنت' : x.message; b.disabled = false; } });
-// المشرف والمالك يبدآن من المتابعة، والطلاب من الرئيسية
-async function enter() { if (sup()) { S.v = 'live'; S.err = ''; } else { S.v = 'home'; if (ROLE === 's') tick(); } draw(1); if (!ROLE) return; try { const h = await gate('hello'); ENDED = !!h.ended; if (sup()) tick(); else if (ENDED) draw(); } catch (e) { if (e instanceof AuthErr || (e instanceof Stop && ROLE === 'o')) { ls(OK, ''); guess(); S.v = 'login'; S.err = e.message; draw(1); } else if (e instanceof Stop) { ROLE = ''; ls(CK, ''); CODE = ''; S.v = 'home'; S.bad = e.message; draw(1); } else if (sup()) tick(); } }
+document.addEventListener('submit', async (e) => { if (e.target.id !== 'lf') return; e.preventDefault(); const b = q1('#lb'), m = q1('#le'); b.disabled = true; m.textContent = ''; try { await signIn(q1('#lu').value.trim(), q1('#lp').value); await remove(); draw(1); } catch (x) { if (x.code === 'owner') setSess(null); m.textContent = x instanceof TypeError ? 'تعذر الاتصال. تأكد من الإنترنت' : x.message; b.disabled = false; } });
+// المشرف يبدأ من المتابعة، والطلاب من الرئيسية
+async function enter() { if (sup()) { S.v = 'live'; S.err = ''; } else { S.v = 'home'; if (ROLE === 's') tick(); } draw(1); if (!ROLE) return; try { const h = await gate('hello'); ENDED = !!h.ended; if (sup()) tick(); else if (ENDED) draw(); } catch (e) { if (e instanceof Stop) { ROLE = ''; ls(CK, ''); CODE = ''; S.v = 'home'; S.bad = e.message; draw(1); } else if (sup()) tick(); } }
 addEventListener('hashchange', () => { if (/[#&]k=/.test(location.hash)) location.reload(); });
 enter();
