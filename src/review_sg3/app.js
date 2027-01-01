@@ -21,7 +21,7 @@ function setBook(b) { BK = BKS[b] ? b : 'tg3'; US = C[BK].units; W = Object.assi
 // ===== الحفظ في الجهاز =====
 const KEY = 'sg3-review-v1'; let D = { cur: '', st: {}, term: 1, opt: null, q: null };
 try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.st) D = { ...D, ...x }; } catch { /* جديد */ }
-{ const b = /[#&]b=(\w+)/.exec(location.hash); if (b && BKS[b[1]] && b[1] !== D.bk) { D.bk = b[1]; D.opt = null; } setBook(D.bk); D.bk = BK; }
+{ const b = /[#&]b=(\w+)/.exec(location.hash); if (b && BKS[b[1]] && b[1] !== D.bk) { D.bk = b[1]; D.opt = null; } setBook(D.bk); if (D.bk !== BK) D.opt = null; D.bk = BK; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch { /* مساحة ممتلئة */ } };
 const has = (n) => !!n && Object.prototype.hasOwnProperty.call(D.st, n);
 const ANON = { log: [], g: {}, w: {}, seen: [] }; const me = () => (has(D.cur) ? D.st[D.cur] : ANON);
@@ -179,7 +179,7 @@ const weakOf = (s) => ({ g: Object.keys(s.g).filter((k) => s.g[k].bad && RULES.s
 const V = {
   home() {
     const wk = weakOf(me()); const nw = wk.g.length + wk.w.length;
-    return `${S.bad || ENDED ? `<p class="w bad" role="alert" style="padding-block:12px">${esc(S.bad || MSG.ended)}</p>` : ''}<section class="hero"><div class="w"><h1>مراجعة ${BKS[BK].n}</h1><div class="chips" role="group" aria-label="الصف">${Object.keys(BKS).map((b) => press('book', b, b === BK, BKS[b].g)).join('')}</div><p>راجع الكلمات والقواعد، ثم اطلب اختبارًا جديدًا يكتبه لك الذكاء الاصطناعي.</p><div class="row gen" style="margin-top:14px">${D.q && !D.q.done ? '<button class="b cta" data-a="resume">أكمل اختبارك</button>' : ''}</div><div class="gen"><h2 style="margin-top:6px">اضغط لتبدأ الاختبار الآن</h2><div class="one">${['w', 'g', 'b'].map((k) => `<button class="b" data-a="one" data-v="${k}">${KIND[k]}</button>`).join('')}</div><button class="opts" data-a="make">خيارات أخرى: الوحدات وعدد الأسئلة والمستوى</button></div>
+    return `${S.bad || ENDED ? `<p class="w bad" role="alert" style="padding-block:12px">${esc(S.bad || MSG.ended)}</p>` : ''}<section class="hero"><div class="w"><h1>مراجعة ${BKS[BK].n}</h1><p>راجع الكلمات والقواعد، ثم اطلب اختبارًا جديدًا يكتبه لك الذكاء الاصطناعي.</p><div class="row gen" style="margin-top:14px">${D.q && !D.q.done ? '<button class="b cta" data-a="resume">أكمل اختبارك</button>' : ''}</div><div class="gen"><h2 style="margin-top:6px">اضغط لتبدأ الاختبار الآن</h2><div class="one">${['w', 'g', 'b'].map((k) => `<button class="b" data-a="one" data-v="${k}">${KIND[k]}</button>`).join('')}</div><button class="opts" data-a="make">خيارات أخرى: الوحدات وعدد الأسئلة والمستوى</button></div>
 <div class="chips" style="margin-top:20px">${[1, 2].map((t) => press('term', t, D.term === t, t === 1 ? 'الفصل الأول' : 'الفصل الثاني')).join('')}</div>
 <div class="path p6">${US.filter((u) => t2(u.u) === (D.term === 2)).map((u) => { const t = uStat(u.u); return `<button data-a="unit" data-u="${u.u}"><i>${un(u.u)[1]}</i><b>${un(u.u)[0]}</b><small class="en" style="text-align:center">${u.u ? 'Unit ' + u.u : 'Welcome'}</small><div class="bar"><u style="width:${t || 0}%"></u></div><small>${t === null ? 'لم يبدأ' : 'إتقان ' + t + '%'}</small></button>`; }).join('')}</div></div>
 <svg class="dune" viewBox="0 0 1000 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60Q180 5 400 55T760 45T1000 30V110H0Z" fill="#f08a24"/><path d="M0 85Q250 40 520 82T1000 62V110H0Z" fill="#c92f45"/></svg></section>
@@ -266,7 +266,7 @@ function fb(x, full) {
 const draw = (top) => {
   const f = document.activeElement; const k = f && f.tagName === 'INPUT' && f.id && !top ? [f.id, f.value, f.type === 'text' ? f.selectionStart : null] : null; app.innerHTML = V[S.v]();
   if (k) { const e = document.getElementById(k[0]); if (e) { e.value = k[1]; e.focus({ preventScroll: true }); if (k[2] != null) e.setSelectionRange(k[2], k[2]); } }
-  document.body.dataset.r = ROLE || 'n'; q1('#who').textContent = D.cur || 'أضف طالبًا'; [['home'], ['make'], ['grades'], ['live'], ['rec', 'old']].forEach((v) => { q1('#n-' + v[0]).className = v.includes(S.v) ? 'on' : ''; }); if (top) scrollTo(0, 0);
+  document.body.dataset.r = ROLE || 'n'; q1('#bk').innerHTML = Object.keys(BKS).map((b) => press('book', b, b === BK, BKS[b].g.replace(/ال(?=[^ ]{4})/g, ''))).join(''); q1('#who').textContent = D.cur || 'أضف طالبًا'; [['home'], ['make'], ['grades'], ['live'], ['rec', 'old']].forEach((v) => { q1('#n-' + v[0]).className = v.includes(S.v) ? 'on' : ''; }); if (top) scrollTo(0, 0);
 };
 const go = (v) => { S.v = v; S.err = ''; S.del = ''; draw(1); };
 
@@ -341,7 +341,7 @@ const A = {
 
   async csvall() { try { const d = await gate('all', {}, 40000); const T = [['التاريخ', 'الطالب', 'الاختبار', 'رقم السؤال', 'الوحدة', 'السؤال', 'إجابته', 'الجواب الصحيح', 'النتيجة', 'ملاحظة المشرف']]; d.list.map(fullOf).forEach((t) => t.l.forEach((x, i) => T.push([dtt(Date.parse(t.started_at)), t.student, KIND[t.kind] || '', i + 1, x.u, x.s, x.got === undefined ? '' : x.o[x.got], ansT(x), okx(x) ? 'صحيحة' : 'خطأ', x.note || '']))); csvOut(T, 'english-tests.csv'); } catch (e) { S.err = e.message; draw(); } },
   make() { go(canGen() ? 'make' : 'lock'); }, grades() { go('grades'); }, resume() { go('quiz'); },
-  book(d) { if (d.v === BK) return; CANCEL++; setBook(d.v); D.bk = BK; D.opt = null; opt(); save(); draw(); },
+  book(d) { if (d.v === BK) return; CANCEL++; setBook(d.v); D.bk = BK; D.opt = null; opt(); save(); go(S.v === 'make' ? 'make' : 'home'); },
   term(d) { D.term = +d.v; if (D.opt) D.opt.units = []; opt(); save(); draw(); }, unit(d) { S.u = +d.u; S.s = 'w'; go('unit'); }, tab(d) { S.s = d.v; draw(); }, hide() { S.hide = !S.hide; draw(); }, all() { seq(uOf(S.u).vocab, (i) => 'w' + i); }, stop() {}, say(d) { speak(d.t); },
   kind(d) { const o = opt(); o.kind = d.v; if (!NS[d.v].includes(o.n)) o.n = o.n > 10 ? NS[d.v][1] : 10; save(); draw(); }, un(d) { const o = opt(); const u = +d.v; const z = o.units.includes(u) ? o.units.filter((x) => x !== u) : [...o.units, u]; if (z.length) o.units = z; save(); draw(); }, n(d) { opt().n = +d.v; save(); draw(); }, df(d) { opt().diff = d.v; save(); draw(); }, now(d) { opt().now = !!d.v; save(); draw(); },
   start() { const o = opt(); start(mk(o.kind, o.units, o.n)); }, one(d) { opt(); start(mk(d.v, US.filter((u) => t2(u.u) === (D.term === 2)).map((u) => u.u), 10)); }, quick(d) { start(mk(d.v, [S.u], 10)); }, drill(d) { start({ ...mk('g', [G[d.k].u], 5), rule: d.k }); }, cancel() { CANCEL++; go('make'); },
